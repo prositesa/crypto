@@ -65,8 +65,13 @@ def main():
         assert not state['status_porcelain']
         guard.runner(['git','-C',str(source),'merge-base','--is-ancestor',head,state['head']])
         assert not guard.git(source,'diff',head,state['head'],'--','src','tests','scripts'),'Source successor changes code, not only documentation'
-        assert not guard.git(source,'diff',BASE,head,'--','src','scripts')
-        assert guard.git(source,'diff','--name-only',BASE,head,'--','tests').splitlines()==[NODE.split('::')[0]]
+        context_reference=config.get('context_reference',BASE)
+        assert re.fullmatch('[0-9a-f]{40}',context_reference)
+        guard.runner(['git','-C',str(source),'rev-parse','--verify',context_reference+'^{commit}'])
+        expected_source_changes=config.get('expected_source_changes',[])
+        expected_test_changes=config.get('expected_test_changes',[NODE.split('::')[0]])
+        assert guard.git(source,'diff','--name-only',context_reference,head,'--','src','scripts').splitlines()==sorted(expected_source_changes)
+        assert guard.git(source,'diff','--name-only',context_reference,head,'--','tests').splitlines()==sorted(expected_test_changes)
         assert hashlib.sha256((source/NODE.split('::')[0]).read_bytes()).hexdigest()==config['test_sha256']
         review=Path(config['review_path'])
         assert hashlib.sha256(review.read_bytes()).hexdigest()==config['review_sha256']
@@ -83,7 +88,9 @@ def main():
         before=wf.receipt.ident(frozen)
         assert before['head']==head and before['detached'] and not before['status_porcelain']
         tools={str(CANON/'_wf/claude-85437152'/name):hashlib.sha256((CANON/'_wf/claude-85437152'/name).read_bytes()).hexdigest() for name in ('qualify.py','pregate.py','run_with_receipt.py')}
-        save(out/'plan.json',{'config':config,'config_sha256':hashlib.sha256(raw).hexdigest(),'head':head,'label':label,'target':target,'before':before,'source':str(source),'source_state':state,'source_code_equals_frozen_head':True,'frozen':str(frozen),'tools':tools,'scope':'DIAGNOSTIC_NOT_QUALIFYING','node':NODE,'router_reason':'User requires current path performance baseline with actual router load BEFORE any performance-source repair. Same current product and original5s/6s; bounded observer overhead NOT_ISOLATED. No phase/native qualification.'})
+        nodes=config.get('nodes',[NODE])
+        assert nodes and all(n.startswith('tests/') and not n.startswith('-') for n in nodes)
+        save(out/'plan.json',{'config':config,'config_sha256':hashlib.sha256(raw).hexdigest(),'head':head,'label':label,'target':target,'before':before,'source':str(source),'source_state':state,'source_code_equals_frozen_head':True,'frozen':str(frozen),'tools':tools,'scope':'DIAGNOSTIC_NOT_QUALIFYING','node':NODE,'nodes':nodes,'router_reason':'Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification.'})
     elif args.mode=='run':
         plan=json.loads((out/'plan.json').read_text(encoding='utf-8'))
         assert plan['config_sha256']==hashlib.sha256(raw).hexdigest()
@@ -91,9 +98,9 @@ def main():
             assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest,'Shared tool changed; preserve and reassess'
         if target=='x86':
             docker_capacity(out,'capacity-dispatch')
-            command=['pytest','--leg','B','--label',label,'--',NODE]
+            command=['pytest','--leg','B','--label',label,'--',*plan['nodes']]
         else:
-            command=['router-pytest','--target','test3','--leg','B','--label',label,'--',NODE]
+            command=['router-pytest','--target','test3','--leg','B','--label',label,'--',*plan['nodes']]
         code,_=wf.receipt.run_receipted(frozen,label,command,diagnostic=True,expected=plan['before'])
         raise SystemExit(code)
     else:
@@ -104,7 +111,17 @@ def main():
         assert wf.receipt.unchanged(plan['before'],receipt['before']) and wf.receipt.unchanged(plan['before'],receipt['after'])
         assert wf.terminal_summary(frozen,argparse.Namespace(label=label,target=target),receipt),'Original summary/complete native cleanup required; preserve unresolved run'
         summary_path,=list((frozen/'.cache/linux-gate'/label).glob('run-*/summary.json'))
-        save(out/'terminal-summary.json',json.loads(summary_path.read_text(encoding='utf-8')))
+        summary=json.loads(summary_path.read_text(encoding='utf-8'))
+        save(out/'terminal-summary.json',summary)
+        # Report observed timing only: runner duration and pytest's own line differ.
+        raw_stdout=(CANON/'.cache/integration/receipts'/(label+'.stdout.txt')).read_text(encoding='utf-8',errors='replace')
+        pytest_lines=[line for line in raw_stdout.splitlines() if len(line)<256 and re.match(r'^\d+ .* in \d+(?:\.\d+)?s',line)]
+        pytest_seconds=None
+        if len(pytest_lines)==1:
+            match=re.search(r'\bin (\d+(?:\.\d+)?)s',pytest_lines[0])
+            assert match is not None
+            pytest_seconds=float(match.group(1))
+        save(out/'terminal-timing.json',{'head':head,'label':label,'runner_step_seconds':{name:value.get('seconds') for name,value in summary['steps'].items()},'pytest_summary_lines':pytest_lines,'pytest_reported_seconds':pytest_seconds,'pytest_timing_status':'OBSERVED_EXACT_SUMMARY' if pytest_seconds is not None else 'UNKNOWN_NOT_INFERRED','receipt_exit':receipt['exit'],'qualification':False})
         if target=='x86':
             actual=subprocess.run(['docker','ps','-a','--filter','label=trader.linux-gate.label='+label,'--format','{{json .}}'],capture_output=True)
             (out/'owned-docker-after.stdout.txt').write_bytes(actual.stdout)

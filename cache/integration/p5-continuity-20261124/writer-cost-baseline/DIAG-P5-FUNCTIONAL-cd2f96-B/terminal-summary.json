@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-FUNCTIONAL-cd2f96-B",
+  "head": "cd2f96a1968925db00c8653cb79226aacc7e1415",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T10:45:16.103774+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 303316,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 83.5,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 35.4,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

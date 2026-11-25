@@ -1,0 +1,93 @@
+{
+  "schema": "bounded-independent-source-review-v1",
+  "recorded_at_utc": "2026-11-25T10:05:47.385800+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "Same integrated Phase6/P7 bounded source review; no second reviewer",
+  "status": "OPEN_SOURCE_REVIEW_NONFINAL_RUNTIME_UNRUN",
+  "actual_head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "base": "a536e8f1e90cabe9f5a80fc32270598e60ad45e9",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "scope": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "source_pins": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "after_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+      "git_blob": "8818ff234b685d140150f816f7f8e55c516413b1",
+      "existing_top_level_definitions": 335,
+      "changed_existing_definitions": [
+        "check_target"
+      ],
+      "added_definitions": [
+        "_target_process_witness_answer",
+        "_target_process_witness_command",
+        "_target_process_witness_namespaces",
+        "_target_process_witness_pairs",
+        "_target_process_witness_row"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "after_sha256": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+      "git_blob": "eca37170c610ac4d0c3b39aaef9b2932f1005bf6",
+      "existing_top_level_definitions": 228,
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "_literal_target_process_witness",
+        "_target_process_answer",
+        "_target_process_witness_scope",
+        "test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock",
+        "test_actual_target_witness_close_attempts_all_fds_and_preserves_primary",
+        "test_actual_target_witness_expired_timer_refuses_during_full_capture",
+        "test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry",
+        "test_target_negative_validation_cannot_be_overridden_by_process_witness",
+        "test_target_process_witness_default_retains_original_command_return_and_single_call",
+        "test_target_process_witness_rejects_duplicate_missing_and_oversize_records",
+        "test_target_process_witness_rejects_incomplete_or_changed_schema",
+        "test_target_process_witness_uses_same_single_check_and_original_validation"
+      ]
+    }
+  },
+  "static_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\STATIC_AND_SOURCE_GUARD.json",
+    "sha256": "2436ecd2a6198bed0142426cebef798bf6754bed997ecee4ca02ca3048608dd0",
+    "reported": "AST/native-compile/Ruff/format/normal strictMypy2 GREEN; logs read as metadata; reviewer did not run tests"
+  },
+  "findings": [
+    {
+      "id": "P2-TARGET-WITNESS-OBSERVES-BEFORE-TARGET-ADMISSION",
+      "severity": "P2",
+      "file": "scripts/linux_gate.py",
+      "line": 4138,
+      "related_lines": [
+        3932,
+        6389
+      ],
+      "trigger": "Opt-in process_witness=True reaches a wrong hostname, non-Root login, or protected-data-positive response from the existing original target check.",
+      "actual_behavior": "target_command prints its metadata and ends in successful printf; target_command() && exec therefore starts the new /proc observer before target_answer_problems on the host rejects the target. New negative tests prove eventual host refusal, not absence of the new observation on a rejected target.",
+      "required_boundary": "Requested target-negative validation before the new witness observation; default original behavior must remain exact.",
+      "bounded_correction": "In the opt-in same-SSH composition, require the original positive closed target/Root/no-protected-data answer before exec of the fixed observer; keep default command/None return/120s and original host validation. Source owner to select narrow implementation.",
+      "causal_oracle": "Use the real original negative target-check semantics and show the fixed observer is not entered; retain healthy same-one-SSH observation and all original target negatives.",
+      "runtime_cause_status": "Source-proven sequencing only; no reviewer runtime, SSH, or native failure claim."
+    }
+  ],
+  "read_evidence": [
+    "Read exact Gate source delta and existing target_command, target_answer_problems, target_problems, RouterLink.remote context.",
+    "Read all added source2 fixture functions: literal schema boundaries vs actual own-UID child/session, timerfd expiry, independent FD closes/prior-primary cause and real reparent negative.",
+    "Collector retains real timerfd 2s, pidfd-number/live association, held proc directory stat/status/stat plus full stable ancestry recheck, held namespace endpoint/boot recheck and independent close-all with prior cause.",
+    "Host parser validates bounded ASCII one-record JSON, duplicate keys, closed metadata fields/numeric types, full linked ancestry and Root self; it gives no ownership classification or cleanup grant.",
+    "Independent AST comparison confirms only existing check_target changed; all other existing Gate and routertest top-level definitions held."
+  ],
+  "complete_source_batch": true,
+  "no_additional_substantive_findings_in_read_scope": true,
+  "remaining": {
+    "source_repair": "OPEN finding above",
+    "runtime": "New Linux controls UNRUN at recording; original full bounded preGate/tool B/required A and explicit returned-head association pending",
+    "consumer": "Future independent workflow consumer not reviewed or granted",
+    "acceptance": "No whole source/QA/native/phase/deployment/effect/read execution grant"
+  },
+  "actions_performed": "Read Git/CACHE and parsed AST only; wrote this immutable review JSON. No source edit, target module import, product test, Docker/native/SSH, effect or parallel sync.",
+  "sync": "Parent will include artifact in next normal sync; no duplicate sync launched."
+}

@@ -1,0 +1,92 @@
+{
+  "status": "SUCCESSOR_ADMISSION_SOURCE2_STATIC_GREEN2_RUNTIME_UNRUN",
+  "native_producer_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+  "native_producer_and_existing_parser_unchanged": true,
+  "proof": {
+    "scripts/linux_gate.py": {
+      "before_head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+      "before_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+      "after_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+      "changed_existing_definitions": [
+        "_target_process_witness_command",
+        "check_target"
+      ],
+      "new_definitions": [],
+      "all_other_definition_AST_held": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+      "before_sha256": "1534f560fdc4e93eebcbed731ecfd91551c7ddf5d38dcbcf98a2ef9cc3c5ef28",
+      "after_sha256": "e5a915bfdee4f21c41d0a0c60ee8954f11a90181b870d3fc246ee9ea4bf2d32b",
+      "changed_existing_definitions": [
+        "test_target_process_witness_uses_same_single_check_and_original_validation"
+      ],
+      "new_definitions": [
+        "test_actual_target_negative_admission_precedes_observer"
+      ],
+      "all_other_definition_AST_held": true
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-admission-r1\\static-final\\check-1.txt",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-admission-r1\\static-final\\check-2.txt",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-admission-r1\\static-final\\mypy",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-admission-r1\\static-final\\check-3.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "prior_actual_review": {
+    "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+    "status": "OPEN_SOURCE_REVIEW_NONFINAL_RUNTIME_UNRUN",
+    "findings": [
+      "P2-TARGET-WITNESS-OBSERVES-BEFORE-TARGET-ADMISSION"
+    ],
+    "records": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\independent-source-review-eb3a.json",
+        "sha256": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+        "recorded_at_utc": "2026-11-25T10:05:47.385800+00:00",
+        "status": "OPEN_SOURCE_REVIEW_NONFINAL_RUNTIME_UNRUN",
+        "findings": [
+          "P2-TARGET-WITNESS-OBSERVES-BEFORE-TARGET-ADMISSION"
+        ],
+        "complete_source_batch": true
+      }
+    ]
+  },
+  "successor_review": "PENDING_FOR_NEW_SUCCESSOR_HEAD_NOT_YET_COMMITTED",
+  "old_Linux17": "09caa694 preserved; unchanged16 outcomes reuse intended, changedhealthy1+newactualnegative2 need changedLinux3",
+  "no_timestamp_or_FD_retirement_change": true,
+  "runtime_network_or_target_executed": false
+}

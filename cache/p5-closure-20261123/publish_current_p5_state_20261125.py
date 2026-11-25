@@ -25,7 +25,7 @@ for source_path, source_ref in union['source_equation'].items():
     assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
 import hashlib
 verified_code_head = union['head']
-for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union'):
+for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union'):
     layer = continuation.get(layer_key)
     if layer is None:
         continue

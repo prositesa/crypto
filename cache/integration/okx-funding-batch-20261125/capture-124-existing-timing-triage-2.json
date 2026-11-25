@@ -1,0 +1,43 @@
+{
+  "kind": "EXISTING_CAPTURE_TIMING_ANCHOR_TRIAGE_NOT_EXACT_SUBPROCESS_TIMING",
+  "rows": [
+    {
+      "attempt": 21,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:41:48.430689+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:42:32.351697+00:00",
+      "file_anchor_interval_s": 43.9210079,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observer_sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+    },
+    {
+      "attempt": 22,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:42:50.136667+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:43:26.438651+00:00",
+      "file_anchor_interval_s": 36.3019835,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observer_sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+    },
+    {
+      "attempt": 23,
+      "code": 124,
+      "status": "SSH_FAILED_NO_VALID_PACKET",
+      "observer_file_mtime_utc": "2026-11-25T10:43:50.825902+00:00",
+      "status_file_mtime_utc": "2026-11-25T10:44:36.339413+00:00",
+      "file_anchor_interval_s": 45.5135113,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observer_sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+    }
+  ],
+  "caller_branch_marker_available": false,
+  "exact_failure_origin": "UNRESOLVED",
+  "full_capture_retries_paused": true,
+  "new_probe_or_threshold_or_source_change": false,
+  "limits": "File modification timestamps are not exact subprocess timing; code124 alone does not prove network vs remote35 vs host60 origin."
+}

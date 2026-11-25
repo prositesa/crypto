@@ -1,0 +1,114 @@
+{
+  "schema": "bounded-independent-workflow-final-binding-review-v1",
+  "recorded_at_utc": "2026-11-25T10:43:16.754232+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "SAME one integrated reviewer, retain complete native/host read853481 and inspect only actual final W binding/RETURN/source association, post-feb5 host metadata delta and sealed packet.",
+  "status": "OPEN1_FINAL_HOST_DYNAMIC_PAYLOAD_ATTRIBUTION",
+  "actual_workflow_source_closed0": false,
+  "complete_final_delta_batch_read": true,
+  "runtime_effect_grant": false,
+  "actual_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\MANIFEST.json",
+    "sha256": "b994d27f47e9c498227e1a8065f792ccebe1a7095384ede6d4026bfa307c67e9"
+  },
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\V6-TARGET-WITNESS-CUSTODY-SOURCE.zip",
+    "sha256": "d3c2917d5fbc2b67e3fb045e75ad870b3dbcb450dea0d2f342a665c59ee60e5c",
+    "unique_members": 26,
+    "all_crc_valid": true,
+    "all_member_bytes_match_actual_files": true
+  },
+  "actual_pins": {
+    "retire_once.py": "ff3e1dd28be02a9a92d6b56e24a618690400459601a857583529cee8206b1e8b",
+    "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+    "witness_selfcheck.py": "95fd306e7accac2c9fcfef491d8e57b3de3b871580f9b49c7866efc2e8c9b3d6"
+  },
+  "bindings_sha256": "2d80b9fae5e37d0ff3b215c8e24156c5afe64e34d6fd3bb3e7c80a9f49defd28",
+  "findings": [
+    {
+      "id": "P2-DYNAMIC-PAYLOAD-HASH-IS-TEMPLATE-ON-ASSEMBLY-FAILURE",
+      "severity": "P2",
+      "path": "retire_once.py",
+      "line": 318,
+      "actual_sha256": "ff3e1dd28be02a9a92d6b56e24a618690400459601a857583529cee8206b1e8b",
+      "trigger": "Same-call witness has been successfully captured and witness_sha assigned, then assemble(witness, contract) raises before its assignment to program completes.",
+      "source_frontier": [
+        "program initially holds assemble(None, contract), the reviewed template.",
+        "witness_sha is assigned from captured witness before program=assemble(witness,contract).",
+        "operation-record assembled_payload_sha256 hashes program whenever witness_sha is not None."
+      ],
+      "actual_behavior": "On dynamic assembly refusal/failure, operation metadata labels the old None-witness template hash as the actual dynamically assembled payload hash. native_invocation remains NOT_STARTED, so this is false payload attribution without a claimed target effect.",
+      "bounded_correction": "Track assembled_payload_sha256 separately, initially None; assign only after dynamic assemble succeeds and record that variable. Preserve separate template hash, all invocation states, primary/cause/finally and transport/guard behavior.",
+      "bounded_validation": "At actual assembly-error frontier after witness capture, payload hash remains None and invocation remains NOT_STARTED; healthy dynamic assembly reports its actual bytes hash. No product/native/target replay is needed for this metadata-only correction.",
+      "acceptance": "OPEN; do not reuse this sealed ff3e packet as corrected."
+    }
+  ],
+  "no_additional_findings_in_complete_final_delta_scope": true,
+  "verified_final_associations": {
+    "retained_full_read": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\independent-workflow-preliminary-review.json",
+      "sha256": "8534813fa0f0127f5cfa49ec5c8c6f391fa9d7ce187478fb5116a918710dd4d2"
+    },
+    "source2_actual_review": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-admission-r1/independent-source-review-53273bd3.json",
+      "sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+      "actual_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "status": "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+      "findings": [],
+      "adapter_actual_head_status_findings_matches_original_record": true
+    },
+    "explicit_return": {
+      "head": "1bb15f86eb19c27cab0f807c689b3728703c0e4c",
+      "actual_first_HANDOFF_read": true,
+      "all2_exclusive_RootP6_no_P7_writer": true,
+      "only_return_changes": [
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "all_non_doc_objects_held_vs_5327": true
+    },
+    "actual_prepared_tool": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
+      "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+      "detached_clean": true,
+      "gate_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96"
+    },
+    "incident_source_separate": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "witness_wire_contract_original_actual_producer": {
+      "format": "linux-gate.target-process-witness.v1",
+      "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+    },
+    "native_template": {
+      "sha256": "2e3c60b7af6cf066f7ebc6fb1012b5e512566f28ec7fa3aa3909d51304d9cbce",
+      "bytes": 100390,
+      "actual_file_hash_and_bytes_verified": true,
+      "static_transport_chars": 30034,
+      "original_limit": 32000
+    },
+    "public19_retained_archive": {
+      "sha256": "6f491709785f0f885f08390172bef41df7d56836e3848ae68de9f81023c2ba36",
+      "unique_members": 20,
+      "all_crc_valid": true,
+      "19_actual_record_bytes_and_sha_match": true,
+      "origin": "CANONICAL_RECONSTRUCTED_NOT_REMOTE_COPY",
+      "same_original_public_facts_sha256": "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035"
+    },
+    "host_invocation_states": "NOT_STARTED before remote call; REQUESTED_UNCONFIRMED immediately before link.remote; RETURNED after response. These correctly avoid inferring target start from a host/SSH failure; retain them.",
+    "static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\host-static-final\\STATIC.json",
+      "sha256": "1edf26329931c961ec3eff7c3417d5482f3d552b8f12a13a8b34281394c26306"
+    },
+    "unchanged_native_and_controls": "Native5f203, actual consumer control95fd and four helpers remain current exact pins from retained853481 read. Actual3/4bc9 remains valid ordinary mechanics evidence only, not Root profile/full effect acceptance."
+  },
+  "remaining": [
+    "Fix the one newly introduced host payload-attribution defect in a preserved successor; old b994/d3c/ff3e remains immutable.",
+    "Final review continuation should read only that exact metadata fix plus new final manifest/current pins and its bounded evidence; no held native/3/old28/13/control replay.",
+    "No network/effect/retry or phase/source/native/runtime permission comes from this record; Root alone decides a later concrete operation after current content closure."
+  ],
+  "actions": "Read existing source metadata delta, actual review/RETURN Git and detached tool metadata; byte/CRC verified sealed26/public20 and wrote this immutable OPEN record. No target import/call, product test, Docker/native/SSH/effect/source edit or parallel sync."
+}

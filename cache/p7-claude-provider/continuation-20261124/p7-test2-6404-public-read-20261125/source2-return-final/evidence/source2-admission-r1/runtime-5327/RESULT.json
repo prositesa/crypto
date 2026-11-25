@@ -1,0 +1,62 @@
+{
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125",
+  "label": "DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_target_process_witness_uses_same_single_check_and_original_validation",
+   "tests/unit/scaffold/test_linux_gate_router.py::test_actual_target_negative_admission_precedes_observer"
+  ],
+  "before": {
+   "utc": "2026-11-25T10:29:21Z",
+   "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+   "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "f05916ea109102777f0d57cf7823d2401aec63e14244f6194fc675722da058b5"
+  },
+  "after": {
+   "utc": "2026-11-25T10:30:59Z",
+   "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+   "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2890,
+   "tracked_index_sha256": "f05916ea109102777f0d57cf7823d2401aec63e14244f6194fc675722da058b5"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 17344
+ },
+ "source_held": true,
+ "after": {
+  "utc": "2026-11-25T10:30:59Z",
+  "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2890,
+  "tracked_index_sha256": "f05916ea109102777f0d57cf7823d2401aec63e14244f6194fc675722da058b5"
+ },
+ "actual_gate_leaves": [
+  "linux-gate/receipt.json",
+  "linux-gate/run-0001/pytest-B.log",
+  "linux-gate/run-0001/summary.json"
+ ],
+ "qualification_or_phase_acceptance": false,
+ "runtime_was_Linux_x86_only": true
+}

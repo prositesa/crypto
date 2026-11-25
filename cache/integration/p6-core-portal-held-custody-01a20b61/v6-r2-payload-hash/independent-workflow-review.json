@@ -1,0 +1,119 @@
+{
+  "schema": "bounded-independent-effect-workflow-successor-review-v1",
+  "recorded_at_utc": "2026-11-25T10:47:28.826795+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "SAME sole integrated reviewer. Reuses complete R5 effect, V6 native/host and final binding reads; reviews only the exact one-P2 metadata successor and sealed context. No second reviewer or replay.",
+  "status": "SCOPED_EFFECT_WORKFLOW_CONTENT_CLOSED0",
+  "workflow_source_review_closed0_in_stated_scope": true,
+  "open_workflow_source_findings_in_stated_scope": 0,
+  "findings": [],
+  "effect_execution_grant": false,
+  "actual_tracked_source_or_whole_phase_closed0": false,
+  "actual": {
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-r2-payload-hash\\MANIFEST.json",
+      "sha256": "4531168ddffb42a89be13ab54cac356d3569ec36b0261e5f553d940b469d04f1"
+    },
+    "source_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-r2-payload-hash\\V6-R2-PAYLOAD-HASH-SOURCE.zip",
+      "sha256": "400b74dced093f67ff8d51b6f2617f908ec495696e8b2a26e291c1016946481c",
+      "unique_members": 22,
+      "all_crc_valid": true,
+      "all_member_bytes_match_actual_files": true
+    },
+    "files": {
+      "retire_once.py": "e8b074346aa168bfca1586a2f37906f64cd8df3204f35f2d609718a6c8aaac9b",
+      "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+      "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+      "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+      "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+      "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+      "witness_selfcheck.py": "95fd306e7accac2c9fcfef491d8e57b3de3b871580f9b49c7866efc2e8c9b3d6"
+    },
+    "bindings_sha256": "2d80b9fae5e37d0ff3b215c8e24156c5afe64e34d6fd3bb3e7c80a9f49defd28",
+    "native_template_sha256": "2e3c60b7af6cf066f7ebc6fb1012b5e512566f28ec7fa3aa3909d51304d9cbce",
+    "native_template_bytes": 100390,
+    "native_template_static_transport_chars": 30034,
+    "original_transport_bound": 32000,
+    "public_records_archive_sha256": "6f491709785f0f885f08390172bef41df7d56836e3848ae68de9f81023c2ba36"
+  },
+  "closed_finding": {
+    "id": "P2-DYNAMIC-PAYLOAD-HASH-IS-TEMPLATE-ON-ASSEMBLY-FAILURE",
+    "original_OPEN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\independent-workflow-final-binding-review-open.json",
+      "sha256": "ceeecd434633bd40dc59be7ea8f643f9a6bbc026cb793c1ab1c979b8c1853a59"
+    },
+    "old_manifest_sha256": "b994d27f47e9c498227e1a8065f792ccebe1a7095384ede6d4026bfa307c67e9",
+    "old_host_sha256": "ff3e1dd28be02a9a92d6b56e24a618690400459601a857583529cee8206b1e8b",
+    "disposition": "CLOSED on exact e8b074 host/453116 manifest; old sealed ff3e/b994/d3c/OPENceeecd preserved unchanged.",
+    "actual_fix": "assembled_payload_sha initialized None before try; assigned only after assemble(witness,contract) succeeds; operation metadata reads that variable. An assembly failure keeps payload hash None and invocation NOT_STARTED while retaining existing primary/cause/evidence finally. Separate template hash remains correctly attributed.",
+    "independent_inverse_AST": "Only execute changed. Removing precisely the two new assignments and restoring the single old metadata expression yields whole original host module AST exactly. All other functions and behavior held.",
+    "verification_method": "Source-frontier reasoning, independent exact AST inverse, byte/pin/CRC verification and actual Ruff/format/strictMypy1 GREEN. No new runtime or mirrored tests added/claimed for this three-expression metadata-only correction."
+  },
+  "retained_complete_review_evidence": {
+    "R5_effect_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\independent-workflow-review.json",
+      "sha256": "ef9ba3427574e0e23f29db505cd96c517c464fb736c21562cfae7e09d314e956"
+    },
+    "V6_full_new_native_host_read": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\independent-workflow-preliminary-review.json",
+      "sha256": "8534813fa0f0127f5cfa49ec5c8c6f391fa9d7ce187478fb5116a918710dd4d2"
+    },
+    "V6_actual_final_binding_read": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\independent-workflow-final-binding-review-open.json",
+      "sha256": "ceeecd434633bd40dc59be7ea8f643f9a6bbc026cb793c1ab1c979b8c1853a59"
+    },
+    "actual_W_source_review": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-admission-r1/independent-source-review-53273bd3.json",
+      "sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+      "source_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+      "gate_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96"
+    },
+    "actual_W_RETURN": "1bb15f86eb19c27cab0f807c689b3728703c0e4c explicit ALL2 exclusive RootP6; docs-only vs actual reviewed5327, no P7 writer; current detached TOOL5327 binding previously independently verified.",
+    "actual_controls": "Retain current native5f203/control95fd/probe8a actual Linux3/4bc921519ca7c30ac7b84957bc1cc3b2004a2378647e5c44d3f36deaf7246afa (8CRC, own UID1000, CLEAN664, .039s) and prior physical core/namespace/FD controls only at unchanged relevant source scope. No controls replayed or promoted to Root profile/native effect acceptance.",
+    "new_metadata_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-r2-payload-hash\\host-static-final\\STATIC.json",
+      "sha256": "2063fb321cc83affeea6abf31d14656b1717d861bf6235723788b9a8a155286b"
+    },
+    "exact_delta_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-r2-payload-hash\\EXACT-METADATA-DELTA-PROOF.json",
+      "sha256": "274fb37c59d437e98993299929315da8aa9e130841fb0f51a72a27e71bb73abe"
+    },
+    "actual_diff": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-r2-payload-hash\\PAYLOAD-HASH-ONLY.diff",
+      "sha256": "af2ef53fa1210daa9e08b12520c9b9ba769fd005065eeff84d09545e3b256cad"
+    }
+  },
+  "independently_verified_held_context": {
+    "other6_source_files_byte_exact": true,
+    "BINDINGS_byte_exact_2d80": true,
+    "native_template_byte_exact_2e3": true,
+    "retained_public_archive_byte_exact_6f49": true,
+    "actual_all_manifest_source_hashes_match": true,
+    "old_ff3_b994_OPEN_ceeecd_still_exact": true,
+    "genuine_review_adapter": "Actual source2 record fields actual_head/status/findings exact; no new producer, schema or readiness certificate.",
+    "wire_contract": {
+      "format": "linux-gate.target-process-witness.v1",
+      "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
+    },
+    "incident_and_tool_separate": {
+      "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "tool_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
+      "target": "test",
+      "case_run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+      "dev": 19,
+      "ino": 23074372
+    }
+  },
+  "complete_effect_content_limits": [
+    "Content closure covers the fixed P6/test/e694 failed-case disposition only: original real flock/FD/named birth checks, all original public facts/resource preflight, guarded exact prefixes, DATA restoration/legacy preservation, namespace and uncertainty last, marker recovery/primary/cause/timer behavior retained from actual reviewed R5/V6 source.",
+    "W is captured in the SAME original target-check SSH with closed remote target admission, not the later effect SSH. Consumer excludes only exact fresh live numeric W rows with complete before/after chain and verified context; its current effect observer ancestry is independently rechecked. No arbitrary Root/PID/process-name exemption or case actor/group bypass.",
+    "Existing resource30s and distinct final namespace2s clocks and every original current physical refusal remain. No remote fact has been refreshed by this review; current live guards may refuse at a later concrete call.",
+    "Actual dynamic payload bytes/hash and original <32000 transport bound are checked/recorded only after real W capture at call time; template/64-row DATA capacity are not an actual Root witness/native timing result.",
+    "Original public19 archive is canonical reconstruction, not a remote copy; bytes/SHA/20CRC remain unchanged and its live records must still match before effects.",
+    "This record is not an effect/read/retry/SSH authorization, Root decision, qualification receipt, native/default/Source17 budget/whole phase/release/deployment acceptance. Root executor must make any later concrete one-operation decision under existing authority; this reviewer issues none."
+  ],
+  "actions": "Read only exact metadata delta, final manifests/static and existing source/ZIP bytes; independently verified inverse AST and22CRC/bytes. No target import/call, product tests, native/Docker/SSH/network/effects, source edit or parallel sync."
+}

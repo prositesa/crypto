@@ -39,6 +39,8 @@ if 'plan_return_probe' in payload:
     value['plan_return_probe'] = payload['plan_return_probe']
 if 'protection_prelude' in payload:
     value['protection_prelude'] = payload['protection_prelude']
+    prelude = payload['protection_prelude']
+    value['observed_counts'] = {'physical_calls': len(prelude['physical_calls']), 'physical_drops': prelude['physical_drops'], 'retained_jobs': len(prelude['retained_jobs']), 'budget_job_overflow': prelude['budget_job_overflow']}
 if 'step_reconstruction' in payload:
     value['step_reconstruction'] = payload['step_reconstruction']
 if 'finite_cpu_profiles' in payload:

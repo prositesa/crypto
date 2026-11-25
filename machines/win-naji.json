@@ -139,7 +139,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "36f1eca87af9f52295fa9017984f2f5d6f752191",
+ "commit": "170ee24a6361f41cce8f668bd64958a3fe003339",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -61399,6 +61399,181 @@
   },
   {
    "bytes": 86,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 28545,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65195,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 86,
    "path": "cache/integration/frozen/TOOL-P6-TARGET-WITNESS-53273BD3-20261125/.git",
    "reason": "unsafe name"
   },
@@ -62333,16 +62508,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 0,
-   "path": "cache/integration/okx-funding-batch-20261125/official-deploy-r20-capture.stdout.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 344,
-   "path": "cache/integration/okx-funding-batch-20261125/official-deploy-r20-terminal.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 3343,
    "path": "cache/integration/okx-margin-reload-20261125/owned-worktree-final-carrier-okx-margin-reload-20261125.zip",
    "reason": "excluded suffix"
@@ -62423,7 +62588,12 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 679981,
+   "bytes": 3805,
+   "path": "cache/integration/p5-continuity-20261124/bare-native-terminal-20261125/results.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 681613,
    "path": "cache/integration/p5-continuity-20261124/current-v7.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -62436,6 +62606,11 @@
    "bytes": 7470,
    "path": "cache/integration/p5-continuity-20261124/semantic-money-terminal-20261125/results.json",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 105,
+   "path": "cache/integration/p5-continuity-20261124/sync-functional-collector-terminal-20261125/progress.json",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 2973,
@@ -67993,6 +68168,106 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 69378,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/V6-R2-PAYLOAD-HASH-SOURCE.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 81920,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 139264,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 479232,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 98304,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 32768,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 106496,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 110592,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 282624,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 36864,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 49152,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 147456,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 110592,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 69632,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 32768,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 126976,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 466944,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/host-static-final/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5269,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/public-records-before.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash/public-records-before/",
+   "reason": "extracted archive copy"
+  },
+  {
+   "bytes": 78230,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer/V6-TARGET-WITNESS-CUSTODY-SOURCE.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 0,
    "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer/__pycache__/",
    "reason": "excluded directory"
@@ -68156,6 +68431,16 @@
    "bytes": 475136,
    "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer/native-control-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5269,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer/public-records-before.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer/public-records-before/",
+   "reason": "extracted archive copy"
   },
   {
    "bytes": 110592,
@@ -69981,11 +70266,6 @@
    "bytes": 226676,
    "path": "cache/integration/p6-core-trade-native-01a20b61/wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 6126,
-   "path": "cache/integration/p6-critical-executor-01a20b61/v1/CURRENT.json",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 118784,
@@ -90953,6 +91233,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 9716,
+   "path": "cache/integration/run-logs/DIAG-P5-FUNCTIONAL-cd2f96-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 45253,
    "path": "cache/integration/run-logs/DIAG-P5-HD-cf152a-B.zip",
    "reason": "excluded suffix"
@@ -91678,6 +91963,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 7308,
+   "path": "cache/integration/run-logs/DIAG-P7-SAMECHECK6-E919-X86-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 24964282,
    "path": "cache/integration/run-logs/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125.zip",
    "reason": "excluded suffix"
@@ -91870,6 +92160,11 @@
   {
    "bytes": 73009,
    "path": "cache/integration/run-logs/DISPOSE-P6-CORE-PORTAL-E694-R4-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 103603,
+   "path": "cache/integration/run-logs/DISPOSE-P6-CORE-PORTAL-E694-W1-20261125.zip",
    "reason": "excluded suffix"
   },
   {
@@ -255033,6 +255328,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 28100,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-account4-r9-cost-continuation-20261125/source2-attribution-plan/SOURCE2_ATTRIBUTION_PLAN.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 8423,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-b6-startup-diagnostic-proposal-20261125/OFFICIAL_RUNTIME_ARCHIVE.zip",
    "reason": "excluded suffix"
@@ -255343,11 +255643,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2452,
-   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/review_packaging_status.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 1245184,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-admission-r1/static-final/mypy/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -255440,6 +255735,31 @@
   {
    "bytes": 3620,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-delivery-eb3-pre-review/original-archives/PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 254483,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-return-final/P7-TARGET-WITNESS-SOURCE2-RETURN.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5804,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-return-final/original-archives/DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6951,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-return-final/original-archives/DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3624,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-return-final/original-archives/PG-P7-TARGET-WITNESS-53273BD-20261125.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3620,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-return-final/original-archives/PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip",
    "reason": "excluded suffix"
   },
   {
@@ -255863,12 +256183,17 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 991232,
+   "bytes": 46448,
+   "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/SAME-CHECK-WORKFLOW6-RUNTIME.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 999424,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1015808,
+   "bytes": 1019904,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
@@ -255883,7 +256208,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 364544,
+   "bytes": 372736,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
@@ -255893,7 +256218,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 696320,
+   "bytes": 708608,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
@@ -255908,12 +256233,12 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2306048,
+   "bytes": 2322432,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2772992,
+   "bytes": 2785280,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
@@ -255928,7 +256253,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 421888,
+   "bytes": 430080,
    "path": "cache/p7-claude-provider/continuation-20261124/p7-test2-same-check-reader-eb3-20261125/runtime-r1/mypy-cache/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
@@ -270551,13 +270876,13 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "36f1eca87af9f52295fa9017984f2f5d6f752191",
+   "commit": "170ee24a6361f41cce8f668bd64958a3fe003339",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "cd2f96a1968925db00c8653cb79226aacc7e1415",
+   "commit": "698259448fcb55e86d6f1a11cc5bf704ec099238",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -270569,7 +270894,7 @@
   },
   {
    "branch": "codex/p5-coordination-20261124",
-   "commit": "3ab5b67cc19f0ea8141be1b97ab42c06b68eb4be",
+   "commit": "170ee24a6361f41cce8f668bd64958a3fe003339",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
   },
@@ -270725,9 +271050,9 @@
   },
   {
    "branch": "",
-   "commit": "868b66f1afddeed705f2f16d5d83c1055d9f82dc",
+   "commit": "cd2f96a1968925db00c8653cb79226aacc7e1415",
    "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-BARE-868b66-NB"
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FUNCTIONAL-cd2f96-B"
   },
   {
    "branch": "",
@@ -270764,6 +271089,18 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
+  },
+  {
+   "branch": "",
+   "commit": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\READ-P7-SAMECHECK-53273BD-TEST2-20261125"
+  },
+  {
+   "branch": "",
+   "commit": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\TOOL-P6-TARGET-WITNESS-53273BD3-20261125"
   },
   {
    "branch": "codex/okx-funding-batch-20261125",
@@ -270815,7 +271152,7 @@
   },
   {
    "branch": "codex/p7-target-witness-source2-01a20b62",
-   "commit": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+   "commit": "1bb15f86eb19c27cab0f807c689b3728703c0e4c",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-target-witness-source2-01a20b62"
   },
@@ -270917,7 +271254,7 @@
   },
   {
    "branch": "codex/p6-coordination-linear-01a20b61",
-   "commit": "36f1eca87af9f52295fa9017984f2f5d6f752191",
+   "commit": "a165959f98293c0aec8f96d2fc195c9f4b078dbd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-coordination-01a20b61"
   },

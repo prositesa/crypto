@@ -1,0 +1,711 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 03814e7c27..ed02fd0578 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -150,6 +150,7 @@ import gzip
+ import hashlib
+ import importlib.util
+ import io
++import itertools
+ import json
+ import os
+ import re
+@@ -3953,6 +3954,303 @@ def target_answer_problems(
+     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
+ 
+ 
++_TARGET_PROCESS_WITNESS_MARKER: Final = "LINUX-GATE-TARGET-PROCESS "
++_TARGET_PROCESS_WITNESS_LIMIT: Final = 65536
++_TARGET_PROCESS_WITNESS_ID_WIDTH: Final = 4
++_TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT: Final = 64
++_TARGET_PROCESS_WITNESS_SOURCE: Final = r"""
++import json, os, re, select, stat, sys, time
++
++DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++LIMIT = 4096
++STATUS_LIMIT = 65536
++ANCESTOR_LIMIT = 64
++
++class WitnessRefused(ValueError):
++    pass
++
++def require(ok, reason):
++    if not ok:
++        raise WitnessRefused(reason)
++
++def close_all(descriptors, primary):
++    failures = []
++    for descriptor in reversed(descriptors):
++        try:
++            os.close(descriptor)
++        except OSError as error:
++            failures.append(error)
++    if failures:
++        if primary is not None:
++            prior = primary.__cause__
++            raise primary from BaseExceptionGroup(
++                "target witness descriptor retirement", ([prior] if prior else []) + failures)
++        raise BaseExceptionGroup("target witness descriptor retirement", failures)
++
++def active(timer):
++    require(not select.select([timer], [], [], 0)[0], "TARGET_WITNESS_DEADLINE")
++
++def numbers(raw):
++    end = raw.rfind(b")")
++    require(end > 0 and len(raw) <= LIMIT, "TARGET_WITNESS_PROC_STAT")
++    tail = raw[end + 1:].split()
++    require(len(tail) >= 20, "TARGET_WITNESS_PROC_STAT")
++    return {"pid": int(raw.split(b" ", 1)[0]), "ppid": int(tail[1]),
++            "pgid": int(tail[2]), "session": int(tail[3]), "start_ticks": int(tail[19])}
++
++def pidfd_number(pidfd, timer):
++    active(timer)
++    fd = os.open(f"/proc/self/fdinfo/{pidfd}", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        raw = os.read(fd, LIMIT + 1)
++        require(len(raw) <= LIMIT, "TARGET_WITNESS_PIDFD_INFO")
++        rows = [line.partition(b":")[2].strip() for line in raw.splitlines()
++                if line.startswith(b"Pid:")]
++        require(len(rows) == 1, "TARGET_WITNESS_PIDFD_INFO")
++        return int(rows[0])
++    finally:
++        close_all([fd], sys.exception())
++
++def process_from_held(pid, pidfd, directory, timer):
++    active(timer)
++    require(not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
++            "TARGET_WITNESS_PROCESS_ENDED")
++    fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
++    try:
++        before = numbers(os.read(fd, LIMIT + 1))
++    finally:
++        close_all([fd], sys.exception())
++    active(timer)
++    fd = os.open("status", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
++    try:
++        raw = os.read(fd, STATUS_LIMIT + 1)
++        require(len(raw) <= STATUS_LIMIT, "TARGET_WITNESS_STATUS_LIMIT")
++    finally:
++        close_all([fd], sys.exception())
++    credentials = {}
++    for line in raw.splitlines():
++        key, separator, value = line.partition(b":")
++        if key in {b"Uid", b"Gid"}:
++            require(separator and key not in credentials, "TARGET_WITNESS_CREDENTIALS")
++            values = [int(word) for word in value.split()]
++            require(len(values) == 4 and all(value >= 0 for value in values),
++                    "TARGET_WITNESS_CREDENTIALS")
++            credentials[key] = values
++    require(set(credentials) == {b"Uid", b"Gid"}, "TARGET_WITNESS_CREDENTIALS")
++    fd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
++    try:
++        after = numbers(os.read(fd, LIMIT + 1))
++    finally:
++        close_all([fd], sys.exception())
++    active(timer)
++    require(before == after and before["pid"] == pid
++            and not select.select([pidfd], [], [], 0)[0] and pidfd_number(pidfd, timer) == pid,
++            "TARGET_WITNESS_PROCESS_CHANGED")
++    return {**before, "uid": credentials[b"Uid"], "gid": credentials[b"Gid"]}
++
++def boot_id(timer):
++    active(timer)
++    fd = os.open("/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        raw = os.read(fd, 129)
++        value = raw.decode("ascii").strip()
++        require(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value),
++                "TARGET_WITNESS_BOOT")
++        return value
++    finally:
++        close_all([fd], sys.exception())
++
++def namespace_snapshot(directory, opened, timer):
++    active(timer)
++    parent = os.open("ns", DIRECTORY, dir_fd=directory)
++    opened.append(parent)
++    view, held = {}, []
++    for name in ("mnt", "pid", "user"):
++        active(timer)
++        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
++        opened.append(fd)
++        meta = os.fstat(fd)
++        named = os.stat(name, dir_fd=parent)
++        require(stat.S_ISREG(meta.st_mode) and meta.st_ino > 0
++                and (meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino),
++                "TARGET_WITNESS_NAMESPACE")
++        view[name] = {"dev": meta.st_dev, "ino": meta.st_ino}
++        held.append((parent, name, fd))
++    return view, held
++
++def capture():
++    opened, samples = [], []
++    try:
++        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++        opened.append(timer)
++        os.timerfd_settime_ns(timer, initial=2_000_000_000, interval=0)
++        boot = boot_id(timer)
++        self_pid, current = os.getpid(), os.getpid()
++        seen = set()
++        for _ in range(ANCESTOR_LIMIT):
++            active(timer)
++            require(current >= 1 and current not in seen, "TARGET_WITNESS_ANCESTRY")
++            seen.add(current)
++            pidfd = os.pidfd_open(current)
++            opened.append(pidfd)
++            directory = os.open(f"/proc/{current}", DIRECTORY)
++            opened.append(directory)
++            row = process_from_held(current, pidfd, directory, timer)
++            samples.append((current, pidfd, directory, row))
++            if current == 1:
++                break
++            current = row["ppid"]
++        require(samples[-1][0] == 1, "TARGET_WITNESS_ANCESTOR_LIMIT")
++        namespaces, held = namespace_snapshot(samples[0][2], opened, timer)
++        for pid, pidfd, directory, before in samples:
++            active(timer)
++            require(process_from_held(pid, pidfd, directory, timer) == before,
++                    "TARGET_WITNESS_ANCESTRY_CHANGED")
++        for parent, name, fd in held:
++            active(timer)
++            meta, named = os.fstat(fd), os.stat(name, dir_fd=parent)
++            require((meta.st_dev, meta.st_ino) == (named.st_dev, named.st_ino)
++                    == (namespaces[name]["dev"], namespaces[name]["ino"]),
++                    "TARGET_WITNESS_NAMESPACE_CHANGED")
++        require(boot_id(timer) == boot, "TARGET_WITNESS_BOOT_CHANGED")
++        active(timer)
++        return {"format": "linux-gate.target-process-witness.v1",
++                "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED", "boot_id": boot,
++                "self_pid": self_pid, "read_mono_ns": time.monotonic_ns(),
++                "namespaces": namespaces, "ancestry": [row for _, _, _, row in samples]}
++    finally:
++        close_all(opened, sys.exception())
++
++if __name__ == "__main__":
++    try:
++        result = capture()
++    except BaseException as error:
++        reason = str(error) if isinstance(error, WitnessRefused) else None
++        result = {"format": "linux-gate.target-process-witness.v1", "state": "UNOBSERVED",
++                  "error_type": type(error).__name__, "errno": getattr(error, "errno", None),
++                  "reason": reason}
++        print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
++        raise SystemExit(3)
++    print("LINUX-GATE-TARGET-PROCESS " + json.dumps(result, sort_keys=True), flush=True)
++"""
++
++
++def _target_process_witness_command(expected: str) -> str:
++    """Admit the closed target before a self observer in that SAME remote connection."""
++    if expected not in {hostname for _host, hostname in ROUTER_TEST_TARGETS.values()}:
++        raise UsageError("target process witness requires a closed test hostname")
++    observer = shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _TARGET_PROCESS_WITNESS_SOURCE))
++    admission = [
++        f'[ "$(uname -n)" = {shlex.quote(expected)} ]',
++        f'[ "$(id -u)" = {ROUTER_LOGIN_UID} ]',
++        *(
++            f"[ ! -e {shlex.quote(path)} ] && [ ! -L {shlex.quote(path)} ]"
++            for path in ROUTER_PROTECTED
++        ),
++    ]
++    return f"{target_command()} && if {' && '.join(admission)}; then exec {observer}; fi"
++
++
++def _target_process_witness_pairs(rows: list[tuple[str, Any]]) -> dict[str, Any]:
++    value: dict[str, Any] = {}
++    for key, item in rows:
++        if key in value:
++            raise InfraError("target process witness has a duplicate field")
++        value[key] = item
++    return value
++
++
++def _target_process_witness_row(value: object) -> bool:
++    if type(value) is not dict or set(value) != {
++        "pid",
++        "ppid",
++        "pgid",
++        "session",
++        "start_ticks",
++        "uid",
++        "gid",
++    }:
++        return False
++    if any(
++        type(value[key]) is not int or value[key] <= 0
++        for key in ("pid", "pgid", "session", "start_ticks")
++    ):
++        return False
++    if type(value["ppid"]) is not int or value["ppid"] < 0:
++        return False
++    return all(
++        type(value[key]) is list
++        and len(value[key]) == _TARGET_PROCESS_WITNESS_ID_WIDTH
++        and all(type(item) is int and item >= 0 for item in value[key])
++        for key in ("uid", "gid")
++    )
++
++
++def _target_process_witness_namespaces(value: object) -> bool:
++    if type(value) is not dict or set(value) != {"mnt", "pid", "user"}:
++        return False
++    return all(
++        type(row) is dict
++        and set(row) == {"dev", "ino"}
++        and type(row["dev"]) is int
++        and row["dev"] >= 0
++        and type(row["ino"]) is int
++        and row["ino"] > 0
++        for row in value.values()
++    )
++
++
++def _target_process_witness_answer(output: str) -> dict[str, Any]:
++    """Validate one bounded external observation; it grants no ownership or cleanup."""
++    lines = [
++        line.removeprefix(_TARGET_PROCESS_WITNESS_MARKER)
++        for line in output.splitlines()
++        if line.startswith(_TARGET_PROCESS_WITNESS_MARKER)
++    ]
++    if len(lines) != 1 or not lines[0].isascii() or len(lines[0]) > _TARGET_PROCESS_WITNESS_LIMIT:
++        raise InfraError("target process witness is missing, repeated or outside its bound")
++    try:
++        value = json.loads(lines[0], object_pairs_hook=_target_process_witness_pairs)
++    except (ValueError, TypeError) as error:
++        raise InfraError("target process witness is malformed") from error
++    if type(value) is not dict or set(value) != {
++        "format",
++        "state",
++        "boot_id",
++        "self_pid",
++        "read_mono_ns",
++        "namespaces",
++        "ancestry",
++    }:
++        raise InfraError("target process witness fields differ")
++    rows = value["ancestry"]
++    if (
++        value["format"] != "linux-gate.target-process-witness.v1"
++        or value["state"] != "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
++        or type(value["boot_id"]) is not str
++        or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
++        or type(value["self_pid"]) is not int
++        or value["self_pid"] < 1
++        or type(value["read_mono_ns"]) is not int
++        or value["read_mono_ns"] < 1
++        or not _target_process_witness_namespaces(value["namespaces"])
++        or type(rows) is not list
++        or not 1 <= len(rows) <= _TARGET_PROCESS_WITNESS_ANCESTOR_LIMIT
++        or not all(_target_process_witness_row(row) for row in rows)
++    ):
++        raise InfraError("target process witness metadata is not complete")
++    if (
++        rows[0]["pid"] != value["self_pid"]
++        or rows[0]["uid"] != [0, 0, 0, 0]
++        or rows[-1]["pid"] != 1
++        or rows[-1]["ppid"] != 0
++        or len({row["pid"] for row in rows}) != len(rows)
++        or any(row["ppid"] != following["pid"] for row, following in itertools.pairwise(rows))
++    ):
++        raise InfraError("target process witness ancestry is not the checked Root lifetime")
++    return cast("dict[str, Any]", value)
++
++
+ _ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
+ _ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
+ _ROLE_REUSE_INPUT_COUNT: Final = 156
+@@ -6098,10 +6396,19 @@ def write_pack(
+             "refused": dict(sorted(refused.items()))}  # fmt: skip
+ 
+ 
+-def check_target(link: RouterLink, cwd: Path) -> None:
++def check_target(
++    link: RouterLink, cwd: Path, *, process_witness: bool = False
++) -> dict[str, Any] | None:
+     """Refuse the target unless it is the link's test container, answering that target's own host
+     name (``target_command``): before every run, before anything is created there."""
+-    code, output = link.remote(target_command(), cwd=cwd)
++    if type(process_witness) is not bool:
++        raise UsageError("process_witness must be a boolean")
++    command = (
++        _target_process_witness_command(link.target.hostname)
++        if process_witness
++        else target_command()
++    )
++    code, output = link.remote(command, cwd=cwd)
+     problems = target_answer_problems(code, output, expected=link.target.hostname)
+     if problems:
+         raise InfraError(
+@@ -6109,6 +6416,7 @@ def check_target(link: RouterLink, cwd: Path) -> None:
+             f"{link.target.hostname} ({'; '.join(problems)}); the product container is never a "
+             "test target"
+         )
++    return _target_process_witness_answer(output) if process_witness else None
+ 
+ 
+ def check_link(link: RouterLink, job: RouterJob) -> None:
+diff --git a/tests/unit/scaffold/test_linux_gate_router.py b/tests/unit/scaffold/test_linux_gate_router.py
+index ce591cffc1..5ba2011295 100644
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -22,6 +22,7 @@ import json
+ import os
+ import py_compile
+ import re
++import select
+ import shlex
+ import shutil
+ import signal
+@@ -60,6 +61,8 @@ from scripts.linux_gate import (
+ )
+ 
+ from tests.conftest import PROJECT_ROOT
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.scaffold.test_hypothesis import run_bounded
+ from tests.unit.scaffold.test_linux_si9_root_control import derivative_fixture
+ 
+ LABEL = "L1"
+@@ -454,6 +457,343 @@ def test_only_the_test_container_without_product_data_is_a_target(
+     assert gate.target_answer_problems(code, output) == problems
+ 
+ 
++def _literal_target_process_witness() -> dict[str, Any]:
++    """Schema DATA only: literal Root rows are never native-profile evidence."""
++    rows = [
++        {
++            "pid": 17,
++            "ppid": 1,
++            "pgid": 17,
++            "session": 17,
++            "start_ticks": 2,
++            "uid": [0, 0, 0, 0],
++            "gid": [0, 0, 0, 0],
++        },
++        {
++            "pid": 1,
++            "ppid": 0,
++            "pgid": 1,
++            "session": 1,
++            "start_ticks": 1,
++            "uid": [0, 0, 0, 0],
++            "gid": [0, 0, 0, 0],
++        },
++    ]
++    return {
++        "format": "linux-gate.target-process-witness.v1",
++        "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED",
++        "boot_id": "00000000-0000-0000-0000-000000000000",
++        "self_pid": 17,
++        "read_mono_ns": 1,
++        "namespaces": {name: {"dev": 4, "ino": 1} for name in ("mnt", "pid", "user")},
++        "ancestry": rows,
++    }
++
++
++def _target_process_answer(value: object) -> str:
++    return gate._TARGET_PROCESS_WITNESS_MARKER + json.dumps(value) + "\n"
++
++
++def test_target_process_witness_default_retains_original_command_return_and_single_call(
++    tmp_path: Path,
++) -> None:
++    calls: list[tuple[Sequence[str], int]] = []
++
++    def runner(
++        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
++    ) -> tuple[int, str]:
++        assert cwd == tmp_path
++        assert log is None
++        calls.append((argv, timeout_s))
++        return 0, TEST_CONTAINER
++
++    link = RouterLink(TARGET, "ssh", "scp", runner)
++    assert gate.check_target(link, tmp_path) is None
++    assert len(calls) == 1
++    assert calls[0][0] == gate.ssh_argv(TARGET, "ssh", gate.remote_command(gate.target_command()))
++    assert calls[0][1] == gate.QUICK_TIMEOUT_S == 120
++
++
++def test_target_process_witness_uses_same_single_check_and_original_validation(
++    tmp_path: Path,
++) -> None:
++    calls: list[tuple[Sequence[str], int]] = []
++    value = _literal_target_process_witness()
++
++    def runner(
++        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
++    ) -> tuple[int, str]:
++        assert cwd == tmp_path
++        assert log is None
++        calls.append((argv, timeout_s))
++        return 0, TEST_CONTAINER + _target_process_answer(value)
++
++    assert (
++        gate.check_target(RouterLink(TARGET, "ssh", "scp", runner), tmp_path, process_witness=True)
++        == value
++    )
++    assert len(calls) == 1
++    assert calls[0][1] == 120
++    command = calls[0][0][-1]
++    prefix = gate.remote_command(gate.target_command()) + " && if "
++    assert command.startswith(prefix)
++    admission, separator, observer = command.removeprefix(prefix).partition("; then exec ")
++    assert separator
++    assert '[ "$(uname -n)" = trader-test ]' in admission
++    assert '[ "$(id -u)" = 0 ]' in admission
++    for path in gate.ROUTER_PROTECTED:
++        assert f"[ ! -e {shlex.quote(path)} ] && [ ! -L {shlex.quote(path)} ]" in admission
++    assert observer.endswith("; fi")
++    executable = shlex.split(observer.removesuffix("; fi"))
++    assert executable[:5] == [gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
++    assert len(executable) == 6
++    ast.parse(executable[-1])
++    assert calls[0][0][:-1] == gate.ssh_argv(TARGET, "ssh", "unused")[:-1]
++
++
++@pytest.mark.parametrize("dangling", [False, True])
++def test_actual_target_negative_admission_precedes_observer(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    dangling: bool,
++) -> None:
++    """The real old print-only negative enters the observer; the repaired check never does."""
++    protected = tmp_path / "product-data"
++    if dangling:
++        protected.symlink_to(tmp_path / "not-present")
++    else:
++        protected.touch()
++    monkeypatch.setattr(gate, "ROUTER_PROTECTED", (str(protected),))
++    observer = shlex.join(
++        (gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c", gate._TARGET_PROCESS_WITNESS_SOURCE)
++    )
++    before = f"{gate.target_command()} && exec {observer}"
++    after = gate._target_process_witness_command("trader-test")
++    old = run_bounded(
++        ["/bin/sh", "-c", before],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    fixed = run_bounded(
++        ["/bin/sh", "-c", after],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert old.returncode == fixed.returncode == 0
++    old_lines = old.stdout.splitlines()
++    original = next(line for line in old_lines if line.startswith(gate.TARGET_MARKER))
++    assert str(protected) in original
++    assert gate.target_answer_problems(0, original, expected="trader-test")
++    observed = next(
++        line for line in old_lines if line.startswith(gate._TARGET_PROCESS_WITNESS_MARKER)
++    )
++    value = json.loads(observed.removeprefix(gate._TARGET_PROCESS_WITNESS_MARKER))
++    assert value["state"] == "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
++    assert value["ancestry"][0]["uid"][:3] == list(os.getresuid())
++    assert fixed.stdout.splitlines() == [original]
++    assert gate._TARGET_PROCESS_WITNESS_MARKER not in fixed.stdout
++    assert gate.target_answer_problems(fixed.returncode, fixed.stdout, expected="trader-test")
++
++
++@pytest.mark.parametrize(
++    ("code", "answer"),
++    [
++        (255, TEST_CONTAINER),
++        (0, f"{gate.TARGET_MARKER}trader-vps 0\n"),
++        (0, f"{gate.TARGET_MARKER}trader-test 1000\n"),
++        (0, f"{gate.TARGET_MARKER}trader-test 0 /data/tape\n"),
++    ],
++)
++def test_target_negative_validation_cannot_be_overridden_by_process_witness(
++    tmp_path: Path,
++    code: int,
++    answer: str,
++) -> None:
++    def runner(
++        argv: Sequence[str], *, cwd: Path, timeout_s: int, log: Path | None = None
++    ) -> tuple[int, str]:
++        assert argv[0] == "ssh"
++        assert cwd == tmp_path
++        assert timeout_s == 120
++        assert log is None
++        return code, answer + _target_process_answer(_literal_target_process_witness())
++
++    with pytest.raises(gate.InfraError, match="refused target"):
++        gate.check_target(RouterLink(TARGET, "ssh", "scp", runner), tmp_path, process_witness=True)
++
++
++@pytest.mark.parametrize("fault", ["self", "parent", "uid", "namespace", "missing", "extra"])
++def test_target_process_witness_rejects_incomplete_or_changed_schema(fault: str) -> None:
++    value = _literal_target_process_witness()
++    if fault == "self":
++        value["self_pid"] += 1
++    elif fault == "parent":
++        value["ancestry"][0]["ppid"] += 1
++    elif fault == "uid":
++        value["ancestry"][0]["uid"] = [1000] * 4
++    elif fault == "namespace":
++        value["namespaces"]["pid"]["ino"] = True
++    elif fault == "missing":
++        del value["read_mono_ns"]
++    else:
++        value["private_payload"] = "UNIT_DO_NOT_ECHO"
++    with pytest.raises(gate.InfraError) as caught:
++        gate._target_process_witness_answer(_target_process_answer(value))
++    assert "UNIT_DO_NOT_ECHO" not in str(caught.value)
++
++
++def test_target_process_witness_rejects_duplicate_missing_and_oversize_records() -> None:
++    valid = _target_process_answer(_literal_target_process_witness())
++    duplicate_key = valid.replace('"self_pid": 17', '"self_pid": 17, "self_pid": 17')
++    for text in (
++        "",
++        valid + valid,
++        duplicate_key,
++        gate._TARGET_PROCESS_WITNESS_MARKER + "x" * 65537,
++    ):
++        with pytest.raises(gate.InfraError):
++            gate._target_process_witness_answer(text)
++
++
++def _target_process_witness_scope() -> dict[str, Any]:
++    scope: dict[str, Any] = {"__name__": "target_process_witness_unit"}
++    exec(  # noqa: S102 -- The fixed official observer literal, no caller code or native profile.
++        compile(gate._TARGET_PROCESS_WITNESS_SOURCE, "<target-process-witness-test>", "exec"), scope
++    )
++    return scope
++
++
++def test_actual_target_witness_own_child_session_pidfd_and_complete_ancestry() -> None:
++    script = (
++        "import json,os\n"
++        "scope={'__name__':'target_process_witness_unit'}\n"
++        f"exec({gate._TARGET_PROCESS_WITNESS_SOURCE!r},scope)\n"
++        "value=scope['capture']()\n"
++        "assert value['self_pid']==os.getpid()==os.getsid(0)==os.getpgrp()\n"
++        "assert value['ancestry'][0]['uid'][:3]==list(os.getresuid())\n"
++        "print(json.dumps(value))\n"
++    )
++    done = run_bounded(
++        [sys.executable, "-I", "-S", "-B", "-c", script],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert done.returncode == 0, done.stderr
++    value = json.loads(done.stdout)
++    rows = value["ancestry"]
++    assert value["state"] == "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"
++    assert rows[0]["pid"] == rows[0]["pgid"] == rows[0]["session"] == value["self_pid"]
++    assert rows[-1]["pid"] == 1
++    assert rows[-1]["ppid"] == 0
++    assert all(row["ppid"] == following["pid"] for row, following in itertools.pairwise(rows))
++    assert len({row["pid"] for row in rows}) == len(rows)
++    assert (
++        value["boot_id"]
++        == Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
++    )
++    for name, identity in value["namespaces"].items():
++        real = (Path("/proc/self/ns") / name).stat()
++        assert identity == {"dev": real.st_dev, "ino": real.st_ino}
++    assert set(value) == {
++        "format",
++        "state",
++        "boot_id",
++        "self_pid",
++        "read_mono_ns",
++        "namespaces",
++        "ancestry",
++    }
++
++
++def test_actual_target_witness_expired_timer_refuses_during_full_capture() -> None:
++    scope = _target_process_witness_scope()
++    original = scope["namespace_snapshot"]
++
++    def expire(directory: int, opened: list[int], timer: int) -> object:
++        value = original(directory, opened, timer)
++        os.timerfd_settime_ns(timer, initial=1, interval=0)
++        assert select.select([timer], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000)[0]
++        return value
++
++    scope["namespace_snapshot"] = expire
++    with pytest.raises(scope["WitnessRefused"], match="TARGET_WITNESS_DEADLINE"):
++        scope["capture"]()
++
++
++def test_actual_target_witness_close_attempts_all_fds_and_preserves_primary() -> None:
++    scope = _target_process_witness_scope()
++    reader, writer = os.pipe()
++    os.close(reader)
++    primary = ValueError("UNIT_PRIMARY")
++    prior = RuntimeError("UNIT_PRIOR")
++    primary.__cause__ = prior
++    with pytest.raises(ValueError, match="UNIT_PRIMARY") as caught:
++        scope["close_all"]([reader, writer], primary)
++    assert caught.value is primary
++    cause = primary.__cause__
++    assert isinstance(cause, BaseExceptionGroup)
++    assert cause.exceptions[0] is prior
++    assert any(isinstance(error, OSError) for error in cause.exceptions[1:])
++    with pytest.raises(OSError, match="Bad file descriptor"):
++        os.fstat(writer)
++
++
++def test_actual_target_witness_changed_ancestor_refuses_without_uid_or_pid_mock() -> None:
++    # A session-owned subreaper retains both real descendants. Its middle child exits only
++    # after capture sampled the complete old ancestry; it then acknowledges the real reparent.
++    script = (
++        "import ctypes,json,os,select,sys\n"
++        "assert ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0\n"
++        "request_r,request_w=os.pipe(); ack_r,ack_w=os.pipe(); info_r,info_w=os.pipe()\n"
++        "middle=os.fork()\n"
++        "if middle==0:\n"
++        " os.close(ack_w); os.close(info_r)\n"
++        " observer=os.fork()\n"
++        " if observer==0:\n"
++        "  os.close(request_r); os.close(info_w)\n"
++        "  scope={'__name__':'target_process_witness_unit'}\n"
++        f"  exec({gate._TARGET_PROCESS_WITNESS_SOURCE!r},scope)\n"
++        "  original=scope['namespace_snapshot']\n"
++        "  def reparent(directory,opened,timer):\n"
++        "   value=original(directory,opened,timer)\n"
++        "   assert os.write(request_w,b'R')==1\n"
++        f"   assert select.select([ack_r],[],[],{FUNCTIONAL_JOURNAL_WAIT_MS / 1000})[0]\n"
++        "   assert os.read(ack_r,1)==b'A'\n"
++        "   return value\n"
++        "  scope['namespace_snapshot']=reparent\n"
++        "  try:\n"
++        "   scope['capture']()\n"
++        "  except scope['WitnessRefused'] as error:\n"
++        "   print(json.dumps({'reason':str(error),'actual_pid':os.getpid(),"
++        "'actual_ppid':os.getppid(),'actual_uid':os.getuid()}),flush=True)\n"
++        "   os._exit(0)\n"
++        "  os._exit(2)\n"
++        " os.close(request_w); os.close(ack_r)\n"
++        " os.write(info_w,str(observer).encode('ascii')); os.close(info_w)\n"
++        f" assert select.select([request_r],[],[],{FUNCTIONAL_JOURNAL_WAIT_MS / 1000})[0]\n"
++        " assert os.read(request_r,1)==b'R'\n"
++        " os._exit(0)\n"
++        "os.close(request_r); os.close(request_w); os.close(ack_r); os.close(info_w)\n"
++        "observer=int(os.read(info_r,64)); os.close(info_r)\n"
++        "assert os.waitpid(middle,0)==(middle,0)\n"
++        "assert os.write(ack_w,b'A')==1; os.close(ack_w)\n"
++        "assert os.waitpid(observer,0)==(observer,0)\n"
++    )
++    done = run_bounded(
++        [sys.executable, "-I", "-S", "-B", "-c", script],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
++    )
++    assert done.returncode == 0, done.stderr
++    value = json.loads(done.stdout)
++    assert value["reason"] == "TARGET_WITNESS_ANCESTRY_CHANGED"
++    assert value["actual_uid"] == os.getuid()
++
++
+ def test_the_router_side_checks_its_own_host_name_and_product_data(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:

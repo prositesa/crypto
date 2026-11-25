@@ -125,8 +125,13 @@ tool-selected delta; an unchanged input does not receive another historical proo
    actual23d09/base18f9 adds only the expected reader, preserves208 otherasserts
    and passes original fullPG/tool-selected B12 x86263PASS/Aempty; archive83ca2b74
    and parentdb3d9558 prove actual source/receipt/ownedcleanup. Docs-only545a8090
-   returns sharedtest P6; property Root P7. OldB19 remainsRED, fullphase/native
-   obligations remainOPEN, all writer/HUMAN guards stay held.
+   returns sharedtest P6; property Root P7. Native exact545/base18f9 then passed
+   fullPG/B12 ontest2:263PASS503.91s/Aempty/archivec26c84bd/parentca5957a3.
+   Source/index/officialownedcleanup and freshremote/scratchB/freezeabsence held;
+   threepublicloadpoints recorded withoutpeak/timingcredit. test2 isreleased.
+   OldR8WT removednormally afterarchive/remote/adoption proofs, dispositionea9ccc8c;
+   refs/evidence remain. OldB19 staysRED. Wholecurrentnative/vendor/phase obligations
+   remainOPEN, all writer/HUMAN guards stay held.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

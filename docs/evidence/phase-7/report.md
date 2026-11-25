@@ -12,8 +12,17 @@ the original full pre-gate and complete tool-selected B12 passed263 tests with
 zero other outcomes; A is literally empty. Archive `83ca2b74` and parent
 `db3d9558` verify source/index identity, all12 archive members and owned frozen
 cleanup. Clean pushed docs-only Return `545a8090` returns the shared reader test
-to P6; property custody stays Root P7. This is current affected x86 qualification,
-not whole-phase acceptance. The old B19 result remains RED.
+to P6; property custody stays Root P7. The original full pre-gate and tool-selected
+native B12 then passed263 on exact `545a8090`/test2/aarch64/Python3.14.8 in503.91s,
+zero other outcomes, A empty. Archive `c26c84bd` has15 byte-verified CRC members;
+parent `ca5957a3` confirms source/index identity, official removal and fresh absence
+of the owned remote run, scratchB and frozen worktree. Before/during/after public
+load points were3.76/3.91/3.28,3.95/3.97/3.45 and3.58/4.03/3.71, respectively;
+these establish contemporaneous load, without a peak or controlled timing claim.
+No P7 native job remains. The old R8 source worktree was also removed normally
+after archive/clean/remote/adoption proofs; disposition `ea9ccc8c` retains all refs
+and evidence. Current account affected x86/native acceptance is complete; whole
+phase acceptance remains OPEN. The old B19 result remains RED.
 
 P6's current ordinary union `f810e5d8` includes actual P5 projection corrections;
 its same integrated review and normal-main static are in progress. The prepared

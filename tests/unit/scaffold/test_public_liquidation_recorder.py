@@ -7,6 +7,7 @@ import asyncio
 import base64
 import contextlib
 import gzip
+import hashlib
 import json
 import os
 import shutil
@@ -32,6 +33,12 @@ if TYPE_CHECKING:
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 STAMP = 1795563000000
+OBSERVED_OKX_MARGIN_RAW = (
+    b'{"arg":{"channel":"liquidation-orders","instType":"MARGIN"},"data":'
+    b'[{"details":[{"bkLoss":"0","bkPx":"0","ccy":"","posSide":"net",'
+    b'"side":"sell","sz":"1.071","ts":"1795572039158"}],"instFamily":"EIGEN-USDT",'
+    b'"instId":"EIGEN-USDT","instType":"MARGIN","uly":"EIGEN-USDT"}]}'
+)
 
 
 def clock() -> liquidation.Clock:
@@ -224,6 +231,16 @@ def test_okx_margin_missing_currency_is_not_counted_as_liquidation() -> None:
 
 
 @pytest.mark.parametrize(
+    "invalid", [None, 0, False, [], {}], ids=["null", "integer", "boolean", "array", "object"]
+)
+def test_observed_okx_margin_nonstring_currency_is_rejected(invalid: object) -> None:
+    frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
+    frame["data"][0]["details"][0]["ccy"] = invalid
+    with pytest.raises((ValueError, TypeError)):
+        liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
+
+
+@pytest.mark.parametrize(
     ("field", "invalid"), [("T", True), ("S", "buy"), ("v", "NaN"), ("p", "0"), ("s", "ETHUSDT")]
 )
 def test_bybit_external_row_failures_never_become_valid_liquidations(
@@ -330,6 +347,65 @@ def test_real_socket_retains_malformed_bytes_then_durably_records_valid_liquidat
         assert valid["source_timestamps_ms"] == (
             [STAMP] if venue == "bybit" else [STAMP + 1, STAMP]
         )
+
+    asyncio.run(exercise())
+
+
+def test_observed_okx_margin_empty_currency_reaches_durable_gzip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Exact text frame retained from the real production public feed, not the decoder.
+    assert hashlib.sha256(OBSERVED_OKX_MARGIN_RAW).hexdigest() == (
+        "cdb5d380f9c564bda776e74f07bde1a107bcb8756a8ae4b01a66ba51a6029455"
+    )
+    frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
+    room(monkeypatch)
+    spec = liquidation.Subscription("okx", "all")
+
+    async def exercise() -> None:
+        classified = asyncio.Event()
+        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+
+        async def emit(area: str, row: dict[str, Any]) -> None:
+            await buffer.emit(area, row)
+            if row["kind"] in ("liquidations", "invalid_frame"):
+                classified.set()
+
+        async def peer(ws: ServerConnection) -> None:
+            await acknowledge(ws, "okx")
+            await ws.send(OBSERVED_OKX_MARGIN_RAW.decode("utf-8"))
+            await ws.wait_closed()
+
+        async with (
+            websockets.serve(peer, "127.0.0.1", 0) as server,
+            connector(server)(spec) as socket,
+        ):
+            task = asyncio.create_task(
+                liquidation.session(
+                    spec,
+                    socket,
+                    emit,
+                    liquidation.Clock(lambda: 1795572041634, shared.monotonic_s),
+                )
+            )
+            try:
+                await asyncio.wait_for(classified.wait(), WAIT_S)
+                await buffer.flush()
+            finally:
+                await cancel(task)
+        stored = rows(tmp_path)
+        invalid = [row for row in stored if row["kind"] == "invalid_frame"]
+        assert not invalid, invalid
+        valid = [row for row in stored if row["kind"] == "liquidations"]
+        assert len(valid) == 1
+        assert valid[0]["data"] == frame
+        assert valid[0]["source_timestamps_ms"] == [1795572039158]
+        assert valid[0]["ts"] == 1795572041634
+        assert valid[0]["complete_market_coverage"] is False
+        detail = valid[0]["data"]["data"][0]["details"][0]
+        assert detail["ccy"] == ""
+        assert detail["sz"] == "1.071"
+        assert detail["bkPx"] == "0"
 
     asyncio.run(exercise())
 

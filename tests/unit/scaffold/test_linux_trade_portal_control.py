@@ -911,3 +911,63 @@ def test_original_supported_parent_constructor_still_returns_its_actual_held_ino
     finally:
         _retire_test_fds([descriptor], {descriptor: identity})
     assert _fds() == before
+
+
+def test_protected_auxiliary_helpers_load_with_cached_partial_regular_tests_package(
+    tmp_path: Path,
+) -> None:
+    """Actual protected helpers/imports, never their Root-only positive controls."""
+    control = gate._trade_portal_control_module()
+    root = Path(__file__).resolve().parents[3]
+    partial = tmp_path / "public-export"
+    for relative in control.EXPORT_SOURCE:
+        if relative.startswith("tests/"):
+            target = partial / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((root / relative).read_bytes())
+    assert not (partial / "tests/unit/scaffold").exists()
+    assert not (partial / "tests/unit/dash").exists()
+    program = r"""
+import importlib, importlib.util, sys
+from pathlib import Path
+root, partial = map(Path, sys.argv[1:])
+sys.path.insert(0, str(partial))
+import tests, tests.unit
+before = (list(tests.__path__), list(tests.unit.__path__))
+# Restoring sys.path does not replace the cached regular packages' __path__.
+sys.path[:0] = [str(root), str(root / "src")]
+for name, missing in (
+    ("tests.unit.scaffold.test_linux_trade_portal_control", "tests.unit.scaffold"),
+    ("tests.unit.dash.test_server_inherited_tls", "tests.unit.dash"),
+):
+    try:
+        importlib.import_module(name)
+    except ModuleNotFoundError as error:
+        assert error.name == missing
+    else:
+        raise AssertionError("partial regular package unexpectedly found protected helper")
+spec = importlib.util.spec_from_file_location(
+    "_actual_closed_portal", root / "scripts/linux_trade_portal_control.py"
+)
+assert spec is not None and spec.loader is not None
+control = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = control
+spec.loader.exec_module(control)
+windows, tls = control._auxiliary_modules()
+assert callable(windows.run_native_data_controls)
+assert callable(tls.run_native_fd7_controls)
+assert Path(windows.__file__).resolve() == (
+    root / "tests/unit/scaffold/test_linux_trade_portal_control.py"
+)
+assert Path(tls.__file__).resolve() == root / "tests/unit/dash/test_server_inherited_tls.py"
+assert before == (list(tests.__path__), list(tests.unit.__path__))
+print("PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED")
+"""
+    from tests.support.owned_subprocess import run_owned  # noqa: PLC0415 -- Test-only runner must not be imported by the native protected helper.
+
+    result = run_owned(
+        (sys.executable, "-I", "-B", "-c", program, str(root), str(partial)),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED"

@@ -1,0 +1,76 @@
+{
+  "label": "P5-REPAIRS-9c614f-A",
+  "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-A failed with exit 1",
+    "failed: tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+    "failed: tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+    "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "started_utc": "2026-11-25T13:57:44.043108+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 426228,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 71.0,
+      "tail": "{\"files\": 2708, \"directories\": 205, \"skipped\": 0}",
+      "files": 2708,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 1,
+      "seconds": 560.2,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 276
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+            "kind": "failed",
+            "fingerprint": "dc46252a79c84a5e3abb96e221499211673ad5f3a1fce502528158fca891715e",
+            "lines": [
+              "E   assert {}",
+              "E    +  where {} = _EconomicBinding(records_ref=<weakref at 0x?; to 'trader.sys.service.paper_order_records.NativePaperOrderRecords' at 0x?>, plans_ref=<weakref at 0x?; to 'trader.sys.service.paper_plans.NativePaperPlans' at 0x?>, owners=_Owners(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSour",
+              "E    +    where _EconomicBinding(records_ref=<weakref at 0x?; to 'trader.sys.service.paper_order_records.NativePaperOrderRecords' at 0x?>, plans_ref=<weakref at 0x?; to 'trader.sys.service.paper_plans.NativePaperPlans' at 0x?>, owners=_Owners(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource "
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+            "kind": "failed",
+            "fingerprint": "215cce6214aea101ad03459484944495e409f1d05a0f3bc9d1d53f220a6fa988",
+            "lines": [
+              "E   Failed: DID NOT RAISE NativePaperFinancialUnavailableError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+            "kind": "failed",
+            "fingerprint": "36163c1224a5b21b1d40bb7dad664718779f2881588b48dfbd66a04d3677b6a0",
+            "lines": [
+              "E   AssertionError: assert 'READY' == 'HELD'",
+              "E",
+              "E     - HELD",
+              "E     + READY"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

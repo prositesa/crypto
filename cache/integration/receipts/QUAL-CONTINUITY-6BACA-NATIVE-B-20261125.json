@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
+ "label": "QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
+  "--target",
+  "test3",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py",
+  "tests/unit/scaffold/test_venues_fullspeed.py",
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T14:00:56Z",
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "tree": "76f6493db55c5a19f713e69cee6a942a6723032f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2529,
+  "tracked_index_sha256": "f12ce4e738019b8f0ebc2d502d5cd007b561ecd9f67bd2a4577ba32a9971d8a2"
+ },
+ "after": null,
+ "scope": {
+  "base": "62abd01b8104471fefcca1ac868e94a366d389b4",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py",
+   "tests/unit/scaffold/test_venues_fullspeed.py",
+   "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+  ],
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 466800
+}

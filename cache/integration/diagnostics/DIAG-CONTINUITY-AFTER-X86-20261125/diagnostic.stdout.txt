@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_tape_statistics_focus.py tests/unit/scaffold/test_venues_fullspeed.py
+............                                                             [100%]
+12 passed in 20.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T13:42:24.538389+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 146032, "steps": {"snapshot": {"exit": 0, "seconds": 24.0, "tail": "{\"files\": 2530, \"directories\": 205, \"skipped\": 0}", "files": 2530, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 21.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 12}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-CONTINUITY-AFTER-X86-20261125: pytest-B

@@ -1,0 +1,84 @@
+{
+  "status": "ACTUAL12FF_METADATA_APPLICABILITY_ONLY_NO_PLAN_RUNTIME_OR_EXECUTION",
+  "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+  "base": "5dd9b156a62c0e624ffef0687a38d1f55cf83f0c",
+  "retained4aec": "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+  "cwd_source3": [
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_brain_b6_worker_cwd.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "all_outside_cwd3_and_docs_exact5dd9": true,
+  "non_doc_changed_vs4aec": [
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_brain_b6_worker_cwd.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "separate_inherited_test_only_delta_vs4aec": [
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "all_non_docs_exact_bb119": false,
+  "default_core_portal_caller_and_helpers_whole_blobs_held": [
+    "scripts/linux_trade_portal_control.py",
+    "scripts/linux_default_ca_control.py",
+    "scripts/linux_trade_portal_data.py",
+    "scripts/linux_gate.py"
+  ],
+  "original_reviewed_build_rows_gitmode_blob_held_count": 346,
+  "new_build_wheel_or_payload_read": false,
+  "workflow_definition_inverse": {
+    "native_courier.py": {
+      "definitions_AST_exact": [
+        "_copy_native_records",
+        "_json",
+        "_one_summary",
+        "_write",
+        "fixed_arguments",
+        "plan"
+      ],
+      "changed_only_prep_label": [
+        "run"
+      ]
+    },
+    "native_bindings.py": {
+      "definitions_AST_exact": [
+        "Clock",
+        "_UTC",
+        "observe_load",
+        "verify_terminal"
+      ],
+      "changed_only_prep_label": []
+    },
+    "run_current_diagnostic.py": {
+      "definitions_AST_exact": [
+        "LoadOwner",
+        "_load",
+        "_raise_lifetime_failures",
+        "_retirement_unknown",
+        "main"
+      ],
+      "changed_only_prep_label": [
+        "run"
+      ]
+    },
+    "native_timing_projection.py": {
+      "definitions_AST_exact": [
+        "_difference",
+        "_lookup",
+        "_pointer",
+        "_raw",
+        "project_timing"
+      ],
+      "changed_only_prep_label": []
+    }
+  },
+  "old91_130_component_facts": "RETAINED_ORIGINAL_HEADS_ONLY_NO_CURRENT_WHOLE_PROMOTION",
+  "actual_current_A1": "QUAL-P6-CWD-12FF-A-20261125 GREEN3 originalreceipt/9b88 archive; B13 runtime UNRUN knownHYG",
+  "source_scoped_CWD_review": "8745 source3 CODEa24; no native/whole phase grant",
+  "target_HELD": true,
+  "actual_retirement_result_supplied": false,
+  "preparation_hold_before_workflow_import_freeze_observer_SSH": true,
+  "no_PLAN_test_native_SSH_freeze_sync": true
+}

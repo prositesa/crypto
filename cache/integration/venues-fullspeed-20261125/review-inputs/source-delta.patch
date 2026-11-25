@@ -1,0 +1,882 @@
+diff --git a/deploy/router/tape_recorder.py b/deploy/router/tape_recorder.py
+index acbd3269ea..aac1b76b97 100644
+--- a/deploy/router/tape_recorder.py
++++ b/deploy/router/tape_recorder.py
+@@ -15,8 +15,9 @@ records them from today until the program's own Phase 3 hub runs on the router a
+   so counts are lower bounds.
+   One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
+ * futures statistics for every TRADING USD-M perpetual: openInterestHist, takerlongshortRatio and
+-  basis at period 5m. The first pass backfills the 30 days Binance still has; afterwards each
+-  symbol is refreshed every hour. Rows are appended once each (deduplicated by timestamp).
++  basis at period 5m. The first pass uses a conservative 29-day backfill window. Full sweeps
++  target an hourly cadence; during long sweeps BTCUSDT and ETHUSDT are also checked when due
++  between statistics requests. Rows are appended once each (deduplicated by timestamp).
+ 
+ * spreads: the best bid and ask of every USD-M and COIN-M contract every 5 minutes (books/um,
+ books/cm);
+@@ -115,7 +116,7 @@ from typing import (
+ )
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
++    from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Sequence
+     from email.message import Message
+ 
+ try:
+@@ -834,7 +835,13 @@ class MetricFile:
+         return True
+ 
+ 
+-async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], MetricFile]) -> int:
++async def poll_symbol(
++    pacer: Pacer,
++    symbol: str,
++    files: dict[tuple[str, str], MetricFile],
++    *,
++    on_page: Callable[[], Awaitable[None]] | None = None,
++) -> int:
+     added = 0
+     for metric, (path, key, extra) in METRICS.items():
+         mf = files.setdefault((metric, symbol), MetricFile(metric, symbol))
+@@ -858,11 +865,15 @@ async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], Me
+             } | extra
+             body = await fetch(pacer, path, params)
+             if not isinstance(body, list):
++                if on_page is not None:
++                    await on_page()
+                 break  # an error or a rate-limit pause: the next pass retries from mf.last
+             added += mf.append([r for r in body if isinstance(r, dict)])
+             start = (
+                 end + 1
+             )  # an empty window (no data yet, for example before a listing) is skipped
++            if on_page is not None:
++                await on_page()
+     return added
+ 
+ 
+@@ -874,11 +885,33 @@ async def poll_statistics(stop: asyncio.Event) -> None:
+         symbols = await perpetual_symbols(pacer)
+         symbols.sort(key=lambda symbol: (symbol not in {"BTCUSDT", "ETHUSDT"}, symbol))
+         added = 0
++        focus = tuple(symbol for symbol in ("BTCUSDT", "ETHUSDT") if symbol in symbols)
++        focus_due = began + REFRESH_S
++
++        async def refresh_focus_if_due(focus_symbols: tuple[str, ...] = focus) -> None:
++            nonlocal added, focus_due
++            observed = time.monotonic()  # noqa: TID251 -- Existing archival pacing clock; share one sequential statistics writer.
++            if stop.is_set() or observed < focus_due:
++                return
++            focus_due = observed + REFRESH_S
++            for focus_symbol in focus_symbols:
++                if stop.is_set():
++                    break
++                try:
++                    # No hook on focus calls: retain one writer without recursive scheduling.
++                    added += await poll_symbol(pacer, focus_symbol, files)
++                except (OSError, ValueError, TypeError) as exc:
++                    log.warning("statistics %s: %s: %s", focus_symbol, type(exc).__name__, exc)
++
+         for symbol in symbols:
+             if stop.is_set():
+                 break
+             try:
+-                added += await poll_symbol(pacer, symbol, files)
++                await refresh_focus_if_due()
++                if symbol in focus:
++                    added += await poll_symbol(pacer, symbol, files)
++                else:
++                    added += await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
+             except (OSError, ValueError, TypeError) as exc:
+                 log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
+         log.info(
+diff --git a/deploy/router/venues.py b/deploy/router/venues.py
+index 0720994de0..e481dbcfab 100644
+--- a/deploy/router/venues.py
++++ b/deploy/router/venues.py
+@@ -19,8 +19,8 @@ manifests
+ verified)
+     python -I venues.py sync                      every enabled venue: refresh, then fetch only
+ what is new
+-    python -I venues.py loop                      sync every day at 16:00 UTC (survives a failed
+-night)
++    python -I venues.py loop                      sync now, then throughout the day (survives a
++failed pass)
+     python -I venues.py --selftest                offline self-check (no network, no lock,
+ nothing under ROOT)
+ 
+@@ -91,7 +91,7 @@ file truncated first), so a stop step can read the pids (kr-design LA-KR6). Keys
+ would leave
+ ROOT are refused.
+ 
+-Pacing: Bybit 10 requests/s over at most 4 kept-alive connections (documented limit 120/s; HTTP
++Pacing: Bybit 3 requests/s over at most 2 kept-alive connections (documented limit 120/s; HTTP
+ 403 means
+ over the limit: every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until
+ the next
+@@ -106,13 +106,14 @@ error 1015 and apiLimitExceeded are strikes: the first pauses Kraken 10 minutes,
+ row stops
+ Kraken until the next run, and any of them writes kraken_rps_cap = 1 into
+ manifests/kraken-state.json,
+-which caps every later run at 1 request/s. All bytes share one cap: $VENUES_MBIT (default 60
+-Mbit/s).
+-Which venues the daily sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
+-
+-Budget and disk: a venue's daily sync takes no new file after SYNC_BUDGET_S (20 h); the next
+-sync takes
+-the rest. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
++which caps every later run at 1 request/s. Bytes are uncapped by default; a positive
++$VENUES_MBIT sets one shared optional cap. Zero disables only byte pacing.
++Which venues the sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
++
++Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next
++pass resumes the rest. The loop starts immediately, waits one hour after complete passes,
++and waits at least 15 minutes after incomplete or failed passes.
++The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
+ file: below
+ 10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve}
+ in
+@@ -156,7 +157,10 @@ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
+ 
+ ROOT = Path(os.environ.get("VENUES_ROOT", "/data/archive"))
+-RATE_BYTES_S = max(float(os.environ.get("VENUES_MBIT", "60")), 0.1) * 1_000_000 / 8
++_mbit_limit = float(os.environ.get("VENUES_MBIT", "0"))
++RATE_BYTES_S = 0.0 if _mbit_limit == 0 else max(_mbit_limit, 0.1) * 1_000_000 / 8
++SYNC_POLL_S = 3600.0
++SYNC_RETRY_S = 900.0
+ BYBIT_RPS = float(
+     os.environ.get("VENUES_BYBIT_RPS", "3")
+ )  # gentle: the user chose the slow pace (2026-10-16)
+@@ -848,17 +852,19 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
+ 
+ 
+ class Bucket:
+-    """One byte-rate cap shared by every download of both venues (debt-based, so any chunk size
+-    works).
++    """An optional shared byte cap; zero permits every chunk without byte-pacing sleeps.
++    Positive limits retain the original debt-based pacing for any chunk size.
+     """
+ 
+     def __init__(self, rate: float) -> None:
+-        self.rate = max(rate, 1.0)
++        self.rate = 0.0 if rate == 0 else max(rate, 1.0)
+         self.tokens = self.rate
+         self.t: float | None = None
+         self.lock = threading.Lock()
+ 
+     def take(self, n: int) -> None:
++        if self.rate == 0:
++            return
+         with self.lock:
+             now = CLOCK.mono()
+             if self.t is not None:
+@@ -3194,16 +3200,17 @@ def next_sync(now: float) -> float:
+ 
+ def loop(work_lock: TextIO) -> None:
+     while True:
+-        now = CLOCK.now()
+-        CLOCK.sleep(next_sync(now) - now)
++        delay = SYNC_RETRY_S
+         fcntl.flock(work_lock, fcntl.LOCK_EX)  # waits while a fetch holds it
+         try:
+             write_pid(work_lock)
+-            sync()
+-        except Exception as exc:  # The loop must survive a failed night.  # noqa: BLE001 -- Keep the original daily-loop recovery boundary.
++            if all(sync().values()):
++                delay = SYNC_POLL_S
++        except Exception as exc:  # The loop must survive a failed pass.  # noqa: BLE001 -- Keep the original loop recovery boundary.
+             log.error("sync failed: %s: %s", type(exc).__name__, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+         finally:
+             fcntl.flock(work_lock, fcntl.LOCK_UN)
++        CLOCK.sleep(delay)
+ 
+ 
+ USAGE = (
+@@ -3245,7 +3252,13 @@ def main(argv: list[str] | None = None) -> int:
+                     print("another venues loop runs (it holds .venues-loop.lock)")  # noqa: T201 -- Standalone CLI/self-check output.
+                     return 0
+                 write_pid(single)
+-                log.info("loop started: sync every day at %02d:%02d UTC", *SYNC_AT_UTC)
++                log.info(
++                    "loop started: sync now; byte cap %.0f B/s (0=unlimited); "
++                    "complete poll %.0f s, incomplete retry %.0f s",
++                    RATE_BYTES_S,
++                    SYNC_POLL_S,
++                    SYNC_RETRY_S,
++                )
+                 with (ROOT / ".venues.lock").open("a", encoding="utf-8") as work:
+                     loop(work)
+             return 0
+diff --git a/tests/unit/scaffold/test_tape_statistics_focus.py b/tests/unit/scaffold/test_tape_statistics_focus.py
+new file mode 100644
+index 0000000000..fbaf20d1f6
+--- /dev/null
++++ b/tests/unit/scaffold/test_tape_statistics_focus.py
+@@ -0,0 +1,311 @@
++"""The existing single writer refreshes focus data during a retained-history sweep."""
++
++from __future__ import annotations
++
++import asyncio
++import json
++import os
++import stat
++import threading
++import urllib.parse
++from dataclasses import dataclass
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from types import SimpleNamespace
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import tape_recorder as tape
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++BASE_NOW = 1_800_000_000_000
++DAY_MS = 86_400_000
++PERIOD_MS = 300_000
++HOUR_MS = 3_600_000
++ADVANCE_MS = HOUR_MS + 2 * PERIOD_MS
++RECOVERY_START = BASE_NOW - 29 * DAY_MS
++METRICS = ("open_interest", "taker_ratio", "basis")
++SYMBOLS = ("AAAUSDT", "BTCUSDT", "ETHUSDT", "ZZZUSDT")
++
++
++class Clock:
++    """Advance the producer's two clocks without changing asyncio's real deadline clock."""
++
++    def __init__(self) -> None:
++        self.value = BASE_NOW
++        self.lock = threading.Lock()
++
++    def now_ms(self) -> int:
++        with self.lock:
++            return self.value
++
++    def monotonic(self) -> float:
++        return (self.now_ms() - BASE_NOW) / 1000
++
++    def advance(self) -> None:
++        with self.lock:
++            self.value += ADVANCE_MS
++
++
++@dataclass(frozen=True)
++class Call:
++    endpoint: str
++    symbol: str | None
++    start: int | None
++    end: int | None
++    limit: int | None
++
++
++class Peer:
++    """A real HTTP peer leaves an empty page before a later backfill barrier."""
++
++    def __init__(self, clock: Clock) -> None:
++        self.clock = clock
++        self.calls: list[Call] = []
++        self.blocked = threading.Event()
++        self.release = threading.Event()
++        self.barrier_timed_out = False
++        self.background_pages = 0
++        owner = self
++
++        class Handler(BaseHTTPRequestHandler):
++            def log_message(self, _format: str, *_args: object) -> None:
++                pass
++
++            def do_GET(self) -> None:
++                status, body = owner.response(self.path)
++                raw = json.dumps(body).encode("utf-8")
++                self.send_response(status)
++                self.send_header("Content-Type", "application/json")
++                self.send_header("Content-Length", str(len(raw)))
++                self.end_headers()
++                self.wfile.write(raw)
++
++        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++        try:
++            self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
++            self.thread.start()
++        except BaseException:
++            self.server.server_close()
++            raise
++
++    @property
++    def url(self) -> str:
++        return f"http://127.0.0.1:{self.server.server_address[1]}"
++
++    def response(self, target: str) -> tuple[int, object]:
++        parsed = urllib.parse.urlsplit(target)
++        endpoint = parsed.path.rsplit("/", 1)[-1]
++        if endpoint == "exchangeInfo":
++            self.calls.append(Call(endpoint, None, None, None, None))
++            return 200, {
++                "symbols": [
++                    {"symbol": symbol, "status": "TRADING", "contractType": "PERPETUAL"}
++                    for symbol in reversed(SYMBOLS)
++                ]
++                + [
++                    {"symbol": "INACTIVEUSDT", "status": "BREAK", "contractType": "PERPETUAL"},
++                    {"symbol": "DATEDUSDT", "status": "TRADING", "contractType": "CURRENT_QUARTER"},
++                ]
++            }
++        query = urllib.parse.parse_qs(parsed.query)
++        start, end = int(query["startTime"][0]), int(query["endTime"][0])
++        symbol = query.get("symbol", query.get("pair", [""]))[0]
++        limit = int(query["limit"][0])
++        self.calls.append(Call(endpoint, symbol, start, end, limit))
++        if query["period"] != ["5m"] or limit != 500:
++            return 400, {"code": -1130, "msg": "unexpected period or page limit"}
++        if symbol == "AAAUSDT" and endpoint == "openInterestHist":
++            self.background_pages += 1
++            if self.background_pages == 1:
++                self.clock.advance()
++                return 200, []
++            if self.background_pages == 2:
++                self.blocked.set()
++                if not self.release.wait(WAIT_S):
++                    self.barrier_timed_out = True
++                    return 504, {"msg": "backfill barrier was not released"}
++        latest = self.clock.now_ms() - PERIOD_MS
++        if endpoint == "takerlongshortRatio":
++            latest -= PERIOD_MS  # The provider's raw taker timestamp is interval START.
++        first = (start + PERIOD_MS - 1) // PERIOD_MS * PERIOD_MS
++        last = min(end // PERIOD_MS * PERIOD_MS, latest)
++        return 200, [
++            self.row(endpoint, symbol, stamp) for stamp in range(first, last + 1, PERIOD_MS)
++        ]
++
++    @staticmethod
++    def row(endpoint: str, symbol: str, timestamp: int) -> dict[str, object]:
++        if endpoint == "openInterestHist":
++            return {
++                "symbol": symbol,
++                "sumOpenInterest": "12.5",
++                "sumOpenInterestValue": "125.0",
++                "CMCCirculatingSupply": "1000.0",
++                "timestamp": timestamp,
++            }
++        if endpoint == "takerlongshortRatio":
++            return {
++                "buySellRatio": "1.0",
++                "buyVol": "12.5",
++                "sellVol": "12.5",
++                "timestamp": timestamp,
++            }
++        return {
++            "pair": symbol,
++            "contractType": "PERPETUAL",
++            "futuresPrice": "10.0",
++            "indexPrice": "10.0",
++            "basis": "0.0",
++            "basisRate": "0.0",
++            "annualizedBasisRate": "0.0",
++            "timestamp": timestamp,
++        }
++
++    def close(self) -> None:
++        self.release.set()
++        self.server.shutdown()
++        self.server.server_close()
++        self.thread.join(WAIT_S)
++        assert not self.thread.is_alive()
++
++
++@pytest.fixture
++def peer(monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
++    clock = Clock()
++    server = Peer(clock)
++    monkeypatch.setattr(tape, "FAPI", server.url)
++    monkeypatch.setattr(tape, "time", clock)
++    monkeypatch.setattr(tape, "now_ms", clock.now_ms)
++    try:
++        yield server
++    finally:
++        server.close()
++
++
++def seed_files() -> tuple[dict[tuple[str, str], tape.MetricFile], dict[tuple[str, str], bytes]]:
++    seeded: dict[tuple[str, str], tape.MetricFile] = {}
++    prefixes: dict[tuple[str, str], bytes] = {}
++    for symbol in SYMBOLS:
++        for metric in METRICS:
++            last = BASE_NOW - (3 if metric == "taker_ratio" else 2) * PERIOD_MS
++            if symbol == "AAAUSDT" and metric == "open_interest":
++                last = BASE_NOW - 33 * DAY_MS
++            saved = tape.MetricFile(metric, symbol)
++            assert saved.append([{"timestamp": last, "symbol": symbol, "original": True}]) == 1
++            seeded[metric, symbol] = saved
++            prefixes[metric, symbol] = saved.path.read_bytes()
++    return seeded, prefixes
++
++
++def assert_focus(
++    seeded: dict[tuple[str, str], tape.MetricFile], durable: set[tuple[Path, int]]
++) -> None:
++    for symbol in ("BTCUSDT", "ETHUSDT"):
++        for metric in ("open_interest", "taker_ratio"):
++            expected = BASE_NOW + ADVANCE_MS - PERIOD_MS
++            if metric == "taker_ratio":
++                expected -= PERIOD_MS
++            path = seeded[metric, symbol].path
++            row = json.loads(path.read_bytes().splitlines()[-1])
++            assert row["timestamp"] == expected
++            required = (
++                {"sumOpenInterest", "sumOpenInterestValue", "symbol", "timestamp"}
++                if metric == "open_interest"
++                else {"buySellRatio", "buyVol", "sellVol", "timestamp"}
++            )
++            assert required <= row.keys()
++            assert (path, expected) in durable
++            assert tape.MetricFile(metric, symbol).last == expected
++
++
++def assert_complete(
++    peer: Peer,
++    seeded: dict[tuple[str, str], tape.MetricFile],
++    prefixes: dict[tuple[str, str], bytes],
++    durable: set[tuple[Path, int]],
++    admissions: list[tape.Pacer],
++) -> None:
++    assert not peer.barrier_timed_out
++    expected_pages = []
++    start = RECOVERY_START
++    while start < BASE_NOW - PERIOD_MS:
++        end = min(start + 500 * PERIOD_MS - 1, BASE_NOW - PERIOD_MS)
++        expected_pages.append((start, end))
++        start = end + 1
++    assert [
++        (call.start, call.end)
++        for call in peer.calls
++        if call.symbol == "AAAUSDT" and call.endpoint == "openInterestHist"
++    ] == expected_pages
++    assert {call.symbol for call in peer.calls if call.symbol is not None} == set(SYMBOLS)
++    assert all(call.limit == 500 for call in peer.calls if call.symbol is not None)
++    assert len(admissions) == len(peer.calls)
++    assert len({id(pacer) for pacer in admissions}) == 1
++    assert 0 < len(admissions[0].sent) <= 300
++    for (metric, symbol), saved in seeded.items():
++        expected = BASE_NOW + ADVANCE_MS - PERIOD_MS
++        if symbol == "AAAUSDT" and metric == "open_interest":
++            expected = BASE_NOW - PERIOD_MS  # Preserve the original in-progress endpoint.
++        elif metric == "taker_ratio":
++            expected -= PERIOD_MS
++        assert tape.MetricFile(metric, symbol).last == expected
++        assert (saved.path, expected) in durable
++        assert saved.path.read_bytes().startswith(prefixes[metric, symbol])
++
++
++def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
++    peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(tape, "ROOT", tmp_path)
++    monkeypatch.setattr(
++        tape,
++        "GUARD",
++        tape.ReserveGuard(
++            statvfs=lambda _path: SimpleNamespace(f_frsize=1, f_blocks=10**12, f_bavail=800 * 10**9)
++        ),
++    )
++    seeded, prefixes = seed_files()
++    real_fsync, real_wait = os.fsync, tape.Pacer.wait
++    durable: set[tuple[Path, int]] = set()
++    admissions: list[tape.Pacer] = []
++
++    async def scenario() -> None:
++        stop = asyncio.Event()
++        loop = asyncio.get_running_loop()
++
++        def fsync(fd: int) -> None:
++            real_fsync(fd)
++            if stat.S_ISREG(os.fstat(fd).st_mode):
++                path = Path(f"/proc/self/fd/{fd}").readlink()
++                if path.parent.name in METRICS:
++                    timestamp = int(json.loads(path.read_bytes().splitlines()[-1])["timestamp"])
++                    durable.add((path, timestamp))
++                if path.parent.name == "basis" and path.stem == "ZZZUSDT":
++                    loop.call_soon_threadsafe(stop.set)
++
++        async def wait(pacer: tape.Pacer) -> None:
++            await real_wait(pacer)
++            admissions.append(pacer)
++
++        monkeypatch.setattr(os, "fsync", fsync)
++        monkeypatch.setattr(tape.Pacer, "wait", wait)
++        job = asyncio.create_task(tape.poll_statistics(stop))
++        try:
++            assert await asyncio.wait_for(asyncio.to_thread(peer.blocked.wait, WAIT_S), WAIT_S)
++            assert peer.background_pages == 2
++            assert not peer.release.is_set()
++            await asyncio.to_thread(assert_focus, seeded, durable)
++            assert not any(call.symbol == "ZZZUSDT" for call in peer.calls)
++            assert tape.MetricFile("open_interest", "AAAUSDT").last == BASE_NOW - 33 * DAY_MS
++        finally:
++            peer.release.set()
++            await asyncio.wait_for(job, WAIT_S)
++        await asyncio.to_thread(assert_complete, peer, seeded, prefixes, durable, admissions)
++
++    asyncio.run(scenario())
+diff --git a/tests/unit/scaffold/test_venues_fullspeed.py b/tests/unit/scaffold/test_venues_fullspeed.py
+new file mode 100644
+index 0000000000..68f1b1566f
+--- /dev/null
++++ b/tests/unit/scaffold/test_venues_fullspeed.py
+@@ -0,0 +1,350 @@
++"""Immediate bounded archive passes through real TLS, files and Linux flocks."""
++
++from __future__ import annotations
++
++import fcntl
++import io
++import json
++import os
++import sys
++import urllib.parse
++import zipfile
++from collections import Counter
++from pathlib import Path
++from types import SimpleNamespace
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from deploy.router import venues
++
++from tests.support.owned_subprocess import run_owned
++from tests.unit.scaffold.test_venues_okx_funding_patch import (
++    BEGIN,
++    Clock,
++    assert_batches,
++    assert_funding_files,
++)
++from tests.unit.scaffold.test_venues_okx_funding_patch import peer as peer  # noqa: PLC0414 -- Re-export the shared pytest fixture explicitly.
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from http.server import BaseHTTPRequestHandler
++
++    from tests.unit.scaffold.test_venues_okx_funding_patch import Peer
++
++
++IMPORT = """import importlib.util,json,sys
++from pathlib import Path
++spec=importlib.util.spec_from_file_location('archive_probe',sys.argv[1])
++module=importlib.util.module_from_spec(spec)
++sys.modules[spec.name]=module
++spec.loader.exec_module(module)
++if sys.argv[2]=='rate':
++    print(module.RATE_BYTES_S)
++else:
++    module.ROOT=Path(sys.argv[3])
++    args=[sys.argv[2],'okx'] if sys.argv[2]=='fetch' else ['loop']
++    print(json.dumps({'code':module.main(args)}))
++"""
++LOCK_PROBE = """import fcntl,sys
++with open(sys.argv[1],'a') as descriptor:
++    try:
++        fcntl.flock(descriptor,fcntl.LOCK_EX|fcntl.LOCK_NB)
++    except BlockingIOError:
++        print('held')
++    else:
++        print('free')
++"""
++
++
++class EndLoop(BaseException):
++    """Finish only at a real, unlocked inter-pass wait."""
++
++
++def child_main(root: Path, command: str) -> str:
++    result = run_owned(
++        [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), command, str(root)]
++    )
++    assert result.returncode == 0, result.stderr
++    assert json.loads(result.stdout.splitlines()[-1]) == {"code": 0}
++    return result.stdout
++
++
++def lock_state(path: Path) -> str:
++    result = run_owned([sys.executable, "-I", "-c", LOCK_PROBE, str(path)])
++    assert result.returncode == 0, result.stderr
++    return result.stdout.strip()
++
++
++class PassClock(Clock):
++    def __init__(self, server: Peer, at_poll: Callable[[float, int], None]) -> None:
++        super().__init__()
++        self.server, self.at_poll = server, at_poll
++        self.polls: list[float] = []
++        self.sleeps: list[float] = []
++
++    def sleep(self, seconds: float) -> None:
++        assert seconds > 0
++        self.sleeps.append(seconds)
++        if not self.server.work_lock_held():
++            self.polls.append(seconds)
++            self.at_poll(seconds, len(self.polls))
++        super().sleep(seconds)
++
++
++class RecordingClock(Clock):
++    def __init__(self) -> None:
++        super().__init__()
++        self.sleeps: list[float] = []
++
++    def sleep(self, seconds: float) -> None:
++        assert seconds > 0
++        self.sleeps.append(seconds)
++        super().sleep(seconds)
++
++
++class SyncPeer:
++    """Add genuine sync discovery responses; keep original monthly/file transport."""
++
++    def __init__(self, server: Peer, monkeypatch: pytest.MonkeyPatch) -> None:
++        self.server = server
++        self.discovery: list[tuple[str, float, int]] = []
++        self.universe_failures: list[int] = []
++        self.jump_after_universe = 0.0
++        original = cast(
++            "Callable[[BaseHTTPRequestHandler], None]",
++            vars(server.server.RequestHandlerClass)["do_GET"],
++        )
++
++        def get(request: BaseHTTPRequestHandler) -> None:
++            path = urllib.parse.urlsplit(request.path)
++            query = urllib.parse.parse_qs(path.query)
++            universe = path.path == "/api/v5/public/instruments"
++            daily = path.path == "/api/v5/public/market-data-history" and query.get(
++                "dateAggrType"
++            ) == ["daily"]
++            if not universe and not daily:
++                original(request)
++                return
++            server.lock_observations.append(server.work_lock_held())
++            assert query.get("instType") == ["SWAP"]
++            status = self.universe_failures.pop(0) if universe and self.universe_failures else 200
++            self.discovery.append((path.path, server.clock.mono(), status))
++            if universe and self.jump_after_universe:
++                server.clock.sleep(self.jump_after_universe)
++                self.jump_after_universe = 0.0
++            body = json.dumps({"code": "0", "msg": "", "data": []}).encode()
++            request.send_response(status)
++            request.send_header("Content-Length", str(len(body)))
++            request.end_headers()
++            request.wfile.write(body)
++
++        monkeypatch.setattr(server.server.RequestHandlerClass, "do_GET", get)
++        venues.write_atomic(server.root / "venues.enabled", b"okx\n")
++
++
++def run_loop(server: Peer, monkeypatch: pytest.MonkeyPatch, clock: PassClock) -> None:
++    server.clock = clock
++    monkeypatch.setattr(venues, "CLOCK", clock)
++    with pytest.raises(EndLoop):
++        venues.main(["loop"])
++    assert not server.work_lock_held()
++    assert lock_state(server.root / ".venues-loop.lock") == "free"
++
++
++def test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file(
++    peer: Peer, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    transport = SyncPeer(peer, monkeypatch)
++    saved: dict[Path, bytes] = {}
++    damaged: list[Path] = []
++    initial_gets: list[str] = []
++
++    def at_poll(seconds: float, number: int) -> None:
++        assert seconds == 3600
++        assert_funding_files(peer)
++        assert transport.discovery
++        assert lock_state(peer.root / ".venues.lock") == "free"
++        assert lock_state(peer.root / ".venues-loop.lock") == "held"
++        assert (peer.root / ".venues.lock").read_text(encoding="utf-8").strip() == str(os.getpid())
++        if number == 1:
++            assert_batches(peer)
++            assert "another venues loop runs" in child_main(peer.root, "loop")
++            saved.update(
++                {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
++            )
++            initial_gets.extend(peer.file_gets)
++            damaged.append(min(saved))
++            damaged[0].write_bytes(b"interrupted stored file")
++            return
++        assert number == 2
++        assert len(peer.listings) == 3
++        assert len(peer.file_gets) == len(initial_gets) + 1
++        repeated = Counter(peer.file_gets) - Counter(initial_gets)
++        assert list(repeated.values()) == [1]
++        assert next(iter(repeated)).endswith(damaged[0].name)
++        assert all(path.read_bytes() == body for path, body in saved.items())
++        raise EndLoop
++
++    clock = PassClock(peer, at_poll)
++    run_loop(peer, monkeypatch, clock)
++    assert clock.polls == [3600, 3600]
++
++
++@pytest.mark.parametrize("failure", ["corrupt", "reserve", "budget"])
++def test_failed_real_pass_waits_then_recovers_files_without_relisting(
++    peer: Peer, monkeypatch: pytest.MonkeyPatch, failure: str
++) -> None:
++    transport = SyncPeer(peer, monkeypatch)
++    free = [800 * 10**9]
++    monkeypatch.setattr(
++        venues.RESERVE,
++        "statvfs",
++        lambda _root: SimpleNamespace(f_frsize=1, f_blocks=10**12, f_bavail=free[0]),
++    )
++    if failure == "corrupt":
++        peer.corrupt.add(min(peer.files))
++    elif failure == "reserve":
++        free[0] = 1
++    else:
++        transport.jump_after_universe = 20 * 3600 + 1
++
++    def at_poll(seconds: float, number: int) -> None:
++        assert lock_state(peer.root / ".venues.lock") == "free"
++        if number == 1:
++            assert seconds == 900
++            assert not venues.complete_mark("okx").exists()
++            manifest = venues.read_manifest("okx", "funding")
++            assert manifest is not None
++            assert len(manifest) == 12
++            assert_batches(peer)
++            if failure in {"reserve", "budget"}:
++                assert peer.file_gets == []
++            if failure == "reserve":
++                gap = peer.root / "venues-gaps.jsonl"
++                assert any(
++                    json.loads(line)["reason"] == "disk_reserve"
++                    for line in gap.read_text(encoding="utf-8").splitlines()
++                )
++            peer.corrupt.clear()
++            free[0] = 800 * 10**9
++            return
++        assert number == 2
++        assert seconds == 3600
++        assert_funding_files(peer)
++        assert len(peer.listings) == 3
++        assert venues.complete_mark("okx").exists()
++        raise EndLoop
++
++    clock = PassClock(peer, at_poll)
++    run_loop(peer, monkeypatch, clock)
++    assert clock.polls == [900, 3600]
++
++
++def test_enabled_file_exception_unlocks_and_backoffs_before_actual_retry(
++    peer: Peer, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    transport = SyncPeer(peer, monkeypatch)
++    enabled = peer.root / "venues.enabled"
++    enabled.write_bytes(b"\xff")
++
++    def at_poll(seconds: float, number: int) -> None:
++        assert lock_state(peer.root / ".venues.lock") == "free"
++        if number == 1:
++            assert seconds == 900
++            assert not transport.discovery
++            assert not peer.file_gets
++            enabled.write_text("okx\n", encoding="utf-8")
++            return
++        assert number == 2
++        assert seconds == 3600
++        assert_funding_files(peer)
++        raise EndLoop
++
++    run_loop(peer, monkeypatch, PassClock(peer, at_poll))
++
++
++def test_server_retry_keeps_request_backoff_before_complete_pass_poll(
++    peer: Peer, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    transport = SyncPeer(peer, monkeypatch)
++    transport.universe_failures.append(503)
++
++    def at_poll(seconds: float, number: int) -> None:
++        assert number == 1
++        assert seconds == 3600
++        first, second = transport.discovery[:2]
++        assert first[0] == second[0] == "/api/v5/public/instruments"
++        assert (first[2], second[2]) == (503, 200)
++        assert 10 <= second[1] - first[1] <= 12.5
++        assert_funding_files(peer)
++        assert_batches(peer)
++        raise EndLoop
++
++    run_loop(peer, monkeypatch, PassClock(peer, at_poll))
++
++
++@pytest.mark.parametrize("configured", [None, "0", "8", "-1"])
++def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap(
++    peer: Peer, monkeypatch: pytest.MonkeyPatch, configured: str | None
++) -> None:
++    environment = dict(os.environ)
++    environment.pop("VENUES_MBIT", None)
++    if configured is not None:
++        environment["VENUES_MBIT"] = configured
++    resolved = run_owned(
++        [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), "rate"],
++        env=environment,
++    )
++    assert resolved.returncode == 0, resolved.stderr
++    monkeypatch.setattr(venues, "RATE_BYTES_S", float(resolved.stdout))
++    clock = RecordingClock()
++    peer.clock = clock
++    monkeypatch.setattr(venues, "CLOCK", clock)
++    name = min(peer.files).rsplit("/", 1)[-1]
++    archive = io.BytesIO()
++    with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as zipped:
++        zipped.writestr(
++            name.removesuffix(".zip") + ".csv",
++            "instrument_name,funding_rate,funding_time\n"
++            + name.split("-fundingrates", 1)[0]
++            + ","
++            + "0" * 8_000_000
++            + f",{BEGIN + 28_800_000}\n",
++        )
++    peer.files[min(peer.files)] = archive.getvalue()
++    assert venues.main(["fetch", "okx"]) == 0
++    assert_funding_files(peer)
++    assert_batches(peer)
++    # Begin at the first real TLS response. A connection retained by an earlier
++    # fixture may first exercise the producer's original reconnect/backoff.
++    offset, elapsed = 0, 0.0
++    while elapsed < peer.listings[0][1]:
++        elapsed += clock.sleeps[offset]
++        offset += 1
++    assert elapsed == peer.listings[0][1]
++    observed = clock.sleeps[offset:]
++    if configured in {None, "0"}:
++        assert observed == [1.5, 1.5, *([0.5] * 11)]
++    else:
++        assert any(seconds not in {0.5, 1.5} for seconds in observed)
++
++
++def test_actual_competing_fetch_preserves_foreign_open_file_description(
++    peer: Peer,
++) -> None:
++    path = peer.root / ".venues.lock"
++    with path.open("a+", encoding="utf-8") as owner:
++        fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        owner.write(f"{os.getpid()}\n")
++        owner.flush()
++        before = path.read_bytes()
++        output = child_main(peer.root, "fetch")
++        assert "another venues process runs" in output
++        assert path.read_bytes() == before
++        assert lock_state(path) == "held"
++        assert not peer.listings
++        assert not peer.file_gets
++    assert lock_state(path) == "free"
++    assert venues.main(["fetch", "okx"]) == 0
++    assert_funding_files(peer)

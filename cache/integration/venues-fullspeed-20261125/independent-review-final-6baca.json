@@ -1,0 +1,148 @@
+{
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "base": "62abd01b8104471fefcca1ac868e94a366d389b4",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T13:56:45.072964+00:00",
+  "review_identity": "Same sole integrated independent public-data reviewer; final continuity delta over prior CLOSED047 tape and9568 venues reviews and the preserved ac51 OPEN1 finding.",
+  "scope": "One integrated source review of the combined venues fullspeed/continuity and tape hourly-focus change, followed by narrow count-fix closure at exact6baca. Unchanged prior source bodies reused; no second reviewer or functional review replay.",
+  "source_snapshot": {
+    "bundle_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\review-inputs-6baca",
+    "manifest_sha256": "0f2f28bf5a7fe15537862cd0f44b1050f977e59022e8b37887a00ed304be0d5d",
+    "parent_recorded_status": "",
+    "all4_bytes_SHA256_Git_blob_ids_independently_verified_against_6baca_objects": true,
+    "files": [
+      {
+        "repository_path": "deploy/router/venues.py",
+        "bytes": 147212,
+        "sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+        "git_blob": "e481dbcfab81990c705d9a8759d0f80a30d3c86a"
+      },
+      {
+        "repository_path": "deploy/router/tape_recorder.py",
+        "bytes": 95222,
+        "sha256": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19",
+        "git_blob": "fd7843eeb48a81262e45de62d996b9ebfec7bf64"
+      },
+      {
+        "repository_path": "tests/unit/scaffold/test_venues_fullspeed.py",
+        "bytes": 12668,
+        "sha256": "8a81dadeb9b1668807a94e944d5dad8f1bd1010c9a037657b848fad4e09cac24",
+        "git_blob": "68f1b1566f21ef46c1ec7af941ef7bab7b9c9086"
+      },
+      {
+        "repository_path": "tests/unit/scaffold/test_tape_statistics_focus.py",
+        "bytes": 12620,
+        "sha256": "96a034cf581a34e63d7531d841f3c062acc0684926b86c44693729949b94c0db",
+        "git_blob": "65c6c4f0345b6bdaedc8a99244a386889d3fe7f7"
+      }
+    ],
+    "counter_delta_sha256": "9a87b64df4ea7d5e190e59b7bc483349e9dbd93ec484c9e46c26b2bad65f7f3d",
+    "previous_bundle_patch_sha256": "6309f915b7f0120f3db1324201dfd45ca4de3dfed5bb1e18438bd8133eaca67c",
+    "non_doc_delta_ac51_to_6baca": [
+      "deploy/router/tape_recorder.py",
+      "tests/unit/scaffold/test_tape_statistics_focus.py"
+    ],
+    "venues_source_and_test_bytes_held_from_ac51": true
+  },
+  "reviewed_runtime_contracts": {
+    "venues_byte_policy": "Unset VENUES_MBIT and exact zero resolve to RATE_BYTES_S0; Bucket0 immediately returns for every chunk without byte-debt sleep. Positive byte caps preserve original debt pacing, and negative legacy input keeps its original conservative floor. Per-host request pacing, ban/refusal/backoff and concurrency are unchanged.",
+    "venues_schedule": "Loop attempts sync immediately while holding the actual work flock; after all existing sync-result booleans complete it releases work flock and waits3600s. Incomplete results or caught exceptions release flock and wait900s. Lifetime loop flock and original PID line/main/worker-join custody remain.",
+    "venues_retained_protection": "Original20h per-venue sync budget, enabled-venue behavior, request/HTTP limits, reserve guard, durable manifest/checkpoint/ledger/file integrity, ZIP/hash validation, resume and original REST monthly sealing policy remain. No deletion/retention eligibility or provider coverage expansion was introduced.",
+    "tape_focus": "Existing single poll_statistics coroutine services due BTCUSDT/ETHUSDT sequentially at actual nonfocus page boundaries and between symbols. The same Pacer, MetricFile map and original durable append functions are reused. Focus calls have no nested hook; no parallel writer, task scheduler or second cursor framework is added.",
+    "tape_background_and_limits": "Original observed start/end boundary and every retained-history page remain held during focus service, including empty pages and error paths. Same300requests/300s Pacer and418/429 pause/HTTP behavior remain. Original reserve, fsync+directory publication, dedup and truthful retained-window recovery markers remain.",
+    "count_fix": "Awaited per-symbol results are now stored locally, then added to the current nonlocal total after suspension. Focus rows added during a background page callback are preserved in the completed-pass row log."
+  },
+  "test_review": {
+    "venues": "Actual trusted loopback TLS, original main and real Linux FLOCK probes through existing bounded run_owned custody. Controls verify committed archives before an unlocked wait; lifetime lock exclusion; damaged-file-only recovery without relisting; corruption/reserve/20h budget/encoding failures and900s recovery;503 request backoff; actual8MB archive transfer for default/zero versus explicit positive/negative cap; foreign open-file-description refusal.",
+    "tape": "Real HTTP peer advances archive clocks after an empty background page and holds the second page. Actual focus HTTP/storage fields, real file fsync and reopened MetricFile.last are required before background completion. After release, all original background page windows/symbols/limits, original prefixes and one actual shared Pacer are verified.",
+    "count_oracle": "Completed-pass log count is compared with actual persisted JSONL file-line growth after subtracting seeded prefixes. All preexisting focus/barrier/fsync/reopen/page/Pacer oracle ASTs are held; only the logging capture and physical-count assertion were added.",
+    "resource_scope": "Fixture peers own and close their server/transport resources; blocked HTTP barrier is released in finally and job completion is bounded. Child CLI/lock probes use existing real session-custody helper. No product/test acceptance fence or own-code counterfeit census is added."
+  },
+  "resolved_findings": [
+    {
+      "id": "CONT-R1",
+      "prior_severity": "P2",
+      "status": "CLOSED",
+      "original_head": "ac51fcead45eb270626106c448eac19d8408c968",
+      "historical_OPEN_report_sha256": "ac6e18d86724a6863e995094b846b3e7000ec721c5089d80495903960528c9a2",
+      "historical_OPEN_reports_preserved": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-review-ac51-open1.json",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-review-ac51-open1.json"
+      ],
+      "problem": "Outer added += await poll_symbol(...on_page...) saved the old added value before awaiting and overwrote the callback focus increments when background returned; data was durable but pass log count was low.",
+      "fix": "Three await-result/local-add statement patterns replace augmented assignment across suspension; no other tape runtime behavior is changed by this closure delta.",
+      "causal_source_binding": "Old counter head95ab0a2c06e5e9c4809fbf4ab9d610f6417816c8 independently has original4af26222 producer bytes and identical final96a034cf test bytes. Final6baca has repairedadf41be3 producer and same96a034cf oracle.",
+      "actual_old_result": "One intended assertion failure: logged7933 new rows versus8017 physically persisted new rows; pytest1failed/1.52s, official pytest step3.0s. No teardown error.",
+      "actual_repaired_result": "Same complete test passes1/1.61s at exact6baca; official pytest step3.3s. No teardown error.",
+      "evidence_type": "Root-executed x86 DIAGNOSTIC_NOT_QUALIFYING; reviewer only inspected exact source, raw results and hashes."
+    }
+  ],
+  "inspected_diagnostic_bindings": [
+    {
+      "label": "DIAG-CONTINUITY-AFTER-X86-20261125",
+      "metadata_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-CONTINUITY-AFTER-X86-20261125\\diagnostic.json",
+      "metadata_sha256": "99805c1345db1b1fbae255e7896c7cecce85cde5d6d6318e2b7acd6c0a9c6aea",
+      "head": "ac51fcead45eb270626106c448eac19d8408c968",
+      "head_after": "ac51fcead45eb270626106c448eac19d8408c968",
+      "exit": 0,
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "status_before": [],
+      "status_after": [],
+      "diagnostic.stdout.txt": {
+        "sha256": "d34b06c8093713e6ef9525790d267d8e77b7691b3dd6660f24252f6abf904278",
+        "bytes": 1150
+      },
+      "diagnostic.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "DIAG-CONTINUITY-COUNTER-BEFORE-X86-20261125",
+      "metadata_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-CONTINUITY-COUNTER-BEFORE-X86-20261125\\diagnostic.json",
+      "metadata_sha256": "445a990435db20f7c1a642024e2fea8b6cfd8a4d5d38dd65f3bf8022ea44261c",
+      "head": "95ab0a2c06e5e9c4809fbf4ab9d610f6417816c8",
+      "head_after": "95ab0a2c06e5e9c4809fbf4ab9d610f6417816c8",
+      "exit": 1,
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "status_before": [],
+      "status_after": [],
+      "diagnostic.stdout.txt": {
+        "sha256": "55138b6eed4a81c8a7b661e6ecc5150f3791162d342525e872a234dc2b044c0c",
+        "bytes": 7749
+      },
+      "diagnostic.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    {
+      "label": "DIAG-CONTINUITY-COUNTER-AFTER-X86-20261125",
+      "metadata_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-CONTINUITY-COUNTER-AFTER-X86-20261125\\diagnostic.json",
+      "metadata_sha256": "8c3b98ae4e4d8154b1d59a540ba9f21a73bfd497b2c8c5b075fc0e4b75aef597",
+      "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "head_after": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "exit": 0,
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "status_before": [],
+      "status_after": [],
+      "diagnostic.stdout.txt": {
+        "sha256": "1db9a9af859b92867bdfd8966ad10fe3022555646f058e885a7f48d207667e50",
+        "bytes": 1108
+      },
+      "diagnostic.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  ],
+  "limits": [
+    "This status closes independent source review only. Full proper pre-gate and all required full x86/native qualifications, exact final merge/release/deployment and actual operational proof remain Root-owned obligations; pending/running jobs receive no advance credit.",
+    "Old ac51 whole-new-module positive and the count old/new diagnostics are nonqualifying. Source review does not grant deployment or whole-phase acceptance and does not relabel earlier failures.",
+    "Reviewer performed local source/diff/AST/Git-object/hash/receipt inspection only. No product import or execution, test/gate, SSH/provider request, sync, signal, tracked-source edit or production effect was performed.",
+    "Reviewer wrote only the explicitly authorized d4ff independent-review.json after verifying both archived ac51 OPEN reports. Canonical review inputs and historical reports remain unchanged.",
+    "Hourly focus is a service target at bounded page/request boundaries, subject to real provider/request/backoff/I/O behavior, not an instantaneous position/current freshness guarantee. Zero byte cap is not an achieved bandwidth benchmark.",
+    "No total exchange coverage, full history100%, provider nonexistence, MONITOR/Deribit recurrence, global sync success or whole-phase closure is claimed. Existing unrelated/global obligations remain separately visible as applicable."
+  ]
+}

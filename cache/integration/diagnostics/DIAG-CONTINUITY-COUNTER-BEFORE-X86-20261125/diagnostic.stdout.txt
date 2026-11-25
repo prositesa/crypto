@@ -1,0 +1,133 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_tape_statistics_focus.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes ____
+
+peer = <tests.unit.scaffold.test_tape_statistics_focus.Peer object at 0x79da268e8d70>
+tmp_path = PosixPath('/scratch/basetemp/test_hourly_focus_is_durable_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79da269d6780>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x79da268e96a0>
+
+    def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
+        peer: Peer,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        caplog.set_level(logging.INFO, logger=tape.log.name)
+        monkeypatch.setattr(tape, "ROOT", tmp_path)
+        monkeypatch.setattr(
+            tape,
+            "GUARD",
+            tape.ReserveGuard(
+                statvfs=lambda _path: SimpleNamespace(f_frsize=1, f_blocks=10**12, f_bavail=800 * 10**9)
+            ),
+        )
+        seeded, prefixes = seed_files()
+        real_fsync, real_wait = os.fsync, tape.Pacer.wait
+        durable: set[tuple[Path, int]] = set()
+        admissions: list[tape.Pacer] = []
+    
+        async def scenario() -> None:
+            stop = asyncio.Event()
+            loop = asyncio.get_running_loop()
+    
+            def fsync(fd: int) -> None:
+                real_fsync(fd)
+                if stat.S_ISREG(os.fstat(fd).st_mode):
+                    path = Path(f"/proc/self/fd/{fd}").readlink()
+                    if path.parent.name in METRICS:
+                        timestamp = int(json.loads(path.read_bytes().splitlines()[-1])["timestamp"])
+                        durable.add((path, timestamp))
+                    if path.parent.name == "basis" and path.stem == "ZZZUSDT":
+                        loop.call_soon_threadsafe(stop.set)
+    
+            async def wait(pacer: tape.Pacer) -> None:
+                await real_wait(pacer)
+                admissions.append(pacer)
+    
+            monkeypatch.setattr(os, "fsync", fsync)
+            monkeypatch.setattr(tape.Pacer, "wait", wait)
+            job = asyncio.create_task(tape.poll_statistics(stop))
+            try:
+                assert await asyncio.wait_for(asyncio.to_thread(peer.blocked.wait, WAIT_S), WAIT_S)
+                assert peer.background_pages == 2
+                assert not peer.release.is_set()
+                await asyncio.to_thread(assert_focus, seeded, durable)
+                assert not any(call.symbol == "ZZZUSDT" for call in peer.calls)
+                assert tape.MetricFile("open_interest", "AAAUSDT").last == BASE_NOW - 33 * DAY_MS
+            finally:
+                peer.release.set()
+                await asyncio.wait_for(job, WAIT_S)
+            await asyncio.to_thread(assert_complete, peer, seeded, prefixes, durable, admissions)
+            await asyncio.to_thread(assert_logged_count, caplog, seeded, prefixes)
+    
+>       asyncio.run(scenario())
+
+tests/unit/scaffold/test_tape_statistics_focus.py:342: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_tape_statistics_focus.py:340: in scenario
+    await asyncio.to_thread(assert_logged_count, caplog, seeded, prefixes)
+/usr/local/lib/python3.14/asyncio/threads.py:26: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+caplog = <_pytest.logging.LogCaptureFixture object at 0x79da268e96a0>
+seeded = {('open_interest', 'AAAUSDT'): <deploy.router.tape_recorder.MetricFile object at 0x79da268e9940>, ('taker_ratio', 'AAA... 0x79da266f8190>, ('open_interest', 'BTCUSDT'): <deploy.router.tape_recorder.MetricFile object at 0x79da269d4d60>, ...}
+prefixes = {('open_interest', 'AAAUSDT'): b'{"timestamp":1797148800000,"symbol":"AAAUSDT","original":true}\n', ('taker_ratio', 'A...inal":true}\n', ('open_interest', 'BTCUSDT'): b'{"timestamp":1799999400000,"symbol":"BTCUSDT","original":true}\n', ...}
+
+    def assert_logged_count(
+        caplog: pytest.LogCaptureFixture,
+        seeded: dict[tuple[str, str], tape.MetricFile],
+        prefixes: dict[tuple[str, str], bytes],
+    ) -> None:
+        persisted = sum(
+            len(saved.path.read_bytes().splitlines()) - len(prefixes[key].splitlines())
+            for key, saved in seeded.items()
+        )
+        passes = [
+            record
+            for record in caplog.records
+            if record.name == tape.log.name
+            and isinstance(record.msg, str)
+            and record.msg.startswith("statistics pass: ")
+        ]
+        assert len(passes) == 1
+        arguments = passes[0].args
+        assert isinstance(arguments, tuple)
+        assert len(arguments) == 3
+        assert arguments[0] == len(SYMBOLS)
+        assert isinstance(arguments[1], int)
+>       assert arguments[1] == persisted
+E       assert 7933 == 8017
+
+tests/unit/scaffold/test_tape_statistics_focus.py:285: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     tape:tape_recorder.py:917 statistics pass: 4 symbols, 7933 new rows, 4200 s
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes
+1 failed in 1.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T13:47:38.378553+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 71204, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 2530, \"directories\": 205, \"skipped\": 0}", "files": 2530, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes", "kind": "failed", "fingerprint": "2e3ec7cbf4afc5d54ffc7280c7a982c571e71321fc2754e7dcaaddf7b07b26ad", "lines": ["E       assert 7933 == 8017"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes
+RED DIAG-CONTINUITY-COUNTER-BEFORE-X86-20261125: pytest-B: 3 finding(s)

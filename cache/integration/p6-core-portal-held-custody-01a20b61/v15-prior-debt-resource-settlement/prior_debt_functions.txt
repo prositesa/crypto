@@ -1,0 +1,73 @@
+class PreparedDebt:
+    """Physical full9 observations after this preparation's successful directory syncs."""
+
+    def __init__(self, snapshot: dict[str, Identity], root: Identity) -> None:
+        self.snapshot = snapshot.copy()
+        self.root = root
+        self.seals: dict[str, Identity] = {}
+
+    def recheck(self, directory: int, *, uid: int, gid: int, active: Callable[[], None]) -> None:
+        active()
+        require(identity(os.fstat(directory)) == self.root, "PREPARED_ROOT_CHANGED")
+        require(capture(directory, uid=uid, gid=gid, active=active) == self.snapshot,
+                "PREPARED_CAPTURE_CHANGED")
+        require(self.seals.get("") == self.root, "PREPARED_ROOT_SYNC_UNOBSERVED")
+        for name, old in self.snapshot.items():
+            if stat.S_ISDIR(old[2]):
+                require(self.seals.get(name) == old, "PREPARED_DIRECTORY_SYNC_UNOBSERVED")
+        active()
+        require(identity(os.fstat(directory)) == self.root, "PREPARED_ROOT_CHANGED")
+
+
+def settle_prior_debt(
+    directory: int, expected: dict[str, Identity], *, uid: int, gid: int,
+    active: Callable[[], None], progress: NamespaceProgress,
+) -> PreparedDebt:
+    """No namespace mutations; finish historical directory debt within the caller's live30s."""
+    require(capture(directory, uid=uid, gid=gid, active=active) == expected,
+            "NAMESPACE_PREFLIGHT_CHANGED")
+    root = identity(os.fstat(directory))
+    prepared = PreparedDebt(expected, root)
+    names = [name for name, old in expected.items() if stat.S_ISDIR(old[2])]
+    progress.dirty_parents.update({"", *names})
+    for relative in [*sorted(names, key=lambda name: (-name.count("/"), name)), ""]:
+        active()
+        parent = directory
+        opened: list[int] = []
+        edges: list[tuple[int, str, int, Identity]] = []
+        try:
+            parts = relative.split("/") if relative else []
+            for index, part in enumerate(parts, start=1):
+                child = os.open(part, DIRECTORY, dir_fd=parent)
+                opened.append(child)
+                prefix = "/".join(parts[:index])
+                old = expected[prefix]
+                require(identity(os.fstat(child)) == old, "PREPARED_DIRECTORY_CHANGED")
+                edges.append((parent, part, child, old))
+                parent = child
+            for outer, name, held, old in edges:
+                require(identity(os.fstat(held)) == old
+                        == identity(os.stat(name, dir_fd=outer, follow_symlinks=False)),
+                        "PREPARED_NAMED_DIRECTORY_CHANGED")
+            before = identity(os.fstat(parent))
+            require(before == (expected[relative] if relative else root),
+                    "PREPARED_DIRECTORY_CHANGED")
+            active()
+            progress.in_flight = "HISTORICAL_DIRECTORY_FSYNC"
+            os.fsync(parent)
+            progress.confirmed_directory_syncs += 1
+            active()
+            for outer, name, held, old in edges:
+                require(identity(os.fstat(held)) == old
+                        == identity(os.stat(name, dir_fd=outer, follow_symlinks=False)),
+                        "PREPARED_NAMED_DIRECTORY_CHANGED")
+            require(identity(os.fstat(parent)) == before, "PREPARED_POST_SYNC_CHANGED")
+            prepared.seals[relative] = before
+            progress.dirty_parents.remove(relative)
+            progress.in_flight = "NONE"
+        finally:
+            close_all(tuple(reversed(opened)), sys.exception())
+    prepared.recheck(directory, uid=uid, gid=gid, active=active)
+    return prepared
+
+

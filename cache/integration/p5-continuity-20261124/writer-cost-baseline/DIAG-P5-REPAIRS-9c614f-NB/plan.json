@@ -1,0 +1,76 @@
+{
+  "config": {
+    "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+    "context_reference": "133d45fe0875ecf1bbc0aec685bcd00c6223d156",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.json",
+    "review_sha256": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-REPAIRS-9c614f\\result.json",
+    "expected_source_changes": [
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/paper_config.py",
+      "src/trader/risk/paper_protection.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/sys/service/paper_clock.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_protection_source.py"
+    ],
+    "expected_test_changes": [
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/architecture/test_venue_static.py",
+      "tests/unit/service/test_native_paper_market_clock.py",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "tests/unit/service/test_native_paper_primary_observed.py",
+      "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "tests/unit/service/test_native_paper_receiver_reads.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "tests/unit/store/test_publish_validates_once.py"
+    ],
+    "label": "DIAG-P5-REPAIRS-9c614f-NB",
+    "target": "test3",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ]
+  },
+  "config_sha256": "1734b39c241c74811cb3a5baa468c2529e8ea992f622e32460820c9f35bcc4ca",
+  "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "label": "DIAG-P5-REPAIRS-9c614f-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T14:02:26Z",
+    "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+    "tree": "1f82e7f4fbb4bb0fa4975f32f457021d57cbcd39",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2707,
+    "tracked_index_sha256": "2ecb25d4281671954ec8f7662489e52cb5fbf40981694e84d20b3ea2d0fd5c1c"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T14:02:21Z",
+    "head": "457f8303e64f3a3b3242d93d8c32518df53abee0",
+    "tree": "f6a4335909f5508ae60f1eaf711993ccf318f3d8",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2707,
+    "tracked_index_sha256": "6dcd0563b1b115bc09e40bef481022932d3e631339231544d28463a33040b803"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-REPAIRS-9c614f-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

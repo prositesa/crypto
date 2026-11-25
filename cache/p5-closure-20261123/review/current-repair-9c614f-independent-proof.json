@@ -1,0 +1,159 @@
+{
+  "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "base": "133d45fe0875ecf1bbc0aec685bcd00c6223d156",
+  "initial_reviewed_head": "462852f752dddf53388dc7bce1e97600bb33f4e3",
+  "F1_source_fix_head": "2ab38dcee78b62e8c01032e836200ce6caccb6e8",
+  "only20_requested_paths_changed": true,
+  "eight_product_sources_held_through_F1_and_format": true,
+  "F1_all48_assertions_and_format_AST_held": true,
+  "source_findings": [],
+  "resolved_fixture_findings": [
+    "CURRENT-REPAIR-F1-RECEIVER-LIFETIME-PRECONDITION"
+  ],
+  "files": [
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "sha256": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "9826071e6c8e74196b96cbd5b08cd8d0d288aa426a4b4107f5a07329a4055380"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "sha256": "757d663f5ed28915052b2fdbf4cd7d62b725c23a89c0f72855dba12a26b82254"
+    },
+    {
+      "path": "src/trader/risk/paper_protection.py",
+      "sha256": "d926525745bdf963a8cda38d27f86fbf84595b1dd8aadd8161320376382a4101"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63"
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "sha256": "9bc29c5180fa068ba80d69a1d586c4505fa432d546a56097f20ee6515f53eedf"
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "sha256": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9"
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "sha256": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "eff57d4732042898f74245003c275f49b0062b35c38561f7adba768d4641ac98"
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "sha256": "248c63bbdb60080bd3ac9e776b203b84820580f66881d943b65c6b47bf4e0848"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_clock.py",
+      "sha256": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_delivery.py",
+      "sha256": "b5d98e9dba044b076a9a50447cabd7c6942435fcf3c3686eacb57143157fe163"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "sha256": "ed9a3bf4a6de4a1cfdc1f376b4521698a4645e1192141fa7d7b30b2049d843a9"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_receiver_reads.py",
+      "sha256": "4b830b9df4889dca7764af5a6ae57e544826ee2d3486f757dd6f29e14fe22870"
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "sha256": "aa0b1188244f27f1b486df1f3be026ecf69270214b0f1ce690e482733802a93b"
+    },
+    {
+      "path": "tests/unit/store/test_publish_validates_once.py",
+      "sha256": "75a6ad4d17df593b4cbaaa2584c6cd46b2d7da58517d455fadfbc4ada747018f"
+    }
+  ],
+  "reviewer_test_runtime": false,
+  "record_body_held_actual5_kind_calls": [
+    "ClockBracketRead",
+    "PaperConfigActivationPayload",
+    "PaperConfigActivation",
+    "PaperConfigView",
+    "PaperConfigClosure"
+  ],
+  "actual_read_debt_guard_sites": {
+    "_primary_query_busy": 1,
+    "open_primary_stage": 1,
+    "verify_primary_stage_key": 1,
+    "finish_primary_stage": 1,
+    "primary_stage_protection_only": 1,
+    "_primary_admit_s9": 1,
+    "_join_primary_query_lifecycle": 1,
+    "close": 1
+  },
+  "constructor_field_proof_reused": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 600,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 639,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 1590,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 3363,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 2365,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "line": 1590,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 952,
+      "explicit_fields": 18
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 3682,
+      "explicit_fields": 18
+    }
+  ],
+  "preexisting_script_deltas_outside20": [
+    "scripts/public_liquidation_recorder.py",
+    "scripts/public_market_history.py"
+  ]
+}

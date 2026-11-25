@@ -1,0 +1,86 @@
+diff --git a/deploy/router/tape_recorder.py b/deploy/router/tape_recorder.py
+index aac1b76b97..fd7843eeb4 100644
+--- a/deploy/router/tape_recorder.py
++++ b/deploy/router/tape_recorder.py
+@@ -899,7 +899,8 @@ async def poll_statistics(stop: asyncio.Event) -> None:
+                     break
+                 try:
+                     # No hook on focus calls: retain one writer without recursive scheduling.
+-                    added += await poll_symbol(pacer, focus_symbol, files)
++                    new_rows = await poll_symbol(pacer, focus_symbol, files)
++                    added += new_rows
+                 except (OSError, ValueError, TypeError) as exc:
+                     log.warning("statistics %s: %s: %s", focus_symbol, type(exc).__name__, exc)
+ 
+@@ -909,9 +910,10 @@ async def poll_statistics(stop: asyncio.Event) -> None:
+             try:
+                 await refresh_focus_if_due()
+                 if symbol in focus:
+-                    added += await poll_symbol(pacer, symbol, files)
++                    new_rows = await poll_symbol(pacer, symbol, files)
+                 else:
+-                    added += await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
++                    new_rows = await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
++                added += new_rows
+             except (OSError, ValueError, TypeError) as exc:
+                 log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
+         log.info(
+diff --git a/tests/unit/scaffold/test_tape_statistics_focus.py b/tests/unit/scaffold/test_tape_statistics_focus.py
+index fbaf20d1f6..65c6c4f034 100644
+--- a/tests/unit/scaffold/test_tape_statistics_focus.py
++++ b/tests/unit/scaffold/test_tape_statistics_focus.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ 
+ import asyncio
+ import json
++import logging
+ import os
+ import stat
+ import threading
+@@ -259,9 +260,38 @@ def assert_complete(
+         assert saved.path.read_bytes().startswith(prefixes[metric, symbol])
+ 
+ 
++def assert_logged_count(
++    caplog: pytest.LogCaptureFixture,
++    seeded: dict[tuple[str, str], tape.MetricFile],
++    prefixes: dict[tuple[str, str], bytes],
++) -> None:
++    persisted = sum(
++        len(saved.path.read_bytes().splitlines()) - len(prefixes[key].splitlines())
++        for key, saved in seeded.items()
++    )
++    passes = [
++        record
++        for record in caplog.records
++        if record.name == tape.log.name
++        and isinstance(record.msg, str)
++        and record.msg.startswith("statistics pass: ")
++    ]
++    assert len(passes) == 1
++    arguments = passes[0].args
++    assert isinstance(arguments, tuple)
++    assert len(arguments) == 3
++    assert arguments[0] == len(SYMBOLS)
++    assert isinstance(arguments[1], int)
++    assert arguments[1] == persisted
++
++
+ def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
+-    peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++    peer: Peer,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    caplog: pytest.LogCaptureFixture,
+ ) -> None:
++    caplog.set_level(logging.INFO, logger=tape.log.name)
+     monkeypatch.setattr(tape, "ROOT", tmp_path)
+     monkeypatch.setattr(
+         tape,
+@@ -307,5 +337,6 @@ def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
+             peer.release.set()
+             await asyncio.wait_for(job, WAIT_S)
+         await asyncio.to_thread(assert_complete, peer, seeded, prefixes, durable, admissions)
++        await asyncio.to_thread(assert_logged_count, caplog, seeded, prefixes)
+ 
+     asyncio.run(scenario())

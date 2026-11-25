@@ -1,0 +1,33 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 133d45fe0875ecf1bbc0aec685bcd00c6223d156 merge-base 133d45fe0, HEAD 2ab38dcee, 23 changed files (20 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-2ab38dcee7-sf_sxpha
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=2ab38dcee7
+PREGATE RED:
+ - ruff check --no-cache:
+  line-too-long: Line too long (102 > 100)
+     --> tests\unit\service\test_native_paper_receiver_reads.py:568:101
+      |
+  566 |         ):
+  567 |             await primary_cases._prepare_original_primary_for_source_error(actual)
+  568 |             report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
+      |                                                                                                     ^^
+  569 |             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+  570 |             assert report.order_state is OrderState.ACKED
+      |
+  
+  Found 1 error.
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+     --> tests\unit\service\test_native_paper_receiver_reads.py:568:96
+      |
+  567 |             await primary_cases._prepare_original_primary_for_source_error(actual)
+      -             report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
+  568 +             report, deadline = await primary_cases._submit_primary_after_setting_as_production(
+  569 +                 actual
+  570 +             )
+  571 |             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+      |
+  
+  1 file would be reformatted, 19 files already formatted

@@ -1,0 +1,103 @@
+{
+  "format": "independent.bounded.workflow.review.v1",
+  "status": "SCOPED_CURRENT773_R2_COMPLETE_EFFECT_CONTENT_CLOSED0_PERFORMANCE_OPEN",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_at_utc": "2026-11-25T14:05:53.426887+00:00",
+  "scope": "SAME R1 complete-effect review successor: only current773 R2 host label, embedded namespace-helper replacement, exact context/seals, and actual strict-Mypy success association. No unchanged body/runtime replay.",
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\disposition-r2-durability\\MANIFEST.json",
+    "sha256": "330e9c545a2cd0b50b18f7ebd478e6f3e41b5d618797575ef90f297a2575251a",
+    "zip_sha256": "3feabe268dfa449a55ff39a733237f3f86068870ca61acfdc3ece8d32917c373",
+    "zip_members": 16,
+    "all_crc_and_current_bytes_verified": true,
+    "manifest_file_pins_verified": 15,
+    "dependency_and_review_pins_verified": 11
+  },
+  "source_pins": {
+    "host": "cc82b255c3b484e90644a5e1ab217ee953c35f3fe987ab3fc6562a73d2ecb020",
+    "core": "b4827d22c42cf7491aee1568fc1e02041e4f2f693dd64d0f7710781512557005",
+    "template": "3210d7a6dfc1f17779aedda46afeb62780f514a9d34d66d06a5f3e59a930addc",
+    "namespace_helper": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+    "current773_facts": "aed9a2eed34c1d5c22047c75e6d3cdecc55b61095cd16ec42344ab298f95d735"
+  },
+  "actual_delta_checks": {
+    "host_label_reversal_byte_equals_R1": true,
+    "core_and_current773_facts_byte_equal_R1": true,
+    "template_four_embedded_sources_checked": 4,
+    "only_third_embedded_bytes_changed_91fe_to_AC2": true,
+    "whole_template_AST_equal_after_exact_blob_reversal": true,
+    "other_three_embedded_bodies_and_current_expected_JSON_held": true,
+    "no_product_import_or_runtime_used_for_review": true
+  },
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-e919-773-custody-20261125\\disposition-r1\\independent-workflow-review.json",
+    "sha256": "6e8b3a21227f9336cd5ec851b76878f8ded880c1350097928874e084c7e5efed",
+    "status_retained": "OPEN_CURRENT773_COMPLETE_EFFECT_CONTEXT_DURABILITY_FINDING1",
+    "not_rewritten": true
+  },
+  "closed_findings": [
+    {
+      "id": "CURRENT773-DURABILITY-01",
+      "priority": "P2",
+      "resolution": "Exact immutable AC2/V12 now seeds all remaining directory/root debt; fsyncs a held verified directory before every rmdir including initially empty directories; rechecks active/named edges/held child after blocking sync; flushes root with fresh guards before helper return and marker removal. R1 complete core/host guards and original30s/2s remain held.",
+      "basis": "Source substitution verified independently, reused complete V12 source/mechanics review and actual own-FS two controls; not proof of CURRENT773 native completion."
+    }
+  ],
+  "findings": [],
+  "retained_full_context": {
+    "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "source_tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "tool_tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+    "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7",
+    "staging_dev": 27,
+    "staging_ino": 36966953,
+    "owner_pid": 6503,
+    "owner_birth": 34441081,
+    "no_old280_or_P6_facts_or_geometry_transferred": true,
+    "effect_namespace_only_no_DATA_or_prefix_effect": true,
+    "fresh_actual_original_W_actor_UID_group_flock_DATA_prefix_source_marker_FD_guards_held": true,
+    "resource_ns": 30000000000,
+    "final_namespace_ns": 2000000000,
+    "host_s": 35,
+    "TERM_s": 5
+  },
+  "validation": {
+    "ruff": "ACTUAL_EXIT0_2FILES",
+    "format": "ACTUAL_EXIT0_2FILES",
+    "strict_mypy": {
+      "status": "ACTUAL_SUCCESS2",
+      "association_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p7-continuation-20261124\\.cache\\root-p7-current773\\ROOT_R2_MYPY_SUCCESS_ASSOCIATION.json",
+      "association_sha256": "e8a57f12553dc81f88a7979208a7567ad986943fa63ca7cf03afdc768d6f797c",
+      "actual_utc": "2026-11-25T13:58:47Z",
+      "tool_chunk": "bc8690",
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files",
+      "version": "2.4.0",
+      "same_strict_explicit_package_bases_config_and_source_pins_verified": true,
+      "only_auxiliary_project_owned_cache_location_changed": true,
+      "prior_INFRA_attempts_and_manifest330_zip3fea_preserved_not_relabelled": true
+    },
+    "new_tests_or_runtime_replayed": false
+  },
+  "reused_mechanics": {
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v12-namespace-sync-before-rmdir\\independent-workflow-review.json",
+    "review_sha256": "6698a1b982af87f02908ef8dc9740888856ba84d1c2f5075ca4b3d2e16545d93",
+    "archive_sha256": "cf3c1c37786197bb1ba636250bdbaf17721fe7a2427b22bda6a493350999e882",
+    "actual_own_UID_controls": 2,
+    "actual_controls_seconds": 0.049,
+    "coverage": "Empty/nonempty held-dir/root successful-fsync ordering; real O_PATH fsync and secondary close error preserve primary/prior cause, debt, marker and FD retirement.",
+    "only_mechanics_not_case_state_or_authority": true
+  },
+  "limits": {
+    "performance_readiness": "OPEN_UNDEMONSTRATED. V12 profiled own-geometry candidate refused under original2s; later unprofiled V14 safe candidate also refused2.012978881s. Neither is CURRENT773 geometry/native timing or authority. No increased deadline or completed-cleanup claim.",
+    "current773_directory_geometry_and_prior_sync_history_not_observed_by_this_review": true,
+    "fresh_global_original_guards_still_required_at_any_separately_authorized_invocation": true,
+    "current_full_program_and_wire_only_after_actual_fresh_W_original_size_guard_held": true,
+    "no_new_phase_or_user_ACK_gate_introduced": true,
+    "no_target_read_effect_native_or_cleanup_executed_by_reviewer": true,
+    "no_RootONE_or_runtime_effect_grant": true,
+    "no_qualification_phase_deploy_or_whole_source_acceptance": true,
+    "no_sync_run_by_reviewer_parent_coordinates_normal_sync": true
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-CONTINUITY-6BACA-X86-B-20261125",
+ "label": "QUAL-CONTINUITY-6BACA-X86-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-CONTINUITY-6BACA-X86-B-20261125",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_tape_statistics_focus.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py",
+  "tests/unit/scaffold/test_venues_fullspeed.py",
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T13:57:18Z",
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "tree": "76f6493db55c5a19f713e69cee6a942a6723032f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2529,
+  "tracked_index_sha256": "f12ce4e738019b8f0ebc2d502d5cd007b561ecd9f67bd2a4577ba32a9971d8a2"
+ },
+ "after": {
+  "utc": "2026-11-25T14:04:45Z",
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "tree": "76f6493db55c5a19f713e69cee6a942a6723032f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2529,
+  "tracked_index_sha256": "f12ce4e738019b8f0ebc2d502d5cd007b561ecd9f67bd2a4577ba32a9971d8a2"
+ },
+ "scope": {
+  "base": "62abd01b8104471fefcca1ac868e94a366d389b4",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_tape_statistics_focus.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py",
+   "tests/unit/scaffold/test_venues_fullspeed.py",
+   "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-CONTINUITY-6BACA-X86-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 150324
+}

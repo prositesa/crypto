@@ -1,0 +1,66 @@
+{
+  "status": "ACTUAL_UNPROFILED_PAIR_NO_PERFORMANCE_ACCEPTANCE",
+  "subjects": [
+    {
+      "source": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+      "name": "original91",
+      "measurement": {
+        "marker_still_present": true,
+        "mechanic_error": null,
+        "mechanic_error_type": null,
+        "mechanic_removed_return": 2456,
+        "mechanic_state": "COMPLETED",
+        "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+        "no_subject_retry_or_second_2s_chunk": true,
+        "original_namespace_bound_ns": 2000000000,
+        "original_progress": {
+          "all_required_directory_syncs_confirmed": true,
+          "confirmed_directory_syncs": 151,
+          "confirmed_mutation_return_lower_bound": 2456,
+          "in_flight": "NONE",
+          "pending_durability": false
+        },
+        "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+        "prior_native_pending_durability_settled": false,
+        "remaining_entry_count_observed_after": 1,
+        "wall_ns_unprofiled_including_final_active_and_rearm": 1985101612
+      }
+    },
+    {
+      "source": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+      "name": "candidate12",
+      "measurement": {
+        "marker_still_present": true,
+        "mechanic_error": "DISPOSITION_DEADLINE",
+        "mechanic_error_type": "ValueError",
+        "mechanic_removed_return": null,
+        "mechanic_state": "REFUSED_OR_EXPIRED",
+        "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+        "no_subject_retry_or_second_2s_chunk": true,
+        "original_namespace_bound_ns": 2000000000,
+        "original_progress": {
+          "all_required_directory_syncs_confirmed": false,
+          "confirmed_directory_syncs": 142,
+          "confirmed_mutation_return_lower_bound": 2184,
+          "in_flight": "NONE",
+          "pending_durability": true
+        },
+        "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+        "prior_native_pending_durability_settled": false,
+        "remaining_entry_count_observed_after": 273,
+        "wall_ns_unprofiled_including_final_active_and_rearm": 2012978881
+      }
+    }
+  ],
+  "scope_limits": {
+    "ownUID_x86_not_native": true,
+    "ordering_mismatch_positions": 60,
+    "fixed_order_FS_cache_load_effects_not_isolated": true,
+    "old91_emptydir_debt_gap_remains": true,
+    "prior_native_debt_unsettled": true
+  },
+  "archive_sha256": "5c775576605777dc20f8f5e5fd563d6211d73c13dc5ac3f184041b0ad9d9841d",
+  "archive_members": 8,
+  "ownedfreeze_removed": true,
+  "target_retry": false
+}

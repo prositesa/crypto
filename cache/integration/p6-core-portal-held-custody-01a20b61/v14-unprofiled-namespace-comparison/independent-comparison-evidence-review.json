@@ -1,0 +1,82 @@
+{
+  "status": "ACTUAL_UNPROFILED_PAIR_EVIDENCE_READ_COMPLETE_SAFE_PERFORMANCE_OPEN",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "reviewed_at_utc": "2026-11-25T13:54:12.893356+00:00",
+  "scope": "Read raw two fixed separate ownUID x86 windows once; no new source/body/runtime review or target acceptance.",
+  "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v14-unprofiled-namespace-comparison\\unprofiled-control\\FINAL.json",
+  "FINAL_sha256": "72e382eb8d7d394a091a1e1d194106d76de30d0ba0fdf515ba9c8680ce6e94b4",
+  "report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v14-unprofiled-namespace-comparison\\ACTUAL-UNPROFILED-REPORT.json",
+  "report_sha256": "1e2ca2e5a232a636b1875427f38b15e31c16b98dc7ad3b7b5dedace3e008d72e",
+  "archive_sha256": "5c775576605777dc20f8f5e5fd563d6211d73c13dc5ac3f184041b0ad9d9841d",
+  "unique_crc_members": 8,
+  "raw_COMMAND_runlog_summary_receipt_verified": true,
+  "raw_report_equals_saved_JSON": true,
+  "receipt": "TERMINAL PROVEN_CLEAN_AND_UNCHANGED664",
+  "owned_cleanup_and_actual_frozen_absence_verified": true,
+  "subjects": [
+    {
+      "subject": "original91",
+      "sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+      "measurement": {
+        "marker_still_present": true,
+        "mechanic_error": null,
+        "mechanic_error_type": null,
+        "mechanic_removed_return": 2456,
+        "mechanic_state": "COMPLETED",
+        "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+        "no_subject_retry_or_second_2s_chunk": true,
+        "original_namespace_bound_ns": 2000000000,
+        "original_progress": {
+          "all_required_directory_syncs_confirmed": true,
+          "confirmed_directory_syncs": 151,
+          "confirmed_mutation_return_lower_bound": 2456,
+          "in_flight": "NONE",
+          "pending_durability": false
+        },
+        "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+        "prior_native_pending_durability_settled": false,
+        "remaining_entry_count_observed_after": 1,
+        "wall_ns_unprofiled_including_final_active_and_rearm": 1985101612
+      }
+    },
+    {
+      "subject": "candidate12",
+      "sha256": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+      "measurement": {
+        "marker_still_present": true,
+        "mechanic_error": "DISPOSITION_DEADLINE",
+        "mechanic_error_type": "ValueError",
+        "mechanic_removed_return": null,
+        "mechanic_state": "REFUSED_OR_EXPIRED",
+        "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+        "no_subject_retry_or_second_2s_chunk": true,
+        "original_namespace_bound_ns": 2000000000,
+        "original_progress": {
+          "all_required_directory_syncs_confirmed": false,
+          "confirmed_directory_syncs": 142,
+          "confirmed_mutation_return_lower_bound": 2184,
+          "in_flight": "NONE",
+          "pending_durability": true
+        },
+        "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+        "prior_native_pending_durability_settled": false,
+        "remaining_entry_count_observed_after": 273,
+        "wall_ns_unprofiled_including_final_active_and_rearm": 2012978881
+      }
+    }
+  ],
+  "comparison_source_sha256": "cbf1238ff122112fb790cb8db74f82e9f57ab28985f40ed157313081ed66315f",
+  "source_AST_has_setprofile_or_settrace_calls": false,
+  "fresh_owner_active_before_each_original2s_rearm_verified": true,
+  "limits": [
+    "Original91 completion2456/151sync/1.985101612s does not fix known empty-dir historical durability gap.",
+    "Safeac2 REFUSED2.012978881s/2184mutations/142sync/273observedownremain/markerkept/pendingtrue; notcleanup/performanceGREEN.",
+    "Own geometry2457/249directories, sameoriginalFAST6edges/lock/timer, observedordinaryUID1000; no Root/profile/native timing or current target remaining-count claim.",
+    "Fixed order, separate FS dirty state/cache/load not isolated. No ratio or attribution of difference solely to profiler/CPU/IO.",
+    "No second2s chunk/subjectretry; temporary fixture teardown is not continuation."
+  ],
+  "effect_grant": false,
+  "performance_acceptance": false,
+  "phase_acceptance": false
+}

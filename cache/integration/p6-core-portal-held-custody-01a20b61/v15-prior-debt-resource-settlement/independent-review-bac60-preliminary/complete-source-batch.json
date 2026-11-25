@@ -1,0 +1,53 @@
+{
+  "format": "independent.bounded.workflow.preliminary-review-extension.v1",
+  "status": "OPEN_V15_NONFINAL_HELPER_AND_COORDINATOR_COMPLETE_SOURCE_BATCH_FINDING1",
+  "reviewer": "/root/p6_integrated_review",
+  "utc": "2026-11-25T14:11:15.345779+00:00",
+  "scope": "SAME helper complete delta plus new coordinator delta against retained V13. Early source only, no actual controls/static seal/host binding supplied yet.",
+  "source_pins": {
+    "namespace_helper_early": "bac60b4e8e19a8ed4ecb8be8ce667a094c7ed75cbc291502a31422403a9eb469",
+    "coordinator_early": "3a6d87e36f7675ae05482d3083a18d0d4410d64243609e7215bdce6bc454dc8f",
+    "coordinator_snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v15-prior-debt-resource-settlement\\independent-review-bac60-preliminary\\native_resume_coordinator.py.txt",
+    "coordinator_base_sha256": "416d62b7b7557e7e85b140972aee73c26408c3772f3961468016268f0385d3b4"
+  },
+  "unchanged_coordinator_definitions_AST": [
+    "_absent_prefixes",
+    "arm_namespace_timer",
+    "_restored_context",
+    "_marker",
+    "_retain_marker"
+  ],
+  "changed_coordinator_definitions": [
+    "_preflight",
+    "_remove_namespace",
+    "run"
+  ],
+  "complete_batch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v15-prior-debt-resource-settlement\\independent-review-bac60-preliminary\\independent-workflow-preliminary-review.json",
+    "sha256": "8fa499dc3c4326ea325d930ebffb89d871dc75db94eec643a4d1360b37cc9768",
+    "finding_ids": [
+      "V15-FULL9-FINAL-BOUNDARY-01"
+    ],
+    "new_coordinator_findings": [],
+    "writer_released_from_review_hold_to_repair_same_batch": true
+  },
+  "coordinator_source_checks": [
+    "Historical fsync settlement uses unchanged owner.fast resource30 after initial W/kernel/restoredDATA/fiveABSENT/marker observations",
+    "Post-settlement original kernel guard renews actual W and actor predicates before restoredDATA/fiveABSENT/marker/capture and prepared rechecks",
+    "Prepared recheck and unchanged fresh arm_namespace_timer precede original final2; expired resource cannot silently renew",
+    "Old actual entry removal, final kernel/marker, marker-last unlink/basefsync/stagingrmdir/parentfsync, primary/retention/independent-close logic remain held except explicit prepared parameter wire",
+    "Post-removal fiveABSENT/restoredDATA/legacy4/limits observations retain same final timer and no new reset",
+    "Added CLOCK_MONOTONIC duration observations are informational; actual enforcement remains original timerfd/owner.fast, no budget overridden",
+    "No prefix retirement or DATA restoration added; no source-origin/instance/issuer authorization introduced"
+  ],
+  "measurement_precision_limit": "namespace_elapsed_ns_including_final_context starts before _remove_namespace, including its resource-phase prepared.recheck before rearm; it is whole-call elapsed rather than a pure final2 timer interval. Historical-duration and total metrics must not be relabelled native performance evidence.",
+  "performance_cost_observation": "Original removal capture followed by prepared.recheck whole capture is new duplicated final2 traversal, not a measured regression/safety finding. Preserve original current capture and full9/root/seals when considering reuse of that same read.",
+  "required_next_delta_only": [
+    "Correct final held+named full9 child recheck after active",
+    "Actual narrow physical freshness/error/timer controls, static pins and candidate report",
+    "Actual final source/context/binding/seal association"
+  ],
+  "no_source_or_content_C0": true,
+  "no_runtime_target_effect_or_sync_by_reviewer": true,
+  "no_RuntimeEffectGrant": true
+}

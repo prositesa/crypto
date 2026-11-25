@@ -1,0 +1,151 @@
+{
+  "kind": "CONTINUITY_BASELINE_ARCHIVE_VERIFIED_INDEX",
+  "status": "FOUR_TERMINAL_DIAGNOSTICS_BYTE_SHA_CRC_AND_ORIGINAL_RECHECK_VERIFIED",
+  "qualification_credit": false,
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\baseline-evidence\\CONTINUITY-BASELINE-DIAGNOSTICS-20261125.zip",
+    "bytes": 42565,
+    "sha256": "e9057349002bbb6fe347ac259b9b1faf80ff4188424bb75eed268e935c41562e",
+    "unique_members": 31,
+    "raw_members": 30,
+    "CRC_all_members_verified": true,
+    "each_member_byte_and_SHA_verified": true,
+    "all_original_artifacts_and_available_ac51_source_bindings_rechecked": true,
+    "overwrite": false
+  },
+  "embedded_index": {
+    "member": "BASELINE_INDEX.json",
+    "bytes": 28145,
+    "sha256": "4ad59673f3806cf1ee1a9e814d14d970568d06c96ac64a13424aaa1c61d59a7e"
+  },
+  "metrics": [
+    {
+      "label": "DIAG-CONTINUITY-VENUES-BEFORE-X86-20261125",
+      "head": "3db3beddd36328d7eec2174c7152606fa5b37571",
+      "actual_controller_exit": 1,
+      "outcomes": {
+        "failed": 3,
+        "passed": 2
+      },
+      "pytest_stdout_seconds": 7.12,
+      "pytest_gate_step_seconds": 8.7,
+      "target": "x86",
+      "machine": "x86_64"
+    },
+    {
+      "label": "DIAG-CONTINUITY-TAPE-BEFORE-X86-20261125",
+      "head": "12d9d2182eb5cb3aa034511f6b923ecca87f9d6d",
+      "actual_controller_exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "pytest_stdout_seconds": 1.45,
+      "pytest_gate_step_seconds": 2.8,
+      "target": "x86",
+      "machine": "x86_64"
+    },
+    {
+      "label": "DIAG-CONTINUITY-VENUES-BEFORE-NATIVE-20261125",
+      "head": "12d9d2182eb5cb3aa034511f6b923ecca87f9d6d",
+      "actual_controller_exit": 1,
+      "outcomes": {
+        "failed": 3,
+        "passed": 2
+      },
+      "pytest_stdout_seconds": 6.97,
+      "pytest_gate_step_seconds": 9.8,
+      "target": "test3",
+      "machine": "aarch64"
+    },
+    {
+      "label": "DIAG-CONTINUITY-AFTER-X86-20261125",
+      "head": "ac51fcead45eb270626106c448eac19d8408c968",
+      "actual_controller_exit": 0,
+      "outcomes": {
+        "passed": 12
+      },
+      "pytest_stdout_seconds": 20.06,
+      "pytest_gate_step_seconds": 21.5,
+      "target": "x86",
+      "machine": "x86_64"
+    }
+  ],
+  "native_load": [
+    {
+      "member": "native-load/native-before-load.json",
+      "kind": "NATIVE_SHARED_KERNEL_LOAD_BEFORE_DIAG",
+      "started_utc": "2026-11-25T13:34:02.340444+00:00",
+      "ended_utc": "2026-11-25T13:34:02.514012+00:00",
+      "target": "test3/172.31.0.5",
+      "actual_returncode": 0,
+      "load_1_5_15_min": [
+        3.92,
+        3.13,
+        2.86
+      ],
+      "mem_available_kib": 14256180,
+      "scope": "shared kernel snapshot, not peak or per-test CPU"
+    },
+    {
+      "member": "native-load/native-before-end-load.json",
+      "kind": "SHARED_KERNEL_POST_BASELINE_SAMPLE",
+      "started_utc": "2026-11-25T13:36:45.514718+00:00",
+      "ended_utc": "2026-11-25T13:36:45.641407+00:00",
+      "target": "test3/172.31.0.5",
+      "actual_returncode": 0,
+      "load_1_5_15_min": [
+        3.7,
+        3.3,
+        2.97
+      ],
+      "mem_available_kib": 14248428,
+      "scope": "post-run sample, not peak or per-test CPU"
+    }
+  ],
+  "missing_or_unverifiable": [
+    {
+      "label": "DIAG-CONTINUITY-VENUES-BEFORE-X86-20261125",
+      "not_present": [
+        "run.log",
+        "standalone report-pytest-B.json"
+      ],
+      "meaning": "Actual pytest report is preserved inside original summary/controller JSON; no receipt/qualifier output invented."
+    },
+    {
+      "label": "DIAG-CONTINUITY-TAPE-BEFORE-X86-20261125",
+      "not_present": [
+        "run.log",
+        "standalone report-pytest-B.json"
+      ],
+      "meaning": "Actual pytest report is preserved inside original summary/controller JSON; no receipt/qualifier output invented."
+    },
+    {
+      "label": "DIAG-CONTINUITY-VENUES-BEFORE-NATIVE-20261125",
+      "not_present": [
+        "run.log",
+        "standalone report-pytest-B.json"
+      ],
+      "meaning": "Actual pytest report is preserved inside original summary/controller JSON; no receipt/qualifier output invented."
+    },
+    {
+      "label": "DIAG-CONTINUITY-AFTER-X86-20261125",
+      "not_present": [
+        "run.log",
+        "standalone report-pytest-B.json"
+      ],
+      "meaning": "Actual pytest report is preserved inside original summary/controller JSON; no receipt/qualifier output invented."
+    }
+  ],
+  "physical_scope_and_preservation": {
+    "raw_RED_and_zero_pass_floor_findings": true,
+    "all_canonical_originals_retained": true,
+    "no_environment_credentials_conversations_Git_or_private_pack": true,
+    "no_source_or_test_edits": true,
+    "no_production_or_new_test_execution": true,
+    "running_counter_diagnostic_not_read_or_touched": true,
+    "no_container_worktree_or_cache_removal": true
+  },
+  "source_manifest_head": "ac51fcead45eb270626106c448eac19d8408c968",
+  "remaining_source_bindings_scope": "Original manifest included; listed source bytes/hash and delta were verified/rechecked but no source/Git/privatepack was archived.",
+  "generated_utc": "2026-11-25T13:50:55.328541+00:00"
+}

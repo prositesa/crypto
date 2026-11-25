@@ -1,0 +1,69 @@
+{
+  "head": "ac51fcead45eb270626106c448eac19d8408c968",
+  "base": "911903d6b68aceb20ae754174822559282d25817",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "reviewed_utc": "2026-11-25T13:49:22.224672+00:00",
+  "review_identity": "Same sole integrated independent public-data reviewer; continuity delta over prior CLOSED047 tape and9568 venues source reviews.",
+  "source_snapshot": {
+    "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\review-inputs\\manifest.json",
+    "manifest_sha256": "7ddaf051f232b6c13049225510f8343b301841ec10cf5ea94951add2fe80a563",
+    "parent_recorded_status": "",
+    "patch_sha256": "6309f915b7f0120f3db1324201dfd45ca4de3dfed5bb1e18438bd8133eaca67c",
+    "all4_file_bytes_SHA256_and_Git_blob_IDs_independently_verified_against_ac51_objects": true,
+    "files": [
+      {
+        "repository_path": "deploy/router/venues.py",
+        "bytes": 147212,
+        "sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+        "git_blob": "e481dbcfab81990c705d9a8759d0f80a30d3c86a"
+      },
+      {
+        "repository_path": "deploy/router/tape_recorder.py",
+        "bytes": 95144,
+        "sha256": "4af2622260717c0c4064a759423f47563c325e9278037d2d47b2df0c333f68e3",
+        "git_blob": "aac1b76b97bc6db511aed89f672522254881ae27"
+      },
+      {
+        "repository_path": "tests/unit/scaffold/test_venues_fullspeed.py",
+        "bytes": 12668,
+        "sha256": "8a81dadeb9b1668807a94e944d5dad8f1bd1010c9a037657b848fad4e09cac24",
+        "git_blob": "68f1b1566f21ef46c1ec7af941ef7bab7b9c9086"
+      },
+      {
+        "repository_path": "tests/unit/scaffold/test_tape_statistics_focus.py",
+        "bytes": 11642,
+        "sha256": "3f16b110fec41c0f49e35f7a40e14e7783733f6c459b7b89127216efaa8c604c",
+        "git_blob": "fbaf20d1f6ab3c01f1276e81e4a1e849caea1433"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "CONT-R1",
+      "severity": "P2",
+      "path": "deploy/router/tape_recorder.py",
+      "line": 914,
+      "title": "Background augmented assignment overwrites in-page focus row counts",
+      "trigger": "A background poll_symbol awaits its on_page hook after a page; due BTC/ETH focus refresh successfully appends new rows and increments the same nonlocal added.",
+      "actual_source": "added += await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)",
+      "cause": "Augmented assignment loads the old added left operand before awaiting the right-hand coroutine. During suspension the page hook updates nonlocal added; when the outer poll returns the saved old operand plus background count replaces those focus increments.",
+      "effect": "Durable data rows remain written, but statistics pass new-row logging undercounts successful in-page focus refreshes. The existing before-barrier storage oracle does not inspect this total.",
+      "narrow_repair": "Await the background result into a local first, then add it to the current nonlocal total after suspension. Preserve the same sequential writer and limiter.",
+      "meaningful_control": "Compare the actual completed-pass logged new-row count to actual persisted new rows after subtracting seeded rows, retaining existing before-background-completion HTTP/file/fsync/reopen assertions.",
+      "runtime_credit": "Source-semantics finding only. Root owns the new unchanged-oracle old-source causal and repaired positive diagnostics; no reviewer execution."
+    }
+  ],
+  "review_completed": {
+    "venues": "Only default VENUES_MBIT0 resolution, genuine Bucket0 early return, immediate sync and3600complete/900incomplete-or-exception post-pass wait, and resolved startup log change executable behavior. Negative legacy floor and positive debt behavior are retained. Other original178 definition structure/contracts reused; real request pace/ban/backoff,20h per-venue budget, worker joins/FLOCK/reserve/hash/ZIP/atomic recovery remain.",
+    "tape": "Only poll_symbol optional page hook and sequential poll_statistics due-focus change runtime flow. Same Pacer object/shared300-per300 admission, HTTP/backoff, MetricFile append fsync/directory fsync, truthful retained-window gap marker and background pagination/end boundary remain. No new parallel writer, task scheduler or cursor framework.",
+    "tests": "New venues controls use original trusted real TLS peer, original main and actual Linux FLOCK probes through existing run_owned custody; verify committed archives before waits, one-file corruption repair without relisting, reserve/budget/encoding/server-backoff controls, default/zero vs positive/negative byte pacing and foreign lock refusal. New tape control uses real HTTP, clock advance after empty page, later background barrier, real fsync/reopen focus outcomes before completion, then all retained pages/symbols and old prefixes with one real Pacer.",
+    "additional_concrete_findings": 0
+  },
+  "evidence_limits": [
+    "Inspected Root-owned ac51 diagnostic.json records actual clean unchanged x86 DIAGNOSTIC_NOT_QUALIFYING exit0; this is not full qualification, source review closure or deployment approval.",
+    "Root-owned original venue/tape causal diagnostic receipts were inspected as nonqualifying evidence. New count-oracle old-source/repaired results are not terminal/bound here and receive no credit.",
+    "Count repair and exact corrected source/test head remain required before CLOSED0. No source/test edit or test/gate/runtime/SSH/sync/provider/prod effect was performed by reviewer.",
+    "Reviewer wrote only this explicitly authorized d4ff cache artifact. Canonical source, review-input bundle and historical source/workflow reports remain untouched.",
+    "No deployment grant, achieved native acceptance, current/live freshness, bandwidth benchmark, total historical coverage, global sync success or whole-phase acceptance is claimed. Prior unrelated sync/global obligations remain separate and OPEN as applicable."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-CONTINUITY-AFTER-X86-20261125",
+ "head": "ac51fcead45eb270626106c448eac19d8408c968",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-25T13:42:24.538389+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 146032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.0,
+   "tail": "{\"files\": 2530, \"directories\": 205, \"skipped\": 0}",
+   "files": 2530,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 21.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 12
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

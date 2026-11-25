@@ -209,14 +209,31 @@ async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool | 
     sys.stderr.flush()
 
 
-async def _retire_wire_listener(owner: Server, listener: socket.socket) -> None:
+async def _retire_wire_listener(
+    owner: Server, listener: socket.socket, phase: dict[str, bool | int | str]
+) -> Server:
     owner.should_exit = True
     await owner.shutdown(sockets=[listener])
     listener.close()
     assert listener.fileno() == -1
-    assert not owner.server_state.connections
-    assert not owner.server_state.tasks
+    assert all(connection.transport.is_closing() for connection in owner.server_state.connections)
     assert all(not server.sockets for server in owner.servers)
+    phase["old_listener_retired"] = True
+    phase["accepted_handlers_closing_at_shutdown"] = len(owner.server_state.connections)
+    return owner
+
+
+async def _wire_reuse(
+    client: httpx.AsyncClient, retired_owner: Server, phase: dict[str, bool | int | str]
+) -> None:
+    continued = await client.get(_SYMBOLS, params={"limit": "2"})
+    assert continued.status_code == 200
+    assert wire.TradeUniverseReply.model_validate_json(continued.content).page.rows
+    await retired_owner._wait_tasks_to_complete()
+    assert not retired_owner.server_state.connections
+    assert not retired_owner.server_state.tasks
+    phase["old_handlers_retired_after_reuse"] = True
+    phase["restart_complete"] = True
 
 
 async def _start_wire_listener(
@@ -284,18 +301,14 @@ async def _wire_scenario(
                 assert await native._page(client) == expected
                 phase["page_complete"] = True
                 phase["restart_started"] = True
-                await _retire_wire_listener(owner, listener)
-                phase["old_listener_retired"] = True
+                retired_owner = await _retire_wire_listener(owner, listener, phase)
                 owner = None
                 listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 listener.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
                 native._listen(listener)
                 application = portal_app.compose_http_app(security, value.native.client)
                 owner = await _start_wire_listener(settings, application, context, listener)
-                continued = await client.get(_SYMBOLS, params={"limit": "2"})
-                assert continued.status_code == 200
-                assert wire.TradeUniverseReply.model_validate_json(continued.content).page.rows
-                phase["restart_complete"] = True
+                await _wire_reuse(client, retired_owner, phase)
         finally:
 
             async def shutdown() -> None:

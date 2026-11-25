@@ -34,6 +34,7 @@ from trader.sys.service.execution_bootstrap import (
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_state import StateStatus
@@ -46,8 +47,10 @@ if TYPE_CHECKING:
 
     from tests.unit.binance_read.rig import LoopbackRig
     from trader.admin.ctl.market_wiring import MarketRuntime
+    from trader.execution.engine import ExecutionReport
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
+    from trader_domain.exec_machine import OrderRecord
 
 
 @contextmanager
@@ -253,6 +256,57 @@ async def _restart_same_files(
         await asyncio.to_thread(reopened.close)
 
 
+async def _actual_ioc_terminal(
+    clock: SystemClock,
+    service: NativePaperService,
+    intent: TradeIntent,
+    report: ExecutionReport,
+    deadline_ns: int,
+) -> OrderRecord:
+    # The committed reply is the initial ACK. Actual public-market
+    # arrivals drive the original receiver to its durable terminal state.
+    execution = service._execution
+    assert execution is not None
+    key = DispatchKey(intent.intent_id, DispatchPurpose("PRIMARY"), 0, 0)
+    initial_order = execution._records.order(key)
+    assert initial_order is not None
+    assert initial_order.client_id == report.client_id
+    assert initial_order.order_id is not None
+    while True:
+        assert clock.monotonic_ns() < deadline_ns, (
+            "IOC terminal state missed the original first deadline"
+        )
+        terminal = execution._records.order(key)
+        assert terminal is not None
+        assert terminal.client_id == initial_order.client_id
+        assert terminal.order_id == initial_order.order_id
+        assert terminal.cumulative_quantity == 0
+        assert terminal.state is not None
+        if terminal.state.value == "EXPIRED":
+            break
+        assert terminal.state.value == "ACKED"
+        await asyncio.sleep(0.01)
+    assert terminal.state.value == "EXPIRED"
+    return terminal
+
+
+def _assert_actual_ioc_terminal_saved(history: _NativeFlatHistory, terminal: OrderRecord) -> None:
+    (saved,) = history.latest
+    assert saved is not None
+    actual = tuple(
+        order
+        for engine in saved.transition.state.engines
+        for order in engine.orders
+        if order.request.client_id == terminal.client_id
+    )
+    assert len(actual) == 1
+    assert actual[0].order_id == terminal.order_id
+    assert actual[0].status.value == "EXPIRED"
+    assert not actual[0].fills
+    assert not saved.transition.fills
+    assert all(not engine.fills for engine in saved.transition.state.engines)
+
+
 def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -304,11 +358,15 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             assert report.intent_id == intent.intent_id
                             assert report.code is None
                             assert report.order_state is not None
-                            assert report.order_state.value == "EXPIRED"
+                            assert report.order_state.value == "ACKED"
+                            terminal = await _actual_ioc_terminal(
+                                rig.clock, service, intent, report, deadline
+                            )
                             paper = runtime._paper
                             assert paper is not None
                             before_close = await paper.native_flat_history()
                             assert before_close.financial is not None
+                            _assert_actual_ioc_terminal_saved(before_close, terminal)
                             machine = runtime.require_started_repository().machine_snapshot()
                             assert machine.orders
                             assert machine.dispatches

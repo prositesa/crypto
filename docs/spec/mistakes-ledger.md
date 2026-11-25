@@ -2697,3 +2697,8 @@ Read every external fixture producer before adding a freshness wait. The actual 
 ### P5-PURE-OUTBOX-DECODE-AT-ACTUAL-JOB-BOUNDARY-20261125
 
 Measured consume/history work rereads identical raw outbox bodies; strict parse/canonical/hash is pure DATA work. Use existing once_by_bytes_detached in the original real synchronous job and deep-copy mutable payloads on every return. Every current physical row/digest/ID/kind/audit coordinate/binding query and readbudget stays per-read; new raw bytes strictly parse and errors are never cached. Eleven meaningful physical-Store/copy/strict-failure controls accompany the source. Inclusive timings are nonadditive and NOT_ISOLATED; saving and5s acceptance require actual changed-source runs.
+
+
+### P5-REOPEN-CONSTRUCTOR-AND-ACK-TERMINAL-SEPARATION-20261125
+
+The new reached failures were fresh-only settings_at.mkdir on existing files and an initial durable ACK mistaken for final IOC outcome. Retain actual Settings and reopen the same original Store files outside asyncio after physical cleanup; prove Core/PAPER path+device+inode and preserve all old recovery assertions. The correct original IOC acceptance explicitly observes initial ACK, then waits only on installed readonly records while the existing public-market lifecycle drives exact same-order EXPIRED with zero fills before the unchanged first deadline, followed by original same-file financial/machine restart equality. No fresh reseed, private advance, invented terminal or renewed horizon. Original92planner GREEN and RED3 remain immutable.

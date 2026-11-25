@@ -24,16 +24,20 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.config.settings import Settings
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
+from trader.store.migrate import paper_database_settings
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
@@ -871,6 +875,27 @@ async def _unstarted_recovery_service(
                 await service.close()
 
 
+@asynccontextmanager
+async def _reopened_recovery_service(
+    initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[NativePaperService]:
+    """Original public graph over the retained Settings and reopened same Core files."""
+    rig, streams, settings, store = initial
+    async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+        service = NativePaperService(
+            settings,
+            store,
+            public_source=source,
+            public_parts=parts,
+            wiring=wiring,
+            keys=(service_cases.BTC,),
+        )
+        try:
+            yield service
+        finally:
+            await service.close()
+
+
 @contextmanager
 def _stop_original_primary_boundary(
     owner: NativePaperExecution, state: str
@@ -1012,7 +1037,17 @@ async def _leave_original_restart_row(
         order = owner._records.order(key)
         assert order is not None
         assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
+        settings = owner._runtime._settings
+        directory = settings.bootstrap.data_path()
+        files = (
+            core_database_settings(directory).path,
+            paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).path,
+        )
         saved.update(
+            settings=settings,
+            database_ids=tuple(
+                (str(path), path.stat().st_dev, path.stat().st_ino) for path in files
+            ),
             key=key,
             order=order,
             owner=owner,
@@ -1092,13 +1127,16 @@ async def _check_original_recovery_result(
 
 
 async def _resume_original_service_files(
-    directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
+    initial: initial_cases.InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    state: str,
+    saved: dict[str, object],
 ) -> None:
     failure = (
         pytest.raises(NativePaperServiceRecoveryHeldError) if state == "SENT" else nullcontext()
     )
     with failure:
-        async with _unstarted_recovery_service(directory, monkeypatch) as service:
+        async with _reopened_recovery_service(initial, monkeypatch) as service:
             with _observe_original_recovery_order(service) as rows:
                 if state == "SENT":
                     with pytest.raises(NativePaperServiceRecoveryHeldError):
@@ -1126,7 +1164,29 @@ def test_original_service_recovers_same_file_created_and_holds_sent_before_s9(
 ) -> None:
     saved: dict[str, object] = {}
     run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
-    run_async(_resume_original_service_files(tmp_path, monkeypatch, state, saved))
+    settings = saved["settings"]
+    assert type(settings) is Settings
+    directory = settings.bootstrap.data_path()
+    files = (
+        core_database_settings(directory).path,
+        paper_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).path,
+    )
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        try:
+            # Reopen outside asyncio with no fresh paths, bootstrap writes or configuration seed.
+            store.open_writer(
+                core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+                wait_for_dead_holder=True,
+            )
+            assert (
+                tuple((str(path), path.stat().st_dev, path.stat().st_ino) for path in files)
+                == saved["database_ids"]
+            )
+            initial = rig, streams, settings, store
+            run_async(_resume_original_service_files(initial, monkeypatch, state, saved))
+        finally:
+            store.close()
 
 
 @contextmanager

@@ -1,0 +1,19 @@
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\store\repos\paper_protection.py:1192:5
+     |
+1192 | def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
+     |     ^^^^^^^^^^^^^^^^^^
+1193 |     paper: PaperRepository,
+1194 |     writer: WriterConnection,
+     |
+
+complex-structure: `publish_checkpoint` is too complex (13 > 12)
+    --> src\trader\store\repos\paper_protection.py:1192:5
+     |
+1192 | def publish_checkpoint(  # noqa: PLR0915 -- Terminal checkpoint and delivery/effect receipts share one atomic FULL.
+     |     ^^^^^^^^^^^^^^^^^^
+1193 |     paper: PaperRepository,
+1194 |     writer: WriterConnection,
+     |
+
+Found 2 errors.

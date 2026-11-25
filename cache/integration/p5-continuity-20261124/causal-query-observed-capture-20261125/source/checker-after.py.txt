@@ -1,0 +1,38 @@
+def check_primary_observed_capture(
+        self,
+        repository: NativePaperRiskRepository,
+        reception: object,
+        members: tuple[object, ...],
+        *,
+        caller: bool,
+        current: bool,
+    ) -> None:
+        received = self._check_primary_reception(reception)
+        completed = received.completion
+        operation = completed.operation
+        if type(members) is not tuple or len(members) != len(_PRIMARY_CAPTURE_FIELDS):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PRIMARY_ORIGINAL_CAPTURE_MEMBERS_REQUIRED"
+            )
+        if any(type(members[index]) is not weakref.ReferenceType for index in (1, 2, 3)):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PRIMARY_ORIGINAL_CAPTURE_BORROWS_REQUIRED"
+            )
+        actor, engine, task = (cast("Any", members[index])() for index in (1, 2, 3))
+        if (
+            members[0] is not repository
+            or repository is not operation.binding.owners.repository
+            or actor is not operation.actor
+            or engine is not operation.engine
+            or task is not operation.phase.task
+            or members[4] is not completed
+            or members[10] is not received
+            or members[9] != completed.deadline_ns
+            or (caller and asyncio.current_task() is not task)
+            or (current and _financial_root_changed(repository, members[5]))
+            or (current and repository.machine_snapshot() is not members[6])
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PRIMARY_CAPTURE_OWNER_CURRENTNESS_CHANGED"
+            )
+        _economic_actor(operation.binding, source=self, worker=True)

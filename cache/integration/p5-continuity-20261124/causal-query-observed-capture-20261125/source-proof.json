@@ -1,0 +1,38 @@
+{
+  "base": "ccbbcf527bf7faf95067929e08065534214b885a",
+  "before": "f13aa9b6482336ddfbf276f8b1b5208282020f7f",
+  "paths": [
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "base_sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+      "sha256": "7a60df8b125170b0f5488b611b8b47bbb3c83927c7e343653b95258e8fd0e771"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "base_sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+      "sha256": "656c035328e47e139b1d0c5071c9c61d1de6674c14d1a74b1cc7301899445153"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "base_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+      "sha256": "d7cfd90efe7fc57c68f8f8874ba2035baa37b0c0b94137c75012a31f8fde951a"
+    }
+  ],
+  "clean": true,
+  "source_ACK": "P5-CAUSAL-QUERY-CHECKPOINT-PAIR-20261125; SIMPLIFY-SELF-TAMPER-FENCES-20261119",
+  "tests_changed": false,
+  "runtime": false,
+  "independent_review": "OPEN_REQUIRED",
+  "core_manifest_sha256": "f80fccb29d5fa001ce6281f665a573855cbfa6fa445b0fb0916d8123a391548d",
+  "source_manifest_sha256": "d25010f56dc3ef179f26be7b3969543812e27eda35ec4b566c8207e16b6544b7",
+  "patch_transport": {
+    "original_sha256": "077646b704242559e457d3c644e89e3b9dd484668854bb683bc372b0fa31a60c",
+    "original_CRLF": 189,
+    "LF_derivative_sha256": "af14ac466124a9ba0c72c716f7615250e45da86ff34bb38662f2df1d70b85682",
+    "exact_original_to_candidate_diff": true,
+    "git_apply_check": "GREEN",
+    "original_failure_evidence": "2eb098e5a6ad4efa935e6d09cb6869c7.json"
+  },
+  "Root_direct_review": "Causal proof joins and original FULL/replay callsites reviewed; complete PFS byte inverse verified; real owner/root/machine/deadline checks and original initial capture held.",
+  "head": "59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99"
+}

@@ -13,10 +13,13 @@ AREA = CANON / ".cache/integration/oi-recovery-20261125"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", type=Path, required=True)
 parser.add_argument("--head", required=True)
+parser.add_argument("--word-ban-variant", action="store_true",
+                    help="explicit supplemental variant removing only obsolete source-word assertion")
 args = parser.parse_args()
 assert re.fullmatch("[0-9a-f]{40}", args.head)
 assert subprocess.check_output(["git", "-C", str(args.source), "rev-parse", "HEAD"]).decode().strip() == args.head
-stage = AREA / ("legacy-stage-" + args.head[:12])
+suffix = "-word-ban-variant" if args.word_ban_variant else ""
+stage = AREA / ("legacy-stage-" + args.head[:12] + suffix)
 stage.mkdir()
 members = {}
 paths = ["tests/__init__.py", "tests/test_tape_recorder.py",
@@ -29,13 +32,27 @@ for name in paths + ["tape_recorder.py"]:
     with target.open("xb") as stream:
         stream.write(body)
     members[name] = hashlib.sha256(body).hexdigest()
+variant = None
+if args.word_ban_variant:
+    target = stage / "tests/test_tape_recorder_rev.py"
+    before_test = target.read_bytes()
+    needle = b'        self.assertNotIn("retention", source.lower())\n'
+    assert before_test.count(needle) == 1
+    after_test = before_test.replace(needle, b"", 1)
+    target.write_bytes(after_test)
+    variant = {"original_test_sha256": hashlib.sha256(before_test).hexdigest(),
+               "variant_test_sha256": hashlib.sha256(after_test).hexdigest(),
+               "only_removed_assertion": needle.decode().strip(),
+               "kept": "all400day/count400/oldestgzip/KEEP_DAYS and every other legacy assertion",
+               "original_RED_is_preserved": True, "not_original_suite_GREEN": True}
+    members["tests/test_tape_recorder_rev.py"] = variant["variant_test_sha256"]
 harness_path = CANON / ".cache/sync-router/docker_unittest.py"
 harness = harness_path.read_bytes()
 tree = ast.parse(harness)
 image = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
              and any(isinstance(target, ast.Name) and target.id == "IMAGE" for target in node.targets))
 assert re.fullmatch(r"python:3\.14-slim-trixie@sha256:[0-9a-f]{64}", image)
-label = "binance-oi-legacy-" + args.head[:12]
+label = "binance-oi-legacy-" + args.head[:12] + suffix
 cidfile = AREA / (label + ".cid")
 assert not cidfile.exists()
 stdout = AREA / (label + ".stdout.txt")
@@ -79,13 +96,14 @@ finally:
     assert cleanup.returncode == 0
 for name, expected in members.items():
     assert hashlib.sha256((stage / name).read_bytes()).hexdigest() == expected
-result = {"status": "SUPPLEMENTAL_LINUX_LEGACY_GREEN_NOT_QUALIFICATION" if code == 0 else "RED",
+result = {"status": ("SUPPLEMENTAL_LEXICAL_VARIANT_GREEN_NOT_ORIGINAL_OR_QUALIFICATION"
+                     if variant else "SUPPLEMENTAL_LINUX_LEGACY_GREEN_NOT_QUALIFICATION") if code == 0 else "RED",
           "head": args.head, "members": members, "harness_sha256": hashlib.sha256(harness).hexdigest(),
           "harness_image": image, "container_id": cid, "container_image_id": before["Image"],
           "exit": code, "timed_out": timed_out, "owned_container_removed": cleanup.returncode == 0,
           "stdout_sha256": hashlib.sha256(stdout.read_bytes()).hexdigest(),
           "stderr_sha256": hashlib.sha256(stderr.read_bytes()).hexdigest(), "stage": str(stage),
-          "production_test_or_mutation": False}
+          "production_test_or_mutation": False, "explicit_variant": variant}
 with (AREA / (label + ".json")).open("xb") as stream:
     stream.write((json.dumps(result, indent=2) + "\n").encode())
 print(json.dumps(result))

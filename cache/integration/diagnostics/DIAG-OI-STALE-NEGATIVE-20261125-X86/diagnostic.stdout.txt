@@ -1,0 +1,117 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen
+FE                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/tempfile.py", line 484, in __del__
+    |     _warnings.warn(self.warn_message, ResourceWarning)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x7b3ae3947270>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/tempfile.py", line 484, in __del__
+    |     _warnings.warn(self.warn_message, ResourceWarning)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x7b3ae3947270>: None
+    | 
+    +------------------------------------
+------------------------------ Captured log call -------------------------------
+WARNING  tape:tape_recorder.py:751 HTTP 400 on /futures/data/openInterestHist {'symbol': 'BTCUSDT', 'period': '5m', 'limit': '500', 'startTime': '1797148800001', 'endTime': '1797298800000'}
+WARNING  tape:tape_recorder.py:751 HTTP 400 on /futures/data/takerlongshortRatio {'symbol': 'BTCUSDT', 'period': '5m', 'limit': '500', 'startTime': '1797148800001', 'endTime': '1797298800000'}
+=================================== FAILURES ===================================
+____ test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen _____
+
+peer = <tests.unit.scaffold.test_tape_statistics_recovery.Peer object at 0x7b3ae19a0c20>
+tmp_path = PosixPath('/scratch/basetemp/test_actual_http_stale_recover0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b3ae18e6190>
+
+    def test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen(
+        peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        files = {
+            (metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")
+        }
+        files["basis", "BTCUSDT"] = seed("basis", NOW - 2 * PERIOD_MS)
+        before = {key: saved.path.read_bytes() for key, saved in files.items()}
+        real_fsync = os.fsync
+    
+        def fsync(fd: int) -> None:
+            real_fsync(fd)
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                peer.events.append("fsync:" + str(Path(f"/proc/self/fd/{fd}").readlink()))
+    
+        monkeypatch.setattr(os, "fsync", fsync)
+        assert poll(files) > 0
+>       assert all(saved.last == NOW - PERIOD_MS for saved in files.values())
+E       assert False
+E        +  where False = all(<generator object test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen.<locals>.<genexpr> at 0x7b3ae19abbc0>)
+
+tests/unit/scaffold/test_tape_statistics_recovery.py:138: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  tape:tape_recorder.py:751 HTTP 400 on /futures/data/openInterestHist {'symbol': 'BTCUSDT', 'period': '5m', 'limit': '500', 'startTime': '1797148800001', 'endTime': '1797298800000'}
+WARNING  tape:tape_recorder.py:751 HTTP 400 on /futures/data/takerlongshortRatio {'symbol': 'BTCUSDT', 'period': '5m', 'limit': '500', 'startTime': '1797148800001', 'endTime': '1797298800000'}
+=========================== short test summary info ============================
+ERROR tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen
+FAILED tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen
+1 failed, 1 error in 0.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T06:47:33.974587+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65972, "steps": {"snapshot": {"exit": 0, "seconds": 70.1, "tail": "{\"files\": 2524, \"directories\": 205, \"skipped\": 0}", "files": 2524, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen", "kind": "failed", "fingerprint": "8da54823acdd5bc51b2c8e8ca2ecc2dd5ef0e5d5a16c3dd8604e1d1533436504", "lines": ["E       assert False", "E        +  where False = all(<generator object test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen", "kind": "error", "fingerprint": "7c078ddc71d0b033d778ed0223ba7395561374fbfe62f73a01dc9b005b43ea41", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/tempfile.py\", line N, in __del__", "    |     _warnings.warn(self.warn_message, ResourceWarning)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/tempfile.py\", line N, in __del__", "    |     _warnings.warn(self.warn_message, ResourceWarning)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x?>: None", "    |", "    +------------------------------------"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen
+  - error: tests/unit/scaffold/test_tape_statistics_recovery.py::test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen
+RED DIAG-OI-STALE-NEGATIVE-20261125-X86: pytest-B: 4 finding(s)

@@ -1,0 +1,31 @@
+{
+  "label": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125",
+  "source_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "original_receipt_exit": 3,
+  "outer_shell_session_exit": 1,
+  "verdict": "INFRA",
+  "qualification": "UNQUALIFIED",
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "target": "test2",
+  "creation": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 36966953,
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+  },
+  "actual_failure": "test_brain_spawn_helper.py:3829 attester report byte != L; preceding R+guarded_ns handshake was accepted",
+  "actual_byte_child_exit_and_internal_cause": "UNRECORDED/UNKNOWN",
+  "TTL900_started": false,
+  "runner_started_after_attester_ready": false,
+  "namespace_cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED; HELD",
+  "frozen_retained": true,
+  "native_retry_or_next_composed": false,
+  "extra_SSH_census_load_probe_signal_or_manual_cleanup_after_failure": false,
+  "phase_or_component_pass": false,
+  "source_contract_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\ttl-source7-readonly-applicability-20261125\\MANIFEST.json",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125.zip",
+  "archive_sha256": "9e6b1bfa6b5ffffebf887e4304b57e2d57e7b10de11ff48f93f7caa876d4ce30",
+  "archive_method": "original qualify.archive_logs over canonical root-role logs plus frozen receipt",
+  "cleanup_called": false,
+  "source_and_run_inputs_preserved": true
+}

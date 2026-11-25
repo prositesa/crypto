@@ -1,0 +1,48 @@
+{
+  "files": [
+    {
+      "bytes": 93628,
+      "path": "deploy/router/tape_recorder.py",
+      "sha256": "ef58136082d44249dc85a5c06437abfddc0f85b03897fb11519d32dff610f0c7"
+    },
+    {
+      "bytes": 11487,
+      "path": "tests/unit/scaffold/test_tape_statistics_recovery.py",
+      "sha256": "c04d941857615ed6ef4b325aa229ebc76e6c8da2409e6078adeffe94715a1e56"
+    }
+  ],
+  "baseline_sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+  "recorded_utc": "2026-11-25T06:45:04.8165848+00:00",
+  "checks": [
+    {
+      "tool": "ruff",
+      "argv": [
+        "check",
+        "--no-cache",
+        "deploy/router/tape_recorder.py",
+        "tests/unit/scaffold/test_tape_statistics_recovery.py"
+      ],
+      "output": "All checks passed!",
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "argv": [
+        "format",
+        "--check",
+        "--no-cache",
+        "deploy/router/tape_recorder.py",
+        "tests/unit/scaffold/test_tape_statistics_recovery.py"
+      ],
+      "output": "2 files already formatted",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "output": "Success: no issues found in 2 source files",
+      "exit": 0
+    }
+  ],
+  "original_worker_join_snapshot_held": true,
+  "kind": "STATIC_ONLY_NOT_RUNTIME_OR_QUALIFICATION"
+}

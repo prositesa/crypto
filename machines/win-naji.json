@@ -28,6 +28,7 @@
   "sync-backup/win-naji/codex/coordination-data-first-20261124",
   "sync-backup/win-naji/codex/diag-p6-market-correlation-01a20b61-never-merge",
   "sync-backup/win-naji/codex/liquidations-four-20261125",
+  "sync-backup/win-naji/codex/oi-stale-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/p5-coordination-20261124",
   "sync-backup/win-naji/codex/p6-coordination-linear-01a20b61",
   "sync-backup/win-naji/codex/p8-type-target",
@@ -136,7 +137,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "7a0a9327e5c3c4d322ed26a29bf2bc50fba461cb",
+ "commit": "5330236c3c7a817d446fc8ee6a5ece5ed1dcedcf",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -61220,82 +61221,257 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 126976,
+   "bytes": 72,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14809,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 35080,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/inputs/oi-stale-negative-20261125/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 1007616,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 315392,
+   "bytes": 1081344,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 696320,
+   "bytes": 1540096,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 278528,
+   "bytes": 610304,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 212992,
+   "bytes": 462848,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 217088,
+   "bytes": 843776,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 294912,
+   "bytes": 753664,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 389120,
+   "bytes": 524288,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 196608,
+   "bytes": 806912,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 200704,
+   "bytes": 2379776,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 262144,
+   "bytes": 2854912,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 192512,
+   "bytes": 827392,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 364544,
+   "bytes": 782336,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.6.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 135168,
+   "bytes": 475136,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 262144,
+   "bytes": 405504,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 602112,
+   "bytes": 847872,
    "path": "cache/integration/oi-recovery-20261125/mypy-promoted/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
@@ -61380,82 +61556,82 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 73728,
+   "bytes": 991232,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.0.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 139264,
+   "bytes": 1015808,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.1.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 487424,
+   "bytes": 1449984,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.10.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 163840,
+   "bytes": 606208,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.11.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 16384,
+   "bytes": 364544,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 106496,
+   "bytes": 868352,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.13.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 106496,
+   "bytes": 696320,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.14.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 307200,
+   "bytes": 491520,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.15.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 36864,
+   "bytes": 782336,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.2.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 28672,
+   "bytes": 2306048,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.3.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 147456,
+   "bytes": 2764800,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.4.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 102400,
+   "bytes": 774144,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.5.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 65536,
+   "bytes": 749568,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.6.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 36864,
+   "bytes": 413696,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.7.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 147456,
+   "bytes": 385024,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.8.db",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 466944,
+   "bytes": 716800,
    "path": "cache/integration/oi-recovery-20261125/mypy-restart/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
@@ -61545,8 +61721,8 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 105,
-   "path": "cache/integration/p5-continuity-20261124/sync-observed-capture-claim-20261125/progress.json",
+   "bytes": 376,
+   "path": "cache/integration/p5-continuity-20261124/merge-preview-59a039/result.json",
    "reason": "ChangedWhileReadingError"
   },
   {
@@ -88812,6 +88988,11 @@
   {
    "bytes": 2985,
    "path": "cache/integration/run-logs/PG-P5-P6-19-30b921.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3493,
+   "path": "cache/integration/run-logs/PG-P5-PAIR-59a039.zip",
    "reason": "excluded suffix"
   },
   {
@@ -265599,19 +265780,19 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "7a0a9327e5c3c4d322ed26a29bf2bc50fba461cb",
+   "commit": "5330236c3c7a817d446fc8ee6a5ece5ed1dcedcf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "codex/binance-oi-recovery-20261125",
-   "commit": "791e128ab91b98bf630239d3e0a38c445ec9053d",
+   "commit": "f8ffadc8ea25609897d96b88293d136ab1b99bd4",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "7995c3333609a2897b4dedadbe457a0deb5daf31",
+   "commit": "f13aa9b6482336ddfbf276f8b1b5208282020f7f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -265623,7 +265804,7 @@
   },
   {
    "branch": "codex/p5-coordination-20261124",
-   "commit": "7a0a9327e5c3c4d322ed26a29bf2bc50fba461cb",
+   "commit": "0370eaa0c7c282bdb2c8db59ec2c5e7ba33b3be9",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
   },
@@ -265785,12 +265966,6 @@
   },
   {
    "branch": "",
-   "commit": "66488808ed24257d6cdec9c03cad1c82d576f023",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-DISPOSITION-CORE-NS-6648-X86-20261125"
-  },
-  {
-   "branch": "",
    "commit": "73768959738008a3ae79e310128c6d67f3198fbf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125"
@@ -265812,6 +265987,12 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
+  },
+  {
+   "branch": "codex/oi-stale-negative-never-merge-20261125",
+   "commit": "fa47aa2f75c023f0e76e76d29b030aaa7e5644b3",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\oi-stale-negative-20261125"
   },
   {
    "branch": "",
@@ -265953,7 +266134,7 @@
   },
   {
    "branch": "codex/p6-coordination-linear-01a20b61",
-   "commit": "caef18f96d941c14c3a23776f1a30fc55b517c7f",
+   "commit": "5330236c3c7a817d446fc8ee6a5ece5ed1dcedcf",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-coordination-01a20b61"
   },

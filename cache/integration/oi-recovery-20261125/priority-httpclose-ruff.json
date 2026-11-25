@@ -1,0 +1,75 @@
+[
+  {
+    "cell": null,
+    "code": "ARG001",
+    "end_location": {
+      "column": 9,
+      "row": 165
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO\\tests\\unit\\scaffold\\test_tape_statistics_recovery.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 165
+    },
+    "message": "Unused function argument: `peer`",
+    "name": "unused-function-argument",
+    "noqa_row": 165,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-function-argument"
+  },
+  {
+    "cell": null,
+    "code": "S310",
+    "end_location": {
+      "column": 38,
+      "row": 167
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO\\tests\\unit\\scaffold\\test_tape_statistics_recovery.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 167
+    },
+    "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+    "name": "suspicious-url-open-usage",
+    "noqa_row": 167,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suspicious-url-open-usage"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 46,
+      "row": 191
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO\\tests\\unit\\scaffold\\test_tape_statistics_recovery.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert status == 400\n        assert body is None\n",
+          "end_location": {
+            "column": 1,
+            "row": 192
+          },
+          "location": {
+            "column": 1,
+            "row": 191
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 191
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 191,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  }
+]

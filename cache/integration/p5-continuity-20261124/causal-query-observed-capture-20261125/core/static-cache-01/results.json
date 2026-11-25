@@ -1,0 +1,47 @@
+{
+  "status": "CACHE_SHADOW_STATIC_NOT_QUALIFICATION",
+  "pin": "ccbbcf527bf7faf95067929e08065534214b885a",
+  "files": {
+    "paper_risk": {
+      "ast": "PASS",
+      "sha256": "7a60df8b125170b0f5488b611b8b47bbb3c83927c7e343653b95258e8fd0e771",
+      "ruff": 0,
+      "format": 0
+    },
+    "paper_protection": {
+      "ast": "PASS",
+      "sha256": "ef4b75e340012315a8c58a01efb6368f1fd682dae5180f60b877084d08d95c07",
+      "ruff": 1,
+      "format": 0
+    },
+    "test_paper_protection_checkpoint": {
+      "ast": "PASS",
+      "sha256": "756469462602f5a72bff1aa157bb876a907c9ab1759b92638b56dbc0110f28a8",
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy": 1,
+  "args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-checkpoint-query-y861__fo",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\src\\trader\\store\\repos\\paper_risk.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\checkpoint-query-join-20261125\\paper_risk.candidate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\src\\trader\\store\\repos\\paper_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\checkpoint-query-join-20261125\\paper_protection.candidate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\tests\\unit\\store\\test_paper_protection_checkpoint.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\checkpoint-query-join-20261125\\test_paper_protection_checkpoint.candidate.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\src\\trader\\store\\repos\\paper_risk.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\src\\trader\\store\\repos\\paper_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\tests\\unit\\store\\test_paper_protection_checkpoint.py"
+  ],
+  "owned_fresh_cache_removed": true
+}

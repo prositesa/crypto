@@ -1,0 +1,22 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-OI-RECOVERY-20261125-X86",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "45892c1f57beb6cbd30b0fce55e37b255397a9a3",
+ "status_before": [
+  "?? deploy/router/restart_tape_recorder.py",
+  "?? tests/unit/deploy/test_tape_recorder_restart.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-OI-RECOVERY-20261125-X86: pytest-B"
+ ],
+ "status_after": [
+  " M deploy/router/tape_recorder.py",
+  "?? deploy/router/restart_tape_recorder.py",
+  "?? tests/unit/deploy/test_tape_recorder_restart.py"
+ ],
+ "head_after": "45892c1f57beb6cbd30b0fce55e37b255397a9a3"
+}

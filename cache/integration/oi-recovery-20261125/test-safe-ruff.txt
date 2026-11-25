@@ -1,0 +1,531 @@
+implicit-namespace-package: File `C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:1:1
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+  --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:57:34
+   |
+55 |                 body: object = (
+56 |                     {"code": -1130, "msg": "startTime outside retained window"}
+57 |                     if status != 200
+   |                                  ^^^
+58 |                     else [{"timestamp": timestamp, "symbol": "BTCUSDT", "value": "12.5"}]
+59 |                     if timestamp >= start
+   |
+
+assert: Use of `assert` detected
+  --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:81:9
+   |
+79 |         self.server.server_close()
+80 |         self.thread.join(WAIT_S)
+81 |         assert not self.thread.is_alive()
+   |         ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:111:5
+    |
+109 | def seed(metric: str, timestamp: int) -> tape.MetricFile:
+110 |     saved = tape.MetricFile(metric, "BTCUSDT")
+111 |     assert saved.append([{"timestamp": timestamp, "symbol": "BTCUSDT", "original": True}]) == 1
+    |     ^^^^^^
+112 |     return saved
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:125:101
+    |
+123 |     peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+124 | ) -> None:
+125 |     files = {(metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")}
+    |                                                                                                     ^^^^
+126 |     files["basis", "BTCUSDT"] = seed("basis", NOW - 2 * PERIOD_MS)
+127 |     before = {key: saved.path.read_bytes() for key, saved in files.items()}
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:136:5
+    |
+135 |     monkeypatch.setattr(os, "fsync", fsync)
+136 |     assert poll(files) > 0
+    |     ^^^^^^
+137 |     assert all(saved.last == NOW - PERIOD_MS for saved in files.values())
+138 |     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:137:5
+    |
+135 |     monkeypatch.setattr(os, "fsync", fsync)
+136 |     assert poll(files) > 0
+137 |     assert all(saved.last == NOW - PERIOD_MS for saved in files.values())
+    |     ^^^^^^
+138 |     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
+139 |     gaps = sorted((tmp_path / "futures_data/recovery_gaps").glob("*.jsonl"))
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:138:5
+    |
+136 |     assert poll(files) > 0
+137 |     assert all(saved.last == NOW - PERIOD_MS for saved in files.values())
+138 |     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
+    |     ^^^^^^
+139 |     gaps = sorted((tmp_path / "futures_data/recovery_gaps").glob("*.jsonl"))
+140 |     assert len(gaps) == 2
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:140:5
+    |
+138 |     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
+139 |     gaps = sorted((tmp_path / "futures_data/recovery_gaps").glob("*.jsonl"))
+140 |     assert len(gaps) == 2
+    |     ^^^^^^
+141 |     for path in gaps:
+142 |         row = json.loads(path.read_bytes())
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:140:25
+    |
+138 |     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
+139 |     gaps = sorted((tmp_path / "futures_data/recovery_gaps").glob("*.jsonl"))
+140 |     assert len(gaps) == 2
+    |                         ^
+141 |     for path in gaps:
+142 |         row = json.loads(path.read_bytes())
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:143:9
+    |
+141 |     for path in gaps:
+142 |         row = json.loads(path.read_bytes())
+143 |         assert (row["from_ms"], row["to_ms"]) == (OLD_LAST + 1, RECOVERY_START)
+    |         ^^^^^^
+144 |         assert row["reason"] == "backfill_policy_window"
+145 |         assert row["documented_window_start_ms"] == NOW - 30 * DAY_MS
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:144:9
+    |
+142 |         row = json.loads(path.read_bytes())
+143 |         assert (row["from_ms"], row["to_ms"]) == (OLD_LAST + 1, RECOVERY_START)
+144 |         assert row["reason"] == "backfill_policy_window"
+    |         ^^^^^^
+145 |         assert row["documented_window_start_ms"] == NOW - 30 * DAY_MS
+146 |         assert row["entire_interval_proven_unavailable"] is False
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:145:9
+    |
+143 |         assert (row["from_ms"], row["to_ms"]) == (OLD_LAST + 1, RECOVERY_START)
+144 |         assert row["reason"] == "backfill_policy_window"
+145 |         assert row["documented_window_start_ms"] == NOW - 30 * DAY_MS
+    |         ^^^^^^
+146 |         assert row["entire_interval_proven_unavailable"] is False
+147 |         metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:146:9
+    |
+144 |         assert row["reason"] == "backfill_policy_window"
+145 |         assert row["documented_window_start_ms"] == NOW - 30 * DAY_MS
+146 |         assert row["entire_interval_proven_unavailable"] is False
+    |         ^^^^^^
+147 |         metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:148:9
+    |
+146 |         assert row["entire_interval_proven_unavailable"] is False
+147 |         metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+    |         ^^^^^^
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:149:5
+    |
+147 |         metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+    |     ^^^^^^
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:149:24
+    |
+147 |         metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+    |                        ^^^
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:150:5
+    |
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+    |     ^^^^^^
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+152 |     reopened = {(metric, symbol): tape.MetricFile(metric, symbol) for metric, symbol in files}
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:150:101
+    |
+148 |         assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+    |                                                                                                     ^^^^^
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+152 |     reopened = {(metric, symbol): tape.MetricFile(metric, symbol) for metric, symbol in files}
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:151:5
+    |
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+    |     ^^^^^^
+152 |     reopened = {(metric, symbol): tape.MetricFile(metric, symbol) for metric, symbol in files}
+153 |     after = {key: saved.path.read_bytes() for key, saved in reopened.items()}
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:151:101
+    |
+149 |     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
+150 |     assert min(start for metric, start, _end, _code in peer.calls if metric != "basis") == RECOVERY_START
+151 |     assert next(start for metric, start, _end, _code in peer.calls if metric == "basis") == NOW - 2 * PERIOD_MS + 1
+    |                                                                                                     ^^^^^^^^^^^^^^^
+152 |     reopened = {(metric, symbol): tape.MetricFile(metric, symbol) for metric, symbol in files}
+153 |     after = {key: saved.path.read_bytes() for key, saved in reopened.items()}
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:154:5
+    |
+152 |     reopened = {(metric, symbol): tape.MetricFile(metric, symbol) for metric, symbol in files}
+153 |     after = {key: saved.path.read_bytes() for key, saved in reopened.items()}
+154 |     assert poll(reopened) == 0
+    |     ^^^^^^
+155 |     assert all(saved.path.read_bytes() == after[key] for key, saved in reopened.items())
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:155:5
+    |
+153 |     after = {key: saved.path.read_bytes() for key, saved in reopened.items()}
+154 |     assert poll(reopened) == 0
+155 |     assert all(saved.path.read_bytes() == after[key] for key, saved in reopened.items())
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:175:5
+    |
+173 |     with pytest.raises(OSError, match="gap custody unavailable"):
+174 |         poll({("open_interest", "BTCUSDT"): oi})
+175 |     assert peer.calls == []
+    |     ^^^^^^
+176 |     assert oi.last == OLD_LAST
+177 |     assert oi.path.read_bytes() == prefix
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:176:5
+    |
+174 |         poll({("open_interest", "BTCUSDT"): oi})
+175 |     assert peer.calls == []
+176 |     assert oi.last == OLD_LAST
+    |     ^^^^^^
+177 |     assert oi.path.read_bytes() == prefix
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:177:5
+    |
+175 |     assert peer.calls == []
+176 |     assert oi.last == OLD_LAST
+177 |     assert oi.path.read_bytes() == prefix
+    |     ^^^^^^
+
+line-too-long: Line too long (114 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:180:101
+    |
+180 | def test_reserve_refusal_cannot_admit_stale_recovery_request(peer: Peer, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^
+181 |     files = {(metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")}
+182 |     files["basis", "BTCUSDT"] = seed("basis", NOW - PERIOD_MS)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:181:101
+    |
+180 | def test_reserve_refusal_cannot_admit_stale_recovery_request(peer: Peer, monkeypatch: pytest.MonkeyPatch) -> None:
+181 |     files = {(metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")}
+    |                                                                                                     ^^^^
+182 |     files["basis", "BTCUSDT"] = seed("basis", NOW - PERIOD_MS)
+183 |     monkeypatch.setattr(
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:190:5
+    |
+188 |         ),
+189 |     )
+190 |     assert poll(files) == 0
+    |     ^^^^^^
+191 |     assert peer.calls == []
+192 |     assert files["open_interest", "BTCUSDT"].last == OLD_LAST
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:191:5
+    |
+189 |     )
+190 |     assert poll(files) == 0
+191 |     assert peer.calls == []
+    |     ^^^^^^
+192 |     assert files["open_interest", "BTCUSDT"].last == OLD_LAST
+193 |     assert files["taker_ratio", "BTCUSDT"].last == OLD_LAST
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:192:5
+    |
+190 |     assert poll(files) == 0
+191 |     assert peer.calls == []
+192 |     assert files["open_interest", "BTCUSDT"].last == OLD_LAST
+    |     ^^^^^^
+193 |     assert files["taker_ratio", "BTCUSDT"].last == OLD_LAST
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:193:5
+    |
+191 |     assert peer.calls == []
+192 |     assert files["open_interest", "BTCUSDT"].last == OLD_LAST
+193 |     assert files["taker_ratio", "BTCUSDT"].last == OLD_LAST
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:207:9
+    |
+205 |         with pytest.raises(OSError, match="metric fsync failed"):
+206 |             saved.append([{"timestamp": NOW - PERIOD_MS}])
+207 |         assert saved.last == OLD_LAST
+    |         ^^^^^^
+208 |     reopened = tape.MetricFile("open_interest", "BTCUSDT")
+209 |     assert reopened.last == NOW - PERIOD_MS
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:209:5
+    |
+207 |         assert saved.last == OLD_LAST
+208 |     reopened = tape.MetricFile("open_interest", "BTCUSDT")
+209 |     assert reopened.last == NOW - PERIOD_MS
+    |     ^^^^^^
+210 |     body = reopened.path.read_bytes()
+211 |     assert reopened.append([{"timestamp": NOW - PERIOD_MS}]) == 0
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:211:5
+    |
+209 |     assert reopened.last == NOW - PERIOD_MS
+210 |     body = reopened.path.read_bytes()
+211 |     assert reopened.append([{"timestamp": NOW - PERIOD_MS}]) == 0
+    |     ^^^^^^
+212 |     assert reopened.path.read_bytes() == body
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:212:5
+    |
+210 |     body = reopened.path.read_bytes()
+211 |     assert reopened.append([{"timestamp": NOW - PERIOD_MS}]) == 0
+212 |     assert reopened.path.read_bytes() == body
+    |     ^^^^^^
+
+line-too-long: Line too long (124 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:216:101
+    |
+215 | def test_current_cursor_does_not_publish_a_recovery_gap(peer: Peer, tmp_path: Path) -> None:
+216 |     files = {(metric, "BTCUSDT"): seed(metric, NOW - 2 * PERIOD_MS) for metric in ("open_interest", "taker_ratio", "basis")}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+217 |     assert poll(files) == 3
+218 |     assert not (tmp_path / "futures_data/recovery_gaps").exists()
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:217:5
+    |
+215 | def test_current_cursor_does_not_publish_a_recovery_gap(peer: Peer, tmp_path: Path) -> None:
+216 |     files = {(metric, "BTCUSDT"): seed(metric, NOW - 2 * PERIOD_MS) for metric in ("open_interest", "taker_ratio", "basis")}
+217 |     assert poll(files) == 3
+    |     ^^^^^^
+218 |     assert not (tmp_path / "futures_data/recovery_gaps").exists()
+219 |     assert all(start == NOW - 2 * PERIOD_MS + 1 for _metric, start, _end, _code in peer.calls)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:217:27
+    |
+215 | def test_current_cursor_does_not_publish_a_recovery_gap(peer: Peer, tmp_path: Path) -> None:
+216 |     files = {(metric, "BTCUSDT"): seed(metric, NOW - 2 * PERIOD_MS) for metric in ("open_interest", "taker_ratio", "basis")}
+217 |     assert poll(files) == 3
+    |                           ^
+218 |     assert not (tmp_path / "futures_data/recovery_gaps").exists()
+219 |     assert all(start == NOW - 2 * PERIOD_MS + 1 for _metric, start, _end, _code in peer.calls)
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:218:5
+    |
+216 |     files = {(metric, "BTCUSDT"): seed(metric, NOW - 2 * PERIOD_MS) for metric in ("open_interest", "taker_ratio", "basis")}
+217 |     assert poll(files) == 3
+218 |     assert not (tmp_path / "futures_data/recovery_gaps").exists()
+    |     ^^^^^^
+219 |     assert all(start == NOW - 2 * PERIOD_MS + 1 for _metric, start, _end, _code in peer.calls)
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:219:5
+    |
+217 |     assert poll(files) == 3
+218 |     assert not (tmp_path / "futures_data/recovery_gaps").exists()
+219 |     assert all(start == NOW - 2 * PERIOD_MS + 1 for _metric, start, _end, _code in peer.calls)
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:246:13
+    |
+244 |         try:
+245 |             await asyncio.wait_for(admitted.wait(), WAIT_S)
+246 |             assert order == ["BTCUSDT", "ETHUSDT", "AAAUSDT"]
+    |             ^^^^^^
+247 |         finally:
+248 |             later.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:250:9
+    |
+248 |             later.set()
+249 |             await asyncio.wait_for(job, WAIT_S)
+250 |         assert order == ["BTCUSDT", "ETHUSDT", "AAAUSDT", "ZZZUSDT"]
+    |         ^^^^^^
+251 |
+252 |     asyncio.run(scenario())
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:272:9
+    |
+270 |         pacer.pause(120)
+271 |         await pacer.wait()
+272 |         assert waits == [300.1, 120.0]
+    |         ^^^^^^
+273 |
+274 |     asyncio.run(scenario())
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:280:5
+    |
+278 |     path = tmp_path / ".lock"
+279 |     owner = tape.take_lock(path)
+280 |     assert owner is not None
+    |     ^^^^^^
+281 |     try:
+282 |         before = path.read_bytes()
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:283:9
+    |
+281 |     try:
+282 |         before = path.read_bytes()
+283 |         assert tape.take_lock(path) is None
+    |         ^^^^^^
+284 |         assert path.read_bytes() == before
+285 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:284:9
+    |
+282 |         before = path.read_bytes()
+283 |         assert tape.take_lock(path) is None
+284 |         assert path.read_bytes() == before
+    |         ^^^^^^
+285 |     finally:
+286 |         owner.close()
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:288:5
+    |
+286 |         owner.close()
+287 |     replacement = tape.take_lock(path)
+288 |     assert replacement is not None
+    |     ^^^^^^
+289 |     replacement.close()
+    |
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:294:14
+    |
+292 | @pytest.mark.parametrize("argument", ["--help", "-h"])
+293 | def test_actual_help_cli_creates_no_recorder_data(argument: str, tmp_path: Path) -> None:
+294 |     result = subprocess.run(
+    |              ^^^^^^^^^^^^^^
+295 |         [sys.executable, "-I", str(Path(tape.__file__).resolve()), argument],
+296 |         env={**os.environ, "TAPE_ROOT": str(tmp_path)},
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:301:5
+    |
+299 |         check=False,
+300 |     )
+301 |     assert result.returncode == 0
+    |     ^^^^^^
+302 |     assert b"usage: tape_recorder.py" in result.stdout
+303 |     assert list(tmp_path.iterdir()) == []
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:302:5
+    |
+300 |     )
+301 |     assert result.returncode == 0
+302 |     assert b"usage: tape_recorder.py" in result.stdout
+    |     ^^^^^^
+303 |     assert list(tmp_path.iterdir()) == []
+    |
+
+assert: Use of `assert` detected
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/test-format-candidate.py:303:5
+    |
+301 |     assert result.returncode == 0
+302 |     assert b"usage: tape_recorder.py" in result.stdout
+303 |     assert list(tmp_path.iterdir()) == []
+    |     ^^^^^^
+
+Found 54 errors (2 fixed, 52 remaining).

@@ -1,0 +1,101 @@
+def primary_observation_capture(
+        self, repository: NativePaperRiskRepository, reception: object, *, caller: bool
+    ) -> tuple[object, ...]:
+        received = self._check_primary_reception(reception)
+        completed, event = received.completion, received.event
+        operation = completed.operation
+        if (
+            type(event) is not OrderEvent
+            or operation.binding.owners.repository is not repository
+            or (caller and asyncio.current_task() is not operation.phase.task)
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_PRIMARY_ORIGINAL_OBSERVATION_OWNER_REQUIRED"
+            )
+        _economic_actor(operation.binding, source=self, worker=True)
+        machine = repository.machine_snapshot()
+        root = repository._capture_root()
+        records = tuple(
+            DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+            for _key, body in machine.dispatches
+        )
+        matching = tuple(
+            record
+            for record in records
+            if (
+                record.client_id == event.client_id
+                and record.instrument == event.key
+                and record.scope == event.stamp.scope
+                and record.key.purpose is DispatchPurpose.PRIMARY
+            )
+        )
+        if len(matching) != 1:
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_UNOWNED_EVENT_RETAINS_CURSOR")
+        record = matching[0]
+        completed.progress.record_keys.add(record.key)
+        old = dict(machine.orders).get(record.key)
+        if old is None or dict(machine.dispatch_states).get(record.key) != "SENT":
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ACTUAL_SENT_ORDER_REQUIRED")
+        evidence = OrderEvidence(
+            EvidenceSource.STREAM,
+            record.scope,
+            record.instrument,
+            record.family,
+            cast("str", record.client_id),
+            event.stamp.received_mono_ns,
+            event=event,
+        )
+        previous = TypeAdapter(OrderRecord).validate_json(old, strict=True)
+        _changed, effects = apply_evidence(previous, evidence)
+        note = loads_strict(note_payload(record.key, evidence))
+        if type(note) is not dict:
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_EVENT_NOTE_REQUIRED")
+        body_hash = _primary_delivery_hash(received.saved, received.ordinal)
+        duplicate = body_hash in completed.progress.event_hashes
+        fills = (
+            (event.trade_id,)
+            if event.execution_type == "TRADE"
+            and event.trade_id is not None
+            and event.trade_id not in completed.progress.fill_ids
+            else ()
+        )
+        physical = completed.physical
+        publication = cast("PaperRiskPublication", physical.publication)
+        payload = {
+            "format": "trader.native-paper-primary-observed.v1",
+            "economic_publication_id": publication.event_id,
+            "economic_event_id": physical.source.economic_event_id,
+            "economic_audit_sequence": physical.source.economic_audit_sequence,
+            "economic_cut_sha256": publication.value.economic_cut_sha256,
+            "transition_event_id": received.saved.event_id,
+            "transition_audit_sequence": received.saved.audit_sequence,
+            "transition_sha256": sha256(encode_transition(received.saved.transition)).hexdigest(),
+            "dispatch_json": canonical_bytes(record.body()).decode("ascii"),
+            "saved_sequence": received.saved.sequence,
+            "event_ordinal": received.ordinal,
+            "event_count": len(received.saved.transition.events),
+            "events_sha256": _primary_events_hash(received.saved),
+            "previous_observation_id": completed.progress.publication_id,
+            "evidence_json": canonical_bytes(note["evidence"]).decode("ascii"),
+            "effects_json": canonical_bytes(
+                loads_strict(TypeAdapter(tuple[OrderEffect, ...]).dump_json(effects))
+            ).decode("ascii"),
+            "fill_ids_json": canonical_bytes(fills).decode("ascii"),
+            "disposition": "DUPLICATE" if duplicate else "APPLIED",
+        }
+        if operation.phase.task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_RETAINED_TASK_RETIRED")
+        return (
+            repository,
+            weakref.ref(operation.actor),
+            weakref.ref(operation.engine),
+            weakref.ref(operation.phase.task),
+            completed,
+            root,
+            machine,
+            record,
+            evidence,
+            completed.deadline_ns,
+            received,
+            canonical_bytes(payload).decode("ascii"),
+        )

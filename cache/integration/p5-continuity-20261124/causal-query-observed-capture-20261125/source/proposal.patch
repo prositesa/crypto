@@ -1,0 +1,19 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -3581,16 +3581,6 @@
+                 "PAPER_PRIMARY_CAPTURE_OWNER_CURRENTNESS_CHANGED"
+             )
+         _economic_actor(operation.binding, source=self, worker=True)
+-        if current:
+-            actual = self.primary_observation_capture(repository, received, caller=caller)
+-            if (
+-                canonical_bytes(cast("DispatchRecord", members[7]).body())
+-                != canonical_bytes(cast("DispatchRecord", actual[7]).body())
+-                or members[11] != actual[11]
+-            ):
+-                raise NativePaperFinancialUnavailableError(
+-                    "PAPER_PRIMARY_ORIGINAL_CAPTURE_DATA_CHANGED"
+-                )
+ 
+     async def _observe_reception(
+         self, completed: _PrimaryCompletion, received: _PrimaryReception

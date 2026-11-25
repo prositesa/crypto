@@ -1,0 +1,171 @@
+{
+  "schema": "bounded_effect_workflow_review_v1",
+  "recorded_at_utc": "2026-11-25T06:51:11.093012+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_INTEGRATED_REVIEW_FIXED_E694_V4_EFFECT_WORKFLOW_COMPLETE_BATCH",
+  "status": "V4_FIXED_EFFECT_WORKFLOW_OPEN_TWO_BOUNDED_FINDINGS_NO_EFFECT_GRANT",
+  "workflow_source_read_closed0": false,
+  "effect_authorized_by_review": false,
+  "scope": "Full fixed manual failed-case e694/test disposal workflow: host/evidence reconstruction, native coordinator, five-prefix/DATA mechanics and staging namespace mechanics, plus original ordinary controls. No P7test2/TTL case, new GateCLI/product source or general Root cleanup authority.",
+  "fixed_case": {
+    "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "target": "test",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "dev": 19,
+    "ino": 23074372,
+    "original_owner_pid": 5511,
+    "original_owner_birth": 31614909
+  },
+  "final_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\MANIFEST.json",
+    "sha256": "23dc16366a715e2d7947e54c2f3e2affc5ce6e8940160c860abaa20aa2260871",
+    "bytes": 2841
+  },
+  "final_files": {
+    "retire_once.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py",
+      "sha256": "fad6a7d6885db538fa89c380f6efd312ac43d21be1320e34c363310bbf61801b",
+      "bytes": 9839
+    },
+    "native_disposition.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_disposition.py",
+      "sha256": "84c09974fe698b5ea1d064854b76977fd2937003c5f3e2e36ddc643e823f09f8",
+      "bytes": 17189
+    },
+    "namespace_mechanics.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_mechanics.py",
+      "sha256": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+      "bytes": 5818
+    },
+    "reconstruct_public_records.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\reconstruct_public_records.py",
+      "sha256": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+      "bytes": 4975
+    },
+    "namespace_selfcheck.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_selfcheck.py",
+      "sha256": "46748b248307c2c1ca94d232fefc46c3cd6b4580e7c87148d4a9693740c8c140",
+      "bytes": 6411
+    },
+    "native_prefix_retirement.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+      "sha256": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+      "bytes": 25197
+    },
+    "core_selfcheck.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py",
+      "sha256": "b61999c1cf6b61b4f74f6b94e85a4de1c64d82385204384e2a2a53b79f95a556",
+      "bytes": 17240
+    }
+  },
+  "snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\review-input-snapshot-v1",
+    "initial_partial_record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\review-input-snapshot-v1\\SNAPSHOT-PARTIAL.json",
+      "sha256": "8de880963a6bdb83c913f5c92fafc66c1e976423843dfcbebb234355433d7667",
+      "bytes": 1287
+    },
+    "initial_six_source_files_preserved": true,
+    "namespace_and_combined_controls_copied": true,
+    "late_host_delta_copy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\review-input-snapshot-v1\\retire_once.final.py",
+      "sha256": "fad6a7d6885db538fa89c380f6efd312ac43d21be1320e34c363310bbf61801b",
+      "bytes": 9839
+    },
+    "meaning": "Initial retiree6d1 input retained; finalfad6 host addition was read separately and is limited to retained original archive SHA/CRC checks before effects. Native coordinator/core/namespace bytes remain the initial frozen versions."
+  },
+  "findings": [
+    {
+      "id": "V4-P1-ROOT-CASE-ACTOR-COVERAGE",
+      "priority": "P1",
+      "status": "OPEN",
+      "paths_and_lines": [
+        {
+          "path": "native_disposition.py",
+          "lines": [
+            179,
+            195,
+            207,
+            211
+          ]
+        },
+        {
+          "path": "../v3-r2-worker/native_readonly_probe.py",
+          "lines": [
+            33,
+            585,
+            592
+          ]
+        }
+      ],
+      "first_actual_source_boundary": "Source664 default_ca_native_controls._launch(mode owner/owner-cancel), lines654-665, keeps UID0 because only issuer is wrapped by ServiceSpec(sbox). Original Kernel._child_exec line920 calls setsid. Thus a legitimate Root case child can have UID0 and its own PGID/session, not5511; its parent may die and it can be reparented.",
+      "defect": "V3 capture/FixedDisposition kernel guard only exclude actor UIDs1000/1001/1002/1003/1010 or the original5511 group/session, plus absence of5511 itself. A surviving known-class Root owner watch in another session is neither an actor nor unknown in these predicates, although it can retain or recreate services and write the fixed prefixes. Original read90785 actors[]/unknown[] therefore does not establish absence of that case-child class before deletion/DATA restore.",
+      "limits": "No claim that such a Root child is currently alive. This is a concrete uncovered producer/lifetime class and missing fresh fact, not permission to kill unrelated Root processes or a blanket formal-phase/Source0 wait.",
+      "bounded_correction": "Before any effects, cover actual Root case children/descendants with a fresh numeric birth/namespace/identity proof using existing available case records or appropriately bounded public Root-process metadata. Unknown non-self/non-established-system Root lifetimes must remain unresolved rather than silently omitted. Preserve all original guards; do not signal unknown PIDs, read private cmdline/env/backend data, or introduce a new approval certificate.",
+      "controls_scope": "Current28 ordinary core/namespace tests never call the coordinator native profile/actor barriers and do not close this gap."
+    },
+    {
+      "id": "V4-P2-FINAL-EFFECT-DEADLINE",
+      "priority": "P2",
+      "status": "OPEN",
+      "paths_and_lines": [
+        {
+          "path": "native_disposition.py",
+          "lines": [
+            286,
+            292,
+            293,
+            303,
+            304,
+            306,
+            307,
+            312
+          ]
+        }
+      ],
+      "defect": "The final2s phase does kernel_guard and then reads/verifies uncertainty metadata before unlinking the marker, and fsync/stat before rmdir, without a fresh self.fast deadline/held guard immediately at either final destructive boundary. Expiration during these last reads/fsyncs can still lead to marker unlink or namespace rmdir after the declared operation horizon.",
+      "bounded_correction": "Fresh-check the existing unchanged final timer and held/named namespace/lock facts immediately before marker unlink and before namespace rmdir, without renewal. Retain the existing narrowly scoped own-marker compensation when the last step fails; it must not restore arbitrary namespaces or mask the initiating failure.",
+      "controls_scope": "Current namespace tests cover remove_entries per-entry expiry and parent checks. They do not call the coordinator final-marker/rmdir sequence; no old/runtime causal result for this late interleaving is invented."
+    }
+  ],
+  "complete_batch_for_final_inputs": true,
+  "read_successful_or_preserved_contracts": [
+    "Final host fad6 verifies exact incident source664 and retained0a333/fa264 archive hashes/CRC before remote work, manifest/program files and canonical19 public reconstruction archive. Original RouterLink(test), check_target, source_clock, QUICK120, independent evidence/archive/identity attempts and first exception/prior cause are retained.",
+    "Nineteen public record canonical reconstructions are explicitly RECONSTRUCTED_NOT_REMOTE_COPY; each archived byte SHA independently matched actual observed record SHA90785, with20 unique CRC members. Projected bootstrap namespace is losslessly reconstructed only under knownLSTAT_ABSENT; no default fields, private payload, accepted success census or new source authority is invented.",
+    "Existing .runner.lock is opened without creation/truncation and held via LOCK_EX|LOCK_NB; exact FD/named identity/raw record remains unchanged. Only existing CHOWN and DAC_OVERRIDE capability presence is used; no capability raising or runner-record overwrite/unlink.",
+    "All current staging metadata and all five exact recorded birth prefixes preflight before first deletion. Prefix mechanics retain directory FDs/named ancestor edges, UID/device/type/nlink bounds, nofollow and per-entry timer checks; foreign symlinks/FIFO/extra tree/changed nodes refuse. No private payload/link target/xattr value is read.",
+    "Exact5 prefixes have finite order, fresh whole-prefix guard and local re-preflight; legacy four-entry metadata hash and empty xattr name set are retained. DATA restoration uses the same held/named inode only after all five gone, restores original1000:1000/0750 without launderingctime or resetting legacy content.",
+    "Staging entries are deleted last via metadata-only original-clean-equivalent kinds/ownership/device/nlink checks, retaining uncertainty until final phase. Partial/refused output is not original case GREEN; own last-step marker restoration is limited to exact dev19/ino23074372 and no arbitrary recreation."
+  ],
+  "existing_results": {
+    "static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\STATIC.json",
+      "sha256": "17061c77705e686c5fadb3b70ce484c7ccc7ab9ac8c226d4b3521d6cf8f895ae",
+      "bytes": 6485
+    },
+    "actual_control_record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\CONTROL-RESULT.json",
+      "sha256": "6bd2578d1bff4a5ebcdef311ebcfccc225c240e05fb4d8488dc7255a774103c4",
+      "bytes": 1762
+    },
+    "actual_control_archive_sha256": "816f6100d50be66af5cef8aefb577c9eeddf09ca4375080acfbaf7979e8e9e87",
+    "reviewer_actual_archive_check": "Hash matched, eight unique CRC-clean members, original raw receipt TERMINAL/PROVEN_CLEAN_AND_UNCHANGED/exit0/DIAGNOSTIC_NOT_QUALIFYING. Actual run log contains28 unittest PASS, UID1000, no product/native Root/SSH. Original owner cleanup removed its own freeze.",
+    "coverage": "Core19 and namespace9 ordinary real FS/FD mechanics; actual controls intentionally do not execute native coordinator/Root profile/capture/SSH. Wrong-device is a recorded-device guard test, not a cross-mount native experiment. Results are retained, not replayed or promoted to effect coverage.",
+    "public_archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\public-records-before.zip",
+      "sha256": "6f491709785f0f885f08390172bef41df7d56836e3848ae68de9f81023c2ba36",
+      "CRC_unique_members": 20,
+      "all19_SHA_match_observed": true
+    },
+    "assembled_program": "Manifest actual aaca8dd6/92625bytes and transport28963<32000 are producer static assembly facts; this review did not import/call assemble, PLAN, execute or remote program."
+  },
+  "remaining": {
+    "effect_or_SSH_executed_by_reviewer": false,
+    "Root_effect_grant": "UNGRANTED pending corrected bounded workflow and Root final decision; existing user Root-in-test authority is not waived or re-requested.",
+    "original_namespace_and_frozen": "HELD; no cleanup, forced retry, deletion or Root timer bypass by reviewer.",
+    "source0_QA_native_phase_or_deploy_grant": false,
+    "other_target_or_P7facts_used": false,
+    "next_review": "Same reviewer rechecks only actual corrected delta/current bindings and affected controls; no repeated unchanged core/namespace suite without changed input.",
+    "sync": "No parallel sync; parent normal finish includes artifact."
+  }
+}

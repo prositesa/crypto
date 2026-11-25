@@ -1,0 +1,35 @@
+{
+ "status": "SOURCE_READY_STATIC_GREEN_NO_AUTHOR_RUNTIME",
+ "root_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+ "files": [
+  {
+   "path": "deploy/router/restart_tape_recorder.py",
+   "sha256": "625f741e396584f44f80a61a0654d4d79e3579f04b8a35118a4b572c057086e9",
+   "bytes": 9635
+  },
+  {
+   "path": "tests/unit/deploy/test_tape_recorder_restart.py",
+   "sha256": "1da12159a495d64c1e615e61b40cb34e0dc508a9ffff27647d90ab8fc855b0a4",
+   "bytes": 11241
+  }
+ ],
+ "static": {
+  "ruff_no_cache": "GREEN2",
+  "ruff_stdin_formatter": "GREEN2 via approved canonical tool and C:/Python314 copyback",
+  "mypy_strict": "GREEN2 explicit canonical mypy-restart cache; initial .codex default-cache INTERNAL did not recur",
+  "python_compile": "GREEN2 and embeddedPEER"
+ },
+ "selectors": [
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_tape_only_reload_physically_joins_old_and_preserves_five_xv_and_seven_public",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_wrong_actual_pid_refuses_before_signalling_or_starting",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_prelock_actual_tape_refuses_without_signal_and_can_acquire_its_lock_later",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_term_timeout_keeps_actual_old_tape_and_does_not_start_replacement",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_concurrent_same_pid_reloads_produce_one_actual_new_owner",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_nonzero_original_start_with_live_same_session_child_joins_child_before_error",
+  "tests/unit/deploy/test_tape_recorder_restart.py::test_help_is_metadata_only_and_needs_no_runtime_pid"
+ ],
+ "ownership": "RETURNED_TO_ROOT_NO_COMMIT_BY_AUTHOR",
+ "controls": "Actual UID/session/FLOCK/pidfds; existing Workers/DescendantOwner private native subreaper; original startup logic relocated only for test volume paths; no OS identity mocks",
+ "scope": "Only2new claimed source/test paths; producer/docs/workflow unchanged by author",
+ "author_product_tests_ssh_deploy": false
+}

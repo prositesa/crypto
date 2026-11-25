@@ -1,0 +1,56 @@
+{
+ "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+ "label": "DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125",
+ "exit": 1,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125",
+  "label": "DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-B",
+   "/src/.cache/p7-ttl-rootmeta-controls/root_scope_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T07:15:53Z",
+   "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+   "tree": "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2889,
+   "tracked_index_sha256": "c23fbf93413918e87333720f7d27ddc1cceaa15811e8290f57ea8ece768c41a5"
+  },
+  "after": {
+   "utc": "2026-11-25T07:17:43Z",
+   "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+   "tree": "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2889,
+   "tracked_index_sha256": "c23fbf93413918e87333720f7d27ddc1cceaa15811e8290f57ea8ece768c41a5"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125: run: 1 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 320372
+ },
+ "workflow_only": true,
+ "capture_or_native_or_SSH": false,
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125",
+ "CACHE_input_pins": {
+  "selfcheck.py": "36985bcf2e4acc919347bfe3f7f8ce56b281d716d1f7a32d312fcb03b94bb74a",
+  "root_scope_selfcheck.py": "a21bbf7286da9e70845d10dce7099ecfa5185bf00d78ec286cbe1c42666ff3ca",
+  "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+  "capture_once.py": "5d2522c25fee7ebf3f22bf3c09327ea35d869788935ae36574f98f306230f5da"
+ }
+}

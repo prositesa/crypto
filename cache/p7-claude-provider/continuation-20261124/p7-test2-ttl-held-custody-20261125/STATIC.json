@@ -1,0 +1,60 @@
+{
+  "AST4": "GREEN",
+  "files": {
+    "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+    "capture_once.py": "5d2522c25fee7ebf3f22bf3c09327ea35d869788935ae36574f98f306230f5da",
+    "selfcheck.py": "36985bcf2e4acc919347bfe3f7f8ce56b281d716d1f7a32d312fcb03b94bb74a",
+    "root_scope_selfcheck.py": "960c6f40b98cb8410a387f95160f815bda2dbdd67ed9d6bb484fc92e00357bd0"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\root_scope_selfcheck.py"
+      ],
+      "exit": 1,
+      "log": "static-final-1.txt",
+      "sha256": "117f34f5a541e4598946ec839f3ea713924459bc5371dc71ccb8a9064b23a44d"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\root_scope_selfcheck.py"
+      ],
+      "exit": 0,
+      "log": "static-final-2.txt",
+      "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\root_scope_selfcheck.py"
+      ],
+      "exit": 0,
+      "log": "static-final-3.txt",
+      "sha256": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb"
+    }
+  ]
+}

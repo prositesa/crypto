@@ -1,0 +1,38 @@
+{
+  "AST": "GREEN3",
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-worker-failure-01a20b62",
+  "source_pins": {
+    "tests/unit/deploy/test_brain_spawn_helper.py": "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66",
+    "scripts/linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566",
+    "tests/unit/deploy/test_brain_b6_worker_failure_report.py": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7"
+  },
+  "commands": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+typing-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r3-disposition\projection_selfcheck.py:15:19
+   |
+13 | import unittest
+14 | from pathlib import Path
+15 | from types import ModuleType
+   |                   ^^^^^^^^^^
+16 |
+17 | A = Path(__file__).resolve().parent
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r3-disposition\projection_selfcheck.py:23:5
+   |
+21 | def load(path: Path, name: str) -> ModuleType:
+22 |     spec = importlib.util.spec_from_file_location(name, path)
+23 |     assert spec and spec.loader
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     module = importlib.util.module_from_spec(spec)
+25 |     sys.modules[name] = module
+   |
+help: Break down assertion into multiple parts
+   |
+22 |     spec = importlib.util.spec_from_file_location(name, path)
+   -     assert spec and spec.loader
+23 +     assert spec
+24 +     assert spec.loader
+25 |     module = importlib.util.module_from_spec(spec)
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r3-disposition\projection_selfcheck.py:108:24
+    |
+106 |                         os._exit(0)
+107 |                     os._exit(3)
+108 |                 except BaseException:
+    |                        ^^^^^^^^^^^^^
+109 |                     os._exit(4)
+110 |             pidfd = os.pidfd_open(child)
+    |
+
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r3-disposition\projection_selfcheck.py:130:17
+    |
+128 |               if child > 0 and not reaped:
+129 |                   # Only this test's exact owned child; never native/Root processes.
+130 | /                 try:
+131 | |                     os.kill(child, signal.SIGKILL)
+132 | |                 except ProcessLookupError:
+133 | |                     pass
+    | |________________________^
+134 |                   os.waitpid(child, 0)
+135 |               for descriptor in (ready_r, ready_w, release_r, release_w, pidfd):
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+print: `print` found
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r3-disposition\projection_selfcheck.py:141:5
+    |
+140 | if __name__ == "__main__":
+141 |     print(
+    |     ^^^^^
+142 |         json.dumps(
+143 |             {
+    |
+help: Remove `print`
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,62 @@
+{
+  "scope": "ONE_FIXED_PUBLIC_METADATA_READ_NOT_DISPOSITION_OR_NATIVE_ACCEPTANCE",
+  "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "target": "test2/root@172.31.0.4/trader-test2",
+  "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+  "dev": 27,
+  "ino": 36966953,
+  "namespace": "/scratch/linux-gate-installed-role/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+  "prefixes_source": "Original737 linux_si9_root_control.py:B6_PREFIXES/B6_UIDS/_run_brain_composed_fixture",
+  "fixed_prefixes": [
+    "/run/brain",
+    "/data/bin",
+    "/home/ai"
+  ],
+  "actor_uids": [
+    1000,
+    1001,
+    1101,
+    1120,
+    1131
+  ],
+  "Root_numeric_class": "All actual observed Uid fields containing0; distinctPID1 and observer+recheckedactualancestorchain. No ownership/absence inference.",
+  "allowed_record_contents": [
+    "bootstrap-owner.json: originalformat/run/dev/ino/PID/PGID/session/start_ticks/bootUUID, mandatorynamespace dev/ino andtime stateonly",
+    "owner.json:run/PID/PGID/leader_start",
+    "uncertainty.json:format/run",
+    "b6-prefix-0..2.json:path fixed-index-association+identity(dev,ino)",
+    "trade-portal-data-before.json: actualDataWindow.before_record fields, reader_witness PID/birthonly; absence/readerror leavesproducer UNKNOWN",
+    "/data/test-runs/.runner.lock:boundedmetadata+originalpublicrecord only, kernelFLOCK_STATE_UNOBSERVED",
+    "/proc/<at-readnumericPID>/stat:numericPID/PPID/PGID/SID/start_ticks, comm discarded",
+    "/proc/<at-readnumericPID>/status:Uid/Gid/Groupsonly",
+    "/proc/self/fdinfo/<ownpidfd>:onlynumericPidassociation",
+    "/proc/sys/kernel/random/boot_id:publicUUID",
+    "original_namespace_source.txt:exactoriginalnamespace numericmetadata observation"
+  ],
+  "stat_only": [
+    "uncertainty.json",
+    "namespace-census.json",
+    "result.json",
+    "/data",
+    "fixedthreeprefixes"
+  ],
+  "never_read": [
+    "argv",
+    "cmdline",
+    "environ",
+    "exe",
+    "mem",
+    "privateFDtargets",
+    "logs or childstdout/stderr contents",
+    "Vault/CA/key/backend/bootstrap/privatepayloads"
+  ],
+  "never_effect": [
+    "signal/kill/wait on observedprocesses",
+    "flock acquire or kernel-lockquery",
+    "write/chmod/chown/unlink/rename/restore/cleanup",
+    "census/result/ACK replacement orcreation",
+    "test2 native retry/composed"
+  ],
+  "budgets": "Originalnative2s/readSSH15s; controls ownfunctional30/60 only; no nativeTTL/production budget change",
+  "unknowns": "Missing/unsafe bootstrap orDATA before is notabsence/restoreproof; uncapturedbirth/association/rootclass staysHOLD. No P6PID/birth/prefixidentity/DATAhash/ACK copied."
+}

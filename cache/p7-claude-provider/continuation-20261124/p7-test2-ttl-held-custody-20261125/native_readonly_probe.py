@@ -24,6 +24,7 @@ DEV, INO = 27, 36966953
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 LIMIT = 4096
 PROCESS_LIMIT = 4096
+ANCESTOR_LIMIT = 64
 STATUS_LIMIT = 65536
 PROC_MIN_FIELDS = 20
 RUN_LIMIT = 128
@@ -437,7 +438,7 @@ def process_from_held(pid: int, pidfd: int, directory: int) -> dict[str, Any]:
 
 
 def proc_record(pid: int) -> dict[str, Any]:
-    require(type(pid) is int and pid > 1, "PID")
+    require(type(pid) is int and pid >= 1, "PID")
     descriptor = pidfd = -1
     try:
         pidfd = os.pidfd_open(pid)
@@ -454,6 +455,51 @@ def proc_record(pid: int) -> dict[str, Any]:
         }
     finally:
         close_all((descriptor, pidfd), sys.exception())
+
+
+def root_uid_sample(item: dict[str, Any]) -> bool:
+    """Select actual observed Root UID metadata; this says nothing about ownership."""
+    return item.get("state") == "OBSERVED" and 0 in item.get("credentials", {}).get("Uid", [])
+
+
+def observed_ancestor_chain(pid: int, timer: int) -> dict[str, Any]:
+    """Read numeric ancestry through held proc/pidfd samples; no owner inference."""
+    nodes: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    current = pid
+    state = "UNKNOWN_ANCESTOR_LIMIT"
+    for _ in range(ANCESTOR_LIMIT):
+        active(timer)
+        if current in seen:
+            state = "UNKNOWN_ANCESTOR_CYCLE"
+            break
+        seen.add(current)
+        item = proc_record(current)
+        nodes.append(item)
+        if item["state"] != "OBSERVED":
+            state = "UNKNOWN_ANCESTOR_UNOBSERVED"
+            break
+        if current == 1:
+            state = "OBSERVED_CHAIN_TO_PID1_RECHECKED"
+            break
+        parent = item["ppid"]
+        if type(parent) is not int or parent < 1:
+            state = "UNKNOWN_ANCESTOR_PARENT"
+            break
+        current = parent
+    if state == "OBSERVED_CHAIN_TO_PID1_RECHECKED":
+        for item in nodes:
+            active(timer)
+            if proc_record(item["pid"]) != item:
+                state = "UNKNOWN_ANCESTOR_CHANGED"
+                break
+    return {
+        "state": state,
+        "nodes": nodes,
+        "observer_pid_argument": pid,
+        "scope": "RECHECKED_NONATOMIC_PUBLIC_ANCESTRY_NOT_OWNERSHIP",
+        "unknown_means": "HOLD_NOT_ABSENCE_OR_DISPOSITION",
+    }
 
 
 def active(timer: int) -> None:
@@ -564,16 +610,19 @@ def capture() -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/time
         pids = sorted(
             int(name)
             for name in os.listdir("/proc")  # noqa: PTH208 -- Transient proc metadata names; no process content paths.
-            if name.isdecimal() and int(name) > 1
+            if name.isdecimal() and int(name) >= 1
         )
         require(len(pids) <= PROCESS_LIMIT, "PROCESS_LIMIT")
         processes = []
+        root_processes = []
         unobserved = []
         for pid in pids:
             active(timer)
             item = proc_record(pid)
             if item["state"] == "UNOBSERVED_CHANGED":
                 unobserved.append(item)
+            if root_uid_sample(item):
+                root_processes.append(item)
             creds = item.get("credentials", {}).get("Uid", [])
             if (
                 set(creds) & ACTOR_UIDS
@@ -582,6 +631,9 @@ def capture() -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/time
                 or item.get("session") == body.get("session")
             ):
                 processes.append(item)
+        observer_pid = os.getpid()
+        observer_chain = observed_ancestor_chain(observer_pid, timer)
+        pid1 = proc_record(1)
         root = "/scratch/linux-gate-installed-role/" + RUN
         markers = {
             name: stat_leaf(root + "/" + name)
@@ -611,6 +663,12 @@ def capture() -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/time
             "public_records": records,
             "original_pid_at_read": original,
             "actor_group_session_processes_at_read": processes,
+            "root_uid0_processes_at_read": root_processes,
+            "observer_pid_at_read": observer_pid,
+            "observer_ancestor_chain_at_read": observer_chain,
+            "pid1_at_read": pid1,
+            "root_process_ownership": "UNASSESSED_NO_ABSENCE_OR_DISPOSITION_CLAIM",
+            "process_census_atomicity": "NONATOMIC_AT_READ_ONLY_UNKNOWN_REMAINS_HOLD",
             "marker_metadata_only": markers,
             "unobserved_processes_at_read": unobserved,
             "fixed_prefix_metadata_only": prefixes,

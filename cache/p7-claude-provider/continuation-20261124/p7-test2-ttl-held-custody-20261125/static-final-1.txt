@@ -1,0 +1,29 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:3:1
+   |
+ 1 |   """Real Linux public PID/ancestry controls; no native capture or Root authority."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | # ruff: noqa: INP001, T201, S101 -- Standalone stdlib workflow controls print public outcomes.
+ 6 | | import importlib.util
+ 7 | | import json
+ 8 | | import os
+ 9 | | import subprocess
+10 | | import sys
+11 | | import time
+12 | | from typing import TYPE_CHECKING
+13 | | from pathlib import Path
+   | |________________________^
+help: Organize imports
+   |
+11 | import time
+   - from typing import TYPE_CHECKING
+12 | from pathlib import Path
+   -
+13 + from typing import TYPE_CHECKING
+14 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,107 @@
+{
+  "schema": "bounded_fact_contract_assessment_v1",
+  "recorded_at_utc": "2026-11-25T07:19:03.854688+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_V4_P1_FACT_CONTRACT_CONTINUATION_NO_NEW_REVIEWER_OR_REMOTE_READ",
+  "status": "SPECIFIC_PRE_CASE_ROOT_RELATION_SUPPORTED_FINAL_EFFECT_GUARD_REVIEW_PENDING",
+  "scope": "Interpret only the actual one-read Root process fact and the proposed same-boot/namespace strict temporal classification for failed e694/test. This is not infrastructure/executable identification, a new general cleanup policy or a disposition grant.",
+  "actual_read": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\ONE-ROOT-READ-RESULT.json",
+      "sha256": "7170a6469bc5b8afcafad80fe94ebaae7176e27e0b2b3cdd622d1e8b6abceff2",
+      "bytes": 3911
+    },
+    "facts": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\observation\\public-facts.json",
+      "sha256": "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e",
+      "bytes": 16581
+    },
+    "archive_sha256": "c58c6d1b7718ad2e56db622b49b5b09c7e9cc6b664c354f811d3bad233c82bd2",
+    "reviewer_hash_CRC_unique_members_verified": 7,
+    "original_owner_at_read": {
+      "pid": 5511,
+      "state": "ABSENT_AT_READ"
+    },
+    "observer_chain_stable": true,
+    "observer_chain": [
+      5634,
+      5633,
+      5631,
+      69,
+      1
+    ],
+    "unobserved_processes": [],
+    "nonRoot_selected_actors": [],
+    "old_public_case_records_prefix_DATA_lock_boot_namespace_unchanged": {
+      "public_records": true,
+      "fixed_prefix_metadata_only": true,
+      "data_parent_metadata_only": true,
+      "runner_lock_read_only_no_flock": true,
+      "namespace_stat": true,
+      "native_namespaces": true,
+      "native_boot_id": true,
+      "marker_metadata_only": true,
+      "original_pid_at_read": true
+    }
+  },
+  "specific_temporal_fact": {
+    "candidate": {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 1,
+      "pid": 68,
+      "pidfd_terminal": false,
+      "ppid": 1,
+      "session": 1,
+      "start_ticks": 1952192,
+      "state": "OBSERVED"
+    },
+    "case_owner_pid": 5511,
+    "case_owner_start_ticks": 31614909,
+    "comparison": "1952192 < 31614909",
+    "same_boot": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "same_native_namespace_context_verified_by_existing_record": true,
+    "classification_supported": "PRE_CASE_ROOT",
+    "classification_not_supported": "VERIFIED_INFRASTRUCTURE_OR_HARMLESS_PROCESS"
+  },
+  "actual_case_source_contract": {
+    "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "Root_owner_watch": "default_ca_native_controls._launch654-665 leaves owner/owner-cancel Root and calls original Kernel._fork_exec. owner_role471 constructs a fresh Supervisor, not a pre-existing process pool/owner watch.",
+    "Root_sshd": "Fresh Supervisor.start3261-3310 uses spec.command3290 and original _fork_exec3301 for normal services, including direct-argv sshd. Kernel._fork_exec1873 literal os.fork produces a new child and _child_exec920 setsid; exec changes image, not original task birth.",
+    "implication": "A new case-created owner/watch/sshd or descendant cannot have a task birth strictly older than its later case owner in the same boot/native context. A newer child spawned by an older pre-case process still has its own newer birth and is not exempt merely because its parent is old.",
+    "limit": "This identifies relation to the specific case-created process scope. It does not prove PID68 executable/service purpose or authorize signaling it. No assumption that every arbitrary pre-case Root process is trusted infrastructure is made."
+  },
+  "proposed_fresh_guard_contract_supported": [
+    "Read fresh same boot and native namespaces before interpreting task birth values; source of start_ticks is the same native kernel stat contract, not UTC/wall time.",
+    "Require actual OBSERVED live pidfd-associated records; any unknown/read race/unstable observer ancestry remains HOLD, with no guessed old birth record.",
+    "Reject original5511 PGID/session association even on an older birth, and require original5511 absent plus no nonRoot role actors/unobserved processes.",
+    "Observer exemption applies only to exact whole current stable ancestry records including birth. Other Root records may be labeled PRE_CASE_ROOT only for positive native start_ticks strictly less than OWNER_BIRTH.",
+    "Equal-birth or later Root records remain unresolved/HOLD; never use <= or only numeric PID/UID/label. This is not a PID allowlist and never grants unknown-process kill.",
+    "Keep all existing flock/lock bytes, public record hashes, exact5 prefix births, DATA legacy hash/attributes, capabilities, whole metadata preflight and per-effect timer/held-FD guards. These temporal facts do not replace those protections."
+  ],
+  "additional_read_or_private_classification_needed_for_this_relation": false,
+  "limits": {
+    "new_remote_or_Linux_execution_by_reviewer": false,
+    "exe_FD_socket_argv_env_or_private_data_read_by_reviewer": false,
+    "new_tests_mirroring_getters_required": false,
+    "final_actual_v4_corrected_source_read": "PENDING actual fresh-guard code/program bindings; same reviewer rechecks exact delta when returned.",
+    "P1_effect_closure_now": false,
+    "P2_effect_package_closure_now": false,
+    "cleanup_kill_Source0_qualification_native_phase_or_deploy_grant": false,
+    "raw_old_UNKNOWN_status_preserved": true,
+    "no_sync_parallel": true
+  }
+}

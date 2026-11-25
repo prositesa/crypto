@@ -1,0 +1,271 @@
+too-many-statements: Too many statements (54 > 50)
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:15:5
+   |
+15 | def main() -> int:
+   |     ^^^^
+16 |     if sys.platform != "linux":
+17 |         raise RuntimeError("Linux workflow controls only")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:20:5
+   |
+18 |     path = Path(__file__).with_name("native_readonly_probe.py")
+19 |     spec = importlib.util.spec_from_file_location("p7_public_proc_control", path)
+20 |     assert spec is not None
+   |     ^^^^^^
+21 |     assert spec.loader is not None
+22 |     probe = importlib.util.module_from_spec(spec)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:21:5
+   |
+19 |     spec = importlib.util.spec_from_file_location("p7_public_proc_control", path)
+20 |     assert spec is not None
+21 |     assert spec.loader is not None
+   |     ^^^^^^
+22 |     probe = importlib.util.module_from_spec(spec)
+23 |     spec.loader.exec_module(probe)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:27:5
+   |
+25 |         "p7_held_original_ready_control", Path(__file__).with_name("selfcheck.py")
+26 |     )
+27 |     assert ready_spec is not None
+   |     ^^^^^^
+28 |     assert ready_spec.loader is not None
+29 |     original_ready = importlib.util.module_from_spec(ready_spec)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:28:5
+   |
+26 |     )
+27 |     assert ready_spec is not None
+28 |     assert ready_spec.loader is not None
+   |     ^^^^^^
+29 |     original_ready = importlib.util.module_from_spec(ready_spec)
+30 |     ready_spec.loader.exec_module(original_ready)
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `S603`)
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:33:32
+   |
+31 |     timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+32 |     os.timerfd_settime_ns(timer, initial=original_ready.WAIT_S * 1_000_000_000, interval=0)
+33 |     child = subprocess.Popen(  # noqa: S603 -- Literal own child; no incident PID or Root subject.
+   |                                ^^^^^^^^^^^^
+34 |         [
+35 |             sys.executable,
+   |
+help: Remove unused `noqa` directive
+   |
+32 |     os.timerfd_settime_ns(timer, initial=original_ready.WAIT_S * 1_000_000_000, interval=0)
+   -     child = subprocess.Popen(  # noqa: S603 -- Literal own child; no incident PID or Root subject.
+33 +     child = subprocess.Popen(
+34 |         [
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:48:9
+   |
+46 |     passed: list[str] = []
+47 |     try:
+48 |         assert child.stdout is not None
+   |         ^^^^^^
+49 |         original_ready.read_ready(child.stdout)
+50 |         init = probe.proc_record(1)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:51:9
+   |
+49 |         original_ready.read_ready(child.stdout)
+50 |         init = probe.proc_record(1)
+51 |         assert init["state"] == "OBSERVED"
+   |         ^^^^^^
+52 |         assert init["pid"] == 1
+53 |         assert init["start_ticks"] > 0
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:52:9
+   |
+50 |         init = probe.proc_record(1)
+51 |         assert init["state"] == "OBSERVED"
+52 |         assert init["pid"] == 1
+   |         ^^^^^^
+53 |         assert init["start_ticks"] > 0
+54 |         assert probe.root_uid_sample(init)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:53:9
+   |
+51 |         assert init["state"] == "OBSERVED"
+52 |         assert init["pid"] == 1
+53 |         assert init["start_ticks"] > 0
+   |         ^^^^^^
+54 |         assert probe.root_uid_sample(init)
+55 |         assert init["pgid"] != child.pid
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:54:9
+   |
+52 |         assert init["pid"] == 1
+53 |         assert init["start_ticks"] > 0
+54 |         assert probe.root_uid_sample(init)
+   |         ^^^^^^
+55 |         assert init["pgid"] != child.pid
+56 |         passed.append("actual_PID1_root_metadata_outside_owned_child_session_is_reported")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:55:9
+   |
+53 |         assert init["start_ticks"] > 0
+54 |         assert probe.root_uid_sample(init)
+55 |         assert init["pgid"] != child.pid
+   |         ^^^^^^
+56 |         passed.append("actual_PID1_root_metadata_outside_owned_child_session_is_reported")
+57 |         chain = probe.observed_ancestor_chain(child.pid, timer)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:58:9
+   |
+56 |         passed.append("actual_PID1_root_metadata_outside_owned_child_session_is_reported")
+57 |         chain = probe.observed_ancestor_chain(child.pid, timer)
+58 |         assert chain["state"] == "OBSERVED_CHAIN_TO_PID1_RECHECKED"
+   |         ^^^^^^
+59 |         assert chain["nodes"][0]["pid"] == child.pid
+60 |         assert chain["nodes"][0]["ppid"] == os.getpid()
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:59:9
+   |
+57 |         chain = probe.observed_ancestor_chain(child.pid, timer)
+58 |         assert chain["state"] == "OBSERVED_CHAIN_TO_PID1_RECHECKED"
+59 |         assert chain["nodes"][0]["pid"] == child.pid
+   |         ^^^^^^
+60 |         assert chain["nodes"][0]["ppid"] == os.getpid()
+61 |         assert chain["nodes"][0]["pgid"] == child.pid
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:60:9
+   |
+58 |         assert chain["state"] == "OBSERVED_CHAIN_TO_PID1_RECHECKED"
+59 |         assert chain["nodes"][0]["pid"] == child.pid
+60 |         assert chain["nodes"][0]["ppid"] == os.getpid()
+   |         ^^^^^^
+61 |         assert chain["nodes"][0]["pgid"] == child.pid
+62 |         assert chain["nodes"][0]["session"] == child.pid
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:61:9
+   |
+59 |         assert chain["nodes"][0]["pid"] == child.pid
+60 |         assert chain["nodes"][0]["ppid"] == os.getpid()
+61 |         assert chain["nodes"][0]["pgid"] == child.pid
+   |         ^^^^^^
+62 |         assert chain["nodes"][0]["session"] == child.pid
+63 |         assert chain["nodes"][-1]["pid"] == 1
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:62:9
+   |
+60 |         assert chain["nodes"][0]["ppid"] == os.getpid()
+61 |         assert chain["nodes"][0]["pgid"] == child.pid
+62 |         assert chain["nodes"][0]["session"] == child.pid
+   |         ^^^^^^
+63 |         assert chain["nodes"][-1]["pid"] == 1
+64 |         assert any(row["pid"] == os.getpid() for row in chain["nodes"])
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:63:9
+   |
+61 |         assert chain["nodes"][0]["pgid"] == child.pid
+62 |         assert chain["nodes"][0]["session"] == child.pid
+63 |         assert chain["nodes"][-1]["pid"] == 1
+   |         ^^^^^^
+64 |         assert any(row["pid"] == os.getpid() for row in chain["nodes"])
+65 |         passed.append("actual_new_session_child_has_rechecked_numeric_ancestor_chain")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:64:9
+   |
+62 |         assert chain["nodes"][0]["session"] == child.pid
+63 |         assert chain["nodes"][-1]["pid"] == 1
+64 |         assert any(row["pid"] == os.getpid() for row in chain["nodes"])
+   |         ^^^^^^
+65 |         passed.append("actual_new_session_child_has_rechecked_numeric_ancestor_chain")
+66 |         child.communicate(b"x", timeout=original_ready.WAIT_S)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:67:9
+   |
+65 |         passed.append("actual_new_session_child_has_rechecked_numeric_ancestor_chain")
+66 |         child.communicate(b"x", timeout=original_ready.WAIT_S)
+67 |         assert child.returncode == 0
+   |         ^^^^^^
+68 |         absent = probe.proc_record(child.pid)
+69 |         assert absent["state"] == "ABSENT_AT_READ"
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:69:9
+   |
+67 |         assert child.returncode == 0
+68 |         absent = probe.proc_record(child.pid)
+69 |         assert absent["state"] == "ABSENT_AT_READ"
+   |         ^^^^^^
+70 |         missing = probe.observed_ancestor_chain(child.pid, timer)
+71 |         assert missing["state"] == "UNKNOWN_ANCESTOR_UNOBSERVED"
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:71:9
+   |
+69 |         assert absent["state"] == "ABSENT_AT_READ"
+70 |         missing = probe.observed_ancestor_chain(child.pid, timer)
+71 |         assert missing["state"] == "UNKNOWN_ANCESTOR_UNOBSERVED"
+   |         ^^^^^^
+72 |         assert not probe.root_uid_sample(absent)
+73 |         assert probe.root_uid_sample(probe.proc_record(1))
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:72:9
+   |
+70 |         missing = probe.observed_ancestor_chain(child.pid, timer)
+71 |         assert missing["state"] == "UNKNOWN_ANCESTOR_UNOBSERVED"
+72 |         assert not probe.root_uid_sample(absent)
+   |         ^^^^^^
+73 |         assert probe.root_uid_sample(probe.proc_record(1))
+74 |         passed.append("actual_dead_own_PID_keeps_ancestry_UNKNOWN_and_live_Root_class_visible")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-held-custody-20261125\root_scope_selfcheck.py:73:9
+   |
+71 |         assert missing["state"] == "UNKNOWN_ANCESTOR_UNOBSERVED"
+72 |         assert not probe.root_uid_sample(absent)
+73 |         assert probe.root_uid_sample(probe.proc_record(1))
+   |         ^^^^^^
+74 |         passed.append("actual_dead_own_PID_keeps_ancestry_UNKNOWN_and_live_Root_class_visible")
+75 |     finally:
+   |
+
+Found 24 errors.
+[*] 1 fixable with the `--fix` option.

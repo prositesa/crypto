@@ -1,0 +1,103 @@
+--- P6-reviewed-v3r2/capture_once.py
++++ P7-fixed737/capture_once.py
+@@ -24,9 +24,12 @@
+ 
+ C = Path("C:/Users/NSDAA/CRYPTO")
+ A = Path(__file__).resolve().parent
+-SOURCE = C / ".claude/worktrees/p6-core-portal-host-import-01a20b61"
+-HEAD = "66488808ed24257d6cdec9c03cad1c82d576f023"
+-LABEL = "READ-P6-CORE-PORTAL-E694-20261125"
++SOURCE = C / ".cache/integration/frozen/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125"
++HEAD = "73768959738008a3ae79e310128c6d67f3198fbf"
++LABEL = "READ-P7-TEST2-TTL-28065DCD-20261125"
++FAILED_EXIT = 3
++INCIDENT_RUN = "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
++INCIDENT_DEV, INCIDENT_INO = 27, 36966953
+ OUTPUT = A / "observation"
+ 
+ 
+@@ -54,7 +57,7 @@
+ 
+ 
+ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One fixed read/evidence lifetime preserving every independent failure.
+-    q = load(C / "_wf/claude-85437152/qualify.py", "p6_custody_original_qualify")
++    q = load(C / "_wf/claude-85437152/qualify.py", "p7_ttl_custody_original_qualify")
+     before = q.receipt.ident(SOURCE)
+     if before["head"] != HEAD or before["status_porcelain"]:
+         raise RuntimeError("Exact clean failed-input source required")
+@@ -62,17 +65,50 @@
+     program = native_source()
+     if hashlib.sha256(program).hexdigest() != manifest["native_program_sha256"]:
+         raise RuntimeError("Reviewed read-only producer input changed")
+-    failure = (
+-        C / ".cache/integration/p6-core-portal-host-import-01a20b61/v1/NATIVE-FAILURE-RESULT.json"
+-    )
++    failure = C / ".cache/integration/receipts/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125.json"
+     if hashlib.sha256(failure.read_bytes()).hexdigest() != manifest["failed_result_sha256"]:
+         raise RuntimeError("Original incident evidence changed")
++    incident = json.loads(failure.read_bytes())
++    if (
++        incident.get("state") != "TERMINAL"
++        or incident.get("exit") != FAILED_EXIT
++        or incident.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
++        or incident.get("before", {}).get("head") != HEAD
++        or incident.get("after", {}).get("head") != HEAD
++        or incident.get("command")
++        != [
++            "scripts/linux_gate.py",
++            "router-pytest",
++            "--leg",
++            "B",
++            "--target",
++            "test2",
++            "--root-control",
++            "brain-b6-signin-ttl",
++            "--label",
++            "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125",
++        ]
++    ):
++        raise RuntimeError("Actual fixed P7 failed receipt identity differs")
++    creation_path = (
++        C / ".cache/linux-gate/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125" / "run-0001/creation.json"
++    )
++    if hashlib.sha256(creation_path.read_bytes()).hexdigest() != manifest["creation_record_sha256"]:
++        raise RuntimeError("Original incident creation identity evidence changed")
++    creation = json.loads(creation_path.read_bytes())
++    if creation != {
++        "format": "linux-gate.role-staging.v1",
++        "run": INCIDENT_RUN,
++        "dev": INCIDENT_DEV,
++        "ino": INCIDENT_INO,
++    }:
++        raise RuntimeError("Original incident fixed namespace identity differs")
+     if OUTPUT.exists() or (C / ".cache/integration/run-logs" / (LABEL + ".zip")).exists():
+         raise RuntimeError("Fresh owned observation label required; no retry")
+-    gate = load(SOURCE / "scripts/linux_gate.py", "p6_custody_original_gate")
+-    link = gate.RouterLink.default("test")
+-    if link.target.name != "test" or link.target.host != "root@172.31.0.3":
+-        raise RuntimeError("Fixed P6 target required")
++    gate = load(SOURCE / "scripts/linux_gate.py", "p7_ttl_custody_original_gate")
++    link = gate.RouterLink.default("test2")
++    if link.target.name != "test2" or link.target.host != "root@172.31.0.4":
++        raise RuntimeError("Fixed P7 target required")
+     clock = gate.source_clock(SOURCE)
+     encoded = base64.b64encode(zlib.compress(program, 9)).decode("ascii")
+     wrapper = "import base64,zlib;exec(zlib.decompress(base64.b64decode(" + repr(encoded) + ")))"
+@@ -84,7 +120,7 @@
+         {
+             "purpose": "MANUAL_ROOT_READ_ONLY_PUBLIC_METADATA_NOT_TEST_OR_QUALIFICATION",
+             "command": command,
+-            "target": "test",
++            "target": "test2",
+             "program_sha256": hashlib.sha256(program).hexdigest(),
+             "source_head": HEAD,
+             "existing_permission": "ROOT-IN-TEST-CONTAINERS-20261123",
+@@ -171,7 +207,7 @@
+                 {
+                     "state": "HOLD_PLAN_ONLY",
+                     "head": HEAD,
+-                    "target": "test",
++                    "target": "test2",
+                     "remote_observation_executed": False,
+                     "retire_or_cleanup": False,
+                 }

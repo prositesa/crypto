@@ -1,0 +1,46 @@
+{
+ "label": "QUAL-OI-9ECBF8-NATIVE-A",
+ "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+ "base": "e783f6647c2f24c3a87e0e32e7119c9dbf762194",
+ "leg": "A",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OI-9ECBF8-NATIVE-A",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 41528,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-9ECBF8-NATIVE-A.json",
+ "before": {
+  "utc": "2026-11-25T07:19:44Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-25T07:21:20Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-9ECBF8-NATIVE-A.zip",
+ "archive_sha256": "14d0b6d83d49b93f24be41b030aceb63fec39b251f498d09aef3ce00701ad27b",
+ "worktree_removed": true,
+ "exit": 1
+}

@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/src/.cache/p7-ttl-rootmeta-controls/root_scope_selfcheck.py", line 107, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/src/.cache/p7-ttl-rootmeta-controls/root_scope_selfcheck.py", line 75, in main
+    passed.extend(run_checks(probe, child, timer))
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/src/.cache/p7-ttl-rootmeta-controls/root_scope_selfcheck.py", line 25, in run_checks
+    assert probe.root_uid_sample(init)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T07:16:06.605957+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61860, "steps": {"snapshot": {"exit": 0, "seconds": 89.9, "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}", "files": 2890, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 5.0, "tail": ""}, "run": {"exit": 1, "seconds": 0.4, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-P7-TTL-ROOTMETA-7376895-X86-20261125: run: 1 finding(s)

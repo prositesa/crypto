@@ -1,0 +1,54 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OI-9ECBF8-X86-B",
+ "label": "QUAL-OI-9ECBF8-X86-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-OI-9ECBF8-X86-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T07:16:15Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "after": {
+  "utc": "2026-11-25T07:22:45Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "scope": {
+  "base": "e783f6647c2f24c3a87e0e32e7119c9dbf762194",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-OI-9ECBF8-X86-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 55488
+}

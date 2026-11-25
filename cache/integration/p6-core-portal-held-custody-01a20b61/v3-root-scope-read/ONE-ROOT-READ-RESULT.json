@@ -1,0 +1,166 @@
+{
+  "status": "ONE_ROOT_NUMERIC_READ_COMPLETE_UNKNOWN_ROOT_RETAINS_HOLD",
+  "exit": 0,
+  "source_held": true,
+  "read_started_utc": "2026-11-25T07:08:48.723062+00:00",
+  "read_ended_utc": "2026-11-25T07:08:49.147942+00:00",
+  "public_facts_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-root-scope-read\\observation\\public-facts.json",
+  "public_facts_sha256": "62da7862b2469dfba5ac0c6cfeca6f03a3614d80346e0aec0f34c1f81507ee3e",
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\READ-P6-ROOT-SCOPE-E694-20261125.zip",
+    "sha256": "c58c6d1b7718ad2e56db622b49b5b09c7e9cc6b664c354f811d3bad233c82bd2"
+  },
+  "CRC_unique_members": 7,
+  "observer_ancestry_stable_at_read": true,
+  "observer_ancestry_before": {
+    "pid1_boundary": 1,
+    "processes": [
+      {
+        "credentials": {
+          "Gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Groups": [
+            0
+          ],
+          "Uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pgid": 5634,
+        "pid": 5634,
+        "pidfd_terminal": false,
+        "ppid": 5633,
+        "session": 5634,
+        "start_ticks": 32452679,
+        "state": "OBSERVED"
+      },
+      {
+        "credentials": {
+          "Gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Groups": [
+            0
+          ],
+          "Uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pgid": 5631,
+        "pid": 5633,
+        "pidfd_terminal": false,
+        "ppid": 5631,
+        "session": 5631,
+        "start_ticks": 32452678,
+        "state": "OBSERVED"
+      },
+      {
+        "credentials": {
+          "Gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Groups": [],
+          "Uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pgid": 5631,
+        "pid": 5631,
+        "pidfd_terminal": false,
+        "ppid": 69,
+        "session": 5631,
+        "start_ticks": 32452670,
+        "state": "OBSERVED"
+      },
+      {
+        "credentials": {
+          "Gid": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "Groups": [],
+          "Uid": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pgid": 1,
+        "pid": 69,
+        "pidfd_terminal": false,
+        "ppid": 1,
+        "session": 1,
+        "start_ticks": 1952192,
+        "state": "OBSERVED"
+      }
+    ],
+    "state": "OBSERVED_AT_READ"
+  },
+  "root_candidates_outside_observer_ancestry_at_read": [
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 1,
+      "pid": 68,
+      "pidfd_terminal": false,
+      "ppid": 1,
+      "session": 1,
+      "start_ticks": 1952192,
+      "state": "OBSERVED"
+    }
+  ],
+  "unobserved_processes_at_read": [],
+  "nonRoot_selected_actors_at_read": [],
+  "original_pid_at_read": {
+    "pid": 5511,
+    "state": "ABSENT_AT_READ"
+  },
+  "initial90785_same_public_facts": {
+    "public_records": true,
+    "fixed_prefix_metadata_only": true,
+    "data_parent_metadata_only": true,
+    "runner_lock_read_only_no_flock": true,
+    "namespace_stat": true,
+    "native_namespaces": true,
+    "native_boot_id": true,
+    "marker_metadata_only": true,
+    "original_pid_at_read": true
+  },
+  "no_exe_or_argv_or_env_or_fdlinks_or_socket_or_signal_or_flock_or_cleanup": true,
+  "effect_grant": false
+}

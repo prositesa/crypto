@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"scope": "REAL_WORKFLOW_PID_METADATA_NOT_NATIVE_CENSUS", "actual_uid": 1000, "passed": ["actual_PID1_numeric_metadata_outside_owned_child_session_is_reported", "actual_new_session_child_has_rechecked_numeric_ancestor_chain", "actual_dead_own_PID_keeps_ancestry_UNKNOWN_and_live_PID1_independently_visible"], "capture_Root_profile_target_SSH_called": false, "PID1_actual_Uid": [1000, 1000, 1000, 1000], "Root_UID0_positive_seen_in_this_ordinary_container": false, "native_Root_UID0_class_runtime_credit": false, "literal_Root0_unit_predicate_checks": 2, "literal_Root0_rows_are_not_OS_capture": true}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T07:21:32.696027+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62168, "steps": {"snapshot": {"exit": 0, "seconds": 82.0, "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}", "files": 2890, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "run": {"exit": 0, "seconds": 0.3, "tail": ""}}}
+GREEN DIAG-P7-TTL-ROOTMETA-R2-7376895-X86-20261125: run

@@ -1,0 +1,38 @@
+{
+  "AST": "GREEN3",
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-b6-worker-failure-01a20b62",
+  "source_pins": {
+    "tests/unit/deploy/test_brain_spawn_helper.py": "5ad02eafc72195f5da74ba63b245d21bf5ef16d994accac64260363ea3a1825d",
+    "scripts/linux_si9_root_control.py": "4b9b5309df02521e0d9f0eea59971e42f659a8a76f199ea537c60e9e1824c432",
+    "tests/unit/deploy/test_brain_b6_worker_failure_report.py": "ecaa678e4cef744f53542d74cb2ef4ff930d5cb5aa5ec3296fecdfb6cc277da7"
+  },
+  "commands": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+      ],
+      "exit": 1,
+      "stdout": "too-many-return-statements: Too many return statements (9 > 6)\n    --> tests\\unit\\deploy\\test_brain_spawn_helper.py:3324:5\n     |\n3324 | def _b6_failure_metadata_valid(value: object, role: str) -> bool:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n3325 |     if not isinstance(value, dict) or set(value) != {\n3326 |         \"role\",\n     |\n\nprint: `print` found\n    --> tests\\unit\\deploy\\test_brain_spawn_helper.py:3382:9\n     |\n3380 |             records.append(value)\n3381 |         bounded = {\"role\": role, \"wait_status\": wait_status, \"errors\": records[-4:]}\n3382 |         print(\n     |         ^^^^^\n3383 |             \"B6-WORKER-DIAGNOSTIC \" + json.dumps(bounded, sort_keys=True, separators=(\",\", \":\")),\n3384 |             flush=True,\n     |\nhelp: Remove `print`\n\ntry-except-pass: `try`-`except`-`pass` detected, consider logging the exception\n    --> tests\\unit\\deploy\\test_brain_spawn_helper.py:3601:9\n     |\n3599 |                   if stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600:\n3600 |                       identity = info.st_dev, info.st_ino\n3601 | /         except BaseException:  # noqa: BLE001 -- Metadata failure must not prevent the original worker.\n3602 | |             pass\n     | |________________^\n3603 |           _b6_worker(role, case, listener, report, proceed, finish, parent)\n3604 |           status = 0\n     |\n\nprint: `print` found\n    --> tests\\unit\\deploy\\test_brain_spawn_helper.py:3999:21\n     |\n3997 |                     _b6_emit_worker_failures(log_fds[\"attestd\"], \"attestd\", status)\n3998 |                 else:\n3999 |                     print(\n     |                     ^^^^^\n4000 |                         'B6-WORKER-DIAGNOSTIC {\"exit\":\"UNCONFIRMED\",\"role\":\"attestd\"}', flush=True\n4001 |                     )\n     |\nhelp: Remove `print`\n\nFound 4 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_brain_b6_worker_failure_report.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    }
+  ]
+}

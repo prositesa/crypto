@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "scope": "projection DATA faults plus real own-UID fork; no native profile"}
+test_actual_captured_pre_case_root_is_only_pre_case (__main__.ProjectionControls.test_actual_captured_pre_case_root_is_only_pre_case) ... ok
+test_ancestor_birth_mismatch_does_not_exempt_new_root (__main__.ProjectionControls.test_ancestor_birth_mismatch_does_not_exempt_new_root) ... ok
+test_equal_or_later_birth_fault_refuses (__main__.ProjectionControls.test_equal_or_later_birth_fault_refuses) ... ok
+test_old_case_group_or_session_fault_still_refuses (__main__.ProjectionControls.test_old_case_group_or_session_fault_still_refuses) ... ok
+test_real_own_uid_new_session_child_birth_not_before_parent (__main__.ProjectionControls.test_real_own_uid_new_session_child_birth_not_before_parent) ... ok
+test_unknown_read_refuses (__main__.ProjectionControls.test_unknown_read_refuses) ... ok
+test_unstable_ancestry_refuses (__main__.ProjectionControls.test_unstable_ancestry_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T07:20:07.763560+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62472, "steps": {"snapshot": {"exit": 0, "seconds": 84.7, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "run": {"exit": 0, "seconds": 0.4, "tail": ""}}}
+GREEN DIAG-P6-E694-ROOT-PROJECTION-6648-X86-20261125: run

@@ -1,0 +1,56 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OI-9ECBF8-NATIVE-A",
+ "label": "QUAL-OI-9ECBF8-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-OI-9ECBF8-NATIVE-A",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T07:20:49Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "after": {
+  "utc": "2026-11-25T07:21:20Z",
+  "head": "9ecbf8f825b7daa0e9c61ccbfa5da49897a65efb",
+  "tree": "3c15f09495c17adff2715dc08c4e3ba5ff4d3a99",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "b8b83b75c17519c7d81c06bfb6f27bc02dfbbc4b7665a547fc577cee3262b5b5"
+ },
+ "scope": {
+  "base": "e783f6647c2f24c3a87e0e32e7119c9dbf762194",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-OI-9ECBF8-NATIVE-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 2, 'passed': 20}; .cache/linux-gate/QUAL-OI-9ECBF8-NATIVE-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 660488
+}

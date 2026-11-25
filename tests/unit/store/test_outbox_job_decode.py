@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from typing import TYPE_CHECKING
 
 import pytest
@@ -105,8 +107,10 @@ def test_cached_payload_cannot_hide_changed_physical_binding(
                 writer.execute("UPDATE event_outbox SET audit_seq=2 WHERE seq=1")
             else:
                 assert damage == "audit_body"
-                writer.execute("DROP TRIGGER audit_log_no_update")
-                writer.execute("UPDATE audit_log SET payload_json='{}' WHERE seq=1")
+                # Real external file corruption; the product Writer correctly refuses it.
+                with closing(sqlite3.connect(owner.settings.path, autocommit=True)) as raw:
+                    raw.execute("DROP TRIGGER audit_log_no_update")
+                    raw.execute("UPDATE audit_log SET payload_json='{}' WHERE seq=1")
             with pytest.raises(AuditIntegrityError, match=reason):
                 read_events(writer, after=0, limit=1)
 

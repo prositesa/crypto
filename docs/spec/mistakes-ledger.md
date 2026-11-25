@@ -2707,3 +2707,8 @@ The new reached failures were fresh-only settings_at.mkdir on existing files and
 ### P5-WHOLE-TRACKED-SCOPE-INCLUDES-DEPLOY-20261125
 
 The late-main integration helper checked only src/tests/scripts and described two new tests, overlooking two deploy/router product files and an AGENTS clarification. Independent review caught the actual five-path whole tracked delta before certification; no source bytes were missing from the real merge. Preserve the original incomplete census and replace its state pointer with exact all-five hashes plus the inherited owner C0/all-four qualification/verified PR224 merge association. The diagnostic prepare helper now mechanically compares ALL tracked non-doc changes with the explicit declared source/test/other set and checks whole tracked successor equivalence, so deploy/config/instruction changes cannot silently escape its source identity. Do not rerun unchanged reviewed upstream code to repair metadata.
+
+
+### P5-PHYSICAL-AUDIT-CORRUPTION-IS-NOT-A-WRITER-PRIVILEGE-20261125
+
+The real Writer authorizer correctly refused the new audit binding test UPDATE before the intended read_events assertion. Read the existing test_audit_abort contract: damage actual stored bytes through a separate raw SQLite test handle, close it deterministically, then require the original product reader to reject the changed binding. Never weaken the authorizer or change the expected integrity error to accept fixture setup refusal. Only the audit_body branch changes; ten actual new Store passes remain held.

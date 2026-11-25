@@ -260,6 +260,12 @@ class NativePaperService:
         _quote_source = _market_source(self._staged_market)
         runtime.bind_native_protection(clock_bundle=self._clock, market=_quote_source)
         self._current()
+        # The native PAPER repository is distinct from the earlier public/Core
+        # controller. Publish its own original filters before native collection.
+        await _quote_source._bundle.market.fetch_instrument_risk(  # noqa: SLF001 -- This native source's public client.
+            ContractVenue.USD_M
+        )
+        self._current()
         # Starting/watching the actual native Hub belongs to the production
         # caller's original public-data ordering, not an invented readiness loop.
         _service_quote_inputs(self, repository, _quote_source, runtime)

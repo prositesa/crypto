@@ -1,0 +1,24 @@
+{
+  "name": "PAPER-LOCAL-OPERATING-EVIDENCE-20261125",
+  "source": "User direct answer to async question",
+  "answer": "اعتماد أدلة PAPER المحلية مع بقاء فحوص السوق والعقل وحدود LIVE (الموصى به)",
+  "base_code": "36bd8beda58923e756033f625fb96e0abd87dc32",
+  "scope": "Internal isolated PAPER only; actual local engine/storage/reconciliation evidence and zero real-order/withdrawal path proof. External market quality/freshness and all risk limits remain; AI-HEALTH-PRODUCER quorum1/manual-inclusive remains; missing evidence remains UNKNOWN/refused. LIVE still requires actual exchange-account health/permissions and actual live authorization; no Paper evidence may authorize LIVE.",
+  "CACHE_owner": "p5_waveb_core",
+  "allowed_paths": [
+    "src/trader/sys/service/paper_inputs.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "optional_new_test": "tests/unit/service/test_default_paper_operating_producers.py",
+  "before_sha256": {
+    "src/trader/sys/service/paper_inputs.py": "7989da51de21e62a55cef32c099b577686f238a89f1302c5196ed8f1881d8aff",
+    "src/trader/sys/service/paper_service.py": "cdde0502bb085cbed29c0a35a13d762ea92b6efcee9ab0eccafbeeb5302da324",
+    "tests/unit/service/test_default_paper_execution.py": "5ef4cec6cc3730f035593637f65d53a2463a77b664df2f58be08d4ee64408b68",
+    "tests/unit/service/test_default_paper_full_path.py": "4bbb839e36a443516ca95c7f2f9acae3ccb91d54f0aff466ff54dc3421a938ba"
+  },
+  "genuine_brain_fixture": "Use actual BrainService/BrainRuntime canary/account/journal ->BrainJournalHealth/BoundAiHealth path. Any deterministic external test backend must use actual frozen artifact/installation hashes and actual process/evidence, never dummy health/status or internal flag injection; no production login/vendor availability claim. No paid call/signin/credential/RouterOS act authorized. If original OS/image/proof contract cannot be satisfied, return exact prerequisite without bypass.",
+  "tracked_source_changed": false,
+  "phase_acceptance": false
+}

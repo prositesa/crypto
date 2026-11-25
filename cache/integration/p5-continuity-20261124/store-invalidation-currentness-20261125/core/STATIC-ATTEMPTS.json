@@ -1,0 +1,12 @@
+{
+  "first": {
+    "result": "strict Mypy RED2, only new test-helper branch variable reused across ApplyResult/MarkApply; source4 lint/format GREEN",
+    "logs": "static-01"
+  },
+  "second": {
+    "result": "strict Mypy GREEN5; unchanged source4 lint/format reused with exact SHA; changed test lint/format GREEN",
+    "logs": "static-02"
+  },
+  "no_runtime": true,
+  "fresh_mypy_caches_removed": true
+}

@@ -1,0 +1,64 @@
+{
+  "scope": "STATIC_PREPARATION_ONLY",
+  "product_import_or_runtime": false,
+  "files": {
+    "src/trader/marketdata/state.py": {
+      "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/risk/commit_admission.py": {
+      "sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/unit/service/test_native_store_invalidation_currentness.py": {
+      "sha256": "516a63409ecffdad988f5110a939462343a2ce836f1b49cecba40ef7ef34f7f3",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-invalidation-7s09pn93",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-store-invalidation-currentness-20261125\\candidate\\src\\trader\\marketdata\\state.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-store-invalidation-currentness-20261125\\candidate\\src\\trader\\admin\\ctl\\market_source.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-store-invalidation-currentness-20261125\\candidate\\src\\trader\\risk\\market_source.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\commit_admission.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-store-invalidation-currentness-20261125\\candidate\\src\\trader\\risk\\commit_admission.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\market_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\commit_admission.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-store-invalidation-currentness-20261125\\candidate\\tests\\unit\\service\\test_native_store_invalidation_currentness.py"
+  ],
+  "mypy": 0,
+  "owned_fresh_cache_removed": true
+}

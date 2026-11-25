@@ -1,0 +1,24 @@
+diff --git a/scripts/linux_default_ca_control.py b/scripts/linux_default_ca_control.py
+index bf46438b677ec0f61e0275d7f2def1d706e6e63c..60b231dc75e047b927cce7bbe547d3e0ecfb5866 100644
+--- a/scripts/linux_default_ca_control.py
++++ b/scripts/linux_default_ca_control.py
+@@ -314,8 +314,8 @@ def valid_report(value: object) -> bool:
+ 
+ BOOTSTRAP_WHEEL = "trader_safebox_bootstrap-0-py3-none-any.whl"
+ BOOTSTRAP_PINS = {
+-    BOOTSTRAP_WHEEL: "67f54f2ae9f1de191e3022801ac14638cc160de23a8b4c97fbf702edc3281647",
+-    "source.json": "04581cec17006a2312624c2390ec5c0de6e958c9f9c5e28e5455f4da3bc02dbb",
++    BOOTSTRAP_WHEEL: "26282d6546a4f1b76d8296f758324d670386e39a36a6206f689727a446db78ca",
++    "source.json": "255bd28fda26e595f165269ea1e387ed1014c9f5b4a1d381786ad08f001f4990",
+     "safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+ }
+ 
+@@ -328,7 +328,7 @@ def fresh_artifacts(
+     Host build/payload boundary only, no product imports, downloads or rebuilding.
+     Original immutable legacy153 reuse recipe remains unchanged for other cases.
+     """
+-    root = cache / "integration/p6-sbox-build-5f05-01a20b61"
++    root = cache / "integration/p6-current-tls-bootstrap-build-01a20b61/v1/artifacts"
+     result = {name: read(root / name, 32 * 1024 * 1024) for name in BOOTSTRAP_PINS}
+     if any(hashlib.sha256(result[name]).hexdigest() != pin for name, pin in BOOTSTRAP_PINS.items()):
+         raise ValueError("CURRENT_DECLARED_BOOTSTRAP_ARTIFACT_CHANGED")

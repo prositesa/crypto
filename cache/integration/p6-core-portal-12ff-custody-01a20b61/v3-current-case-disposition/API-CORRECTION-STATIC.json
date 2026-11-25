@@ -1,0 +1,61 @@
+{
+  "prior_runner_sha256": "9262375b6ff777c58bf5d97fa4fd5f701154e48daceb8b1c380939f23ba5e36d",
+  "current_runner_sha256": "deb4c19424bc5aebb4dbe1afdde6f9d6343f0ca0d6b29655606e141fed2d8fc2",
+  "sole_runner_delta": "namespace.RemovalProgress() -> namespace.NamespaceProgress()",
+  "actual_unchanged_namespace_source_sha256": "25f5360e062f1661a1d176209cc242141bd87677eef2591a37162f5a812534c9",
+  "actual_constructor_name": "NamespaceProgress",
+  "conformance_control_sha256": "1a831df83cdd197466ead985f89ca9fa71153c0df5370af325ec086dcf4c49bc",
+  "control_current_fact_copy_sha256": "cc4bcdd97922c0cd1820b488c9e060eae05b01de86d97d88c6671b92a6c0b2d4",
+  "genuine_boundary": "actual x86/nonRoot invokes old/new assembled run; old real AttributeError vs unchanged native architecture refusal before FD effects",
+  "no_runtime_launched_by_writer": true,
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\format-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\assembly_conformance_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files reformatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\assembly_conformance_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\assembly_conformance_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

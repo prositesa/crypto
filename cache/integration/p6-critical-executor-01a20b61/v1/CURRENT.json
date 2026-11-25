@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "c095ec6cded83268cf61ae5e586a9fce0bbe717e",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "CURRENT6D296_ONE_READ_SUCCESS_PREP_NEW_DISPOSITION_TLS2D850_BUILD_DONE_QUALA_RUNNING",
+  "state": "CONSUMER_LITERAL_SOURCE1_F99D_READY_REVIEW_PG_NEXT_V3_COMPLETE_BATCH_OPEN",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
@@ -15,8 +15,8 @@
     "dev": 19,
     "ino": 23074372
   },
-  "current_source": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
-  "current_docs_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "current_source": "f99d808823af9dee0fb42087750a4c61468a75c6",
+  "current_docs_head": "f99d808823af9dee0fb42087750a4c61468a75c6",
   "tool_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
   "tool_source_candidate": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
   "tool_source_candidate_status": "ACTUAL5327_C0_689D_CHANGED_LINUX3_GREEN050A_EXPLICIT_RETURN1BB_NON_DOCS_EXACT_TOOL_FROZEN_CLEAN",
@@ -1086,5 +1086,24 @@
     "archive": "2cec0550aa7743e45b840ea4ccdad095fc08cfbe06e85e8d345c5bf3a1c22dd3",
     "owned_fresh_freeze_removed": true
   },
-  "historical_incident_source": "66488808ed24257d6cdec9c03cad1c82d576f023"
+  "historical_incident_source": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "current_consumer_source1": {
+    "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "build_source_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "literal3_only": true,
+    "all174inputs_held": true,
+    "review": "PENDING",
+    "source_CENSUS_has_no_HEADpredicate": true
+  },
+  "P7_LATE_SOURCE2_RELEASE": {
+    "release_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-late-attester-diagnostic-release-01a20b61\\v1\\RELEASE.json",
+    "release_sha256": "fd2a2856b408c9bde390e50b2f212af726caea83e0cf820ed70acec3260d0494",
+    "scope_clarification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-late-attester-diagnostic-release-01a20b61\\v1\\RELEASE-SCOPE-CLARIFICATION.json",
+    "scope_clarification_sha256": "e86705690368acc8953d9102bd5baf49fc98e2fd7f22873e6b91df36f035e0a4",
+    "source_before_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "before_fixture": "cd14514e396145e8da323666e0fc15489ab783cd0629baef3a5f73cc6861f409",
+    "before_controller": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
+    "named_writer": "RootP7 Codex01a20b62/win-naji same soleexistingwriter",
+    "already_published": true
+  }
 }

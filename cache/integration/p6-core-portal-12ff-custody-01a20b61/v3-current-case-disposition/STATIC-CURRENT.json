@@ -1,0 +1,75 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\ruff-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\dispose_once.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\namespace_mechanics.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_disposition.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_namespace_geometry.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_prefix_retirement.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_readonly_probe.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_witness.py"
+    ],
+    "exit": 1,
+    "stdout": "assert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:30:5\n   |\n28 |         \"current_case_read_probe\", Path(__file__).with_name(\"native_readonly_probe.py\")\n29 |     )\n30 |     assert spec is not None and spec.loader is not None\n   |     ^^^^^^\n31 |     module = importlib.util.module_from_spec(spec)\n32 |     spec.loader.exec_module(module)\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:30:5\n   |\n28 |         \"current_case_read_probe\", Path(__file__).with_name(\"native_readonly_probe.py\")\n29 |     )\n30 |     assert spec is not None and spec.loader is not None\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n31 |     module = importlib.util.module_from_spec(spec)\n32 |     spec.loader.exec_module(module)\n   |\nhelp: Break down assertion into multiple parts\n   |\n29 |     )\n   -     assert spec is not None and spec.loader is not None\n30 +     assert spec is not None\n31 +     assert spec.loader is not None\n32 |     module = importlib.util.module_from_spec(spec)\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:48:9\n   |\n46 |         os.timerfd_settime_ns(live, initial=WAIT_NS, interval=0)\n47 |         os.timerfd_settime_ns(short, initial=EXPIRED_INPUT_NS, interval=0)\n48 |         assert select.select([short], [], [], WAIT_S)[0] == [short]\n   |         ^^^^^^\n49 |         before_live = os.timerfd_gettime_ns(live)\n50 |         assert before_live[0] > 0\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:50:9\n   |\n48 |         assert select.select([short], [], [], WAIT_S)[0] == [short]\n49 |         before_live = os.timerfd_gettime_ns(live)\n50 |         assert before_live[0] > 0\n   |         ^^^^^^\n51 |         assert os.timerfd_gettime_ns(short)[0] == 0\n52 |         flags_before = {fd: fcntl.fcntl(fd, fcntl.F_GETFD) for fd in owned}\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:51:9\n   |\n49 |         before_live = os.timerfd_gettime_ns(live)\n50 |         assert before_live[0] > 0\n51 |         assert os.timerfd_gettime_ns(short)[0] == 0\n   |         ^^^^^^\n52 |         flags_before = {fd: fcntl.fcntl(fd, fcntl.F_GETFD) for fd in owned}\n53 |         with pytest.raises(probe.ObservationRefusedError, match=\"READ_TIMER\"):\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:55:9\n   |\n53 |         with pytest.raises(probe.ObservationRefusedError, match=\"READ_TIMER\"):\n54 |             probe.active((local, parent))\n55 |         assert select.select([short], [], [], 0)[0] == [short]\n   |         ^^^^^^\n56 |         assert os.timerfd_gettime_ns(short)[0] == 0\n57 |         assert 0 < os.timerfd_gettime_ns(live)[0] <= before_live[0]\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:56:9\n   |\n54 |             probe.active((local, parent))\n55 |         assert select.select([short], [], [], 0)[0] == [short]\n56 |         assert os.timerfd_gettime_ns(short)[0] == 0\n   |         ^^^^^^\n57 |         assert 0 < os.timerfd_gettime_ns(live)[0] <= before_live[0]\n58 |         assert {fd: fcntl.fcntl(fd, fcntl.F_GETFD) for fd in owned} == flags_before\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:57:9\n   |\n55 |         assert select.select([short], [], [], 0)[0] == [short]\n56 |         assert os.timerfd_gettime_ns(short)[0] == 0\n57 |         assert 0 < os.timerfd_gettime_ns(live)[0] <= before_live[0]\n   |         ^^^^^^\n58 |         assert {fd: fcntl.fcntl(fd, fcntl.F_GETFD) for fd in owned} == flags_before\n59 |         for descriptor in owned:\n   |\n\nassert: Use of `assert` detected\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py:58:9\n   |\n56 |         assert os.timerfd_gettime_ns(short)[0] == 0\n57 |         assert 0 < os.timerfd_gettime_ns(live)[0] <= before_live[0]\n58 |         assert {fd: fcntl.fcntl(fd, fcntl.F_GETFD) for fd in owned} == flags_before\n   |         ^^^^^^\n59 |         for descriptor in owned:\n60 |             os.fstat(descriptor)\n   |\n\nFound 9 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\format-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\dispose_once.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\namespace_mechanics.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_disposition.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_namespace_geometry.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_prefix_retirement.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_readonly_probe.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_witness.py"
+    ],
+    "exit": 0,
+    "stdout": "10 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\current_cutoff_selfcheck.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\dispose_once.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\namespace_mechanics.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_disposition.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_namespace_geometry.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_prefix_retirement.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_readonly_probe.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_witness.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 10 source files\n",
+    "stderr": ""
+  }
+]

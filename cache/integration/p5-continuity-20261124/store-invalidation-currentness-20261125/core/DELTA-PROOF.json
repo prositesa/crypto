@@ -1,0 +1,94 @@
+{
+  "files": {
+    "src/trader/marketdata/state.py": {
+      "before_sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "candidate_sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+      "allowed_scopes": [
+        "MarketStateStore.invalidate_all"
+      ],
+      "all_other_nodes_and_functions_byte_exact": true,
+      "held_function_count": 57,
+      "active_source_equals_before": true,
+      "static_preparation": {
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+        "ast": 0,
+        "ruff": 0,
+        "format": 0
+      },
+      "only_body_delta": "one actual completion after actual epoch/timestamp storage and before return; original abort/finally/clock/data clearing all AST exact"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "before_sha256": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72",
+      "candidate_sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6",
+      "allowed_scopes": [
+        "BinanceMarketSource._instrument_updates",
+        "BinanceMarketSource._invalidation_updates",
+        "BinanceMarketSource._quality_updates",
+        "_CALLSITES"
+      ],
+      "all_other_nodes_and_functions_byte_exact": true,
+      "held_function_count": 99,
+      "active_source_equals_before": true,
+      "static_preparation": {
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6",
+        "ast": 0,
+        "ruff": 0,
+        "format": 0
+      },
+      "minimal_deltas": [
+        "only invalidation callsite False->True; all other producer routes held",
+        "only invalidation branch added to instrument capture; all routine row capture AST held",
+        "actual receipt constructor AST identical to original QUALITY capture; existing quality candidate/owner checks held"
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "before_sha256": "7b6577489f930b2d8426af3bbfcdda53a0454169d1cffa9667be979a0fddfc58",
+      "candidate_sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+      "allowed_scopes": [
+        "OwnedMarketController._publish"
+      ],
+      "all_other_nodes_and_functions_byte_exact": true,
+      "held_function_count": 21,
+      "active_source_equals_before": true,
+      "static_preparation": {
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+        "ast": 0,
+        "ruff": 0,
+        "format": 0
+      },
+      "only_body_delta": "do not grant instrument repair for an actual invalidation receipt completion; QUALITY with the same metadata retains original repair behavior",
+      "publication_lock_body_AST_exact_no_new_getter_math_or_callback": true
+    },
+    "src/trader/risk/commit_admission.py": {
+      "before_sha256": "56445dfd40bb98faf18688c75712cdd0fc3db148b3ce641dd23af0794aee9200",
+      "candidate_sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a",
+      "allowed_scopes": [
+        "_quality_refusal",
+        "module docstring"
+      ],
+      "all_other_nodes_and_functions_byte_exact": true,
+      "held_function_count": 16,
+      "active_source_equals_before": true,
+      "static_preparation": {
+        "sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a",
+        "ast": 0,
+        "ruff": 0,
+        "format": 0
+      },
+      "only_body_delta": "check actual per-symbol unresolved instrument closure; all old age/invalidation/verdict/listing checks AST exact; routine QUALITY/SERIES ignored"
+    },
+    "tests/unit/service/test_native_store_invalidation_currentness.py": {
+      "new": true,
+      "candidate_sha256": "516a63409ecffdad988f5110a939462343a2ce836f1b49cecba40ef7ef34f7f3",
+      "static_preparation": {
+        "sha256": "516a63409ecffdad988f5110a939462343a2ce836f1b49cecba40ef7ef34f7f3",
+        "ast": 0,
+        "ruff": 0,
+        "format": 0
+      },
+      "runtime": "UNRUN"
+    }
+  },
+  "full_forward_and_inverse_actual_cache_apply_and_byte_restoration": true,
+  "runtime": false
+}

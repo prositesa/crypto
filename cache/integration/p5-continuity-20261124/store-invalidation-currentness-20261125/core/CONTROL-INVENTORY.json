@@ -1,0 +1,61 @@
+{
+  "new_cases": [
+    "test_actual_invalidation_metadata_quality_and_row_recovery[top]",
+    "test_actual_invalidation_metadata_quality_and_row_recovery[mark]",
+    "test_routine_instrument_ticks_and_quality_passes_do_not_close_the_source"
+  ],
+  "new_control_scope": "actual bound native_world Store/controller and calibrated original fixture clock, public producer calls; no fabricated current Root, health/NO_TRADE flag, donor or monkeypatch success",
+  "causal_edges": {
+    "omitted_actual_completion": "immediate root receipt absent -> first new lifecycle assertion fails",
+    "metadata_opens_instrument": "wildcard no longer blocked -> first new lifecycle assertion fails",
+    "QUALITY_invalidation_metadata_keeps_QUALITY_closed": "explicit actual QUALITY PASS is reopened assertion fails",
+    "new_quality_alone_repairs_instrument": "instrument blocked assertion fails",
+    "fresh_symbol_tick_not_repairing_or_repairs_every_symbol": "BTC repaired/ETH closed assertions fail",
+    "dropping_invalidation_stamp_early": "old actual verdict QUALITY_INVALIDATED assertion fails",
+    "permanent_historical_stamp_block": "new actual later pass returns its real GLOBAL_NO_TRADE, not temporal invalidation",
+    "routine_instrument_close": "ordinary top/mark remains unblocked control fails",
+    "omitted_consumer_scope_check": "unchanged actual TX2 oracle and original semantic admission gate remain Root qualification controls"
+  },
+  "existing_exact_oracles": {
+    "tests/unit/service/test_native_paper_economic_currentness.py": {
+      "sha256": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+      "controls": [
+        "test_actual_primary_dispatch_restriction_judges_the_current_root_by_content"
+      ],
+      "unchanged": true,
+      "current_candidate_runtime": "UNRUN; Root official tool chooses complete affected scope"
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "controls": [
+        "test_invalidate_all_makes_every_symbol_unknown_and_the_feed_is_proven_again",
+        "test_public_invalidation_publishes_clock_before_a_throwing_book_restart"
+      ],
+      "unchanged": true,
+      "current_candidate_runtime": "UNRUN; Root official tool chooses complete affected scope"
+    },
+    "tests/unit/marketdata/test_state_unproven.py": {
+      "sha256": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+      "controls": [
+        "test_invalidate_all_removes_every_top_mark_and_book_and_every_verdict",
+        "test_invalidate_all_counts_and_records_the_reason_and_the_epoch",
+        "test_a_fresh_element_reconfirms_a_symbol_after_an_invalidation"
+      ],
+      "unchanged": true,
+      "current_candidate_runtime": "UNRUN; Root official tool chooses complete affected scope"
+    },
+    "tests/unit/risk/test_commit_admission.py": {
+      "sha256": "93b6ca67cdc25b6e1f69d2da228494d33b68cf537f072bd273b20cd793d9f19a",
+      "controls": [
+        "test_unmoved_approval_commits",
+        "test_quality_must_be_current_and_not_invalidated_since",
+        "test_a_price_move_within_the_slippage_cap_commits_and_beyond_it_is_stale"
+      ],
+      "unchanged": true,
+      "current_candidate_runtime": "UNRUN; Root official tool chooses complete affected scope"
+    }
+  },
+  "no_current_runtime_or_mutation_execution": true,
+  "healthy_whole_feed_recovery": "existing hub_api control supplies real generated feed recovery; new native-world no-feed quality retains actual GLOBAL_NO_TRADE and grants no healthy admission",
+  "phase_acceptance": false
+}

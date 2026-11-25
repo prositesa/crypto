@@ -467,7 +467,10 @@ def proc_record(pid: int) -> dict[str, Any]:
 
 
 def active(timer: int | tuple[int, int]) -> None:
-    require(not select.select([timer] if isinstance(timer, int) else list(timer), [], [], 0)[0], "READ_TIMER")
+    require(
+        not select.select([timer] if isinstance(timer, int) else list(timer), [], [], 0)[0],
+        "READ_TIMER",
+    )
 
 
 def observer_ancestry(timer: int | tuple[int, int]) -> dict[str, Any]:

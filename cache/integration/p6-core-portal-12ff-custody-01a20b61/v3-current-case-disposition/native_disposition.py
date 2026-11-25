@@ -474,7 +474,6 @@ class FixedDisposition:
         emit("ROOT_LIFETIMES_AT_READ", pre_case_root_processes=pre_case)
         self.fast()
 
-
     def retain_marker(self) -> str:
         if self.namespace_removed:
             return "NAMESPACE_REMOVED"
@@ -531,7 +530,3 @@ class FixedDisposition:
                     "disposition retirement", ([prior] if prior else []) + errors
                 )
             raise BaseExceptionGroup("disposition retirement", errors)
-
-
-
-

@@ -5,7 +5,6 @@ from __future__ import annotations
 # ruff: noqa: INP001, ANN401 -- Original assembled CACHE modules expose dynamic typed seams.
 import os
 import stat
-import sys
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -22,7 +21,7 @@ DATA_CURRENT_MODE = stat.S_IFDIR | 0o755
 class CurrentResources:
     """Only the one observed surviving prefix; absence never authorizes a new birth."""
 
-    def __init__(  # noqa: PLR0915 -- Closed current public-record projection, no native profile emulation.
+    def __init__(
         self,
         core: Any,
         probe: Any,
@@ -58,7 +57,7 @@ class CurrentResources:
                 value = row["identity"]
                 core.require(
                     type(value) is list
-                    and len(value) == 2
+                    and len(value) == core.BIRTH_FIELDS
                     and all(type(item) is int and item > 0 for item in value),
                     "CURRENT_PREFIX_BIRTH_SHAPE",
                 )
@@ -87,8 +86,14 @@ class CurrentResources:
             "CURRENT_ORIGINAL_DATA_CONTRACT",
         )
         self.basis = core.DataBefore(
-            before["dev"], before["ino"], before["uid"], before["gid"], before["mode"],
-            original["entry_count"], original["entry_metadata_sha256"], (),
+            before["dev"],
+            before["ino"],
+            before["uid"],
+            before["gid"],
+            before["mode"],
+            original["entry_count"],
+            original["entry_metadata_sha256"],
+            (),
         )
         core.require(
             (self.basis.uid, self.basis.gid, self.basis.mode) == (1000, 1000, DATA_ORIGINAL_MODE),
@@ -107,10 +112,17 @@ class CurrentResources:
         try:
             self.active()
             self.data = os.dup(held_parents["/data"])
+            core.require(
+                core.identity(os.fstat(self.data)) == tuple(data_now["stat"]),
+                "CURRENT_DATA_INITIAL_CHANGED",
+            )
             self.check_data_named()
             self.recheck_legacy_entries()
             self.prefix = core.Prefix(
-                held_parents["/run"], PRESENT_NAME, self.prefix_initial, frozenset({0}),
+                held_parents["/run"],
+                PRESENT_NAME,
+                self.prefix_initial,
+                frozenset({0}),
                 active=self.active,
             )
         except BaseException as primary:
@@ -120,13 +132,17 @@ class CurrentResources:
     def check_data_named(self) -> None:
         self.active()
         held = self.core.identity(os.fstat(self.data))
-        named = self.core.identity(
-            os.stat("data", dir_fd=self.parents["/"], follow_symlinks=False)
-        )
+        named = self.core.identity(os.stat("data", dir_fd=self.parents["/"], follow_symlinks=False))
         self.core.require(
             held == named and held[:2] == (self.basis.dev, self.basis.ino),
             "CURRENT_SAME_DATA_FD_NAMED_BIRTH",
         )
+        allowed = {
+            (DATA_CURRENT_MODE, 0, 0),
+            (self.basis.mode, 0, 0),
+            (self.basis.mode, self.basis.uid, self.basis.gid),
+        }
+        self.core.require(held[2:5] in allowed, "CURRENT_DATA_METADATA_STATE_CHANGED")
 
     def check_absences(self, *, all_removed: bool = False) -> dict[str, Any]:
         result = {}
@@ -157,7 +173,9 @@ class CurrentResources:
         return {"absent_prefixes": absent, "legacy": legacy, "present_prefix": plan}
 
     def retire_present(self) -> dict[str, Any]:
-        self.core.require(self.preflighted and not self.removed and not self.restored, "CURRENT_PREFIX_PHASE")
+        self.core.require(
+            self.preflighted and not self.removed and not self.restored, "CURRENT_PREFIX_PHASE"
+        )
         self.guard()
         self.check_absences()
         self.recheck_legacy_entries()
@@ -185,7 +203,8 @@ class CurrentResources:
         legacy = self.recheck_legacy_entries()
         info = self.core.identity(os.fstat(self.data))
         self.core.require(
-            info[:5] == (self.basis.dev, self.basis.ino, self.basis.mode, self.basis.uid, self.basis.gid),
+            info[:5]
+            == (self.basis.dev, self.basis.ino, self.basis.mode, self.basis.uid, self.basis.gid),
             "CURRENT_DATA_RESTORE_FINAL_ATTRIBUTES",
         )
         return {"all_prefixes_absent": absent, "restored_DATA_stat": list(info), "legacy": legacy}
@@ -196,13 +215,13 @@ class CurrentResources:
             prefix, self.prefix = self.prefix, None
             try:
                 prefix.close(primary)
-            except BaseException as error:
+            except BaseException as error:  # noqa: BLE001 -- Independent FD retirement preserves first failure.
                 if error is not primary:
                     errors.append(error)
         data, self.data = self.data, -1
         try:
             self.core.close_owned([data], primary)
-        except BaseException as error:
+        except BaseException as error:  # noqa: BLE001 -- Attempt remaining descriptor retirement.
             if error is not primary:
                 errors.append(error)
         if errors:

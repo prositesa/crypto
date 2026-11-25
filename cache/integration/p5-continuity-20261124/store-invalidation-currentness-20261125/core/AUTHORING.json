@@ -1,0 +1,53 @@
+{
+  "base": "36bd8beda58923e756033f625fb96e0abd87dc32",
+  "decision": "D-P5-STORE-INVALIDATED-CURRENTNESS-20261125",
+  "scope": "CACHE_ONLY_NO_RUNTIME_TRACKED_WRITES",
+  "paths": [
+    "src/trader/marketdata/state.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader/risk/commit_admission.py",
+    "tests/unit/service/test_native_store_invalidation_currentness.py"
+  ],
+  "changes": {
+    "src/trader/marketdata/state.py": {
+      "before_sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "candidate_sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+      "scopes": [
+        "MarketStateStore.invalidate_all"
+      ]
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "before_sha256": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72",
+      "candidate_sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6",
+      "scopes": [
+        "_CALLSITES",
+        "BinanceMarketSource._instrument_updates",
+        "BinanceMarketSource._quality_updates",
+        "BinanceMarketSource._invalidation_updates"
+      ]
+    },
+    "src/trader/risk/market_source.py": {
+      "before_sha256": "7b6577489f930b2d8426af3bbfcdda53a0454169d1cffa9667be979a0fddfc58",
+      "candidate_sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+      "scopes": [
+        "OwnedMarketController._publish"
+      ]
+    },
+    "src/trader/risk/commit_admission.py": {
+      "before_sha256": "56445dfd40bb98faf18688c75712cdd0fc3db148b3ce641dd23af0794aee9200",
+      "candidate_sha256": "8f17bfecc45baf29995d810cfb756d25e0f2870a34390e67c5fd9ddac1a8258a",
+      "scopes": [
+        "module docstring",
+        "_quality_refusal"
+      ]
+    },
+    "tests/unit/service/test_native_store_invalidation_currentness.py": {
+      "new": true,
+      "scopes": [
+        "new genuine lifecycle controls"
+      ],
+      "candidate_sha256": "54f2bfdd5c4d8a1977e12c812c8401e0040248a246259ed1ac102c69db368b7d"
+    }
+  }
+}

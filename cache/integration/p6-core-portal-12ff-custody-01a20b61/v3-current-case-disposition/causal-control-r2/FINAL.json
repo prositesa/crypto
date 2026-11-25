@@ -1,0 +1,78 @@
+{
+ "label": "DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125",
+ "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+ "tested_files": {
+  "native_readonly_probe.py": "5eb91d8d67a9bb1b87960ad780378aeeaf7ee40390b2938d43b310256b7fca9f",
+  "current_cutoff_selfcheck.py": "6280c1b8cba2339dafdd66d4f7102b903cd6ffd5a46d51bce4c9bce14b73f2ef"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125",
+  "label": "DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125",
+   "--",
+   "/opt/venv/bin/python",
+   "-m",
+   "pytest",
+   "-c",
+   "/work/pyproject.toml",
+   "-p",
+   "scripts.linux_gate",
+   "--linux-gate-report",
+   "/scratch/report-pytest-run.json",
+   "--basetemp=/scratch/basetemp",
+   "--continue-on-collection-errors",
+   "-o",
+   "verbosity_assertions=2",
+   "--tb=short",
+   "-q",
+   "/src/.cache/p6-current-dual-cutoff/current_cutoff_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T16:04:48Z",
+   "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+   "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2892,
+   "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+  },
+  "after": {
+   "utc": "2026-11-25T16:06:22Z",
+   "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+   "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2892,
+   "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 23776
+ },
+ "after": {
+  "utc": "2026-11-25T16:06:23Z",
+  "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CURRENT-DUAL-CUTOFF-R2-12FF-X86-20261125.zip",
+ "archive_sha256": "4a973b1185f3a3a2458708d285e819df6c94c3b54991092ab8eede6cd1b79458",
+ "archive_members": 8
+}

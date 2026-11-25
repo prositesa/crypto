@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\ruff-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_disposition.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_readonly_probe.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-import: [*] `sys` imported but unused\n --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py:8:8\n  |\n6 | import os\n7 | import stat\n8 | import sys\n  |        ^^^\n9 | from typing import TYPE_CHECKING, Any\n  |\nhelp: Remove unused import: `sys`\n  |\n7 | import stat\n  - import sys\n8 | from typing import TYPE_CHECKING, Any\n  |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py:25:20\n   |\n23 |     \"\"\"Only the one observed surviving prefix; absence never authorizes a new birth.\"\"\"\n24 |\n25 |     def __init__(  # noqa: PLR0915 -- Closed current public-record projection, no native profile emulation.\n   |                    ^^^^^^^^^^^^^^^\n26 |         self,\n27 |         core: Any,\n   |\nhelp: Remove unused `noqa` directive\n   |\n24 |\n   -     def __init__(  # noqa: PLR0915 -- Closed current public-record projection, no native profile emulation.\n25 +     def __init__(\n26 |         self,\n   |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n  --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py:61:39\n   |\n59 |                 core.require(\n60 |                     type(value) is list\n61 |                     and len(value) == 2\n   |                                       ^\n62 |                     and all(type(item) is int and item > 0 for item in value),\n63 |                     \"CURRENT_PREFIX_BIRTH_SHAPE\",\n   |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py:209:20\n    |\n207 |             try:\n208 |                 prefix.close(primary)\n209 |             except BaseException as error:\n    |                    ^^^^^^^^^^^^^\n210 |                 if error is not primary:\n211 |                     errors.append(error)\n    |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py:215:16\n    |\n213 |         try:\n214 |             self.core.close_owned([data], primary)\n215 |         except BaseException as error:\n    |                ^^^^^^^^^^^^^\n216 |             if error is not primary:\n217 |                 errors.append(error)\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py:149:101\n    |\n147 |             \"limits_before_resource_effects\": limits_before,\n148 |             \"historical_debt_elapsed_ns\": owner.historical_debt_elapsed_ns,\n149 |             \"historical_directory_syncs_confirmed\": owner.namespace_progress.confirmed_directory_syncs,\n    |                                                                                                     ^^^\n150 |         },\n151 |         prepared,\n    |\n\nFound 6 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_current_resources.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_run_current.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_disposition.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition\\native_readonly_probe.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+]

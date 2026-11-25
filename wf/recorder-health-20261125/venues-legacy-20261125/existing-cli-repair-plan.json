@@ -1,0 +1,105 @@
+{
+  "status": "PREPARED_ONLY_NO_SSH_NO_EFFECTS",
+  "qualified_source_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+  "known_legacy_disk_source_sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+  "unchanged_original_scripts": {
+    "/data/archive/start-venues.sh": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+    "/data/archive/restart-venues.sh": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f"
+  },
+  "baseline": {
+    "actual_OI_postpacket": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+    "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2",
+    "actual_SSH_exit": 0,
+    "known_worker_slots": 13,
+    "tape_pid": 14050,
+    "optional_exact_verification_status": "VERIFIED_STORED_OI_RECOVERY_USING_DOCUMENTED_INTERVAL_ENDS",
+    "optional_report_sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008",
+    "limits": "Positive rawSSH0 process facts are independent of the optional recovery-verdict semantics. Old raw-timeRED is neither renamed nor adopted."
+  },
+  "observer_use": {
+    "caller": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\capture_venues_runtime.py",
+    "default": "metadata-only prepare, no SSH unless --capture is explicit",
+    "required_args": [
+      "label",
+      "--oi-postpacket",
+      "--oi-ssh-status"
+    ],
+    "optional_args": [
+      "--oi-verification",
+      "--venues-before plus --venues-before-ssh-status",
+      "--capture"
+    ],
+    "actual_readonly_bounds": {
+      "connect_s": 20,
+      "remote_s": 35,
+      "host_s": 60
+    },
+    "failure": "SSH124 or any nonzero remains actual failure with rawstdout/stderr; SSH0 malformed packet is invalid and no successful packet is fabricated. Missing/denied/stale lock facts never mean free or absent.",
+    "before_after": "A post observer may bind actual earlier venues packet+SSH0 hash for fixed old-prefix lengths and bounded monthly-key comparisons."
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "SAME reviewer closes exact observer/caller/plan and Root inactive metadata; no effects before explicit Rootpreflight."
+    },
+    {
+      "step": 2,
+      "operation": "One fresh readonly before packet: current3script hashes, enabled3names, exact2lock-linePIDs and positiveUID/argv/birth/SID/FDinodeFLOCK, all13knownworker comparisons, bounded fundingmanifest/checkpoint/ledger/samples and logoffset."
+    },
+    {
+      "step": 3,
+      "operation": "After Root all4GREEN+ordinarymerge+review and originalsync lock, invoke ONLY official deployment venues entry; preserve tests/hash/copy/rollback/fullsync, unchanged original restart, metadataSHA+compile after only. No production selftest/help."
+    },
+    {
+      "step": 4,
+      "operation": "Original restart sendsTERM to originalactualvenues owners; defaultTERM ends sameprocess/all native threads. It waits for the two locks to become free and starts a freshloop. This is lock-free evidence, not pidfd physicaljoin. The long-lived oldloop never reimports source automatically."
+    },
+    {
+      "step": 5,
+      "operation": "After originalofficial dispatcher returns successfully, validate newdiskSHA and actualnewloop owner with fresh readonlypacket. Keep13otherworkers preserved or explicitly markchanged/unverified; never use processcensus."
+    },
+    {
+      "step": 6,
+      "operation": "Root soleexecutor may invoke existing targeted CLI under its original one-writer lock: timeout -k 2 1800 /data/recorder/venv/bin/python -I /data/archive/venues.py fetch okx. No new restarter, wrapper, API endpoint or producerCLI mode."
+    },
+    {
+      "step": 7,
+      "operation": "Record actualcommandstart/end/stdout/stderr/exit and inspect boundedafterpacket against realbefore. Exit0alone is not success: lock refusal also returns0 and patchApiError is logged then ordinarycounts can finish. Exit124 is pending/interrupted. Require actual targetedfetch finish plus real new monthlyfiles/checkpoint/manifest/ledger outcomes."
+    }
+  ],
+  "operational_command": {
+    "argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "proposed_host_bound_s": 1860,
+    "connect_s": 20,
+    "remote_soft_bound_s": 1800,
+    "remote_kill_after_s": 2,
+    "internal_budget": "fetch has no20hSYNC_BUDGET_S; that budget applies only to sync. Original API/datafile timeouts, retrybackoff, ratecaps, free-spaceguard and atomicdurable recovery all remain.",
+    "timeout_recovery": "DefaultTERM ends all native threads; committed oldfiles remain. Temporary .tmp/.part may remain after interruption and original nextfetch safely retries. No manual data deletion.",
+    "concurrency": "The original .venues.lock prevents concurrent fetch/sync; a busylock code0/no actualfetch is a refusal, not success. Do not spawn another writer if current one is observed.",
+    "duration_limit": "30min is an explicit bound, not measured complete-repair time or guarantee."
+  },
+  "evidence_interpretation": {
+    "progress": "New bounded monthlymanifestkeys + stableexistingfiles whose fullsmall-fileMD5 matches originalledgerbytes/MD5 and recorded Content-MD5/ETag policy, with actualcheckpoint/monthcoverage. A listingcheckpoint alone is not downloadproof.",
+    "nonshrink": "Compare every observed fixed old-prefix hash at its originalprefix length and filesize>=old; keep priorcheckpoint/manifestkeys where complete metadata samples permit. Truncated/malformed/unstable inputs are unknown.",
+    "representativeness": "At most24filesamples (12prior), knownmonthlyfilestats1024, monthlykeymetadata2048, affectedmonths24. No recursive directory or wholearchive checksum scan.",
+    "completion": "A completed recordedplannedpass can leave provider-unpublished history. No all-history100%, total-feed, genericfree-lock, physicaljoin or instantaneousdata claim.",
+    "known_original_issue": "Actual50025 rejects>5families despite officialdocs10; need new stored monthlyfunding outcomes, not absence of a sampledlogerror."
+  },
+  "author_effects": {
+    "SSH": false,
+    "deployment": false,
+    "provider_requests": false,
+    "product_tests": false,
+    "active_guard_manifest_or_Git_edits": false
+  }
+}

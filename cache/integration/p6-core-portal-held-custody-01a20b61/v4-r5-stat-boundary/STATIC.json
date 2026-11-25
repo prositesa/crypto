@@ -1,0 +1,56 @@
+{
+  "status": "STATIC3_GREEN",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\stat_boundary_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\stat_boundary_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r5-stat-boundary\\stat_boundary_selfcheck.py"
+      ]
+    }
+  ],
+  "files": {
+    "native_disposition.py": "1fa6cda6352f5cda0742f8892cc3a9ae345bf1cc98f97e9ff8862913432f2234",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "stat_boundary_selfcheck.py": "dcf2260973b367d0a2ed7b5cadf4e3591583e418ce287f3f489f1e37a2f23bc6"
+  },
+  "runtime_PLAN_or_SSH": false
+}

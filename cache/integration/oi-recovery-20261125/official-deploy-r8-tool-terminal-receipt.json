@@ -1,0 +1,109 @@
+{
+  "kind": "ACTUAL_EXECUTOR_TOOL_OBSERVATION_NOT_QUALIFICATION",
+  "executor": "/root/recorder_health_review",
+  "actual_original_session": 69151,
+  "actual_terminal_chunk": "a23cda",
+  "actual_tool_exit_code": 0,
+  "original_activator_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "_wf/recorder-health-20261125/activate_oi_metadata.py",
+    "--merged-commit",
+    "41a8c5707a3997a47f04f4f3bcf727e7d921acb5",
+    "--runtime",
+    ".cache/integration/oi-recovery-20261125/official-deploy-r8.json"
+  ],
+  "selected": [
+    "restart_tape_recorder",
+    "tape_recorder"
+  ],
+  "official_call_returned": true,
+  "official_deployment_code": 0,
+  "selected_both_deployed_lines_observed": true,
+  "subsequent_post_observer": {
+    "actual_chunk": "4867f6",
+    "actual_exit_code": 0,
+    "old_pid": 84,
+    "new_pid": 14050,
+    "new_owner_exclusive_flock": true,
+    "matching_two_payload_sha256": true
+  },
+  "metadata_verifier": {
+    "actual_chunk": "7e98ef",
+    "actual_exit_code": 1,
+    "status": "NOT_VERIFIED",
+    "reason": "BTCUSDT/taker_ratio has not reached the preactivation stored-resume sample bound",
+    "both_taker_shortfall_ms": 68530
+  },
+  "deployment_retry_after_success": false,
+  "acceptance_widened": false,
+  "product_tests_in_production": false,
+  "caveats": [
+    "No invented terminal clock; terminal identity comes from the actual joined tool return.",
+    "Provider query controls are later operational observations, not proof that a particular row was available at the original production poll.",
+    "Reviewed verifier RED is preserved unchanged; recovery delivery is not accepted.",
+    "No old-PID physical-join stdout or separate absence observation is asserted."
+  ],
+  "artifacts": {
+    "postproof-query-triage-2.stdout.json": {
+      "bytes": 5622,
+      "sha256": "0eb90a76d5e6dbe8d22a65f59761d7386be9aa7684624465d8c2aa4ec6cdf104"
+    },
+    "deployment-result.json": {
+      "bytes": 1736,
+      "sha256": "607b6fcf5fe69d0e204985dd1125a72f41893b217fd179eba2491347d67b221b"
+    },
+    "official-deploy-r8.json": {
+      "bytes": 60869,
+      "sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47"
+    },
+    "official-deploy-r8-post1-ssh-status.json": {
+      "bytes": 478,
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    },
+    "postproof-query-triage-2-ssh-status.json": {
+      "bytes": 254,
+      "sha256": "7f2c0abf00a6b60c191f179350ff7164c27eea27f084aa48781c4a0c2391f945"
+    },
+    "official-deploy-r8-terminal.json": {
+      "bytes": 393,
+      "sha256": "d69ae5aaad002d5f973313a45bf9ab773a53464d59aad8204525ec20b18de802"
+    },
+    "postproof-query-triage-1.stdout.json": {
+      "bytes": 173064,
+      "sha256": "79393ba4a7a93003f5870c34ef3147a4e9b9ece6277d1df267157ef0f78dd250"
+    },
+    "official-deploy-r8-verification1.json": {
+      "bytes": 1519,
+      "sha256": "47194a3f1cf9c7f2dc99f119baf72bd95709f04b49316c5de9b9387b450a9bea"
+    },
+    "official-deploy-r8-activate.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-ssh-status.json": {
+      "bytes": 478,
+      "sha256": "6e9da075b0ed7442822092a1300cce015731b00c47ecada163c62d4fb0ae8b89"
+    },
+    "metadata-activation.json": {
+      "bytes": 432,
+      "sha256": "2e0f6a86b19909499a2a446298750b3fa9443180a714f2aeb2c9d0f92d02445e"
+    },
+    "qualified-release.json": {
+      "bytes": 2436,
+      "sha256": "cf5dd3e55f6ef25480c5e9be9b39f801bf57bc94697e1b34c2cb600e4ddbd946"
+    },
+    "postproof-query-triage-1-ssh-status.json": {
+      "bytes": 254,
+      "sha256": "f84445dde1cefdcbb16abc200cd92ca626cfd29e6ec208e0e08f2dffc238bd48"
+    },
+    "official-deploy-r8-post1.json": {
+      "bytes": 60962,
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "official-deploy-r8-activate.stdout.txt": {
+      "bytes": 1396,
+      "sha256": "b3181db6846c50590668f8b8c8f567148836434b869f03b998c52421868db0e2"
+    }
+  }
+}

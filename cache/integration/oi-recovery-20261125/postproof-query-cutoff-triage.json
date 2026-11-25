@@ -1,0 +1,220 @@
+{
+  "status": "QUERY_BOUNDARY_OBSERVED_TIMESTAMP_ORIGIN_MISMATCH_IDENTIFIED",
+  "qualification": false,
+  "product_changes": false,
+  "production_mutations": false,
+  "provider_operational_requests": 8,
+  "original_checker_red_preserved": true,
+  "original_checker_raw_shortfall_ms": 68530,
+  "preactivation_ms": 1795597568530,
+  "post_observed_ms": 1795598341681,
+  "unchanged_interval_end_lookback_ms": 600000,
+  "raw_vs_interval": {
+    "both_taker_raw_start_ms": 1795596900000,
+    "both_taker_derived_interval_end_ms": 1795597200000,
+    "both_oi_raw_end_ms": 1795597200000,
+    "required_min_interval_end_ms": 1795596968530
+  },
+  "production_query_contract": {
+    "observed_clock": "Once per metric",
+    "backfill_days": 29,
+    "period_ms": 300000,
+    "page_limit": 500,
+    "end_all": "observed - PERIOD_MS",
+    "page_end": "min(start + PAGE*PERIOD_MS - 1, end_all)",
+    "next_start": "end + 1 even for empty windows",
+    "early_stop_on_short_page": false,
+    "freshness_refresh": "Existing full symbol sweep; timeout max(60,3600-elapsed) after sweep, not per-symbol immediate refresh"
+  },
+  "later_operational_queries": [
+    {
+      "symbol": "BTCUSDT",
+      "case": "exact_final_window",
+      "params": {
+        "symbol": "BTCUSDT",
+        "period": "5m",
+        "startTime": 1795492046426,
+        "endTime": 1795597346426,
+        "limit": 500
+      },
+      "before_ms": 1795598523106,
+      "after_ms": 1795598523539,
+      "status": 200,
+      "summary": {
+        "count": 351,
+        "first_ms": 1795491900000,
+        "latest_ms": 1795596900000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:03 GMT"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "case": "short_same_end",
+      "params": {
+        "symbol": "BTCUSDT",
+        "period": "5m",
+        "startTime": 1795595546426,
+        "endTime": 1795597346426,
+        "limit": 500
+      },
+      "before_ms": 1795598525040,
+      "after_ms": 1795598525423,
+      "status": 200,
+      "summary": {
+        "count": 6,
+        "first_ms": 1795595400000,
+        "latest_ms": 1795596900000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:05 GMT"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "case": "latest5",
+      "params": {
+        "symbol": "BTCUSDT",
+        "period": "5m",
+        "limit": 5
+      },
+      "before_ms": 1795598526924,
+      "after_ms": 1795598527292,
+      "status": 200,
+      "summary": {
+        "count": 5,
+        "first_ms": 1795596600000,
+        "latest_ms": 1795597800000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:07 GMT"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "case": "exact_final_window",
+      "params": {
+        "symbol": "ETHUSDT",
+        "period": "5m",
+        "startTime": 1795492062984,
+        "endTime": 1795597362984,
+        "limit": 500
+      },
+      "before_ms": 1795598528793,
+      "after_ms": 1795598529170,
+      "status": 200,
+      "summary": {
+        "count": 351,
+        "first_ms": 1795491900000,
+        "latest_ms": 1795596900000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:09 GMT"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "case": "short_same_end",
+      "params": {
+        "symbol": "ETHUSDT",
+        "period": "5m",
+        "startTime": 1795595562984,
+        "endTime": 1795597362984,
+        "limit": 500
+      },
+      "before_ms": 1795598530672,
+      "after_ms": 1795598531043,
+      "status": 200,
+      "summary": {
+        "count": 6,
+        "first_ms": 1795595400000,
+        "latest_ms": 1795596900000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:10 GMT"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "case": "latest5",
+      "params": {
+        "symbol": "ETHUSDT",
+        "period": "5m",
+        "limit": 5
+      },
+      "before_ms": 1795598532543,
+      "after_ms": 1795598532906,
+      "status": 200,
+      "summary": {
+        "count": 5,
+        "first_ms": 1795596900000,
+        "latest_ms": 1795598100000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:22:12 GMT"
+    }
+  ],
+  "one_millisecond_boundary_controls": [
+    {
+      "params": {
+        "symbol": "BTCUSDT",
+        "period": "5m",
+        "limit": 500,
+        "startTime": 1795595546426,
+        "endTime": 1795597499999
+      },
+      "before_ms": 1795598598270,
+      "after_ms": 1795598598709,
+      "status": 200,
+      "summary": {
+        "count": 6,
+        "first_ms": 1795595400000,
+        "latest_ms": 1795596900000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:23:18 GMT"
+    },
+    {
+      "params": {
+        "symbol": "BTCUSDT",
+        "period": "5m",
+        "limit": 500,
+        "startTime": 1795595546426,
+        "endTime": 1795597500000
+      },
+      "before_ms": 1795598600209,
+      "after_ms": 1795598600573,
+      "status": 200,
+      "summary": {
+        "count": 7,
+        "first_ms": 1795595400000,
+        "latest_ms": 1795597200000
+      },
+      "server_date": "Wed, 25 Nov 2026 09:23:20 GMT"
+    }
+  ],
+  "interpretation": [
+    "Exact finalwindow and short same-end queries both produce raw08:55 with counts351 and6; limit500 truncation is disproved for this result.",
+    "Boundary endTime09:04:59.999 gives raw08:55; endTime09:05:00.000 gives raw09:00. The documented taker timestamp is interval START; therefore these represent interval END09:00 and09:05.",
+    "OI raw09:00 is documented interval END. Comparing raw OI and raw taker as identical timestamp origins caused the old checker RED; this evidence does not justify changing production requests, cadence, or the600000ms acceptance bound.",
+    "Later latest5 observations do not establish exact availability at the original production poll. No original raw HTTP response receipt was retained.",
+    "Separate interval-END checker exit0 is metadata evidence only; independent final review remains required."
+  ],
+  "unresolved_limits": [
+    "Whole historic-file preservation is not audited; supplied4096-byte prefixes only.",
+    "No additional old84 process absence observation or physical-join stdout is available in supplied evidence.",
+    "No instantaneous OI, completed whole backfill, global process census, total public feed or whole phase claim."
+  ],
+  "artifacts": {
+    "postproof-query-triage-1-ssh-status.json": {
+      "sha256": "f84445dde1cefdcbb16abc200cd92ca626cfd29e6ec208e0e08f2dffc238bd48"
+    },
+    "postproof-query-triage-2.stdout.json": {
+      "sha256": "0eb90a76d5e6dbe8d22a65f59761d7386be9aa7684624465d8c2aa4ec6cdf104"
+    },
+    "interval-checker-derivation.json": {
+      "sha256": "2ddca2d0cd21e23481f33f5c0ab31b608f4e418c06af92175b39ca68ebc17cfa"
+    },
+    "official-deploy-r8-verification-interval2.json": {
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008"
+    },
+    "postproof-query-triage-2-ssh-status.json": {
+      "sha256": "7f2c0abf00a6b60c191f179350ff7164c27eea27f084aa48781c4a0c2391f945"
+    },
+    "postproof-query-triage-1.stdout.json": {
+      "sha256": "79393ba4a7a93003f5870c34ef3147a4e9b9ece6277d1df267157ef0f78dd250"
+    },
+    "official-deploy-r8-verification1.json": {
+      "sha256": "47194a3f1cf9c7f2dc99f119baf72bd95709f04b49316c5de9b9387b450a9bea"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "label": "DIAG-P5-QER-911f2b-LIFE",
+  "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+    "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+    "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt"
+  ],
+  "started_utc": "2026-11-25T09:27:23.408946+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 386216,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 75.2,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 98.1,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+            "kind": "failed",
+            "fingerprint": "a199d7d50ba04e83c8085af5f53208fe1481a7a49d3f9820edef44a892c9333d",
+            "lines": [
+              "E   AssertionError: NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN')",
+              "E   assert not True",
+              "E    +  where True = isinstance(NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN'), BaseException)",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+            "kind": "failed",
+            "fingerprint": "a199d7d50ba04e83c8085af5f53208fe1481a7a49d3f9820edef44a892c9333d",
+            "lines": [
+              "E   AssertionError: NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN')",
+              "E   assert not True",
+              "E    +  where True = isinstance(NativePaperPrimaryOutcomeUnknownError('PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN'), BaseException)",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_QUERY_WHOLE_RESULT_CHANGED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+            "kind": "failed",
+            "fingerprint": "bdb8a07d4d51ba4121183ac7cceb09dc7174c22a655d3979b7ea4dffc166e131",
+            "lines": [
+              "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_PLAN_OWNERS_CHANGED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-QER-911f2b-LIFE",
+ "label": "DIAG-P5-QER-911f2b-LIFE",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-QER-911f2b-LIFE",
+  "--",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+  "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt"
+ ],
+ "before": {
+  "utc": "2026-11-25T09:27:18Z",
+  "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+  "tree": "c75879491ae44d3111f11db130f62955426f5e4e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "0ad31b8af27b37381c81a18bb85849bc4e72267b41ff3b8b435f674187c7e362"
+ },
+ "after": {
+  "utc": "2026-11-25T09:30:19Z",
+  "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+  "tree": "c75879491ae44d3111f11db130f62955426f5e4e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "0ad31b8af27b37381c81a18bb85849bc4e72267b41ff3b8b435f674187c7e362"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-QER-911f2b-LIFE: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 202872
+}

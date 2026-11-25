@@ -1,0 +1,13 @@
+{
+  "kind": "LOCAL_EXACT_OWNED_PATH_COMMAND_LINE_READ_ONLY",
+  "observer_pid": 581932,
+  "matching_processes": [
+    {
+      "ProcessId": 230328,
+      "ParentProcessId": 591152,
+      "Name": "pwsh.exe",
+      "CommandLine": "\"C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n$inspectCode = @'\nimport json, os\nfrom pathlib import Path\nroots = [Path('C:/Users/NSDAA/.codex/worktrees/binance-oi-recovery-20261125/CRYPTO'), Path('C:/Users/NSDAA/CRYPTO/.cache/integration/inputs/oi-stale-negative-20261125')]\nfor root in roots:\n    rows=[]; links=[]\n    cache=root/'.cache'\n    for folder, dirs, files in os.walk(cache, followlinks=False):\n        kept=[]\n        for name in dirs:\n            p=Path(folder)/name\n            if p.is_symlink() or p.is_junction(): links.append(str(p))\n            else: kept.append(name)\n        dirs[:]=kept\n        for name in files:\n            p=Path(folder)/name\n            if p.is_symlink(): links.append(str(p)); continue\n            rows.append({'path':str(p.relative_to(root)), 'bytes':p.stat().st_size})\n    print(json.dumps({'root':str(root),'file_count':len(rows),'total_bytes':sum(r['bytes'] for r in rows),'links':links,'files':rows[:40]}))\n'@; $inspectCode | C:/Python314/python.exe -I -; Get-Content .cache/integration/oi-recovery-20261125/terminal-diag-legacy-manifest.json -TotalCount 25\""
+    }
+  ],
+  "root_declared_terminal_owned_worktrees": true
+}

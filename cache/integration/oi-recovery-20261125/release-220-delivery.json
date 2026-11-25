@@ -1,0 +1,1205 @@
+{
+  "format": 1,
+  "status": "DELIVERED_STALE_CURSOR_RECOVERY_WITH_DOCUMENTED_INTERVAL_END_PROOF",
+  "task": "BINANCE-OI-RETENTION-RECOVERY-20261125",
+  "qualification": false,
+  "source": {
+    "qualified_head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+    "ordinary_merged_commit": "41a8c5707a3997a47f04f4f3bcf727e7d921acb5",
+    "release_files": [
+      {
+        "path": "scripts/public_market_recorder.py",
+        "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+      },
+      {
+        "path": "scripts/public_market_history.py",
+        "sha256": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af"
+      },
+      {
+        "path": "scripts/public_market_reconcile.py",
+        "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+      },
+      {
+        "path": "scripts/public_deribit_recorder.py",
+        "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+      },
+      {
+        "path": "scripts/public_liquidation_recorder.py",
+        "sha256": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63"
+      },
+      {
+        "path": "deploy/router/start-public-market.sh",
+        "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+      },
+      {
+        "path": "deploy/router/start-recorder.sh",
+        "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+      },
+      {
+        "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+        "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+      },
+      {
+        "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+        "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+      },
+      {
+        "path": "deploy/router/tape_recorder.py",
+        "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65"
+      },
+      {
+        "path": "deploy/router/restart_tape_recorder.py",
+        "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+      }
+    ],
+    "qualifications": [
+      {
+        "label": "QUAL-OI-E379C2-X86-A",
+        "target": "x86",
+        "leg": "A",
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-X86-A\\result.json",
+          "bytes": 1648,
+          "sha256": "7fbb5aef37187ce39e5ec046f907d47032d305c5577cded3c8aed210636f64ea"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-E379C2-X86-A.json",
+          "bytes": 1481,
+          "sha256": "60a6c361851c20e0c8560c94fc6772c3fd2659cc9b8fdec2e3ca05d416ed8c46"
+        },
+        "status": "GREEN",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "frozen_worktree_removed": true,
+        "required_scope": [
+          "tests/unit/deploy/test_tape_recorder_restart.py",
+          "tests/unit/scaffold/test_tape_statistics_recovery.py"
+        ],
+        "result_lines": [
+          "GREEN QUAL-OI-E379C2-X86-A: pytest-A"
+        ],
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-X86-A.zip",
+          "sha256_from_reused_GREEN_workflow": "9b92f90986af208d5245e20806478329456d9f7fd00a8c62403208230224b1c1",
+          "validation": "Existing official qualification byte-verified archive evidence reused; not rerun here"
+        }
+      },
+      {
+        "label": "QUAL-OI-E379C2-X86-B",
+        "target": "x86",
+        "leg": "B",
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-X86-B\\result.json",
+          "bytes": 1672,
+          "sha256": "67b800c2b461204152cfd1ba5942d36c9937228e22dbf9f2baf281ec9df9c35b"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-E379C2-X86-B.json",
+          "bytes": 1531,
+          "sha256": "abb0a09e680f12a46e2796436a3ba8849839f248e7fd780b593902cc905b9481"
+        },
+        "status": "GREEN",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "frozen_worktree_removed": true,
+        "required_scope": [
+          "tests/architecture",
+          "tests/unit/deploy/test_tape_recorder_restart.py",
+          "tests/unit/scaffold/test_tape_statistics_recovery.py"
+        ],
+        "result_lines": [
+          "GREEN QUAL-OI-E379C2-X86-B: pytest-B"
+        ],
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-X86-B.zip",
+          "sha256_from_reused_GREEN_workflow": "99417060326d0871fb5654b8254d8813138bd220356ada1c69661c2f8686f361",
+          "validation": "Existing official qualification byte-verified archive evidence reused; not rerun here"
+        }
+      },
+      {
+        "label": "QUAL-OI-E379C2-NATIVE-A",
+        "target": "test3",
+        "leg": "A",
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-NATIVE-A\\result.json",
+          "bytes": 1717,
+          "sha256": "db5988e75f858148caa0b8b1de3cc80627946832c32e8b34f2eb1cbac83bf89b"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-E379C2-NATIVE-A.json",
+          "bytes": 1737,
+          "sha256": "1b07283c4f54162cb3876602ceaf5cc53e12f03873914508fa4bd5971f3f3d6d"
+        },
+        "status": "GREEN",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "frozen_worktree_removed": true,
+        "required_scope": [
+          "tests/unit/deploy/test_tape_recorder_restart.py",
+          "tests/unit/scaffold/test_tape_statistics_recovery.py"
+        ],
+        "result_lines": [
+          "GREEN QUAL-OI-E379C2-NATIVE-A: router pytest-A: strict checks passed; pytest-A {'passed': 22}; .cache/linux-gate/QUAL-OI-E379C2-NATIVE-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+        ],
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-NATIVE-A.zip",
+          "sha256_from_reused_GREEN_workflow": "f2331daac1d2901baa26a43111c9d1cba289d49cc8b59f2c1095b5f065a8bbd5",
+          "validation": "Existing official qualification byte-verified archive evidence reused; not rerun here"
+        }
+      },
+      {
+        "label": "QUAL-OI-E379C2-NATIVE-B-R2",
+        "target": "test3",
+        "leg": "B",
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-NATIVE-B-R2\\result.json",
+          "bytes": 1753,
+          "sha256": "0612c4819695d7ac5479ab193df7a523011f370c9c20b8678a6cf60480ad02d2"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-E379C2-NATIVE-B-R2.json",
+          "bytes": 1803,
+          "sha256": "8fda3e600d7e87893f1540ddbd76d7f473bca7baafbebc65c6fa5404c1f0a224"
+        },
+        "status": "GREEN",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "frozen_worktree_removed": true,
+        "required_scope": [
+          "tests/architecture",
+          "tests/unit/deploy/test_tape_recorder_restart.py",
+          "tests/unit/scaffold/test_tape_statistics_recovery.py"
+        ],
+        "result_lines": [
+          "GREEN QUAL-OI-E379C2-NATIVE-B-R2: router pytest-B: strict checks passed; pytest-B {'passed': 1430}; .cache/linux-gate/QUAL-OI-E379C2-NATIVE-B-R2/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+        ],
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OI-E379C2-NATIVE-B-R2.zip",
+          "sha256_from_reused_GREEN_workflow": "2182a38fa6f1f2c8114e9d0c4ff9b1ba558d009d26b3c9e5f3e695edd9db1ba0",
+          "validation": "Existing official qualification byte-verified archive evidence reused; not rerun here"
+        }
+      }
+    ],
+    "original_native_B_failure_preserved": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-NATIVE-B\\result.json",
+      "bytes": 1739,
+      "sha256": "3496c0a1db4b5cc470f7c6390fb0a019ed6e17363e866ad0ea655058eefab1eb"
+    }
+  },
+  "execution": {
+    "sole_executor": "/root/recorder_health_review",
+    "lease_terminal_completed": true,
+    "actual_original_session": 69151,
+    "actual_terminal_chunk": "a23cda",
+    "actual_tool_exit": 0,
+    "official_machine_result_code": 0,
+    "official_call_returned": true,
+    "selected_deploy_order": [
+      "restart_tape_recorder",
+      "tape_recorder"
+    ],
+    "both_selected_deployed_lines_observed": true,
+    "activation_attempt_succeeded": 8,
+    "attempts4_to7": {
+      "r4": "observer0; originalLockBusy1; no activation",
+      "r5": "readonly SSH124; no activation",
+      "r6": "observer0; originalLockBusy1; no activation",
+      "r7": "observer0; originalLockBusy1; no activation"
+    },
+    "retry_activation_after_success": false,
+    "production_tests_or_replays": false,
+    "deletion_override": false,
+    "final_sync": {
+      "up": 7793,
+      "down": 0,
+      "conflicts": 0,
+      "refused_local_deletions": 166846,
+      "router_drift_files": 5
+    }
+  },
+  "postdeployment": {
+    "before_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8.json",
+      "bytes": 60869,
+      "sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47"
+    },
+    "after_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "bytes": 60962,
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "before_and_after_SSH_codes": [
+      0,
+      0
+    ],
+    "tape_owner_transition": {
+      "old_pid": 84,
+      "new_pid": 14050,
+      "old_birth": 22064664,
+      "new_birth": 33163344,
+      "new_uid": 1000,
+      "new_argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/tape_recorder.py"
+      ],
+      "new_ppid": 1,
+      "new_pgrp": 14050,
+      "new_sid": 14050,
+      "same_birth_at_recheck": true,
+      "positive_exclusive_FLOCK_resource": [
+        [
+          "/data/tape/.lock",
+          66304,
+          46401242
+        ]
+      ],
+      "global_census": false
+    },
+    "matched_payload_sha256": {
+      "tape_recorder.py": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "restart_tape_recorder.py": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+    },
+    "four_metric_stored_progress": [
+      {
+        "symbol": "BTCUSDT",
+        "metric": "open_interest",
+        "before_latest_ms": 1792762800000,
+        "after_latest_ms": 1795597200000,
+        "after_interval_end_ms": 1795597200000,
+        "timestamp_origin": "period_end",
+        "period_ms": 300000,
+        "required_min_interval_end_ms": 1795596968530,
+        "post_future_max_ms": 1795598641681,
+        "valid_provider_tail_rows": [
+          {
+            "symbol": "BTCUSDT",
+            "sumOpenInterest": "98097.87800000",
+            "sumOpenInterestValue": "5821619213.94415100",
+            "CMCCirculatingSupply": "20116959.00000000",
+            "timestamp": 1795596900000
+          },
+          {
+            "symbol": "BTCUSDT",
+            "sumOpenInterest": "98139.62400000",
+            "sumOpenInterestValue": "5830062875.41920000",
+            "CMCCirculatingSupply": "20116959.00000000",
+            "timestamp": 1795597200000
+          }
+        ]
+      },
+      {
+        "symbol": "BTCUSDT",
+        "metric": "taker_ratio",
+        "before_latest_ms": 1792762500000,
+        "after_latest_ms": 1795596900000,
+        "after_interval_end_ms": 1795597200000,
+        "timestamp_origin": "period_start",
+        "period_ms": 300000,
+        "required_min_interval_end_ms": 1795596968530,
+        "post_future_max_ms": 1795598641681,
+        "valid_provider_tail_rows": [
+          {
+            "buySellRatio": "1.0377",
+            "sellVol": "371.9460",
+            "buyVol": "385.9790",
+            "timestamp": 1795596600000
+          },
+          {
+            "buySellRatio": "1.5071",
+            "sellVol": "270.7750",
+            "buyVol": "408.0960",
+            "timestamp": 1795596900000
+          }
+        ]
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "open_interest",
+        "before_latest_ms": 1792763100000,
+        "after_latest_ms": 1795597200000,
+        "after_interval_end_ms": 1795597200000,
+        "timestamp_origin": "period_end",
+        "period_ms": 300000,
+        "required_min_interval_end_ms": 1795596968530,
+        "post_future_max_ms": 1795598641681,
+        "valid_provider_tail_rows": [
+          {
+            "symbol": "ETHUSDT",
+            "sumOpenInterest": "2393181.70100000",
+            "sumOpenInterestValue": "3951804953.53779170",
+            "CMCCirculatingSupply": "122247779.95336115",
+            "timestamp": 1795596900000
+          },
+          {
+            "symbol": "ETHUSDT",
+            "sumOpenInterest": "2394964.90400000",
+            "sumOpenInterestValue": "3957919000.35040000",
+            "CMCCirculatingSupply": "122247779.95336115",
+            "timestamp": 1795597200000
+          }
+        ]
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "taker_ratio",
+        "before_latest_ms": 1792762800000,
+        "after_latest_ms": 1795596900000,
+        "after_interval_end_ms": 1795597200000,
+        "timestamp_origin": "period_start",
+        "period_ms": 300000,
+        "required_min_interval_end_ms": 1795596968530,
+        "post_future_max_ms": 1795598641681,
+        "valid_provider_tail_rows": [
+          {
+            "buySellRatio": "1.6627",
+            "sellVol": "3491.1530",
+            "buyVol": "5804.7950",
+            "timestamp": 1795596600000
+          },
+          {
+            "buySellRatio": "1.3702",
+            "sellVol": "4269.2000",
+            "buyVol": "5849.5490",
+            "timestamp": 1795596900000
+          }
+        ]
+      }
+    ],
+    "six_fixed_prefixes": [
+      {
+        "metric": "BTCUSDT/open_interest",
+        "old_size": 1828594,
+        "new_size": 3248898,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "5f412146e1e89c52652f6e66de9be59a39ec21e0f5b41458a75d8f7169ce4a88"
+      },
+      {
+        "metric": "BTCUSDT/taker_ratio",
+        "old_size": 979908,
+        "new_size": 1752865,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "1c2ca0fe086424b7f69acd579bac813484ca3b856bc077205858816df3f2f942"
+      },
+      {
+        "metric": "BTCUSDT/basis",
+        "old_size": 3971129,
+        "new_size": 3972911,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "7f22795b8cf128b368356a6edaf12e81b9d99a25e637f7886508773cbdb89d7b"
+      },
+      {
+        "metric": "ETHUSDT/open_interest",
+        "old_size": 1833346,
+        "new_size": 3278069,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "b49bf45b36c8f9361a608246d4dbe79b4d5a038f8a8c66645ce55d7e5fc11b52"
+      },
+      {
+        "metric": "ETHUSDT/taker_ratio",
+        "old_size": 1008164,
+        "new_size": 1803263,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "994369396c751dbc29608692e905b136083f0e7588a66612df451de9ef473d9a"
+      },
+      {
+        "metric": "ETHUSDT/basis",
+        "old_size": 3908753,
+        "new_size": 3910311,
+        "preserved_prefix_bytes": 4096,
+        "sha256": "df655669bfc6ee6d56c6d0267f22d39d878bc6fc4114b29bc033cf8bef6fd8f3"
+      }
+    ],
+    "four_truthful_recovery_gaps": [
+      {
+        "symbol": "BTCUSDT",
+        "metric": "open_interest",
+        "matching_marker": {
+          "kind": "retention_recovery",
+          "reason": "backfill_policy_window",
+          "metric": "open_interest",
+          "symbol": "BTCUSDT",
+          "from_ms": 1792762800001,
+          "to_ms": 1793092038279,
+          "interval": "[from_ms,to_ms)",
+          "observed_at_ms": 1795597638279,
+          "recovery_days": 29,
+          "documented_window_start_ms": 1793005638279,
+          "entire_interval_proven_unavailable": false
+        },
+        "gap_mtime_ms": 1795597638271,
+        "provider_mtime_ms": 1795597646421,
+        "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+      },
+      {
+        "symbol": "BTCUSDT",
+        "metric": "taker_ratio",
+        "matching_marker": {
+          "kind": "retention_recovery",
+          "reason": "backfill_policy_window",
+          "metric": "taker_ratio",
+          "symbol": "BTCUSDT",
+          "from_ms": 1792762500001,
+          "to_ms": 1793092046426,
+          "interval": "[from_ms,to_ms)",
+          "observed_at_ms": 1795597646426,
+          "recovery_days": 29,
+          "documented_window_start_ms": 1793005646426,
+          "entire_interval_proven_unavailable": false
+        },
+        "gap_mtime_ms": 1795597646421,
+        "provider_mtime_ms": 1795597653591,
+        "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "open_interest",
+        "matching_marker": {
+          "kind": "retention_recovery",
+          "reason": "backfill_policy_window",
+          "metric": "open_interest",
+          "symbol": "ETHUSDT",
+          "from_ms": 1792763100001,
+          "to_ms": 1793092053982,
+          "interval": "[from_ms,to_ms)",
+          "observed_at_ms": 1795597653982,
+          "recovery_days": 29,
+          "documented_window_start_ms": 1793005653982,
+          "entire_interval_proven_unavailable": false
+        },
+        "gap_mtime_ms": 1795597653971,
+        "provider_mtime_ms": 1795597662971,
+        "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "taker_ratio",
+        "matching_marker": {
+          "kind": "retention_recovery",
+          "reason": "backfill_policy_window",
+          "metric": "taker_ratio",
+          "symbol": "ETHUSDT",
+          "from_ms": 1792762800001,
+          "to_ms": 1793092062984,
+          "interval": "[from_ms,to_ms)",
+          "observed_at_ms": 1795597662984,
+          "recovery_days": 29,
+          "documented_window_start_ms": 1793005662984,
+          "entire_interval_proven_unavailable": false
+        },
+        "gap_mtime_ms": 1795597662981,
+        "provider_mtime_ms": 1795597670991,
+        "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+      }
+    ],
+    "known_public7_XV5_comparison": {
+      "scope": "Only supplied known workers, never a global census",
+      "owners": [
+        {
+          "owner": "public:4774",
+          "status": "PRESERVED",
+          "before_pid": 4774,
+          "after_pid": 4774,
+          "before_birth": 26154024,
+          "after_birth": 26154024,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/.live.lock",
+              66304,
+              46401811
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/.live.lock",
+              66304,
+              46401811
+            ]
+          ]
+        },
+        {
+          "owner": "public:4775",
+          "status": "PRESERVED",
+          "before_pid": 4775,
+          "after_pid": 4775,
+          "before_birth": 26154024,
+          "after_birth": 26154024,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/.ratios.lock",
+              66304,
+              46401809
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/.ratios.lock",
+              66304,
+              46401809
+            ]
+          ]
+        },
+        {
+          "owner": "public:4771",
+          "status": "PRESERVED",
+          "before_pid": 4771,
+          "after_pid": 4771,
+          "before_birth": 26154024,
+          "after_birth": 26154024,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/.history.lock",
+              66304,
+              46401810
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/.history.lock",
+              66304,
+              46401810
+            ]
+          ]
+        },
+        {
+          "owner": "public:10789",
+          "status": "PRESERVED",
+          "before_pid": 10789,
+          "after_pid": 10789,
+          "before_birth": 30596899,
+          "after_birth": 30596899,
+          "actual_FLOCKs_before": [
+            [
+              "/data/archive/manifests/public-history/history.lock",
+              66304,
+              58339683
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/archive/manifests/public-history/history.lock",
+              66304,
+              58339683
+            ]
+          ]
+        },
+        {
+          "owner": "public:4772",
+          "status": "PRESERVED",
+          "before_pid": 4772,
+          "after_pid": 4772,
+          "before_birth": 26154024,
+          "after_birth": 26154024,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/reconciliation/scheduler.lock",
+              66304,
+              46401804
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/reconciliation/scheduler.lock",
+              66304,
+              46401804
+            ]
+          ]
+        },
+        {
+          "owner": "public:4766",
+          "status": "PRESERVED",
+          "before_pid": 4766,
+          "after_pid": 4766,
+          "before_birth": 26154023,
+          "after_birth": 26154023,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/.deribit-options.lock",
+              66304,
+              46401808
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/.deribit-options.lock",
+              66304,
+              46401808
+            ]
+          ]
+        },
+        {
+          "owner": "public:11505",
+          "status": "PRESERVED",
+          "before_pid": 11505,
+          "after_pid": 11505,
+          "before_birth": 31059432,
+          "after_birth": 31059432,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/public-market/.liquidations.lock",
+              66304,
+              46402037
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/public-market/.liquidations.lock",
+              66304,
+              46402037
+            ]
+          ]
+        },
+        {
+          "owner": "xv:binance",
+          "status": "PRESERVED",
+          "before_pid": 103,
+          "after_pid": 103,
+          "before_birth": 22064877,
+          "after_birth": 22064877,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/.xv-binance.lock",
+              66304,
+              46401532
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/.xv-binance.lock",
+              66304,
+              46401532
+            ]
+          ]
+        },
+        {
+          "owner": "xv:bybit",
+          "status": "PRESERVED",
+          "before_pid": 120,
+          "after_pid": 120,
+          "before_birth": 22065086,
+          "after_birth": 22065086,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/.xv-bybit.lock",
+              66304,
+              46401536
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/.xv-bybit.lock",
+              66304,
+              46401536
+            ]
+          ]
+        },
+        {
+          "owner": "xv:okx",
+          "status": "PRESERVED",
+          "before_pid": 127,
+          "after_pid": 127,
+          "before_birth": 22065296,
+          "after_birth": 22065296,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/.xv-okx.lock",
+              66304,
+              46401539
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/.xv-okx.lock",
+              66304,
+              46401539
+            ]
+          ]
+        },
+        {
+          "owner": "xv:kraken-btc-eth",
+          "status": "PRESERVED",
+          "before_pid": 134,
+          "after_pid": 134,
+          "before_birth": 22065506,
+          "after_birth": 22065506,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/.xv-kraken-btc-eth.lock",
+              66304,
+              46401498
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/.xv-kraken-btc-eth.lock",
+              66304,
+              46401498
+            ]
+          ]
+        },
+        {
+          "owner": "xv:kraken-other",
+          "status": "PRESERVED",
+          "before_pid": 142,
+          "after_pid": 142,
+          "before_birth": 22065716,
+          "after_birth": 22065716,
+          "actual_FLOCKs_before": [
+            [
+              "/data/tape/.xv-kraken-other.lock",
+              66304,
+              46401560
+            ]
+          ],
+          "actual_FLOCKs_after": [
+            [
+              "/data/tape/.xv-kraken-other.lock",
+              66304,
+              46401560
+            ]
+          ]
+        }
+      ],
+      "supplied_owner_slots": 12,
+      "requested_known_owner_slots": 12,
+      "preserved": 12,
+      "changed": 0,
+      "unverified": 0
+    },
+    "old_PID_physical_join": {
+      "status": "UNOBSERVED_IN_SUPPLIED_STDOUT",
+      "limitation": "New positive exclusive owner is not itself an old-PID physical-join witness; Root may bind a separate actual readonly check."
+    }
+  },
+  "acceptance": {
+    "final_independent_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-interval-proof-review-e379c2.json",
+      "bytes": 8216,
+      "sha256": "62a17aab8e496c29890f5607a0642775ead8804d7dbea99db4c13200c4321132"
+    },
+    "status": "CLOSED0_INTERVAL_METADATA_PROOF_REVIEW_ONLY",
+    "final_interval_verifier_actual_tool_chunk": "e414c5",
+    "final_interval_verifier_exit": 0,
+    "same600000ms_lookback": true,
+    "production_query_or_cadence_changed_for_metadata_proof": false,
+    "original_raw_checker_pass_claim": false,
+    "original_raw_checker_RED_preserved": true,
+    "explanation": "Taker raw timestamp is documented period START; add the fixed300000ms period to compare END. OI raw timestamp is documented END and remains unchanged. Same lower bound and derived-end future bound apply."
+  },
+  "limits": [
+    "Only the supplied fixed4096-byte prefixes were compared; no whole historic-file byte audit.",
+    "Five-minute historical OI/taker aggregates with hourly sweeps; no instantaneous OI/private account position claim.",
+    "Stored resume bound is preactivation minus600000ms against documented period END: taker raw START plus300000ms, OI raw END unchanged; no current-time freshness claim.",
+    "Original raw-timestamp checker and its verification1 RED remain immutable; this separate version corrects timestamp semantics only, not production requests or cadence.",
+    "Backfill and full-history/whole-phase acceptance remain open; no total-feed or global-process coverage claim.",
+    "Runtime capture SSH exit receipts and release qualifications are bound by Root separately; valid JSON alone is not an SSH success receipt.",
+    "New positive exclusive owner is not itself an old-PID physical-join witness; Root may bind a separate actual readonly check.",
+    "Only BTCUSDT/ETHUSDT four requested OI/taker streams are witnessed recovered here; remaining-symbol backfill is ongoing.",
+    "Public-history completeness, MONITOR/Deribit recurrence and non-total public-feed limitations are not closed by this release.",
+    "Eight later readonly public-provider GETs establish endpoint boundary behavior, not availability at the exact original production poll.",
+    "No extra old84 absence probe was performed; retain the missing direct physical-join/absence witness limitation.",
+    "166846 local deletion propagations were refused and router drift remains5; no override was used."
+  ],
+  "workflow_bindings": {
+    "capture_oi_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\capture_oi_runtime.py",
+      "bytes": 3002,
+      "sha256": "4d7926d76149afd1534f453ccd26cae85c0a363bf32f4366d5ac52d95352ecae"
+    },
+    "oi_runtime_observation.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+      "bytes": 6100,
+      "sha256": "d44690df64b15f18ab2f3c2521c5336d18b04171b4a3ca76b1b9cb0de5ae3718"
+    },
+    "activate_oi_metadata.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\activate_oi_metadata.py",
+      "bytes": 7237,
+      "sha256": "1fea70c5f3195fd098a26cf7687f73df5515fc120b9f22559c80c30fe44801c1"
+    },
+    "verify_oi_deployment.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_deployment.py",
+      "bytes": 21083,
+      "sha256": "5343b7d69335d18d19a611131a463aa3418d00b804f92dfbbdf7e771a3259b7c"
+    },
+    "verify_oi_interval_deployment.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_interval_deployment.py",
+      "bytes": 22374,
+      "sha256": "2e9190b5b40e7167dd76a4577c135d96fa8dbcc9d6d8693a5fafc2b7a0dab025"
+    }
+  },
+  "artifacts": {
+    "deployment-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\deployment-result.json",
+      "bytes": 1736,
+      "sha256": "607b6fcf5fe69d0e204985dd1125a72f41893b217fd179eba2491347d67b221b"
+    },
+    "interval-checker-derivation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\interval-checker-derivation.json",
+      "bytes": 618,
+      "sha256": "2ddca2d0cd21e23481f33f5c0ab31b608f4e418c06af92175b39ca68ebc17cfa"
+    },
+    "metadata-activation-review-e379c2-r2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation-review-e379c2-r2.json",
+      "bytes": 6064,
+      "sha256": "d23d48599eb582f4e23d6e698112c8d8b0b2203851d214ca6c082a8e3c3c243a"
+    },
+    "metadata-activation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation.json",
+      "bytes": 432,
+      "sha256": "2e0f6a86b19909499a2a446298750b3fa9443180a714f2aeb2c9d0f92d02445e"
+    },
+    "metadata-candidate-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-candidate-proof.json",
+      "bytes": 691,
+      "sha256": "d82817b6626ad50b67ac01451f631714d5e84a1612a0d0514c319d74ec690d82"
+    },
+    "metadata-interval-proof-review-e379c2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-interval-proof-review-e379c2.json",
+      "bytes": 8216,
+      "sha256": "62a17aab8e496c29890f5607a0642775ead8804d7dbea99db4c13200c4321132"
+    },
+    "metadata-postproof-review-e379c2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-postproof-review-e379c2.json",
+      "bytes": 4526,
+      "sha256": "0e18292a875e5effad0cc5a95acee42603990a85fe9a91429d12790da797dbcd"
+    },
+    "official-deploy-r4-activate.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-activate.stderr.txt",
+      "bytes": 744,
+      "sha256": "e9dfb183f78f929760b4e264df8a2eaf7d996dc8f29ca60d63f52ccaea0de86a"
+    },
+    "official-deploy-r4-activate.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-activate.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r4-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r4-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-capture.stdout.txt",
+      "bytes": 463,
+      "sha256": "02f7e1a3fc567555248f036b0a40133301eb1946369609ff6eb04daf8650263c"
+    },
+    "official-deploy-r4-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r4-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-ssh-status.json",
+      "bytes": 478,
+      "sha256": "9cfe51ea7528c097db55f1e1b3ae28249688c1c31c146ccf89c947b14e825212"
+    },
+    "official-deploy-r4-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4-terminal.json",
+      "bytes": 301,
+      "sha256": "a027aa9919c8b4a148e2c237bc021120d0054d7deafcba7a86abbee191840994"
+    },
+    "official-deploy-r4.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r4.json",
+      "bytes": 60869,
+      "sha256": "9dc80d6eaa0ef376ae82e453997308879ac202f4733d8b92bf107f0911a8a560"
+    },
+    "official-deploy-r5-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r5-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r5-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r5-capture.stdout.txt",
+      "bytes": 328,
+      "sha256": "78cf5afae0a04a4d47fff164a218e318dbb9e046cce87b20658d280d5ee67e98"
+    },
+    "official-deploy-r5-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r5-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r5-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r5-ssh-status.json",
+      "bytes": 339,
+      "sha256": "0309ecd68f4cad6669b3b082759fad16b203cd0c756907dcfdbe83741be7d3c8"
+    },
+    "official-deploy-r5-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r5-terminal.json",
+      "bytes": 379,
+      "sha256": "94f9480eddd9f4b5559ce5a1e77e14106837164708082d76dda4172c23ce30d0"
+    },
+    "official-deploy-r6-activate.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-activate.stderr.txt",
+      "bytes": 744,
+      "sha256": "e9dfb183f78f929760b4e264df8a2eaf7d996dc8f29ca60d63f52ccaea0de86a"
+    },
+    "official-deploy-r6-activate.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-activate.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r6-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r6-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-capture.stdout.txt",
+      "bytes": 463,
+      "sha256": "230797c6514da9c4f02d3b1e4e4ccf088e8d5830571d74c1d9954ab25224b509"
+    },
+    "official-deploy-r6-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r6-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-ssh-status.json",
+      "bytes": 478,
+      "sha256": "25955ba6097d6fc4c719539d43fa97da6c1aaac6d7c432f206977568422a09ce"
+    },
+    "official-deploy-r6-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6-terminal.json",
+      "bytes": 390,
+      "sha256": "bd0ad0e8f393610e55065e7508ec2a916deefd714b982d94c6e09acedb255ea4"
+    },
+    "official-deploy-r6.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r6.json",
+      "bytes": 60869,
+      "sha256": "a849835f52a0b610727f8ebd588c6dc5362c17540f09a3f06a1aead5c348a4eb"
+    },
+    "official-deploy-r7-activate.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-activate.stderr.txt",
+      "bytes": 744,
+      "sha256": "e9dfb183f78f929760b4e264df8a2eaf7d996dc8f29ca60d63f52ccaea0de86a"
+    },
+    "official-deploy-r7-activate.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-activate.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r7-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r7-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-capture.stdout.txt",
+      "bytes": 463,
+      "sha256": "4c829b20081ee360f6d9aa5ba3cad791236d5b1562f696762d86a66fa95a928e"
+    },
+    "official-deploy-r7-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r7-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-ssh-status.json",
+      "bytes": 478,
+      "sha256": "899f69115e6a2e70fc7b1d18919c07af2c2c7c65593d8c6356ee5e73bb230cce"
+    },
+    "official-deploy-r7-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7-terminal.json",
+      "bytes": 393,
+      "sha256": "f0545d62fd5ea1ab66fe84f1f360b21a9545395f46638c113dd898666815457b"
+    },
+    "official-deploy-r7.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r7.json",
+      "bytes": 60869,
+      "sha256": "29ff234c860bd9f1e00ebc4ba1bc7b2857898e92419bbd1127f8bdf6e250cdc8"
+    },
+    "official-deploy-r8-activate.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-activate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-activate.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-activate.stdout.txt",
+      "bytes": 1396,
+      "sha256": "b3181db6846c50590668f8b8c8f567148836434b869f03b998c52421868db0e2"
+    },
+    "official-deploy-r8-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-capture.stdout.txt",
+      "bytes": 463,
+      "sha256": "78e8e6defe6eb7cde1e4d815454b46b0c4b397bd778008a64ae9fffc1f1e9415"
+    },
+    "official-deploy-r8-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r8-post1-capture.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-capture.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-post1-capture.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-capture.stdout.txt",
+      "bytes": 463,
+      "sha256": "9e9bcdb2c464cca4c182bc51d92e13242bb09d20d85ae572e504f11c9e7183be"
+    },
+    "official-deploy-r8-post1-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-observer.py",
+      "bytes": 6628,
+      "sha256": "b33716adc4b86db17cb1768571296f695e320fde8707fd84e2f5f6341d863884"
+    },
+    "official-deploy-r8-post1-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-ssh-status.json",
+      "bytes": 478,
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    },
+    "official-deploy-r8-post1-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-terminal.json",
+      "bytes": 117,
+      "sha256": "042c180992b670e708845aab25d3803bc2d9bff8564aeeb7f6f9f9e35052387b"
+    },
+    "official-deploy-r8-post1.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "bytes": 60962,
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "official-deploy-r8-post1.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-post1.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.stdout.txt",
+      "bytes": 43776,
+      "sha256": "c0a15e35d102909ab8c0fb694191cc94cdd71f4c7e1f9f7a0e21dca15cf6221b"
+    },
+    "official-deploy-r8-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-ssh-status.json",
+      "bytes": 478,
+      "sha256": "6e9da075b0ed7442822092a1300cce015731b00c47ecada163c62d4fb0ae8b89"
+    },
+    "official-deploy-r8-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-terminal.json",
+      "bytes": 393,
+      "sha256": "d69ae5aaad002d5f973313a45bf9ab773a53464d59aad8204525ec20b18de802"
+    },
+    "official-deploy-r8-tool-terminal-receipt.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-tool-terminal-receipt.json",
+      "bytes": 4140,
+      "sha256": "30eb2d4eed2d74f7f9777fa00153802ca02e1071a2f96169b21a53b7723a9671"
+    },
+    "official-deploy-r8-verification-interval2-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2-terminal.json",
+      "bytes": 294,
+      "sha256": "218865b558427424c1a9177c406570da77c117b8b00796f882f81d31be78d97a"
+    },
+    "official-deploy-r8-verification-interval2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.json",
+      "bytes": 18621,
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008"
+    },
+    "official-deploy-r8-verification-interval2.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-verification-interval2.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.stdout.txt",
+      "bytes": 271,
+      "sha256": "d54ef60a947dab6c5a65d6248d4575d5c53e1d586865481802ba2cfa9f9bee90"
+    },
+    "official-deploy-r8-verification1-terminal.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification1-terminal.json",
+      "bytes": 111,
+      "sha256": "daf7fe80479ff78ff49f80b0f943e199d8e58be49273513745c4e96fa817e22e"
+    },
+    "official-deploy-r8-verification1.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification1.json",
+      "bytes": 1519,
+      "sha256": "47194a3f1cf9c7f2dc99f119baf72bd95709f04b49316c5de9b9387b450a9bea"
+    },
+    "official-deploy-r8-verification1.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification1.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r8-verification1.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification1.stdout.txt",
+      "bytes": 216,
+      "sha256": "fdae237ac68293c5f4066708319321dfc0b7c1f430de8f112b0737abc32e2277"
+    },
+    "official-deploy-r8.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8.json",
+      "bytes": 60869,
+      "sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47"
+    },
+    "postproof-query-cutoff-triage.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-cutoff-triage.json",
+      "bytes": 7370,
+      "sha256": "c986bc4dd20e5e402d60cfc5cfdbbe833279a6777e8f65f5d63dd556003a398e"
+    },
+    "postproof-query-triage-1-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-1-observer.py",
+      "bytes": 2732,
+      "sha256": "f423b6d5a8fa630a2d56a186648992d718c2398c93d3cc4465e31b51163b729a"
+    },
+    "postproof-query-triage-1-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-1-ssh-status.json",
+      "bytes": 254,
+      "sha256": "f84445dde1cefdcbb16abc200cd92ca626cfd29e6ec208e0e08f2dffc238bd48"
+    },
+    "postproof-query-triage-1.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-1.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "postproof-query-triage-1.stdout.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-1.stdout.json",
+      "bytes": 173064,
+      "sha256": "79393ba4a7a93003f5870c34ef3147a4e9b9ece6277d1df267157ef0f78dd250"
+    },
+    "postproof-query-triage-2-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-2-observer.py",
+      "bytes": 1527,
+      "sha256": "1e175f02219e2eca23c8c8e0bd3cbd5413dd438feb6fde3493edf3b04b676ba3"
+    },
+    "postproof-query-triage-2-ssh-status.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-2-ssh-status.json",
+      "bytes": 254,
+      "sha256": "7f2c0abf00a6b60c191f179350ff7164c27eea27f084aa48781c4a0c2391f945"
+    },
+    "postproof-query-triage-2.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-2.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "postproof-query-triage-2.stdout.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-2.stdout.json",
+      "bytes": 5622,
+      "sha256": "0eb90a76d5e6dbe8d22a65f59761d7386be9aa7684624465d8c2aa4ec6cdf104"
+    },
+    "qualified-release.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.json",
+      "bytes": 2436,
+      "sha256": "cf5dd3e55f6ef25480c5e9be9b39f801bf57bc94697e1b34c2cb600e4ddbd946"
+    },
+    "qualified-release.pending.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.pending.json",
+      "bytes": 2412,
+      "sha256": "79e3cd916f549a3252b9576f6b3793b7e314fb11f63def109d12799dd33fe129"
+    },
+    "review-e379c2.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-e379c2.json",
+      "bytes": 10712,
+      "sha256": "2e1fd9399eac373e4e20f54c37e89dfb2f1ac32bdd31841ba77f5b087e73b477"
+    }
+  },
+  "archive_cleanup_handoff": {
+    "root_to_archive": [
+      "official-deploy-r4* through official-deploy-r8*",
+      "postproof-query-triage-1* and postproof-query-triage-2*",
+      "postproof-query-cutoff-triage.json",
+      "release-220-delivery.json",
+      "deployment-execution-owner.json"
+    ],
+    "delete_now": [],
+    "production_data_cleanup": false,
+    "note": "All named raw artifacts remain in the canonical OI area. No container/worktree/temporary production data was created by this execution lease."
+  }
+}

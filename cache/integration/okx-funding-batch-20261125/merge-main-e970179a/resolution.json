@@ -1,0 +1,48 @@
+{
+  "stages": {
+    "head": "c06df2db3ad188d3705f577b9512662c15b71b54",
+    "incoming": "e970179ab7023372ae226030724f4e09698d8291",
+    "rows": [
+      {
+        "path": "docs/spec/lessons.md",
+        "conflicts": [
+          {
+            "ours_begin": "- Provider runtime request bounds (2026-11-25): a provider may enforce a smaller batch than its current public documentation. Preserve the observed error and doc discrepancy, use the smaller compatibl",
+            "theirs_begin": "\n- Public metadata serialization boundaries: use the real reader and JSON roundtrip in causal controls; tuples become lists. Normalize representation before exact comparison and retain all identity/ha",
+            "ours_bytes": 1593,
+            "theirs_bytes": 302,
+            "suffix_bytes": 0
+          }
+        ],
+        "conflicted_sha256": "3cb7e15338d2030938255ba9b3989af0fe8eaa2d45d500cf50ce64681a9920b6"
+      },
+      {
+        "path": "docs/spec/mistakes-ledger.md",
+        "conflicts": [
+          {
+            "ours_begin": "- Provider aggregate timestamp semantics (2026-11-25): read the field contract before judging stored freshness. Binance taker timestamp is period START, OI timestamp is period END. Actual taker08:55 c",
+            "theirs_begin": "- P7 public metadata JSON contract, 2026-11-25: original reader returns a9-int stat tuple; JSON persists an array/list. Direct equality falsely refused unchanged records in both guard and marker reten",
+            "ours_bytes": 713,
+            "theirs_bytes": 568,
+            "suffix_bytes": 0
+          }
+        ],
+        "conflicted_sha256": "69ac6fa584a477daf6b1a3c0a2bf077a6441292df79b25a970c8f5da497f0864"
+      }
+    ]
+  },
+  "records": [
+    {
+      "path": "docs/spec/lessons.md",
+      "resolved_sha256": "acfd6f70a16ee39b9fca47e3a06f8d1e32ef62862e17cd5f9d435953fbe51f60",
+      "both_independent_appendices_preserved": true
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "resolved_sha256": "f61f039dd70d57888d968d33b81b0c06269a972e7a4ce6228d25412aa4c2bfe3",
+      "both_independent_appendices_preserved": true
+    }
+  ],
+  "discarded_owner_text": false,
+  "code_delta_since_4344": false
+}

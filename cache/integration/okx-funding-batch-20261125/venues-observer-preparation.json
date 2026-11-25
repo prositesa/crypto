@@ -1,0 +1,118 @@
+{
+  "status": "PREPARED_ONLY_NO_SSH_OR_EFFECTS",
+  "files": {
+    "venues_runtime_observation.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\venues_runtime_observation.py",
+      "sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+      "bytes": 17567
+    },
+    "capture_venues_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\capture_venues_runtime.py",
+      "sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff",
+      "bytes": 10961
+    }
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\existing-cli-repair-plan.json",
+    "sha256": "3d022a9cef608f9ff0696c8cd780b7da4a3157db8f9848f9e2d08f5754d86c97"
+  },
+  "actual_preparation_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\venues-preparation-r8-post1-ssh-status.json",
+    "sha256": "97f2ada9ab20013b7d62419c8e9be0c4e6f73994b442121466263618c02374f3",
+    "status": "PREPARED_ONLY_NO_SSH",
+    "code": null,
+    "capture_attempted": false,
+    "capture_executed": false,
+    "rendered_observer": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\venues-preparation-r8-post1-observer.py",
+    "rendered_sha256": "16e1371613587b444865ebff100ea056b4971417aaf93b7ca29f86e85195c034"
+  },
+  "bound_actual_workers": [
+    {
+      "name": "tape",
+      "pid": 14050,
+      "birth_ticks": 33163344,
+      "lock_path": "/data/tape/.lock"
+    },
+    {
+      "name": "public:live",
+      "pid": 4774,
+      "birth_ticks": 26154024,
+      "lock_path": "/data/tape/public-market/.live.lock"
+    },
+    {
+      "name": "public:ratios",
+      "pid": 4775,
+      "birth_ticks": 26154024,
+      "lock_path": "/data/tape/public-market/.ratios.lock"
+    },
+    {
+      "name": "public:history",
+      "pid": 4771,
+      "birth_ticks": 26154024,
+      "lock_path": "/data/tape/public-market/.history.lock"
+    },
+    {
+      "name": "public:archive",
+      "pid": 10789,
+      "birth_ticks": 30596899,
+      "lock_path": "/data/archive/manifests/public-history/history.lock"
+    },
+    {
+      "name": "public:reconcile",
+      "pid": 4772,
+      "birth_ticks": 26154024,
+      "lock_path": "/data/tape/public-market/reconciliation/scheduler.lock"
+    },
+    {
+      "name": "public:deribit",
+      "pid": 4766,
+      "birth_ticks": 26154023,
+      "lock_path": "/data/tape/public-market/.deribit-options.lock"
+    },
+    {
+      "name": "public:liquidations",
+      "pid": 11505,
+      "birth_ticks": 31059432,
+      "lock_path": "/data/tape/public-market/.liquidations.lock"
+    },
+    {
+      "name": "xv:binance",
+      "pid": 103,
+      "birth_ticks": 22064877,
+      "lock_path": "/data/tape/.xv-binance.lock"
+    },
+    {
+      "name": "xv:bybit",
+      "pid": 120,
+      "birth_ticks": 22065086,
+      "lock_path": "/data/tape/.xv-bybit.lock"
+    },
+    {
+      "name": "xv:okx",
+      "pid": 127,
+      "birth_ticks": 22065296,
+      "lock_path": "/data/tape/.xv-okx.lock"
+    },
+    {
+      "name": "xv:kraken-btc-eth",
+      "pid": 134,
+      "birth_ticks": 22065506,
+      "lock_path": "/data/tape/.xv-kraken-btc-eth.lock"
+    },
+    {
+      "name": "xv:kraken-other",
+      "pid": 142,
+      "birth_ticks": 22065716,
+      "lock_path": "/data/tape/.xv-kraken-other.lock"
+    }
+  ],
+  "process_reuse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+    "function_SHA": "7947205636a1a94d64fe252c922a985e5e7abb7c073d8b92f443b4265e163fa1",
+    "new_function_SHA": "7947205636a1a94d64fe252c922a985e5e7abb7c073d8b92f443b4265e163fa1",
+    "function_AST_identical": true
+  },
+  "metadata_AST_and_compile_only": true,
+  "remote_execution_performed": false,
+  "producttests": false
+}

@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-QER-911f2b-NEW4",
+  "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T09:31:03.465874+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 342116,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 82.3,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.7,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 107.9,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

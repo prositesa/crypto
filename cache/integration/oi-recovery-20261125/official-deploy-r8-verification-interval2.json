@@ -1,0 +1,595 @@
+{
+  "status": "VERIFIED_STORED_OI_RECOVERY_USING_DOCUMENTED_INTERVAL_ENDS",
+  "timestamp_contract": {
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+    "taker_ratio_raw": "period_start",
+    "open_interest_raw": "period_end",
+    "period_ms": 300000,
+    "lookback_ms": 600000,
+    "unchanged_original_checker_sha256": "5343b7d69335d18d19a611131a463aa3418d00b804f92dfbbdf7e771a3259b7c"
+  },
+  "qualified_head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "merged_commit": "41a8c5707a3997a47f04f4f3bcf727e7d921acb5",
+  "official_dispatcher_returned_code": 0,
+  "selected_payload_deployed_lines_observed": {
+    "restart_tape_recorder": true,
+    "tape_recorder": true
+  },
+  "preactivation_observed_ms": 1795597568530,
+  "post_observed_ms": 1795598341681,
+  "matched_payload_sha256": {
+    "tape_recorder.py": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+    "restart_tape_recorder.py": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+  },
+  "tape_owner_transition": {
+    "old_pid": 84,
+    "new_pid": 14050,
+    "old_birth": 22064664,
+    "new_birth": 33163344,
+    "new_uid": 1000,
+    "new_argv": [
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/recorder/tape_recorder.py"
+    ],
+    "new_ppid": 1,
+    "new_pgrp": 14050,
+    "new_sid": 14050,
+    "same_birth_at_recheck": true,
+    "positive_exclusive_FLOCK_resource": [
+      [
+        "/data/tape/.lock",
+        66304,
+        46401242
+      ]
+    ],
+    "global_census": false
+  },
+  "old_PID_physical_join": {
+    "status": "UNOBSERVED_IN_SUPPLIED_STDOUT",
+    "limitation": "New positive exclusive owner is not itself an old-PID physical-join witness; Root may bind a separate actual readonly check."
+  },
+  "four_metric_stored_progress": [
+    {
+      "symbol": "BTCUSDT",
+      "metric": "open_interest",
+      "before_latest_ms": 1792762800000,
+      "after_latest_ms": 1795597200000,
+      "after_interval_end_ms": 1795597200000,
+      "timestamp_origin": "period_end",
+      "period_ms": 300000,
+      "required_min_interval_end_ms": 1795596968530,
+      "post_future_max_ms": 1795598641681,
+      "valid_provider_tail_rows": [
+        {
+          "symbol": "BTCUSDT",
+          "sumOpenInterest": "98097.87800000",
+          "sumOpenInterestValue": "5821619213.94415100",
+          "CMCCirculatingSupply": "20116959.00000000",
+          "timestamp": 1795596900000
+        },
+        {
+          "symbol": "BTCUSDT",
+          "sumOpenInterest": "98139.62400000",
+          "sumOpenInterestValue": "5830062875.41920000",
+          "CMCCirculatingSupply": "20116959.00000000",
+          "timestamp": 1795597200000
+        }
+      ]
+    },
+    {
+      "symbol": "BTCUSDT",
+      "metric": "taker_ratio",
+      "before_latest_ms": 1792762500000,
+      "after_latest_ms": 1795596900000,
+      "after_interval_end_ms": 1795597200000,
+      "timestamp_origin": "period_start",
+      "period_ms": 300000,
+      "required_min_interval_end_ms": 1795596968530,
+      "post_future_max_ms": 1795598641681,
+      "valid_provider_tail_rows": [
+        {
+          "buySellRatio": "1.0377",
+          "sellVol": "371.9460",
+          "buyVol": "385.9790",
+          "timestamp": 1795596600000
+        },
+        {
+          "buySellRatio": "1.5071",
+          "sellVol": "270.7750",
+          "buyVol": "408.0960",
+          "timestamp": 1795596900000
+        }
+      ]
+    },
+    {
+      "symbol": "ETHUSDT",
+      "metric": "open_interest",
+      "before_latest_ms": 1792763100000,
+      "after_latest_ms": 1795597200000,
+      "after_interval_end_ms": 1795597200000,
+      "timestamp_origin": "period_end",
+      "period_ms": 300000,
+      "required_min_interval_end_ms": 1795596968530,
+      "post_future_max_ms": 1795598641681,
+      "valid_provider_tail_rows": [
+        {
+          "symbol": "ETHUSDT",
+          "sumOpenInterest": "2393181.70100000",
+          "sumOpenInterestValue": "3951804953.53779170",
+          "CMCCirculatingSupply": "122247779.95336115",
+          "timestamp": 1795596900000
+        },
+        {
+          "symbol": "ETHUSDT",
+          "sumOpenInterest": "2394964.90400000",
+          "sumOpenInterestValue": "3957919000.35040000",
+          "CMCCirculatingSupply": "122247779.95336115",
+          "timestamp": 1795597200000
+        }
+      ]
+    },
+    {
+      "symbol": "ETHUSDT",
+      "metric": "taker_ratio",
+      "before_latest_ms": 1792762800000,
+      "after_latest_ms": 1795596900000,
+      "after_interval_end_ms": 1795597200000,
+      "timestamp_origin": "period_start",
+      "period_ms": 300000,
+      "required_min_interval_end_ms": 1795596968530,
+      "post_future_max_ms": 1795598641681,
+      "valid_provider_tail_rows": [
+        {
+          "buySellRatio": "1.6627",
+          "sellVol": "3491.1530",
+          "buyVol": "5804.7950",
+          "timestamp": 1795596600000
+        },
+        {
+          "buySellRatio": "1.3702",
+          "sellVol": "4269.2000",
+          "buyVol": "5849.5490",
+          "timestamp": 1795596900000
+        }
+      ]
+    }
+  ],
+  "six_prefixes": [
+    {
+      "metric": "BTCUSDT/open_interest",
+      "old_size": 1828594,
+      "new_size": 3248898,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "5f412146e1e89c52652f6e66de9be59a39ec21e0f5b41458a75d8f7169ce4a88"
+    },
+    {
+      "metric": "BTCUSDT/taker_ratio",
+      "old_size": 979908,
+      "new_size": 1752865,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "1c2ca0fe086424b7f69acd579bac813484ca3b856bc077205858816df3f2f942"
+    },
+    {
+      "metric": "BTCUSDT/basis",
+      "old_size": 3971129,
+      "new_size": 3972911,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "7f22795b8cf128b368356a6edaf12e81b9d99a25e637f7886508773cbdb89d7b"
+    },
+    {
+      "metric": "ETHUSDT/open_interest",
+      "old_size": 1833346,
+      "new_size": 3278069,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "b49bf45b36c8f9361a608246d4dbe79b4d5a038f8a8c66645ce55d7e5fc11b52"
+    },
+    {
+      "metric": "ETHUSDT/taker_ratio",
+      "old_size": 1008164,
+      "new_size": 1803263,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "994369396c751dbc29608692e905b136083f0e7588a66612df451de9ef473d9a"
+    },
+    {
+      "metric": "ETHUSDT/basis",
+      "old_size": 3908753,
+      "new_size": 3910311,
+      "preserved_prefix_bytes": 4096,
+      "sha256": "df655669bfc6ee6d56c6d0267f22d39d878bc6fc4114b29bc033cf8bef6fd8f3"
+    }
+  ],
+  "four_truthful_recovery_gaps": [
+    {
+      "symbol": "BTCUSDT",
+      "metric": "open_interest",
+      "matching_marker": {
+        "kind": "retention_recovery",
+        "reason": "backfill_policy_window",
+        "metric": "open_interest",
+        "symbol": "BTCUSDT",
+        "from_ms": 1792762800001,
+        "to_ms": 1793092038279,
+        "interval": "[from_ms,to_ms)",
+        "observed_at_ms": 1795597638279,
+        "recovery_days": 29,
+        "documented_window_start_ms": 1793005638279,
+        "entire_interval_proven_unavailable": false
+      },
+      "gap_mtime_ms": 1795597638271,
+      "provider_mtime_ms": 1795597646421,
+      "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+    },
+    {
+      "symbol": "BTCUSDT",
+      "metric": "taker_ratio",
+      "matching_marker": {
+        "kind": "retention_recovery",
+        "reason": "backfill_policy_window",
+        "metric": "taker_ratio",
+        "symbol": "BTCUSDT",
+        "from_ms": 1792762500001,
+        "to_ms": 1793092046426,
+        "interval": "[from_ms,to_ms)",
+        "observed_at_ms": 1795597646426,
+        "recovery_days": 29,
+        "documented_window_start_ms": 1793005646426,
+        "entire_interval_proven_unavailable": false
+      },
+      "gap_mtime_ms": 1795597646421,
+      "provider_mtime_ms": 1795597653591,
+      "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+    },
+    {
+      "symbol": "ETHUSDT",
+      "metric": "open_interest",
+      "matching_marker": {
+        "kind": "retention_recovery",
+        "reason": "backfill_policy_window",
+        "metric": "open_interest",
+        "symbol": "ETHUSDT",
+        "from_ms": 1792763100001,
+        "to_ms": 1793092053982,
+        "interval": "[from_ms,to_ms)",
+        "observed_at_ms": 1795597653982,
+        "recovery_days": 29,
+        "documented_window_start_ms": 1793005653982,
+        "entire_interval_proven_unavailable": false
+      },
+      "gap_mtime_ms": 1795597653971,
+      "provider_mtime_ms": 1795597662971,
+      "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+    },
+    {
+      "symbol": "ETHUSDT",
+      "metric": "taker_ratio",
+      "matching_marker": {
+        "kind": "retention_recovery",
+        "reason": "backfill_policy_window",
+        "metric": "taker_ratio",
+        "symbol": "ETHUSDT",
+        "from_ms": 1792762800001,
+        "to_ms": 1793092062984,
+        "interval": "[from_ms,to_ms)",
+        "observed_at_ms": 1795597662984,
+        "recovery_days": 29,
+        "documented_window_start_ms": 1793005662984,
+        "entire_interval_proven_unavailable": false
+      },
+      "gap_mtime_ms": 1795597662981,
+      "provider_mtime_ms": 1795597670991,
+      "custody_basis": "Readback of truthful marker plus mtime ordering and exact deployed qualified fsync-before-admission code path; metadata alone is not a per-write fsync trace."
+    }
+  ],
+  "known_public7_XV5_comparison": {
+    "scope": "Only supplied known workers, never a global census",
+    "owners": [
+      {
+        "owner": "public:4774",
+        "status": "PRESERVED",
+        "before_pid": 4774,
+        "after_pid": 4774,
+        "before_birth": 26154024,
+        "after_birth": 26154024,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/.live.lock",
+            66304,
+            46401811
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/.live.lock",
+            66304,
+            46401811
+          ]
+        ]
+      },
+      {
+        "owner": "public:4775",
+        "status": "PRESERVED",
+        "before_pid": 4775,
+        "after_pid": 4775,
+        "before_birth": 26154024,
+        "after_birth": 26154024,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/.ratios.lock",
+            66304,
+            46401809
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/.ratios.lock",
+            66304,
+            46401809
+          ]
+        ]
+      },
+      {
+        "owner": "public:4771",
+        "status": "PRESERVED",
+        "before_pid": 4771,
+        "after_pid": 4771,
+        "before_birth": 26154024,
+        "after_birth": 26154024,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/.history.lock",
+            66304,
+            46401810
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/.history.lock",
+            66304,
+            46401810
+          ]
+        ]
+      },
+      {
+        "owner": "public:10789",
+        "status": "PRESERVED",
+        "before_pid": 10789,
+        "after_pid": 10789,
+        "before_birth": 30596899,
+        "after_birth": 30596899,
+        "actual_FLOCKs_before": [
+          [
+            "/data/archive/manifests/public-history/history.lock",
+            66304,
+            58339683
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/archive/manifests/public-history/history.lock",
+            66304,
+            58339683
+          ]
+        ]
+      },
+      {
+        "owner": "public:4772",
+        "status": "PRESERVED",
+        "before_pid": 4772,
+        "after_pid": 4772,
+        "before_birth": 26154024,
+        "after_birth": 26154024,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/reconciliation/scheduler.lock",
+            66304,
+            46401804
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/reconciliation/scheduler.lock",
+            66304,
+            46401804
+          ]
+        ]
+      },
+      {
+        "owner": "public:4766",
+        "status": "PRESERVED",
+        "before_pid": 4766,
+        "after_pid": 4766,
+        "before_birth": 26154023,
+        "after_birth": 26154023,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/.deribit-options.lock",
+            66304,
+            46401808
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/.deribit-options.lock",
+            66304,
+            46401808
+          ]
+        ]
+      },
+      {
+        "owner": "public:11505",
+        "status": "PRESERVED",
+        "before_pid": 11505,
+        "after_pid": 11505,
+        "before_birth": 31059432,
+        "after_birth": 31059432,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/public-market/.liquidations.lock",
+            66304,
+            46402037
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/public-market/.liquidations.lock",
+            66304,
+            46402037
+          ]
+        ]
+      },
+      {
+        "owner": "xv:binance",
+        "status": "PRESERVED",
+        "before_pid": 103,
+        "after_pid": 103,
+        "before_birth": 22064877,
+        "after_birth": 22064877,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/.xv-binance.lock",
+            66304,
+            46401532
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/.xv-binance.lock",
+            66304,
+            46401532
+          ]
+        ]
+      },
+      {
+        "owner": "xv:bybit",
+        "status": "PRESERVED",
+        "before_pid": 120,
+        "after_pid": 120,
+        "before_birth": 22065086,
+        "after_birth": 22065086,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/.xv-bybit.lock",
+            66304,
+            46401536
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/.xv-bybit.lock",
+            66304,
+            46401536
+          ]
+        ]
+      },
+      {
+        "owner": "xv:okx",
+        "status": "PRESERVED",
+        "before_pid": 127,
+        "after_pid": 127,
+        "before_birth": 22065296,
+        "after_birth": 22065296,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/.xv-okx.lock",
+            66304,
+            46401539
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/.xv-okx.lock",
+            66304,
+            46401539
+          ]
+        ]
+      },
+      {
+        "owner": "xv:kraken-btc-eth",
+        "status": "PRESERVED",
+        "before_pid": 134,
+        "after_pid": 134,
+        "before_birth": 22065506,
+        "after_birth": 22065506,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/.xv-kraken-btc-eth.lock",
+            66304,
+            46401498
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/.xv-kraken-btc-eth.lock",
+            66304,
+            46401498
+          ]
+        ]
+      },
+      {
+        "owner": "xv:kraken-other",
+        "status": "PRESERVED",
+        "before_pid": 142,
+        "after_pid": 142,
+        "before_birth": 22065716,
+        "after_birth": 22065716,
+        "actual_FLOCKs_before": [
+          [
+            "/data/tape/.xv-kraken-other.lock",
+            66304,
+            46401560
+          ]
+        ],
+        "actual_FLOCKs_after": [
+          [
+            "/data/tape/.xv-kraken-other.lock",
+            66304,
+            46401560
+          ]
+        ]
+      }
+    ],
+    "supplied_owner_slots": 12,
+    "requested_known_owner_slots": 12,
+    "preserved": 12,
+    "changed": 0,
+    "unverified": 0
+  },
+  "limits": [
+    "Only the supplied fixed4096-byte prefixes were compared; no whole historic-file byte audit.",
+    "Five-minute historical OI/taker aggregates with hourly sweeps; no instantaneous OI/private account position claim.",
+    "Stored resume bound is preactivation minus600000ms against documented period END: taker raw START plus300000ms, OI raw END unchanged; no current-time freshness claim.",
+    "Original raw-timestamp checker and its verification1 RED remain immutable; this separate version corrects timestamp semantics only, not production requests or cadence.",
+    "Backfill and full-history/whole-phase acceptance remain open; no total-feed or global-process coverage claim.",
+    "Runtime capture SSH exit receipts and release qualifications are bound by Root separately; valid JSON alone is not an SSH success receipt.",
+    "New positive exclusive owner is not itself an old-PID physical-join witness; Root may bind a separate actual readonly check."
+  ],
+  "format": 1,
+  "kind": "METADATA_ONLY_POSTDEPLOYMENT_VERIFICATION_NOT_QUALIFICATION",
+  "recorded_utc": "2026-11-25T09:25:44.939744+00:00",
+  "input_bindings": {
+    "before": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8.json",
+      "sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47"
+    },
+    "after": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "deployment_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\deployment-result.json",
+      "sha256": "607b6fcf5fe69d0e204985dd1125a72f41893b217fd179eba2491347d67b221b"
+    },
+    "qualified_release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.json",
+      "sha256": "cf5dd3e55f6ef25480c5e9be9b39f801bf57bc94697e1b34c2cb600e4ddbd946"
+    },
+    "helper_stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-activate.stdout.txt",
+      "sha256": "b3181db6846c50590668f8b8c8f567148836434b869f03b998c52421868db0e2"
+    }
+  },
+  "production_action": false,
+  "provider_requests": false,
+  "exit_code": 0
+}

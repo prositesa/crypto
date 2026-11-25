@@ -1,0 +1,776 @@
+{
+ "actor_group_session_processes_at_read": [],
+ "argv_env_cwd_privateFDtarget_payload_read": false,
+ "data_before_producer": {
+  "original_B6_caller": "scripts/linux_si9_root_control.py:5354",
+  "producer_execution_or_restore_inference": "UNKNOWN_NOT_CLAIMED",
+  "record_state": "READ",
+  "source_name": "scripts/linux_trade_portal_data.py::DataWindow.before_record"
+ },
+ "data_parent_metadata_only": {
+  "stat": [
+   66304,
+   35656848,
+   16872,
+   1000,
+   1000,
+   4,
+   4096,
+   1795588402665591386,
+   1795588403345585945
+  ],
+  "state": "PRESENT",
+  "symlink": false
+ },
+ "dev": 27,
+ "fixed_prefix_metadata_only": {
+  "/data/bin": {
+   "state": "ABSENT"
+  },
+  "/home/ai": {
+   "state": "ABSENT"
+  },
+  "/run/brain": {
+   "state": "ABSENT"
+  }
+ },
+ "fixed_two_pid_provenance": {
+  "FLOCK_STATE": "UNOBSERVED_NOT_TAKEN",
+  "classification_or_cleanup_authorized": false,
+  "native_namespaces": {
+   "format": "linux-gate.native-namespace-view.v1",
+   "mandatory": {
+    "mnt": {
+     "dev": 4,
+     "ino": 4026533645
+    },
+    "pid": {
+     "dev": 4,
+     "ino": 4026533649
+    },
+    "user": {
+     "dev": 4,
+     "ino": 4026533473
+    }
+   },
+   "time_interface": {
+    "paths": [
+     "ns/time",
+     "ns/time_for_children",
+     "timens_offsets"
+    ],
+    "state": "LSTAT_ABSENT"
+   }
+  },
+  "records": {
+   "parent69_actual_fresh_birth": {
+    "executable": {
+     "dev": 27,
+     "ino": 35786384,
+     "link": "/usr/sbin/sshd",
+     "type": 32768
+    },
+    "executable_payload_or_privateFDtarget_read": false,
+    "network": {
+     "fd_snapshot_stable": true,
+     "observer_netns": [
+      4,
+      4026533475
+     ],
+     "socket_associations": [
+      {
+       "inode": 15432,
+       "local_port": 22,
+       "protocol": "tcp",
+       "state": "0A"
+      },
+      {
+       "inode": 15433,
+       "local_port": 22,
+       "protocol": "tcp6",
+       "state": "0A"
+      }
+     ],
+     "state": "OBSERVED",
+     "tables": {
+      "tcp": "READ_BOUNDED_ADDRESSES_DISCARDED",
+      "tcp6": "READ_BOUNDED_ADDRESSES_DISCARDED"
+     },
+     "target_netns": [
+      4,
+      4026533475
+     ]
+    },
+    "ownership_or_infrastructure_verified": false,
+    "pid": 69,
+    "process": {
+     "gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pgid": 1,
+     "pid": 69,
+     "pidfd_terminal": false,
+     "ppid": 1,
+     "session": 1,
+     "start_ticks": 1083,
+     "state": "OBSERVED",
+     "uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "state": "OBSERVED_PROVENANCE_METADATA"
+   },
+   "rejected6404_birth33203044": {
+    "errno": 3,
+    "error_type": "ProcessLookupError",
+    "failed_stage": "PIDFD_AND_PROC",
+    "pid": 6404,
+    "process_at_first_read": null,
+    "state": "ABSENT_AT_READ"
+   }
+  }
+ },
+ "flock_state": "FLOCK_STATE_UNOBSERVED",
+ "ino": 36966953,
+ "marker_metadata_only": {
+  "namespace-census.json": {
+   "state": "ABSENT"
+  },
+  "result.json": {
+   "state": "ABSENT"
+  },
+  "uncertainty.json": {
+   "stat": [
+    27,
+    36970162,
+    33060,
+    0,
+    0,
+    1,
+    132,
+    1795588395415649397,
+    1795588395415649397
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  }
+ },
+ "mutation_or_cleanup": false,
+ "namespace_stat": [
+  27,
+  36966953,
+  16832,
+  0,
+  0,
+  4,
+  4096,
+  1795588398065628193,
+  1795588398065628193
+ ],
+ "native_boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+ "native_namespaces": {
+  "format": "linux-gate.native-namespace-view.v1",
+  "mandatory": {
+   "mnt": {
+    "dev": 4,
+    "ino": 4026533645
+   },
+   "pid": {
+    "dev": 4,
+    "ino": 4026533649
+   },
+   "user": {
+    "dev": 4,
+    "ino": 4026533473
+   }
+  },
+  "time_interface": {
+   "paths": [
+    "ns/time",
+    "ns/time_for_children",
+    "timens_offsets"
+   ],
+   "state": "LSTAT_ABSENT"
+  }
+ },
+ "observer_ancestor_chain_at_read": {
+  "nodes": [
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 6423,
+    "pid": 6423,
+    "pidfd_terminal": false,
+    "ppid": 6422,
+    "session": 6423,
+    "start_ticks": 33310834,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 6420,
+    "pid": 6422,
+    "pidfd_terminal": false,
+    "ppid": 6420,
+    "session": 6420,
+    "start_ticks": 33310832,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 6420,
+    "pid": 6420,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 6420,
+    "start_ticks": 33310824,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 1,
+    "pid": 69,
+    "pidfd_terminal": false,
+    "ppid": 1,
+    "session": 1,
+    "start_ticks": 1083,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 1,
+    "pid": 1,
+    "pidfd_terminal": false,
+    "ppid": 0,
+    "session": 1,
+    "start_ticks": 1063,
+    "state": "OBSERVED"
+   }
+  ],
+  "observer_pid_argument": 6423,
+  "scope": "RECHECKED_NONATOMIC_PUBLIC_ANCESTRY_NOT_OWNERSHIP",
+  "state": "OBSERVED_CHAIN_TO_PID1_RECHECKED",
+  "unknown_means": "HOLD_NOT_ABSENCE_OR_DISPOSITION"
+ },
+ "observer_pid_at_read": 6423,
+ "original_pid_at_read": {
+  "pid": 6380,
+  "state": "ABSENT_AT_READ"
+ },
+ "pid1_at_read": {
+  "credentials": {
+   "Gid": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "Groups": [],
+   "Uid": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "pgid": 1,
+  "pid": 1,
+  "pidfd_terminal": false,
+  "ppid": 0,
+  "session": 1,
+  "start_ticks": 1063,
+  "state": "OBSERVED"
+ },
+ "private_content_read": false,
+ "process_census_atomicity": "NONATOMIC_AT_READ_ONLY_UNKNOWN_REMAINS_HOLD",
+ "public_executable_binary_location_may_be_read": true,
+ "public_records": {
+  "b6-prefix-0.json": {
+   "public": {
+    "identity": [
+     27,
+     35656866
+    ],
+    "path": "/run/brain"
+   },
+   "sha256": "a7135d46f6afce667dd4671a14490f630ccaffe155fcbe4f1ab716459d33db44",
+   "stat": [
+    27,
+    36970164,
+    33060,
+    0,
+    0,
+    1,
+    46,
+    1795588398055628273,
+    1795588398055628273
+   ],
+   "state": "READ"
+  },
+  "b6-prefix-1.json": {
+   "public": {
+    "identity": [
+     66304,
+     36316404
+    ],
+    "path": "/data/bin"
+   },
+   "sha256": "2a8dee1bf00caff4ea41a26e998ead7b8e13a4a0dbd94bbcc7f393f60be029af",
+   "stat": [
+    27,
+    36970165,
+    33060,
+    0,
+    0,
+    1,
+    48,
+    1795588398065628193,
+    1795588398065628193
+   ],
+   "state": "READ"
+  },
+  "b6-prefix-2.json": {
+   "public": {
+    "identity": [
+     27,
+     35656867
+    ],
+    "path": "/home/ai"
+   },
+   "sha256": "2dc09978c31f843ba303bb24640d602bc618e96719ba03303bef923f8f7f39e7",
+   "stat": [
+    27,
+    36970166,
+    33060,
+    0,
+    0,
+    1,
+    44,
+    1795588398065628193,
+    1795588398065628193
+   ],
+   "state": "READ"
+  },
+  "bootstrap": {
+   "public": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "dev": 27,
+    "format": "linux-gate.role-bootstrap-owner.v1",
+    "ino": 36966953,
+    "namespaces": {
+     "format": "linux-gate.native-namespace-view.v1",
+     "mandatory": {
+      "mnt": {
+       "dev": 4,
+       "ino": 4026533645
+      },
+      "pid": {
+       "dev": 4,
+       "ino": 4026533649
+      },
+      "user": {
+       "dev": 4,
+       "ino": 4026533473
+      }
+     },
+     "time_interface_state_only": "LSTAT_ABSENT"
+    },
+    "pgid": 6380,
+    "pid": 6380,
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+    "session": 6380,
+    "start_ticks": 32238773
+   },
+   "sha256": "6d1dc3825e67481f02860679d78a2c6473e3062471f25dae2f1dda7fcb992241",
+   "stat": [
+    27,
+    36966961,
+    33060,
+    0,
+    0,
+    1,
+    548,
+    1795588389355697886,
+    1795588389355697886
+   ],
+   "state": "READ"
+  },
+  "data_before": {
+   "public": {
+    "disposition": "LEGACY",
+    "entry_count": 2,
+    "entry_metadata_sha256": "48637af235ae6d29c5e2d5a089f28caf098ba0c222a7099126d9b1bffc5e23f3",
+    "reader_witness": null,
+    "stat": {
+     "ctime_ns": 1795575552188311175,
+     "dev": 66304,
+     "gid": 1000,
+     "ino": 35656848,
+     "mode": 16872,
+     "uid": 1000
+    },
+    "xattr_names": []
+   },
+   "sha256": "ae1319bb369b927c38a3a78d3c3e5fa21f2bfdc12287e098a16c1083ce8db7e7",
+   "stat": [
+    27,
+    36970163,
+    33060,
+    0,
+    0,
+    1,
+    272,
+    1795588398055628273,
+    1795588398055628273
+   ],
+   "state": "READ"
+  },
+  "owner": {
+   "public": {
+    "leader_start": 32238773,
+    "pgid": 6380,
+    "pid": 6380,
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+   },
+   "sha256": "0110b6f444b207e5e85087561bd9353bd59fa62c7f8a6d8191a517d28167e492",
+   "stat": [
+    27,
+    36970161,
+    33060,
+    0,
+    0,
+    1,
+    137,
+    1795588395215650997,
+    1795588395215650997
+   ],
+   "state": "READ"
+  },
+  "uncertainty": {
+   "public": {
+    "format": "linux-gate.role-uncertainty.v1",
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+   },
+   "sha256": "9e852762708448dc0952a85be3ef6bed2874fa9eaf42823f14ee7be4780ef0c7",
+   "stat": [
+    27,
+    36970162,
+    33060,
+    0,
+    0,
+    1,
+    132,
+    1795588395415649397,
+    1795588395415649397
+   ],
+   "state": "READ"
+  }
+ },
+ "purpose": "READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION",
+ "root_process_ownership": "UNASSESSED_NO_ABSENCE_OR_DISPOSITION_CLAIM",
+ "root_uid0_processes_at_read": [
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 1,
+   "pidfd_terminal": false,
+   "ppid": 0,
+   "session": 1,
+   "start_ticks": 1063,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 68,
+   "pidfd_terminal": false,
+   "ppid": 1,
+   "session": 1,
+   "start_ticks": 1083,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 69,
+   "pidfd_terminal": false,
+   "ppid": 1,
+   "session": 1,
+   "start_ticks": 1083,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 6414,
+   "pid": 6414,
+   "pidfd_terminal": false,
+   "ppid": 69,
+   "session": 6414,
+   "start_ticks": 33310753,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [
+     0
+    ],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 6414,
+   "pid": 6416,
+   "pidfd_terminal": false,
+   "ppid": 6414,
+   "session": 6414,
+   "start_ticks": 33310762,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 6420,
+   "pid": 6420,
+   "pidfd_terminal": false,
+   "ppid": 69,
+   "session": 6420,
+   "start_ticks": 33310824,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [
+     0
+    ],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 6420,
+   "pid": 6422,
+   "pidfd_terminal": false,
+   "ppid": 6420,
+   "session": 6420,
+   "start_ticks": 33310832,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [
+     0
+    ],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 6423,
+   "pid": 6423,
+   "pidfd_terminal": false,
+   "ppid": 6422,
+   "session": 6423,
+   "start_ticks": 33310834,
+   "state": "OBSERVED"
+  }
+ ],
+ "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+ "runner_lock_read_only_no_flock": {
+  "public": {
+   "leader_start": 32238773,
+   "pgid": 6380,
+   "pid": 6380,
+   "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+  },
+  "record_run_is_incident": true,
+  "sha256": "df5c4d6522284fdbcdd4b09a2b0cf7e5f7c39046b62c24486100bdd61a24733e",
+  "stat": [
+   66304,
+   35656920,
+   33152,
+   0,
+   0,
+   1,
+   144,
+   1795588395215650997,
+   1795588395215650997
+  ],
+  "state": "READ"
+ },
+ "source_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+ "target": "test2",
+ "unobserved_processes_at_read": []
+}

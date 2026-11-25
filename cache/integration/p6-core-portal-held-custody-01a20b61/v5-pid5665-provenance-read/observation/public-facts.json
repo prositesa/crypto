@@ -1,0 +1,1134 @@
+{
+ "actor_group_session_processes_at_read": [
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 68,
+   "pidfd_terminal": false,
+   "ppid": 1,
+   "session": 1,
+   "start_ticks": 1952192,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 69,
+   "pidfd_terminal": false,
+   "ppid": 1,
+   "session": 1,
+   "start_ticks": 1952192,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 5681,
+   "pid": 5681,
+   "pidfd_terminal": false,
+   "ppid": 69,
+   "session": 5681,
+   "start_ticks": 33271231,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [
+     0
+    ],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 5681,
+   "pid": 5683,
+   "pidfd_terminal": false,
+   "ppid": 5681,
+   "session": 5681,
+   "start_ticks": 33271239,
+   "state": "OBSERVED"
+  },
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [
+     0
+    ],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 5684,
+   "pid": 5684,
+   "pidfd_terminal": false,
+   "ppid": 5683,
+   "session": 5684,
+   "start_ticks": 33271240,
+   "state": "OBSERVED"
+  }
+ ],
+ "data_parent_metadata_only": {
+  "stat": [
+   66304,
+   22549396,
+   16877,
+   0,
+   0,
+   8,
+   4096,
+   1795582236034878015,
+   1795582236034878015
+  ],
+  "state": "PRESENT",
+  "symlink": false
+ },
+ "dev": 19,
+ "fixed_prefix_metadata_only": {
+  "/data/portal": {
+   "stat": [
+    66304,
+    22550796,
+    16832,
+    1002,
+    1002,
+    2,
+    4096,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  },
+  "/data/root-control": {
+   "state": "ABSENT"
+  },
+  "/data/sb": {
+   "stat": [
+    66304,
+    23994380,
+    16832,
+    0,
+    0,
+    5,
+    4096,
+    1795582159225492610,
+    1795582236044877935
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  },
+  "/opt/bootstrap": {
+   "state": "ABSENT"
+  },
+  "/opt/sbox-bootstrap": {
+   "state": "ABSENT"
+  },
+  "/opt/wheels": {
+   "state": "ABSENT"
+  },
+  "/run/sbox-local": {
+   "state": "ABSENT"
+  },
+  "/run/trader-attest": {
+   "state": "ABSENT"
+  },
+  "/run/trader-core": {
+   "stat": [
+    19,
+    22550794,
+    16872,
+    1001,
+    1004,
+    2,
+    4096,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  },
+  "/run/trader-image-control": {
+   "state": "ABSENT"
+  },
+  "/run/trader-portal": {
+   "stat": [
+    19,
+    22550795,
+    16872,
+    1002,
+    1004,
+    2,
+    4096,
+    1795582233074901700,
+    1795582233074901700
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  },
+  "/run/trader-sbox": {
+   "state": "ABSENT"
+  },
+  "/run/trader-trade-portal-control": {
+   "stat": [
+    19,
+    22550793,
+    16877,
+    0,
+    0,
+    4,
+    4096,
+    1795582236034878015,
+    1795582236034878015
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  },
+  "/run/trader-trade-portal-control/default-ca": {
+   "state": "ABSENT"
+  },
+  "/usr/local/lib/trader-vps": {
+   "state": "ABSENT"
+  }
+ },
+ "fixed_two_pid_provenance": {
+  "FLOCK_STATE": "UNOBSERVED_NOT_TAKEN",
+  "classification_or_cleanup_authorized": false,
+  "native_namespaces": {
+   "format": "linux-gate.native-namespace-view.v1",
+   "mandatory": {
+    "mnt": {
+     "dev": 4,
+     "ino": 4026533653
+    },
+    "pid": {
+     "dev": 4,
+     "ino": 4026533655
+    },
+    "user": {
+     "dev": 4,
+     "ino": 4026533305
+    }
+   },
+   "time_interface": {
+    "paths": [
+     "ns/time",
+     "ns/time_for_children",
+     "timens_offsets"
+    ],
+    "state": "LSTAT_ABSENT"
+   }
+  },
+  "prior_parent69_birth_only": 1952192,
+  "records": {
+   "parent69_actual_fresh_birth": {
+    "executable": {
+     "dev": 19,
+     "ino": 24248674,
+     "link": "/usr/sbin/sshd",
+     "type": 32768
+    },
+    "executable_payload_or_privateFDtarget_read": false,
+    "network": {
+     "fd_snapshot_stable": true,
+     "observer_netns": [
+      4,
+      4026533307
+     ],
+     "socket_associations": [
+      {
+       "inode": 33352,
+       "local_port": 22,
+       "protocol": "tcp",
+       "state": "0A"
+      },
+      {
+       "inode": 33353,
+       "local_port": 22,
+       "protocol": "tcp6",
+       "state": "0A"
+      }
+     ],
+     "state": "OBSERVED",
+     "tables": {
+      "tcp": "READ_BOUNDED_ADDRESSES_DISCARDED",
+      "tcp6": "READ_BOUNDED_ADDRESSES_DISCARDED"
+     },
+     "target_netns": [
+      4,
+      4026533307
+     ]
+    },
+    "ownership_or_infrastructure_verified": false,
+    "pid": 69,
+    "process": {
+     "gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pgid": 1,
+     "pid": 69,
+     "pidfd_terminal": false,
+     "ppid": 1,
+     "session": 1,
+     "start_ticks": 1952192,
+     "state": "OBSERVED",
+     "uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "state": "OBSERVED_PROVENANCE_METADATA"
+   },
+   "rejected5665_birth33208068": {
+    "errno": 3,
+    "error_type": "ProcessLookupError",
+    "failed_stage": "PIDFD_AND_PROC",
+    "pid": 5665,
+    "process_at_first_read": null,
+    "state": "ABSENT_AT_READ"
+   }
+  }
+ },
+ "ino": 23074372,
+ "marker_metadata_only": {
+  "namespace-census.json": {
+   "state": "ABSENT"
+  },
+  "result.json": {
+   "state": "ABSENT"
+  },
+  "uncertainty.json": {
+   "stat": [
+    19,
+    23074513,
+    33060,
+    0,
+    0,
+    1,
+    129,
+    1795582156045518054,
+    1795582156045518054
+   ],
+   "state": "PRESENT",
+   "symlink": false
+  }
+ },
+ "mutation_or_cleanup": false,
+ "namespace_stat": [
+  19,
+  23074372,
+  16832,
+  0,
+  0,
+  5,
+  4096,
+  1795582159425491009,
+  1795582159425491009
+ ],
+ "native_boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+ "native_namespaces": {
+  "format": "linux-gate.native-namespace-view.v1",
+  "mandatory": {
+   "mnt": {
+    "dev": 4,
+    "ino": 4026533653
+   },
+   "pid": {
+    "dev": 4,
+    "ino": 4026533655
+   },
+   "user": {
+    "dev": 4,
+    "ino": 4026533305
+   }
+  },
+  "time_interface": {
+   "paths": [
+    "ns/time",
+    "ns/time_for_children",
+    "timens_offsets"
+   ],
+   "state": "LSTAT_ABSENT"
+  }
+ },
+ "observer_ancestry_after": {
+  "pid1_boundary": 1,
+  "processes": [
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5684,
+    "pid": 5684,
+    "pidfd_terminal": false,
+    "ppid": 5683,
+    "session": 5684,
+    "start_ticks": 33271240,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5681,
+    "pid": 5683,
+    "pidfd_terminal": false,
+    "ppid": 5681,
+    "session": 5681,
+    "start_ticks": 33271239,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5681,
+    "pid": 5681,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 5681,
+    "start_ticks": 33271231,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 1,
+    "pid": 69,
+    "pidfd_terminal": false,
+    "ppid": 1,
+    "session": 1,
+    "start_ticks": 1952192,
+    "state": "OBSERVED"
+   }
+  ],
+  "state": "OBSERVED_AT_READ"
+ },
+ "observer_ancestry_before": {
+  "pid1_boundary": 1,
+  "processes": [
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5684,
+    "pid": 5684,
+    "pidfd_terminal": false,
+    "ppid": 5683,
+    "session": 5684,
+    "start_ticks": 33271240,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [
+      0
+     ],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5681,
+    "pid": 5683,
+    "pidfd_terminal": false,
+    "ppid": 5681,
+    "session": 5681,
+    "start_ticks": 33271239,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 5681,
+    "pid": 5681,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 5681,
+    "start_ticks": 33271231,
+    "state": "OBSERVED"
+   },
+   {
+    "credentials": {
+     "Gid": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "Groups": [],
+     "Uid": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "pgid": 1,
+    "pid": 69,
+    "pidfd_terminal": false,
+    "ppid": 1,
+    "session": 1,
+    "start_ticks": 1952192,
+    "state": "OBSERVED"
+   }
+  ],
+  "state": "OBSERVED_AT_READ"
+ },
+ "observer_ancestry_stable_at_read": true,
+ "original_pid_at_read": {
+  "pid": 5511,
+  "state": "ABSENT_AT_READ"
+ },
+ "private_content_read": false,
+ "public_records": {
+  "bootstrap": {
+   "public": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "dev": 19,
+    "format": "linux-gate.role-bootstrap-owner.v1",
+    "ino": 23074372,
+    "namespaces": {
+     "format": "linux-gate.native-namespace-view.v1",
+     "mandatory": {
+      "mnt": {
+       "dev": 4,
+       "ino": 4026533653
+      },
+      "pid": {
+       "dev": 4,
+       "ino": 4026533655
+      },
+      "user": {
+       "dev": 4,
+       "ino": 4026533305
+      }
+     },
+     "time_interface_state_only": "LSTAT_ABSENT"
+    },
+    "pgid": 5511,
+    "pid": 5511,
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "session": 5511,
+    "start_ticks": 31614909
+   },
+   "sha256": "11d0bbe408240bd65a930d1663b8cd93324013bc54c0511d432d7a7821817669",
+   "stat": [
+    19,
+    23074378,
+    33060,
+    0,
+    0,
+    1,
+    545,
+    1795582150695560862,
+    1795582150695560862
+   ],
+   "state": "READ"
+  },
+  "data_before": {
+   "public": {
+    "disposition": "LEGACY",
+    "entry_count": 4,
+    "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+    "reader_witness": null,
+    "stat": {
+     "ctime_ns": 1795511246369220140,
+     "dev": 66304,
+     "gid": 1000,
+     "ino": 22549396,
+     "mode": 16872,
+     "uid": 1000
+    },
+    "xattr_names": []
+   },
+   "sha256": "9f9815ac0deec7bdd170fdc8899cf8ef9c472be71fcaae8359f7b555cd78452e",
+   "stat": [
+    19,
+    23074514,
+    33060,
+    0,
+    0,
+    1,
+    272,
+    1795582157825503812,
+    1795582157825503812
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-0.json": {
+   "public": {
+    "identity": [
+     19,
+     23074519
+    ],
+    "path": "/usr/local/lib/trader-vps"
+   },
+   "sha256": "d0c1afc8c04901e949d0dcf56e2bd37ed8d1154c61485f27483ade3fc41f59ab",
+   "stat": [
+    19,
+    23074520,
+    33060,
+    0,
+    0,
+    1,
+    61,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-1.json": {
+   "public": {
+    "identity": [
+     19,
+     23206167
+    ],
+    "path": "/opt/wheels"
+   },
+   "sha256": "420f1229c956e2234210fffee57957977d80be97c84b6a7adc3543c206a5d591",
+   "stat": [
+    19,
+    23074521,
+    33060,
+    0,
+    0,
+    1,
+    47,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-10.json": {
+   "public": {
+    "identity": [
+     19,
+     26219675
+    ],
+    "path": "/run/trader-trade-portal-control/default-ca"
+   },
+   "sha256": "12b35123d2aae367f985b1e9ee085715d70570714fe366a9ae01e7db94f38538",
+   "stat": [
+    19,
+    23074530,
+    33060,
+    0,
+    0,
+    1,
+    79,
+    1795582159225492610,
+    1795582159225492610
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-2.json": {
+   "public": {
+    "identity": [
+     19,
+     23342222
+    ],
+    "path": "/opt/bootstrap"
+   },
+   "sha256": "0a1b6928e70752708c8e9d9059200d023b2cb1eb5ac0b657df1bc250696c547f",
+   "stat": [
+    19,
+    23074522,
+    33060,
+    0,
+    0,
+    1,
+    50,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-3.json": {
+   "public": {
+    "identity": [
+     19,
+     23467542
+    ],
+    "path": "/opt/sbox-bootstrap"
+   },
+   "sha256": "46e8ada24bfe415ed5c31b566b0ef1454199c26a7177b44f9c2521f9f80e064c",
+   "stat": [
+    19,
+    23074523,
+    33060,
+    0,
+    0,
+    1,
+    55,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-4.json": {
+   "public": {
+    "identity": [
+     19,
+     22550871
+    ],
+    "path": "/run/sbox-local"
+   },
+   "sha256": "20ecd85c863414324731ff719655035ad37fa8a49e5a2b413ba96c6162d7de92",
+   "stat": [
+    19,
+    23074524,
+    33060,
+    0,
+    0,
+    1,
+    51,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-5.json": {
+   "public": {
+    "identity": [
+     19,
+     23598760
+    ],
+    "path": "/run/trader-image-control"
+   },
+   "sha256": "cd472af987ba969701df9d81408d3e862377a4f767562d2c87a479005366c2ce",
+   "stat": [
+    19,
+    23074525,
+    33060,
+    0,
+    0,
+    1,
+    61,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-6.json": {
+   "public": {
+    "identity": [
+     19,
+     23731177
+    ],
+    "path": "/run/trader-sbox"
+   },
+   "sha256": "263e143873d3971dff0a187464a4876426eeff3292a16fe2de72c2c3703939b7",
+   "stat": [
+    19,
+    23074526,
+    33060,
+    0,
+    0,
+    1,
+    52,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-7.json": {
+   "public": {
+    "identity": [
+     19,
+     23861837
+    ],
+    "path": "/run/trader-attest"
+   },
+   "sha256": "07d09a6b4f457b518b075a322b470efca6634b3c1e1aa2ff1175709aefc3c39b",
+   "stat": [
+    19,
+    23074527,
+    33060,
+    0,
+    0,
+    1,
+    54,
+    1795582159215492690,
+    1795582159215492690
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-8.json": {
+   "public": {
+    "identity": [
+     66304,
+     23994380
+    ],
+    "path": "/data/sb"
+   },
+   "sha256": "c477da53da079933ed521e4d70ce2a74c1baa31c9d9d37f18a7a306ce59c954b",
+   "stat": [
+    19,
+    23074528,
+    33060,
+    0,
+    0,
+    1,
+    47,
+    1795582159225492610,
+    1795582159225492610
+   ],
+   "state": "READ"
+  },
+  "native-default-prefix-9.json": {
+   "public": {
+    "identity": [
+     66304,
+     24124884
+    ],
+    "path": "/data/root-control"
+   },
+   "sha256": "333c9f07afe04aa726241764de08cf8441ac7b3b128b3b19f61d00ec64942be8",
+   "stat": [
+    19,
+    23074529,
+    33060,
+    0,
+    0,
+    1,
+    57,
+    1795582159225492610,
+    1795582159225492610
+   ],
+   "state": "READ"
+  },
+  "owner": {
+   "public": {
+    "leader_start": 31614909,
+    "pgid": 5511,
+    "pid": 5511,
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+   },
+   "sha256": "d4a9b4b243ef281fc7f09c830619139cf7e5ca8f97cfe91df98d9b81a13475ea",
+   "stat": [
+    19,
+    23074512,
+    33060,
+    0,
+    0,
+    1,
+    134,
+    1795582155855519575,
+    1795582155855519575
+   ],
+   "state": "READ"
+  },
+  "trade-portal-prefix-0.json": {
+   "public": {
+    "identity": [
+     19,
+     22550793
+    ],
+    "path": "/run/trader-trade-portal-control"
+   },
+   "sha256": "176a65ac26fdb044e4b556bd2655ada58c094a5493d5afc4adb2a388672c535d",
+   "stat": [
+    19,
+    23074515,
+    33060,
+    0,
+    0,
+    1,
+    68,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "READ"
+  },
+  "trade-portal-prefix-1.json": {
+   "public": {
+    "identity": [
+     19,
+     22550794
+    ],
+    "path": "/run/trader-core"
+   },
+   "sha256": "4e16a1c08244a0a2e3c53724b1d6c1bdbf17075b22300aca5a026a1796c57dc4",
+   "stat": [
+    19,
+    23074516,
+    33060,
+    0,
+    0,
+    1,
+    52,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "READ"
+  },
+  "trade-portal-prefix-2.json": {
+   "public": {
+    "identity": [
+     19,
+     22550795
+    ],
+    "path": "/run/trader-portal"
+   },
+   "sha256": "bb3177c50a9f7f0e283f6a85cfa66ce942e03c94764d58247b884f54aef2cddb",
+   "stat": [
+    19,
+    23074517,
+    33060,
+    0,
+    0,
+    1,
+    54,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "READ"
+  },
+  "trade-portal-prefix-3.json": {
+   "public": {
+    "identity": [
+     66304,
+     22550796
+    ],
+    "path": "/data/portal"
+   },
+   "sha256": "a4ea374f8d327f2b9c41111aa14ee61c4c5f804b693cd35fbbdc9ebbff1f2de8",
+   "stat": [
+    19,
+    23074518,
+    33060,
+    0,
+    0,
+    1,
+    51,
+    1795582157835503732,
+    1795582157835503732
+   ],
+   "state": "READ"
+  },
+  "uncertainty": {
+   "public": {
+    "format": "linux-gate.role-uncertainty.v1",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+   },
+   "sha256": "5e248540b93dc59e824944e96f6d45a9b7a98213188cb4f4434c7f0b8af06941",
+   "stat": [
+    19,
+    23074513,
+    33060,
+    0,
+    0,
+    1,
+    129,
+    1795582156045518054,
+    1795582156045518054
+   ],
+   "state": "READ"
+  }
+ },
+ "purpose": "READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION",
+ "root_processes_outside_observer_ancestry_at_read": [
+  {
+   "credentials": {
+    "Gid": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Groups": [],
+    "Uid": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pgid": 1,
+   "pid": 68,
+   "pidfd_terminal": false,
+   "ppid": 1,
+   "session": 1,
+   "start_ticks": 1952192,
+   "state": "OBSERVED"
+  }
+ ],
+ "root_scope_is_at_read_only_not_future_authority": true,
+ "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+ "runner_lock_read_only_no_flock": {
+  "public": {
+   "leader_start": 31614909,
+   "pgid": 5511,
+   "pid": 5511,
+   "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+  },
+  "record_run_is_incident": true,
+  "sha256": "315cc85353e1509ec5331fe2126954ee87129e816ef03c938dab9481215e1de7",
+  "stat": [
+   66304,
+   23728252,
+   33152,
+   1000,
+   1000,
+   1,
+   141,
+   1795582155865519495,
+   1795582155865519495
+  ],
+  "state": "READ"
+ },
+ "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+ "target": "test",
+ "unobserved_processes_at_read": []
+}

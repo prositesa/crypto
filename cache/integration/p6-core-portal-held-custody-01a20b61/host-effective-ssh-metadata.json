@@ -1,0 +1,24 @@
+{
+  "purpose": "Effective Windows OpenSSH options from -G only, not authentication or a target command",
+  "actualGate_options": [
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=8",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "-o",
+    "ServerAliveInterval=30",
+    "-o",
+    "ServerAliveCountMax=6"
+  ],
+  "host": "root@172.31.0.3",
+  "selected_nonsensitive_options_only": {
+    "controlmaster": "false",
+    "sessiontype": "default",
+    "forkafterauthentication": "no",
+    "controlpersist": "no"
+  },
+  "exit": 0,
+  "identity_proxy_config_payload_not_logged": true
+}

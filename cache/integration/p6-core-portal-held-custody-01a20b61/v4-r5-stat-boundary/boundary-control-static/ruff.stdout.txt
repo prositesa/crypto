@@ -1,0 +1,60 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r5-stat-boundary\stat_boundary_selfcheck.py:42:67
+   |
+40 |     try:
+41 |         if os.write(descriptor, raw) != len(raw):
+42 |             raise OSError("Own public fixture write incomplete")  # noqa: TRY301 -- Preserve real write failure before FD retirement.
+   |                                                                   ^^^^^^^^^^^^^^
+43 |         os.fchmod(descriptor, mode)
+44 |         os.fsync(descriptor)
+   |
+help: Remove unused `noqa` directive
+   |
+41 |         if os.write(descriptor, raw) != len(raw):
+   -             raise OSError("Own public fixture write incomplete")  # noqa: TRY301 -- Preserve real write failure before FD retirement.
+42 +             raise OSError("Own public fixture write incomplete")
+43 |         os.fchmod(descriptor, mode)
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r5-stat-boundary\stat_boundary_selfcheck.py:53:71
+   |
+51 |     try:
+52 |         if os.write(descriptor, raw) != len(raw):
+53 |             raise OSError("Own public fixture overwrite incomplete")  # noqa: TRY301 -- Preserve real write failure before FD retireme…
+   |                                                                       ^^^^^^^^^^^^^^
+54 |         os.fsync(descriptor)
+55 |     finally:
+   |
+help: Remove unused `noqa` directive
+   |
+52 |         if os.write(descriptor, raw) != len(raw):
+   -             raise OSError("Own public fixture overwrite incomplete")  # noqa: TRY301 -- Preserve real write failure before FD retirement.
+53 +             raise OSError("Own public fixture overwrite incomplete")
+54 |         os.fsync(descriptor)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o444` with a constant variable
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r5-stat-boundary\stat_boundary_selfcheck.py:90:37
+   |
+88 |         test.assertEqual(descriptor_count(), count)
+89 |
+90 |         path.chmod(0o400 if mode == 0o444 else 0o640)
+   |                                     ^^^^^
+91 |         with test.assertRaisesRegex(ValueError, "RECORD_CUSTODY"):
+92 |             probe.read_record(held, path.name, FIELDS, uid=os.getuid(), mode=mode)
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-r5-stat-boundary\stat_boundary_selfcheck.py:146:101
+    |
+144 |                 "actual_uid": os.getuid(),
+145 |                 "actual_gid": os.getgid(),
+146 |                 "scope": "One actual stat tuple/JSON list boundary + real mode/content/inode changes",
+    |                                                                                                     ^^
+147 |                 "native_Root_profile_capture_or_process5665_cause_claim": False,
+148 |             }
+    |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

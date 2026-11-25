@@ -1,0 +1,139 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "status": "CLOSED0_INTERVAL_METADATA_PROOF_REVIEW_ONLY",
+  "findings": [],
+  "recorded_utc": "2026-11-25T09:28:15.667728+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "scope": "Independent endpoint timestamp-contract assessment, exact separately versioned metadata-checker delta review and actual health-agent interval2 output inspection. No production source/effect/retry.",
+  "bindings": {
+    "new_checker": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_interval_deployment.py",
+      "sha256": "2e9190b5b40e7167dd76a4577c135d96fa8dbcc9d6d8693a5fafc2b7a0dab025"
+    },
+    "new_actual_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.json",
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008",
+      "terminal_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2-terminal.json",
+      "terminal_sha256": "218865b558427424c1a9177c406570da77c117b8b00796f882f81d31be78d97a"
+    },
+    "original_checker": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\verify_oi_deployment.py",
+      "sha256": "5343b7d69335d18d19a611131a463aa3418d00b804f92dfbbdf7e771a3259b7c",
+      "immutable": true
+    },
+    "original_raw_time_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification1.json",
+      "sha256": "47194a3f1cf9c7f2dc99f119baf72bd95709f04b49316c5de9b9387b450a9bea",
+      "status": "NOT_VERIFIED",
+      "exit_code": 1,
+      "immutable": true
+    },
+    "derivation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\interval-checker-derivation.json",
+      "sha256": "2ddca2d0cd21e23481f33f5c0ab31b608f4e418c06af92175b39ca68ebc17cfa"
+    },
+    "actual_inputs": {
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8.json",
+        "sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47"
+      },
+      "after": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+        "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+      },
+      "deployment_result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\deployment-result.json",
+        "sha256": "607b6fcf5fe69d0e204985dd1125a72f41893b217fd179eba2491347d67b221b"
+      },
+      "qualified_release": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.json",
+        "sha256": "cf5dd3e55f6ef25480c5e9be9b39f801bf57bc94697e1b34c2cb600e4ddbd946"
+      },
+      "helper_stdout": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-activate.stdout.txt",
+        "sha256": "b3181db6846c50590668f8b8c8f567148836434b869f03b998c52421868db0e2"
+      }
+    },
+    "query1": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-1.stdout.json",
+      "sha256": "79393ba4a7a93003f5870c34ef3147a4e9b9ece6277d1df267157ef0f78dd250"
+    },
+    "query2_boundary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\postproof-query-triage-2.stdout.json",
+      "sha256": "0eb90a76d5e6dbe8d22a65f59761d7386be9aa7684624465d8c2aa4ec6cdf104"
+    }
+  },
+  "contract": {
+    "source": "https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data",
+    "primary_source_verified": "Official Taker Buy/Sell Volume timestamp is period start; Open Interest Statistics timestamp is period end. Both request5m and qualified producer PERIOD_MS=300000.",
+    "corrected_proposition": "Compare taker raw timestamp+300000, and unchanged OI raw end, against the same preactivation-minus600000 interval-end age bound. Derived end also retains the post-observation-plus300000 future cap.",
+    "not_retroactive_pass": "Original raw-time criterion still fails for taker by68530ms and its RED is retained. This is a separately named interval-end proof; no global raw-time threshold widening, stored-timestamp rewrite, source/request/cadence change or new production run.",
+    "actual_boundary": "Identical BTC/start/limit queries at end09:04:59.999 vs09:05:00 cross1ms: last raw08:55/6rows vs09:00/7rows. This corroborates whole-bucket cutoff interpretation, not a publication-latency allowance.",
+    "arithmetic": [
+      {
+        "symbol": "BTCUSDT",
+        "metric": "open_interest",
+        "raw_timestamp_ms": 1795597200000,
+        "derived_or_raw_period_end_ms": 1795597200000,
+        "raw_age_at_pre_ms": 368530,
+        "period_end_age_at_pre_ms": 368530
+      },
+      {
+        "symbol": "BTCUSDT",
+        "metric": "taker_ratio",
+        "raw_timestamp_ms": 1795596900000,
+        "derived_or_raw_period_end_ms": 1795597200000,
+        "raw_age_at_pre_ms": 668530,
+        "period_end_age_at_pre_ms": 368530
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "open_interest",
+        "raw_timestamp_ms": 1795597200000,
+        "derived_or_raw_period_end_ms": 1795597200000,
+        "raw_age_at_pre_ms": 368530,
+        "period_end_age_at_pre_ms": 368530
+      },
+      {
+        "symbol": "ETHUSDT",
+        "metric": "taker_ratio",
+        "raw_timestamp_ms": 1795596900000,
+        "derived_or_raw_period_end_ms": 1795597200000,
+        "raw_age_at_pre_ms": 668530,
+        "period_end_age_at_pre_ms": 368530
+      }
+    ]
+  },
+  "actual_output_assessment": {
+    "official_returned_code": 0,
+    "same_pre_and_post_packet_bytes_as_original_RED": true,
+    "pre_utc": "2026-11-25T09:06:08.530000+00:00",
+    "post_utc": "2026-11-25T09:19:01.681000+00:00",
+    "all_four_period_ends_utc": "2026-11-25T09:00:00+00:00",
+    "period_end_age_at_pre_ms": 368530,
+    "new_tape_pid": 14050,
+    "two_actual_source_hashes": {
+      "tape_recorder.py": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "restart_tape_recorder.py": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+    },
+    "four_strict_raw_timestamp_and_byte_advances": true,
+    "six_fixed4096_prefixes_held": true,
+    "four_truthful_gap_markers": true,
+    "known7_public_plus5_XV_preserved": 12,
+    "changed_known_owners": 0,
+    "unverified_known_owners": 0,
+    "old_PID_physical_join": {
+      "status": "UNOBSERVED_IN_SUPPLIED_STDOUT",
+      "limitation": "New positive exclusive owner is not itself an old-PID physical-join witness; Root may bind a separate actual readonly check."
+    },
+    "new_receipt_terminal_exit": 0
+  },
+  "limitations": [
+    "Stored five-minute aggregate recovery at activation-relative interval ends is established. Current-time/continuous freshness, instant OI or private positions are not claimed; whole catchup and normal sweep cadence remain as deployed.",
+    "Only fixed4096-byte prefixes were compared. Sidecar readback/mtime plus qualified code-path ordering is not a replayed per-write fsync trace or whole historic-file audit.",
+    "The12 known-owner comparisons are not a process census. Old-PID physical join remains UNOBSERVED in supplied stdout and is not inferred from the new exclusive owner.",
+    "Full history, total-feed coverage, MONITOR, other open recurrence work and whole-phase acceptance are not closed by this metadata proof.",
+    "Root/health agent performed the actual official deployment, observations, provider comparisons and new metadata-checker run. Reviewer only inspected source/records and independently checked metadata relationships; no checker/product test/gate/SSH/API/deploy action was executed by reviewer.",
+    "Original source/meta reviews and original raw-time checker/RED were not rewritten. VEN metadata was not touched."
+  ]
+}

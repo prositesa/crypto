@@ -1,0 +1,63 @@
+{
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OKX-FUNDING-TERMINAL-DIAGNOSTICS-20261125.zip",
+  "sha256": "f258e4a74196a71c84dec4a77dcec3e4386bbf29eeba11648d5e7c3937a22b86",
+  "members": 52,
+  "byte_crc_source_verified": true,
+  "runs": [
+    {
+      "label": "DIAG-OKX-FUNDING-DB7782-X86",
+      "head": "db7782fa0e68b932f4b825e847fca39ff51afecd",
+      "exit": 1,
+      "outcomes": {
+        "failed": 4
+      },
+      "causal_credit": false
+    },
+    {
+      "label": "DIAG-OKX-FUNDING-ROUTING-20261125-X86",
+      "head": "2304f3333164d23570dc33333ce5093e2cd0a126",
+      "exit": 0,
+      "outcomes": {
+        "passed": 4
+      },
+      "causal_credit": false
+    },
+    {
+      "label": "DIAG-OKX-FUNDING-TEN-NEGATIVE-20261125-X86",
+      "head": "2304f3333164d23570dc33333ce5093e2cd0a126",
+      "exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "causal_credit": false
+    },
+    {
+      "label": "DIAG-OKX-FUNDING-TEN-NEGATIVE-R2-20261125-X86",
+      "head": "2101279fa62b5114995b88654d2575d3e41a60f7",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "causal_credit": true
+    },
+    {
+      "label": "DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86",
+      "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "exit": 0,
+      "outcomes": {
+        "passed": 4
+      },
+      "causal_credit": false
+    },
+    {
+      "label": "DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86",
+      "head": "b9f7b500450d9655aac10183875eae06f09c4a87",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "causal_credit": true
+    }
+  ],
+  "owned_control_cleanup_allowed_after_this_record": true
+}

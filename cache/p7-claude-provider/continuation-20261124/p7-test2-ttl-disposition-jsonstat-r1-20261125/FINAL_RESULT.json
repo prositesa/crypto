@@ -1,0 +1,92 @@
+{
+ "status": "PREPARED_STATIC5_GREEN_ACTUAL_LINUX6_GREEN_SAME_REVIEW_PENDING_NO_EXECUTE_GRANT",
+ "recorded_utc": "2026-11-25T09:25:49Z",
+ "core_sha256": "2ec950806972367ec301790b8d7bfa6cba6186f12b546ad32390cdc9ba0b49fa",
+ "new_host_sha256": "1b04c03b499e079a64872d511b2b297eca13220eb76b90ecc6f0c79bf7080154",
+ "new_label": "DISPOSE-P7-TEST2-TTL-JSONSTAT-R1-20261125",
+ "diff_sha256": "2a7a82d561eb4bf896e4a2d13f263362109869501d4a37b63485aec27eb66ae8",
+ "static": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-jsonstat-r1-20261125\\static-jsonstat-r1\\STATIC.json",
+  "sha256": "ddaabec2a6d6f9f8eb79f411dd1d1eb4633e0badf578f28fc76e56ad51d7b0ef",
+  "status": "AST_COMPOSED_COMPILE_RUFF_FORMAT_MYPY_GREEN5_SOURCE_BYTES_COPIED_IDENTICALLY"
+ },
+ "controls": {
+  "count": 6,
+  "label": "DIAG-P7-JSONSTAT6-7376895-X86-20261125",
+  "actual_uid_gid": [
+   1000,
+   1000
+  ],
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JSONSTAT6-7376895-X86-20261125.json",
+  "receipt_sha256": "a36859559deaf9ad7b331b7c45d8d781e59af4e136456982f8c59333d2de10dd",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "before_utc": "2026-11-25T09:20:29Z",
+  "after_utc": "2026-11-25T09:22:03Z",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JSONSTAT6-7376895-X86-20261125.zip",
+  "archive_sha256": "6aaf4bfe903897882b0a2ef51a160dcde95e7592eec5d1808c06b5bcb1a7fd0f",
+  "actual_gate_leaves": [
+   "linux-gate/receipt.json",
+   "linux-gate/run-0001/run.log",
+   "linux-gate/run-0001/summary.json"
+  ],
+  "owned_frozen_removed": true,
+  "incident_source_held": true,
+  "causal_observations": [
+   {
+    "control": "REAL_METADATA_AND_EXPECTED_HASH_TAMPER",
+    "full_stat_and_hash_checks_refuse": true
+   },
+   {
+    "control": "REAL_RECORD_JSON_ROUNDTRIP",
+    "before": {
+     "guard": "PUBLIC_RECORD_CHANGED",
+     "retain_marker": "RETAINED_MARKER_CHANGED"
+    },
+    "after": {
+     "guard": "PASS",
+     "retain_marker": "PRESENT_VERIFIED"
+    }
+   },
+   {
+    "control": "REAL_RETENTION_CLOSED_SECONDARY",
+    "exit": 3,
+    "primary_preserved": true,
+    "prior_cause_preserved": true,
+    "retention_error": {
+     "errno": null,
+     "error_type": "DispositionRefusedError",
+     "reason": "RETAINED_MARKER_CHANGED"
+    }
+   }
+  ]
+ },
+ "known_unknowns_require_fresh_absence": [
+  [
+   6394,
+   32675876
+  ],
+  [
+   6396,
+   32675885
+  ],
+  [
+   6404,
+   33203044
+  ]
+ ],
+ "previous_actual_attempt": {
+  "archive_sha256": "62a6204eb5a31c5ca07d4fc7d902e80a13b1b7890c8ebc70fb018b70982d49e9",
+  "source_core_sha256": "92835f363c2dcf25daa14bdc907e6291a1223d0b5a2f41d234fadc5a8e7a453e",
+  "first_effective_failure": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED pid6404/birth33203044",
+  "prior_retention_secondary_actual_cause": "UNOBSERVED_SOURCE_DEFECT_DOES_NOT_RETROACTIVELY_PROVE_ACTUAL_SECONDARY",
+  "no_namespace_deletion_in_previous_attempt": true
+ },
+ "new_network_native_or_incident_effect": false,
+ "limits": [
+  "Unit UID adapter calls original read_record on real own UID/GID1000 files; native open/kernel/Root scope are bypassed explicitly, never fabricated.",
+  "Namespace public shape audit is source-based dict/int/list only; no new runtime Root/kernel test.",
+  "Native full kernel_guard within2s and actual current DATA hash remain unmeasured/unread; fresh guards and original30s/2s deadlines preserved."
+ ],
+ "original_reviewed_restore_sha256": "f177e2ce252722a05955a5a7bc96d0c6d38d71f8e6a69842d6de47f0505b8958",
+ "effect_decision": "ROOT_ONLY_AFTER_SAME_SUCCESSOR_REVIEW_NO_AUTOMATIC_RETRY"
+}

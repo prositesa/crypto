@@ -1,0 +1,149 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "base": "e29cd00d7bd73ebff726339ec1003a06850c1916",
+  "status": "CLOSED0_ACTIVATION_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T09:34:48.972190+00:00",
+  "review_identity": "Same integrated independent public-data reviewer; operational extension for separate OKX funding PR221",
+  "scope": "Complete inactive activation caller, released readonly observer/capture caller, original bounded CLI repair plan, and exact unchanged preparation candidates. Reuses exact-head closed source and preparation reviews; does not rerun functional source review or execute workflow.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/activate_venues_metadata.py",
+      "sha256": "6314919c8cec7b390f11905387485254be6ea7a5cb280151f83a71babc76e6ce",
+      "bytes": 9493
+    },
+    {
+      "path": "_wf/recorder-health-20261125/prepare_venues_metadata.py",
+      "sha256": "7de2cc85d1810c9b6226dd14d4afcd30c2cff2ac41d65e521e040155ad988843",
+      "bytes": 6205
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_runtime_observation.py",
+      "sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+      "bytes": 17567
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_runtime.py",
+      "sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff",
+      "bytes": 10961
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/existing-cli-repair-plan.json",
+      "sha256": "3d022a9cef608f9ff0696c8cd780b7da4a3157db8f9848f9e2d08f5754d86c97",
+      "bytes": 6525
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/venues-observer-preparation.json",
+      "sha256": "6f91b90ab715fc3453aa3dd63cb601f168a53609e29148064c1a7e922ba88d73",
+      "bytes": 4045
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/public_release_receipts.candidate.py",
+      "sha256": "87b441af6ebd1d10871da2e8418c1a9669d2426fe9fd57f7dce6fb78b184ea17",
+      "bytes": 6264
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/manifest.candidate.json",
+      "sha256": "58a1dd18fdf832f552604e0b13f69b4e728c37321cb389b70c8db03830231211",
+      "bytes": 12370
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/qualified-release.pending.json",
+      "sha256": "691378ffdc799b336c2df47f97b563063f8fb86cf3ed25ec88085229102f705d",
+      "bytes": 2557
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/metadata-candidate-proof.json",
+      "sha256": "4fdf34d4ba824ce97c323045ab9c5b90d8504ef79cb35e1019d34d1836159c6b",
+      "bytes": 852
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/review-4344ad8.json",
+      "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+      "bytes": 10111
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/metadata-preparation-review-4344ad8.json",
+      "sha256": "556e989534c9d7a5353a6dddd2b08f81e0cc6b1c08518f8dd2ee9b1cbe5a22e0",
+      "bytes": 4135
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+      "bytes": 155278
+    },
+    {
+      "path": ".cache/venues/start-venues.sh",
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "bytes": 2622
+    },
+    {
+      "path": ".cache/venues/restart-venues.sh",
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "bytes": 8551
+    }
+  ],
+  "activation_contract": [
+    "Exact clean canonical main, qualified head ancestry and merged commit ancestry, docs-only head delta, all12 payload source hashes and immutable source-review hash/head/CLOSED0 are required.",
+    "Requires exactly x86 A/B plus dedicated test3 A/B GREEN, exit0, clean unchanged identity and removed frozen worktree. Full candidate receipt guard also verifies official archive SHA/CRC/terminal summary and full scope.",
+    "Fresh actual SSH0 capture status must bind runtime packet SHA. Packet must observe UID1000, enabled okx/bybit/kraken only, deployed legacy cb4 source plus unchanged start/restart hashes, and all13 specifically known workers PRESERVED.",
+    "Loop positive ownership requires exact full argv, standalone SID/PGRP/PID with PPID1, stable birth recheck and matching lock inode/FD FLOCK. Work lock may remain explicitly UNVERIFIED/stale/idle; no free/absence claim or signal authority is derived from it.",
+    "Original sync_state Host/make_context/held_lock with normal LOCK_WAIT_S and break_lock=False remain intact. Pinned originals/candidates/runtime/status/prior OI release are rechecked inside shared exclusion; actual packet age is bounded120s at lock admission.",
+    "Backups must equal original proof digests, including existing backup reuse. Full candidate guard precedes promotion; active originals and both candidates are rechecked immediately before active replacement.",
+    "Only venues is selected;20 other manifest entries and all11 previous source payload hashes are held. No source/user-data write or history/tape/public restart is selected.",
+    "Original parser receives deploy --yes --only venues; original locked_command is called exactly once inside the same normally acquired shared lock. Original tests, hashes, copy, read-only SHA+compile after-check, rollback, original restart, and full sync are retained.",
+    "START is flushed before the official call; actual returned code/lines are written to a deployment-result receipt inside the lock, then original emit/exit follows release. No outer retry/Popen layer is added."
+  ],
+  "observer_contract": [
+    "Default capture caller only prepares metadata. Explicit --capture uses actual Windows OpenSSH agent, ConnectTimeout20s, remote timeout35s/kill-after2s, host subprocess.run60s. Stdlib subprocess.run owns/reaps its child on timeout; raw stdout/stderr/nonzero status are preserved.",
+    "Thirteen identities are derived from the actual hash-bound SSH0 OI postpacket (tape7public5XV); optional interval verifier is independently hash-bound and never renames the original raw-time RED. No process inventory or census is added.",
+    "The complete process function AST is identical to reviewed OI observer. Fresh known PID/birth/UID/argv/session and actual matching inode/FLOCK rows are compared; denial/missing/changed facts remain unverified.",
+    "Venue ownership reads only exact2 lock-line PIDs. Empty/stale/denied work facts stay UNVERIFIED_NOT_ABSENCE; no lock acquisition or signal occurs in observation.",
+    "Exact known manifests/checkpoint/ledger reads are regular-file bounded and expose size/hash/stability/malformed/truncation facts. At most1024 known monthly file stats,2048 monthly keys,24 total file samples including at most12 prior samples are exposed.",
+    "Funding file sample paths are closed OKX funding keys contained under archive root, no recursive archive walk. Existing-prefix nonshrink is sampled, and full MD5 is reported only for fully read small files against the original ledger checksum policy.",
+    "Log read is bounded64KiB/80lines with prior inode/offset and explicit whether the whole append was observed. Provider errors missing from a sampled tail never establish repair success."
+  ],
+  "verified_reuse": {
+    "source_review_sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+    "preparation_review_sha256": "556e989534c9d7a5353a6dddd2b08f81e0cc6b1c08518f8dd2ee9b1cbe5a22e0",
+    "all7_guard_function_AST_held": true,
+    "observer_process_function_AST_held": true,
+    "manifest_changed_only_venues_fields": [
+      "src",
+      "test",
+      "after"
+    ],
+    "original_restart_argv": [
+      "sh",
+      "/data/archive/restart-venues.sh"
+    ],
+    "active_guard_sha256_at_review": "38df6cb95d1ef94e2fa3e8f341d0bd0282e15aba87c6a36fe71b06e5e2f683f7",
+    "active_manifest_sha256_at_review": "b3c0bf58493b264fc8b2886d4adb8bed62c9cb96b17d28d06357a277ff493114"
+  },
+  "bounded_repair_plan": {
+    "argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "remote_soft_bound_s": 1800,
+    "kill_after_s": 2,
+    "proposed_host_bound_s": 1860,
+    "contract": "Existing targeted original CLI after successful official deployment and a fresh actual qualified-source/new-loop observation. Original .venues.lock serializes writers. A busy-lock code0/no actual fetch is a refusal; provider patch errors can also coexist with legacy main code0/complete. Exit124 is pending/interrupted, not repair completion. No new runtime wrapper/restart framework is introduced.",
+    "real_outcome_required": "Recorded actual command start/end/exit/stdout/stderr plus before/after real new monthly manifest/file/ledger/checkpoint outcomes, preserving sampled prior prefixes and all13 known workers. Listing checkpoint alone is not download proof."
+  },
+  "limits": [
+    "Review closure authorizes no effect itself and does not assert that still-running qualification legs have passed, main has merged, or a fresh runtime packet has been captured. Caller must satisfy every actual prerequisite at invocation.",
+    "Reviewer performed local source, AST/hash/JSON inspection and wrote only this cache report; no workflow/product import or execution, test/gate, SSH, provider request, signal, deployment, active metadata or tracked-source edit.",
+    "Original legacy restart rechecks its two actual resource holders and waits for both locks free, then original startup verification. It is unchanged legacy lock-free retirement evidence, not a pidfd physical join. New loop ownership does not prove an old PID physically joined.",
+    "Snapshot/gap/malformed/truncation/unverified facts must remain visible in later proof. Bounded file samples and known13 process comparisons are not full-file/archive preservation proof or a process census.",
+    "Official code0, complete markers, listing checkpoint, or absence of a sampled50025 log cannot establish full historical recovery. A completed recorded plan may still lack provider-unpublished history.",
+    "No whole-history completion, continuous/current freshness, total exchange coverage, instantaneous positions, or whole-phase acceptance claim is made. Postdeployment/postrepair actual proof remains a separate pending review."
+  ]
+}

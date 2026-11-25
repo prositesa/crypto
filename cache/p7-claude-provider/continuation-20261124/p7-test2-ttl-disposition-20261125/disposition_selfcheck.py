@@ -230,11 +230,11 @@ class PreviousUnknownControls(unittest.TestCase):
             for pid, _birth in self.coordinator.PREVIOUS_UNKNOWN_ROOTS
         ]
 
-    def test_literal_all_fixed_unknown_pids_explicitly_absent(self) -> None:
+    def test_literal_both_fixed_unknown_pids_explicitly_absent(self) -> None:
         rows = self.absent()
         result = self.coordinator.previous_unknown_projection(rows)
-        self.assertEqual([row["pid"] for row in result], [6394, 6396, 6404])
-        self.assertEqual([row["previous_birth"] for row in result], [32675876, 32675885, 33203044])
+        self.assertEqual([row["pid"] for row in result], [6394, 6396])
+        self.assertEqual([row["previous_birth"] for row in result], [32675876, 32675885])
         self.assertTrue(all(row["state"] == "ABSENT_AT_READ" for row in result))
 
     def test_literal_either_fixed_unknown_present_refuses_numeric_facts(self) -> None:

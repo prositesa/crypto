@@ -1,0 +1,40 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PT027`)
+ --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\jsonstat_selfcheck.py:5:1
+  |
+3 | from __future__ import annotations
+4 |
+5 | # ruff: noqa: INP001, PT009, PT027 -- Stdlib causal workflow controls over real own-UID record FDs.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | import copy
+7 | import importlib.util
+  |
+help: Remove unused `noqa` directive
+  |
+4 |
+  - # ruff: noqa: INP001, PT009, PT027 -- Stdlib causal workflow controls over real own-UID record FDs.
+5 + # ruff: noqa: INP001, PT009 -- Stdlib causal workflow controls over real own-UID record FDs.
+6 | import copy
+  |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `owner`
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\jsonstat_selfcheck.py:111:24
+    |
+109 |         return {"state": "PRESENT"}
+110 |
+111 |     def owner(self) -> Any:
+    |                        ^^^
+112 |         adapter = SimpleNamespace(
+113 |             read_record=self.read_record, runner_lock=self.runner_lock, stat_leaf=self.stat_leaf
+    |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `call`
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\jsonstat_selfcheck.py:132:18
+    |
+132 | def reason(call: Any, module: ModuleType) -> str:
+    |                  ^^^
+133 |     try:
+134 |         value = call()
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

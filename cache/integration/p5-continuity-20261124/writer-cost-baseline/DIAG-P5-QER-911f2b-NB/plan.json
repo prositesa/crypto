@@ -1,0 +1,57 @@
+{
+  "config": {
+    "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+    "context_reference": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "9e12c502c866709d426ce206fb15bc266f7ee9678b7dbfb41cd773e5d35c4be3",
+    "review_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-8314.closed-911f2b47-262f2ba5.json",
+    "review_sha256": "262f2ba565e0435012ad403ac7f4f6879003ceab462eee15334dc7dcbad28aa1",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-QER-911f2b\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper.py",
+      "src/trader_domain/exec_journal.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/execution/test_liquidation_metadata.py",
+      "tests/unit/service/test_native_paper_query_lifecycle.py"
+    ],
+    "label": "DIAG-P5-QER-911f2b-NB",
+    "target": "test3"
+  },
+  "config_sha256": "1bb40cefa18b9e099df7b687d2346af3dc5ed378664c92a284ffc3500e3b92e9",
+  "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+  "label": "DIAG-P5-QER-911f2b-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-25T09:26:26Z",
+    "head": "911f2b47e71d120d10cf99f13239b32a5f279834",
+    "tree": "c75879491ae44d3111f11db130f62955426f5e4e",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2699,
+    "tracked_index_sha256": "0ad31b8af27b37381c81a18bb85849bc4e72267b41ff3b8b435f674187c7e362"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T09:26:22Z",
+    "head": "97af1fd430ef904b4a5aad6479354000d7da358b",
+    "tree": "4d8c9f27ef3736a64504773d20e8718495f356b7",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2699,
+    "tracked_index_sha256": "d2857e6a668c20d3d9eefe4bfac2c118a715195f86016a9abcd2e7959e77684e"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-QER-911f2b-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

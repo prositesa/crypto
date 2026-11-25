@@ -1,0 +1,29 @@
+{
+ "scope": "ONLY actual tuple/list consumers of fixed effect program; no broad dependency map",
+ "actual_producers": {
+  "read_record": "native_readonly_probe.read_record returns stat=identity(before),9int tuple; json facts store list",
+  "namespace_mechanics.capture": "dict[str,9int tuple] consumed directly within same native program, no JSON boundary",
+  "native_namespace_view": "link_identity returns dict(dev,ino); mandatory dict; time paths list or offsets dict; no tuple in public returned view"
+ },
+ "comparisons": {
+  "guard_public_record": "FIX row.stat tuple == tuple(expected JSON stat); SHA and all9fields retained",
+  "retain_marker": "FIX marker.stat tuple == tuple(expected JSON stat); SHA and all9fields retained",
+  "DATA_parent": "already tuple(expected data_parent stat)",
+  "runner_lock": "already tuple(lock.stat)==held identity tuple",
+  "final_marker_plan": "already tuple(marker.stat)==capture tuple",
+  "namespace_capture_recheck": "both dict/tuple live captures; unchanged",
+  "native_namespace_view": "public dict/int/list JSON stable; unchanged; source-shape audit only no Root or runtime positive"
+ },
+ "data_only_new_unknown": [
+  6404,
+  33203044
+ ],
+ "closed_retention_secondary": "exact DispositionRefusedError.reason or closed RETENTION_MECHANISM_FAILURE; no exception message read/emit",
+ "core_sha256": "2ec950806972367ec301790b8d7bfa6cba6186f12b546ad32390cdc9ba0b49fa",
+ "diff_sha256": "2a7a82d561eb4bf896e4a2d13f263362109869501d4a37b63485aec27eb66ae8",
+ "successor": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-jsonstat-r1-20261125",
+ "successor_host_sha256": "1b04c03b499e079a64872d511b2b297eca13220eb76b90ecc6f0c79bf7080154",
+ "successor_label": "DISPOSE-P7-TEST2-TTL-JSONSTAT-R1-20261125",
+ "old_host_unchanged_sha256": "8ccc150b82de2dc1dff8ed8953b5c30ab2655fb3d4894f3c5d65cdb10279b45f",
+ "no_network_native_or_effect": true
+}

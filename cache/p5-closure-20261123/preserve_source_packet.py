@@ -1,4 +1,4 @@
-"""Preserve either observed manifest schema; validate the whole packet before writes."""
+"""Preserve observed manifest schemas; validate the whole packet before writes."""
 from pathlib import Path
 import hashlib
 import json
@@ -24,6 +24,9 @@ assert isinstance(rows, dict) and rows
 pending = []
 names = set()
 for name, row in rows.items():
+    if isinstance(row, str):
+        # Observed files schema: absolute or relative source name maps to its SHA.
+        row = {'sha256': row}
     assert isinstance(name, str) and isinstance(row, dict)
     assert re.fullmatch('[a-f0-9]{64}', row['sha256'])
     declared = Path(row['path']) if 'path' in row else manifest.parent / name

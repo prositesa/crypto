@@ -1,0 +1,131 @@
+{
+  "purpose": "ROOT_ACTUAL_FIXED6404_READ_NOT_OWNERSHIP_OR_DISPOSITION",
+  "review_sha256": "29fd8b2ae31580045e9a9a475e88fc51e5e279a56afd7d662c3488c941549789",
+  "decision_sha256": "4f8b147715b327b6f4b1fa8bf79dc3196ba4a271ef52b6a7d2a0e7f8201bed0a",
+  "archive_sha256": "4594366a7276727bde99d2c48a953335f67d54b678c099c876d550ece2827a82",
+  "CRC_byte_verified_members": 7,
+  "source_held": true,
+  "read_started_utc": "2026-11-25T09:31:49.776224+00:00",
+  "read_ended_utc": "2026-11-25T09:31:50.780789+00:00",
+  "old6404": "ABSENT_AT_READ",
+  "fresh_parent69": {
+    "executable": {
+      "dev": 27,
+      "ino": 35786384,
+      "link": "/usr/sbin/sshd",
+      "type": 32768
+    },
+    "executable_payload_or_privateFDtarget_read": false,
+    "network": {
+      "fd_snapshot_stable": true,
+      "observer_netns": [
+        4,
+        4026533475
+      ],
+      "socket_associations": [
+        {
+          "inode": 15432,
+          "local_port": 22,
+          "protocol": "tcp",
+          "state": "0A"
+        },
+        {
+          "inode": 15433,
+          "local_port": 22,
+          "protocol": "tcp6",
+          "state": "0A"
+        }
+      ],
+      "state": "OBSERVED",
+      "tables": {
+        "tcp": "READ_BOUNDED_ADDRESSES_DISCARDED",
+        "tcp6": "READ_BOUNDED_ADDRESSES_DISCARDED"
+      },
+      "target_netns": [
+        4,
+        4026533475
+      ]
+    },
+    "ownership_or_infrastructure_verified": false,
+    "pid": 69,
+    "process": {
+      "gid": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pgid": 1,
+      "pid": 69,
+      "pidfd_terminal": false,
+      "ppid": 1,
+      "session": 1,
+      "start_ticks": 1083,
+      "state": "OBSERVED",
+      "uid": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "state": "OBSERVED_PROVENANCE_METADATA"
+  },
+  "outside_observer_postcase_ROOT_UNRESOLVED": [
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 6414,
+      "pid": 6414,
+      "pidfd_terminal": false,
+      "ppid": 69,
+      "session": 6414,
+      "start_ticks": 33310753,
+      "state": "OBSERVED"
+    },
+    {
+      "credentials": {
+        "Gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "Groups": [
+          0
+        ],
+        "Uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "pgid": 6414,
+      "pid": 6416,
+      "pidfd_terminal": false,
+      "ppid": 6414,
+      "session": 6414,
+      "start_ticks": 33310762,
+      "state": "OBSERVED"
+    }
+  ],
+  "original_public_records_and_DATAstat_equal_old_snapshot": true,
+  "current_legacy2_entry_hash": "NOT_REMEASURED",
+  "no_flock_signal_effect_retry_or_next_native": true,
+  "next": "OFFLINE_SAME_CHECK_TRANSPORT_ASSOCIATION_GAP_BEFORE_ANY_NEW_TARGET_CALL",
+  "no_case_or_phase_acceptance": true
+}

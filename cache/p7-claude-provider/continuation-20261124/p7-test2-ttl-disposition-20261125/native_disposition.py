@@ -18,7 +18,7 @@ RUN = "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf8
 HEAD = "73768959738008a3ae79e310128c6d67f3198fbf"
 DEV, INO = 27, 36966953
 OWNER_PID, OWNER_BIRTH = 6380, 32238773
-PREVIOUS_UNKNOWN_ROOTS = ((6394, 32675876), (6396, 32675885), (6404, 33203044))
+PREVIOUS_UNKNOWN_ROOTS = ((6394, 32675876), (6396, 32675885))
 ACTOR_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -338,7 +338,7 @@ class FixedDisposition:
             fields = frozenset(before["public"])
             row = self.probe.read_record(self.base, filename, fields, uid=0)
             require(
-                row["sha256"] == before["sha256"] and row["stat"] == tuple(before["stat"]),
+                row["sha256"] == before["sha256"] and row["stat"] == before["stat"],
                 "PUBLIC_RECORD_CHANGED",
             )
         bootstrap = self.expected["public_records"]["bootstrap"]["public"]
@@ -432,8 +432,7 @@ class FixedDisposition:
             )
             original = self.expected["public_records"]["uncertainty"]
             require(
-                marker["sha256"] == original["sha256"]
-                and marker["stat"] == tuple(original["stat"]),
+                marker["sha256"] == original["sha256"] and marker["stat"] == original["stat"],
                 "RETAINED_MARKER_CHANGED",
             )
             return "PRESENT_VERIFIED"  # noqa: TRY300 -- Verified held original marker, no effect.
@@ -477,18 +476,10 @@ def run(probe: Any, namespace: Any, expected: dict[str, Any]) -> int:
         result = owner.execute()
     except BaseException as error:  # noqa: BLE001 -- Preserve the initiating effect failure and retain the marker.
         primary = error
-        retention_error = None
         try:
             marker = owner.retain_marker()
         except BaseException as marker_error:  # noqa: BLE001 -- Retain the primary failure and independent retention failure.
             marker = "RETENTION_UNCONFIRMED"
-            retention_error = {
-                "error_type": type(marker_error).__name__,
-                "reason": marker_error.facts["reason"]
-                if isinstance(marker_error, DispositionRefusedError)
-                else "RETENTION_MECHANISM_FAILURE",
-                "errno": getattr(marker_error, "errno", None),
-            }
             prior = error.__cause__
             error.__cause__ = BaseExceptionGroup(
                 "marker retention", ([prior] if prior else []) + [marker_error]
@@ -502,7 +493,6 @@ def run(probe: Any, namespace: Any, expected: dict[str, Any]) -> int:
                 facts=getattr(error, "facts", None),
                 namespace_removed=owner.namespace_removed,
                 uncertainty=marker,
-                retention_error=retention_error,
             )
         except BaseException as output_error:  # noqa: BLE001 -- Evidence output is secondary to the initiating effect refusal.
             prior = error.__cause__

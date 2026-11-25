@@ -24,6 +24,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--query-capture': ('ccbbcf527bf7faf95067929e08065534214b885a', 'causal-query-observed-capture-20261125', 'p5-query-capture-runs-', 'DIAG-P5-PAIR-'),
     '--checkpoint-own-full': ('59a039a5976ee72dd6b93c0a6d474bbe8cbb4f99', 'checkpoint-own-full-20261125', 'p5-checkpoint-own-full-runs-', 'DIAG-P5-OWN-'),
     '--history-delivery': ('76bcee2c7f081e849f8bc66247e1505c9fa92fee', 'history-delivery-20261125', 'p5-history-delivery-runs-', 'DIAG-P5-HD-'),
+    '--query-evidence-lifecycle': ('cf152a666254f2d51489c06dfbedaf1c640097a9', 'query-evidence-lifecycle-20261125', 'p5-query-evidence-runs-', 'DIAG-P5-QER-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)
@@ -74,11 +75,26 @@ old_label = "label = 'DIAG-P5-PRELUDE-984f1fa5-B'"
 head_lines = [line for line in monitor.splitlines() if line.startswith('head = ')]
 assert len(head_lines) == 1 and monitor.count(old_label) == 1
 old_head = head_lines[0]
-for suffix, target, nodes in (
+run_specs = (
     ('NEW4', 'x86', ['tests/unit/store/test_primary_observed_source_after_own_full.py']),
     ('B', 'x86', None),
     ('NB', 'test3', None),
-):
+)
+if mode == '--query-evidence-lifecycle':
+    lifecycle = 'tests/unit/service/test_native_paper_query_lifecycle.py::'
+    run_specs = (
+        ('CODEC', 'x86', ['tests/unit/execution/test_liquidation_metadata.py']),
+        ('NEW4', 'x86', ['tests/unit/store/test_primary_observed_source_after_own_full.py']),
+        ('LIFE', 'x86', [lifecycle + name for name in (
+            'test_active_delivery_ready_retires_without_supplying_startup_or_s9',
+            'test_busy_delivery_admission_preserves_the_other_actual_read_loan',
+            'test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt',
+            'test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt',
+        )]),
+        ('B', 'x86', None),
+        ('NB', 'test3', None),
+    )
+for suffix, target, nodes in run_specs:
     if mode in ('--protection-job-scope', '--physical-observer', '--checkpoint-own-full') and suffix == 'NEW4':
         continue  # Unchanged primary scenarios do not reach the changed checkpoint path.
     label = label_prefix + HEAD[:6] + '-' + suffix
@@ -88,6 +104,9 @@ for suffix, target, nodes in (
     (out / (suffix + '.json')).write_text(json.dumps(value, indent=2) + '\n')
     if target == 'x86':
         source = monitor.replace(old_label, 'label = ' + repr(label)).replace(old_head, 'head = ' + repr(HEAD))
+        if mode == '--query-evidence-lifecycle' and suffix == 'LIFE':
+            assert source.count('window_s = 180') == 1
+            source = source.replace('window_s = 180', 'window_s = 600')
         ast.parse(source)
         (out / ('monitor-' + suffix + '.py')).write_text(source)
 (C / '.cache/p5-closure-20261123/configure_causal_observer_runs_20261125.py').write_bytes(Path(__file__).read_bytes())

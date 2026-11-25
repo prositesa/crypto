@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "actual_gid": 1000, "scope": "One actual stat/JSON boundary with real mode/content/inode changes", "native_Root_profile_capture_or_process5665_cause_claim": false}
+test_actual_tuple_json_list_preserves_all_guards (__main__.StatJSONBoundaryControl.test_actual_tuple_json_list_preserves_all_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.097s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T09:28:22.818081+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61956, "steps": {"snapshot": {"exit": 0, "seconds": 83.1, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "run": {"exit": 0, "seconds": 0.6, "tail": ""}}}
+GREEN DIAG-P6-R5-STAT-BOUNDARY-6648-X86-20261125: run

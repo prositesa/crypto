@@ -1,0 +1,594 @@
+{
+  "kind": "PR221_QUALIFIED_COMPONENT_DEPLOYMENT_AND_TARGETED_PUBLIC_DATA_REPAIR_DELIVERY",
+  "status": "COMPONENT_DELIVERED_WITH_SYNC_AND_PROVIDER_GAPS",
+  "qualified_head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "pr": 221,
+  "pr_head": "fb47a246e7a3aa5b191451e9e4b7d01f842a8d7e",
+  "ordinary_merge_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "source_blobs": [
+    {
+      "qualified_git_commit": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "repository_path": "deploy/router/venues.py",
+      "git_blob": "0720994de0b3a752bd25d8d336db0ec504fd87c2",
+      "materialized_binding": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\final-source\\venues.py",
+        "bytes": 146564,
+        "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0"
+      }
+    },
+    {
+      "qualified_git_commit": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "repository_path": "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "git_blob": "ef30e55bc195e299d8bb9432d8d4d3e5acda8e14",
+      "materialized_binding": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\final-source\\test_venues_okx_funding_patch.py",
+        "bytes": 15649,
+        "sha256": "d9d5c2ca0765a86ff3a7012b399ed2c6b8a098db33b5b00dc3e03ea492b78762"
+      }
+    }
+  ],
+  "qualification": [
+    {
+      "label": "QUAL-OKX-4344AD-X86-A",
+      "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "target": "x86",
+      "leg": "A",
+      "status": "GREEN",
+      "clean_and_unchanged": true,
+      "frozen_removed_observed_locally": true,
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKX-4344AD-X86-A\\result.json",
+        "bytes": 1607,
+        "sha256": "d8937c882e84a0647e6fd663af10aa01ff268244e29c225a4c31a83f9fe7ca5e"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OKX-4344AD-X86-A.json",
+        "bytes": 1379,
+        "sha256": "7ae50c622cf6c721007ea47a1671bc1127c7731fe9fedff29a991063e2459d5a"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OKX-4344AD-X86-A.zip",
+        "bytes": 6737,
+        "sha256": "85db25d0c59087112c0fc38dd0a304c2c7d3be54faf81970d6eba5b7134b7932"
+      },
+      "archive_crc_verified": true,
+      "archive_members": 12
+    },
+    {
+      "label": "QUAL-OKX-4344AD-X86-B",
+      "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "target": "x86",
+      "leg": "B",
+      "status": "GREEN",
+      "clean_and_unchanged": true,
+      "frozen_removed_observed_locally": true,
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKX-4344AD-X86-B\\result.json",
+        "bytes": 1631,
+        "sha256": "bc9811e2540699eac0309902ce7546626dddc28628d5e0b700b0d21cb63606ef"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OKX-4344AD-X86-B.json",
+        "bytes": 1428,
+        "sha256": "7039ec537e3cc0ee27d0d524d00ed313a3f6d4ea596d13f06476422b87aab911"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OKX-4344AD-X86-B.zip",
+        "bytes": 6963,
+        "sha256": "92afbdb9cf8648c936ba811c17da3d37c2fa86b7efd783aea018f5f28a8bf2f3"
+      },
+      "archive_crc_verified": true,
+      "archive_members": 12
+    },
+    {
+      "label": "QUAL-OKX-4344AD-NATIVE-A",
+      "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "target": "test3",
+      "leg": "A",
+      "status": "GREEN",
+      "clean_and_unchanged": true,
+      "frozen_removed_observed_locally": true,
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKX-4344AD-NATIVE-A\\result.json",
+        "bytes": 1676,
+        "sha256": "cdf79d6677989ba40eb44c6ece936cb0ca8010b1379a33d1ad6386af2ff218d2"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OKX-4344AD-NATIVE-A.json",
+        "bytes": 1633,
+        "sha256": "b89e1df6e22d235495cbf4ca8eda39b29d026ee3ca89d6dfce10be334ea29702"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OKX-4344AD-NATIVE-A.zip",
+        "bytes": 9153,
+        "sha256": "5233653eecc0520ce43bf25545607d4e5b045474e0abb46d90cb8a1a9527e481"
+      },
+      "archive_crc_verified": true,
+      "archive_members": 15
+    },
+    {
+      "label": "QUAL-OKX-4344AD-NATIVE-B",
+      "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+      "target": "test3",
+      "leg": "B",
+      "status": "GREEN",
+      "clean_and_unchanged": true,
+      "frozen_removed_observed_locally": true,
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKX-4344AD-NATIVE-B\\result.json",
+        "bytes": 1700,
+        "sha256": "3caaece53ffbaafa50d18c82d4fcbab97fe2ade8dbf47c157b0760430e0f1b7b"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OKX-4344AD-NATIVE-B.json",
+        "bytes": 1686,
+        "sha256": "56a6277d7a1deb02d31c658c5b94c5fb643a57e4e4a205e4894fc112d8a91153"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-OKX-4344AD-NATIVE-B.zip",
+        "bytes": 11008,
+        "sha256": "f21525d56ca4afd229f2b20bb4525ed676501b2ce399b9fc0bc2d1e3bc6529ab"
+      },
+      "archive_crc_verified": true,
+      "archive_members": 15
+    }
+  ],
+  "independent_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\review-4344ad8.json",
+    "bytes": 10111,
+    "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867"
+  },
+  "independent_component_deployment_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\component-deployment-review-r41.json",
+    "bytes": 10647,
+    "sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37"
+  },
+  "independent_final_data_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\component-data-repair-review-r41.json",
+    "bytes": 13112,
+    "sha256": "445623d2aeb36cd0e56c3f28013ca7f260731f324311799d1d4960ea35c65e92"
+  },
+  "original_overall_result": {
+    "qualified_head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+    "source_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+    "source_review_sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+    "all4_qualification_evidence": "Previously verified exact-head x86 A/B and dedicated test3 A/B GREEN/clean/removed frozen inputs reused; no source input changed or new qualification is claimed.",
+    "component_deployment_review_sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37",
+    "original_r41_code": 1,
+    "original_per_entry_success": "venues: deployed to /data/archive/venues.py",
+    "later_sync_failure": "OPEN: missing registered unrelated DIAG-P7-NAMESPACE-OLD-COST-E919-X86-20261125 WIP directory",
+    "refused_local_deletions": 181980,
+    "router_drift_files": 5,
+    "whole_phase_acceptance": "OPEN"
+  },
+  "actual_targeted_fetch": {
+    "argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "sole_actual_executor": "/root/recorder_health_review",
+    "tool_session": 24941,
+    "tool_chunk": "de18a5",
+    "actual_start_utc": "2026-11-25T12:29:27.601924+00:00",
+    "actual_end_utc": "2026-11-25T12:43:26.458081+00:00",
+    "elapsed_host_seconds": 838.8561607,
+    "actual_SSH_and_tool_exit": 0,
+    "actual_stdout": "okx: complete\n",
+    "stdout_bytes": 14,
+    "stderr_bytes": 0,
+    "bounds_retained": "Connect20s, remote1800s/kill-after2, host1860s. Original one-writer/rate/free-space/HTTP/resume/integrity/durability protections unchanged.",
+    "outcome_oracle": "Command0/complete is not used alone: actual published monthly files/ledger/checkpoint/log and before-after observations below establish the bounded component result."
+  },
+  "observed_funding_outcome": {
+    "normal_kind": "VENUES_FUNDING_BOUNDED_READONLY",
+    "actual_normal_capture_exit": 0,
+    "observed_ms": 1795610858487,
+    "full_original_funding_schema_fields": 20,
+    "stable_metadata_at_read": true,
+    "manifest_summary_hash_matches": true,
+    "malformed_manifest_and_ledger_rows": 0,
+    "candle_manifest_hash_unchanged": true,
+    "funding_manifest_rows": {
+      "before": 1788,
+      "after": 1906
+    },
+    "funding_ledger_rows": {
+      "before": 1788,
+      "after": 1906
+    },
+    "new_monthly_keys": {
+      "before": 0,
+      "after": 118,
+      "new_unique": 118,
+      "month": "2022-01",
+      "comparison_complete": true,
+      "key_metadata_and_presence_scan_untruncated": true
+    },
+    "physical_known_path_and_ledger_size_matches": 118,
+    "missing_or_unverified_in_these118": 0,
+    "checksum_scope": "All118 new known monthly paths were stat-observed with ledger-size match; only2 new small files were directly fully read and compared by MD5/SHA with ledger Content-MD5 policy. This does not assert complete checksumming/ZIP replay of all118.",
+    "new_direct_full_checksum_samples": [
+      {
+        "key": "okx/funding/1INCH-USDT-SWAP/1INCH-USDT-SWAP-fundingrates-2022-01.zip",
+        "bytes": 701,
+        "md5": "80b8c2c7d6cb4bbc19424d0138b0f855",
+        "stable_regular_complete_read": true,
+        "matches_ledger_bytes_MD5_and_content_md5_policy": true
+      },
+      {
+        "key": "okx/funding/AAVE-USDT-SWAP/AAVE-USDT-SWAP-fundingrates-2022-01.zip",
+        "bytes": 716,
+        "md5": "9bb883b194ea445c89d93292c1e0ea78",
+        "stable_regular_complete_read": true,
+        "matches_ledger_bytes_MD5_and_content_md5_policy": true
+      }
+    ],
+    "prior_direct_preservation_samples": {
+      "count": 2,
+      "old_keys": [
+        "okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+        "okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip"
+      ],
+      "full_SHA256_MD5_bytes_and_fixed4096_prefix_equal_to_actual_r16": true,
+      "nonshrink_and_stable_at_read": true,
+      "scope": "Direct preservation proof is limited to these2 complete small files and their recorded prefixes, not all1788 prior archives."
+    },
+    "listing_checkpoints": {
+      "2021-10": {
+        "queried_families": 112,
+        "returned_monthly_files": 0
+      },
+      "2021-11": {
+        "queried_families": 120,
+        "returned_monthly_files": 0
+      },
+      "2021-12": {
+        "queried_families": 124,
+        "returned_monthly_files": 0
+      },
+      "2022-01": {
+        "queried_families": 124,
+        "returned_monthly_files": 118
+      }
+    },
+    "coverage_interpretation": "The recorded listing passes returned0 files for the three2021 months and118 January2022 monthly files. These facts do not establish provider-wide nonexistence/unrecoverability, all-family coverage, all intra-month timestamps, or whole historical completion. A listing checkpoint alone is plan evidence; actual118 materialized path/ledger results are separately observed."
+  },
+  "bounded_log_crosscheck": {
+    "baseline_append_fully_observed": true,
+    "same_log_inode": 46662465,
+    "baseline_offset": 2346111,
+    "append_bytes": 1300,
+    "rendered_all_observed_lines_UTF8_length_matches1300_bytes": true,
+    "recorded_funding_result": "1906/1906 files, ok118, skip1788",
+    "recorded_targeted_pass": "fetch finished in760s,750 requests",
+    "observed_50025_occurrences_in_only_this_append": 0,
+    "scope": "No50025 claim is limited to the complete1300-byte appended log interval. No global historic absence, bandwidth benchmark, or direct proof of other logged OI files is inferred."
+  },
+  "final_actual_owner_state": {
+    "actual_capture_exit": 0,
+    "tool_chunk": "45134a",
+    "observed_ms": 1795610901715,
+    "source9568_stable_bytes": 146564,
+    "start_script685b_and_restart34b_held": true,
+    "enabled": [
+      "okx",
+      "bybit",
+      "kraken"
+    ],
+    "unknown_enabled_tokens": [],
+    "loop": {
+      "pid": 15970,
+      "birth_ticks": 34197984,
+      "uid": 1000,
+      "ppid": 1,
+      "sid": 15970,
+      "pgrp": 15970,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "same_birth_as_prior_post_and_at_recheck": true,
+      "actual_FD4_FLOCK_dev": 66304,
+      "actual_FD4_FLOCK_inode": 46662467
+    },
+    "known13_workers": "All13 tape+7public+5XV remain PRESERVED at the bounded final observation, including tape14050. No process census or continuous-health claim.",
+    "work_resource": "Text16582 remains and its /proc stat was absent at this read; UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM. No free-resource or pidfd physical-join claim."
+  },
+  "preserved_failed_observations": [
+    {
+      "capture": "normal funding post1",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "36f75e9c058fcbc0a9c3bbbe66dadfebc25dba2a527985027d4f1ce5628248d0"
+    },
+    {
+      "capture": "normal funding post2",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "2b3b2772237f89a64f7b223ca653e7febbd92186418582c9247aa0a1c4b27e71"
+    },
+    {
+      "capture": "normal funding post3",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "086e325fb95e73ea4de6d1a43932612d98a6ba60376aae79fc80c16aeb2e2b97"
+    }
+  ],
+  "scope_and_open_obligations": [
+    "Original r41 whole-command/machine/tool EXIT1 and unrelated post-sync E919 failure remain OPEN, along with recorded refusal181980/drift5/global-phase obligations. This report creates no cosmetic overall0, waiver, old-source replay or unowned cleanup authority.",
+    "Three2021 months remain without returned monthly files; January124 queried families versus118 files is not all-family proof. Provider publication/nonexistence/recoverability and broader user full-history coverage are not closed by this component outcome.",
+    "Only2 new complete-file MD5 samples and2 prior complete-file preservation samples are directly verified here;118 size/ledger matches and1906 published-plan rows do not become all-file checksums, archive-wide preservation, replayed fsync/CRC, or total market data coverage.",
+    "Three prior124 captures and all diagnostic uncertainty remain genuine failed observations; later normal post4 success does not explain or retroactively relabel them.",
+    "Known13 workers/new loop/source snapshots are point observations, not continuous health, process census or physical joining of old88/16582. Data and owner packets deliberately have separate scopes.",
+    "No current/live freshness, instantaneous futures positions, all exchange feeds, full history100%, MONITOR/Deribit recurrence, bandwidth performance or whole-phase acceptance is claimed.",
+    "Reviewer inspected only local receipts/packets/bindings and wrote this cache report. No source edit, new test/gate or review replay, workflow/fetch execution, SSH/probe/provider request, signal, active metadata or production effect was performed."
+  ],
+  "sole_execution_lease": {
+    "active": false,
+    "terminal_completed": true,
+    "owner": "/root/recorder_health_review",
+    "binding": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\deployment-execution-owner.json",
+      "bytes": 1551,
+      "sha256": "9e4c3bf2ac62da074a1c0e7a284ee1fb7effe429660b8deeab450b7881ff50b9"
+    }
+  },
+  "original_failure_and_all_attempts_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\execution-terminal-artifact-index.json",
+    "bytes": 121210,
+    "sha256": "8aec57b9fb94fe64452a6105e5a308b5a5f95d966cdd092f1fed6a756b62f996"
+  },
+  "diagnostic_package": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OKX-FUNDING-TERMINAL-DIAGNOSTICS-20261125.zip",
+    "bytes": 270352,
+    "sha256": "f258e4a74196a71c84dec4a77dcec3e4386bbf29eeba11648d5e7c3937a22b86",
+    "crc_verified": true,
+    "six_runs": [
+      {
+        "label": "DIAG-OKX-FUNDING-DB7782-X86",
+        "head": "db7782fa0e68b932f4b825e847fca39ff51afecd",
+        "exit": 1,
+        "outcomes": {
+          "failed": 4
+        },
+        "causal_credit": false
+      },
+      {
+        "label": "DIAG-OKX-FUNDING-ROUTING-20261125-X86",
+        "head": "2304f3333164d23570dc33333ce5093e2cd0a126",
+        "exit": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "causal_credit": false
+      },
+      {
+        "label": "DIAG-OKX-FUNDING-TEN-NEGATIVE-20261125-X86",
+        "head": "2304f3333164d23570dc33333ce5093e2cd0a126",
+        "exit": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "causal_credit": false
+      },
+      {
+        "label": "DIAG-OKX-FUNDING-TEN-NEGATIVE-R2-20261125-X86",
+        "head": "2101279fa62b5114995b88654d2575d3e41a60f7",
+        "exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "causal_credit": true
+      },
+      {
+        "label": "DIAG-OKX-FUNDING-OUTCOME-POSITIVE-20261125-X86",
+        "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+        "exit": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "causal_credit": false
+      },
+      {
+        "label": "DIAG-OKX-FUNDING-OUTCOME-TEN-NEGATIVE-20261125-X86",
+        "head": "b9f7b500450d9655aac10183875eae06f09c4a87",
+        "exit": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "causal_credit": true
+      }
+    ]
+  },
+  "supplemental_legacy_archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\venues-legacy-956880684144-20261125-original.zip",
+      "bytes": 99345,
+      "sha256": "02b4b17b30886d9e8a89d00e0c02268dc8676254983bfecad75feda4d51aa019",
+      "crc_verified": true,
+      "members": 20
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\venues-legacy-956880684144-20261125-batch-expectation-variant.zip",
+      "bytes": 99558,
+      "sha256": "353754ff79c49502fc6482383a550d4bc366cf339833ec97a64776e3ea39cc81",
+      "crc_verified": true,
+      "members": 20
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\venues-legacy-956880684144-terminal-packet.zip",
+      "bytes": 209191,
+      "sha256": "8f7b078dbc98d6c138259a2111fa70769fea0d463878f361c561d77592447ffa",
+      "crc_verified": true,
+      "members": 11
+    }
+  ],
+  "prior_oi_delivery_archive_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\OI-RECOVERY-FINAL-DELIVERY-20261125.zip",
+    "sha256": "bcc842d37be1db49ff71c5219bd6da3c5311ffe9b95ebdf53cd41002d97215ef",
+    "cleanup_proof_sha256": "b75882f41dc3967383a8157ddf64f2ccea74f5da9af5fa2ae7f853bf645d7f8f",
+    "duplicated_in_this_delivery": false
+  },
+  "final_package_and_owned_worktree_cleanup": "PENDING_SEPARATE_BYTE_CRC_ARCHIVE_AND_ROOT_DOC_MERGE_INSTRUCTION",
+  "artifact_bindings": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\merge-221-proof.json",
+      "bytes": 576,
+      "sha256": "26ee60ff36ddf0f4eb9900f7b75e88118edaf2427716c8057eb84236de398b5a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\all-four-qualification-bindings.json",
+      "bytes": 1526,
+      "sha256": "1fefba504060e384e81123f644e6a784592e473c1f298e4093904c5c0165b577"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\qualified-release.json",
+      "bytes": 2581,
+      "sha256": "4e7886543961df10e063a357210bf35eade15a09702db77cdd482a47779a35a4"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\qualified-release.pending.json",
+      "bytes": 2557,
+      "sha256": "691378ffdc799b336c2df47f97b563063f8fb86cf3ed25ec88085229102f705d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\review-4344ad8.json",
+      "bytes": 10111,
+      "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\metadata-activation-review.json",
+      "bytes": 10557,
+      "sha256": "f755f1f15ad9112e2a21c997118213dfd8efaf36784aa13ff0f487f6947b93cd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\metadata-activation.json",
+      "bytes": 596,
+      "sha256": "ded3e3595396f595ccbda5b1d81d81fd94f922a93f754f90549d732affe1477f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\deployment-recovery-review-r16.json",
+      "bytes": 8787,
+      "sha256": "6850d7bfdf09571fd0ec301df23cc1c105382c355976300e882e37a2533a3e91"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\owner-preflight-recovery-review-r23.json",
+      "bytes": 8210,
+      "sha256": "afec600c966cc48a5fb179f8b1bd963dd9642b879b11050593f43dc27000ec00"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\stage-trace-preparation-review-r23.json",
+      "bytes": 6753,
+      "sha256": "ce488f409626c2c943f09b40b8c63f96b6900633f5b39ddf5e8edd55197b58cb"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\funding-substage-trace-preparation-review-r23.json",
+      "bytes": 7328,
+      "sha256": "ab4c11838261d91fad2f31cac55393e90e64dbed06c11ed47638b8919fdea86e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\funding-observer-review-r23.json",
+      "bytes": 8581,
+      "sha256": "d91b009f9cfe3cf406618b999328a542ffa0a62c626b09ae8ea40158dac266e1"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\component-deployment-review-r41.json",
+      "bytes": 10647,
+      "sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\component-data-repair-review-r41.json",
+      "bytes": 13112,
+      "sha256": "445623d2aeb36cd0e56c3f28013ca7f260731f324311799d1d4960ea35c65e92"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r16-deployment-result.json",
+      "bytes": 1520,
+      "sha256": "efe0c293ca12a7bc41cf7a3428c7adc0f45ae85e6fcb2284679808dd4143e8a1"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r16-tool-terminal-receipt.json",
+      "bytes": 2165,
+      "sha256": "d0665e8040b4c4a5e935164c6513285bca3be761d6cf91745699fb81b257b5a5"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r16-failure-state.json",
+      "bytes": 8750,
+      "sha256": "7d12565e13549c0f6f9388c217d8101c4ccc8cb3cbe0f9dd9ccba042f4db284a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-deployment-result.json",
+      "bytes": 1931,
+      "sha256": "6540860418a6ce448f652ca37c8840b64df73bfb33a65cbab8b2a458533f51cf"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-tool-terminal-receipt.json",
+      "bytes": 1945,
+      "sha256": "906715ee581ee4550871973dc4ca786d43f92eae4ab67c5db0f75e4656e98872"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r41-failure-state.json",
+      "bytes": 7630,
+      "sha256": "bd6918028306b9dd5844d46bfcb07bce53f4e4846c747abe63316e2a15443946"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\targeted-fetch-r41-1-outcome-proof.json",
+      "bytes": 25216,
+      "sha256": "436a3ff762527842c302afa04e137c48d999f2848bb438caac7e29169b89420c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\targeted-fetch-r41-1-result.json",
+      "bytes": 1466,
+      "sha256": "bf9273247746c4f45fc22713f9f9b4ce5b31bb887827c572e184f759962e6c59"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\targeted-fetch-r41-1-tool-terminal-receipt.json",
+      "bytes": 1391,
+      "sha256": "be37a1f37f991431ec93777e61b99f7c887107070853497c3bc12dfe6028ff6f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\execution-terminal-artifact-index.json",
+      "bytes": 121210,
+      "sha256": "8aec57b9fb94fe64452a6105e5a308b5a5f95d966cdd092f1fed6a756b62f996"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\final-source-bindings.json",
+      "bytes": 1134,
+      "sha256": "af0f570225d1f07cb52bbfe60c03e8d5eca8fc226286f5bc84b5d553fd66a09a"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\terminal-diagnostics-archive.json",
+      "bytes": 1746,
+      "sha256": "65b06c7230ae0b7b50354383d1ce743c2072e5dadcc20764d9230fdfaab78df7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\coordination-readonly-audit.json",
+      "bytes": 11972,
+      "sha256": "3a8fca1474c8732be58918c43069c06e6980716ead16d025a4df5733e0db6f15"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\deployment-execution-owner.json",
+      "bytes": 1551,
+      "sha256": "9e4c3bf2ac62da074a1c0e7a284ee1fb7effe429660b8deeab450b7881ff50b9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\deployment-execution-owner.pre-terminal.json",
+      "bytes": 882,
+      "sha256": "e1ce2ca12606cb15c5ca6a3e3a4a721ea80e5ab0a683f887aedf2618cb9dd997"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\delivery-preparation-1-result.json",
+      "bytes": 581,
+      "sha256": "d334a1b58711446596d6ca585e7480cb87f23430ef47924ef9f029f007124857"
+    }
+  ]
+}

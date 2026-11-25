@@ -1,0 +1,158 @@
+{
+  "head": "9eb246272de2fa31d1d511223f1b52499b4d3b7e",
+  "archive_sha256": "da69501c87d75671a1c6526c1dd2fab3944953d508cc443d97e149e2e162359e",
+  "rows": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+      "kind": "failed",
+      "fingerprint": "b5a09e50e38be15827cb4b3d3bb7620e68a1b176d66af2acf208f32cdfd769a1",
+      "lines": [
+        "E   AssertionError: assert <SettingsVerdict.NOT_SENT: 'NOT_SENT'> is <SettingsVerdict.READY: 'READY'>",
+        "E    +  where <SettingsVerdict.NOT_SENT: 'NOT_SENT'> = SettingsOutcome(verdict=<SettingsVerdict.NOT_SENT: 'NOT_SENT'>, code=<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>, leverage=None, writes=(<WriteOperation.LEVERAGE: 'LEVERAGE'>,)).verdict",
+        "E    +  and   <SettingsVerdict.READY: 'READY'> = SettingsVerdict.READY"
+      ]
+    }
+  ],
+  "source_code_equivalent_to_current_root": true,
+  "classification": "ACTUAL_FAILURE_INPUT_NOT_REPAIR_OR_PHASE_ACCEPTANCE"
+}

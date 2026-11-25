@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "67024f2cf346906951bacb0e466b91762496e36b",
+  "p5_root_head": "47c85d1bc65a7315b40018497900da64a33bfd38",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -18,7 +18,7 @@
   "data_deploy": "SUCCESS official R4 attempt17/exit0; all8 selfchecks; exact8remoteSHA/sixactualOSFLOCK workerpairs/newstoredstream+ratio progress verified through14:23UTC",
   "p5_financial_source": "9615cbd6b75d95ee028d145960230a5864ae071c / product073fd085c37f4dde74d0836b60bba77615215c2d",
   "p5_financial_review": "Exactec2 SAME source C0fc2a6b26; source only, original runtime diagnostics RED",
-  "main_pointer_head": "2fd5dfaa20d8c88a503ff7af3b7e7ceac5f87802",
+  "main_pointer_head": "ca5dbae83c4cb9b93dc91cd8058ecd59d94e860c",
   "data_deploy_queue": ".cache/integration/public-market-20261124/official-deploy-654a-r4-queue.json",
   "p5_financial_source_owner": "public_history completed clean8f519/allleasesreleased; no source job",
   "p5_financial_integrated": "9615+controlledcrossc5af into Rootd43 ordinarily, C0bb30/guardd117/causal2550 bounded; fullcombined qualificationOPEN",
@@ -29,7 +29,7 @@
   "data_deploy_queue_started": "2026-11-24T13:14:22.241835+00:00",
   "data_deploy_session": "76691 TERMINAL EXIT0; no active Root data queue",
   "p5_next_source": "Coretest-only initialSETTING_LEVERAGE SYSTEM capture +exacthot-substage spans; claim/sync/C0/static beforeRootruntime, no sourceperffix/Clock/safety change",
-  "updated_utc": "2026-11-25T12:34:55.544659+00:00",
+  "updated_utc": "2026-11-25T13:03:54.991822+00:00",
   "p5_guard_collection": "f5fe exact shared affected x86B71GREEN/2.30s/A[]/archive6694fc1f/clean+ownedfreezeremoved; exact test974422ef releasedP6; no source/product waiver",
   "last_normal_sync": "70501 TERMINAL LOCK_HELD; no bypass",
   "core_baseline_capture": {
@@ -113,7 +113,7 @@
   "p5_carrier_pr": {
     "number": 216,
     "url": "https://github.com/prositesa/crypto/pull/216",
-    "head": "1449b4dedca11aeb8f9ae2117d97859933453ba0",
+    "head": "47c85d1bc65a7315b40018497900da64a33bfd38",
     "draft": true,
     "merged": false,
     "mergeable_observed": false,
@@ -187,7 +187,7 @@
     "scope": "DIAGNOSTIC_NOT_QUALIFYING",
     "results_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\consume-partition-terminal-20261125\\results.json"
   },
-  "p5_live_runtime_jobs": 1,
+  "p5_live_runtime_jobs": 0,
   "p5_current_A66": {
     "label": "P5-CURRENT-ca81e1-A",
     "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
@@ -2978,13 +2978,18 @@
     "load_complete": false
   },
   "p5_result_sync": {
-    "session": 79794,
+    "session": 65515,
     "terminal": true,
     "exit": 0,
-    "attempt": 3,
-    "completed_utc": "2026-11-25T11:13:11.833919+00:00",
-    "progress_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\sync-functional-collector-terminal-20261125\\progress.json",
-    "full_alignment_or_deployment": false
+    "attempt": 11,
+    "job": "sync-publish-pair-terminal-20261125",
+    "router": "UNREACHABLE_TIMEOUT",
+    "up": 5765,
+    "down": 0,
+    "conflicts": 0,
+    "skipped": 54437,
+    "refused_deletions": 184836,
+    "broader_alignment_or_deployment": false
   },
   "p5_setting_model_union": {
     "base": "f808ca3d8984d5fab41b70da134597673d59ca99",
@@ -17258,15 +17263,15 @@
     "owned_frozen_removed": true
   },
   "p5_sync_current": {
-    "session": 65515,
-    "job": "sync-publish-pair-terminal-20261125",
-    "progress": {
-      "utc": "2026-11-25T12:11:15.914359+00:00",
-      "state": "RUNNING_OFFICIAL_SYNC",
-      "attempt": 6
-    },
+    "session": 77933,
+    "job": "sync-merged-gate-terminal-20261125",
     "terminal": false,
-    "no_duplicate_watcher": true
+    "no_duplicate_watcher": true,
+    "progress": {
+      "utc": "2026-11-25T13:01:27.757426+00:00",
+      "state": "RUNNING_OFFICIAL_SYNC",
+      "attempt": 1
+    }
   },
   "p5_consume_diag_preparation": {
     "base": "f6f3d5d92a7bb87f5ee0540419cf14748af77e69",
@@ -17298,8 +17303,12 @@
   "p5_merged_affected_B": {
     "head": "9eb246272de2fa31d1d511223f1b52499b4d3b7e",
     "label": "P5-MERGED-9eb246-B",
-    "state": "RUNNING_HANDLE_CONFIRMED",
-    "session": 41971
+    "state": "TERMINAL_RED_ARCHIVED_OWNED_CLEANUP",
+    "passed": 2004,
+    "failed": 38,
+    "runner_seconds": 1763.1,
+    "archive_sha256": "da69501c87d75671a1c6526c1dd2fab3944953d508cc443d97e149e2e162359e",
+    "results_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\merged-affected-B-20261125\\terminal-summary.json"
   },
   "p5_consume_diag_static": {
     "head": "2a847f89ff6b03e3377d32b62cac8965a816bc2d",
@@ -17320,5 +17329,45 @@
     "pfs_blob": "8cd123e89e044543dbcfb6bf875f78530deefd99",
     "original_refusal": "PAPER_ECONOMIC_OPERATION_REVOKED",
     "product_source_held": true
+  },
+  "p5_first_refusal_diagnostic_preparation": {
+    "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+    "base": "2a847f89ff6b03e3377d32b62cac8965a816bc2d",
+    "clean": true,
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\consume-diagnostic-20261125",
+    "branch": "codex/p5-consume-partition-20261125",
+    "paths": [
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "8d4623e7145402b014fd7d55038411c4c568e5dc75a483e9436ace4f5409f797"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "sha256": "c3c933cce0466ceefbb73dea99795aebd69c775d4fb310a3b24851c5cf80b012"
+      }
+    ],
+    "manifest_sha256": "66d654f594bff1f96a47d12bbdffe5171445d43b479e6e34f0807056754a5e17",
+    "direct_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\economic-guard-operands-diagnostic-20261125\\root-direct-review.json",
+    "scope": "DIAGNOSTIC_ONLY_NEVER_MERGE",
+    "runtime": false
+  },
+  "p5_first_refusal_diag_static": {
+    "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+    "exit": 0,
+    "archive_sha256": "7167c2559806646a0031392235fc24dcff78670b9007803000928da3b86167e1",
+    "owned_frozen_removed": true
+  },
+  "p5_parallel_red_repair_claim": {
+    "head": "47c85d1bc65a7315b40018497900da64a33bfd38",
+    "static_owner": "p5_static_closure_current",
+    "settings_owner": "p5_system_source_reuse",
+    "scope": "CACHE_ONLY_NO_AUTHOR_RUNTIME",
+    "actual_packets": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\merged-affected-B-20261125"
+  },
+  "p5_first_refusal_diag_run": {
+    "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+    "label": "DIAG-P5-GUARD-ea5e6f-NB",
+    "state": "CLAIMED_PREPARED_NOT_DISPATCHED",
+    "config": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-first-refusal-runs-ea5e6f-20261125\\NB.json"
   }
 }

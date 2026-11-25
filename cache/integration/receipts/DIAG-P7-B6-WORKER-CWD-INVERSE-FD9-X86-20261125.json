@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+ "label": "DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125",
+  "--",
+  "-c",
+  "/work/pyproject.toml",
+  "-s",
+  "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T13:06:00Z",
+  "head": "fd9b3f18bfb9e84ee78156741753b57f063bf77c",
+  "tree": "2323fdba633de936b56d13200d4fc731d3814f21",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "a5481d174c8c22179e9f6ad1284f8809cc9e1680be2bf867dcec7c27ba5309c0"
+ },
+ "after": {
+  "utc": "2026-11-25T13:07:38Z",
+  "head": "fd9b3f18bfb9e84ee78156741753b57f063bf77c",
+  "tree": "2323fdba633de936b56d13200d4fc731d3814f21",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "a5481d174c8c22179e9f6ad1284f8809cc9e1680be2bf867dcec7c27ba5309c0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125: pytest-B: 5 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 494224
+}

@@ -1,0 +1,64 @@
+{
+  "status": "RED",
+  "AST": "GREEN3",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_b6_worker_cwd.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_spawn_helper.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\scripts\\linux_si9_root_control.py"
+      ],
+      "exit": 0,
+      "started": "2026-11-25T13:00:49.162360+00:00",
+      "ended": "2026-11-25T13:00:49.213778+00:00",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-worker-cwd-source-20261125\\static-r1\\check-1.txt",
+      "sha256": "08c8d9e6e870cfbd908a47a20ab036a78f282c8b459086f3c01cc8559f610430"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_b6_worker_cwd.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_spawn_helper.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\scripts\\linux_si9_root_control.py"
+      ],
+      "exit": 0,
+      "started": "2026-11-25T13:00:49.213842+00:00",
+      "ended": "2026-11-25T13:00:49.253612+00:00",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-worker-cwd-source-20261125\\static-r1\\check-2.txt",
+      "sha256": "b29bb49b7eb4157f88ca1b5293fe138f97e0ca3147bbb445b0635d016950d413"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-worker-cwd-source-20261125\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_b6_worker_cwd.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\tests\\unit\\deploy\\test_brain_spawn_helper.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-b6-worker-cwd-20261125\\scripts\\linux_si9_root_control.py"
+      ],
+      "exit": 1,
+      "started": "2026-11-25T13:00:49.253653+00:00",
+      "ended": "2026-11-25T13:00:55.769119+00:00",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-b6-worker-cwd-source-20261125\\static-r1\\check-3.txt",
+      "sha256": "cd0fad061fd2973c4d0d4d0816167a4230caf9230906477719dad192fb5ad38f"
+    }
+  ],
+  "files": {
+    "tests/unit/deploy/test_brain_b6_worker_cwd.py": "5a4e626a1eb2301652c0a6590aa0ce84345c7460eb912c865d466623fb9d76ea",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "cd14514e396145e8da323666e0fc15489ab783cd0629baef3a5f73cc6861f409",
+    "scripts/linux_si9_root_control.py": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930"
+  },
+  "runtime_executed": false
+}

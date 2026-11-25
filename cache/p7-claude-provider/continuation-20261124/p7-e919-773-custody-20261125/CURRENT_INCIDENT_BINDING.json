@@ -1,0 +1,97 @@
+{
+  "case": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125",
+  "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7",
+  "dev": 27,
+  "ino": 36966953,
+  "creation_identity_scope": "Unique current run+creation hash; reused dev/ino alone never identifies a case",
+  "receipt_terminal_exit": 3,
+  "receipt_source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "receipt_after_utc": "2026-11-25T12:50:08Z",
+  "verdict": "INFRA",
+  "qualification": "UNQUALIFIED",
+  "cleanup": "UNCONFIRMED",
+  "child_diagnostic": {
+    "role": "attestd",
+    "exception": "PermissionError",
+    "errno": 13,
+    "audit_frame": {
+      "file": "brain_credential_audit.py",
+      "function": "__enter__",
+      "line": 260
+    },
+    "wait_status": 256
+  },
+  "TTL_started": false,
+  "current_source_guard": {
+    "held": true,
+    "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "source_pack_sha256": "1cdab3f6d867b1aaf9ede4768128a6da311fc2259678a160876ed533f52499b1",
+    "inputs": {
+      "binding_sha256": "0c504491b672816b30588ba860df69d380cc51c3e8b70adb7ddae2f764fb36f3",
+      "source_pack_sha256": "1cdab3f6d867b1aaf9ede4768128a6da311fc2259678a160876ed533f52499b1",
+      "payload_pack_sha256": "ccf6dbfab7ba0b5f2547ee6fa1f4636184ef696320a5311647e68ee03c449009",
+      "source_files": 2890,
+      "sidecar_files": 14,
+      "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+      "source_sha256": "edacb20384053def0fda704e5f9a9f677fc7a1c56b2fdd1dac33560d707c1dca",
+      "root_control_source": {
+        "linux_gate.py": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+        "linux_si9_root_control.py": "0c831813e80164bc5ba0a127c0c1d6ba6ec6011d3721660c366ce28a2149b566"
+      },
+      "current_producer": {
+        "format": "linux-gate.release-native-inputs.v1",
+        "native_bundle": "UNBUILT_UNOBSERVED",
+        "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2"
+      }
+    }
+  },
+  "raw_current_evidence": {
+    "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125.json",
+      "sha256": "a470dcdf51c140c94a576471506fdb44cec4c0fe886b17e0a54b7062bb0aac62",
+      "bytes": 1211
+    },
+    "creation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\creation.json",
+      "sha256": "b6d6a7f711b93cbb507b30086dc64023fa08c839d10e13f27c97c0f37c1bbe12",
+      "bytes": 172
+    },
+    "source-guard.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\source-guard.json",
+      "sha256": "f22f87c8bdb63c476eb82810924117d5055e67af37240bf0a81da1cbf296de22",
+      "bytes": 1058
+    },
+    "summary.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\summary.json",
+      "sha256": "67926d77c2ed7ffb6d71503eb324c351a8649e95df37c4169a0e32ee411ddb1d",
+      "bytes": 798
+    },
+    "root-role.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\root-role.log",
+      "sha256": "a798f8de56886d005cc7ee521571214c59871afb94bb93bbf363364d0d59c3f5",
+      "bytes": 5317
+    },
+    "root-role-cleanup.log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\root-role-cleanup.log",
+      "sha256": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+      "bytes": 30
+    },
+    "precondition-census.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\precondition-census.json",
+      "sha256": "066b1a4e3c6c62e51f2d3b57e4a62eeb3dcf417f6b7b749d6d2b1f5830bc64e7",
+      "bytes": 2980
+    }
+  },
+  "not_a_fresh_remote_observation": true,
+  "currently_unknown": [
+    "namespace existence and current full identity",
+    "bootstrap/owner/uncertainty records and current named lock",
+    "all process/PID/birth/UID/session/ancestor/root rows",
+    "current prefix presence/identity",
+    "current DATA dev/ino/uid/gid/mode/xattrs and legacy before-record metadata",
+    "current physical absence or restored state"
+  ],
+  "no_old_case_process_DATA_ACK_decision_or_effect_facts_copied": true
+}

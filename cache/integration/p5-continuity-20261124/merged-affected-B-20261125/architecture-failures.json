@@ -1,0 +1,180 @@
+{
+  "head": "9eb246272de2fa31d1d511223f1b52499b4d3b7e",
+  "archive_sha256": "da69501c87d75671a1c6526c1dd2fab3944953d508cc443d97e149e2e162359e",
+  "rows": [
+    {
+      "id": "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+      "kind": "failed",
+      "fingerprint": "9efb6fec49165c95e3c4894aaaaf4a23cbf27194dd7f8fc7d28831393cf67c60",
+      "lines": [
+        "E   AssertionError: src/trader/adapters/binance/client.py",
+        "E   assert [Violation(path='src/trader/adapters/binance/client.py', line=335, rule='EXC-8', detail='signature construction outside the safe box'), Violation(path='src/trader/adapters/binance/client.py', line=1, rule='EXC-8', detail='inherited signing holder changed before migration')] == []",
+        "E",
+        "E     Left contains 2 more items, first extra item: Violation(path='src/trader/adapters/binance/client.py', line=335, rule='EXC-8', detail='signature construction outside the safe box')",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/binance/client.py',",
+        "E     +         line=335,",
+        "E     +         rule='EXC-8',",
+        "E     +         detail='signature construction outside the safe box',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/binance/client.py',",
+        "E     +         line=1,",
+        "E     +         rule='EXC-8',",
+        "E     +         detail='inherited signing holder changed before migration',",
+        "E     +     ),",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+      "kind": "failed",
+      "fingerprint": "c157a3e465c3b3c01dd09f983cba6056db8ab38b559e1c1c6700b65ce72e83e8",
+      "lines": [
+        "E   AssertionError: src/trader/adapters/binance/client.py:N [EXC-8] signature construction outside the safe box",
+        "E     src/trader/adapters/binance/client.py:N [EXC-8] inherited signing holder changed before migration",
+        "E   assert [Violation(path='src/trader/adapters/binance/client.py', line=335, rule='EXC-8', detail='signature construction outside the safe box'), Violation(path='src/trader/adapters/binance/client.py', line=1, rule='EXC-8', detail='inherited signing holder changed before migration')] == []",
+        "E",
+        "E     Left contains 2 more items, first extra item: Violation(path='src/trader/adapters/binance/client.py', line=335, rule='EXC-8', detail='signature construction outside the safe box')",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/binance/client.py',",
+        "E     +         line=335,",
+        "E     +         rule='EXC-8',",
+        "E     +         detail='signature construction outside the safe box',",
+        "E     +     ),",
+        "E     +     Violation(",
+        "E     +         path='src/trader/adapters/binance/client.py',",
+        "E     +         line=1,",
+        "E     +         rule='EXC-8',",
+        "E     +         detail='inherited signing holder changed before migration',",
+        "E     +     ),",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "26d7a83440258b156844f6296fbc0d7bb9ed399a9981fe59aa205a9d3e9703bd",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/risk/paper_config.py:N [IMP-3] _typeshed: no installed distribution provides it'] == []",
+        "E",
+        "E     Left contains one more item: 'src/trader/risk/paper_config.py:N [IMP-3] _typeshed: no installed distribution provides it'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/risk/paper_config.py:N [IMP-3] _typeshed: no installed '",
+        "E     +     'distribution provides it',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "0e14f399885856c5e7dfdd6394d6b9744dd24cc9e17d46e82e53e3bc1251efe4",
+      "lines": [
+        "E   assert [\"tests/unit/service/test_native_paper_market_delivery.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+        "E",
+        "E     Left contains one more item: \"tests/unit/service/test_native_paper_market_delivery.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'tests/unit/service/test_native_paper_market_delivery.py:N [ENC-3] '",
+        "E     +     \".read_text(): encoding 'ascii'\",",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "kind": "failed",
+      "fingerprint": "3c98753fd252fb0ce4891b97f88e08aedbcb4f2be79b7927521430aee760d984",
+      "lines": [
+        "E   AssertionError: assert ['trader/admin/native_configuration.py:N [SCOPE-EMPTY] module in an empty package'] == []",
+        "E",
+        "E     Left contains one more item: 'trader/admin/native_configuration.py:N [SCOPE-EMPTY] module in an empty package'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'trader/admin/native_configuration.py:N [SCOPE-EMPTY] module in an empty '",
+        "E     +     'package',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "fingerprint": "b41b3128f87f3fa3c6d3c23085faa6346778d2cfa54a22c17c35cc85b10d2f76",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader', 'src/trader/risk/native_paper.py:N [HYG-2] mutable global _SYSTEM_ACTOR_OPERATIONS', 'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level', 'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR', 'src/trader/sys/service/paper_clock.py:N [HYG-1] s",
+        "E",
+        "E     Left contains 7 more items, first extra item: 'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global '",
+        "E     +     '_clock_kind, _clock_values, _clock_reader',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-2] mutable global '",
+        "E     +     '_SYSTEM_ACTOR_OPERATIONS',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E     +     'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR',",
+        "E     +     'src/trader/sys/service/paper_clock.py:N [HYG-1] statement runs at '",
+        "E     +     'import',",
+        "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '",
+        "E     +     'global _FUNDING',",
+        "E     +     'src/trader/sys/service/paper_protection_source.py:N [HYG-2] mutable '",
+        "E     +     'global _RECEIVER_QUERIES',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "9f9728bbc524d0e6187bee96ce49ebf35b0d237e1dfe658149f42f2f612db61c",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted branch in NativePaperFinancialSource._check_unexposed_market_source'] == []",
+        "E",
+        "E     Left contains one more item: 'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted branch in NativePaperFinancialSource._check_unexposed_market_source'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted '",
+        "E     +     'branch in NativePaperFinancialSource._check_unexposed_market_source',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+      "kind": "failed",
+      "fingerprint": "e874d58e978a4aff8d55fd25ad505f355e13a61c973ab0350759b19d9b368240",
+      "lines": [
+        "E   AssertionError: assert frozenset({('src/trader/sys/service/paper_financial_source.py', 'NativePaperFinancialSource._check_flat_market_source')}) == set()",
+        "E",
+        "E     Extra items in the left set:",
+        "E     ('src/trader/sys/service/paper_financial_source.py', 'NativePaperFinancialSource._check_flat_market_source')",
+        "E",
+        "E     Full diff:",
+        "E     - set()",
+        "E     + frozenset({",
+        "E     +     (",
+        "E     +         'src/trader/sys/service/paper_financial_source.py',",
+        "E     +         'NativePaperFinancialSource._check_flat_market_source',",
+        "E     +     ),",
+        "E     + })"
+      ]
+    }
+  ],
+  "source_code_equivalent_to_current_root": true,
+  "classification": "ACTUAL_FAILURE_INPUT_NOT_REPAIR_OR_PHASE_ACCEPTANCE"
+}

@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -c /work/pyproject.toml -s tests/unit/deploy/test_brain_b6_worker_cwd.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]", "kind": "failed", "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c", "lines": ["E   AssertionError: assert b'E' == b'ES'", "E", "E     Full diff:", "E     - b'ES'", "E     ?    -", "E     + b'E'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]", "kind": "failed", "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c", "lines": ["E   AssertionError: assert b'E' == b'ES'", "E", "E     Full diff:", "E     - b'ES'", "E     ?    -", "E     + b'E'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit", "kind": "failed", "fingerprint": "4e103f373e14de0f3b14d81957d87a5cde672629751b894247e98ad7931932b2", "lines": ["E   AssertionError: assert 'guard_probe' == 'refuse_reset'", "E", "E     - refuse_reset", "E     + guard_probe"]}
+
+=================================== FAILURES ===================================
+___ test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd] ____
+tests/unit/deploy/test_brain_b6_worker_cwd.py:171: in test_actual_worker_leaves_unreadable_cwd_before_original_guard
+    _observe(tmp_path, monkeypatch, capfd, role)
+tests/unit/deploy/test_brain_b6_worker_cwd.py:131: in _observe
+    assert os.read(incoming.fileno(), 64) == (b"E" if deny_reset else b"ES")
+E   AssertionError: assert b'E' == b'ES'
+E     
+E     Full diff:
+E     - b'ES'
+E     ?    -
+E     + b'E'
+____ test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner] ____
+tests/unit/deploy/test_brain_b6_worker_cwd.py:171: in test_actual_worker_leaves_unreadable_cwd_before_original_guard
+    _observe(tmp_path, monkeypatch, capfd, role)
+tests/unit/deploy/test_brain_b6_worker_cwd.py:131: in _observe
+    assert os.read(incoming.fileno(), 64) == (b"E" if deny_reset else b"ES")
+E   AssertionError: assert b'E' == b'ES'
+E     
+E     Full diff:
+E     - b'ES'
+E     ?    -
+E     + b'E'
+__________ test_refused_cwd_reset_stays_nonzero_before_guard_or_audit __________
+tests/unit/deploy/test_brain_b6_worker_cwd.py:177: in test_refused_cwd_reset_stays_nonzero_before_guard_or_audit
+    _observe(tmp_path, monkeypatch, capfd, "attestd", deny_reset=True)
+tests/unit/deploy/test_brain_b6_worker_cwd.py:150: in _observe
+    assert failure["frames"][-1]["function"] == "refuse_reset"
+E   AssertionError: assert 'guard_probe' == 'refuse_reset'
+E     
+E     - refuse_reset
+E     + guard_probe
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]
+FAILED tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]
+FAILED tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit
+3 failed in 1.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T13:06:06.773913+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102252, "steps": {"snapshot": {"exit": 0, "seconds": 85.7, "tail": "{\"files\": 2893, \"directories\": 213, \"skipped\": 0}", "files": 2893, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]", "kind": "failed", "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c", "lines": ["E   AssertionError: assert b'E' == b'ES'", "E", "E     Full diff:", "E     - b'ES'", "E     ?    -", "E     + b'E'"]}, {"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]", "kind": "failed", "fingerprint": "4b73d1415ac1ab52dc2917c5cf77fe594f33aa75423473ad47999d41cb9d033c", "lines": ["E   AssertionError: assert b'E' == b'ES'", "E", "E     Full diff:", "E     - b'ES'", "E     ?    -", "E     + b'E'"]}, {"id": "tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit", "kind": "failed", "fingerprint": "4e103f373e14de0f3b14d81957d87a5cde672629751b894247e98ad7931932b2", "lines": ["E   AssertionError: assert 'guard_probe' == 'refuse_reset'", "E", "E     - refuse_reset", "E     + guard_probe"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[attestd]
+  - failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_actual_worker_leaves_unreadable_cwd_before_original_guard[runner]
+  - failed: tests/unit/deploy/test_brain_b6_worker_cwd.py::test_refused_cwd_reset_stays_nonzero_before_guard_or_audit
+RED DIAG-P7-B6-WORKER-CWD-INVERSE-FD9-X86-20261125: pytest-B: 5 finding(s)

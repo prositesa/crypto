@@ -1,0 +1,60 @@
+[
+  {
+    "command": [
+      "git",
+      "worktree",
+      "add",
+      "-b",
+      "codex/p7-e919-773-custody-01a20b62",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-e919-773-custody-01a20b62",
+      "5c9158329dfa6b20492aaef5901e773a4aa635f8"
+    ],
+    "exit": 0,
+    "stdout": "HEAD is now at 5c9158329d docs: preserve concurrent phase coordination histories\n",
+    "stderr": "Preparing worktree (new branch 'codex/p7-e919-773-custody-01a20b62')\nUpdating files:  59% (1511/2527)\nUpdating files:  60% (1517/2527)\nUpdating files:  61% (1542/2527)\nUpdating files:  62% (1567/2527)\nUpdating files:  63% (1593/2527)\nUpdating files:  64% (1618/2527)\nUpdating files:  65% (1643/2527)\nUpdating files:  66% (1668/2527)\nUpdating files:  67% (1694/2527)\nUpdating files:  68% (1719/2527)\nUpdating files:  69% (1744/2527)\nUpdating files:  70% (1769/2527)\nUpdating files:  71% (1795/2527)\nUpdating files:  72% (1820/2527)\nUpdating files:  73% (1845/2527)\nUpdating files:  74% (1870/2527)\nUpdating files:  75% (1896/2527)\nUpdating files:  76% (1921/2527)\nUpdating files:  77% (1946/2527)\nUpdating files:  78% (1972/2527)\nUpdating files:  79% (1997/2527)\nUpdating files:  80% (2022/2527)\nUpdating files:  81% (2047/2527)\nUpdating files:  82% (2073/2527)\nUpdating files:  83% (2098/2527)\nUpdating files:  84% (2123/2527)\nUpdating files:  85% (2148/2527)\nUpdating files:  86% (2174/2527)\nUpdating files:  87% (2199/2527)\nUpdating files:  88% (2224/2527)\nUpdating files:  89% (2250/2527)\nUpdating files:  90% (2275/2527)\nUpdating files:  91% (2300/2527)\nUpdating files:  92% (2325/2527)\nUpdating files:  93% (2351/2527)\nUpdating files:  94% (2376/2527)\nUpdating files:  95% (2401/2527)\nUpdating files:  96% (2426/2527)\nUpdating files:  97% (2452/2527)\nUpdating files:  98% (2477/2527)\nUpdating files:  99% (2502/2527)\nUpdating files: 100% (2527/2527)\nUpdating files: 100% (2527/2527), done.\n"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "add",
+      "--",
+      "docs/HANDOFF.md"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "commit",
+      "-m",
+      "docs: claim current e919 run773 custody preparation"
+    ],
+    "exit": 0,
+    "stdout": "[codex/p7-e919-773-custody-01a20b62 96672b4750] docs: claim current e919 run773 custody preparation\n 1 file changed, 2 insertions(+)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "push",
+      "--set-upstream",
+      "origin",
+      "codex/p7-e919-773-custody-01a20b62"
+    ],
+    "exit": 0,
+    "stdout": "branch 'codex/p7-e919-773-custody-01a20b62' set up to track 'origin/codex/p7-e919-773-custody-01a20b62'.\n",
+    "stderr": "remote: \nremote: Create a pull request for 'codex/p7-e919-773-custody-01a20b62' on GitHub by visiting:        \nremote:      https://github.com/prositesa/crypto/pull/new/codex/p7-e919-773-custody-01a20b62        \nremote: \nTo https://github.com/prositesa/crypto.git\n * [new branch]            codex/p7-e919-773-custody-01a20b62 -> codex/p7-e919-773-custody-01a20b62\n"
+  }
+]

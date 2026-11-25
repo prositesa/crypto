@@ -1,0 +1,9 @@
+Record the actual delivery of the Binance OI/taker recovery and OKX funding batch repair, including independent reviews, unchanged qualified source, production observations and retained failed attempts.
+
+The original OKX fetch stored 118 additional January 2022 monthly files: manifest and ledger grew from 1,788 to 1,906; all 118 observed physical files match ledger sizes. Two new complete small ZIP samples passed MD5 checks, and both old samples were preserved. The bounded fetch and final component data review passed. October–December 2021 queries returned no files and January returned 118 files for 124 queried families, so complete historical coverage remains unproved.
+
+The qualified OKX entry was installed and restarted successfully. The enclosing deployment command still returned 1 because its later shared sync encountered another owner's missing frozen WIP worktree. Preserve that failure and all earlier RED/refusal receipts; no force, lock bypass, unrelated cleanup or cosmetic redeploy was used. OI recovery is independently delivered with the original raw-timestamp RED retained and separate reviewed interval-end evidence.
+
+Also record the router screenshot dependency review: production, all three dedicated tests and the old production rollback are retained; the four stopped SI9 definitions remain unclassified. Active production still mounts data/home/sshkeys from /nvme1/vps. No screenshot item was deleted.
+
+Validation: documentation-only changes after qualified 4344ad828cddda6e42608fc4c7492efad494cfdf; source/test blobs are unchanged. Reuse the completed four-leg Linux qualification and the same independent component reviews. Terminal archival, owned worktree cleanup and a normal finish sync follow; provider coverage, ancillary sync and wider phase obligations remain explicitly open.

@@ -8,6 +8,7 @@ No venue transition, approval or durability is inferred from a parsed payload.
 import re
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from hashlib import sha256
@@ -158,6 +159,15 @@ def _canonical_text(value: str) -> bytes:
     return encoded
 
 
+def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
+    """Decode supplied dispatch DATA; no currentness or physical authority."""
+
+    def parse() -> DispatchRecord:
+        return DispatchRecord.from_body(loads_strict(data))
+
+    return once_by_bytes_detached("paper_risk.DispatchRecord.from_json", data, parse, deepcopy)
+
+
 class PaperRiskEvent(BaseModel):
     """Exact original native publication references; never runtime authority."""
 
@@ -209,7 +219,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ENTRY_RECORD_REQUIRED")
         else:
             raw = _canonical_text(self.dispatch_json)
-            record = DispatchRecord.from_body(loads_strict(raw))
+            record = _dispatch_record_from_json(raw)
             if record.scope.book is not RiskBook.PAPER or canonical_bytes(record.body()) != raw:
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_DISPATCH_REQUIRED")
             if genesis:
@@ -231,7 +241,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_ORDER_REQUIRED")
             if self.dispatch_json is None:
                 raise ValueError("PAPER_RISK_ORDER_DISPATCH_REQUIRED")
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             if (order.scope, order.key, order.family, order.client_id) != (
                 dispatch.scope,
                 dispatch.instrument,
@@ -250,7 +260,7 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED")
             if self.dispatch_json is None:
                 raise ValueError("PAPER_RISK_EVIDENCE_DISPATCH_REQUIRED")
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             original_note = loads_strict(note_payload(dispatch.key, evidence))
             if (
                 not isinstance(original_note, dict)
@@ -267,7 +277,7 @@ class PaperRiskEvent(BaseModel):
         ):
             raise ValueError("PAPER_RISK_GENESIS_CANNOT_CARRY_ORDER")
         if self.dispatch_json is not None:
-            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            dispatch = _dispatch_record_from_json(self.dispatch_json.encode("ascii"))
             new_primary = (
                 dispatch.key.purpose is DispatchPurpose.PRIMARY
                 and self.dispatch_previous_sha256 is None
@@ -513,7 +523,7 @@ def _native_primary_observed_origin(value: PaperRiskEvent, origin: object) -> di
         or checked["evidence_json"] != value.order_evidence_json
     ):
         raise ValueError("PAPER_PRIMARY_OBSERVED_OUTER_BINDING_CHANGED")
-    record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+    record = _dispatch_record_from_json(value.dispatch_json.encode("ascii"))
     evidence = TypeAdapter(OrderEvidence).validate_json(value.order_evidence_json, strict=True)
     if (
         record.key.purpose is not DispatchPurpose.PRIMARY

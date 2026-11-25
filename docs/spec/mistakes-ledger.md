@@ -2437,3 +2437,8 @@ Different durable setting phases can carry identical model JSON while their full
 ### 2026-11-25 — Read and preflight actual evidence schemas before copying
 
 A workflow reader assumed an absolute path field in a source packet whose actual manifest used relative names plus hashes/sizes; it stopped with KeyError before copying. A load report similarly calls its saved return code exit, while console output calls it ssh_exit. Read the actual schema first. The reusable preserve_source_packet tool now handles the two observed manifest schemas explicitly, confines resolved paths to the real packet, validates every declared byte hash/size and all existing destinations before any copy, then preserves the exact manifest. No test result or product source is relabelled by evidence packaging.
+
+
+### 2026-11-25 — Reuse dispatch DATA and measure the actual early refusal
+
+One real risk-event validation and protection observation decode the identical dispatch bytes repeatedly. Use one private bytes parser with fresh deepcopy returns inside the existing job; preserve each original encode/canonical-text argument and public DispatchRecord semantics. Keep every outer real check and complete inverse proof. A native run that stops at STALE initial intake never tested protection: capture bounded original returned facts without new clock/read/retry or guessed peer changes; lazy assertion diagnostics preserve old predicates and report missing/final-judge association as UNKNOWN. Packet custody reads actual absolute/relative-row or relative-artifact manifests and validates all hashes before copying.

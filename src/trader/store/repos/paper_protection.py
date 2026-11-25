@@ -29,6 +29,7 @@ from trader.store.repos.paper_risk import (
     PaperPrimaryEffectCompletionV2,
     PaperRiskEvent,
     ProtectionEffectProof,
+    _dispatch_record_from_json,
     _native_primary_observed_origin,
     derive_primary_effect_completion_v2,
 )
@@ -330,7 +331,7 @@ def _protection_observation_at(
     observed = _native_primary_observed_origin(
         value, loads_strict(value.plan_origin_json.encode("ascii"))
     )
-    dispatch = DispatchRecord.from_body(loads_strict(observed["dispatch_json"].encode("ascii")))
+    dispatch = _dispatch_record_from_json(observed["dispatch_json"].encode("ascii"))
     effects = TypeAdapter(tuple[OrderEffect, ...]).validate_json(
         observed["effects_json"], strict=True
     )
@@ -392,7 +393,7 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
         prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
         if prior.dispatch_json is None:
             continue
-        previous = DispatchRecord.from_body(loads_strict(prior.dispatch_json.encode("ascii")))
+        previous = _dispatch_record_from_json(prior.dispatch_json.encode("ascii"))
         if previous.key != dispatch.key:
             continue
         if prior.order_json is not None:

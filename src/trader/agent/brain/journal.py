@@ -407,7 +407,7 @@ class BrainJournal:
         return self._file_fd
 
     def _append(self, record: JournalRecord) -> JournalEntry:
-        entry = read_entry(JournalEntry.seal(self.tip, record).line())
+        entry = JournalEntry.seal(self.tip, record)
         body = entry.line() + b"\n"
         fd = self._held_file()
         offset = 0

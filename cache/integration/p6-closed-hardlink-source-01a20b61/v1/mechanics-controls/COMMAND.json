@@ -1,0 +1,29 @@
+{
+ "label": "DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+ "incident_head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+ "tested_files": {
+  "scripts/linux_trade_portal_data.py": "9b0ec09cd639d0abea4b428ff369e6cbbde9ff97e3cad673491fd51e515f7fd9",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py": "cc778f2085e9305222a62be9e9ae38c92657891eaa056e79ba5cc1ce2a5a12c6"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+  "--",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T11:26:00Z",
+  "head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+  "tree": "fdc35cac175a84d0aa096b4ee27b2e6c0a484486",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "88cfa772810a656a40ec17ceb993eceb271454ce5d8c8f8039dbdfbd17d6f03a"
+ }
+}

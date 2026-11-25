@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -c /work/pyproject.toml -s /src/.cache/p7-samecheck-consumer/test_same_check_consumer.py
+{"actual_uid": 1000, "control": "CURRENT_LIVE_AND_ENDED_SELF", "ended_own_pid": 18, "matched_own_pid": 17, "official_Root_API_or_profile": false, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"actual_own_samples": true, "control": "SEVEN_FIELD_NEGATIVE_DATA", "literal_mutants_are_OS": false, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"actual_actor_uid": 1000, "control": "PRIOR_GUARDS_HELD", "fake_Root_positive": false, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"control": "HISTORICAL_FIVE_LITERAL_DATA", "literal_absence_not_OS_fact": true, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT", "target_PID_queries": false}
+.{"control": "CURRENT_SAMPLES_REAL_EXPIRY", "new_timer_or_budget": false, "reads_recomputed": true, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"actual_uid": 1000, "control": "CURRENT_CONTEXT_REAL_OWN_UID", "namespace_boot_negative_DATA": true, "native_Root_profile_or_full_effect": false, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"Root_or_native_admission": false, "control": "HOST_NEGATIVE_api", "literal_unit_source_records_not_real_source_proof": true, "nullable_hash": null, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"Root_or_native_admission": false, "control": "HOST_NEGATIVE_construction", "literal_unit_source_records_not_real_source_proof": true, "nullable_hash": null, "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.{"Root_or_native_admission": false, "control": "HOST_NEGATIVE_remote", "literal_unit_source_records_not_real_source_proof": true, "nullable_hash": "dd6892be12b8a8d42cb13be6a01436f40eb09cea2d257a8e0645d501172690b0", "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"}
+.
+9 passed in 3.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T11:21:27.936683+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72404, "steps": {"snapshot": {"exit": 0, "seconds": 119.3, "tail": "{\"files\": 2891, \"directories\": 213, \"skipped\": 0}", "files": 2891, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 9}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125: pytest-B

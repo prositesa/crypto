@@ -1,0 +1,555 @@
+{
+  "format": "p7.current-property-source2-one-attribution.actual-delivery.v1",
+  "state": "TERMINAL_VALID_THREE_WINDOWS_NO_SAFE_PATCH_PROVED_RETURNED_NEVER_MERGE",
+  "base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "claim": "b6443ad03200dcfcd228beb41c9fdb9feb6d20d5",
+  "tested_head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "clean_pushed_return_head": "d3154d1db5d5c2397dbcb958e66d6183a80df318",
+  "remote_head_verified": "d3154d1db5d5c2397dbcb958e66d6183a80df318",
+  "source_custody": {
+    "format": "p7.current-property-attribution.source-custody.v1",
+    "base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "claim": "b6443ad03200dcfcd228beb41c9fdb9feb6d20d5",
+    "tested_head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+    "clean_pushed_return_head": "d3154d1db5d5c2397dbcb958e66d6183a80df318",
+    "remote_head_verified": "d3154d1db5d5c2397dbcb958e66d6183a80df318",
+    "branch": "codex/p7-account4-attr-e919-01a20b62",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-attr-e919-01a20b62",
+    "status_porcelain": [],
+    "never_merge": true,
+    "only_code_path": "tests/unit/brain/account_property_cost_probe.py",
+    "observer_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+    "docs_only_after_test": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all_other_source_config_tools_profile_property_shared_fixture_journal_held": true,
+    "custody": "RETURN Root P7 ONLY; diagnostic plugin and whole branch NEVER MERGE",
+    "P6_shared_fixture_and_Journal": "unchanged exclusive existing owners; no grant or edit",
+    "writer_remaining": false,
+    "further_runtime_source_repair_or_phase_grant": false,
+    "owned_runtime_freeze_removed": true,
+    "source_worktree_retained_clean_pending_Root_inspection": true,
+    "finish_sync": "one normal attempt follows; exact terminal in SYNC_FINISH.json"
+  },
+  "only_code_path": "tests/unit/brain/account_property_cost_probe.py",
+  "observer_byte_exact_approved_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+  "validator_byte_exact_approved_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+  "static": "actual-path AST/Ruff/format/normal strict Mypy GREEN1; no source alteration",
+  "actual_command": [
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+    "--",
+    "-p",
+    "tests.unit.brain.account_property_cost_probe",
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "runtime_count": 1,
+  "runtime_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.json",
+  "runtime_receipt_sha256": "85fbf9992eae2221cada4bfcfc2b762b4acab13b8f77f8217e7891dbe26eccff",
+  "runtime_result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\result.json",
+  "official_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "runtime_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\ACTUAL_RUNTIME_PROOF.json",
+  "official_raw_report_export": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\raw-official\\linux-gate\\run-0001\\summary.json",
+  "official_log_export": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\raw-official\\linux-gate\\run-0001\\pytest-B.log",
+  "observer_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\observer.json",
+  "observer_sha256": "010244b6c32adbf3ea4e600e25114cf49ec1dc52da35959bfed8faf3175ee288",
+  "strict_metadata_validation": {
+    "valid": true,
+    "unique_windows": 3,
+    "errors": [],
+    "function_rows": 144,
+    "direct_edge_rows": 39,
+    "reachability_paths": 46,
+    "native_unresolved_subentries": {
+      "collection": 0,
+      "account-sequence": 0,
+      "runner-sequence": 0
+    },
+    "account_product_function_count": 251,
+    "no_args_locals_raw_pstats_or_secrets": true
+  },
+  "profiled_pytest_seconds": 28.63,
+  "official_step_seconds": 31.1,
+  "wall_seconds": 141.31184810004197,
+  "measured_bounded_costs": {
+    "account_fsync_calls": 1031,
+    "account_fsync_self_seconds": 8.472129412000001,
+    "direct_fsync_edges": [
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_append",
+          "line": 409
+        },
+        "cumulative_seconds": 5.691847894,
+        "primitive_calls": 585,
+        "self_seconds": 5.691847894,
+        "total_calls": 585
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_restore",
+          "line": 265
+        },
+        "cumulative_seconds": 1.9021674480000001,
+        "primitive_calls": 209,
+        "self_seconds": 1.9021674480000001,
+        "total_calls": 209
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "brain_admin.py",
+          "function": "__init__",
+          "line": 440
+        },
+        "cumulative_seconds": 0.520405919,
+        "primitive_calls": 105,
+        "self_seconds": 0.520405919,
+        "total_calls": 105
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_day_for",
+          "line": 341
+        },
+        "cumulative_seconds": 0.35770815100000003,
+        "primitive_calls": 132,
+        "self_seconds": 0.35770815100000003,
+        "total_calls": 132
+      }
+    ],
+    "complete_four_direct_leaf_edges": true,
+    "product_top_self": [
+      {
+        "cumulative_seconds": 2.157650893,
+        "file": "canonical_json.py",
+        "function": "_plain",
+        "line": 115,
+        "primitive_calls": 57538,
+        "self_seconds": 0.9722702870000001,
+        "total_calls": 859528
+      },
+      {
+        "cumulative_seconds": 0.591203405,
+        "file": "canonical_json.py",
+        "function": "_text",
+        "line": 79,
+        "primitive_calls": 1221756,
+        "self_seconds": 0.39640507300000005,
+        "total_calls": 1221756
+      },
+      {
+        "cumulative_seconds": 0.325340536,
+        "file": "canonical_json.py",
+        "function": "_scalar",
+        "line": 100,
+        "primitive_calls": 164891,
+        "self_seconds": 0.14859660400000002,
+        "total_calls": 164891
+      },
+      {
+        "cumulative_seconds": 0.9919456430000001,
+        "file": "brain_records.py",
+        "function": "_record_of",
+        "line": 2059,
+        "primitive_calls": 14050,
+        "self_seconds": 0.07875563000000001,
+        "total_calls": 14050
+      }
+    ],
+    "product_top_cumulative": [
+      {
+        "cumulative_seconds": 8.896385869000001,
+        "file": "runtime.py",
+        "function": "_set_state",
+        "line": 2982,
+        "primitive_calls": 354,
+        "self_seconds": 0.005590661,
+        "total_calls": 354
+      },
+      {
+        "cumulative_seconds": 6.771848843000001,
+        "file": "runtime.py",
+        "function": "_state",
+        "line": 3013,
+        "primitive_calls": 273,
+        "self_seconds": 0.0028656140000000003,
+        "total_calls": 273
+      },
+      {
+        "cumulative_seconds": 6.768626998,
+        "file": "runtime.py",
+        "function": "_transition",
+        "line": 2963,
+        "primitive_calls": 273,
+        "self_seconds": 0.001039199,
+        "total_calls": 273
+      },
+      {
+        "cumulative_seconds": 6.759832839,
+        "file": "journal.py",
+        "function": "append",
+        "line": 185,
+        "primitive_calls": 322,
+        "self_seconds": 0.0035904360000000002,
+        "total_calls": 322
+      }
+    ]
+  },
+  "bounded_owner_source_read": {
+    "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\BOUNDED_FSYNC_OWNER_READ.json",
+    "sha256": "cfb65fe1a6a8ff9b1853451858a429bb538d414f1b7b5cfb40ce2e6a1a408b39",
+    "scope": "Exact four measured direct owners only; real durable append/recovery/day namespace/settings directory; own-seal redundant decode already removed in R13",
+    "safe_patch": "NO_SAFE_PATCH_PROVED"
+  },
+  "source_repair_or_optimization_or_profile_durability_assertion_change": false,
+  "about3s_target": "NOT_MET; no new unprofiled target observation",
+  "timing_and_attribution_limits": "Profiling/blocking/random traces/current other jobs not isolated. Count/time under this run is not an unprofiled floor, before-after speed gain, proof3s impossible or3s credit. Startup before sessionstart and other threads/processes unobserved.",
+  "cumulative_and_ancestor_limits": "inclusive, NOT additive; direct edge cost only native subentries; ancestors reachability only",
+  "Root_other_phase_jobs_allowed": true,
+  "fresh_public_load_samples": {
+    "before": {
+      "read_started_utc": "2026-11-25T10:57:30.8591736Z",
+      "read_ended_utc": "2026-11-25T10:57:32.5302450Z",
+      "processors": [
+        {
+          "DeviceID": "CPU0",
+          "LoadPercentage": 20,
+          "NumberOfLogicalProcessors": 20
+        }
+      ],
+      "memory_kib": {
+        "TotalVisibleMemorySize": 33233400,
+        "FreePhysicalMemory": 8754420
+      },
+      "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+      "process_args_env_or_credentials_read": false
+    },
+    "after": {
+      "read_started_utc": "2026-11-25T11:00:01.2519674Z",
+      "read_ended_utc": "2026-11-25T11:00:02.7333112Z",
+      "processors": [
+        {
+          "DeviceID": "CPU0",
+          "LoadPercentage": 21,
+          "NumberOfLogicalProcessors": 20
+        }
+      ],
+      "memory_kib": {
+        "TotalVisibleMemorySize": 33233400,
+        "FreePhysicalMemory": 5769216
+      },
+      "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+      "process_args_env_or_credentials_read": false
+    }
+  },
+  "actual_job_metadata": {
+    "before": {
+      "docker_running": [],
+      "RUNNING_receipts": [],
+      "receipt_read_errors": [],
+      "other_phase_jobs_allowed": true,
+      "load_not_isolated": true
+    },
+    "after": {
+      "docker_running": [
+        "4a12aef07f5a trader-linux-slot-1 Up 39 seconds"
+      ],
+      "RUNNING_receipts": [
+        {
+          "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+          "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-PREFIX-KIND-6648-X86-20261125.json",
+          "child_pid": 625972,
+          "child_alive": true,
+          "query_error": null,
+          "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+          "state": "RUNNING"
+        }
+      ],
+      "receipt_read_errors": [],
+      "other_phase_jobs_allowed": true,
+      "load_not_isolated": true
+    }
+  },
+  "official_archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.zip",
+  "official_archive_sha256": "2e5241f7879a6de83b31c640cbc7c20e123835b5901d88757a0d62a678584025",
+  "official_archive_members": 15,
+  "archive_byte_verified_before_original_owned_cleanup": true,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_index_held": true,
+  "owned_freeze_removed_absent_unregistered": true,
+  "owned_labeled_containers_absent": true,
+  "source_WT": "retained clean for Root owner inspection; no active writer",
+  "sync_claim": {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "session": 94793,
+    "terminal": true,
+    "exit": 1,
+    "state": "LOCK_HELD",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\n",
+    "before_plugin_source_write": true,
+    "one_attempt_no_bypass_or_parallel_daemon": true
+  },
+  "sync_finish": {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "session": 8369,
+    "terminal": true,
+    "exit": 1,
+    "state": "LOCK_HELD",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\n",
+    "one_normal_attempt_after_RETURN": true,
+    "existing_lock_preserved": true,
+    "retry_daemon_or_bypass": false
+  },
+  "further_source_runtime_mutants_review_or_phase_grant": false,
+  "all_previous_R7b_R9_R10_R12_control_mutant_and_historical_evidence_retained": true,
+  "qualifying_current_B_requiredA_or_native_credit": false,
+  "payload_count": 39,
+  "payload": [
+    {
+      "path": "ACTUAL_DIAGNOSTIC_AND_DOCS.full-index.patch",
+      "sha256": "0713d4697e033a97f0c30814bf3c4c7997ffca5b1d6a3c35e2ee2061ea30b739",
+      "bytes": 23957
+    },
+    {
+      "path": "ACTUAL_OBSERVER_GUARD.json",
+      "sha256": "f7bb62ba701566e0dc83e26c6d7859ae6b9049e698462a91fdc4d0c8ea1959d6",
+      "bytes": 900
+    },
+    {
+      "path": "ACTUAL_RUNTIME_PROOF.json",
+      "sha256": "97ad88873ebac57854b0f2341859e10b3f314b1a106c08885cedecfbee6c20c1",
+      "bytes": 2750
+    },
+    {
+      "path": "ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "02f225223132914561612e2f662e226fdb55f3789fb002c71106c35dbb234fe3",
+      "bytes": 1179
+    },
+    {
+      "path": "BASE_AND_SCOPE.json",
+      "sha256": "2e81f0e61c0085e2fbd581a4ea0d3d3edbaa008c7595f302ec2a5926f8d7db96",
+      "bytes": 711
+    },
+    {
+      "path": "BOUNDED_FSYNC_OWNER_EXCERPTS.txt",
+      "sha256": "f1640d4859a27f2d1f5b6dc1d7c26321a92bf91e5c9371f62e0acf8edceef25e",
+      "bytes": 5177
+    },
+    {
+      "path": "BOUNDED_FSYNC_OWNER_READ.json",
+      "sha256": "cfb65fe1a6a8ff9b1853451858a429bb538d414f1b7b5cfb40ce2e6a1a408b39",
+      "bytes": 2913
+    },
+    {
+      "path": "CLAIM.json",
+      "sha256": "106f36406a7a4005c2313785c6232bfc74cf67947ef810c9d9bb24fc52922219",
+      "bytes": 365
+    },
+    {
+      "path": "CLAIM_COMMANDS.json",
+      "sha256": "3a992d19ccfa05776abf2f7217a89717980042305ef02e986400c35cbec5c48d",
+      "bytes": 1497
+    },
+    {
+      "path": "CLAIM_SYNC.json",
+      "sha256": "e69908d5cbdf7df91c6cd57104b9e1d3dcd4c033781a1323cb984b243d2deaab",
+      "bytes": 420
+    },
+    {
+      "path": "FINAL_DOCS_COMMANDS.json",
+      "sha256": "ad266abd8dd0190ae5cba55368db6a236907a416277d7fe447761f67077def5f",
+      "bytes": 994
+    },
+    {
+      "path": "MEASURED_CURRENT_ATTRIBUTION.json",
+      "sha256": "02bca876a2d3a3f6d66fc6cb7b35b509daf7b981ce6c5886bc412ccf8d04792b",
+      "bytes": 10476
+    },
+    {
+      "path": "MEASURED_CURRENT_ATTRIBUTION.md",
+      "sha256": "476edae774a739f57f2c8770d11a157b15d5584da2a27f61d33ddfaa31954484",
+      "bytes": 2255
+    },
+    {
+      "path": "PREPARATION_PINS.json",
+      "sha256": "b63a98331c50af288f53eb9d83dd39836694832f2ff510e8a643d7fb4e7dcf58",
+      "bytes": 463
+    },
+    {
+      "path": "run_current_attribution_diag.py",
+      "sha256": "e4b82a1a281062c6d82dd57c071bdb384820e6191663a3785eeda4f406fb2d3f",
+      "bytes": 14042
+    },
+    {
+      "path": "SOURCE_COMMIT_COMMANDS.json",
+      "sha256": "ae7de2194be7d377deb9911af2c0c2b2a74035e80fc1022d8dd27b4eeba0d464",
+      "bytes": 1054
+    },
+    {
+      "path": "SOURCE_CUSTODY.json",
+      "sha256": "193d92aa9de72df8929d34c71ea3b585c1e7c2bde4f2e1144ecd9bc5f50440ff",
+      "bytes": 1420
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "6816f7fa2608a04f941dfc12fd0abbf196632fb3e1d77c78b084dd0ae0399744",
+      "bytes": 554
+    },
+    {
+      "path": "STATIC_MYPY.json",
+      "sha256": "d36296846aef0703f02a358ff8cba7a6e1931a29a3f8323135defee657c2f3a0",
+      "bytes": 698
+    },
+    {
+      "path": "STATIC_RUFF.json",
+      "sha256": "95c54bfb0588cd9e1fd3d5911f0f499f5e0a9c63c0117d685792d3fdd5a651d7",
+      "bytes": 531
+    },
+    {
+      "path": "SYNC_FINISH.json",
+      "sha256": "a4368405a9f6f2a0f0b1697f6dde3e433bf5c2770915078cba6865f81d3bd94f",
+      "bytes": 443
+    },
+    {
+      "path": "WORKTREE_CREATE.json",
+      "sha256": "2971364e60edcf799009bd75ac767f55fc0a1f360ca53e3d1aac5d7ca3d13e9c",
+      "bytes": 2782
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/actual-network.json",
+      "sha256": "186267ccc711a0c78cf22aa0cc4aa3f455d5900fd2bd75564d8463eec2481822",
+      "bytes": 203
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/host-load-after.json",
+      "sha256": "bd04fed0d0ae1bb247577ca76e5e568d9f7904615ddbe9549fa1cdabae4f0194",
+      "bytes": 420
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/host-load-before.json",
+      "sha256": "94346c59c8de6ea268f776b937380e7a4ab560c3e0986d586d4cfd6342c2cead",
+      "bytes": 420
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/jobs-after.json",
+      "sha256": "69307257d03a85896f4e2dbaa29ace21f29ea6a4363d1c05a02549da07b0e138",
+      "bytes": 530
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/jobs-before.json",
+      "sha256": "13f70f675d4b3904172f95884058bd0cceb1ebc972aa24cf394ef4465c7e4fb6",
+      "bytes": 141
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/launcher.py",
+      "sha256": "e4b82a1a281062c6d82dd57c071bdb384820e6191663a3785eeda4f406fb2d3f",
+      "bytes": 14042
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/observer.json",
+      "sha256": "010244b6c32adbf3ea4e600e25114cf49ec1dc52da35959bfed8faf3175ee288",
+      "bytes": 82890
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/observer_validation.py",
+      "sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+      "bytes": 16145
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/result.json",
+      "sha256": "b95ba6637932b01abc9032299a124ddeac26492303dd214b6b96d09e79f71323",
+      "bytes": 8675
+    },
+    {
+      "path": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125/source.json",
+      "sha256": "d0d9e36b6df8f8e83800bccbc0c5a40aebf1e09b6cad9bed5059495ea5152ac4",
+      "bytes": 8461
+    },
+    {
+      "path": "source/tests/unit/brain/account_property_cost_probe.py",
+      "sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+      "bytes": 12716
+    },
+    {
+      "path": "raw-official/linux-gate/run-0001/pytest-B.log",
+      "sha256": "3c47994766d907bc0de5d44ad8c229c47dac3141296a67d666f9cb3b3e0996cd",
+      "bytes": 61330
+    },
+    {
+      "path": "raw-official/linux-gate/run-0001/summary.json",
+      "sha256": "48a19037199e2ef8d1d6d61aece629c125ef134ac092215c3e56c14a0425be0a",
+      "bytes": 801
+    },
+    {
+      "path": "raw-official/receipts/DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.json",
+      "sha256": "85fbf9992eae2221cada4bfcfc2b762b4acab13b8f77f8217e7891dbe26eccff",
+      "bytes": 1305
+    },
+    {
+      "path": "raw-official/receipts/DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "raw-official/receipts/DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.stdout.txt",
+      "sha256": "2947325d6cd04fbda4ba3d1361d1a0981670b154b7b6f063c78254b36e83849d",
+      "bytes": 61387
+    },
+    {
+      "path": "official-run.zip",
+      "sha256": "2e5241f7879a6de83b31c640cbc7c20e123835b5901d88757a0d62a678584025",
+      "bytes": 41781
+    }
+  ],
+  "delivery_archive": "CURRENT_PROPERTY_SOURCE2_ATTRIBUTION_ACTUAL_DELIVERY.zip"
+}

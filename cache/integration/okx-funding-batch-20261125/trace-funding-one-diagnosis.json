@@ -1,0 +1,145 @@
+{
+  "status": "ONE_FUNDING_ONLY_TRACE_RETURNED0_DIAGNOSTIC_NOT_DATA_PROOF",
+  "diagnosis_only": true,
+  "actual_tool_terminal": {
+    "session": 50657,
+    "chunk": "738cda",
+    "exit": 0
+  },
+  "observed_branch": "SSH_RETURNED",
+  "actual_SSH_return_code": 0,
+  "elapsed_host_seconds": 13.170899600023404,
+  "activation_or_final_proof_eligible": false,
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "framing": {
+    "received": 44742,
+    "expected": 44742,
+    "sha256": "2fc3a9d1ea9288c6b851a823f2720446fab382573b62320f4af66774d143d196",
+    "EOF": true,
+    "extra_bytes": 0
+  },
+  "event_count": 36,
+  "last_observed_event": {
+    "trace_stage": "FUNDING_ONLY_END",
+    "utc": "2026-11-25T11:13:09.351307+00:00",
+    "monotonic_ns": 339187857542214
+  },
+  "last12_stage_events": [
+    {
+      "trace_stage": "SNAPSHOT_BEGIN:/data/archive/manifests/okx-funding.done.jsonl",
+      "utc": "2026-11-25T11:13:09.298377+00:00",
+      "monotonic_ns": 339187804599664
+    },
+    {
+      "trace_stage": "SNAPSHOT_END:/data/archive/manifests/okx-funding.done.jsonl",
+      "utc": "2026-11-25T11:13:09.300867+00:00",
+      "monotonic_ns": 339187807100551
+    },
+    {
+      "trace_stage": "JSONLINES_END:/data/archive/manifests/okx-funding.done.jsonl",
+      "utc": "2026-11-25T11:13:09.332470+00:00",
+      "monotonic_ns": 339187838703205
+    },
+    {
+      "trace_stage": "FUNDING_SAMPLE_BEGIN:okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "utc": "2026-11-25T11:13:09.342696+00:00",
+      "monotonic_ns": 339187848929270
+    },
+    {
+      "trace_stage": "FUNDING_PATH_BEGIN:okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "utc": "2026-11-25T11:13:09.342778+00:00",
+      "monotonic_ns": 339187849000122
+    },
+    {
+      "trace_stage": "FUNDING_PATH_END:okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "utc": "2026-11-25T11:13:09.344637+00:00",
+      "monotonic_ns": 339187850864401
+    },
+    {
+      "trace_stage": "FUNDING_SAMPLE_END:okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "utc": "2026-11-25T11:13:09.345082+00:00",
+      "monotonic_ns": 339187851305771
+    },
+    {
+      "trace_stage": "FUNDING_SAMPLE_BEGIN:okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip",
+      "utc": "2026-11-25T11:13:09.345135+00:00",
+      "monotonic_ns": 339187851356717
+    },
+    {
+      "trace_stage": "FUNDING_PATH_BEGIN:okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip",
+      "utc": "2026-11-25T11:13:09.345179+00:00",
+      "monotonic_ns": 339187851401223
+    },
+    {
+      "trace_stage": "FUNDING_PATH_END:okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip",
+      "utc": "2026-11-25T11:13:09.345817+00:00",
+      "monotonic_ns": 339187852041925
+    },
+    {
+      "trace_stage": "FUNDING_SAMPLE_END:okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip",
+      "utc": "2026-11-25T11:13:09.346408+00:00",
+      "monotonic_ns": 339187852635840
+    },
+    {
+      "trace_stage": "FUNDING_ONLY_END",
+      "utc": "2026-11-25T11:13:09.351307+00:00",
+      "monotonic_ns": 339187857542214
+    }
+  ],
+  "diagnostic_stdout": {
+    "format": 1,
+    "kind": "VENUES_FUNDING_SUBSTAGE_TRACE_DIAGNOSTIC_ONLY",
+    "activation_or_final_proof_eligible": false,
+    "funding_call_returned": true,
+    "funding_metadata_error": false,
+    "result_field_count": 20,
+    "selected_old_file_count": 2,
+    "raw_file_or_manifest_contents_emitted": false
+  },
+  "stdout_bytes": 284,
+  "stderr_bytes": 5587,
+  "previous_full_trace_timeout_reproduced": false,
+  "exact_previous_blocking_cause": "UNRESOLVED",
+  "limits": [
+    "Wrapper END markers are emitted in finally and do not establish successful read/parse/MD5 checks.",
+    "funding_call_returned and metadata_error false are diagnostic flags, not monthly coverage or old-prefix preservation evidence.",
+    "Earlier source/process/owner/log calls are omitted in this scoped trace; success cannot be projected onto the earlier full-reader context or aggregate read-budget state.",
+    "Instrumentation and run context differ; original124 artifacts remain valid and unchanged.",
+    "Only two existing old keys are instrumented; unchanged original funding selection may read other bounded paths.",
+    "No ordinary activation packet, deployment/repair/current freshness/history completion or qualification is claimed."
+  ],
+  "repeat_executed": false,
+  "further_diagnostic_probes_stopped": true,
+  "product_provider_or_write_effects": false,
+  "bindings": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-funding-one.result.json",
+      "bytes": 9882,
+      "sha256": "08a7c9fcaaf92b508fa6b70239b8bb283f7d4fe2677909b6ffd9a7466e66d4fb"
+    },
+    "raw_stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-funding-one.stdout.txt",
+      "bytes": 284,
+      "sha256": "631d24708f83a9b8f034f0df35e69b8cf55b2fcccd280ef9522435f860fa0d65"
+    },
+    "raw_stderr": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-funding-one.stderr.txt",
+      "bytes": 5587,
+      "sha256": "fa6835ccacf52ed7d65ecb6516995668b89cc5445f89e40af8a6708ecbe031af"
+    },
+    "review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\funding-substage-trace-preparation-review-r23.json",
+      "bytes": 7328,
+      "sha256": "ab4c11838261d91fad2f31cac55393e90e64dbed06c11ed47638b8919fdea86e"
+    },
+    "tool_terminal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\trace-funding-one-tool-terminal.json",
+      "bytes": 211,
+      "sha256": "ec27807112e3aabdb4ed133f8325a831225acb86f1ef3a9ccb84664600885d2d"
+    }
+  }
+}

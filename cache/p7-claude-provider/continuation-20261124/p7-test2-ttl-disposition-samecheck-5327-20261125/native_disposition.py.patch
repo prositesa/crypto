@@ -1,0 +1,176 @@
+--- JSONSTAT2ec/native_disposition.py
++++ OWN_CURRENT_W/native_disposition.py
+@@ -18,7 +18,13 @@
+ HEAD = "73768959738008a3ae79e310128c6d67f3198fbf"
+ DEV, INO = 27, 36966953
+ OWNER_PID, OWNER_BIRTH = 6380, 32238773
+-PREVIOUS_UNKNOWN_ROOTS = ((6394, 32675876), (6396, 32675885), (6404, 33203044))
++PREVIOUS_UNKNOWN_ROOTS = (
++    (6394, 32675876),
++    (6396, 32675885),
++    (6404, 33203044),
++    (6414, 33310753),
++    (6416, 33310762),
++)
+ ACTOR_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+@@ -28,6 +34,7 @@
+ LOCK_MODE = 0o600
+ STATUS_LIMIT = 65536
+ DATA_ENTRY_LIMIT = 4096
++ID_WIDTH = 4
+ 
+ 
+ class DispositionRefusedError(ValueError):
+@@ -78,6 +85,7 @@
+     ancestry_before: dict[str, Any],
+     ancestry_after: dict[str, Any],
+     unobserved: list[dict[str, Any]],
++    current_check: dict[int, dict[str, Any]],
+ ) -> list[dict[str, Any]]:
+     """Same-boot fresh-fork temporal relation; never a PID/infrastructure whitelist."""
+     if unobserved:
+@@ -105,6 +113,9 @@
+             refuse("SELECTED_PROCESS_UNRESOLVED")
+         if item == ancestors.get(item["pid"]):
+             continue
++        projection = numeric_lifetime(item)
++        if projection is not None and projection == current_check.get(item["pid"]):
++            continue
+         birth = item.get("start_ticks")
+         if type(birth) is not int or not 0 < birth < OWNER_BIRTH:
+             refuse("ROOT_PROCESS_SINCE_CASE_UNRESOLVED")
+@@ -125,11 +136,47 @@
+     return result
+ 
+ 
++def numeric_lifetime(item: dict[str, Any]) -> dict[str, Any] | None:
++    """Only public exact lifetime fields; no PID/parent/session-only acceptance."""
++    fields = ("pid", "start_ticks", "ppid", "pgid", "session")
++    credentials = item.get("credentials", {})
++    if item.get("state") != "OBSERVED" or item.get("pidfd_terminal") is not False:
++        return None
++    if any(type(item.get(key)) is not int for key in fields):
++        return None
++    if any(
++        type(credentials.get(key)) is not list
++        or len(credentials[key]) != ID_WIDTH
++        or any(type(value) is not int or value < 0 for value in credentials[key])
++        for key in ("Uid", "Gid")
++    ):
++        return None
++    return {
++        **{key: item[key] for key in fields},
++        "uid": credentials["Uid"],
++        "gid": credentials["Gid"],
++    }
++
++
++def current_check_matches(
++    witness: dict[str, Any], before: dict[int, dict[str, Any]], after: dict[int, dict[str, Any]]
++) -> dict[int, dict[str, Any]]:
++    """An ended W self is not a live match; only complete equal rows are eligible."""
++    return {
++        row["pid"]: row
++        for row in witness["ancestry"]
++        if numeric_lifetime(before[row["pid"]]) == row == numeric_lifetime(after[row["pid"]])
++    }
++
++
+ class FixedDisposition:
+     """The one incident namespace, same named flock, and no /data/prefix mutations."""
+ 
+-    def __init__(self, probe: Any, namespace: Any, expected: dict[str, Any]) -> None:
++    def __init__(
++        self, probe: Any, namespace: Any, expected: dict[str, Any], check_witness: dict[str, Any]
++    ) -> None:
+         self.probe, self.namespace, self.expected = probe, namespace, expected
++        self.check_witness = check_witness
+         self.opened: list[int] = []
+         self.edges: list[tuple[int, str, int]] = []
+         self.parents: dict[str, int] = {}
+@@ -278,6 +325,41 @@
+             require(self.probe.stat_leaf(path)["state"] == "ABSENT", "PREFIX_UNEXPECTEDLY_PRESENT")
+         self.fast()
+ 
++    def check_context(self) -> None:
++        """Fresh SAME-call context inside the original active30s/final2s timer."""
++        self.fast()
++        namespace = self.probe._native_namespace_view()  # noqa: SLF001 -- Original public namespace helper, unchanged.
++        self.fast()
++        require(
++            namespace["mandatory"]
++            == self.check_witness["namespaces"]
++            == self.expected["native_namespaces"]["mandatory"],
++            "CURRENT_CHECK_NAMESPACE_CHANGED",
++        )
++        self.fast()
++        fd = os.open("/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        try:
++            boot = os.read(fd, 129).decode("ascii").strip()
++            self.fast()
++            require(
++                boot == self.check_witness["boot_id"] == self.expected["native_boot_id"],
++                "CURRENT_CHECK_BOOT_CHANGED",
++            )
++        finally:
++            self.probe.close_all((fd,), sys.exception())
++        self.fast()
++
++    def check_samples(self) -> dict[int, dict[str, Any]]:
++        self.fast()
++        rows = self.check_witness["ancestry"]
++        require(len(rows) <= self.probe.ANCESTOR_LIMIT, "CURRENT_CHECK_ANCESTRY_BOUND")
++        result = {}
++        for row in rows:
++            self.fast()
++            result[row["pid"]] = self.probe.proc_record(row["pid"])
++            self.fast()
++        return result
++
+     def kernel_guard(self) -> None:
+         self.fast()
+         self.capabilities()
+@@ -301,6 +383,8 @@
+             self.fast()
+             previous_unknown.append(self.probe.proc_record(pid))
+         emit("PREVIOUS_UNKNOWN_ROOTS_AT_READ", rows=previous_unknown_projection(previous_unknown))
++        self.check_context()
++        check_before = self.check_samples()
+         ancestry_before = self.probe.observed_ancestor_chain(os.getpid(), self.timer)
+         names = [int(n) for n in os.listdir("/proc") if n.isdecimal() and int(n) >= 1]  # noqa: PTH208 -- Transient public proc names, no private reads.
+         require(len(names) <= self.probe.PROCESS_LIMIT, "PROCESS_LIMIT")
+@@ -321,8 +405,19 @@
+             ):
+                 processes.append(row)
+         ancestry_after = self.probe.observed_ancestor_chain(os.getpid(), self.timer)
+-        classified = process_projection(processes, ancestry_before, ancestry_after, unknown)
+-        emit("ROOT_LIFETIMES_AT_READ", pre_case_root_processes=classified)
++        check_after = self.check_samples()
++        self.check_context()
++        current_check = current_check_matches(self.check_witness, check_before, check_after)
++        self.fast()
++        classified = process_projection(
++            processes, ancestry_before, ancestry_after, unknown, current_check
++        )
++        emit(
++            "ROOT_LIFETIMES_AT_READ",
++            pre_case_root_processes=classified,
++            current_own_check_numeric_matches=list(current_check.values()),
++            matches_are_not_ownership_or_infrastructure=True,
++        )
+         self.data_guard()
+         self.fast()
+ 
+@@ -469,8 +564,8 @@
+         self.probe.close_all(tuple(reversed(self.opened)), primary)
+ 
+ 
+-def run(probe: Any, namespace: Any, expected: dict[str, Any]) -> int:
+-    owner = FixedDisposition(probe, namespace, expected)
++def run(probe: Any, namespace: Any, expected: dict[str, Any], check_witness: dict[str, Any]) -> int:
++    owner = FixedDisposition(probe, namespace, expected, check_witness)
+     primary = None
+     result = None
+     try:

@@ -1,0 +1,51 @@
+{
+  "status": "PREPARED_ONLY_SAME_REVIEW_BEFORE_ONE_SOLEHEALTH_EXECUTION",
+  "files": {
+    "trace-funding-prepare.py": {
+      "sha256": "8b3bc678490d561f613a25ccd87a05369adc4b39d2b644c7a3803b5fc95c4a61",
+      "bytes": 12357
+    },
+    "trace-funding-observer.py": {
+      "sha256": "2fc3a9d1ea9288c6b851a823f2720446fab382573b62320f4af66774d143d196",
+      "bytes": 44742
+    },
+    "trace-funding-driver.py": {
+      "sha256": "179a3131d5aaec73cd70eea749a2d91ba7faf0031afae550e34fca471b8d0f5b",
+      "bytes": 1188
+    },
+    "trace-funding-capture.py": {
+      "sha256": "49409ad2f8d2b965b28aebce72b6fb1d9fa7bb0e38217af00a80c169f6adcde5",
+      "bytes": 6082
+    }
+  },
+  "originals_unchanged": {
+    "venues_runtime_observation.py": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+    "capture_venues_runtime.py": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-preparation.json",
+    "sha256": "440bcb06df32bc4eb987e1cc9680b6b506c96bffe0cd790c75ee40df80d696d6"
+  },
+  "metadata_only_preparation_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-funding-prepared.result.json",
+    "sha256": "22f337f3d4e824b693c2996f3e00317eee28b1fafa75bf5bf2fdb995383087af",
+    "branch": "PREPARED_NO_SSH",
+    "SSH_return": null,
+    "elapsed": null
+  },
+  "AST_compile_valid": true,
+  "SSH_or_effects_or_producttests_performed": false,
+  "activation_or_final_proof_eligible": false,
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "expected_unobserved_progress_counts": [
+    16384,
+    32768,
+    44742
+  ],
+  "usage_after_review_only": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-capture.py one --capture",
+  "custody": "RETURNED toRoot; no authorwriteafterreceipt"
+}

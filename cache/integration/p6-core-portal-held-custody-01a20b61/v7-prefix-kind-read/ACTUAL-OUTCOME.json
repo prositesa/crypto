@@ -1,0 +1,59 @@
+{
+  "status": "ACTUAL_STABLE_REGULAR_VAULT_BACKUP_NLINK2_OBSERVED_NO_EFFECTS",
+  "decision_sha256": "75e6549a6b232753d9fb06b5396511095e725b78409847601d32df85c854d899",
+  "decision_consumed": true,
+  "target": "test",
+  "operation": {
+    "purpose": "READONLY_PREFLIGHT_NOT_DISPOSITION_OR_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T11:05:56.741127+00:00",
+    "ended_utc": "2026-11-25T11:05:57.431803+00:00",
+    "exit": 1,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "f7e1f10c8c7596f4dbc1a2c38d4b90b6e1f0e154c7e486d488d16e9ece68113b",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 30934,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "223b7f1626ea2ba96f60eef17644aa145abbf9eef9da685e6676769e19f80fda",
+    "assembled_payload_sha256": "02fec0bd94b8bc529f20a1a2d9ac7321c82c88861045e3d947a277f5642d22e7",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "actual_failure_entry": {
+    "observation_only": true,
+    "phase": "PREFIX_KIND_OR_LINKS_AT_READ",
+    "prefix_root": "/data/sb",
+    "recheck_equal": true,
+    "rechecked_stat_if_changed": null,
+    "relative_parts": [
+      "state",
+      "backup",
+      "vault.tv1.g000000000003"
+    ],
+    "stat_at_predicate": {
+      "dev": 66304,
+      "gid": 1010,
+      "ino": 24516729,
+      "mode": 33152,
+      "nlink": 2,
+      "uid": 1010
+    }
+  },
+  "actual_full_path": "/data/sb/state/backup/vault.tv1.g000000000003",
+  "actual_kind": "REGULAR",
+  "actual_mode_octal": "0o100600",
+  "actual_permissions_octal": "0o600",
+  "same_guard_predicate_regular_or_socket": true,
+  "same_guard_nlink1": false,
+  "other_hardlink_names_and_internal_closure": "NOT_MEASURED_DO_NOT_ASSUME",
+  "archive_sha256": "dba8b28f4325f67f486f97a0251a7f3a990b2aeefca2aa960fc4e2abc7085340",
+  "archive_unique_crc_byte_members": 11,
+  "private_contents_read": false,
+  "readlink_targets_read": false,
+  "resource_retirement_or_restore_or_marker_recovery_called": false,
+  "target_still_held": true,
+  "V8_started": false,
+  "next": "Source-contract repair may admit only complete internally closed regular-file link groups, with actual closure checked before all deletions; same ownership/DATA/guards and genuine causal Linux/SAME review required"
+}

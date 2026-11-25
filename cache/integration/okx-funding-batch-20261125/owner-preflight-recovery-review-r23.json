@@ -1,0 +1,118 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "status": "CLOSED0_OWNER_PREFLIGHT_RECOVERY_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T11:05:37.111636+00:00",
+  "scope": "Same integrated operational review extension: exact reduced readonly owner-admission observer/caller, actual r23 coarse trace localization and reuse with unchanged original recovery continuation. No production source, qualification or data-proof waiver.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_owner_observation.py",
+      "bytes": 17930,
+      "sha256": "b8228ad81e340a8955b16f017e6de3d5a96d1b08c40beccfe212babb4e2f7dff"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_owner.py",
+      "bytes": 11368,
+      "sha256": "f158b50466f992706aa44093236f0a296768dc40493e1ccab0c308aa7bf1de9f"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_runtime_observation.py",
+      "bytes": 17567,
+      "sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_runtime.py",
+      "bytes": 10961,
+      "sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/continue_venues_deploy.py",
+      "bytes": 5771,
+      "sha256": "ae815061720836c528d7667395106d2448b3c4507e5101dc14adcc7f2c119054"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/owner-preflight-preparation.json",
+      "bytes": 1299,
+      "sha256": "4cbbba1f705e0802cf4bae5319d4d72ad7a4cb068dc6e1d70fe17537f12169bb"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/trace-r23-one-diagnosis.json",
+      "bytes": 4640,
+      "sha256": "8d59d0823799d1e1bc68bc9472cd8491d076805794733c97519cd286ec94a70d"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/triage/trace-trace-r23-one.result.json",
+      "bytes": 9329,
+      "sha256": "9809064c5a996101374f11942dae952ce3b697a919222d76b309194590d0182d"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/triage/trace-trace-r23-one.stderr.txt",
+      "bytes": 5028,
+      "sha256": "be4eb4fead45d7e591134fb952857f377b2a699754eec5caf6003e5fc552ea09"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16.json",
+      "bytes": 36803,
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16-failed-post1.json",
+      "bytes": 24101,
+      "sha256": "ec3f4c491162efac7edfe13c7103065f508a77be1978bf8b0eddeda0ceb45c54"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/deployment-recovery-review-r16.json",
+      "bytes": 8787,
+      "sha256": "6850d7bfdf09571fd0ec301df23cc1c105382c355976300e882e37a2533a3e91"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r16-failure-state.json",
+      "bytes": 8750,
+      "sha256": "7d12565e13549c0f6f9388c217d8101c4ccc8cb3cbe0f9dd9ccba042f4db284a"
+    }
+  ],
+  "observed_reason": {
+    "trace_status": "SSH_RETURNED",
+    "ssh_return_code": 124,
+    "elapsed_host_seconds": 48.2205298000481,
+    "host_timeout_observed": false,
+    "raw_stderr_sha256": "be4eb4fead45d7e591134fb952857f377b2a699754eec5caf6003e5fc552ea09",
+    "events": 39,
+    "received_and_expected_bytes": 45343,
+    "payload_SHA_and_EOF_observed": true,
+    "source_END": 3,
+    "process_END": 13,
+    "last_entered_stage": "FUNDING_BEGIN",
+    "FUNDING_END_observed": false,
+    "interpretation": "This actual instrumented run completed input and source/process stages, then entered funding_data without an observed END before remote return124. Exact statement/file/underlying cause and earlier124 causes remain unknown. END alone is not a positive ownership/data fact."
+  },
+  "source_delta_review": {
+    "all12_original_functions_byte_and_AST_identical": true,
+    "observer_only_executable_delta": "Top-level funding_data try/except removed and funding replaced by NOT_OBSERVED_IN_OWNER_PREFLIGHT; known_log call replaced by same explicit status; observation_scope added. Original source/script/enable/two-owner/known13/clock/packet logic and every original function remain held.",
+    "caller_only_delta": "Template filename changed to venues_owner_observation.py; rejects optional venues-before and venues-before-ssh-status arguments because funding/log are intentionally outside this scope. OI rawSSH0 positive13 derivation/optional verifier binding, path labels, exclusive evidence and actual SSH/status logic remain unchanged.",
+    "funding_and_log_function_invocations_omitted": true,
+    "packet_scope": "OWNER_PREFLIGHT_ONLY: exact source/scripts, enabled venues, two resource owner slots and13known-worker preservation; no funding/log coverage claimed",
+    "both_omitted_fields_status": "NOT_OBSERVED_IN_OWNER_PREFLIGHT",
+    "bounds_seconds": {
+      "connect": 20,
+      "remote": 35,
+      "host": 60
+    },
+    "initial_preparation_refusal": "The preparation receipt preserves a draft tail-needle refusal before new file writes, then the corrected released narrow tail. It is not runtime success."
+  },
+  "recovery_contract": [
+    "A separate smaller admission read is appropriate: the unchanged continuationae815061 checks no funding/log fields. Omitting those reads does not remove any current actual process/resource/source/enable check required for official deployment admission.",
+    "New actual capture still must return SSH0 with valid ordinary packet/status SHA binding. Missing/denied/stale process and lock facts stay unverified, and all13 known workers/current legacy source/unchanged scripts/positive loop must satisfy the original continuation.",
+    "The original caller remains398e2a16 unchanged for separately scoped funding/log proof; original full r16 baseline and failed-post1 two old sample records remain byte-pinned and preserved.",
+    "Current active metadata/full exact4344 source review and all4 GREEN qualifications remain required; unchanged continuation rechecks current87b/58a/release4e788 pins and packetSHA/age<=120s under original normal shared held_lock60, break_lock=False.",
+    "Only one unchanged original deploy --yes --only venues call is admitted; all original guard/archive/source/copy/hash/compile/restart/rollback/fullsync behavior remains. No deadline extension, retry controller, custom restart, forced hash or activation replay is introduced."
+  ],
+  "limits_and_remaining_obligations": [
+    "Review covers reduced-owner preparation and its admission scope only. Reviewer did not execute either observer/caller/continuation, SSH/probe/provider request, product test/gate or effects; only this cache review report was written.",
+    "No current owner observation success is asserted by this review: actual new owner-only capture and all continuation checks remain necessary. Historical trace END markers cannot substitute for that packet.",
+    "A positive owner packet is not funding/log evidence. Its explicit NOT_OBSERVED fields must remain visible in all later reports; it cannot establish old-file/prefix preservation, funding progress, checkpoint, ledger or history completeness.",
+    "The prior r16 full data baseline remains necessary for later comparison. The observed funding_data failure is still unresolved and needs separately bounded actual data facts; no skipped funding read or diagnostic124 is relabeled GREEN.",
+    "Source delivery/reload success requires a later actual qualified source hash and new positive loop after official return. Repair success additionally requires actual targeted fetch/result and new monthly file/manifest/ledger/checkpoint outcomes plus preserved prior samples/known13.",
+    "No all-history, continuous/current freshness, process census, free-work-lock, pidfd physical join or whole-phase acceptance claim is made. Original failure and all earlier source/gate/review artifacts remain unchanged."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+ "status": "STATIC_GREEN_READY_FOR_ROOT_ONE_X86_DIAG_AUTHORIZATION_NO_RUN_YET",
+ "control_source_sha256": "0c929bad1682074916f457de6db453b3ded12eea4115bdc91b5aecf4ce89b4c8",
+ "functions": [
+  "test_live_parent_match_survives_ended_w_self",
+  "test_seven_field_negatives_and_unobserved_never_match",
+  "test_actor_group_state_refusals_still_precede_match",
+  "test_historical_five_require_explicit_absence_data",
+  "test_recomputed_samples_refuse_actual_original_timer_expiry",
+  "test_current_boot_namespace_context_uses_fresh_own_metadata",
+  "test_host_first_failure_and_nullable_program_hash"
+ ],
+ "actual_cases": 9,
+ "parameterized_host_cases": [
+  "api",
+  "construction",
+  "remote"
+ ],
+ "selector": "/src/.cache/p7-samecheck-consumer/test_same_check_consumer.py",
+ "official_command": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125",
+  "--",
+  "-c",
+  "/work/pyproject.toml",
+  "-s",
+  "/src/.cache/p7-samecheck-consumer/test_same_check_consumer.py"
+ ],
+ "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+ "source_tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+ "source_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+ "network": false,
+ "first_result_only_no_auto_fix_or_replay": true,
+ "scope": [
+  "actual own UID1000 live row plus naturally ended own row: only live exact correspondence, no global all-W-live demand",
+  "seven literal one-field negatives of actual own samples, no Root fake positive",
+  "actual own actor UID still refuses before current-check predicate; case group/session/state negative DATA remains prior",
+  "historical5 literal DATA strict absence, no targetPID queries",
+  "original own2s timer naturally expires once: no reset and no further proc reads",
+  "actual own ordinary-UID boot/namespace context positive and negative DATA, no full native/profile admission",
+  "3 host bookkeeping negative scenarios: actual own file missing at API/construction/remote boundary; nullable hash and primary preserved, UNIT source records not actual clean-source proof"
+ ],
+ "functional_wait": "tests.support.journal_wait.FUNCTIONAL_JOURNAL_WAIT_MS / 1000",
+ "original_namespace_deadline_or_resource_budget_changed": false,
+ "no_old_JSONSTAT6_or_broad17_34": true,
+ "effect_or_target_authorization": false
+}

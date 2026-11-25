@@ -1,0 +1,49 @@
+{
+  "format": "p7.current-four-fsync-owner-bounded-source-read.v1",
+  "read_only": true,
+  "source_head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "exact_functions": [
+    {
+      "source_path": "src/trader/agent/brain/journal.py",
+      "source_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "class": "BrainJournal",
+      "function": "_restore",
+      "line": 265,
+      "function_AST_sha256": "89bb6917727579081c9d1753099b865feba9cc270e32ed6b186d0970b2bedb60"
+    },
+    {
+      "source_path": "src/trader/agent/brain/journal.py",
+      "source_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "class": "BrainJournal",
+      "function": "_day_for",
+      "line": 341,
+      "function_AST_sha256": "80146caf89a853e561743ac1626846bf91da7bf9c796e3961863bbb23103e0f9"
+    },
+    {
+      "source_path": "src/trader/agent/brain/journal.py",
+      "source_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "class": "BrainJournal",
+      "function": "_append",
+      "line": 409,
+      "function_AST_sha256": "850643cb8b402033a6b65f8d1880fab9ad10a630f3eb03ed30871798fba53289"
+    },
+    {
+      "source_path": "src/trader/sys/service/brain_admin.py",
+      "source_sha256": "66e202a19828a568dae19550b0bd48e7afd87997320b0726db24deac20d1f400",
+      "class": "SettingsFile",
+      "function": "__init__",
+      "line": 440,
+      "function_AST_sha256": "b0aab16b79d590e462566069a074194dcc01ad36a674b5a1bb2c1cc1f0d80a63"
+    }
+  ],
+  "source_findings": {
+    "journal._append": "Writes complete sealed canonical record to actual held fd (partial-write loop), syncs before publishing entry/size. R13 already removed the own-seal decode; it is absent here.",
+    "journal._restore": "Opens and validates actual private on-disk journal files, restores/checks chain/checkpoints, syncs file then directory, closes read fds and opens held append fd. This is durable DATA recovery, not repeated trust checking of an in-process seal. R10 seed copies still enter this real recovery owner.",
+    "journal._day_for": "Changes day using original checkpoint, exclusive new daily file/private metadata check, real DayAnchor append and directory sync; namespace durability remains real.",
+    "SettingsFile.__init__": "Validates original state/schema and held directory, acquires real exclusive flock, reads/checks document then syncs directory; close on error. Schema reuse still validates values and does not authorize skipping fsync."
+  },
+  "scope_limit": "Four direct measured owner functions only; no broad architecture/identity census. This read does not prove every sync minimal or an unprofiled lower bound.",
+  "safe_patch": "NO_SAFE_PATCH_PROVED",
+  "product_shared_fixture_property_or_durability_change": false
+}

@@ -1,0 +1,132 @@
+{
+ "status": "CANDIDATE_STATIC_GREEN4_ONE_LINUX_WORKFLOW9_GREEN_SAME_FINAL_EFFECT_REVIEW_PENDING",
+ "recorded_utc": "2026-11-25T11:26:25Z",
+ "source_pins": {
+  "native_disposition.py": "f8056907075070946cc52dce31797bfa184383ef9341f17b99b169bb539daeaa",
+  "dispose_once.py": "653612c3f0f202401da02210418f63f927ebdaaca750aa6e6234f4839569d7f2",
+  "NATIVE_PREFIX.py.txt": "14d64d77959a37d73b6feae60313224c3dad12022655b164f576a63209d73300",
+  "test_same_check_consumer.py": "0c929bad1682074916f457de6db453b3ded12eea4115bdc91b5aecf4ce89b4c8"
+ },
+ "scope": "ONLY_CURRENT_EFFECT_OWN_FRESH_W_EXACT_LIFETIME_ASSOCIATION_PLUS_NEGATIVE_HOST_BOOKKEEPING",
+ "static_sha256": "c430a9778fc860afc90f2caa980cc4c04fe77cd1d38cc0c327d4d85ac8e58b0e",
+ "actual_DIAG": {
+  "label": "DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125",
+  "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "source_tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+  "source_index_before": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719",
+  "source_index_after": "0f3c98996f54b4ea7675a0695a3683f7373de448a9e14c540448e02a88fcf719",
+  "passed": 9,
+  "other": 0,
+  "seconds": 3.67,
+  "Gate_step_seconds": 5.0,
+  "UID": 1000,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "networkFalse_original_pytest_B": true,
+  "source_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "cache_warning_report_overrides": false,
+  "observations": [
+   {
+    "actual_uid": 1000,
+    "control": "CURRENT_LIVE_AND_ENDED_SELF",
+    "ended_own_pid": 18,
+    "matched_own_pid": 17,
+    "official_Root_API_or_profile": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "actual_own_samples": true,
+    "control": "SEVEN_FIELD_NEGATIVE_DATA",
+    "literal_mutants_are_OS": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "actual_actor_uid": 1000,
+    "control": "PRIOR_GUARDS_HELD",
+    "fake_Root_positive": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "control": "HISTORICAL_FIVE_LITERAL_DATA",
+    "literal_absence_not_OS_fact": true,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT",
+    "target_PID_queries": false
+   },
+   {
+    "control": "CURRENT_SAMPLES_REAL_EXPIRY",
+    "new_timer_or_budget": false,
+    "reads_recomputed": true,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "actual_uid": 1000,
+    "control": "CURRENT_CONTEXT_REAL_OWN_UID",
+    "namespace_boot_negative_DATA": true,
+    "native_Root_profile_or_full_effect": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "Root_or_native_admission": false,
+    "control": "HOST_NEGATIVE_api",
+    "literal_unit_source_records_not_real_source_proof": true,
+    "nullable_hash": null,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "Root_or_native_admission": false,
+    "control": "HOST_NEGATIVE_construction",
+    "literal_unit_source_records_not_real_source_proof": true,
+    "nullable_hash": null,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "Root_or_native_admission": false,
+    "control": "HOST_NEGATIVE_remote",
+    "literal_unit_source_records_not_real_source_proof": true,
+    "nullable_hash": "dd6892be12b8a8d42cb13be6a01436f40eb09cea2d257a8e0645d501172690b0",
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   }
+  ]
+ },
+ "archive": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125.zip",
+  "sha256": "c20a5d91ecdaff9b56957011435f3c6aee005eb31f0563c43be2635d2ad4b0e1",
+  "unique_crc_byte_members": 11,
+  "members": [
+   "workflow/COMMAND.json",
+   "workflow/docker.stderr.txt",
+   "workflow/docker.stdout.txt",
+   "workflow/OWNED_DOCKER.json",
+   "workflow/RESULT.json",
+   "linux-gate/receipt.json",
+   "linux-gate/run-0001/pytest-B.log",
+   "linux-gate/run-0001/summary.json",
+   "receipts/DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125.json",
+   "receipts/DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125.stderr.txt",
+   "receipts/DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125.stdout.txt"
+  ],
+  "actual_summary_pytestlog_embeddedreport_rawreceipt_stdout_stderr_byteverified": true
+ },
+ "receipt": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-SAMECHECK-CONSUMER9-E919-X86-20261125.json",
+  "sha256": "ee491f99d1f414f069ef4202c9e281d1008cd01a33a2de0f129a95ad8ee969a8",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "before_utc": "2026-11-25T11:21:02Z",
+  "after_utc": "2026-11-25T11:23:35Z"
+ },
+ "cleanup": {
+  "archived_before_original_q_cleanup": true,
+  "owned_frozen_removed": true,
+  "owned_Docker0": true,
+  "incident737_and_Tool5327_untouched_by_this_run": true
+ },
+ "limits": [
+  "Own actual UID1000 processes/context and literal negative DATA only; no fake Root0/profile/whole effect positive.",
+  "Own2s timer expired naturally with no rearm; context/association FD adapters explicitly bypass native staging/profile only in unit mechanisms.",
+  "Host source records/modules and W were explicit negative UNIT bookkeeping; API/construction missing-file and remote missing-file paths exercised original first-error/nullable-hash logic, not actual target/source admission.",
+  "No current legacy2 DATA hash measured, no new target/SSH/native/effect/qualification/phase credit; SAME full effect-delta review and RootONE decision remain required."
+ ],
+ "initial_static_RED_preserved": true,
+ "runtime_RED_or_retry": false,
+ "native_or_query_or_effect_executed": false
+}

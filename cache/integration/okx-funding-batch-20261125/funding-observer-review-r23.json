@@ -1,0 +1,124 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "status": "CLOSED0_FUNDING_OBSERVER_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T11:22:30.898257+00:00",
+  "scope": "Same integrated operational review extension: exact normal bounded funding/log observer and capture caller, separate from process/source admission and from diagnostic traces. Preparation/caller source review only; no new actual postdata verdict.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_funding_observation.py",
+      "sha256": "3a4166d7cb7a1f1a53e8fd8c975048efdc033f2eb157389416d659bffc507e45",
+      "bytes": 16369
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_funding.py",
+      "sha256": "5c2a7595b5a28f18bd9bc5bd58d2db2db889f270f0d9e54c3ec976d0de1dac9c",
+      "bytes": 6884
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/funding-observer-preparation.json",
+      "sha256": "c12057e700aeda0764935480e9a4ca716e114f49dd85a2c574bf4cc3f3f4e605",
+      "bytes": 3608
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/funding-observer-preparation.json",
+      "sha256": "c12057e700aeda0764935480e9a4ca716e114f49dd85a2c574bf4cc3f3f4e605",
+      "bytes": 3608
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_runtime_observation.py",
+      "sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+      "bytes": 17567
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_runtime.py",
+      "sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff",
+      "bytes": 10961
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16.json",
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6",
+      "bytes": 36803
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16-ssh-status.json",
+      "sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649",
+      "bytes": 1633
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/trace-funding-one-diagnosis.json",
+      "sha256": "8ef1b727d8cdc8039d787959769837f24d1af9faf62ed471f7d2b94a335f995c",
+      "bytes": 5970
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/owner-preflight-recovery-review-r23.json",
+      "sha256": "afec600c966cc48a5fb179f8b1bd963dd9642b879b11050593f43dc27000ec00",
+      "bytes": 8210
+    },
+    {
+      "path": "_wf/recorder-health-20261125/continue_venues_deploy.py",
+      "sha256": "ae815061720836c528d7667395106d2448b3c4507e5101dc14adcc7f2c119054",
+      "bytes": 5771
+    }
+  ],
+  "independent_static_checks": {
+    "all12_original_reader_functions_byte_and_AST_identical": true,
+    "local_digest_load_bound_packet_function_AST_identical": true,
+    "active_original_funding_data_calls": 1,
+    "active_original_known_log_calls": 1,
+    "source_process_owner_and_enable_reads_removed_from_main": true,
+    "full20_funding_result_fields_retained": [
+      "checkpoint",
+      "summary",
+      "candle_manifest",
+      "funding_manifest",
+      "funding_ledger",
+      "manifest_summary_hash_matches",
+      "affected_months_from_published_plan",
+      "affected_months_truncated",
+      "monthly_manifest_keys",
+      "monthly_keys_truncated",
+      "month_coverage",
+      "monthly_presence_checked",
+      "monthly_presence_scan_truncated",
+      "new_monthly_manifest_keys",
+      "new_key_comparison_complete",
+      "prior_sample_slots",
+      "prior_sample_slots_observed",
+      "prior_samples_truncated",
+      "samples",
+      "limits"
+    ]
+  },
+  "baseline_contract": [
+    "Required venues-before packet is pinned to actual original fullr16 SHA514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6, actual SSH status code0 and matching output_sha256.",
+    "Original full runtime kind, complete funding baseline fields and log dict are required. Owner-only NOT_OBSERVED data and synthetic empty baselines are refused before any capture.",
+    "Exact prior funding/log values and path/SHA status evidence are inserted as literal data into the one template binding point. No provider request, environment or credential read, process census, signal or production file write is introduced."
+  ],
+  "normal_data_scope": [
+    "Original funding_data is called once with the fixed real full baseline, retaining all20 original metadata/sample/progress fields. Original known_log is called once with real prior inode/offset.",
+    "All original path containment, file/read caps, aggregate metadata budget, regular-file/stability checks, malformed-row and truncation/unverified facts,1024 known monthly stats/2048 key metadata/24 total samples with at most12 prior samples and bounded64KiB/80line log remain.",
+    "Small complete-file MD5, ledger bytes/checksum policy and sampled prior-prefix nonshrink remain distinguishable from mere file-size or ledger metadata. Listing checkpoint remains plan publication evidence, not download completion.",
+    "Packet contains actual UID/clock/load and distinct kind VENUES_FUNDING_BOUNDED_READONLY. It explicitly reports0 owner slots observed, admission_kind_eligible false and source/owners/enable/tape/public/XV as NOT_OBSERVED.",
+    "No trace wrappers, -c framing driver, compression, deadline change, process/source read loop or synthetic process preservation rows are added. The normal funding/log reader is separate from owner admission."
+  ],
+  "capture_contract": [
+    "Original digest/load/bound_packet boundary functions and original normal Python-I-stdin transport/tail are reused. Capture output validation changes only the required new kind; actual SSH0+newkind and JSON dict are needed for valid_packet/output_sha256.",
+    "Original Windows OpenSSH agent, BatchMode and20connect/35remote-kill-after2/60host bounds remain. One stdlib subprocess.run owns/reaps its local child; raw stdout/stderr/124/nonzero/malformed output remain actual failure evidence.",
+    "Default invocation writes preparation metadata only. Explicit --capture remains required; labels and exclusive outputs preserve previous evidence. Output is stored under separate funding-observations area.",
+    "The distinct packet kind cannot pass unchanged continuationae815061 assertion for VENUES_BOUNDED_READONLY_RUNTIME, nor its source/owner/known13 requirements. This data output is not an alternative deployment admission path."
+  ],
+  "diagnostic_feasibility_context": {
+    "inspected_receipt": "trace-funding-one-diagnosis.json",
+    "actual_single_result": "SSH_RETURNED0 in13.1708996s, diagnostic only",
+    "meaning": "Original funding_data returned in that narrowed instrumented context. No previous exact blocking cause was established, no normal data packet was emitted, and no old124 is reclassified."
+  },
+  "limits_and_remaining_obligations": [
+    "Reviewer performed local source/diff/AST/hash/JSON inspection and wrote only this cache report. No normal observer/caller, diagnostic/helper, product test/gate, SSH/probe/provider request or other effect was executed.",
+    "Preparation closure does not assert an actual current funding packet, source installation/reload, successful official deployment, targeted fetch completion or recovery. Real captured output and its SSH/status/hash must be inspected afterward.",
+    "An SSH0 valid packet can still contain UNVERIFIED_BOUNDED_METADATA_ERROR, unstable/malformed/truncated metadata or failed samples. Status/hash proves capture, not positive data outcome; later proof must assess every material fact and state its limits.",
+    "Funding/log output intentionally has no current owner/source/enable facts. A separate actual owner packet and official result remain required; no process preservation or current source is inferred from historical baseline binding.",
+    "Actual repair proof still needs new monthly keys/files/checkpoint/manifest/ledger outcomes, preservation of sampled prior files and corresponding actual qualified source/new loop/known13 facts. Code0, markers, listing checkpoint or sampled absent50025 alone are insufficient.",
+    "Samples and bounded metadata are not full-file/archive preservation, total provider publication, whole history, continuous/current freshness or whole-phase acceptance. All old failures and existing source/qualification/review artifacts remain unchanged."
+  ]
+}

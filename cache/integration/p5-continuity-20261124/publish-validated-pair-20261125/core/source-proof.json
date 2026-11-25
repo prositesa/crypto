@@ -1,0 +1,60 @@
+{
+  "status": "CACHE_SOURCE_AND_BEHAVIORAL_TEST_PROPOSAL_NO_RUNTIME",
+  "claim": "329198ad821abf1d54660a71b2c0a1d4381ab826",
+  "named_design": "P5-PUBLISH-VALIDATED-PAIR-REUSE-20261125",
+  "measured_scope": "Actual tail4525 native publish_pending .359105s wall/.334153s CPU inclusive; profiling overhead NOT_ISOLATED, nested spans not additive. Source-proven immediate duplicate strict event parse is targeted; no isolated cost or savings/timing floor claimed.",
+  "whole_module_inverse": "EXACT_ORIGINAL_BYTES restoring only private helper, two callers and requested publish comment; every other statement/validator/codec/check/import held",
+  "moved_encoder_body": "AST_EXACT original exact-type guard/strict model_validate_json(self.model_dump_json(), strict=True)/canonical_bytes(checked.model_dump(mode='json')), after only self->value parameter rename and returning checked beside raw",
+  "public_to_bytes": "Same original strict errors and canonical raw bytes; one helper call and tuple raw projection, no new public API/cache",
+  "publisher": "Obtain actual raw/checked DATA pair inside unchanged actual Writer transaction/read_budget position. Immediately run original SQL parent CAS, economic/setting/observed/query current joins, verified head, _next_machine/risk/audited-record/successor-head guards, original raw loads, audit and outbox/FULL path. No I/O/currentness or authority check is memoized/removed.",
+  "idempotence": {
+    "all_declared_fields": {
+      "format": "Literal['trader.paper-risk-publication.v2']",
+      "operation": "Literal['GENESIS', 'RISK', 'ENTRY', 'LIFECYCLE', 'JOURNAL', 'ECONOMIC']",
+      "parent_publication_id": "Digest | None",
+      "policy_sha256": "Digest",
+      "economic_event_id": "Digest",
+      "economic_audit_sequence": "SequenceNumber",
+      "economic_cut_sha256": "Digest",
+      "risk_codec": "Literal['ROOT', 'STEP', 'UNCHANGED']",
+      "risk_json": "StrictStr | None",
+      "risk_payload_sha256": "Digest | None",
+      "risk_audit_sequences": "tuple[SequenceNumber, ...]",
+      "dispatch_previous_sha256": "Digest | None",
+      "dispatch_json": "StrictStr | None",
+      "effects": "dict[StrictStr, object]",
+      "order_previous_sha256": "Digest | None",
+      "order_json": "StrictStr | None",
+      "order_evidence_json": "StrictStr | None",
+      "plan_origin_json": "StrictStr | None"
+    },
+    "values": "Only Literal/StrictStr/digest strings, strict positive ints, tuple of strict positive ints, nullable strings and effects constrained length0; no top-level Decimal/float/arbitrary nonempty object content.",
+    "outer_canonicalization": "The SAME canonical_bytes serializer only sorts keys and ASCII-escapes supplied JSON values; JSON tuple/list parsing restores the declared tuple. Embedded risk/dispatch/order/evidence/origin JSON stays an identical StrictStr, never reserialized by this helper.",
+    "validated_model": "model_validate_json creates a fresh fully strict PaperRiskEvent and executes all original validators. Every validator returns self and performs supplied-DATA checks; no declared field is rewritten. No custom field/model serializer or computed field exists.",
+    "callees": "closed_bindings, order_bindings, evidence_bindings, origin_bindings and _original_plan_models are unchanged. Existing _native_setting_origin, _native_primary_observed_origin, _native_primary_query_origin and protection.validate_protection_event inspect only supplied parsed DATA; approval.verify/wire/canonical/codec checks remain in that first full validation. None receives/reads Writer/Store/Task/Clock/current authority. Existing pure per-job parse helpers unchanged.",
+    "freshness_mutability": "The freshly checked model is local to this immediate synchronous call, frozen with empty effects; it is not cached/registered/shared across jobs. Model identity and mutable field-set allocation differences from a second parse supply no authority and no producer checks depend on those identities.",
+    "second_parse_equivalence": "Strict parsing the canonical outer JSON would reconstruct the same 18 declared values. Consequently reusing checked preserves every subsequent input/decision/error predicate; no normalization/tolerance/new serializer is introduced."
+  },
+  "canonical_replay": "Public from_bytes, its base/subclass dispatch, detached cache and original full strict parser/canonical bytes check remain exact original source. verify's durable PaperRiskEvent.from_bytes(canonical_bytes(actual.payload)) and all actual read/effect validations are held by whole-module inverse.",
+  "test_rewrite": {
+    "old_subject": "Two AST-only tests required both value.to_bytes and immediate second model_validate_json despite claiming once; implementation-syntax inspection removed.",
+    "new_subject": "ONE genuine test retains both old once and canonical-replay obligations behaviorally, not by mirroring helper syntax.",
+    "real_setup": "Delegate to existing actual test_e4_paper.test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publish using its unchanged real paper.db Writer/FULL/financial genesis/cut/Root setup and functional30s waits.",
+    "original_behavior": "Wrapper forwards original publish_pending once with same actual journal/writer/event/cut/optional args and returns original publication id. Existing scenario proves actual rollback/audit restoration, commit, verified Risk source/restore agreement and original Writer close. No manufactured native capsule/receipt/model_construct/state/Clock restamp.",
+    "physical_oracles": "Read real pending event_outbox payload/audit_seq/hash/kind by returned publication id and actual audit_log action/payload; require exact public encoded bytes/digest/kind/audit payload. Original scenario independently proves rollback then committed/replayed durable output, roots/digests/ledger and original real resource joins.",
+    "external_oracles": "Decode each actual produced row through unchanged from_bytes/to_bytes; refuse trailing-whitespace noncanonical bytes and strict-invalid external JSON economic_audit_sequence0. No durable DB mutation, own-model forgery or tolerance.",
+    "count": "Count original strict validator only inside actual publish via a temporary forwarding classmethod, restored before payload/replay controls. Actual base type is enforced by retained original guard. Assert [1,1] ONLY AFTER all physical/rollback/commit/restore/external assertions; supplemental, not sole oracle.",
+    "prior_two_node_obligations": "Old test_the_replayed_durable_row_keeps_its_canonical_decode AST node is folded into actual verified restore plus real-row canonical/noncanonical controls, not dropped; no new standalone mirror count/equality/donor test.",
+    "runtime": "UNRUN by author; source predicts old duplicate parse would count2, but no old-RED/fixed-GREEN claim without Root official run. This file now performs real I/O through original E4 fixture; official tool must select applicable A/importers as well as B."
+  },
+  "held_acceptance": "Lightweight functional collector09cf and market observer retirement unchanged; old legacy caps/profilers not restored. All original5s/6s/freshness/FULL/recovery/resource/money/authority checks remain.",
+  "source_contexts": {
+    "exec_journal.py": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a",
+    "paper.py": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+    "paper_protection.py": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+    "test_e4_paper.py": "369201150d4a9d08414e9cf53e1df33b2837096d54f5dba31aaaf45c49eb4110",
+    "test_publish_validates_once.py": "19fbba7128a651ba7f744f9c5d8357940e070430a535a3f9c8bd66fbb868e2da"
+  },
+  "static": "Two-file direct static02 AST/Ruff --no-cache stdin/format/strict-mypy GREEN; read-only current source/E4 shadows, owned fresh canonical cache removed. Static01 test-only positional-classmethod/signature-limit failures and testv1 are preserved. No product imports/tests/official PG/runtime by author.",
+  "pending": "Root adoption/whole frozen official PG/SAME integrated source review/new genuine Store regression +Fill/LIFE/native current-source controls; savings/5s/whole18 acceptance OPEN"
+}

@@ -1,5 +1,10 @@
 # Lessons (moved verbatim from AGENTS.md on 2026-11-20)
 
+- Workflow generated-output evidence (2026-11-25): keep the reviewed template digest separate from
+  the optional dynamic payload digest. Initialize the latter to unknown and assign it only after
+  generation succeeds; a failed assignment must never report the previous template as a generated
+  payload. Retain the initiating error and the actual invocation stage independently.
+
 Decision LEGENDARY-HOME-ROUTER-20261120 (docs/spec/readme-answers.md) made the rule files small: AGENTS.md keeps the core working rules and this file keeps every numbered lesson and application note, byte for byte, in their original order, with their original numbers and their `~~...~~ [superseded SS-nn]` marks (docs/spec/simplify-agents-supersede.md). Read the lessons of the area you change; they stay binding where not superseded (AGENTS.md section 1a).
 
 Lesson 82 (NO TEST RUNS ON WINDOWS, user 2026-11-12) stays in AGENTS.md section 4 as a core testing rule; its neighbour 83 (receipt worktree lock) is below. Where a lesson below says 'both legs', 'A/B' or 'both complete suites', the AGENTS.md 'Test legs' rule applies: the full suite runs in leg B, leg A runs only the encoding/file-I/O subset. New lessons are added here (not to AGENTS.md), in the same commit as their fix.
@@ -530,3 +535,5 @@ P6-PRECHECK-NUMERIC-EVIDENCE-20261125: A refusal before destructive cleanup must
 - Provider aggregate timestamp semantics (2026-11-25): read the field contract before judging stored freshness. Binance taker timestamp is period START, OI timestamp is period END. Actual taker08:55 covers through09:00 and therefore has the same6m08.530s interval age as OI09:00 at pre09:06:08.530. Original raw-time checker failed honestly by68.530s and stays immutable. A separate reviewed metadata checker derives takerEND using the qualified5m period, retains the same600000ms window and checks derived future bounds; it does not claim current-time freshness, alter producer requests or invent publication latency. Real long/short and1ms end-cutoff controls distinguish bucket semantics from page truncation.
 
 - Public metadata serialization boundaries: use the real reader and JSON roundtrip in causal controls; tuples become lists. Normalize representation before exact comparison and retain all identity/hash/held-FD guards. In-memory fixtures alone cannot validate this boundary (P7 JSONSTAT6, 2026-11-25).
+
+- Bounded observation composition (2026-11-25): a raw124 alone does not identify network versus host/remote deadline or readstage. One realtrace proved fullinput/EOF and source/process completion before an unfinished funding summary; later isolatedfunding completed, leaving exactoldcause unknown. Keep source/real-owner admission independent of unrelateddata auditing, retain the same deadlines/identity/lock/source checks, and mark omittedcoverage NOT_OBSERVED. A scoped diagnostic cannot become finaldata/activation proof, and a finally-END marker cannot become readsuccess. After an admittedinstalltransportfailure inspect actualdisk/loop state before continuing the original engine with CURRENT activatedmetadata; never infer no-effect from transportfailure or overwrite/replay oldactivation receipts.

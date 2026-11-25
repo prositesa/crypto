@@ -1,0 +1,45 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "add",
+      "--",
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "commit",
+      "-m",
+      "docs: return current property attribution and diagnostic custody"
+    ],
+    "exit": 0,
+    "stdout": "[codex/p7-account4-attr-e919-01a20b62 d3154d1db5] docs: return current property attribution and diagnostic custody\n 3 files changed, 10 insertions(+)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "push"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "To https://github.com/prositesa/crypto.git\n   d34dcf5c41..d3154d1db5  codex/p7-account4-attr-e919-01a20b62 -> codex/p7-account4-attr-e919-01a20b62\n"
+  }
+]

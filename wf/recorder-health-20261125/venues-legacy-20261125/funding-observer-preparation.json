@@ -1,0 +1,54 @@
+{
+  "status": "PREPARED_ONLY_NORMAL_FUNDING_LOG_READER_NO_SSH",
+  "kind": "VENUES_FUNDING_BOUNDED_READONLY",
+  "admission_kind_eligible": false,
+  "observed_owner_slots": 0,
+  "not_observed": [
+    "source3",
+    "owners2",
+    "knownprocess13",
+    "enabled"
+  ],
+  "original_template_sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+  "original_caller_sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff",
+  "all12_original_functions_byte_AST_held": {
+    "process": "7947205636a1a94d64fe252c922a985e5e7abb7c073d8b92f443b4265e163fa1",
+    "error": "8caa9a77c2e0846b005b33bb4322cdb655d38392100e92baa9167eb042afd204",
+    "snapshot": "36bad687f6882cad863100f9ac8c86e87bb9292e754698a50a9841a4e8a59aaa",
+    "small": "e54c2c04b8ef54de4181e62b280478c67ed777ddc4d0d31ddb77eeeb252e9063",
+    "jsonlines": "8763f7260d6bb43c33f90b48ffd6b66232ee783f97d64c149681d43038f54893",
+    "positive": "476625f23456cffe86543585c4f126aba8124a06300440974464eae8b3a9c829",
+    "actual_locks": "0f14ac4e14a35d4261ff4a968ce3e74df51da7548d6c60fd64c2ff69018bef75",
+    "venues_owner": "af9f03da6dd0b24ac88150a34455f23cfee5226c07b1bc866fd9dc2c6a6d2141",
+    "funding_path": "cc5827e65fe815e49cd255c6b10ff1965cf158972ae2d28efdc98e5b22973a36",
+    "funding_sample": "2d31cb2c711adf27e2e0e7a93a86a2d751c0ec4cc9f665caedcc6cd6174bdba0",
+    "funding_data": "5a692fdc2f9d2b754a3c5beeebb92561846bb2936ed47722b171dc100fe64382",
+    "known_log": "9c8e91cea8fa4728a62133ba6c5a202e5b90adedf80082b25b572295713b79ef"
+  },
+  "full_original_funding_data_result_retained": true,
+  "funding_and_log_calls_only_once": true,
+  "actual_required_full_before_sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6",
+  "files": {
+    "venues_funding_observation.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\venues_funding_observation.py",
+      "sha256": "3a4166d7cb7a1f1a53e8fd8c975048efdc033f2eb157389416d659bffc507e45",
+      "bytes": 16369
+    },
+    "capture_venues_funding.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\capture_venues_funding.py",
+      "sha256": "5c2a7595b5a28f18bd9bc5bd58d2db2db889f270f0d9e54c3ec976d0de1dac9c",
+      "bytes": 6884
+    }
+  },
+  "normal_capture_tail_diff": "--- original398capturetail\n\n+++ normalfundingcapturetail\n\n@@ -19 +19 @@\n\n-            if not isinstance(value, dict) or value.get('kind') != 'VENUES_BOUNDED_READONLY_RUNTIME':\n+            if not isinstance(value, dict) or value.get('kind') != 'VENUES_FUNDING_BOUNDED_READONLY':",
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "transport": "Originalnormalpython-I-stdin protocol; no -cdriver, traces, compression or newframing.",
+  "output_contract": "Only actualSSH0 plus exactnewkind writes normalpacket/output_sha256. Rawstdout/stderr/nonzero/124/invalidJSON remain failures. ValiddataJSON is not owner/source/admission or qualificationproof.",
+  "local_preparation_only": true,
+  "remote_execution_performed": false,
+  "usage_after_review_and_official_success_only": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\capture_venues_funding.py after-repair --venues-before C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16.json --venues-before-ssh-status C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-ssh-status.json --capture"
+}

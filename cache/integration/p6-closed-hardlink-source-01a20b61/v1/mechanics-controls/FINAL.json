@@ -1,0 +1,65 @@
+{
+ "label": "DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+ "incident_head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+ "tested_files": {
+  "scripts/linux_trade_portal_data.py": "9b0ec09cd639d0abea4b428ff369e6cbbde9ff97e3cad673491fd51e515f7fd9",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py": "cc778f2085e9305222a62be9e9ae38c92657891eaa056e79ba5cc1ce2a5a12c6"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+  "label": "DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T11:26:06Z",
+   "head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+   "tree": "fdc35cac175a84d0aa096b4ee27b2e6c0a484486",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "88cfa772810a656a40ec17ceb993eceb271454ce5d8c8f8039dbdfbd17d6f03a"
+  },
+  "after": {
+   "utc": "2026-11-25T11:28:00Z",
+   "head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+   "tree": "fdc35cac175a84d0aa096b4ee27b2e6c0a484486",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "88cfa772810a656a40ec17ceb993eceb271454ce5d8c8f8039dbdfbd17d6f03a"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 663036
+ },
+ "after": {
+  "utc": "2026-11-25T11:28:00Z",
+  "head": "525b588fba0ed6040b450cd040dab7ff8ee98a6f",
+  "tree": "fdc35cac175a84d0aa096b4ee27b2e6c0a484486",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "88cfa772810a656a40ec17ceb993eceb271454ce5d8c8f8039dbdfbd17d6f03a"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CLOSED-HARDLINKS-525B-X86-20261125.zip",
+ "archive_sha256": "8abb677a2c63adcc994d95c0644d84a136ccf653799da3ad77c4e1d9bb8ff550",
+ "archive_members": 8
+}

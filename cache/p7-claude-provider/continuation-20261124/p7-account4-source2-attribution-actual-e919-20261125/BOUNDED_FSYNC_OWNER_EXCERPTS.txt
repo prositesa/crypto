@@ -1,0 +1,123 @@
+src/trader/agent/brain/journal.py::BrainJournal._restore line265
+def _restore(self) -> None:
+        # Resolve names through the held directory descriptor, never a second pathname lookup.
+        names = os.listdir(self._directory())  # noqa: PTH208 - descriptor-relative traversal.
+        daily = sorted((_name_day(name), name) for name in names)
+        for index, (day, name) in enumerate(daily):
+            old_tip = self.tip
+            previous_count = self._day_count
+            fd = os.open(name, _READ_FLAGS, dir_fd=self._directory())
+            try:
+                info = os.fstat(fd)
+                if not _private_file(info):
+                    raise JournalBrokenError
+                entries = self._read(fd, old_tip)
+                self._restore_day(day, entries, old_tip, previous_count)
+                if index < len(daily) - 1 and entries[-1].record.kind is not RecordKind.CHECKPOINT:
+                    raise JournalBrokenError
+                _sync(fd)
+                self._identity = (info.st_dev, info.st_ino)
+                self._size = info.st_size
+            finally:
+                os.close(fd)
+            self._name = name
+        _sync(self._directory())
+        if self._name is not None:
+            self._file_fd = os.open(self._name, _APPEND_FLAGS, dir_fd=self._directory())
+            self._held_file()
+
+src/trader/agent/brain/journal.py::BrainJournal._day_for line341
+def _day_for(self, day: int, now: int) -> None:
+        if self._day == day:
+            return
+        if self._day is not None:
+            self._checkpoint(now)
+            if self._file_fd is not None:
+                fd, self._file_fd = self._file_fd, None
+                os.close(fd)
+        previous_tip, previous_count = self.tip, self._day_count
+        name = _day_name(day)
+        self._file_fd = os.open(
+            name, _APPEND_FLAGS | os.O_CREAT | os.O_EXCL, _PRIVATE_MODE, dir_fd=self._directory()
+        )
+        info = os.fstat(self._file_fd)
+        if not _private_file(info):
+            raise JournalBrokenError
+        self._identity = (info.st_dev, info.st_ino)
+        self._size = 0
+        self._name, self._day = name, day
+        self._day_count = 0
+        self._counts.clear()
+        self._append(
+            DayAnchorRecord(
+                at_utc_ns=now,
+                utc_day=day,
+                previous_last_hash=previous_tip,
+                previous_records=previous_count,
+            )
+        )
+        _sync(self._directory())
+
+src/trader/agent/brain/journal.py::BrainJournal._append line409
+def _append(self, record: JournalRecord) -> JournalEntry:
+        entry = JournalEntry.seal(self.tip, record)
+        body = entry.line() + b"\n"
+        fd = self._held_file()
+        offset = 0
+        while offset < len(body):
+            count = _write(fd, body[offset:])
+            if not 0 < count <= len(body) - offset:
+                raise JournalBrokenError
+            offset += count
+        _sync(fd)
+        self._size += len(body)
+        self._published(entry)
+        return entry
+
+src/trader/sys/service/brain_admin.py::SettingsFile.__init__ line440
+def __init__(self, directory: Path, journal: BrainJournal, base: Settings) -> None:
+        if (
+            type(journal) is not BrainJournal
+            or type(base) is not Settings
+            or not directory.is_absolute()
+        ):
+            raise SettingsRefusedError
+        # Code-key schemas are immutable for this owner. Build/validate them once;
+        # still parse every value on every transaction. No process-global cache.
+        self._registry = default_registry()
+        self._path = directory
+        self._journal = journal
+        self._base = Settings(
+            base.bootstrap,
+            MappingProxyType(dict(base.values)),
+            MappingProxyType(dict(base.versions)),
+        )
+        self._base_digest = canonical_sha256(self.effective_values(()))
+        self._legacy_base_digest = canonical_sha256(
+            _effective(self._base, (), registry=self._registry, revision=1)
+        )
+        self._journal_base_revision = 2
+        self._fd: int | None = None
+        self._broken = False
+        self._sequence = 0
+        self.document: _DocumentV1 | _DocumentV2 | None = None
+        self._body: bytes | None = None
+        self._identity: tuple[int, int] | None = None
+        try:
+            self._fd = os.open(directory, _DIRECTORY)
+            self._parent()
+            fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            body, identity = self._read()
+            if body is not None:
+                self.document = _load_document(body, registry=self._registry)
+                self._journal_base_revision = (
+                    self.document.journal_base_revision
+                    if isinstance(self.document, _DocumentV2)
+                    else 1
+                )
+            self._body, self._identity = body, identity
+            self.check()
+            _sync(self._fd)
+        except BaseException:
+            self.close()
+            raise

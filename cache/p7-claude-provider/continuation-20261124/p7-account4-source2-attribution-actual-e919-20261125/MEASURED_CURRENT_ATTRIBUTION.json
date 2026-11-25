@@ -1,0 +1,337 @@
+{
+  "format": "p7.current-source2-bounded-attribution-result.v1",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "never_merge": true,
+  "outcomes": {
+    "passed": 2
+  },
+  "pytest_profiled_seconds": 28.63,
+  "official_step_seconds": 31.1,
+  "snapshot_seconds": 90.6,
+  "install_seconds": 2.5,
+  "receipted_wall_seconds": 141.31184810004197,
+  "strict_e32_valid": true,
+  "observer_sha256": "010244b6c32adbf3ea4e600e25114cf49ec1dc52da35959bfed8faf3175ee288",
+  "producer_sha256": "bdfb046b36d478891d6d1ac124d8c2358bbfdc6284f5e8023e078343c850d752",
+  "validator_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+  "window_summary": [
+    {
+      "phase": "collection",
+      "product_function_count": 5578,
+      "calls": 23296668,
+      "unique_functions": 11705,
+      "profiled_inline_seconds_total": 12.444201486,
+      "native_unresolved_subentries": 0,
+      "native_graph_complete": true
+    },
+    {
+      "phase": "account-sequence",
+      "product_function_count": 251,
+      "calls": 13040390,
+      "unique_functions": 2010,
+      "profiled_inline_seconds_total": 15.504448708000002,
+      "native_unresolved_subentries": 0,
+      "native_graph_complete": true
+    },
+    {
+      "phase": "runner-sequence",
+      "product_function_count": 33,
+      "calls": 734399,
+      "unique_functions": 1206,
+      "profiled_inline_seconds_total": 0.505901312,
+      "native_unresolved_subentries": 0,
+      "native_graph_complete": true
+    }
+  ],
+  "function_rows": 144,
+  "direct_edge_rows": 39,
+  "reachability_paths": 46,
+  "account_fsync_measured_function": {
+    "cumulative_seconds": 8.472129412000001,
+    "file": "<builtin>",
+    "function": "<built-in method posix.fsync>",
+    "line": 0,
+    "primitive_calls": 1031,
+    "self_seconds": 8.472129412000001,
+    "total_calls": 1031
+  },
+  "account_four_direct_fsync_edges": [
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_append",
+        "line": 409
+      },
+      "cumulative_seconds": 5.691847894,
+      "primitive_calls": 585,
+      "self_seconds": 5.691847894,
+      "total_calls": 585
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_restore",
+        "line": 265
+      },
+      "cumulative_seconds": 1.9021674480000001,
+      "primitive_calls": 209,
+      "self_seconds": 1.9021674480000001,
+      "total_calls": 209
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "brain_admin.py",
+        "function": "__init__",
+        "line": 440
+      },
+      "cumulative_seconds": 0.520405919,
+      "primitive_calls": 105,
+      "self_seconds": 0.520405919,
+      "total_calls": 105
+    },
+    {
+      "callee": {
+        "file": "<builtin>",
+        "function": "<built-in method posix.fsync>",
+        "line": 0
+      },
+      "caller": {
+        "file": "journal.py",
+        "function": "_day_for",
+        "line": 341
+      },
+      "cumulative_seconds": 0.35770815100000003,
+      "primitive_calls": 132,
+      "self_seconds": 0.35770815100000003,
+      "total_calls": 132
+    }
+  ],
+  "fsync_edges_truncated": false,
+  "account_product_top_self": [
+    {
+      "cumulative_seconds": 2.157650893,
+      "file": "canonical_json.py",
+      "function": "_plain",
+      "line": 115,
+      "primitive_calls": 57538,
+      "self_seconds": 0.9722702870000001,
+      "total_calls": 859528
+    },
+    {
+      "cumulative_seconds": 0.591203405,
+      "file": "canonical_json.py",
+      "function": "_text",
+      "line": 79,
+      "primitive_calls": 1221756,
+      "self_seconds": 0.39640507300000005,
+      "total_calls": 1221756
+    },
+    {
+      "cumulative_seconds": 0.325340536,
+      "file": "canonical_json.py",
+      "function": "_scalar",
+      "line": 100,
+      "primitive_calls": 164891,
+      "self_seconds": 0.14859660400000002,
+      "total_calls": 164891
+    },
+    {
+      "cumulative_seconds": 0.9919456430000001,
+      "file": "brain_records.py",
+      "function": "_record_of",
+      "line": 2059,
+      "primitive_calls": 14050,
+      "self_seconds": 0.07875563000000001,
+      "total_calls": 14050
+    }
+  ],
+  "account_product_top_cumulative": [
+    {
+      "cumulative_seconds": 8.896385869000001,
+      "file": "runtime.py",
+      "function": "_set_state",
+      "line": 2982,
+      "primitive_calls": 354,
+      "self_seconds": 0.005590661,
+      "total_calls": 354
+    },
+    {
+      "cumulative_seconds": 6.771848843000001,
+      "file": "runtime.py",
+      "function": "_state",
+      "line": 3013,
+      "primitive_calls": 273,
+      "self_seconds": 0.0028656140000000003,
+      "total_calls": 273
+    },
+    {
+      "cumulative_seconds": 6.768626998,
+      "file": "runtime.py",
+      "function": "_transition",
+      "line": 2963,
+      "primitive_calls": 273,
+      "self_seconds": 0.001039199,
+      "total_calls": 273
+    },
+    {
+      "cumulative_seconds": 6.759832839,
+      "file": "journal.py",
+      "function": "append",
+      "line": 185,
+      "primitive_calls": 322,
+      "self_seconds": 0.0035904360000000002,
+      "total_calls": 322
+    }
+  ],
+  "collection_top_self": [
+    {
+      "cumulative_seconds": 2.4628443040000003,
+      "file": "<builtin>",
+      "function": "<built-in method builtins.compile>",
+      "line": 0,
+      "primitive_calls": 2055,
+      "self_seconds": 2.4628443040000003,
+      "total_calls": 2055
+    },
+    {
+      "cumulative_seconds": 2.294350658,
+      "file": "rewrite.py",
+      "function": "traverse_node",
+      "line": 544,
+      "primitive_calls": 700567,
+      "self_seconds": 1.029785865,
+      "total_calls": 4357928
+    },
+    {
+      "cumulative_seconds": 1.093265688,
+      "file": "ast.py",
+      "function": "copy_location",
+      "line": 193,
+      "primitive_calls": 624009,
+      "self_seconds": 0.676922447,
+      "total_calls": 624009
+    }
+  ],
+  "runner_product_top_cumulative": [
+    {
+      "cumulative_seconds": 0.09824043,
+      "file": "runner.py",
+      "function": "run",
+      "line": 192,
+      "primitive_calls": 693,
+      "self_seconds": 0.002007439,
+      "total_calls": 693
+    },
+    {
+      "cumulative_seconds": 0.04042283,
+      "file": "runner.py",
+      "function": "_call",
+      "line": 219,
+      "primitive_calls": 342,
+      "self_seconds": 0.001026437,
+      "total_calls": 342
+    },
+    {
+      "cumulative_seconds": 0.038140598000000005,
+      "file": "runner.py",
+      "function": "_admit",
+      "line": 106,
+      "primitive_calls": 693,
+      "self_seconds": 0.0014584630000000001,
+      "total_calls": 693
+    }
+  ],
+  "jobs_before": {
+    "docker_running": [],
+    "RUNNING_receipts": [],
+    "receipt_read_errors": [],
+    "other_phase_jobs_allowed": true,
+    "load_not_isolated": true
+  },
+  "jobs_after": {
+    "docker_running": [
+      "4a12aef07f5a trader-linux-slot-1 Up 39 seconds"
+    ],
+    "RUNNING_receipts": [
+      {
+        "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-PREFIX-KIND-6648-X86-20261125.json",
+        "child_pid": 625972,
+        "child_alive": true,
+        "query_error": null,
+        "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+        "state": "RUNNING"
+      }
+    ],
+    "receipt_read_errors": [],
+    "other_phase_jobs_allowed": true,
+    "load_not_isolated": true
+  },
+  "host_load_before": {
+    "read_started_utc": "2026-11-25T10:57:30.8591736Z",
+    "read_ended_utc": "2026-11-25T10:57:32.5302450Z",
+    "processors": [
+      {
+        "DeviceID": "CPU0",
+        "LoadPercentage": 20,
+        "NumberOfLogicalProcessors": 20
+      }
+    ],
+    "memory_kib": {
+      "TotalVisibleMemorySize": 33233400,
+      "FreePhysicalMemory": 8754420
+    },
+    "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+    "process_args_env_or_credentials_read": false
+  },
+  "host_load_after": {
+    "read_started_utc": "2026-11-25T11:00:01.2519674Z",
+    "read_ended_utc": "2026-11-25T11:00:02.7333112Z",
+    "processors": [
+      {
+        "DeviceID": "CPU0",
+        "LoadPercentage": 21,
+        "NumberOfLogicalProcessors": 20
+      }
+    ],
+    "memory_kib": {
+      "TotalVisibleMemorySize": 33233400,
+      "FreePhysicalMemory": 5769216
+    },
+    "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+    "process_args_env_or_credentials_read": false
+  },
+  "observer_cumulative_times": "inclusive, NOT additive; direct edge cost only native subentries; ancestors reachability only",
+  "performance_limit": "Profiling/blocking/random traces/current other jobs not isolated. Count/time under this run is not an unprofiled floor, before-after speed gain, proof3s impossible or3s credit. Startup before sessionstart and other threads/processes unobserved.",
+  "source_bounded_owner_read": "BOUNDED_FSYNC_OWNER_READ.json",
+  "safe_patch": "NO_SAFE_PATCH_PROVED",
+  "about3s_target": "NOT_MET_NOT_REMEASURED_UNPROFILED",
+  "original_R7b_R9_R10_R12_and_mutant_evidence": "retained and not rerun",
+  "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.json",
+  "official_receipt_sha256": "85fbf9992eae2221cada4bfcfc2b762b4acab13b8f77f8217e7891dbe26eccff",
+  "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.zip",
+  "official_archive_sha256": "2e5241f7879a6de83b31c640cbc7c20e123835b5901d88757a0d62a678584025",
+  "official_archive_members": 15,
+  "official_summary_member": "linux-gate/run-0001/summary.json",
+  "original_archive_byte_verified_before_cleanup": true,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "index_held": true,
+  "owned_freeze_removed": true,
+  "qualification_phase_or_source_optimization": false
+}

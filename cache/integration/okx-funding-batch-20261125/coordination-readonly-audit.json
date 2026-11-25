@@ -1,0 +1,252 @@
+{
+  "recorded_utc": "2026-11-25T11:31:47.152610+00:00",
+  "scope": "CHEAP READONLY localcoordination audit; only current syncsource, existinglock<=4KiB and finalwatch.log<=64KiB. No PID/process/environment/credentials query or Git/RouterOS/SSH/control/write except this evidenceJSON.",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+    "sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+    "bytes": 155278,
+    "current_disk_only": true
+  },
+  "source_references": {
+    "release_lock": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 884,
+      "function_sha256": "cee6df0d697f572c54798ce4231d85d05fa77e0a742433b1395481f727d082b0"
+    },
+    "held_lock": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 904,
+      "function_sha256": "d1f963760b1fce8aa959a471ad07cbdf2a6730f13a1c6ed22ed7bed87518f9b4"
+    },
+    "watch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 3544,
+      "function_sha256": "2be9d791144dd2aafb84e9e8b3ec7ee946c0382d78c7ee60e77c279b62daf11d"
+    },
+    "dispatch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 3732,
+      "function_sha256": "dd64b8eabf446189e4603bd7f4c38ecb2f3ea5dfa61bb8fe7c1ca738a6a5d3a6"
+    },
+    "locked_command": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 3755,
+      "function_sha256": "377395fa44c7c0097271b45c3f2471b001616c0d3e5303f1c3c0ec85a5ccce1b"
+    },
+    "install_task": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 3631,
+      "function_sha256": "1eb98ad26e500752d9e20b05e1edd2d4257658676d46747f057efe29d3c05445"
+    },
+    "make_context": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 695,
+      "function_sha256": "e4f279f680aa12c5961fbf46b3a0a67b288b34203b08d7dcdb155ed16144dfd4"
+    },
+    "WatchLog": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+      "line": 3514,
+      "class_sha256": "17f9c2b94863d3cb14fd47bb546b7792fecca00c397fbcebe447fe5e40ad79cb"
+    }
+  },
+  "source_findings": {
+    "global_mutual_exclusion": "Existing canonical <git-common-dir>/sync-state/lock; current Context.state_dir lines649\u2013651. Canonical .git is an existingdirectory; no make_context/Git/env call needed or performed.",
+    "watch_round_scope": "Current watch calls held_lock around run_sync and optional auto_deploy. held_lock finally calls release_lock; watcher logs the report after that release attempt and then waits interval. Successful release frees the file before idlewait; suppressed unlinkfailure means fileabsence is not guaranteed.",
+    "lock_mtime": "acquire_lock writes PID/machine/token/start/image once onO_EXCL creation. No heartbeat or roundtimestamp is updated in lock; mtimeage alone is not staleproof.",
+    "release_observability": "release_lock matches ownershiptoken then retries PermissionError five times with0.2swait, wrapped in suppress(OSError,ValueError). A final unlinkfailure can be silent in this source; no evidencehere that this branch actually occurred.",
+    "watch_log_attribution": "WatchLog prefixes [round N] only. No writerPID, locktoken, wallclocktimestamp or explicitroundEND is recorded. Roundcounters are perwatch invocation. Samecommonpath can contain interleavedwatchers and rotation; filemtime timestamps lastappend only.",
+    "long_round": "run_sync report is buffered until return, so no watcher progressheartbeat or currentphase is available from an active round. Existing percommand network600s/tests600s and multiple state/Git steps do not give a global watchround deadline.",
+    "official_status": "CLIstatus is dispatched under held_lock too; it is not a lockindependent currentround/progressquery. No queue or pause/resume/stop CLI exists.",
+    "stop_route": "Host.stop is an internal threading.Event; CLIwatch exposes interval only. uninstall-task is a modifying TaskScheduler/Startup lifecycle action (includes schtasks/End), not a read-only or guaranteedgraceful pause for two existing watchers. It was not invoked or recommended here.",
+    "loaded_source_limit": "This audits current disk source only. The Nov23long-lived owner loadedsource version is not observed; no memory/PID/env query permitted or performed."
+  },
+  "lock_metadata": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock",
+    "read_started_utc": "2026-11-25T11:31:47.118015+00:00",
+    "read_finished_utc": "2026-11-25T11:31:47.118777+00:00",
+    "file_bytes": 104,
+    "sample_bytes": 104,
+    "sample_start_offset": 0,
+    "mtime_utc": "2026-11-25T11:13:12.150170+00:00",
+    "mtime_ns": 1795605192150170000,
+    "dev": 6829146060074517327,
+    "ino": 5066549582808356,
+    "stable_at_read": true,
+    "sample_sha256": "82d02ff76822730288d2eaefc6a1df9be318b8fe99e5180e17c625211dee8b34"
+  },
+  "watch_metadata": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\watch.log",
+    "read_started_utc": "2026-11-25T11:31:47.118864+00:00",
+    "read_finished_utc": "2026-11-25T11:31:47.119530+00:00",
+    "file_bytes": 224024,
+    "sample_bytes": 65536,
+    "sample_start_offset": 158488,
+    "mtime_utc": "2026-11-25T11:29:24.383071+00:00",
+    "mtime_ns": 1795606164383070600,
+    "dev": 6829146060074517327,
+    "ino": 85568392920207269,
+    "stable_at_read": true,
+    "sample_sha256": "37db0233d0a4a967b1bbce438e06b1dd3edfa4417cf361881402dba7491f02da"
+  },
+  "scrubbing": "Originalpure sync_state.scrub plus originalASSIGNED_SECRET_PATTERNS; rawlocktoken/rawlog not emitted or archived.",
+  "watch_tail_summary": {
+    "complete_sample_lines": 561,
+    "round_line_count": 561,
+    "rounds_observed": [
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493
+    ],
+    "round_counter_decreases": 112,
+    "LockBusy_relevant_line_count": 383,
+    "other_relevant_line_count": 149,
+    "recent_lockbusy_events": [
+      {
+        "tail_line_index": 556,
+        "round": 478,
+        "scrubbed_line": "[round 478] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      },
+      {
+        "tail_line_index": 557,
+        "round": 489,
+        "scrubbed_line": "[round 489] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      },
+      {
+        "tail_line_index": 558,
+        "round": 490,
+        "scrubbed_line": "[round 490] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      },
+      {
+        "tail_line_index": 559,
+        "round": 491,
+        "scrubbed_line": "[round 491] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      },
+      {
+        "tail_line_index": 560,
+        "round": 492,
+        "scrubbed_line": "[round 492] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      },
+      {
+        "tail_line_index": 561,
+        "round": 493,
+        "scrubbed_line": "[round 493] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"
+      }
+    ],
+    "recent_other_events": [
+      {
+        "tail_line_index": 483,
+        "round": 451,
+        "scrubbed_line": "[round 451] sync win-naji: main at 026033dc"
+      },
+      {
+        "tail_line_index": 484,
+        "round": 451,
+        "scrubbed_line": "[round 451] code: integrated origin/main 026033dc; pushed nothing; wip 4; backup 134"
+      },
+      {
+        "tail_line_index": 485,
+        "round": 451,
+        "scrubbed_line": "[round 451] state: up 362, down 0, conflicts 0, skipped 56496"
+      },
+      {
+        "tail_line_index": 486,
+        "round": 451,
+        "scrubbed_line": "[round 451] router: reachable, drift 5 files"
+      },
+      {
+        "tail_line_index": 488,
+        "round": 451,
+        "scrubbed_line": "[round 451] refused 166846 local deletions (more than 100); run sync --allow-deletions to propagate them"
+      },
+      {
+        "tail_line_index": 518,
+        "round": 462,
+        "scrubbed_line": "[round 462] sync win-naji: main at 77bf063c"
+      },
+      {
+        "tail_line_index": 519,
+        "round": 462,
+        "scrubbed_line": "[round 462] code: integrated origin/main 77bf063c; pushed nothing; wip 4; backup 136"
+      },
+      {
+        "tail_line_index": 520,
+        "round": 462,
+        "scrubbed_line": "[round 462] state: up 3113, down 0, conflicts 0, skipped 53861"
+      },
+      {
+        "tail_line_index": 521,
+        "round": 462,
+        "scrubbed_line": "[round 462] router: reachable, drift 5 files"
+      },
+      {
+        "tail_line_index": 523,
+        "round": 462,
+        "scrubbed_line": "[round 462] refused 179315 local deletions (more than 100); run sync --allow-deletions to propagate them"
+      }
+    ],
+    "first_scrubbed_line": "[round 288] router: reachable, drift 5 files",
+    "last_scrubbed_line": "[round 493] error: LockBusyError: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "individual_event_times": "NOT_RECORDED_BY_SOURCE; filemtime is not a perline clock"
+  },
+  "assessment": {
+    "classification": "UNRESOLVED_CURRENT_LONG_ROUND_VS_SILENT_RELEASE_FAILURE",
+    "lock_owner_from_file_only": {
+      "pid": 464964,
+      "image": "pythonw.exe",
+      "machine": "win-naji",
+      "start": "",
+      "token_sha256": "faa6204961b7b78f9b974f5aa9d32b8463cfd80c2d488faf5b6422ac2fb1ace5",
+      "payload_keys": [
+        "image",
+        "machine",
+        "pid",
+        "start",
+        "token"
+      ]
+    },
+    "parent_supplied_context": "Root already identified legitimate long-lived Nov23pythonw PID464964 and two watchers; this audit does not re-query or independentlyprove their lifetimes.",
+    "same_reported_parent_pid": true,
+    "watch_mtime_later_than_lock": true,
+    "watchlog_identifies_current_writer_pid": false,
+    "round_end_after_lock_timestamp_for_464964_proven": false,
+    "why": "Roundreport logging is after the release attempt, not proof that unlink succeeded. Lines have no writerPID, locktoken or wallclocktime, and two-watch attribution is unresolved. NewerLockBusy lines can come from anotherwatcher while a legitimate longround runs. Neither mtimeage nor roundnumbers decide releasefailure or staleness.",
+    "safe_action_in_this_audit": "Preserve the real lock and owner; no controls/retry/pipeline/deadline bypass performed. Actual currentphase and actualreleasefailure remain unknown."
+  },
+  "effects_performed": false,
+  "new_framework_or_pipeline": false,
+  "comparison_with_parent_context": {
+    "parent_supplied_prior_lock_mtime_utc": "2026-11-25T10:34:48+00:00",
+    "parent_reference_time_approx_utc": "2026-11-25T10:41:00+00:00",
+    "actual_lock_mtime_utc": "2026-11-25T11:13:12.150170+00:00",
+    "mtime_advanced_since_parent_reference": true,
+    "interpretation": "The currentfile is not unchanged since10:34. Current disk source writes the lock at acquisition, with noheartbeat; this is consistent with lateracquisition, but this audit did not witness unlink/reacquisition or the longlivedowner loadedversion."
+  },
+  "captured_log_commands_are_not_recommendations": "Deletionoverride suggestions appear only as originalscrubbed refusal-log text. No deletionpropagation, retirement, stop, force, break, timingbypass or anycontrol is proposed or performed."
+}

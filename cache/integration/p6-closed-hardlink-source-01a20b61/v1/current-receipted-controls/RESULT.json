@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+ "incident_head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+ "tested_files": {
+  "scripts/linux_trade_portal_data.py": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py": "cc778f2085e9305222a62be9e9ae38c92657891eaa056e79ba5cc1ce2a5a12c6"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+  "label": "DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+   "--",
+   "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T11:33:29Z",
+   "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+   "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+  },
+  "after": {
+   "utc": "2026-11-25T11:35:14Z",
+   "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+   "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 731640
+ },
+ "after": {
+  "utc": "2026-11-25T11:35:15Z",
+  "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+ }
+}

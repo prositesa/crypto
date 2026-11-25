@@ -1,0 +1,106 @@
+{
+  "kind": "PREPARED_FUNDING_ONLY_SUBSTAGE_DIAGNOSTIC_NO_EXECUTION",
+  "activation_or_final_proof_eligible": false,
+  "actual_first_location": {
+    "trace_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-trace-r23-one.result.json",
+    "sha256": "9809064c5a996101374f11942dae952ce3b697a919222d76b309194590d0182d",
+    "observed": "THIS run entered FUNDING_BEGIN with no END; other earlier outcomes have no inferred cause."
+  },
+  "exact_original_reader": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r23-observer.py",
+    "bytes": 44373,
+    "sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+  },
+  "all_12_original_functions_byte_AST_held": {
+    "process": "7947205636a1a94d64fe252c922a985e5e7abb7c073d8b92f443b4265e163fa1",
+    "error": "8caa9a77c2e0846b005b33bb4322cdb655d38392100e92baa9167eb042afd204",
+    "snapshot": "36bad687f6882cad863100f9ac8c86e87bb9292e754698a50a9841a4e8a59aaa",
+    "small": "e54c2c04b8ef54de4181e62b280478c67ed777ddc4d0d31ddb77eeeb252e9063",
+    "jsonlines": "8763f7260d6bb43c33f90b48ffd6b66232ee783f97d64c149681d43038f54893",
+    "positive": "476625f23456cffe86543585c4f126aba8124a06300440974464eae8b3a9c829",
+    "actual_locks": "0f14ac4e14a35d4261ff4a968ce3e74df51da7548d6c60fd64c2ff69018bef75",
+    "venues_owner": "af9f03da6dd0b24ac88150a34455f23cfee5226c07b1bc866fd9dc2c6a6d2141",
+    "funding_path": "cc5827e65fe815e49cd255c6b10ff1965cf158972ae2d28efdc98e5b22973a36",
+    "funding_sample": "2d31cb2c711adf27e2e0e7a93a86a2d751c0ec4cc9f665caedcc6cd6174bdba0",
+    "funding_data": "5a692fdc2f9d2b754a3c5beeebb92561846bb2936ed47722b171dc100fe64382",
+    "known_log": "9c8e91cea8fa4728a62133ba6c5a202e5b90adedf80082b25b572295713b79ef"
+  },
+  "original_funding_data_body_unchanged": true,
+  "all_r23_data_bindings_held": true,
+  "actual_prior_funding_binding": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16.json",
+    "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6"
+  },
+  "active_top_level_calls_excluding_function_bodies": [
+    "Path",
+    "frozenset",
+    "str",
+    "frozenset",
+    "_tf_event",
+    "funding_data",
+    "error",
+    "_tf_event",
+    "print",
+    "len",
+    "len"
+  ],
+  "known_process_13_read_loop_removed_not_repeated": true,
+  "source3_owner2_log_reads_not_repeated": true,
+  "fixed_metadata_paths": [
+    "/data/archive/manifests/okx-funding-patch.json",
+    "/data/archive/manifests/okx-funding.summary.json",
+    "/data/archive/manifests/okx-candles_1m.jsonl",
+    "/data/archive/manifests/okx-funding.jsonl",
+    "/data/archive/manifests/okx-funding.done.jsonl"
+  ],
+  "only_traced_data_file_keys": [
+    "okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+    "okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip"
+  ],
+  "scope_of_wrappers": "Original calls are delegated unchanged; only fixed5metadata paths and2actualoldsample keys emit nestedmarkers. Other original monthlypresence/sampleselection behavior is not changed or expanded.",
+  "stderr_markers": {
+    "reader_cap": 56,
+    "driver_cap": 7,
+    "total_cap": 63,
+    "expected_current_reader_markers": 30,
+    "fields": "stage+fixedpublicpath/key+UTC+monotonic_ns only; no file data, environment or secrets"
+  },
+  "stdout": "diagnostic completion/error-status counts only, no rawfunding/manifest payload and never an ordinary activationpacket",
+  "files": {
+    "trace-funding-observer.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-observer.py",
+      "bytes": 44742,
+      "sha256": "2fc3a9d1ea9288c6b851a823f2720446fab382573b62320f4af66774d143d196"
+    },
+    "trace-funding-driver.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-driver.py",
+      "bytes": 1188,
+      "sha256": "179a3131d5aaec73cd70eea749a2d91ba7faf0031afae550e34fca471b8d0f5b"
+    },
+    "trace-funding-capture.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-capture.py",
+      "bytes": 6082,
+      "sha256": "49409ad2f8d2b965b28aebce72b6fb1d9fa7bb0e38217af00a80c169f6adcde5"
+    }
+  },
+  "reviewed_driver_pattern_only_deltas": "fixedN/hash and diagnosticcompilefilename",
+  "reviewed_capture_pattern_only_deltas": "diagnosticfilepaths/outputprefix/kind/title; branch/elapsed/rawstream/shlex/20connect35remote60host unchanged",
+  "wrapper_and_entry_source": "_TF_MARKERS = 0\n_TF_FIXED = frozenset(str(STATE / name) for name in (\n    'okx-funding-patch.json', 'okx-funding.summary.json', 'okx-candles_1m.jsonl',\n    'okx-funding.jsonl', 'okx-funding.done.jsonl'))\n_TF_OLD_KEYS = frozenset(['okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip', 'okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip'])\n_TF_SNAPSHOT = snapshot\n_TF_SMALL = small\n_TF_JSONLINES = jsonlines\n_TF_PATH = funding_path\n_TF_SAMPLE = funding_sample\n\n\ndef _tf_event(stage):\n    global _TF_MARKERS\n    if _TF_MARKERS < 56:\n        print(json.dumps({'trace_stage': str(stage)[:180],\n                          'utc': dt.datetime.now(dt.UTC).isoformat(),\n                          'monotonic_ns': time.monotonic_ns()}), file=sys.stderr, flush=True)\n    _TF_MARKERS += 1\n\n\ndef _tf_snapshot(path, limit):\n    if str(path) not in _TF_FIXED:\n        return _TF_SNAPSHOT(path, limit)\n    _tf_event('SNAPSHOT_BEGIN:' + str(path))\n    try:\n        return _TF_SNAPSHOT(path, limit)\n    finally:\n        _tf_event('SNAPSHOT_END:' + str(path))\n\n\ndef _tf_small(path, limit=65536):\n    if str(path) not in _TF_FIXED:\n        return _TF_SMALL(path, limit)\n    _tf_event('SMALL_BEGIN:' + str(path))\n    try:\n        return _TF_SMALL(path, limit)\n    finally:\n        _tf_event('SMALL_END:' + str(path))\n\n\ndef _tf_jsonlines(path):\n    if str(path) not in _TF_FIXED:\n        return _TF_JSONLINES(path)\n    _tf_event('JSONLINES_BEGIN:' + str(path))\n    try:\n        return _TF_JSONLINES(path)\n    finally:\n        _tf_event('JSONLINES_END:' + str(path))\n\n\ndef _tf_path(key):\n    if key not in _TF_OLD_KEYS:\n        return _TF_PATH(key)\n    _tf_event('FUNDING_PATH_BEGIN:' + key)\n    try:\n        return _TF_PATH(key)\n    finally:\n        _tf_event('FUNDING_PATH_END:' + key)\n\n\ndef _tf_sample(key, records, old=None):\n    if key not in _TF_OLD_KEYS:\n        return _TF_SAMPLE(key, records, old)\n    _tf_event('FUNDING_SAMPLE_BEGIN:' + key)\n    try:\n        return _TF_SAMPLE(key, records, old)\n    finally:\n        _tf_event('FUNDING_SAMPLE_END:' + key)\n\n\n# Original bodies remain identical. Only these diagnostic lookup wrappers are installed.\nsnapshot = _tf_snapshot\nsmall = _tf_small\njsonlines = _tf_jsonlines\nfunding_path = _tf_path\nfunding_sample = _tf_sample\n_tf_event('FUNDING_ONLY_BEGIN')\ntry:\n    funding = funding_data(BINDINGS['venues_before']['funding'])\nexcept (OSError, ValueError, KeyError, TypeError) as exc:\n    funding = {'status': 'UNVERIFIED_BOUNDED_METADATA_ERROR', **error(exc)}\n_tf_event('FUNDING_ONLY_END')\nprint(json.dumps({'format': 1, 'kind': 'VENUES_FUNDING_SUBSTAGE_TRACE_DIAGNOSTIC_ONLY',\n                  'activation_or_final_proof_eligible': False, 'funding_call_returned': True,\n                  'funding_metadata_error': funding.get('status') == 'UNVERIFIED_BOUNDED_METADATA_ERROR',\n                  'result_field_count': len(funding), 'selected_old_file_count': len(_TF_OLD_KEYS),\n                  'raw_file_or_manifest_contents_emitted': False}))\n",
+  "capture_context_diff": "--- reviewed-trace-capture\n\n+++ funding-context\n\n@@ -1 +1 @@\n\n-\"\"\"Prepare or explicitly run ONE reviewed readonly trace; never activation evidence.\"\"\"\n+\"\"\"Prepare or explicitly run ONE reviewed readonly funding trace; never activation evidence.\"\"\"\n@@ -15,2 +15,2 @@\n\n-SOURCE = WF / 'trace-observer-r23.py'\n-DRIVER = WF / 'trace-driver-r23.py'\n+SOURCE = WF / 'trace-funding-observer.py'\n+DRIVER = WF / 'trace-funding-driver.py'\n@@ -47 +47 @@\n\n-    paths = {suffix: AREA / ('trace-' + args.label + '.' + suffix)\n+    paths = {suffix: AREA / ('trace-funding-' + args.label + '.' + suffix)\n@@ -51 +51 @@\n\n-    record = {'format': 1, 'kind': 'VENUES_READONLY_STAGE_TRACE_DIAGNOSTIC_ONLY',\n+    record = {'format': 1, 'kind': 'VENUES_FUNDING_SUBSTAGE_TRACE_DIAGNOSTIC_ONLY',",
+  "driver_context_diff": "--- reviewed-trace-driver\n\n+++ funding-context\n\n@@ -6,2 +6,2 @@\n\n-N = 45343\n-EXPECTED_SHA256 = '8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667'\n+N = 44742\n+EXPECTED_SHA256 = '2fc3a9d1ea9288c6b851a823f2720446fab382573b62320f4af66774d143d196'\n@@ -26 +26 @@\n\n-exec(compile(payload, '<venues-readonly-trace-r23>', 'exec'), {'__name__': '__main__'})\n+exec(compile(payload, '<venues-funding-substage-trace>', 'exec'), {'__name__': '__main__'})",
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "usage_after_SAME_review_solehealthagent_only": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-funding-capture.py one --capture",
+  "interpretation": [
+    "SMALL_BEGIN/SNAPSHOT_BEGIN distinguish metadataopen/read from decoding.",
+    "SNAPSHOT_END withoutJSONLINES_END identifies the intervening JSONlinesprocessing interval, not a proved rootcause.",
+    "AllJSONLINES_END before nextselectedpath/sample marker bounds the unchangedfunding_data computation/knownmonthlymetadata interval.",
+    "FUNDING_PATH_BEGIN/END andFUNDING_SAMPLE_BEGIN/END isolate the two actualoldfile path/metadata/read/hash boundaries.",
+    "No result is backdated onto any other failed/successfulattempt."
+  ],
+  "execution_performed": false,
+  "SSH_effects_or_producttests_performed": false
+}

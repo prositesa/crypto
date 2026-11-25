@@ -1,0 +1,87 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "status": "CLOSED0_DIAGNOSTIC_PREPARATION_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T11:10:20.593145+00:00",
+  "scope": "Same bounded integrated operational review; exact funding-only substage trace prepared after the actual coarse r23 trace. Static review only, no new runtime source/test/qualification/activation replay.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-funding-observer.py",
+      "sha256": "2fc3a9d1ea9288c6b851a823f2720446fab382573b62320f4af66774d143d196",
+      "bytes": 44742
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-funding-driver.py",
+      "sha256": "179a3131d5aaec73cd70eea749a2d91ba7faf0031afae550e34fca471b8d0f5b",
+      "bytes": 1188
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-funding-capture.py",
+      "sha256": "49409ad2f8d2b965b28aebce72b6fb1d9fa7bb0e38217af00a80c169f6adcde5",
+      "bytes": 6082
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-funding-preparation.json",
+      "sha256": "440bcb06df32bc4eb987e1cc9680b6b506c96bffe0cd790c75ee40df80d696d6",
+      "bytes": 9977
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r23-observer.py",
+      "sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820",
+      "bytes": 44373
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/trace-r23-one-diagnosis.json",
+      "sha256": "8d59d0823799d1e1bc68bc9472cd8491d076805794733c97519cd286ec94a70d",
+      "bytes": 4640
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/stage-trace-preparation-review-r23.json",
+      "sha256": "ce488f409626c2c943f09b40b8c63f96b6900633f5b39ddf5e8edd55197b58cb",
+      "bytes": 6753
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/owner-preflight-recovery-review-r23.json",
+      "sha256": "afec600c966cc48a5fb179f8b1bd963dd9642b879b11050593f43dc27000ec00",
+      "bytes": 8210
+    }
+  ],
+  "reason_and_limits": {
+    "actual_prior_trace": "SSH_RETURNED124/48.2205298s; input45343/hash/EOFtrue and3 source+13 process END completed, then FUNDING_BEGIN without END. This justifies a narrower one-read diagnostic of funding_data.",
+    "not_inferred": "No exact blocking statement, bad file, hardware/network cause, or cause of earlier124 runs is established. Current preparation adds no such claim."
+  },
+  "static_reuse": {
+    "all12_original_function_bodies_byte_and_AST_identical": true,
+    "funding_data_body_identical": true,
+    "exact_r23_BINDINGS_AST_identical": true,
+    "r16_actual_prior_funding_binding_sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6",
+    "actual_old_sample_keys_equal_instrumented_keys": [
+      "okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip"
+    ],
+    "top_level_original_funding_data_calls": 1,
+    "top_level_source_process_owner_enabled_and_log_reads_omitted": true,
+    "driver_delta": "Only exactN44742, matching observerSHA, and compile diagnostic filename differ from reviewed81dff545 driver pattern.",
+    "capture_delta": "Only title/source-driver filenames/output prefix/kind differ from reviewedce4d2562 capture pattern."
+  },
+  "diagnostic_contract": [
+    "The same original funding_data is called once with the exact actual r16 prior funding state. Original FS path containment, regular-file/size/read caps, aggregate metadata read budget, malformed/stability/truncation handling and sample selection remain; no provider/product module is imported.",
+    "Original snapshot/small/jsonlines/funding_path/funding_sample functions are captured in aliases and delegated unchanged by thin wrappers; no wrapper recursion or argument/return-value substitution is introduced.",
+    "Nested before/after markers apply only to exact5 metadata paths and2 actual old sample keys. Calls outside those instrumentation keys delegate the original functions, so original bounded monthly stat/sample selection can still read other original funding files. This is not a claim that only2 files can be read.",
+    "The5 instrumented paths are okx-funding-patch.json, okx-funding.summary.json, okx-candles_1m.jsonl, okx-funding.jsonl and okx-funding.done.jsonl under /data/archive/manifests.",
+    "Reader stderr markers are capped56 and driver framing markers capped7, total<=63. Fields are stage/fixed public path or key/UTC/monotonic clock only; no file body, environment or credential is added to output.",
+    "Main stdout contains only diagnostic kind/ineligible flag/completion-error flags/counts. No ordinary runtime data/activation packet or raw file/manifest contents are published.",
+    "Driver retains BEGIN-before-input, <=16384-byte chunks, exact44742 bytes/SHA, one-byte actual EOF check and exec only after those checks. Remote timeout35/kill-after2, ConnectTimeout20 and host60 remain.",
+    "Capture still uses one direct stdlib subprocess.run with proper child timeout cleanup, exact quoted driver roundtrip, actual SSH_RETURNED versus HOST_TIMEOUT distinction, elapsed duration, raw stdout/stderr hashes and exclusive diagnostic result labels. No controller/retry/activation/restart layer is introduced.",
+    "Diagnostic status is explicitly ineligible for activation/final proof; caller does not emit an ordinary output_sha256 activation binding. Default invocation is preparation only; explicit sole-executor --capture remains required."
+  ],
+  "interpretation_and_remaining_obligations": [
+    "Before/after markers expose observed control-flow boundaries. Wrapper END markers execute in finally, including failed attempts: END is not successful read/parse/MD5/data validation proof.",
+    "Last observed BEGIN without END can localize an entered composite operation only. A snapshot includes open/fstat/read/poststat; its marker does not identify which syscall or underlying cause stalled. Subsequent markers and actual raw streams/return branch remain authoritative.",
+    "Instrumented timing is not an uninstrumented performance result and cannot be backdated onto earlier failed or successful attempts. A code0 or funding_call_returned flag with diagnostic counts is not monthly funding coverage or repair success.",
+    "Reviewer performed text/AST/hash/literal-JSON inspection and wrote only this cache report. No diagnostic/helper execution, product test/gate, SSH/probe/provider request, signal, active metadata/source edit or other effect was performed.",
+    "Owner-only admissionb822/f158 and unchanged recovery continuationae815061 remain independently reviewed. Their source/ownership/freshness/shared-lock/full qualification/official deploy requirements are unaffected.",
+    "The r16 full data baseline must remain preserved, and actual funding facts before/after targeted fetch remain necessary for postrepair closure. This diagnostic is not data proof or a waiver of unresolved funding inspection.",
+    "No source-delivery/reload/repair completion, whole history, continuous/current freshness, process census, free-lock, physical old-PID join or whole-phase acceptance claim is made."
+  ]
+}

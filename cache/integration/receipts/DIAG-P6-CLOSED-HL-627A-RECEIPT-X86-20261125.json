@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+ "label": "DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125",
+  "--",
+  "tests/unit/scaffold/test_linux_trade_portal_hardlinks.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T11:33:29Z",
+  "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+ },
+ "after": {
+  "utc": "2026-11-25T11:35:14Z",
+  "head": "627ad54ee637e4b25cd2acd96d934f195e110759",
+  "tree": "5a7e37fca8e3ccab40e107510d01c973eea3cd0f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "c5bf97e5cdda5492d66b8096166f551bc402d9a34f8257a41a75aeaa377fa172"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CLOSED-HL-627A-RECEIPT-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 731640
+}

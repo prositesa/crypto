@@ -1,0 +1,195 @@
+{
+  "scope": "ROOT_READ_CURRENT_PROFILE_RESULT_AND_RETURN_NO_TEST_OR_OPTIMIZATION",
+  "recorded_at_utc": "2026-11-25T11:08:17.636018+00:00",
+  "delivery_sha256": "38208cf739b3fb632d75c9301e4465f95bc9685575f9aed0d19ca9c3dab534a7",
+  "packet_sha256": "efed9960f011bd94e4a06385fb3f5ec355517c161da46631f50758ed68f9f05b",
+  "payload39_and_packet40_all_bytes_crc_verified": true,
+  "packet_official_run_zip_maps_to_actual_delivery_official_archive_path": true,
+  "initial_inspector_FileNotFound_resolved_by_actual_schema_mapping_not_runtime_failure": true,
+  "official_archive_sha256": "2e5241f7879a6de83b31c640cbc7c20e123835b5901d88757a0d62a678584025",
+  "official_archive_crc_unique_members": 15,
+  "actual_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "tested_head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "clean_return": "d3154d1db5d5c2397dbcb958e66d6183a80df318",
+  "actual_remote_return_matches": true,
+  "only_plugin_code_changed": true,
+  "docs_only_return": true,
+  "source_clean": true,
+  "strict_metadata_validation": {
+    "valid": true,
+    "unique_windows": 3,
+    "errors": [],
+    "function_rows": 144,
+    "direct_edge_rows": 39,
+    "reachability_paths": 46,
+    "native_unresolved_subentries": {
+      "collection": 0,
+      "account-sequence": 0,
+      "runner-sequence": 0
+    },
+    "account_product_function_count": 251,
+    "no_args_locals_raw_pstats_or_secrets": true
+  },
+  "profiled_pytest_seconds": 28.63,
+  "bounded_costs": {
+    "account_fsync_calls": 1031,
+    "account_fsync_self_seconds": 8.472129412000001,
+    "direct_fsync_edges": [
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_append",
+          "line": 409
+        },
+        "cumulative_seconds": 5.691847894,
+        "primitive_calls": 585,
+        "self_seconds": 5.691847894,
+        "total_calls": 585
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_restore",
+          "line": 265
+        },
+        "cumulative_seconds": 1.9021674480000001,
+        "primitive_calls": 209,
+        "self_seconds": 1.9021674480000001,
+        "total_calls": 209
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "brain_admin.py",
+          "function": "__init__",
+          "line": 440
+        },
+        "cumulative_seconds": 0.520405919,
+        "primitive_calls": 105,
+        "self_seconds": 0.520405919,
+        "total_calls": 105
+      },
+      {
+        "callee": {
+          "file": "<builtin>",
+          "function": "<built-in method posix.fsync>",
+          "line": 0
+        },
+        "caller": {
+          "file": "journal.py",
+          "function": "_day_for",
+          "line": 341
+        },
+        "cumulative_seconds": 0.35770815100000003,
+        "primitive_calls": 132,
+        "self_seconds": 0.35770815100000003,
+        "total_calls": 132
+      }
+    ],
+    "complete_four_direct_leaf_edges": true,
+    "product_top_self": [
+      {
+        "cumulative_seconds": 2.157650893,
+        "file": "canonical_json.py",
+        "function": "_plain",
+        "line": 115,
+        "primitive_calls": 57538,
+        "self_seconds": 0.9722702870000001,
+        "total_calls": 859528
+      },
+      {
+        "cumulative_seconds": 0.591203405,
+        "file": "canonical_json.py",
+        "function": "_text",
+        "line": 79,
+        "primitive_calls": 1221756,
+        "self_seconds": 0.39640507300000005,
+        "total_calls": 1221756
+      },
+      {
+        "cumulative_seconds": 0.325340536,
+        "file": "canonical_json.py",
+        "function": "_scalar",
+        "line": 100,
+        "primitive_calls": 164891,
+        "self_seconds": 0.14859660400000002,
+        "total_calls": 164891
+      },
+      {
+        "cumulative_seconds": 0.9919456430000001,
+        "file": "brain_records.py",
+        "function": "_record_of",
+        "line": 2059,
+        "primitive_calls": 14050,
+        "self_seconds": 0.07875563000000001,
+        "total_calls": 14050
+      }
+    ],
+    "product_top_cumulative": [
+      {
+        "cumulative_seconds": 8.896385869000001,
+        "file": "runtime.py",
+        "function": "_set_state",
+        "line": 2982,
+        "primitive_calls": 354,
+        "self_seconds": 0.005590661,
+        "total_calls": 354
+      },
+      {
+        "cumulative_seconds": 6.771848843000001,
+        "file": "runtime.py",
+        "function": "_state",
+        "line": 3013,
+        "primitive_calls": 273,
+        "self_seconds": 0.0028656140000000003,
+        "total_calls": 273
+      },
+      {
+        "cumulative_seconds": 6.768626998,
+        "file": "runtime.py",
+        "function": "_transition",
+        "line": 2963,
+        "primitive_calls": 273,
+        "self_seconds": 0.001039199,
+        "total_calls": 273
+      },
+      {
+        "cumulative_seconds": 6.759832839,
+        "file": "journal.py",
+        "function": "append",
+        "line": 185,
+        "primitive_calls": 322,
+        "self_seconds": 0.0035904360000000002,
+        "total_calls": 322
+      }
+    ]
+  },
+  "decision": "NO_SAFE_PATCH_PROVED",
+  "target3s": "NOT_MET_NOT_A_MEASURED_FLOOR",
+  "load_and_profiler_overhead_not_isolated": true,
+  "qualified_or_native_or_phase_or_further_runtime": false
+}

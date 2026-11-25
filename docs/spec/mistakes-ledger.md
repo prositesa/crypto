@@ -2825,3 +2825,8 @@ The original dispatcher correctly converts an uncategorized native write excepti
 ### P5-REMOVE-REDUNDANT-NONE-GUARD-AFTER-EARLY-RAISE-20261126
 
 Root added a real no-handoff early raise but retained the old operation-is-not-None left operand below it. The existing strict Mypy redundant-expr guard correctly refused the frozen pre-gate before runtime. Remove only the now-guaranteed-true operand, preserve physical FULL/QUERY/outcome checks and the original RED archive. Read the narrowed type flow when introducing an early raise; do not suppress the existing automated guard or spend runtime on RED source.
+
+
+### P5-FRAME-FREE-CANCEL-OPERATION-CHRONOLOGY-20261126
+
+Actual EX18 archive4fec6cac reached the retained economic handoff and real cancel, then durable capture correctly rejected updated_ns greater than the engine last_time. Cancel had used the injected Clock for its row while leaving canonical operation chronology at the previous market observation. Fix both original cancellation methods with one actual Clock read, backwards-time refusal before mutation and canonical operation time advancement on cancellation. Keep CoreSnapshot validation; do not use advance/observe or create a market frame to repair operation chronology. Existing-file regression controls verify no other ready order/trigger executes, no market timestamp/budget/money/funding state changes, roundtrip remains valid and a clock rewind leaves whole state unchanged. Previous RED and passed unrelated controls stay preserved.

@@ -7,11 +7,18 @@ import faulthandler
 import sys
 import threading
 from contextlib import asynccontextmanager, contextmanager, suppress
+from decimal import Decimal
+from fractions import Fraction
+from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.risk.input_support import make_reservation
+from tests.unit.risk.support import make_intent
+from tests.unit.risk.test_entry_predecessor import assert_committed_recheck_predecessor
+from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_native_paper_economic_currentness as currentness
 from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
@@ -25,6 +32,8 @@ from tests.unit.service.test_paper_runtime import _started
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.risk.engine import retry_observation
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest, bound_decision_context
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as defining_source
 from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -33,13 +42,30 @@ from trader.sys.service.paper_financial_source import (
     load_native_flat_financial_source,
 )
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import EffectKind, OrderState
 from trader_domain.paper_financial import encode_financial, native_paper_projection
 from trader_domain.paper_ports import encode_transition
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_ceilings import native_paper_guard_facts
-from trader_domain.risk_intent import IntentOrigin
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationSpec,
+    apply_fill,
+    empty_ledger,
+    expire,
+    mark_dispatched,
+    reserve,
+    revoke,
+)
 from trader_domain.risk_state import StateStatus
+from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterator
@@ -47,11 +73,15 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.risk.memory_store import BookSnapshot
+    from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
+    from trader_domain.risk_reservations import ReservationLedger
 
 initial_inputs = system_cases.initial_inputs
+crossing_peer = market_peer.crossing_peer
 __all__ = ["initial_inputs"]
 
 _CALL_ONLY_COST_PROBE = False
@@ -75,6 +105,8 @@ async def _actual_primary(
         original, case = actual.original, active.case
         assert original.intent.origin is IntentOrigin.MANUAL
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        # NativePaperExecution observes through the real Source before first intake.
+        await actor_cases._observe_market_as_production(original, deadline)
         intake = await original.intake.evaluate(
             original.intent,
             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
@@ -84,7 +116,28 @@ async def _actual_primary(
         intake.answer.approval.verify()
         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
         assert setting.verdict is SettingsVerdict.READY
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+        # The separate submit action uses NativePaperExecution._submit's original
+        # observation/retry boundary. evaluate replays this intent's prior answer;
+        # the engine's real recheck owns any reservation replacement.
+        deadline = _deadline(actual)
+        latest: dict[str, object] = {}
+        await actor_cases._observe_market_as_production(original, deadline, latest)
+        with retry_observation(
+            partial(actor_cases._observe_market_as_production, original, deadline, latest),
+            before_tx1=partial(
+                actor_cases._observe_market_unless_current_as_production,
+                original,
+                deadline,
+                latest,
+            ),
+        ):
+            replayed = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert replayed.replayed
+            await actor_cases._observe_market_as_production(original, deadline, latest)
+            report = await actual.engine.submit(original.intent, deadline_ns=deadline)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         saved = actual.original.plans._owned().venue._saved
@@ -163,7 +216,9 @@ def _original_market_horizon(
 
 
 def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     async def scenario() -> None:
         async with _actual_primary(
@@ -173,6 +228,7 @@ def test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protec
             case, venue = active.case, actual.original.plans._owned().venue
             before = venue._saved
             assert before is not None
+            await market_peer._cross_for_next_market(actual, crossing_peer)
             machine = case.owner.machine_snapshot()
             epoch = case.owner._configuration
             debts = await actual.records.pending_primary_effects(deadline_ns=_deadline(actual))
@@ -509,21 +565,25 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
 
 
 def test_actual_positive_rtt_market_call_cost_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """The original scenario with explicit inclusive call timing, never acceptance."""
     try:
         with monkeypatch.context() as mode:
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
             test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-                initial_inputs, monkeypatch
+                initial_inputs, monkeypatch, crossing_peer
             )
     finally:
         assert _CALL_ONLY_COST_PROBE is False
 
 
 def test_actual_positive_rtt_market_copy_contributor_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """Same original scenario; bounded type/caller costs are diagnostic DATA only."""
     try:
@@ -531,7 +591,7 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
             mode.setitem(globals(), "_CALL_ONLY_COST_PROBE", value=True)
             mode.setattr(actor_cases, "_COPY_CONTRIBUTOR_PROBE", True)
             test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-                initial_inputs, monkeypatch
+                initial_inputs, monkeypatch, crossing_peer
             )
     finally:
         assert _CALL_ONLY_COST_PROBE is False
@@ -539,7 +599,10 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
 
 
 def test_actual_positive_rtt_market_stack_location_diagnostic(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     """Bounded Python stack locations around the unchanged cost-OFF original case."""
     stop = threading.Event()
@@ -574,7 +637,7 @@ def test_actual_positive_rtt_market_stack_location_diagnostic(
         assert _CALL_ONLY_COST_PROBE is False
         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
         test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection(
-            initial_inputs, monkeypatch
+            initial_inputs, monkeypatch, crossing_peer
         )
     finally:
         stop.set()
@@ -668,6 +731,13 @@ def test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_gu
                 NativePaperFinancialUnavailableError, match="PAPER_MARKET_EXISTING_PRIMARY_REQUIRED"
             ):
                 await case.financial.refresh_market(case.runtime, deadline_ns=_deadline(actual))
+            with pytest.raises(
+                NativePaperFinancialUnavailableError,
+                match=r"^PAPER_SETTINGS_MARKET_CONFIRMED_LEVERAGE_ONLY_REQUIRED$",
+            ):
+                await case.financial.observe_settings_market(
+                    case.runtime, deadline_ns=_deadline(actual)
+                )
             assert venue._saved is saved
             assert await physical_census(case) == census
             deadline = _deadline(actual)
@@ -686,6 +756,290 @@ def test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_gu
             await _assert_flat_market_pair(actual, observed)
 
     asyncio.run(scenario())
+
+
+async def _assert_settings_market_pair(
+    actual: system_cases._ActualSettingChain,
+    saved: PaperSaved,
+    previous: _NativeFlatHistory,
+    machine: NativePaperMachineSnapshot,
+    book: BookSnapshot,
+) -> None:
+    case = actual.original.active.case
+    saved_before = previous.latest[0]
+    cut = previous.financial
+    assert saved_before is not None
+    assert cut is not None
+    assert saved is actual.original.plans._owned().venue._saved
+    assert saved.transition.operation == "MARKET"
+    assert saved.revision == saved_before.revision + 1
+    assert saved.transition.state.contexts == saved_before.transition.state.contexts
+    assert saved.transition.state.wire_counter == saved_before.transition.state.wire_counter + 1
+    assert tuple(
+        (row.profile.key, row.leverage, row.native_allocation)
+        for row in saved.transition.state.engines
+    ) == tuple(
+        (row.profile.key, row.leverage, row.native_allocation)
+        for row in saved_before.transition.state.engines
+    )
+    assert not saved.transition.orders
+    assert not saved.transition.fills
+    installed = case.owner.machine_snapshot()
+    assert installed.publication_id != machine.publication_id
+    assert installed.risk_digest == machine.risk_digest
+    assert installed.dispatches == machine.dispatches
+    assert installed.dispatch_states == machine.dispatch_states
+    assert installed.orders == machine.orders
+    after = case.owner.read(RiskBook.PAPER)
+    assert after is not None
+    assert after.stamp == book.stamp
+    assert after.ledger == book.ledger
+    current = await case.paper.native_flat_history()
+    assert current.financial is not None
+    assert current.risk is not None
+    assert current.financial.inputs.intents == cut.inputs.intents
+    assert current.financial.inputs.reservation_ledger == book.ledger
+    assert current.financial.inputs.utc_ns == saved.transition.utc_ns
+    projection = native_paper_projection(current.risk)
+    assert projection.cut == current.financial
+    assert projection.cut.account_graph.as_of_ns == saved.transition.utc_ns
+    assert not any(row.positions or row.working_entries for row in projection.accounts)
+    facts = native_paper_guard_facts(current.risk, None)
+    assert facts.as_of_ns == saved.transition.utc_ns
+    assert not case.owner._works
+    assert not actual.original.plans._owned().venue._lock.locked()
+    _origin, binding = defining_source._economic_bound(case.financial)
+    assert binding.economic is not None
+    assert not binding.economic.market_pending
+    assert not binding.economic.operations
+    assert not binding.economic.issued
+    assert not binding.economic.failures
+
+
+def test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(
+                active, initial_inputs, observe_cost=False
+            ) as actual,
+            system_cases._live_setting_peer(actual),
+        ):
+            original, case = actual.original, active.case
+            deadline = _deadline(actual)
+            await actor_cases._observe_market_as_production(original, deadline)
+            admitted = await original.intake.evaluate(
+                original.intent,
+                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+            )
+            assert admitted.answer is not None, admitted.refusal
+            approval = admitted.answer.approval
+            assert approval is not None
+            approval.verify()
+            setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+            assert setting.verdict is SettingsVerdict.READY
+            assert tuple(row.value for row in setting.writes) == ("LEVERAGE",)
+            assert setting.leverage is not None
+            key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+            machine = case.owner.machine_snapshot()
+            assert machine.dispatch_states == ((key, "OUTCOME"),)
+            assert not machine.orders
+            events = await actor_cases._actual_paper_risk_events(active)
+            system_cases._assert_actual_setting_history(events, key, setting.leverage)
+            before = case.owner.read(RiskBook.PAPER)
+            assert before is not None
+            venue = original.plans._owned().venue
+            saved_before = venue._saved
+            assert saved_before is not None
+            history = await case.paper.native_flat_history()
+            cut = history.financial
+            assert cut is not None
+            assert cut.inputs.intents
+            contexts = saved_before.transition.state.contexts
+            assert len(contexts) == 1
+            assert contexts[0].dispatch_key == key
+            assert contexts[0].origin == original.intent.origin.value
+            assert contexts[0].reservation_id is None
+            census = await physical_census(case)
+            for legacy, reason in (
+                (case.financial.observe_flat_market, "PAPER_FLAT_MARKET_NEVER_TRADED_REQUIRED"),
+                (case.financial.refresh_market, "PAPER_MARKET_EXISTING_PRIMARY_REQUIRED"),
+            ):
+                with pytest.raises(NativePaperFinancialUnavailableError, match=rf"^{reason}$"):
+                    await legacy(case.runtime, deadline_ns=deadline)
+            assert venue._saved is saved_before
+            assert await physical_census(case) == census
+            with _original_market_horizon(actual, deadline) as seen:
+                saved = await case.financial.observe_settings_market(
+                    case.runtime, deadline_ns=deadline
+                )
+            assert seen
+            await _assert_settings_market_pair(actual, saved, history, machine, before)
+            assert original.intake.latest(original.intent) is admitted
+            assert admitted.answer.approval is approval
+            unchanged_settings = tuple(row for row in events if row[1].operation == "JOURNAL")
+            assert (
+                tuple(
+                    row
+                    for row in await actor_cases._actual_paper_risk_events(active)
+                    if row[1].operation == "JOURNAL"
+                )
+                == unchanged_settings
+            )
+
+    asyncio.run(scenario())
+
+
+def test_actual_committed_settings_recheck_native_predecessor_keeps_financial_guards(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with (
+            read_cases._active_case(initial_inputs, monkeypatch) as active,
+            system_cases._actual_setting_chain(
+                active, initial_inputs, observe_cost=False
+            ) as actual,
+            system_cases._live_setting_peer(actual),
+        ):
+            original, case = actual.original, active.case
+            deadline = _deadline(actual)
+            try:
+                await actor_cases._observe_market_as_production(original, deadline)
+                admitted = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert admitted.answer is not None, admitted.refusal
+                assert admitted.answer.approval is not None
+                setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                assert setting.verdict is SettingsVerdict.READY
+                await actor_cases._observe_market_as_production(original, deadline)
+                prior = case.owner.lookup(EvaluationRequest(original.intent))
+                assert prior is not None
+                answer = await original.risk.recheck(original.intent, admitted.answer)
+                assert answer.approval is not None
+                known = case.owner.lookup(
+                    RecheckRequest(original.intent, prior.records[-1].record_hash)
+                )
+                assert known is not None
+                assert known.answer == answer
+                assert known.context is not None
+                before = bound_decision_context(known.context).payload.decision.inputs.native_paper
+                assert isinstance(before, NativePaperSourceV2)
+                await actor_cases._observe_market_as_production(original, deadline)
+                book = case.owner.read(RiskBook.PAPER)
+                assert book is not None
+                current = await case.owner.capture_source_async(book.stamp, deadline_ns=deadline)
+                root = case.owner._capture_root()
+                census = await physical_census(case)
+                assert_committed_recheck_predecessor(
+                    before.economic_source,
+                    current.economic_source,
+                    known,
+                    book.ledger,
+                    root.receipts,
+                )
+                assert case.owner.read(RiskBook.PAPER) == book
+                assert await physical_census(case) == census
+                assert not case.owner.machine_snapshot().orders
+            finally:
+                await case.financial.quiesce_economic()
+
+    asyncio.run(scenario())
+
+
+def _pure_recheck_ledgers(case: str) -> tuple[ReservationLedger, ReservationLedger]:
+    """Original reservation math only; no Root, receipt, actor or publication substitute."""
+    original = ReservationSpec(
+        make_reservation(reservation_id="prior", valid_until_utc_ns=200),
+        RiskScope.of_venue(VenueId.BINANCE),
+    )
+    cut = reserve(empty_ledger(RiskBook.PAPER), original).ledger
+    retired = (
+        expire(cut, 200).ledger if case == "natural-expiry" else revoke(cut, "prior", 100).ledger
+    )
+    if case == "no-replacement":
+        return cut, retired
+    fields: dict[str, object] = {"reservation_id": "replacement", "valid_until_utc_ns": 400}
+    variations: dict[str, dict[str, object]] = {
+        "different-scope": {"venue": ContractVenue.BYBIT_LINEAR},
+        "different-key": {"symbol": "ETHUSDT"},
+        "different-asset": {"margin_asset": "USDC"},
+        "different-quantity": {"quantity": Decimal("0.040")},
+        "different-entry": {"entry_price": Decimal(82761)},
+        "different-stop": {"stop_price": Decimal(81500)},
+        "different-margin": {"margin": Decimal("1242.4")},
+    }
+    fields.update(variations.get(case, {}))
+    if case == "different-intent":
+        distinct = make_intent(strategy_version_id="brk_vol@v1.3#9f3a1c22")
+        assert distinct.leg == 0
+        assert distinct.intent_id != original.original.intent_id
+        fields["intent_id"] = distinct.intent_id
+    raw = make_reservation(**fields)
+    replacement = ReservationSpec(raw, RiskScope.of_venue(venue_of(raw.venue)))
+    current = reserve(retired, replacement).ledger
+    if case == "removed-original":
+        current = reserve(empty_ledger(RiskBook.PAPER), replacement).ledger
+    if case in {"bound", "consumed"}:
+        binding = OrderBinding(raw.book, raw.key, raw.trade_ref, "replacement-order")
+        sent = ReservationEvent(ReservationEventKind.DISPATCH, "send", binding, None, "a" * 64)
+        current = mark_dispatched(current, raw.reservation_id, sent).ledger
+        if case == "consumed":
+            fill = ReservationEvent(
+                ReservationEventKind.FILL, "fill", binding, Fraction(raw.quantity), "b" * 64
+            )
+            current = apply_fill(current, raw.reservation_id, fill).ledger
+    if case == "conflict":
+        fields["margin"] = Decimal("1242.4")
+        conflict = ReservationSpec(make_reservation(**fields), replacement.scope)
+        current = reserve(current, conflict).ledger
+    if case == "unrelated-change":
+        extra = ReservationSpec(make_reservation(reservation_id="extra"), original.scope)
+        current = reserve(current, extra).ledger
+    return cut, current
+
+
+def test_conserving_presend_recheck_data_needs_the_original_committed_association() -> None:
+    cut, current = _pure_recheck_ledgers("conserving")
+    before = (cut, current)
+    assert not defining_source._cut_reservations_still_reserved(cut, current)
+    pair = defining_source._conserving_recheck_items(cut, current)
+    assert pair is not None
+    assert pair[0].spec.original.reservation_id == "prior"
+    assert pair[1].expired_at_ns == 100
+    assert pair[2].spec.original.reservation_id == "replacement"
+    assert not defining_source._one_committed_presend_recheck(cut, current, {})
+    assert (cut, current) == before
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "natural-expiry",
+        "no-replacement",
+        "different-intent",
+        "different-scope",
+        "different-key",
+        "different-asset",
+        "different-quantity",
+        "different-entry",
+        "different-stop",
+        "different-margin",
+        "bound",
+        "consumed",
+        "conflict",
+        "removed-original",
+        "unrelated-change",
+    ],
+)
+def test_presend_recheck_financial_boundary_refuses_nonconserving_changes(case: str) -> None:
+    cut, current = _pure_recheck_ledgers(case)
+    before = (cut, current)
+    assert defining_source._conserving_recheck_items(cut, current) is None
+    assert (cut, current) == before
 
 
 class _FlatMarketRollbackError(Exception):
@@ -922,6 +1276,7 @@ def test_actual_market_refresh_refuses_another_real_runtime_and_keeps_saved(
                 for operation in (
                     case.financial.refresh_market,
                     case.financial.observe_flat_market,
+                    case.financial.observe_settings_market,
                 ):
                     with pytest.raises(
                         NativePaperFinancialUnavailableError,

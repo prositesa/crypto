@@ -22,6 +22,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.risk import test_native_paper_prepared_entry as prepared_cases
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
@@ -36,12 +37,19 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _quiesce_peer_at_original_bootstrap,
     _start_with_original_peer_drain,
 )
+from tests.unit.store.test_native_configuration import _seed_data
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
-from trader.config.keys import REGISTERED_KEYS
+from trader.config.keys import (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+    REGISTERED_KEYS,
+)
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
 from trader.execution.engine import ExecEngine, ExecTiming, request_id
 from trader.execution.intake import IntentIntake
 from trader.execution.settings_writes import SettingsVerdict
@@ -54,6 +62,7 @@ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.repos import paper as defining_store
 from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import (
@@ -113,6 +122,7 @@ if TYPE_CHECKING:
         NativePaperWork,
     )
     from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_inputs import NativePaperSourceV2
@@ -1365,8 +1375,12 @@ class _PostFullSourceObservation:
             caller = caller.f_back
         if caller is None or not self.select_committed(caller):
             return
-        assert code is PaperRiskRepository.capture_source.__code__
-        assert frame.f_locals["self"] is self.case.paper._risk
+        if code is defining_store._native_journal_source.__code__:
+            assert frame.f_locals["paper"] is self.case.paper
+            assert frame.f_locals["journal"] is self.case.paper._risk
+        else:
+            assert code is PaperRiskRepository.capture_source.__code__
+            assert frame.f_locals["self"] is self.case.paper._risk
         assert frame.f_locals["writer"] is caller.f_locals["writer"]
         raise self.error
 
@@ -1474,8 +1488,13 @@ def _fail_actual_post_full_source(
     )
     before = tuple(sys.monitoring.get_tool(index) for index in range(6))
     tool = next(index for index, owner in enumerate(before) if owner is None)
+    capture_operation = (
+        defining_store._native_journal_source
+        if variant in {"system", "primary_observed"}
+        else PaperRiskRepository.capture_source
+    )
     originals = (
-        PaperRiskRepository.capture_source,
+        capture_operation,
         NativePaperRiskRepository._account_journal_physical,
         PaperRepository._retire_native_commit,
     )
@@ -1510,7 +1529,9 @@ def _fail_actual_post_full_source(
         sys.monitoring.free_tool_id(tool)
         assert tuple(sys.monitoring.get_tool(index) for index in range(6)) == before
         assert (
-            PaperRiskRepository.capture_source,
+            defining_store._native_journal_source
+            if variant in {"system", "primary_observed"}
+            else PaperRiskRepository.capture_source,
             NativePaperRiskRepository._account_journal_physical,
             PaperRepository._retire_native_commit,
         ) == originals
@@ -1540,40 +1561,121 @@ async def _assert_failed_full_retirement(
     case.close_error = caught
 
 
+def _functional_system_source_error_inputs(initial_inputs: InitialInputs) -> InitialInputs:
+    """Actual audited functional gate inputs before this source-error control starts asyncio."""
+    rig, streams, settings, store = initial_inputs
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    keys = (EXEC_GATE_READ_TIMEOUT_MS, EXEC_GATE_WRITE_TIMEOUT_MS)
+    documents = tuple(
+        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS), version=settings.version_of(key) + 1)
+        for key in keys
+    )
+    functional = build_settings(settings.bootstrap, (*originals, *documents))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        for document in documents:
+            _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert all(functional.get(key) == FUNCTIONAL_JOURNAL_WAIT_MS for key in keys)
+    return rig, streams, functional, store
+
+
 async def _exercise_genuine_system_source_error(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async with (
-        read_cases._active_case(initial_inputs, monkeypatch) as active,
-        _actual_setting_chain(active, initial_inputs) as actual,
-    ):
-        original = actual.original
-        deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
-        intake = await original.intake.evaluate(
-            original.intent,
-            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+    body_error, active = None, None
+    observed: _PostFullSourceObservation | None = None
+    body_complete, expected_cleanup, original_close = False, 0, NativePaperEntryAdmission.close
+
+    def close(admission: NativePaperEntryAdmission) -> None:
+        nonlocal expected_cleanup
+        if admission is actual.original.admission and body_complete:
+            assert observed is not None
+            assert expected_cleanup == 0
+            assert actual.original.active.case.close_error is observed.error
+            assert actual.original.active.case.runtime._failure is observed.error
+            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
+                original_close(admission)
+            assert type(refused.value) is RuntimeError
+            assert refused.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
+            expected_cleanup += 1
+        else:
+            original_close(admission)
+
+    try:
+        with monkeypatch.context() as patch:
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                _actual_setting_chain(active, initial_inputs) as actual,
+            ):
+                patch.setattr(NativePaperEntryAdmission, "close", close)
+                try:
+                    original = actual.original
+                    deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+                    intake = await original.intake.evaluate(
+                        original.intent,
+                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                    )
+                    assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+                    assert intake.answer.approval is not None, intake.answer.verdict
+                    intake.answer.approval.verify()
+                    with _fail_actual_post_full_source(active.case, "system") as observed:
+                        with pytest.raises(_PostFullSourceError) as caught:
+                            await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+                        await _assert_failed_full_retirement(observed, caught.value)
+                    key = DispatchKey(
+                        original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0
+                    )
+                    machine = active.case.owner.machine_snapshot()
+                    assert dict(machine.dispatch_states)[key] == "CREATED"
+                    assert key not in dict(machine.orders)
+                    events = await actor_cases._actual_paper_risk_events(active)
+                    assert _actual_setting_phases(events) == ("TX1",)
+                    assert machine.publication_id == events[-1][0]
+                except BaseException as primary:
+                    body_error = primary
+                    raise
+                else:
+                    body_complete = True
+        assert (expected_cleanup, actual.original.cycle.phases[-1]) == (1, "COMPLETED")
+    except BaseException as cleanup:
+        cleanup.add_note(
+            "SYSTEM-SOURCE-ERROR-CONTROL "
+            + repr(
+                {
+                    "body_complete": body_complete,
+                    "expected_admission_cleanup": expected_cleanup,
+                    "body_error_type": None if body_error is None else type(body_error).__name__,
+                    "injected_work": observed is not None and observed.work is not None,
+                    "accounted": None if observed is None else observed.accounted,
+                    "retired": None if observed is None else observed.retired,
+                    "runtime_failure_is_injected": active is not None
+                    and observed is not None
+                    and active.case.runtime._failure is observed.error,
+                    "close_error_is_injected": active is not None
+                    and observed is not None
+                    and active.case.close_error is observed.error,
+                }
+            )
         )
-        assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
-        assert intake.answer.approval is not None, intake.answer.verdict
-        intake.answer.approval.verify()
-        with _fail_actual_post_full_source(active.case, "system") as observed:
-            with pytest.raises(_PostFullSourceError) as caught:
-                await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
-            await _assert_failed_full_retirement(observed, caught.value)
-        key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
-        machine = active.case.owner.machine_snapshot()
-        assert dict(machine.dispatch_states)[key] == "CREATED"
-        assert key not in dict(machine.orders)
-        events = await actor_cases._actual_paper_risk_events(active)
-        assert _actual_setting_phases(events) == ("TX1",)
-        assert machine.publication_id == events[-1][0]
+        if body_error is not None and cleanup is not body_error:
+            raise BaseExceptionGroup(
+                "SYSTEM source-error control body then cleanup", [body_error, cleanup]
+            ) from None
+        raise
 
 
 def test_genuine_system_post_full_source_error_accounts_and_retires_original_work(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Omitting committed accounting, source/error custody or retirement turns RED."""
+    initial_inputs = _functional_system_source_error_inputs(initial_inputs)
     asyncio.run(_exercise_genuine_system_source_error(initial_inputs, monkeypatch))
 
 

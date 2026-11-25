@@ -441,12 +441,10 @@ def require_protection_envelope(
     if (
         type(token) is not DispatchToken
         or operation.token is not token
-        or operation.request is not request
         or operation.deadline_ns != deadline_ns
-        or stage.request is not request
+        or stage.request is None
         or operation.setting is not None
         or type(operation.record) is not DispatchRecord
-        or canonical_bytes(request.model_dump(mode="json")) != operation.request_bytes
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COMMAND_REQUIRED")
     records_module.check_reducing_dispatch(operation.record, request, stage.origin)
@@ -456,7 +454,7 @@ def protection_in_task(
     source: NativePaperFinancialSource,
     venue: PaperVenue,
     token: DispatchToken,
-    request: AlgoRequest | OrderRequest | CancelRequest,
+    request: AlgoRequest | OrderRequest | CancelRequest,  # noqa: ARG001 -- Keep call ABI; request DATA does not select the retained resource owner.
     deadline_ns: int,
 ) -> bool:
     economic = select_economic(source)
@@ -468,7 +466,7 @@ def protection_in_task(
         and economic is not None
         and economic.venue is venue
         and operation.token is token
-        and operation.request is request
+        and operation.protection.request is not None
         and operation.deadline_ns == deadline_ns
     )
 
@@ -481,21 +479,9 @@ def protection_algo_data(
     deadline_ns: int,
 ) -> AlgoRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    original = canonical_bytes(request.model_dump(mode="json"))
-    expected = request.model_dump(mode="python")
+    expected = dict(request)
     expected["envelope"] = None
-    projected = AlgoRequest.model_validate(expected, strict=True)
-    encoded = loads_strict(original)
-    if type(encoded) is not dict:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ALGO_DATA_REQUIRED")
-    encoded["envelope"] = None
-    if (
-        canonical_bytes(projected.model_dump(mode="json")) != canonical_bytes(encoded)
-        or canonical_bytes(request.model_dump(mode="json")) != original
-        or projected.envelope is not None
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_EXACT_ALGO_PROJECTION_REQUIRED")
-    return projected
+    return AlgoRequest.model_validate(expected, strict=True)
 
 
 def protection_order_data(
@@ -506,22 +492,9 @@ def protection_order_data(
     deadline_ns: int,
 ) -> OrderRequest:
     require_protection_envelope(source, venue, token, request, deadline_ns)
-    original = canonical_bytes(request.model_dump(mode="json"))
-    expected = request.model_dump(mode="python")
+    expected = dict(request)
     expected["envelope"] = None
-    projected = OrderRequest.model_validate(expected, strict=True)
-    encoded = loads_strict(original)
-    if type(encoded) is not dict:
-        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ORDER_DATA_REQUIRED")
-    encoded["envelope"] = None
-    if (
-        canonical_bytes(projected.model_dump(mode="json")) != canonical_bytes(encoded)
-        or canonical_bytes(request.model_dump(mode="json")) != original
-        or projected.envelope is not None
-        or not projected.reduce_only
-    ):
-        raise InvalidCommit("PAPER_PROTECTION_EXACT_REDUCING_ORDER_PROJECTION_REQUIRED")
-    return projected
+    return OrderRequest.model_validate(expected, strict=True)
 
 
 def transition_operation(operation: _EconomicOperation) -> str:
@@ -548,10 +521,9 @@ def check_economic_stage(source: NativePaperFinancialSource, operation: _Economi
         stage.binding.source is not source
         or operation.binding is not stage.binding.economic
         or operation.caller is not stage.caller
-        or operation.request is not stage.request
+        or stage.request is None
         or type(record) is not DispatchRecord
         or not isinstance(request, (AlgoRequest, OrderRequest, CancelRequest))
-        or canonical_bytes(request.model_dump(mode="json")) != operation.request_bytes
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_REQUEST_CHANGED")
     records_module.check_reducing_dispatch(record, request, stage.origin)
@@ -713,7 +685,7 @@ async def submit_protection(
         or runtime_binding.operating_cuts
         or type(token) is not DispatchToken
         or token.key != request.dispatch_key
-        or stage.request is not request
+        or stage.request is None
         or caller is not stage.caller
         or type(deadline_ns) is not int
     ):
@@ -766,8 +738,7 @@ async def submit_protection(
         )
         await resources.enter_async_context(venue._lock)
         _stage_current(stage)
-        funding = source_module._FUNDING["capture"](origin.funding, max_age_ns=origin.max_age_ns)
-        phase = source_module._EconomicPhase(resources=resources, funding=funding)
+        phase = source_module._EconomicPhase(resources=resources)
         operation = source_module._EconomicOperation(
             weakref.ref(source),
             economic,

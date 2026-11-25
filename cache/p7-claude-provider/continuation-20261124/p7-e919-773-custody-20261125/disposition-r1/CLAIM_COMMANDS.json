@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "add",
+      "--",
+      "docs/HANDOFF.md"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "commit",
+      "-m",
+      "docs: claim current run773 disposition composition"
+    ],
+    "exit": 0,
+    "stdout": "[codex/p7-e919-773-custody-01a20b62 d74d7ef130] docs: claim current run773 disposition composition\n 1 file changed, 2 insertions(+)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "push"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "To https://github.com/prositesa/crypto.git\n   04b99e18f3..d74d7ef130  codex/p7-e919-773-custody-01a20b62 -> codex/p7-e919-773-custody-01a20b62\n"
+  }
+]

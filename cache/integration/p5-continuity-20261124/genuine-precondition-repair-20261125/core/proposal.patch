@@ -1,0 +1,193 @@
+--- a/tests/unit/service/test_native_paper_primary_observed.py
++++ b/tests/unit/service/test_native_paper_primary_observed.py
+@@ -733,7 +733,7 @@
+         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+         before = await physical_census(case)
+         financial_before = case.owner._capture_root()
+-        await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
++        await actor_cases._refresh_reads_as_production(original, deadline)
+         timeline.mark("fresh_helper_return")
+         assert not case.owner._works
+         assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+@@ -758,7 +758,9 @@
+             diagnostics._observe_original_evaluate_fault(
+                 timeline=timeline, expected=(original.risk, original.intent, case.owner)
+             ),
+-            retry_observation(partial(_observe_again_as_production, actual, deadline)),
++            retry_observation(
++                partial(actor_cases._observe_market_as_production, original, deadline)
++            ),
+         ):
+             timeline.mark("before_intake")
+             intake = await original.intake.evaluate(
+@@ -780,16 +782,18 @@
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """A source-capture error cannot erase its genuine TX2 or invent a successful source."""
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+ 
+     async def scenario() -> None:
+         async with (
+             read_cases._active_case(initial_inputs, monkeypatch) as active,
+             system_cases._actual_setting_chain(active, initial_inputs) as actual,
++            system_cases._live_setting_peer(actual),
+         ):
+-            deadline = await _prepare_original_primary_for_source_error(actual)
++            await _prepare_original_primary_for_source_error(actual)
+             with system_cases._fail_actual_post_full_source(active.case, "journal") as observed:
+                 with pytest.raises(system_cases._PostFullSourceError) as caught:
+-                    await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
++                    await _submit_primary_after_setting_as_production(actual)
+                 await system_cases._assert_failed_full_retirement(observed, caught.value)
+             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+             machine = active.case.owner.machine_snapshot()
+@@ -818,8 +822,9 @@
+     async with (
+         read_cases._active_case(initial_inputs, monkeypatch) as active,
+         system_cases._actual_setting_chain(active, initial_inputs) as actual,
++        system_cases._live_setting_peer(actual),
+     ):
+-        deadline = await _prepare_original_primary_for_source_error(actual)
++        await _prepare_original_primary_for_source_error(actual)
+         _origin, binding = defining_source._economic_bound(active.case.financial)
+         economic = binding.economic
+         assert economic is not None
+@@ -827,7 +832,7 @@
+             active.case, "primary_observed"
+         ) as observed:
+             with pytest.raises(system_cases._PostFullSourceError) as caught:
+-                await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
++                await _submit_primary_after_setting_as_production(actual)
+             await system_cases._assert_failed_full_retirement(observed, caught.value)
+         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+         machine = active.case.owner.machine_snapshot()
+@@ -857,6 +862,7 @@
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """Native work retires; the SAME failed economic cursor remains honest debt."""
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+     completed: list[system_cases._PostFullSourceObservation] = []
+     with pytest.raises(
+         NativePaperFinancialUnavailableError, match=r"^PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT$"
+--- a/tests/unit/service/test_native_paper_query_lifecycle.py
++++ b/tests/unit/service/test_native_paper_query_lifecycle.py
+@@ -86,9 +86,10 @@
+     async with (
+         read_cases._active_case(initial_inputs, monkeypatch) as active,
+         system_cases._actual_setting_chain(active, initial_inputs, observe_cost=False) as actual,
++        system_cases._live_setting_peer(actual),
+     ):
+-        deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+-        report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
++        await primary_cases._prepare_original_primary_for_source_error(actual)
++        report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
+         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+         assert report.order_state is OrderState.ACKED
+         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+@@ -191,6 +192,7 @@
+     monkeypatch: pytest.MonkeyPatch,
+     phase: str,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+     from pydantic import TypeAdapter  # noqa: PLC0415 -- Imports confined to the two leased test functions.
+ 
+     from trader.store.repos.events import OutboxEvent  # noqa: PLC0415 -- Exact two-function lease.
+@@ -380,6 +382,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             before = await physical_census(query.case)
+@@ -412,6 +416,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch, open_stage=False) as query:
+             before = await physical_census(query.case)
+@@ -453,6 +459,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             before = await physical_census(query.case)
+@@ -475,6 +483,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             code = cast("FunctionType", PaperRepository._native_primary_stage_debts).__code__
+@@ -511,6 +521,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             with (
+@@ -535,6 +547,8 @@
+     initial_inputs: InitialInputs,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             case = query.case
+@@ -632,6 +646,8 @@
+ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> None:
+         async with _genuine_query(initial_inputs, monkeypatch) as query:
+             registry = query.case.owner._query_dispositions
+--- a/tests/unit/service/test_native_paper_receiver_reads.py
++++ b/tests/unit/service/test_native_paper_receiver_reads.py
+@@ -183,6 +183,7 @@
+ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(  # noqa: PLR0915 -- Exact leased genuine Source/FULL/accounting lifecycle.
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+     from pydantic import TypeAdapter  # noqa: PLC0415 -- Imports confined to the two leased test functions.
+ 
+     from trader.store.repos.events import OutboxEvent  # noqa: PLC0415 -- Exact two-function lease.
+@@ -206,9 +207,12 @@
+         async with (
+             read_cases._active_case(initial_inputs, monkeypatch) as active,
+             system_cases._actual_setting_chain(active, initial_inputs) as actual,
++            system_cases._live_setting_peer(actual),
+         ):
+-            deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+-            report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
++            await primary_cases._prepare_original_primary_for_source_error(actual)
++            report, deadline = await primary_cases._submit_primary_after_setting_as_production(
++                actual
++            )
+             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
+             assert report.order_state is OrderState.ACKED
+             key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+--- a/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
++++ b/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+@@ -275,6 +275,8 @@
+ def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
+     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
+ ) -> None:
++    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
++
+     async def scenario() -> _ColdData | None:
+         async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+             case, deadline, key = query.case, query.deadline_ns, query.key

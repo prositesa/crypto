@@ -1,0 +1,96 @@
+{
+  "status": "MEASURED_OWN_UID_X86_BASELINE_NOT_CLEANUP_ACCEPTANCE",
+  "source_uid_gid": [
+    1000,
+    1000
+  ],
+  "geometry_nodes": 2457,
+  "ordering_exact": false,
+  "ordering_mismatch_positions": 60,
+  "mechanic": {
+    "mechanic_state": "REFUSED_OR_EXPIRED",
+    "mechanic_error": "DISPOSITION_DEADLINE",
+    "wall_ns_including_observer": 2005401078,
+    "remaining_entry_count_observed_after": 459
+  },
+  "active_callback": {
+    "calls": 6569,
+    "inclusive_ns": 416513420,
+    "scope": "ORIGINAL_FAST_AST_REAL_OWN_SIX_EDGES_LOCK_TIMER_NO_ROOT_PROFILE"
+  },
+  "current_namespace_progress": {
+    "all_required_directory_syncs_confirmed": false,
+    "confirmed_directory_syncs": 114,
+    "confirmed_mutation_return_lower_bound": 1998,
+    "in_flight": "NONE",
+    "pending_durability": false
+  },
+  "profile_C_operations": {
+    "active_original_fast.flock": {
+      "calls": 6568,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 9023353
+    },
+    "active_original_fast.fstat": {
+      "calls": 45976,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 72304383
+    },
+    "active_original_fast.select": {
+      "calls": 6569,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 12772666
+    },
+    "active_original_fast.stat": {
+      "calls": 45976,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 86920340
+    },
+    "namespace.close": {
+      "calls": 10155,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 14260596
+    },
+    "namespace.fstat": {
+      "calls": 30530,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 49233809
+    },
+    "namespace.fsync": {
+      "calls": 114,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 1205031700
+    },
+    "namespace.listdir": {
+      "calls": 249,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 1678197
+    },
+    "namespace.open": {
+      "calls": 10155,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 22244717
+    },
+    "namespace.rmdir": {
+      "calls": 123,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 2543959
+    },
+    "namespace.stat": {
+      "calls": 27285,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 53594454
+    },
+    "namespace.unlink": {
+      "calls": 1875,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 28394980
+    }
+  },
+  "rmdir_without_previous_sync_observed": 97,
+  "prior_native_pending_durability_settled": false,
+  "timing_caveats": "Inclusive C-event/active timings nonadditive; instrumentation overhead unisolated; no pureCPU/queue/nativecausality",
+  "control_freshness_gap": "393adddd oldactivebeforeprofiler setup; transitionageUNKNOWN, futurecandidate movesguard before rearm; no oldbaselineRoottransitionclaim",
+  "archive_sha256": "e2dc2fb250409a2f0970ccb50e6911da4fe1d6dea6f0f4d6eba73d0bdaf2ea7b",
+  "scope": "one measurement finished and ownedfreeze removed; no subject retry/new2s chunk"
+}

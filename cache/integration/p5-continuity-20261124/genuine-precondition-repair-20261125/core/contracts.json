@@ -1,0 +1,138 @@
+{
+  "source_base": "47c85d1bc65a7315b40018497900da64a33bfd38",
+  "actual_failure_input": {
+    "head": "9eb246272de2fa31d1d511223f1b52499b4d3b7e",
+    "source_code_equivalent_to_current_root": true,
+    "archive_sha256": "da69501c87d75671a1c6526c1dd2fab3944953d508cc443d97e149e2e162359e",
+    "measured": "15 old precondition cases returned SettingsVerdict.NOT_SENT/RiskCode.LIMIT_LEVERAGE, leverageNone, writesLEVERAGE before intended negative subject. Original SYSTEM refusal is UNKNOWN.",
+    "source_failure_packet": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-continuity-20261124/merged-affected-B-20261125/settings-precondition-failures.json",
+    "source_failure_packet_sha256": "6809a1613130c88a7f6343cc99234ed8f6bdb2d13f67fb895b75d8fa0506ea26"
+  },
+  "source_proven_mismatch": [
+    "SettingsWriter.prepare attempts LEVERAGE but ignores the Boolean for this branch; _read_back returns LIMIT_LEVERAGE when real symbol_config.selected_leverage remains None. This does not identify the original SystemReport cause.",
+    "Old _prepare_original_primary_for_source_error calls _fresh_actual_manual_funding, whose finally sets peer_quietTrue/peer_emittingFalse before intake/settings and drains the actual peer. Thus later public-collection refresh cannot keep actual WebSocket quote/book/connection canaries live.",
+    "Current successful production-equivalent fixture owns _live_setting_peer across intake/settings/submit; _PositiveNativeCollector._read uses the real public refresh producers on each collection; NativePaperExecution submit observes once per action and fresh facts at recheck/TX1."
+  ],
+  "repair": [
+    "Three original setup contexts now own existing _live_setting_peer; its original finally returns this fixture peer to quiet. No lifetime escapes the original actual fixture.",
+    "Shared preparation preserves every original physical/financial conservation assertion and flat first-observation boundary. It refreshes original public reads without stopping the peer and uses the production market-observation retry hook.",
+    "Existing _submit_primary_after_setting_as_production is unchanged and replaces four legacy direct submit call sites; each still invokes one original Engine.submit with genuine recheck/production observation callbacks, within its separate FJW action budget. Negative injection/pytest assertions remain active around the real subject.",
+    "Exactly12 old synchronous wrappers apply existing strict/audited _functional_system_source_error_inputs once BEFORE asyncio.run and outside expected-error async body. Only registered GateREAD/WRITE rows FJW at actual version_of+1; original strict ConfigRow/history/build_settings/_seed_data/startup_call, same rig/streams/Store. No fixture aliases or default changes; new4 delivery_inputs and all4 tests byteheld."
+  ],
+  "protected": [
+    "All original assertions and fault injection contexts remain. No READY/report/approval/typed-unavailable fabrication or model_construct.",
+    "Product Source/Store/Runtime/Clock/risk math/limits/defaults and real freshness/slippage/money/FULL/Task/owner/deadline guards untouched. Original5s/nativeSYSTEM6s acceptance consumer untouched.",
+    "Actual old expired-horizon/open-cut/late-finish bodies remain AST-identical except the sole off-loop precondition rebind; their real original deadline expiry/read/census assertions are unchanged.",
+    "Receiver companion static owner may contextual-merge separate owner-map observation hunks; this patch changes only setup context/submit/rebind and never observation-class or in-body registry slices."
+  ],
+  "limitations": [
+    "No runtime dispatched; repair efficacy and original SYSTEM refusal remain unmeasured until Root directed run.",
+    "No phase/performance/native deadline acceptance; all18 exits OPEN.",
+    "The surviving four genuine delivery cases are unchanged and existing GREEN evidence is reused."
+  ],
+  "anchors": {
+    "src/trader/execution/settings_writes.py": {
+      "source_sha256": "a8cf7c58437e3ce00c589c1d0a948aa6870b21dfa6ac6a8c62c6db8a0d2b9c85",
+      "definitions": {
+        "prepare": {
+          "line": 144,
+          "sha256": "845f1dd27c0bcd98a315366f1836fda89c41b8c6bd0c50dcde97dd8761bdb74d"
+        },
+        "_write": {
+          "line": 223,
+          "sha256": "ab975ebdce0cef8d07eff5dbaf38f2ab93bafa26cda02b02735438d11a3ecc39"
+        },
+        "_read_back": {
+          "line": 267,
+          "sha256": "154bf11e7b3f8e2eac46027779c66e6084961ff03051d39105fd013cb53c0d92"
+        }
+      }
+    },
+    "src/trader/sys/service/paper_settings.py": {
+      "source_sha256": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b",
+      "definitions": {
+        "prepare": {
+          "line": 126,
+          "sha256": "c2031398f6f7b9920a1fe5e1bb5647737d26cfdb6370b2a6bf54e0b1ddec881d"
+        }
+      }
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "source_sha256": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+      "definitions": {
+        "_setting": {
+          "line": 1243,
+          "sha256": "012a6d9a64098e6b3da978318c489a2f5988471adb09ec96d96e331c750e935f"
+        },
+        "_config": {
+          "line": 1296,
+          "sha256": "e5d1d444174eb56080f237db09bc3a246cece65d429625dadbb6b8a81fc30486"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "source_sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+      "definitions": {
+        "_fresh_actual_manual_funding": {
+          "line": 2170,
+          "sha256": "762c9ac638086c5d63e089284527b9f0e818d6bcc2d92245206e1e55e6526637"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "source_sha256": "f6db1c7d83a90a197bcf474c2efc4bcf4cc31d9395d80c0c7daac56312c95ca2",
+      "definitions": {
+        "_observe_market_as_production": {
+          "line": 3017,
+          "sha256": "7232afdda0a2208325b3e0da76daa5d77cccdaf2e9e99e2fb262e0faff08ee12"
+        },
+        "_observe_market_unless_current_as_production": {
+          "line": 3044,
+          "sha256": "9f7651ba2d61a8322c262bee4b8704bacd97014e0e44b0052ec63f82db5647f1"
+        },
+        "_refresh_reads_as_production": {
+          "line": 3064,
+          "sha256": "ca0798be4e8d14e2d3e68e233291302b96002fd3e5afa7bda6b03d28373df847"
+        },
+        "_refresh_native_reads_as_production": {
+          "line": 3073,
+          "sha256": "929534a33d4266c11fa837f09e3c07029e6120bde01dd1bcfcb8e9094e63bbb0"
+        },
+        "_resume_declared_peer": {
+          "line": 3170,
+          "sha256": "e3e96a605d6b1bd3d2aaab45044c092ba70d79e32d33a1277fd0e46193c04a76"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "source_sha256": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+      "definitions": {
+        "_live_setting_peer": {
+          "line": 422,
+          "sha256": "5f638c4c0b6854f2fc57bc5eff7a9fe91b41fefa7a551a8fdea65ea00d728100"
+        },
+        "_functional_system_source_error_inputs": {
+          "line": 1564,
+          "sha256": "593a283947da4c0464cb0667db12f324d33b5739e18095f58761d6380fbe2f55"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "source_sha256": "236e366d177ae7492e88b2a35b838b43e637ad6cd97fb10feffd18e6d351cc3b",
+      "definitions": {
+        "_complete_original_setting_with_identity_oracles": {
+          "line": 352,
+          "sha256": "1c40d265e5929dc55499f74f24968a19d30a58134a2e53458a8241778d1afe19"
+        },
+        "_submit_primary_after_setting_as_production": {
+          "line": 386,
+          "sha256": "c101f449a8ab4a7fdff240e8b72c7f97e126f4b3b08ba9c63eb0c29e3e0a0cc3"
+        },
+        "_actual_primary_scenario": {
+          "line": 482,
+          "sha256": "dd44850e3bb93ee026c0675deceed901c474e73c626967db6e8094a2e485a1e1"
+        }
+      }
+    }
+  }
+}

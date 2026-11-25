@@ -1,0 +1,57 @@
+{
+  "head": "ea5e6f0fbee8b991d123dbf9c82956c27e7eacb1",
+  "exit": 1,
+  "pytest_seconds": 98.53,
+  "archive_sha256": "0d0f6406d06e114cea0e66060b4cc20906c32144ae99b59850e4b686e6732c94",
+  "owned_cleanup": true,
+  "first_refusal": {
+    "all_false_attempts": 15,
+    "data_retained": "BOOL_INT_SCALARS_ONLY_NO_FRAMES_OWNERS_TASKS_DTOS",
+    "diagnostic_overhead": "NOT_ISOLATED",
+    "evaluated_operand_cap": 6,
+    "evaluated_prefix": [
+      [
+        "phase_task_mismatch",
+        false
+      ],
+      [
+        "phase_revoked",
+        false
+      ],
+      [
+        "caller_done",
+        false
+      ],
+      [
+        "caller_cancelling",
+        0
+      ],
+      [
+        "deadline_reached",
+        true
+      ]
+    ],
+    "first_fill_marker": "ORIGINAL_READ_ORIGIN_RETURN",
+    "first_refusal_cap": 1,
+    "first_truthy": "deadline_reached",
+    "order_unknown": 0,
+    "qualification": false,
+    "remaining": [
+      {
+        "name": "venue_unlocked",
+        "status": "NOT_EVALUATED"
+      }
+    ],
+    "status": "FIRST_TRUTHY_PREFIX",
+    "timing": "NOT_MEASURED_NO_EXTRA_CLOCK",
+    "type_unknown": 0
+  },
+  "observed_counts": {
+    "physical_calls": 15,
+    "physical_drops": 0,
+    "retained_jobs": 4,
+    "budget_job_overflow": 0
+  },
+  "overhead": "NOT_ISOLATED",
+  "qualification": false
+}

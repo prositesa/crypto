@@ -1,0 +1,34 @@
+{
+  "decision": "P5-NATIVE-CONFIG-EXACT-HOME-20261125",
+  "module": "trader/admin/native_configuration.py",
+  "source_sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+  "source_commit": "47c85d1bc65a7315b40018497900da64a33bfd38",
+  "introduced_by": "97a7f7cd9610d1dff7685cb1ce053d5b0fdfd274",
+  "methods": [
+    "__init__",
+    "historical_settings",
+    "bind",
+    "read_for",
+    "close"
+  ],
+  "calls": [
+    "ConfigRow.model_validate_json",
+    "ConfigurationHistoryAbsentError",
+    "ConfigurationUnavailableError",
+    "NativeConfigurationRepository",
+    "RiskMethod.from_values",
+    "TypeError",
+    "asyncio.get_running_loop",
+    "build_settings",
+    "repository._capture_root",
+    "source.capture",
+    "tuple",
+    "type"
+  ],
+  "current_view_unconditionally_unavailable": true,
+  "publisher_governance_live_writer_or_network_call": false,
+  "admin_package_opened": false,
+  "raw_scanner_default_unchanged": true,
+  "one_module_home_only": true,
+  "sibling_and_default_raw_findings_regression_added": true
+}

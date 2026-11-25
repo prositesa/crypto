@@ -1,0 +1,57 @@
+{
+  "status": "NONFINAL_V12_SOURCE_CONTROL_READ_COMPLETE_RUNTIME_COMPARISON_AND_EFFECT_CONTEXT_PENDING",
+  "reviewer": "/root/p6_integrated_review",
+  "same_integrated_review": true,
+  "reviewed_at_utc": "2026-11-25T13:35:14.274208+00:00",
+  "scope": "Only CACHE V12 remove_entries delta versus generic91fe, two new mechanics controls and one same-geometry profiled candidate window. No native effect/resume composition or target permission.",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v12-namespace-sync-before-rmdir\\MANIFEST.json",
+    "sha256": "d609306a0b957b0ae905accf7fcc92110d2e4e6e3c4772659182d36b6448d438"
+  },
+  "source_sha256": {
+    "namespace_mechanics.py": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+    "namespace_cost_diagnostic.py": "915d69da29acbb9afcf7de81e3ca124d5826bed3fb3c3b08a9b81b47a43d9f10",
+    "sync_boundary_selfcheck.py": "a1f59a8067b534619ad2a23fef6177b9ad7a70aca5ccdced3954d94ca7b7b8c6",
+    "comparison_entry.py": "b153df7e5c1e30326dc50950294899f1716c1106690c299e5cc64d64a68a221d",
+    "run_comparison.py": "1e05c6ecc5d99084fa32e45692cc92a73dbb6a41f86966b206775572f14445e5",
+    "ANON-GEOMETRY.json": "3419b93441f837c37748a5c18d16edee1af8836e243ab5bedb5daaf5aabf08ae",
+    "ORIGINAL-FAST.json": "e45917551c4af0add33c95f7119ca77a529c262bfc3dace65191e298d8d162b5"
+  },
+  "retained_generic_review_sha256": "076fd15a716482203bdc9930356df5e2321e734d0b84f0f3258482b7ea36e9aa",
+  "completed_read": [
+    "Independent AST comparison confirms only remove_entries changes; capture/identity/close_all/progress/error/require definitions exact. Existing whole preflight, depthsort, all old active/ancestor/leaf guards and independent FD cleanup remain.",
+    "Every still-present directory plus root is initialized as durability debt. Every actual rmdir first opens original nofollow child FD, matches directory identity, fsyncs it, then checks active/held-named ancestors and child identity fresh before removal. Initially empty and prior-partial empty directories cannot be removed without their own confirmed sync.",
+    "Last-direct-child original active/ancestor checks remain. Root is explicitly synchronized before return/marker even if initially marker-only. Final active/root/marker-only/no-pending-debt checks precede complete; fsync errors/expiry retain uncertainty and do not flush unbounded after expiry.",
+    "Child FD joins opened lifetime immediately after success and retires before ancestors in original finally, preserving primary/prior cause and all attempted closes. No traversal/thread/FD-limit/syncfs rewrite, clock/budget widening, W/actor/DATA/Root/profile waiver or source authentication fence.",
+    "Control1 observes real successful C-return fsync/rmdir order for originally empty and nonempty own directories and root, marker retention/progress/FD count. Control2 uses explicit routing to genuine O_PATH fsync EBADF plus genuine secondary closed-FD EBADF, asserting original exception/prior cause, no directory/marker mutation and FD retirement; not a Root/profile positive.",
+    "Comparison runs controls first then exactly one candidate window. Uses identical anonymous geometry/source34... hash and original six-edge/lock/timer active AST, with fresh owner.active immediately before original2s rearm. Profiler reports actual C-events and labels overhead/nonadditivity; no raw target names/private payloads and no native timing inference."
+  ],
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v12-namespace-sync-before-rmdir\\STATIC.json",
+    "sha256": "81c057655cfd8d5ad85445f063c0af6219d3cfe707c018adc770c04f4d21cdb3",
+    "status": "AST/Ruff/format/normal-strict-Mypy5 GREEN actual exit0 output records read; no reviewer rerun"
+  },
+  "findings": [],
+  "pending": [
+    "Actual ONE two-controls plus comparison raw terminal/receipt/archive/cleanup and final evidence seals have not been consumed by this preliminary record.",
+    "Baseline e2dc timing/debt is currently executor-reported; no full-work speed ratio or exact native cause inferred. Profile inclusive elapsed components are nonadditive and overhead remains unknown.",
+    "Future exact own P6 resume composition must bind V12 and preserve marker/W/current Root/real lock/DATA/source/deadline guards; no such effect content closure here."
+  ],
+  "limits": [
+    "No effect/native/router timing or newRootdecision. All target operations remain with executor.",
+    "No source/runtime/branch edits by reviewer, no oldcontrols replay, network, product imports/tests or parallel sync."
+  ],
+  "reviewer_operations": {
+    "product_imports": 0,
+    "product_tests": 0,
+    "Docker": 0,
+    "SSH": 0,
+    "target_queries": 0,
+    "effects": 0,
+    "source_edits": 0,
+    "sync": 0
+  },
+  "final_content_closed0": false,
+  "effect_grant": false,
+  "phase_acceptance": false
+}

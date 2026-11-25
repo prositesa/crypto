@@ -1,0 +1,83 @@
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:139:    PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:245:    value: PaperRiskEvent, economic: PaperRiskPublication, cut: PaperFinancialCut
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:246:) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:591:) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:600:    return PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:630:) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:639:    return PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:1590:            value = PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:1832:            value = PaperRiskEvent.from_bytes(found.payload_json)
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:2365:                value = PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:3007:        value = PaperRiskEvent.from_bytes(canonical_bytes(parent.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:3363:            value = PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper.py:4152:        value = PaperRiskEvent.from_bytes(data.query.payload_json)
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:31:    PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:330:    value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:362:    before: _ProtectionHistory, value: PaperRiskEvent
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:430:            prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1249:    value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1481:        published = PaperRiskEvent.from_bytes(canonical_bytes(publication.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1531:def validate_protection_event(value: PaperRiskEvent) -> None:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1577:) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1590:    return PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_protection.py:1665:    value = PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:171:class PaperRiskEvent(BaseModel):
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:416:        if cls is not PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:426:            "paper_risk.PaperRiskEvent.from_bytes",
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:433:def _paper_risk_event_encoded_pair(value: PaperRiskEvent) -> tuple[bytes, PaperRiskEvent]:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:435:    if type(value) is not PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:437:    checked = PaperRiskEvent.model_validate_json(value.model_dump_json(), strict=True)
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:441:def _paper_risk_event_from_bytes_full[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:517:def _native_primary_observed_origin(value: PaperRiskEvent, origin: object) -> dict[str, Any]:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:555:def _native_primary_query_origin(value: PaperRiskEvent, origin: object) -> dict[str, Any]:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:619:def _native_setting_origin(value: PaperRiskEvent, origin: dict[str, object]) -> SettingRequest:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:756:def _next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMachineState:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:796:def _next_order(value: PaperRiskEvent, old_order: str | None) -> None:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:828:    value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:862:    value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:906:    value: PaperRiskEvent
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:917:) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:960:    value = PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1150:    value: PaperRiskEvent, record: DispatchRecord, order: OrderRecord
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1185:    value: PaperRiskEvent, record: DispatchRecord, item: ReservationItem
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1248:    event_id: str, value: PaperRiskEvent, origin: dict[str, Any], index: int, effect: OrderEffect
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1280:def primary_effect_debt(event_id: str, value: PaperRiskEvent) -> PaperPrimaryEffectDebt | None:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1303:    event_id: str, audit_sequence: int, value: PaperRiskEvent
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1377:            PaperRiskEvent.from_bytes(canonical_bytes(debt.payload)),
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1552:def _completion_v2_publication(row: OutboxEvent) -> PaperRiskEvent:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1565:    return PaperRiskEvent.from_bytes(canonical_bytes(row.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1683:    value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1786:    value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:1801:        type(value) is not PaperRiskEvent
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2042:        original = PaperRiskEvent.from_bytes(canonical_bytes(genesis.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2079:        original = PaperRiskEvent.from_bytes(canonical_bytes(genesis.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2282:            origin.event_id, PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2408:        self, writer: WriterConnection, value: PaperRiskEvent, cut: PaperFinancialCut
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2442:        value = PaperRiskEvent.from_bytes(canonical_bytes(actual.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2458:                or PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload)) != previous.value
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2482:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2537:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2558:        setting = PaperRiskEvent.from_bytes(canonical_bytes(setting_event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2630:                value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2654:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2668:        parent = PaperRiskEvent.from_bytes(canonical_bytes(parent_event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2721:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2747:            prior = PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2794:            item = PaperRiskEvent.from_bytes(canonical_bytes(intervening.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2833:    def preview_machine(self, value: PaperRiskEvent) -> _PaperMachineState:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2841:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2944:            value = PaperRiskEvent.from_bytes(query.payload_json)
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:2955:        self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3038:    def _check_risk(self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None) -> None:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3055:        self, value: PaperRiskEvent, *, query_served: PaperSaved | None = None
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3079:        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3129:            value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3210:                debt.event_id, PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3280:        value = PaperRiskEvent.from_bytes(canonical_bytes(origin.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3380:                    value = PaperRiskEvent.from_bytes(canonical_bytes(actual.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3492:        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3694:        value = PaperRiskEvent(
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3716:    def _risk_records(self, value: PaperRiskEvent) -> tuple[bytes, ...]:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3728:    def _check_audited_records(self, writer: WriterConnection, value: PaperRiskEvent) -> None:
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3749:        value: PaperRiskEvent,
+133d45fe0875ecf1bbc0aec685bcd00c6223d156:src/trader/store/repos/paper_risk.py:3776:    def _successor_audit_head(self, value: PaperRiskEvent) -> str:

@@ -1,0 +1,150 @@
+{
+ "label": "DIAG-CONTINUITY-VENUES-BEFORE-X86-20261125",
+ "head": "3db3beddd36328d7eec2174c7152606fa5b37571",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file",
+  "failed: tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None]",
+  "failed: tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0]"
+ ],
+ "started_utc": "2026-11-25T13:30:13.777630+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.7,
+   "tail": "{\"files\": 2529, \"directories\": 205, \"skipped\": 0}",
+   "files": 2529,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file",
+      "kind": "failed",
+      "fingerprint": "d129477599361c2099e583358586c683301c11fe1d8074a82e111bd46da0293a",
+      "lines": [
+       "E       assert 57600.0 == 3600"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None]",
+      "kind": "failed",
+      "fingerprint": "be32518c267d98d3ddc03f6651f591dcb17e543e1962a30917af4c352fe61e19",
+      "lines": [
+       "E           assert [1.5, 1.5, 0.0137112, 0.03495253333333341, 0.018123733333333156, 0.4332125333333332, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] == [1.5, 1.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]",
+       "E",
+       "E             At index 2 diff: 0.0137112 != 0.5",
+       "E             Left contains 3 more items, first extra item: 0.5",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   1.5,",
+       "E                   1.5,",
+       "E             -     0.5,",
+       "E             +     0.0137112,",
+       "E             +     0.03495253333333341,",
+       "E             +     0.018123733333333156,",
+       "E             +     0.4332125333333332,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0]",
+      "kind": "failed",
+      "fingerprint": "0a4ad35090d044316eaaf9a2f9112f81be6a28d9fa7fea0b0f346b8d65550114",
+      "lines": [
+       "E           assert [1.5, 1.5, 20.02416, 20.97152, 20.97152, 20.971519999999995, 20.971519999999998, 20.97152, 20.97152, 20.971519999999988, 20.971519999999988, 20.97151999999999, 20.971519999999995, 20.971519999999995, 20.971519999999998, 20.97151999999997, 20.971520000000027, 20.971519999999973, 20.971519999999973, 20.971519999999977, 20.97151999999998, 20.97151999999998, 20.971519999999984, 20.9",
+       "E",
+       "E             At index 2 diff: 20.02416 != 0.5",
+       "E             Left contains 31 more items, first extra item: 20.971519999999995",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   1.5,",
+       "E                   1.5,",
+       "E             +     20.02416,",
+       "E             -     0.5,",
+       "E             +     20.97152,",
+       "E             ?     +  +++ +",
+       "E             -     0.5,",
+       "E             +     20.97152,",
+       "E             ?     +  +++ +",
+       "E             +     20.971519999999995,",
+       "E             +     20.971519999999998,",
+       "E             +     20.97152,",
+       "E             +     20.97152,",
+       "E             +     20.971519999999988,",
+       "E             +     20.971519999999988,",
+       "E             +     20.97151999999999,",
+       "E             +     20.971519999999995,",
+       "E             +     20.971519999999995,",
+       "E             +     20.971519999999998,",
+       "E             +     20.97151999999997,",
+       "E             +     20.971520000000027,",
+       "E             +     20.971519999999973,",
+       "E             +     20.971519999999973,",
+       "E             +     20.971519999999977,",
+       "E             +     20.97151999999998,",
+       "E             +     20.97151999999998,",
+       "E             +     20.971519999999984,",
+       "E             +     20.971519999999988,",
+       "E             +     20.971519999999988,",
+       "E             +     20.97151999999999,",
+       "E             +     20.971519999999995,",
+       "E             +     20.971519999999995,",
+       "E             +     20.971520000000055,",
+       "E             +     20.97152,",
+       "E             +     20.971519999999945,",
+       "E             +     20.97152,",
+       "E             +     10.874239999999944,",
+       "E             +     0.01935999999995809,",
+       "E             +     0.48063999999999396,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E                   0.5,",
+       "E               ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+  "native_source_sha256": "194847fa664017aff4810c521fd08e2d9f4d267a74bdb9df12c24de901bc647c",
+  "probe_source_sha256": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+  "source_fast_AST_sha256": "7009bfb1157d0210c313d742827b7985a37969ec3b7c9626438d76ac1bb59304",
+  "require_source": "def require(ok: object, word: str) -> None:\n    if not ok:\n        raise ValueError(word)",
+  "fast_source": "def fast(self) -> None:\n        require(not select.select([self.timer], [], [], 0)[0], \"DISPOSITION_DEADLINE\")\n        for parent, name, child in self.edges:\n            if self.namespace_removed and name == RUN:\n                continue\n            require(\n                self.probe.identity(os.fstat(child))[:5]\n                == self.probe.identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5],\n                \"HELD_ANCESTOR_CHANGED\",\n            )\n        require(\n            self.probe.identity(os.fstat(self.lock))\n            == self.lock_identity\n            == self.probe.identity(\n                os.stat(\".runner.lock\", dir_fd=self.lock_parent, follow_symlinks=False)\n            ),\n            \"RUNNER_LOCK_CHANGED\",\n        )\n        fcntl.flock(\n            self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB\n        )",
+  "identity_source": "def identity(meta: os.stat_result) -> tuple[int, ...]:\n    return (\n        meta.st_dev,\n        meta.st_ino,\n        meta.st_mode,\n        meta.st_uid,\n        meta.st_gid,\n        meta.st_nlink,\n        meta.st_size,\n        meta.st_mtime_ns,\n        meta.st_ctime_ns,\n    )",
+  "RUN": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "scope": "ORIGINAL_AST_REAL_OWN_FD_ADAPTER_NO_NATIVE_OPEN_OR_ROOT_PROFILE"
+}

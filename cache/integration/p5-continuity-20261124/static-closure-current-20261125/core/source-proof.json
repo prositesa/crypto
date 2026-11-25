@@ -1,0 +1,76 @@
+{
+  "base": "47c85d1bc65a7315b40018497900da64a33bfd38",
+  "status": "CACHE_SOURCE_PROPOSAL_STATIC_GREEN_RUNTIME_UNRUN",
+  "manifest_paths": [
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_protection.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "tests/unit/service/test_native_paper_market_clock.py",
+    "tests/unit/service/test_native_paper_receiver_reads.py",
+    "src/trader/risk/paper_config.py",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "candidate_path_count": 14,
+  "main_path_count": 13,
+  "source_pin_all_before_exact": true,
+  "full_HYG_plus_supplement_inverse_bytes_exact": true,
+  "old_inline_busy_context_replaced_only_by_actual_shared_helper_term": true,
+  "real_pending_read_guard_sites": [
+    {
+      "function": "_primary_query_busy",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "open_primary_stage",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "verify_primary_stage_key",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "finish_primary_stage",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "primary_stage_protection_only",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "_primary_admit_s9",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "_join_primary_query_lifecycle",
+      "read_query_debt_terms": 1
+    },
+    {
+      "function": "close",
+      "read_query_debt_terms": 1
+    }
+  ],
+  "economic_six_OR_bytes_exact": true,
+  "physical_operation_commit_restriction_setting_worker_AST_exact": true,
+  "record_helper_body_five_calls_and_return_exact": true,
+  "record_kind_annotation": "EXACT five existing dataclass types, no Protocol/Any/stub/scanner exemption",
+  "VEN_only_three_actual_method_rename_literals": true,
+  "reused_HYG_manifest": "cb6c95aae99abfcba0e9d964627b41dbdd7f50fe0dea03377adaaeb783a39e11",
+  "reused_HYG_patch": "d89f899af8253a0bae060b9ec415026ffd78004070e045c5f47dc63a46870c50",
+  "reused_CACHE_review": "eef89b682d6838ee4f88faebb0080cad60e8a674ee1521152f0871b2ac5551c8",
+  "receiver_supplement_patch": "db3f104abf42e82076aa39bdb4b2dd6078e26389df91bc508a7d6ceaf74ceb24",
+  "receiver_candidate_exact_existing_supplement": true,
+  "receiver_companion_separate": true,
+  "receiver_bootstrap_setup_helpers_changed": false,
+  "static_only": "AST/Ruff/format14, strict-Mypy14 GREEN; owned canonical freshcache removed",
+  "runtime": "UNRUN",
+  "final_actual_source_review_and_official_gates": "OPEN_REQUIRED",
+  "new_donor_origin_census_protection_or_wide_allowlist": false,
+  "ROOT_tracked_source_written": false
+}

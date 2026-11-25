@@ -1,0 +1,108 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_tape_statistics_focus.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes ____
+
+peer = <tests.unit.scaffold.test_tape_statistics_focus.Peer object at 0x719f9201cc20>
+tmp_path = PosixPath('/scratch/basetemp/test_hourly_focus_is_durable_b0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719f92030e90>
+
+    def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
+        peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(tape, "ROOT", tmp_path)
+        monkeypatch.setattr(
+            tape,
+            "GUARD",
+            tape.ReserveGuard(
+                statvfs=lambda _path: SimpleNamespace(f_frsize=1, f_blocks=10**12, f_bavail=800 * 10**9)
+            ),
+        )
+        seeded, prefixes = seed_files()
+        real_fsync, real_wait = os.fsync, tape.Pacer.wait
+        durable: set[tuple[Path, int]] = set()
+        admissions: list[tape.Pacer] = []
+    
+        async def scenario() -> None:
+            stop = asyncio.Event()
+            loop = asyncio.get_running_loop()
+    
+            def fsync(fd: int) -> None:
+                real_fsync(fd)
+                if stat.S_ISREG(os.fstat(fd).st_mode):
+                    path = Path(f"/proc/self/fd/{fd}").readlink()
+                    if path.parent.name in METRICS:
+                        timestamp = int(json.loads(path.read_bytes().splitlines()[-1])["timestamp"])
+                        durable.add((path, timestamp))
+                    if path.parent.name == "basis" and path.stem == "ZZZUSDT":
+                        loop.call_soon_threadsafe(stop.set)
+    
+            async def wait(pacer: tape.Pacer) -> None:
+                await real_wait(pacer)
+                admissions.append(pacer)
+    
+            monkeypatch.setattr(os, "fsync", fsync)
+            monkeypatch.setattr(tape.Pacer, "wait", wait)
+            job = asyncio.create_task(tape.poll_statistics(stop))
+            try:
+                assert await asyncio.wait_for(asyncio.to_thread(peer.blocked.wait, WAIT_S), WAIT_S)
+                assert peer.background_pages == 2
+                assert not peer.release.is_set()
+                await asyncio.to_thread(assert_focus, seeded, durable)
+                assert not any(call.symbol == "ZZZUSDT" for call in peer.calls)
+                assert tape.MetricFile("open_interest", "AAAUSDT").last == BASE_NOW - 33 * DAY_MS
+            finally:
+                peer.release.set()
+                await asyncio.wait_for(job, WAIT_S)
+            await asyncio.to_thread(assert_complete, peer, seeded, prefixes, durable, admissions)
+    
+>       asyncio.run(scenario())
+
+tests/unit/scaffold/test_tape_statistics_focus.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_tape_statistics_focus.py:303: in scenario
+    await asyncio.to_thread(assert_focus, seeded, durable)
+/usr/local/lib/python3.14/asyncio/threads.py:26: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seeded = {('open_interest', 'AAAUSDT'): <deploy.router.tape_recorder.MetricFile object at 0x719f9201d6a0>, ('taker_ratio', 'AAA... 0x719f91e202d0>, ('open_interest', 'BTCUSDT'): <deploy.router.tape_recorder.MetricFile object at 0x719f92030c30>, ...}
+durable = {(PosixPath('/scratch/basetemp/test_hourly_focus_is_durable_b0/futures_data/basis/AAAUSDT.jsonl'), 1800003900000), (Po...ath('/scratch/basetemp/test_hourly_focus_is_durable_b0/futures_data/open_interest/AAAUSDT.jsonl'), 1797944100000), ...}
+
+    def assert_focus(
+        seeded: dict[tuple[str, str], tape.MetricFile], durable: set[tuple[Path, int]]
+    ) -> None:
+        for symbol in ("BTCUSDT", "ETHUSDT"):
+            for metric in ("open_interest", "taker_ratio"):
+                expected = BASE_NOW + ADVANCE_MS - PERIOD_MS
+                if metric == "taker_ratio":
+                    expected -= PERIOD_MS
+                path = seeded[metric, symbol].path
+                row = json.loads(path.read_bytes().splitlines()[-1])
+>               assert row["timestamp"] == expected
+E               assert 1799999700000 == 1800003900000
+
+tests/unit/scaffold/test_tape_statistics_focus.py:216: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes
+1 failed in 1.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T13:34:01.386791+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69028, "steps": {"snapshot": {"exit": 0, "seconds": 23.9, "tail": "{\"files\": 2530, \"directories\": 205, \"skipped\": 0}", "files": 2530, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes", "kind": "failed", "fingerprint": "5a348233901914a14f0161479aba1a288396d7cdb467552c4c74041f7e532314", "lines": ["E               assert 1799999700000 == 1800003900000"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,86 @@
+--- V10/read_once.py
++++ V13/retire_remaining_once.py
+@@ -1,4 +1,4 @@
+-"""Fixed manual-Root disposition driver; default HOLD, no product acceptance."""
++"""Fixed remaining-namespace disposition; default HOLD, never repeat prefix/DATA work."""
+ 
+ from __future__ import annotations
+ 
+@@ -25,7 +25,8 @@
+ SOURCE = INCIDENT_SOURCE
+ HEAD = "66488808ed24257d6cdec9c03cad1c82d576f023"
+ TRANSPORT_LIMIT = 32000
+-LABEL = "READ-P6-REMAINING-NAMESPACE-E694-20261125"
++LABEL = "DISPOSE-P6-REMAINING-NAMESPACE-E694-R1-20261125"
++NAMESPACE_SOURCE_SHA256: str | None = None
+ FACTS = A.parent / "v3-r2-worker/observation/public-facts.json"
+ FACTS_SHA = "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035"
+ PROBE = A.parent / "v3-root-scope-read/native_readonly_probe.py"
+@@ -62,11 +63,11 @@
+     modules = {
+         "probe": PROBE.read_text(encoding="utf-8"),
+         "core": (A / "restored_data_metadata.py").read_text(encoding="utf-8"),
+-        "namespace": (A / "namespace_capture.py").read_text(encoding="utf-8"),
++        "namespace": (A / "namespace_mechanics.py").read_text(encoding="utf-8"),
+         "coordinator": (A / "native_read_guard.py").read_text(encoding="utf-8"),
+     }
+     modules["geometry"] = (A / "native_namespace_geometry.py").read_text(encoding="utf-8")
+-    modules["reader"] = (A / "native_geometry_coordinator.py").read_text(encoding="utf-8")
++    modules["reader"] = (A / "native_resume_coordinator.py").read_text(encoding="utf-8")
+     # Serialization only: keep each embedded module AST exact, omit comments/layout.
+     for key, original_source in modules.items():
+         original_ast = ast.parse(original_source)
+@@ -99,7 +100,9 @@
+         + repr(compact(contract))
+         + ")\n"
+         + "raise SystemExit(modules['reader'].run("
+-        + "modules,expected,witness,contract))\n"
++        + "modules,expected,witness,contract,"
++        + repr(NAMESPACE_SOURCE_SHA256)
++        + "))\n"
+     )
+     compile(script, "fixed-p6-disposition-assembled", "exec")
+     return script.encode("utf-8")
+@@ -190,6 +193,7 @@
+ 
+ 
+ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/evidence lifetime.
++    require(NAMESPACE_SOURCE_SHA256 is not None, "NAMESPACE_UNBOUND_HOLD_BEFORE_IMPORT_OR_SSH")
+     binding, tool, contract = bound_tool()
+     q = load(C / "_wf/claude-85437152/qualify.py", "p6_disposition_original_qualify")
+     before = q.receipt.ident(SOURCE)
+@@ -232,7 +236,7 @@
+     q.receipt.write_json(
+         output / "intent.json",
+         {
+-            "purpose": "EXPLICIT_MANUAL_ROOT_READONLY_REMAINING_GEOMETRY",
++            "purpose": "EXPLICIT_MANUAL_ROOT_REMAINING_NAMESPACE_REPAIR",
+             "source_head": HEAD,
+             "target": "test",
+             "label": LABEL,
+@@ -290,9 +294,14 @@
+         if code == 0:
+             rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
+             complete = [
+-                row for row in rows if row.get("phase") == "READONLY_NAMESPACE_GEOMETRY_COMPLETE"
++                row for row in rows if row.get("phase") == "DISPOSITION_COMPLETE"
+             ]
+-            if len(complete) != 1 or complete[0]["report"]["metadata_only"] is not True:
++            if (
++                len(complete) != 1
++                or complete[0]["result"]["namespace_removed"] is not True
++                or complete[0]["result"]["namespace_progress"]["all_required_directory_syncs_confirmed"] is not True
++                or complete[0]["result"]["namespace_progress"]["pending_durability"] is not False
++            ):
+                 raise RuntimeError("Disposition completion unproven; retain records")  # noqa: TRY301 -- Archive actual incomplete reply.
+     except BaseException as error:  # noqa: BLE001 -- Preserve first error and independently retain every evidence debt.
+         primary = error
+@@ -319,7 +328,7 @@
+             q.receipt.write_json(
+                 output / "operation-record.json",
+                 {
+-                    "purpose": "MANUAL_ROOT_READONLY_GEOMETRY_NOT_NATIVE_CASE_ACCEPTANCE",
++                    "purpose": "MANUAL_ROOT_NAMESPACE_REPAIR_NOT_NATIVE_CASE_ACCEPTANCE",
+                     "started_utc": started,
+                     "ended_utc": ended,
+                     "exit": code,

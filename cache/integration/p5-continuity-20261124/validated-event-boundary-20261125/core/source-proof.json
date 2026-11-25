@@ -1,0 +1,329 @@
+{
+  "status": "CACHE_ONLY_SOURCE_AND_GENUINE_BEHAVIOR_PROPOSAL_NO_RUNTIME",
+  "base": "133d45fe0875ecf1bbc0aec685bcd00c6223d156",
+  "claim": "eeaabd5b5f22e186d5d42a76ddbe71d176cd1189",
+  "subject": "Redundant own-event exact-class authentication and JSON revalidation; strict first construction and durable external-byte parsing remain.",
+  "measurement": "Actual current JOURNAL publish_pending ~293-297ms thread CPU is an aggregate, not the isolated removed parse cost. No saving/5s guarantee or speedup attribution.",
+  "whole_module_inverse": "Both inverse patches applied in memory recover EXACT original bytes. Source AST exactly restored by only the removed helper and two caller statements; all other module AST held.",
+  "publisher_real_checks": "Everything after the encoding assignment is AST-exact inside original transaction/read_budget, including SQL parent CAS/_economic/setting/observed/query/verified-head/_next_machine/risk/audited-record/successor-head and original loads/audit/outbox/FULL. No I/O/Clock/currentness/authority is cached or removed.",
+  "constructors": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 600,
+      "producer": "_native_primary_observed_value",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'JOURNAL'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED' if step is None else 'STEP'",
+        "risk_json": "None if step is None else step.decode('ascii')",
+        "risk_payload_sha256": "None if step is None else sha256(step).hexdigest()",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "sha256(old_dispatch.encode('ascii')).hexdigest()",
+        "dispatch_json": "canonical_bytes(captured.record.body()).decode('ascii')",
+        "effects": "{}",
+        "order_previous_sha256": "sha256(old_order.encode('ascii')).hexdigest()",
+        "order_json": "canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(calculated.order))).decode('ascii')",
+        "order_evidence_json": "canonical_bytes(note['evidence']).decode('ascii')",
+        "plan_origin_json": "calculated.origin_json"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 639,
+      "producer": "_native_primary_query_value",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'JOURNAL'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED' if step is None else 'STEP'",
+        "risk_json": "None if step is None else step.decode('ascii')",
+        "risk_payload_sha256": "None if step is None else sha256(step).hexdigest()",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "sha256(old_dispatch.encode('ascii')).hexdigest()",
+        "dispatch_json": "canonical_bytes(captured.record.body()).decode('ascii')",
+        "effects": "{}",
+        "order_previous_sha256": "sha256(old_order.encode('ascii')).hexdigest()",
+        "order_json": "canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(calculated.order))).decode('ascii')",
+        "order_evidence_json": "canonical_bytes(note['evidence']).decode('ascii')",
+        "plan_origin_json": "calculated.origin_json"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 1590,
+      "producer": "publish",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'JOURNAL'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED' if step is None else 'STEP'",
+        "risk_json": "None if step is None else step.decode('ascii')",
+        "risk_payload_sha256": "None if step is None else sha256(step).hexdigest()",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "sha256(old_dispatch.encode('ascii')).hexdigest()",
+        "dispatch_json": "canonical_bytes(captured.record.body()).decode('ascii')",
+        "effects": "{}",
+        "order_previous_sha256": "sha256(old_order.encode('ascii')).hexdigest()",
+        "order_json": "canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(calculated.order))).decode('ascii')",
+        "order_evidence_json": "canonical_bytes(note['evidence']).decode('ascii')",
+        "plan_origin_json": "None"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 3363,
+      "producer": "initialize",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'GENESIS'",
+        "parent_publication_id": "None",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "economic.event_id",
+        "economic_audit_sequence": "economic.audit_sequence",
+        "economic_cut_sha256": "sha256(financial_json).hexdigest()",
+        "risk_codec": "'ROOT'",
+        "risk_json": "root.decode('ascii')",
+        "risk_payload_sha256": "sha256(root).hexdigest()",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "None",
+        "dispatch_json": "None",
+        "effects": "{}",
+        "order_previous_sha256": "None",
+        "order_json": "None",
+        "order_evidence_json": "None",
+        "plan_origin_json": "None"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 2365,
+      "producer": "publish",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'ENTRY' if work._kind is NativePaperWorkKind.ENTRY else 'LIFECYCLE' if work._kind in (NativePaperWorkKind.EXPIRY, NativePaperWorkKind.STATE) else 'RISK'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'STEP'",
+        "risk_json": "raw.decode('ascii')",
+        "risk_payload_sha256": "sha256(raw).hexdigest()",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "None",
+        "dispatch_json": "canonical_bytes(work.entry(caller=False).data.record.body()).decode('ascii') if work._kind is NativePaperWorkKind.ENTRY else None",
+        "effects": "{}",
+        "order_previous_sha256": "None",
+        "order_json": "canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(work.entry(caller=False).data.order))).decode('ascii') if work._kind is NativePaperWorkKind.ENTRY else None",
+        "order_evidence_json": "None",
+        "plan_origin_json": "work.entry(caller=False).data.origin.decode('ascii') if work._kind is NativePaperWorkKind.ENTRY else None"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "line": 1590,
+      "producer": "protection_journal_value",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'JOURNAL'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED'",
+        "risk_json": "None",
+        "risk_payload_sha256": "None",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "None if old is None else sha256(old.encode('ascii')).hexdigest()",
+        "dispatch_json": "canonical_bytes(record.body()).decode('ascii')",
+        "effects": "{}",
+        "order_previous_sha256": "None",
+        "order_json": "None",
+        "order_evidence_json": "None if note is None else canonical_bytes(note['evidence']).decode('ascii')",
+        "plan_origin_json": "origin_json"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 960,
+      "producer": "_native_system_journal_value",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'JOURNAL'",
+        "parent_publication_id": "current.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "current.value.economic_event_id",
+        "economic_audit_sequence": "current.value.economic_audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED'",
+        "risk_json": "None",
+        "risk_payload_sha256": "None",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "None if old_dispatch is None else sha256(old_dispatch.encode('ascii')).hexdigest()",
+        "dispatch_json": "canonical_bytes(record.body()).decode('ascii')",
+        "effects": "{}",
+        "order_previous_sha256": "None",
+        "order_json": "None",
+        "order_evidence_json": "None if note is None else canonical_bytes(note['evidence']).decode('ascii')",
+        "plan_origin_json": "origin_json"
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "line": 3694,
+      "producer": "publish_economic_pending",
+      "all_18_fields_explicit": true,
+      "fields": {
+        "format": "'trader.paper-risk-publication.v2'",
+        "operation": "'ECONOMIC'",
+        "parent_publication_id": "previous.event_id",
+        "policy_sha256": "cut.policy_sha256",
+        "economic_event_id": "economic.event_id",
+        "economic_audit_sequence": "economic.audit_sequence",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest()",
+        "risk_codec": "'UNCHANGED'",
+        "risk_json": "None",
+        "risk_payload_sha256": "None",
+        "risk_audit_sequences": "()",
+        "dispatch_previous_sha256": "None",
+        "dispatch_json": "None",
+        "effects": "{}",
+        "order_previous_sha256": "None",
+        "order_json": "None",
+        "order_evidence_json": "None",
+        "plan_origin_json": "None"
+      }
+    }
+  ],
+  "constructor_count": 8,
+  "all_production_references": "git grep result retained; PaperRiskEvent appears in exactly these three production modules, no imported alias or alternate factory elsewhere. Eight explicit constructors all supply all 18 declared fields.",
+  "declared_fields": {
+    "format": "Literal['trader.paper-risk-publication.v2']",
+    "operation": "Literal['GENESIS', 'RISK', 'ENTRY', 'LIFECYCLE', 'JOURNAL', 'ECONOMIC']",
+    "parent_publication_id": "Digest | None",
+    "policy_sha256": "Digest",
+    "economic_event_id": "Digest",
+    "economic_audit_sequence": "SequenceNumber",
+    "economic_cut_sha256": "Digest",
+    "risk_codec": "Literal['ROOT', 'STEP', 'UNCHANGED']",
+    "risk_json": "StrictStr | None",
+    "risk_payload_sha256": "Digest | None",
+    "risk_audit_sequences": "tuple[SequenceNumber, ...]",
+    "dispatch_previous_sha256": "Digest | None",
+    "dispatch_json": "StrictStr | None",
+    "effects": "dict[StrictStr, object]",
+    "order_previous_sha256": "Digest | None",
+    "order_json": "StrictStr | None",
+    "order_evidence_json": "StrictStr | None",
+    "plan_origin_json": "StrictStr | None"
+  },
+  "field_domains": {
+    "format": "Every constructor supplies the exact v2 literal; never updated.",
+    "operation": "Every constructor supplies the declared literal, or a closed work-kind conditional selecting ENTRY/LIFECYCLE/RISK; never updated.",
+    "parent_publication_id": "Strict constructor validated current outbox digest or GENESIS None; only internal economic-copy replacement described below.",
+    "policy_sha256": "Strict constructor Digest from validated cut; internal economic-copy replacement only.",
+    "economic_event_id": "Strict constructor Digest from current validated publication or actual SHA256 outbox row; internal economic-copy replacement only.",
+    "economic_audit_sequence": "Strict constructor positive integer from validated publication or actual audited financial row; internal economic-copy replacement only.",
+    "economic_cut_sha256": "Strict constructor Digest from SHA256 of existing exact financial codec; internal economic-copy replacement only.",
+    "risk_codec": "Closed ROOT/STEP/UNCHANGED literal; never updated.",
+    "risk_json": "None or original ASCII root/step bytes; original constructor canonical/hash/codec checks execute; never updated.",
+    "risk_payload_sha256": "None or SHA256 of the same original root/step bytes, constructor bound to risk_json; never updated.",
+    "risk_audit_sequences": "Every constructor supplies empty tuple; only original append_records_pending inserts actual generated sequence tuple as below.",
+    "dispatch_previous_sha256": "None or actual previous dispatch text SHA256, constructor Digest; never updated.",
+    "dispatch_json": "None or existing canonical_bytes(record.body()).decode('ascii'); constructor strict dispatch/canonical/scope/plan agreement validators execute; never updated.",
+    "effects": "Every constructor supplies {}, model field max_length=0; never updated. In-process mutation of this otherwise empty DATA is a canceled forgery subject, not a real incoming-input boundary.",
+    "order_previous_sha256": "None or actual old order text SHA256; constructor Digest; never updated.",
+    "order_json": "None or original OrderRecord codec JSON canonicalized by existing producer; strict constructor validates order/dispatch binding; never updated.",
+    "order_evidence_json": "None or existing note_payload evidence canonical JSON; strict constructor validates Evidence/canonical/original note agreement; never updated.",
+    "plan_origin_json": "None or original prepared entry/observed/query/SYSTEM/protection origin text; constructor executes unchanged corresponding strict validator plus wire/approval/economic association; never updated."
+  },
+  "actual_updating_copies": [
+    {
+      "producer": "paper.py::_after_retired_economic",
+      "sites": [
+        1635,
+        2458
+      ],
+      "field_domains": {
+        "parent_publication_id": "economic.event_id: actual SHA256 outbox_pending id; freshly same-FULL replayed ECONOMIC publication",
+        "policy_sha256": "cut.policy_sha256: strict Digest on validated replayed PaperFinancialCut",
+        "economic_event_id": "economic.value.economic_event_id: strict Digest on validated ECONOMIC PaperRiskEvent",
+        "economic_audit_sequence": "economic.value.economic_audit_sequence: strict positive integer on that same replayed event",
+        "economic_cut_sha256": "sha256(encode_financial(cut)).hexdigest(): exact 64 lowercase hexadecimal digest"
+      },
+      "real_checks_retained": "_retire_reservation_economic requires actual transaction/latest Saved+ledger and runs _sync on own rows; parent SQL CAS and _economic physically check event id/kind/audit/cut bytes/hash/policy again in publish_pending."
+    },
+    {
+      "producer": "paper.py::_publish_native_decision",
+      "line": 2460,
+      "field_domains": {
+        "risk_audit_sequences": "tuple returned by append_records_pending: checked original risk records, same actual AuditLog/Writer transaction, each returned head.sequence is head+1 after original INSERT, in strictly increasing append order"
+      },
+      "real_checks_retained": "_check_audited_records rereads every original record/audit action/book/component/database/hash/payload; successor audit head and sequence-before-publication checks still run. No parsed external sequence list is trusted here."
+    }
+  ],
+  "other_copies": "PaperRiskEvent.from_bytes's model_copy(deep=True) has no update and only detaches already strictly decoded DATA. Other model_copy calls operate on NativePaperSource, financial inputs or request DTOs, not PaperRiskEvent; no production model_construct event path exists.",
+  "real_incoming_boundaries": "All original constructor validators remain exact: closed_bindings/order_bindings/evidence_bindings/origin_bindings and supplied-DATA nested codecs/approval.verify. Persisted/outbox/recovery bytes always use unchanged from_bytes/full strict parser plus exact canonical-byte check. Updating copies introduce only internal already-validated/generated coordinates, never replacement external risk/dispatch/order/evidence/origin input.",
+  "wire_equivalence": "All 18 declared values are literal/string/digest/nullable-string/strict-int/tuple-of-int plus constrained empty effects. No Decimal/float/custom model or field serializer/computed field exists; validators return self without field writes. Original JSON roundtrip reconstructs identical values; canonical_bytes(model_dump(mode='json')) therefore yields identical bytes for every genuine valid constructed or described internal copy. Embedded JSON remains unchanged strings; no normalization/tolerance is added.",
+  "pydantic": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py",
+    "sha256": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554",
+    "contracts": {
+      "__init__": {
+        "line": 253,
+        "ast_sha256": "daae07e97d8f1e0075fbbd793f09acebe9fe4d688873da6a96fb01942bc103b8"
+      },
+      "model_copy": {
+        "line": 393,
+        "ast_sha256": "cfdedb2f6a909cbd732af67bba6920f3b60ed2c3df7bc823384d6c3bcb2f962c"
+      },
+      "model_dump": {
+        "line": 427,
+        "ast_sha256": "77f3f653a245d80f93e81ba8e2cbe898cb55615b05f685fbd857f1e44fe45e8f"
+      },
+      "model_validate_json": {
+        "line": 743,
+        "ast_sha256": "409c307d6df38a2cd83cac7659078ec0a0b738cefd74b73321ad49bb94213466"
+      }
+    },
+    "meaning": "BaseModel.__init__ validates keyword DATA via validate_python. model_copy explicitly does not validate updates; the only two event update producers have field-domain and independent physical checks above. model_dump only serializes current declared values. No new trust flag/context bypass/model_construct is added."
+  },
+  "removed_guard": "type(value) is PaperRiskEvent authenticated the already-owned DTO's exact class immediately before redundant JSON revalidation; it protected no Writer/Task/resource/SQL/current financial boundary. Removed only here under existing user \u00a71a; other original real producer and external schema checks held.",
+  "test": {
+    "old_node": "test_publish_pending_validates_the_given_event_once",
+    "new_node": "test_publish_pending_preserves_validated_bytes_through_full_and_replay",
+    "removed": "Only temporary classmethod spy/count, its list and final [1,1] assertion/comment; no forged DATA or replacement tests.",
+    "assertions_held": 9,
+    "external_raises_held": 2,
+    "proof": "Every original assert except explicit canceled count is AST-exact in original order; both external raises/body exact; actual publisher call args exact once. Same genuine E4 original Writer/FULL/rollback/committed GENESIS/restore scenario, SQL raw/hash/kind/audit and from_bytes canonical/strict-invalid external bytes remain.",
+    "real_fixture": "contracts/test_e4_paper.py is exact current source; uses functional setup waits and original physical Writer closure. No product Clock/deadline or acceptance collector change."
+  },
+  "contexts": {
+    "src/trader/store/repos/paper.py": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+    "src/trader/store/repos/paper_protection.py": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+    "src/trader/store/repos/paper_risk.py": "5b818b021e6ac9190a38df88c60e79be4bc2597753d711b827af54d1e0db1eac"
+  },
+  "static": "static01 GREEN2: AST/Ruff --no-cache via stdin/format/strict mypy; fresh owned canonical cache removed; no product imports/tests or official runtime by author.",
+  "acceptance": "Root lightweight functional09cf/market observer retirement and all actual5s/6s/freshness/FULL/recovery/money/Task/OS joins held. Root whole frozen PG/SAME review/genuine changed publisher+Fill/LIFE/native controls pending; all18 phase exits OPEN."
+}

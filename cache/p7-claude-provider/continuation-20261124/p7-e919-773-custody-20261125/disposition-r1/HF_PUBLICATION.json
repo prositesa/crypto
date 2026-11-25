@@ -1,0 +1,73 @@
+[
+  {
+    "command": [
+      "git",
+      "status",
+      "--porcelain=v1"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "stdout": "d74d7ef1304804cddc0fef7b8e63d36dfa81d874\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--name-only"
+    ],
+    "exit": 0,
+    "stdout": "docs/HANDOFF.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "add",
+      "--",
+      "docs/HANDOFF.md"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "commit",
+      "-m",
+      "docs: return fixed current773 disposition preparation"
+    ],
+    "exit": 0,
+    "stdout": "[codex/p7-e919-773-custody-01a20b62 d39a951ef1] docs: return fixed current773 disposition preparation\n 1 file changed, 2 insertions(+)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "push"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "To https://github.com/prositesa/crypto.git\n ! [remote rejected]       codex/p7-e919-773-custody-01a20b62 -> codex/p7-e919-773-custody-01a20b62 (failed)\nerror: failed to push some refs to 'https://github.com/prositesa/crypto.git'\n"
+  }
+]

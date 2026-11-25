@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-CONTINUITY-TAPE-BEFORE-X86-20261125",
+ "head": "12d9d2182eb5cb3aa034511f6b923ecca87f9d6d",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes"
+ ],
+ "started_utc": "2026-11-25T13:34:01.386791+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 69028,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.9,
+   "tail": "{\"files\": 2530, \"directories\": 205, \"skipped\": 0}",
+   "files": 2530,
+   "directories": 205,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_tape_statistics_focus.py::test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes",
+      "kind": "failed",
+      "fingerprint": "5a348233901914a14f0161479aba1a288396d7cdb467552c4c74041f7e532314",
+      "lines": [
+       "E               assert 1799999700000 == 1800003900000"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

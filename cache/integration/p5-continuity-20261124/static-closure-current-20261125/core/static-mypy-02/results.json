@@ -1,0 +1,129 @@
+{
+  "scope": "CACHE_STATIC_PREPARATION_ONLY",
+  "runtime": false,
+  "files": {
+    "src/trader/admin/ctl/paper_clock_binding.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/sys/service/paper_clock.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/risk/native_paper.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/risk/paper_protection.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/unit/service/test_native_paper_market_clock.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "src/trader/risk/paper_config.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/architecture/rules/scope.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/architecture/test_exec_static.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/architecture/test_tripwires.py": {
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/architecture/test_venue_static.py": {
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-static-current-qhkqh3r0",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\admin\\ctl\\paper_clock_binding.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\admin\\ctl\\paper_clock_binding.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_clock.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_clock.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\native_paper.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\native_paper.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\paper_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\paper_protection.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_protection_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_protection_source.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_market_clock.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\unit\\service\\test_native_paper_market_clock.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\paper_config.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\rules\\exec_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\rules\\exec_static.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\rules\\scope.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\rules\\scope.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_exec_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_exec_static.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_tripwires.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_tripwires.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_venue_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_venue_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\admin\\ctl\\paper_clock_binding.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_clock.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\native_paper.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\paper_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_protection_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_market_clock.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\rules\\exec_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\rules\\scope.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_exec_static.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_tripwires.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\architecture\\test_venue_static.py"
+  ],
+  "mypy": 0,
+  "owned_fresh_cache_removed": true
+}

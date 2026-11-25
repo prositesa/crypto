@@ -1,0 +1,82 @@
+--- unchanged91
++++ v12-sync-before-rmdir
+@@ -116,7 +116,7 @@
+     return result
+ 
+ 
+-def remove_entries(  # noqa: PLR0915 -- Keep the original guarded removal sequence together; only batch its sync boundary.
++def remove_entries(  # noqa: PLR0912, PLR0915 -- Keep the original guarded sequence together; sync each directory just before its removal.
+     directory: int,
+     expected: dict[str, Identity],
+     *,
+@@ -133,6 +133,12 @@
+     )
+     require(marker in expected, "NAMESPACE_MARKER_REQUIRED")
+     observed = progress if progress is not None else NamespaceProgress()
++    root_identity = identity(os.fstat(directory))[:5]
++    # A prior partial attempt may leave empty but unsynced directories.
++    # Every still-present directory, including the root, carries that debt.
++    observed.dirty_parents.update(
++        {"", *(name for name, meta in expected.items() if stat.S_ISDIR(meta[2]))}
++    )
+     remaining: dict[str, int] = {}
+     for relative in expected:
+         if relative != marker:
+@@ -177,6 +183,30 @@
+             now = identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
+             if stat.S_ISDIR(old[2]):
+                 require(now[:5] == old[:5], "NAMESPACE_DIRECTORY_CHANGED")
++                child = os.open(parts[-1], DIRECTORY, dir_fd=parent)
++                opened.append(child)
++                require(identity(os.fstat(child))[:5] == now[:5], "NAMESPACE_FD_CHANGED")
++                parent_name = relative
++                observed.in_flight = "DIRECTORY_FSYNC"
++                os.fsync(child)
++                observed.confirmed_directory_syncs += 1
++                observed.dirty_parents.discard(relative)
++                observed.in_flight = "NONE"
++                # A blocking sync cannot turn stale pre-sync checks into authority.
++                active()
++                for outer, name, held, old_parent in edges:
++                    require(
++                        identity(os.fstat(held))[:5]
++                        == old_parent[:5]
++                        == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5],
++                        "NAMESPACE_PARENT_NAMED_CHANGED",
++                    )
++                require(
++                    identity(os.fstat(child))[:5]
++                    == old[:5]
++                    == identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))[:5],
++                    "NAMESPACE_DIRECTORY_CHANGED",
++                )
+                 observed.in_flight = "RMDIR"
+                 os.rmdir(parts[-1], dir_fd=parent)
+             else:
+@@ -197,14 +227,21 @@
+                         == identity(os.stat(name, dir_fd=outer, follow_symlinks=False))[:5],
+                         "NAMESPACE_PARENT_NAMED_CHANGED",
+                     )
+-                observed.in_flight = "DIRECTORY_FSYNC"
+-                os.fsync(parent)
+-                observed.confirmed_directory_syncs += 1
+-                observed.dirty_parents.remove(parent_name)
+-                observed.in_flight = "NONE"
++                # Keep the original last-child active/edge checks. The parent
++                # is synced at its own guarded rmdir boundary (or root return).
+             removed += 1
+         finally:
+             close_all(tuple(reversed(opened)), sys.exception())
++    active()
++    require(identity(os.fstat(directory))[:5] == root_identity, "NAMESPACE_ROOT_CHANGED")
++    parent_name = ""
++    observed.in_flight = "DIRECTORY_FSYNC"
++    os.fsync(directory)
++    observed.confirmed_directory_syncs += 1
++    observed.dirty_parents.discard("")
++    observed.in_flight = "NONE"
++    active()
++    require(identity(os.fstat(directory))[:5] == root_identity, "NAMESPACE_ROOT_CHANGED")
+     require(os.listdir(directory) == [marker], "NAMESPACE_UNEXPECTED_FINAL_ENTRIES")
+     require(not observed.dirty_parents, "NAMESPACE_DURABILITY_PENDING")
+     observed.complete = True

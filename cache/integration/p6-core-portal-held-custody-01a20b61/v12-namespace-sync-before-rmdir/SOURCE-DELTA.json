@@ -1,0 +1,31 @@
+{
+  "original_subject_sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+  "candidate_subject_sha256": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+  "original_changed_definition_only": "remove_entries",
+  "all_other_original_definition_AST_held": true,
+  "profile_definitions_AST_exact": [
+    "SyscallProfile",
+    "build",
+    "shape_report",
+    "original_fast_bindings",
+    "OwnedFastFDs",
+    "read_remaining",
+    "ns",
+    "require",
+    "load"
+  ],
+  "same_geometry_sha256": "3419b93441f837c37748a5c18d16edee1af8836e243ab5bedb5daaf5aabf08ae",
+  "same_original_fast_sha256": "e45917551c4af0add33c95f7119ca77a529c262bfc3dace65191e298d8d162b5",
+  "active_all_original_calls_preserved_additional_post_fsync_and_root_checks": true,
+  "candidate_freshness_fix": "same owner.active immediately before original rearm2; baseline unchanged",
+  "all249_current_directory_debt_not_fresh_dirty_only": true,
+  "same_original30_and2_limits": true,
+  "no_threads_or_fd_retention_rewrite_or_syncfs": true,
+  "readable_helper_interface": "NamespaceProgress/capture/remove_entries signatures unchanged; caller marker remains",
+  "scope": "CACHE_ONLY_NO_PRODUCT_SOURCE_OR_TARGET",
+  "declared_controls": [
+    "partial/empty directory real fsync before rmdir plus root-before-return order",
+    "genuine O_PATH fsync EBADF and genuine secondary close EBADF preserve original error/cause, directory/marker/FD custody"
+  ],
+  "controls_runtime": "EXECUTOR_OWNED_PENDING"
+}

@@ -1,0 +1,28 @@
+{
+  "format": "p7.a24.native-readiness.manifest.v1",
+  "state": "SOURCE_REVIEWED_INPUTS_APPLICABLE_ONLY_CURRENT773_HELD_NO_LAUNCH",
+  "HEAD": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+  "tree": "e1347401745ffff47ca815514581af505c1c5954",
+  "payload": {
+    "CHANGED_INPUT_APPLICABILITY.json": {
+      "sha256": "f95f8d377c74f0c5611082f24ea959246fb9a8fa562b69bef3034ed8acc5e5fe",
+      "bytes": 5686
+    },
+    "READINESS.json": {
+      "sha256": "f43a639d30176ff9dbf876e1d35d9cee3db4fe53dc90be6d101e9b046ab4df0f",
+      "bytes": 11003
+    },
+    "ORIGINAL_COMMANDS.txt": {
+      "sha256": "8f0ad139a481e03323e21d9347ce9318a77e34e9601465ea1ba4c71a11cbe16d",
+      "bytes": 857
+    }
+  },
+  "source73_existing_list_reused_no_map": true,
+  "actual_changed4_only": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "scripts/linux_trade_portal_data.py"
+  ],
+  "no_pack_or_native_or_execution_grant": true
+}

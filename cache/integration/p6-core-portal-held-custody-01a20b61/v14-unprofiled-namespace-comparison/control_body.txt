@@ -1,0 +1,110 @@
+def load(name: str, filename: str, digest: str) -> ModuleType:
+    path = A / filename
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, "Actual namespace subject changed")
+    spec = importlib.util.spec_from_file_location("unprofiled_" + name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Actual namespace subject unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def measure(
+    subject: ModuleType, parent: Path, root: Path, geometry: dict[str, Any]
+) -> dict[str, Any]:
+    owner = OwnedFastFDs(parent, root, subject)
+    primary: BaseException | None = None
+    try:
+        expected = subject.capture(
+            owner.directory, uid=os.getuid(), gid=os.getgid(), active=owner.active
+        )
+        require(len(expected) == geometry["entry_count"], "Own fixture entry count differs")
+        progress = subject.NamespaceProgress()
+        error: BaseException | None = None
+        removed = None
+        start = ns()
+        # Freshness393: the original30s lifetime must be live immediately before rearm2.
+        owner.active()
+        os.timerfd_settime_ns(owner.timer, initial=NAMESPACE_NS, interval=0)
+        try:
+            removed = subject.remove_entries(
+                owner.directory,
+                expected,
+                uid=os.getuid(),
+                gid=os.getgid(),
+                active=owner.active,
+                progress=progress,
+            )
+        except BaseException as caught:  # noqa: BLE001 -- Record the true subject refusal separately from control infrastructure.
+            error = caught
+        ended = ns()
+        remaining = read_remaining(subject, owner.directory)
+        return {
+            "mechanic_state": "COMPLETED" if error is None else "REFUSED_OR_EXPIRED",
+            "mechanic_error_type": type(error).__name__ if error is not None else None,
+            "mechanic_error": str(error) if error is not None else None,
+            "mechanic_removed_return": removed,
+            "wall_ns_unprofiled_including_final_active_and_rearm": ended - start,
+            "original_namespace_bound_ns": NAMESPACE_NS,
+            "original_progress": progress.public(),
+            "remaining_entry_count_observed_after": len(remaining),
+            "marker_still_present": "uncertainty.json" in remaining,
+            "prior_native_pending_durability_settled": False,
+            "native_cost_or_Root_profile_or_cleanup_success_claim": False,
+            "no_subject_retry_or_second_2s_chunk": True,
+            "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+        }
+    except BaseException as caught:  # noqa: BLE001 -- Preserve infrastructure primary during independent actual FD retirement.
+        primary = caught
+        raise
+    finally:
+        owner.close(primary)
+
+
+def main() -> None:
+    raw = (A / "ANON-GEOMETRY.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == FIXTURE_SHA, "Observed geometry fixture changed")
+    fixture = json.loads(raw)
+    geometry = fixture["geometry"]
+    results = []
+    for name, filename, digest in SUBJECTS:
+        subject = load(name, filename, digest)
+        with tempfile.TemporaryDirectory(prefix="namespace-unprofiled-", dir="/scratch") as temp:
+            parent = Path(temp)
+            (parent / "r").mkdir()
+            (parent / "d/test-runs").mkdir(parents=True)
+            (parent / "s/stage").mkdir(parents=True)
+            lock = parent / "d/test-runs/.runner.lock"
+            lock.write_bytes(b"owned-control-lock")
+            lock.chmod(0o600)
+            root, ids, _paths = build(parent / "s/stage", geometry)
+            shape = shape_report(geometry, ids)
+            # Geometry evidence is metadata outside both subject windows.
+            shape.pop("generated_sorted_sequence_node_ids")
+            results.append({
+                "subject_name": name,
+                "subject_sha256": digest,
+                "geometry": shape,
+                "measurement": measure(subject, parent, root, geometry),
+            })
+    print("NAMESPACE-UNPROFILED-COMPARISON " + json.dumps({
+        "scope": "OWN_UID_X86_UNPROFILED_COMPARISON_NOT_NATIVE_ROOT_OR_PHASE",
+        "subjects_in_fixed_run_order": results,
+        "fixture_sha256": FIXTURE_SHA,
+        "source_snapshot_metadata_sha256": geometry["snapshot_metadata_sha256"],
+        "source_prior_pending_durability": fixture["prior_pending_durability"],
+        "actual_uid_gid": [os.getuid(), os.getgid()],
+        "actual_nofile_limits": list(resource.getrlimit(resource.RLIMIT_NOFILE)),
+        "original_fast_AST_and_real_six_edges_lock_timer": True,
+        "sys_setprofile_or_operation_counting": False,
+        "each_subject_one_2s_window_on_separate_identical_geometry_fixture": True,
+        "unprofiled_timing_is_not_native_IO_or_cause_attribution": True,
+        "initial_fixture_parent_durability": "UNFLUSHED_OWN_SETUP_NOT_EXACT_NATIVE_DIRTY_SET",
+        "fixed_order_and_separate_fixture_FS_cache_or_load_effects_not_isolated": True,
+        "fixture_teardown_is_not_subject_continuation": True,
+    }, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()

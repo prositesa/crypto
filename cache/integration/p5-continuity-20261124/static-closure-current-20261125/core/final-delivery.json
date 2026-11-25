@@ -1,0 +1,240 @@
+{
+  "status": "FROZEN_CACHE_SOURCE_CANDIDATES_STATIC_GREEN14_RUNTIME_UNRUN",
+  "base": "47c85d1bc65a7315b40018497900da64a33bfd38",
+  "current_context_head": "eeaabd5b5f22e186d5d42a76ddbe71d176cd1189",
+  "root_claim": "47c85d1bc65a7315b40018497900da64a33bfd38",
+  "owner": "p5_static_closure_current / Root / NAJI",
+  "candidate_paths": [
+    "src/trader/admin/ctl/paper_clock_binding.py",
+    "src/trader/sys/service/paper_clock.py",
+    "src/trader/risk/native_paper.py",
+    "src/trader/risk/paper_protection.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "tests/unit/service/test_native_paper_market_clock.py",
+    "tests/unit/service/test_native_paper_receiver_reads.py",
+    "src/trader/risk/paper_config.py",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "main_patch": "STATIC_OWNER_MAIN.patch",
+  "receiver_companion": "RECEIVER_COMPANION.patch",
+  "receiver_bootstrap_helpers_changed": false,
+  "source_first_six_OR_financial_clock_held": true,
+  "candidate_path_count": 14,
+  "static": "AST/Ruff/format/normal-strict-Mypy14 GREEN; no Windows product imports/tests",
+  "runtime": "UNRUN",
+  "author_runtime": false,
+  "tracked_source_writes": false,
+  "final_actual_source_review_and_qualifying_Linux_native": "OPEN",
+  "decisions": [
+    "P5-HYG-RECEIVER-CACHE-PARTITION-20261125",
+    "P5-NATIVE-CONFIG-EXACT-HOME-20261125",
+    "Root exact-five-dataclass annotation ACK"
+  ],
+  "files": {
+    "before/src/trader/admin/ctl/paper_clock_binding.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\admin\\ctl\\paper_clock_binding.py",
+      "sha256": "03e5339bb3a0eb7a2719cbb89557d6163a34499e79e6c2e203695a0d5f1d723d"
+    },
+    "candidate/src/trader/admin/ctl/paper_clock_binding.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\admin\\ctl\\paper_clock_binding.py",
+      "sha256": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606"
+    },
+    "before/src/trader/sys/service/paper_clock.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\sys\\service\\paper_clock.py",
+      "sha256": "4ee2d60f995573e3fdb550b5e49af2fdd068f88cc87c1e9d46eb6c8d90a2cec5"
+    },
+    "candidate/src/trader/sys/service/paper_clock.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_clock.py",
+      "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57"
+    },
+    "before/src/trader/risk/native_paper.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\risk\\native_paper.py",
+      "sha256": "29dde85e83019afca89d3ebea989cdd260b6d7be70e80d8d7b57f55a3a34507f"
+    },
+    "candidate/src/trader/risk/native_paper.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\native_paper.py",
+      "sha256": "9826071e6c8e74196b96cbd5b08cd8d0d288aa426a4b4107f5a07329a4055380"
+    },
+    "before/src/trader/risk/paper_protection.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\risk\\paper_protection.py",
+      "sha256": "3f044720b18c6f207eda684e45f42d47e291d912ea1da5ed4c9dbe2d621a2774"
+    },
+    "candidate/src/trader/risk/paper_protection.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\paper_protection.py",
+      "sha256": "d926525745bdf963a8cda38d27f86fbf84595b1dd8aadd8161320376382a4101"
+    },
+    "before/src/trader/sys/service/paper_financial_source.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "sha256": "b3ac8464ab71b6ac94d4293b9556af885bcbc7d5f11ad42cff18f47f98545158"
+    },
+    "candidate/src/trader/sys/service/paper_financial_source.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4"
+    },
+    "before/src/trader/sys/service/paper_protection_source.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\sys\\service\\paper_protection_source.py",
+      "sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5"
+    },
+    "candidate/src/trader/sys/service/paper_protection_source.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\sys\\service\\paper_protection_source.py",
+      "sha256": "9bc29c5180fa068ba80d69a1d586c4505fa432d546a56097f20ee6515f53eedf"
+    },
+    "before/tests/unit/service/test_native_paper_market_clock.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\unit\\service\\test_native_paper_market_clock.py",
+      "sha256": "89a8bcbaca1ee99101fe2e15dbf59312e8f72eb0c26f3d6e3787c14fcd45c634"
+    },
+    "candidate/tests/unit/service/test_native_paper_market_clock.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\unit\\service\\test_native_paper_market_clock.py",
+      "sha256": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1"
+    },
+    "before/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+      "sha256": "70bed626d336aeeb1c8e8a39b37ded2c32f94c36363122c010192594943c4ab4"
+    },
+    "candidate/tests/unit/service/test_native_paper_receiver_reads.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\unit\\service\\test_native_paper_receiver_reads.py",
+      "sha256": "5cf8861e44a603447955f1c927e385e29e12a702777ba21da2d1fce6ba2becad"
+    },
+    "before/src/trader/risk/paper_config.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\src\\trader\\risk\\paper_config.py",
+      "sha256": "f7241e9893c49bb48d9b8eb47f006f07514f05bddbb8e398e1d57f866356b197"
+    },
+    "candidate/src/trader/risk/paper_config.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\src\\trader\\risk\\paper_config.py",
+      "sha256": "757d663f5ed28915052b2fdbf4cd7d62b725c23a89c0f72855dba12a26b82254"
+    },
+    "before/tests/architecture/rules/exec_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\architecture\\rules\\exec_static.py",
+      "sha256": "549a6c8409fd8861ee2b19b07b8a698ae80be02ca18d2b23a9989d7cb02d7535"
+    },
+    "candidate/tests/architecture/rules/exec_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\rules\\exec_static.py",
+      "sha256": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6"
+    },
+    "before/tests/architecture/rules/scope.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\architecture\\rules\\scope.py",
+      "sha256": "2ca447c3e40296166c32a28083c46b408ca428fe0d14f195957eee8fc995ab6e"
+    },
+    "candidate/tests/architecture/rules/scope.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\rules\\scope.py",
+      "sha256": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9"
+    },
+    "before/tests/architecture/test_exec_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\architecture\\test_exec_static.py",
+      "sha256": "5e94a0eca147b99f48580f94190a2ccca9cf96cff6bd0f05e5343eacd3ee570d"
+    },
+    "candidate/tests/architecture/test_exec_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_exec_static.py",
+      "sha256": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42"
+    },
+    "before/tests/architecture/test_tripwires.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\architecture\\test_tripwires.py",
+      "sha256": "5c3286a51c342a1b6ef7d6d5b37c8b732e671f98fc2c1928efa2e2fd5f4acb92"
+    },
+    "candidate/tests/architecture/test_tripwires.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_tripwires.py",
+      "sha256": "eff57d4732042898f74245003c275f49b0062b35c38561f7adba768d4641ac98"
+    },
+    "before/tests/architecture/test_venue_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\before\\tests\\architecture\\test_venue_static.py",
+      "sha256": "5fc8d2af37279d2ed797e0945a859884fca71f50192c27490b3f0bdecaa09c8e"
+    },
+    "candidate/tests/architecture/test_venue_static.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\candidate\\tests\\architecture\\test_venue_static.py",
+      "sha256": "248c63bbdb60080bd3ac9e776b203b84820580f66881d943b65c6b47bf4e0848"
+    },
+    "BEFORE-PINS.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\BEFORE-PINS.json",
+      "sha256": "a97efa108d17ba04753aaad7d032841024ebfa8ad133244758a5a57ba638f453"
+    },
+    "source-proof.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\source-proof.json",
+      "sha256": "20b3a6947161ba3ba340ac18878af8ca80ec05aa4a9114032567071b02185eb1"
+    },
+    "STATIC-CONTEXT.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\STATIC-CONTEXT.json",
+      "sha256": "5dcd798cf11e4b2841ad75b2e31947e58c75aba1911dadcb468e4e1c435e3722"
+    },
+    "STATIC-HOST-REFUSALS.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\STATIC-HOST-REFUSALS.json",
+      "sha256": "c17c6b6246b885aa921a25ebf10c2c225c768537e33645b62b2be920686005c9"
+    },
+    "signer-census-only-proof.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\signer-census-only-proof.json",
+      "sha256": "c4bd9ca1ebad95a17af9cedfa63d6c0ce9581398114827f375e863891a30ebc5"
+    },
+    "native-configuration-home-proof.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\native-configuration-home-proof.json",
+      "sha256": "6fa657eda2f5a96af28bc3488fb08e9498fea786c81b29726edbad05950bc25a"
+    },
+    "lesson.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\lesson.txt",
+      "sha256": "63e276b8b6d5f8a5e458906fd1ab5dfe6bf798d4a03ea0f8fd81e0800d3c55c4"
+    },
+    "STATIC_OWNER_MAIN.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\STATIC_OWNER_MAIN.patch",
+      "sha256": "95de068895e57209e7c1f7e3dc60f60b7e399bb0d3dc22022a7f30b76b3a5016"
+    },
+    "STATIC_OWNER_MAIN.inverse.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\STATIC_OWNER_MAIN.inverse.patch",
+      "sha256": "482f534a0ce45b942edd2c7b012d78d24d916a7b008216b821cfa4dff4fec28e"
+    },
+    "RECEIVER_COMPANION.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\RECEIVER_COMPANION.patch",
+      "sha256": "e952add4049ddcfe9f9aaf47419dfe2cee8ab9464576870d72107c49555c6963"
+    },
+    "RECEIVER_COMPANION.inverse.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\RECEIVER_COMPANION.inverse.patch",
+      "sha256": "0fe23013f8604912e421ecb1291b3c616b5cd0186b55f6842c96b978fa71622a"
+    },
+    "ALL_CURRENT.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\ALL_CURRENT.patch",
+      "sha256": "833f4ff8f9679f947ebc8d8e0ca46bc6e42cb658bb45c6b831fa77f8bedfee41"
+    },
+    "ALL_CURRENT.inverse.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\ALL_CURRENT.inverse.patch",
+      "sha256": "fef9a20ff7b4f3e1df40ae113be440493046b0e2a02a16d4fe83bef0896cd7f4"
+    },
+    "HYG_CURRENT_CONTEXT.patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\HYG_CURRENT_CONTEXT.patch",
+      "sha256": "6db61e4b896e52a2c2d06d056ea98e1d61f216f1f077d85eb209b520a6183bb2"
+    },
+    "static-mypy-02/results.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\static-mypy-02\\results.json",
+      "sha256": "2301493d4b445dd93e91d0930e8bc1e9a2cf3f3a40fc805789265877a4660b77"
+    },
+    "static-mypy-02/mypy.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\static-mypy-02\\mypy.stdout.txt",
+      "sha256": "e903677c248a6ca6ac9094eed21b5350be088d014c43570c553f047d8f487a0a"
+    },
+    "static-mypy-02/mypy.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\static-mypy-02\\mypy.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "static-01/results.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\static-01\\results.json",
+      "sha256": "aa348a2ead08d16c073c3b721d5db410b130b7112eaeafe500101656fcd80034"
+    },
+    "static-format-02/results.json": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\static-format-02\\results.json",
+      "sha256": "46eadf4cc220b7d5dbe6c18ef0b7fa96bd68fa837be7792de514a163f67cb781"
+    },
+    "client-accepted.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\client-accepted.py",
+      "sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45"
+    },
+    "client-current.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\client-current.py",
+      "sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf"
+    },
+    "native-configuration-current.py": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-static-closure-current-20261125\\native-configuration-current.py",
+      "sha256": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276"
+    }
+  }
+}

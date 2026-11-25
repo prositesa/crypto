@@ -1,0 +1,136 @@
+{
+  "format": "p7.current773.fixed-effect-context-and-mechanics.v1",
+  "all_core_functions_and_classes_AST_held": [
+    "DispositionRefusedError",
+    "require",
+    "emit",
+    "process_projection",
+    "previous_unknown_projection",
+    "numeric_lifetime",
+    "current_check_matches",
+    "FixedDisposition",
+    "run"
+  ],
+  "all_FixedDisposition_methods_AST_held": [
+    "__init__",
+    "own",
+    "open",
+    "fast",
+    "association",
+    "capabilities",
+    "data_guard",
+    "check_context",
+    "check_samples",
+    "kernel_guard",
+    "guard",
+    "execute",
+    "retain_marker",
+    "close"
+  ],
+  "only_core_top_level_semantic_delta": [
+    "RUN = 'DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7'",
+    "HEAD = 'e9193b3aa05e3ac92cb2c5996b29f3cded987c67'",
+    "OWNER_PID, OWNER_BIRTH = (6503, 34441081)",
+    "PREVIOUS_UNKNOWN_ROOTS: tuple[tuple[int, int], ...] = ()"
+  ],
+  "old_unknown_root_ids_copied": false,
+  "PREVIOUS_UNKNOWN_ROOTS_empty_reason": "Current read root rows are associated using actual original W or actual observer ancestry, plus pre-case birth only. They are not unresolved previous-case PID rows. Fresh generic full-process scan still refuses every unassociated since-case Root; no numeric PID exemption is compiled.",
+  "current_read_associations_not_future_authority": [
+    {
+      "pid": 1,
+      "birth": 1063,
+      "association": "ACTUAL_RECHECKED_READ_OBSERVER_ANCESTRY_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 68,
+      "birth": 1083,
+      "association": "PRE_CASE_ROOT_BIRTH_ONLY_NOT_INFRASTRUCTURE_OR_OWNERSHIP",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 69,
+      "birth": 1083,
+      "association": "ACTUAL_RECHECKED_READ_OBSERVER_ANCESTRY_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 6517,
+      "birth": 34660299,
+      "association": "ACTUAL_ORIGINAL_SAMECHECK_NUMERIC_LIFETIME_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 6519,
+      "birth": 34660309,
+      "association": "ACTUAL_ORIGINAL_SAMECHECK_NUMERIC_LIFETIME_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 6525,
+      "birth": 34660321,
+      "association": "ACTUAL_RECHECKED_READ_OBSERVER_ANCESTRY_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 6527,
+      "birth": 34660330,
+      "association": "ACTUAL_RECHECKED_READ_OBSERVER_ANCESTRY_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    },
+    {
+      "pid": 6528,
+      "birth": 34660331,
+      "association": "ACTUAL_RECHECKED_READ_OBSERVER_ANCESTRY_EQUAL_AT_READ_ONLY",
+      "future_effect_exemption": false
+    }
+  ],
+  "old_current_read_witness_not_embedded_for_execution": true,
+  "future_effect_witness": "Only actual NEW tool5327 check_target(process_witness=True) return; native_source requires explicit actual value after that call, no CLI/file W input",
+  "current_boot_ns_equal_at_read": true,
+  "current_owner": {
+    "pid": 6503,
+    "birth": 34441081,
+    "state_at_read": "ABSENT_AT_READ",
+    "fresh_effect_absence_required_by_unchanged_kernel_guard": true
+  },
+  "DATA": {
+    "before_record_sha256": "470ea47b3aeb9a80af176140cc8fd5d18957079d74a04f286e9d39529e59bb5b",
+    "dev": 66304,
+    "ino": 35656848,
+    "mode": 16872,
+    "uid": 1000,
+    "gid": 1000,
+    "entry_count_from_before": 2,
+    "entry_metadata_sha256_from_before": "48637af235ae6d29c5e2d5a089f28caf098ba0c222a7099126d9b1bffc5e23f3",
+    "fresh_guard": "Original data_guard independently rechecks exact held directory current full stat, original before first5 attributes, no xattrs and original legacy metadata count/hash. No contentrestore claim or write."
+  },
+  "prefixes": "Current read absent3; fresh original guard requires absent each time; no prefix deletion code",
+  "runnerlock": "Current read59b0448c record is expected; original fresh named FD/flock/public body/hash/identity guards unchanged",
+  "embedded_source_byte_proof": [
+    {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-disposition-samecheck-5327-20261125\\original_namespace_source.txt",
+      "sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+      "embedded_bytes_exact": true
+    },
+    {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-e919-773-custody-20261125\\native_readonly_probe.py",
+      "sha256": "f3fcfa70f61f558c762efb22d7337b6a727973ca10c614349f0d765644cf0429",
+      "embedded_bytes_exact": true
+    },
+    {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-namespace-cost-repair-20261125\\candidate-r1\\namespace_mechanics.py",
+      "sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+      "embedded_bytes_exact": true
+    },
+    {
+      "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-e919-773-custody-20261125\\disposition-r1\\native_disposition.py",
+      "sha256": "b4827d22c42cf7491aee1568fc1e02041e4f2f693dd64d0f7710781512557005",
+      "embedded_bytes_exact": true
+    }
+  ],
+  "template_protocol": "Same original nine top-level AST nodes with module/compile/expected blobs; generic bytes exact, only current core/probe/facts replaced; no new controller/framework",
+  "reviewed_mechanics": "91fe/C0076fd14controls;7816ownfreshW complete-effect adapter retained source-only, no old target facts or prior decision",
+  "no_new_mechanism_or_need_to_rerun_generic_controls": true,
+  "source_runtime_target_calls_now": false
+}

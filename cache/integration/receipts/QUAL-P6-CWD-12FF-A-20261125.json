@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-CWD-12FF-A-20261125",
+ "label": "QUAL-P6-CWD-12FF-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-CWD-12FF-A-20261125",
+  "--",
+  "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T13:37:58Z",
+  "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+ },
+ "after": {
+  "utc": "2026-11-25T13:38:36Z",
+  "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+  "tree": "db7a89c69b450e21e485390ebd43a57948aa8aa6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2892,
+  "tracked_index_sha256": "dfd2537e8e0c66c497ae4161588fa1194d83b1226214a383ab79c92d634daa50"
+ },
+ "scope": {
+  "base": "5dd9b156a62c0e624ffef0687a38d1f55cf83f0c",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-CWD-12FF-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 583716
+}

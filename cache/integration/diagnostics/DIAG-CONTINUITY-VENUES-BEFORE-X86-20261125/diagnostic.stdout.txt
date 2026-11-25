@@ -1,0 +1,278 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap
+FFF..                                                                    [100%]
+=================================== FAILURES ===================================
+____ test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file _____
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x7df100f4ef90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df100fa2fd0>
+
+    def test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file(
+        peer: Peer, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        transport = SyncPeer(peer, monkeypatch)
+        saved: dict[Path, bytes] = {}
+        damaged: list[Path] = []
+        initial_gets: list[str] = []
+    
+        def at_poll(seconds: float, number: int) -> None:
+            assert seconds == 3600
+            assert_funding_files(peer)
+            assert transport.discovery
+            assert lock_state(peer.root / ".venues.lock") == "free"
+            assert lock_state(peer.root / ".venues-loop.lock") == "held"
+            assert (peer.root / ".venues.lock").read_text(encoding="utf-8").strip() == str(os.getpid())
+            if number == 1:
+                assert_batches(peer)
+                assert "another venues loop runs" in child_main(peer.root, "loop")
+                saved.update(
+                    {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
+                )
+                initial_gets.extend(peer.file_gets)
+                damaged.append(min(saved))
+                damaged[0].write_bytes(b"interrupted stored file")
+                return
+            assert number == 2
+            assert len(peer.listings) == 3
+            assert len(peer.file_gets) == len(initial_gets) + 1
+            repeated = Counter(peer.file_gets) - Counter(initial_gets)
+            assert list(repeated.values()) == [1]
+            assert next(iter(repeated)).endswith(damaged[0].name)
+            assert all(path.read_bytes() == body for path, body in saved.items())
+            raise EndLoop
+    
+        clock = PassClock(peer, at_poll)
+>       run_loop(peer, monkeypatch, clock)
+
+tests/unit/scaffold/test_venues_fullspeed.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_venues_fullspeed.py:150: in run_loop
+    venues.main(["loop"])
+deploy/router/venues.py:3250: in main
+    loop(work)
+deploy/router/venues.py:3198: in loop
+    CLOCK.sleep(next_sync(now) - now)
+tests/unit/scaffold/test_venues_fullspeed.py:91: in sleep
+    self.at_poll(seconds, len(self.polls))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seconds = 57600.0, number = 1
+
+    def at_poll(seconds: float, number: int) -> None:
+>       assert seconds == 3600
+E       assert 57600.0 == 3600
+
+tests/unit/scaffold/test_venues_fullspeed.py:164: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     venues:venues.py:3248 loop started: sync every day at 16:00 UTC
+_ test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None] _
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x7df10034e490>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df100fa29e0>
+configured = None
+
+    @pytest.mark.parametrize("configured", [None, "0", "8", "-1"])
+    def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap(
+        peer: Peer, monkeypatch: pytest.MonkeyPatch, configured: str | None
+    ) -> None:
+        environment = dict(os.environ)
+        environment.pop("VENUES_MBIT", None)
+        if configured is not None:
+            environment["VENUES_MBIT"] = configured
+        resolved = run_owned(
+            [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), "rate"],
+            env=environment,
+        )
+        assert resolved.returncode == 0, resolved.stderr
+        monkeypatch.setattr(venues, "RATE_BYTES_S", float(resolved.stdout))
+        clock = RecordingClock()
+        peer.clock = clock
+        monkeypatch.setattr(venues, "CLOCK", clock)
+        name = min(peer.files).rsplit("/", 1)[-1]
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as zipped:
+            zipped.writestr(
+                name.removesuffix(".zip") + ".csv",
+                "instrument_name,funding_rate,funding_time\n"
+                + name.split("-fundingrates", 1)[0]
+                + ","
+                + "0" * 8_000_000
+                + f",{BEGIN + 28_800_000}\n",
+            )
+        peer.files[min(peer.files)] = archive.getvalue()
+        assert venues.main(["fetch", "okx"]) == 0
+        assert_funding_files(peer)
+        assert_batches(peer)
+        # Begin at the first real TLS response. A connection retained by an earlier
+        # fixture may first exercise the producer's original reconnect/backoff.
+        offset, elapsed = 0, 0.0
+        while elapsed < peer.listings[0][1]:
+            elapsed += clock.sleeps[offset]
+            offset += 1
+        assert elapsed == peer.listings[0][1]
+        observed = clock.sleeps[offset:]
+        if configured in {None, "0"}:
+>           assert observed == [1.5, 1.5, *([0.5] * 11)]
+E           assert [1.5, 1.5, 0.0137112, 0.03495253333333341, 0.018123733333333156, 0.4332125333333332, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] == [1.5, 1.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+E             
+E             At index 2 diff: 0.0137112 != 0.5
+E             Left contains 3 more items, first extra item: 0.5
+E             
+E             Full diff:
+E               [
+E                   1.5,
+E                   1.5,
+E             -     0.5,
+E             +     0.0137112,
+E             +     0.03495253333333341,
+E             +     0.018123733333333156,
+E             +     0.4332125333333332,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E               ]
+
+tests/unit/scaffold/test_venues_fullspeed.py:328: AssertionError
+----------------------------- Captured stdout call -----------------------------
+okx: complete
+------------------------------ Captured log call -------------------------------
+INFO     venues:venues.py:2020 okx candles_1m: 1/1 files {'skip': 1}, 0.00 GB so far, 0 s
+INFO     venues:venues.py:2171 okx funding patch 2022-01: 12 families, 12 monthly files
+INFO     venues:venues.py:2020 okx funding: 12/12 files {'ok': 12}, 0.01 GB so far, 6 s
+INFO     venues:venues.py:3142 okx fetch finished in 8 s: {'candles_1m': {'skip': 1}, 'funding': {'ok': 12}, 'open_interest_1d': {}, 'open_interest_1h': {}}; 15 requests, 0.01 GB
+INFO     venues:venues.py:3158 okx: complete (okx.complete)
+_ test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0] _
+
+peer = <tests.unit.scaffold.test_venues_okx_funding_patch.Peer object at 0x7df10034f9d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df100fdec30>
+configured = '0'
+
+    @pytest.mark.parametrize("configured", [None, "0", "8", "-1"])
+    def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap(
+        peer: Peer, monkeypatch: pytest.MonkeyPatch, configured: str | None
+    ) -> None:
+        environment = dict(os.environ)
+        environment.pop("VENUES_MBIT", None)
+        if configured is not None:
+            environment["VENUES_MBIT"] = configured
+        resolved = run_owned(
+            [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), "rate"],
+            env=environment,
+        )
+        assert resolved.returncode == 0, resolved.stderr
+        monkeypatch.setattr(venues, "RATE_BYTES_S", float(resolved.stdout))
+        clock = RecordingClock()
+        peer.clock = clock
+        monkeypatch.setattr(venues, "CLOCK", clock)
+        name = min(peer.files).rsplit("/", 1)[-1]
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_STORED) as zipped:
+            zipped.writestr(
+                name.removesuffix(".zip") + ".csv",
+                "instrument_name,funding_rate,funding_time\n"
+                + name.split("-fundingrates", 1)[0]
+                + ","
+                + "0" * 8_000_000
+                + f",{BEGIN + 28_800_000}\n",
+            )
+        peer.files[min(peer.files)] = archive.getvalue()
+        assert venues.main(["fetch", "okx"]) == 0
+        assert_funding_files(peer)
+        assert_batches(peer)
+        # Begin at the first real TLS response. A connection retained by an earlier
+        # fixture may first exercise the producer's original reconnect/backoff.
+        offset, elapsed = 0, 0.0
+        while elapsed < peer.listings[0][1]:
+            elapsed += clock.sleeps[offset]
+            offset += 1
+        assert elapsed == peer.listings[0][1]
+        observed = clock.sleeps[offset:]
+        if configured in {None, "0"}:
+>           assert observed == [1.5, 1.5, *([0.5] * 11)]
+E           assert [1.5, 1.5, 20.02416, 20.97152, 20.97152, 20.971519999999995, 20.971519999999998, 20.97152, 20.97152, 20.971519999999988, 20.971519999999988, 20.97151999999999, 20.971519999999995, 20.971519999999995, 20.971519999999998, 20.97151999999997, 20.971520000000027, 20.971519999999973, 20.971519999999973, 20.971519999999977, 20.97151999999998, 20.97151999999998, 20.971519999999984, 20.971519999999988, 20.971519999999988, 20.97151999999999, 20.971519999999995, 20.971519999999995, 20.971520000000055, 20.97152, 20.971519999999945, 20.97152, 10.874239999999944, 0.01935999999995809, 0.48063999999999396, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] == [1.5, 1.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+E             
+E             At index 2 diff: 20.02416 != 0.5
+E             Left contains 31 more items, first extra item: 20.971519999999995
+E             
+E             Full diff:
+E               [
+E                   1.5,
+E                   1.5,
+E             +     20.02416,
+E             -     0.5,
+E             +     20.97152,
+E             ?     +  +++ +
+E             -     0.5,
+E             +     20.97152,
+E             ?     +  +++ +
+E             +     20.971519999999995,
+E             +     20.971519999999998,
+E             +     20.97152,
+E             +     20.97152,
+E             +     20.971519999999988,
+E             +     20.971519999999988,
+E             +     20.97151999999999,
+E             +     20.971519999999995,
+E             +     20.971519999999995,
+E             +     20.971519999999998,
+E             +     20.97151999999997,
+E             +     20.971520000000027,
+E             +     20.971519999999973,
+E             +     20.971519999999973,
+E             +     20.971519999999977,
+E             +     20.97151999999998,
+E             +     20.97151999999998,
+E             +     20.971519999999984,
+E             +     20.971519999999988,
+E             +     20.971519999999988,
+E             +     20.97151999999999,
+E             +     20.971519999999995,
+E             +     20.971519999999995,
+E             +     20.971520000000055,
+E             +     20.97152,
+E             +     20.971519999999945,
+E             +     20.97152,
+E             +     10.874239999999944,
+E             +     0.01935999999995809,
+E             +     0.48063999999999396,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E                   0.5,
+E               ]
+
+tests/unit/scaffold/test_venues_fullspeed.py:328: AssertionError
+----------------------------- Captured stdout call -----------------------------
+okx: complete
+------------------------------ Captured log call -------------------------------
+INFO     venues:venues.py:2020 okx candles_1m: 1/1 files {'skip': 1}, 0.00 GB so far, 0 s
+INFO     venues:venues.py:2171 okx funding patch 2022-01: 12 families, 12 monthly files
+INFO     venues:venues.py:2020 okx funding: 1/12 files {'ok': 1}, 0.01 GB so far, 639 s
+INFO     venues:venues.py:2020 okx funding: 12/12 files {'ok': 12}, 0.01 GB so far, 644 s
+INFO     venues:venues.py:3142 okx fetch finished in 647 s: {'candles_1m': {'skip': 1}, 'funding': {'ok': 12}, 'open_interest_1d': {}, 'open_interest_1h': {}}; 15 requests, 0.01 GB
+INFO     venues:venues.py:3158 okx: complete (okx.complete)
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file
+FAILED tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None]
+FAILED tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0]
+3 failed, 2 passed in 7.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T13:30:13.777630+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142808, "steps": {"snapshot": {"exit": 0, "seconds": 28.7, "tail": "{\"files\": 2529, \"directories\": 205, \"skipped\": 0}", "files": 2529, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file", "kind": "failed", "fingerprint": "d129477599361c2099e583358586c683301c11fe1d8074a82e111bd46da0293a", "lines": ["E       assert 57600.0 == 3600"]}, {"id": "tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None]", "kind": "failed", "fingerprint": "be32518c267d98d3ddc03f6651f591dcb17e543e1962a30917af4c352fe61e19", "lines": ["E           assert [1.5, 1.5, 0.0137112, 0.03495253333333341, 0.018123733333333156, 0.4332125333333332, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5] == [1.5, 1.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]", "E", "E             At index 2 diff: 0.0137112 != 0.5", "E             Left contains 3 more items, first extra item: 0.5", "E", "E             Full diff:", "E               [", "E                   1.5,", "E                   1.5,", "E             -     0.5,", "E             +     0.0137112,", "E             +     0.03495253333333341,", "E             +     0.018123733333333156,", "E             +     0.4332125333333332,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E               ]"]}, {"id": "tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0]", "kind": "failed", "fingerprint": "0a4ad35090d044316eaaf9a2f9112f81be6a28d9fa7fea0b0f346b8d65550114", "lines": ["E           assert [1.5, 1.5, 20.02416, 20.97152, 20.97152, 20.971519999999995, 20.971519999999998, 20.97152, 20.97152, 20.971519999999988, 20.971519999999988, 20.97151999999999, 20.971519999999995, 20.971519999999995, 20.971519999999998, 20.97151999999997, 20.971520000000027, 20.971519999999973, 20.971519999999973, 20.971519999999977, 20.97151999999998, 20.97151999999998, 20.971519999999984, 20.9", "E", "E             At index 2 diff: 20.02416 != 0.5", "E             Left contains 31 more items, first extra item: 20.971519999999995", "E", "E             Full diff:", "E               [", "E                   1.5,", "E                   1.5,", "E             +     20.02416,", "E             -     0.5,", "E             +     20.97152,", "E             ?     +  +++ +", "E             -     0.5,", "E             +     20.97152,", "E             ?     +  +++ +", "E             +     20.971519999999995,", "E             +     20.971519999999998,", "E             +     20.97152,", "E             +     20.97152,", "E             +     20.971519999999988,", "E             +     20.971519999999988,", "E             +     20.97151999999999,", "E             +     20.971519999999995,", "E             +     20.971519999999995,", "E             +     20.971519999999998,", "E             +     20.97151999999997,", "E             +     20.971520000000027,", "E             +     20.971519999999973,", "E             +     20.971519999999973,", "E             +     20.971519999999977,", "E             +     20.97151999999998,", "E             +     20.97151999999998,", "E             +     20.971519999999984,", "E             +     20.971519999999988,", "E             +     20.971519999999988,", "E             +     20.97151999999999,", "E             +     20.971519999999995,", "E             +     20.971519999999995,", "E             +     20.971520000000055,", "E             +     20.97152,", "E             +     20.971519999999945,", "E             +     20.97152,", "E             +     10.874239999999944,", "E             +     0.01935999999995809,", "E             +     0.48063999999999396,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E                   0.5,", "E               ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_venues_fullspeed.py::test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file
+  - failed: tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[None]
+  - failed: tests/unit/scaffold/test_venues_fullspeed.py::test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap[0]
+RED DIAG-CONTINUITY-VENUES-BEFORE-X86-20261125: pytest-B: 4 finding(s)

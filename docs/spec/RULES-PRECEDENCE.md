@@ -123,3 +123,7 @@ PUBLIC-RECORDER-RAW-CLOCK-20261124 in readme-answers authorizes raw host receive
 ## Dedicated router test targets (2026-11-24)
 
 ROUTER-PHASE-DEDICATED-TARGETS-20261124 in readme-answers assigns Phase5 to test3, Phase6 to test, Phase7 to test2. It replaces older borrowing/reservations; official runner locks, production isolation and the measured parallel-capacity requirement remain.
+
+## PAPER local operating evidence (2026-11-25)
+
+PAPER-LOCAL-OPERATING-EVIDENCE-20261125 in readme-answers supersedes any general requirement that isolated internal PAPER establish actual exchange-account health or permissions. PAPER establishes its own readiness from actual local execution, storage/reconciliation and enforced absence of real-order/withdrawal paths. This evidence makes no statement about a real exchange account. Public-market quality/freshness, money/risk limits, actual quorum-one brain evidence including manual mode, and refusal on unknown facts remain mandatory. LIVE keeps its actual exchange-account health, permissions and authorization requirements and cannot consume PAPER-local evidence. The decision authorizes no fabricated healthy flags, paid requests, sign-ins, credentials, RouterOS acts or LIVE.

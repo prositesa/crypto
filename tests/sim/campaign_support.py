@@ -8,6 +8,8 @@ This first slice is flat IOC/idempotence/reopen coverage, not the complete RC/EX
 from __future__ import annotations
 
 import asyncio
+import sys
+import traceback
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -27,6 +29,7 @@ from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedPolicy
+from trader.risk.engine import RiskEngine
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
@@ -57,11 +60,28 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_service import NativePaperService
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.exec_machine import OrderRecord
+    from trader_domain.risk_ports import GateAnswer
 
 MAX_HTTP_OBSERVATIONS = 4096
 CONCURRENT_DISPATCHES = 20  # PLAN E11: twenty identical concurrent intents.
 BOOK_GAP_ID_STEP = 1_000_000  # External update IDs, never time or a production budget.
 CAMPAIGN_EVENT_QUEUE = 128
+
+
+@contextmanager
+def _original_fault_trace(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Expose an actual collection exception before its unchanged public fault verdict."""
+    original = RiskEngine._evaluate_fault
+
+    def observed(engine: RiskEngine, intent: TradeIntent, stage: str) -> GateAnswer:
+        failure = sys.exception()
+        if failure is not None:
+            traceback.print_exception(failure, limit=30)
+        return original(engine, intent, stage)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(RiskEngine, "_evaluate_fault", observed)
+        yield
 
 
 @dataclass
@@ -132,6 +152,7 @@ async def environment(
 ) -> AsyncIterator[Environment]:
     with (
         observe_http(monkeypatch) as trace,
+        _original_fault_trace(monkeypatch),
         loopback_rig() as rig,
         peer.LoopbackStreams() as streams,
     ):
@@ -165,7 +186,12 @@ async def started(
                 execution = service._execution
                 assert execution is not None
                 assert runtime is service.runtime
-                yield Campaign(initial, bootstrap, service, execution, runtime)
+                try:
+                    yield Campaign(initial, bootstrap, service, execution, runtime)
+                except BaseException:
+                    # Retirement may fail separately; retain the actual scenario error first.
+                    traceback.print_exc(limit=30)
+                    raise
     assert runtime._primary_physical_reaped()
     assert not execution._requests
     assert bootstrap.workers_retired
@@ -313,7 +339,11 @@ async def fresh_ioc_race(case: Campaign) -> Terminal:
     assert report.client_id is not None
     clock = case.initial[0].clock
     assert isinstance(clock, SystemClock)
-    order = await full_cases._actual_ioc_terminal(clock, case.service, intent, report, deadline)
+    # The twenty completed submits keep their original shared send deadline. This is
+    # a new read-only terminal/debt observation, with its own functional caller wait.
+    order = await full_cases._actual_ioc_terminal(
+        clock, case.service, intent, report, case.deadline()
+    )
     key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
     record = case.execution._records.record(key)
     assert record is not None

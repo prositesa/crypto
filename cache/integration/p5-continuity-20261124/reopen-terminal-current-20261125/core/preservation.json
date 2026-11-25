@@ -1,0 +1,54 @@
+{
+  "base": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "decision": "D-P5-IOC-ACK-THEN-DURABLE-TERMINAL-20261125",
+  "proofs": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d",
+      "candidate_sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "changed_definitions": [
+        "_leave_original_restart_row",
+        "_resume_original_service_files",
+        "test_original_service_recovers_same_file_created_and_holds_sent_before_s9"
+      ],
+      "new_definitions": [
+        "_reopened_recovery_service"
+      ],
+      "all_original_assertions_held": 327,
+      "all_other_original_definitions_bytes_held": true,
+      "fresh_constructor_bytes_held": true,
+      "leave_inverse_AST_identical": true,
+      "resume_inverse_AST_identical": true,
+      "physical_reopen": "Original Settings retained before old physical cleanup; new real rig/clock and ExecutionStoreRuntime outside asyncio; open_writer on same configured data_path, matching core.db/paper.db device+inode, no new settings paths/config seed/SQLite replacement. Original original recovery assertions unchanged."
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "candidate_sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "changed_definitions": [
+        "test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+      ],
+      "new_definitions": [
+        "_actual_ioc_terminal",
+        "_assert_actual_ioc_terminal_saved"
+      ],
+      "all_other_original_definitions_bytes_held": true,
+      "original_E2E_body_inverse_AST_identical": true,
+      "original_restart_helper_bytes_held": true,
+      "original_report_assertion_subject_change": "report snapshot EXPIRED changes to explicit initial ACKED; exact EXPIRED oracle retained against same actual PRIMARY/client/order durable record and PaperSaved, then original financial+machine restart equality.",
+      "readonly_wait_calls": [
+        "DispatchKey",
+        "execution._records.order",
+        "DispatchPurpose",
+        "execution._records.order",
+        "clock.monotonic_ns",
+        "asyncio.sleep"
+      ],
+      "no_private_driven_progress_or_deadline_renewal": true,
+      "terminal_physical_proof": "Same client/order ID and PRIMARY key; exact EXPIRED; zero cumulative quantity, zero real CoreOrder/engine/transition fills; actual financial history and original restart machine/financial equality."
+    }
+  ],
+  "product_edits": [],
+  "runtime": "UNRUN",
+  "planner92": "All 92 actual prior planner passes reused unchanged; no author rerun"
+}

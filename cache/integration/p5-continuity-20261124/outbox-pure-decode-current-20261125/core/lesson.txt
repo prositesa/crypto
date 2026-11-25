@@ -1,0 +1,1 @@
+Measured native consume/history includes repeated physical reads of identical raw outbox bodies. Reuse only pure strict body decoding under the existing actual-job lifetime, deep-copy mutable payloads on every return, and keep physical digest/ID/audit/budget checks on every read. Aggregate inclusive costs do not establish exclusive savings or solve 5s.

@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\current_binding.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source17-observations-01a20b61\\v1\\native-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "AST2": true,
+  "files": {
+    "current_binding.py": "60e27452c717392f8e8e7c3a2053ebbc67282df3cde027b0ffea85ce073fabd9",
+    "run_current_diagnostic.py": "55f80989079e89cf5779195d19bfdfb74720ee5343960ecf936b3b56da56ec2f"
+  },
+  "no_PLAN_test_runtime_target_sync_by_writer": true
+}

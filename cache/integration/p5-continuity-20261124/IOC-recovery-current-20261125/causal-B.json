@@ -1,0 +1,25 @@
+{
+  "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "context_reference": "8166414b4d4d80fe9ef0064132182c0451d115cb",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.json",
+  "review_sha256": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+  "review_scope_note": "Exact combined59e source/test review CLOSED0 reused; Root read only literal enum successor delta. Runtime not qualification; original two passed positive bodies held.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-IOC-LITERALS-b5ca93\\result.json",
+  "expected_source_changes": [
+    "src/trader_domain/exec_plan.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/service/test_default_paper_execution.py"
+  ],
+  "label": "DIAG-P5-IOC-RECOVERY-b5ca93-CAUSAL-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "tests/unit/execution/test_plan.py"
+  ]
+}

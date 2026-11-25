@@ -1,0 +1,297 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T17:57:52.855256+00:00",
+  "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "base": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+  "intermediate_head": "8166414b4d4d80fe9ef0064132182c0451d115cb",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "One continuing integrated actual-source delta review: native listing publication, B33 fixture repairs/corrections, positive sizing, and final IOC/recovery3 union. Exactly two product source and nine test files against inherited f58ae3. No unchanged whole-product rereview.",
+  "previous_review": {
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f58ae3.json",
+    "sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-f58ae3.json": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-95cdbf.json": "f2df0adb0d01467cddf3ffd7d4ae21fc356272a8d6ed757b96c98939f2761561",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "final_three_adoption_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\IOC-recovery-current-20261125\\adopted-union-source-proof.json",
+    "sha256": "5a070d9b8a7aadc02bd030facdbe7dd046f66348b64d0e5a6d9de0d19515a8fe"
+  },
+  "final_three_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\IOC-recovery-current-20261125\\core\\manifest.json",
+    "sha256": "1a392a674f611cc91450d3a55e6a9c69f7e5e717d60c11ee8100098ea57ec248"
+  },
+  "reviewed_files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd"
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "2481d494784541381c6f170427bf594c3f9a6d8ce6aefe91555c6d6dd3c8a362"
+    },
+    {
+      "path": "tests/unit/execution/test_plan.py",
+      "sha256": "a469ef9d40ba1069feb57b040b7eba9a728eecf26d532602a5f5561414a552a1"
+    },
+    {
+      "path": "tests/unit/risk/test_market_source_event_cost.py",
+      "sha256": "6ba311a6bc974d345f59ee7e05a795bd48ac8af4db12349e78302d0269a527d3"
+    },
+    {
+      "path": "tests/unit/service/test_binance_capabilities.py",
+      "sha256": "9916b545dd823dbaa4f92a7e542f7eeac96e66b4ebc56c5e09389ab8b53061f3"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_contract_prices.py",
+      "sha256": "77257f714c5bd905bc233e1145444fc87a5804ffdf4c53e906af3883eee25665"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "d106d0a94e6b53bba9b52c1fdb38fe781cbfe32935fd0f99914e3f0e374db37e"
+    },
+    {
+      "path": "tests/unit/service/test_native_store_operating.py",
+      "sha256": "495b47026d67701263d03bf1856f57d7e1bfd646cbf9fe02453145b957cf8cec"
+    }
+  ],
+  "independent_identity_checks": {
+    "exact_11_path_cumulative_src_scripts_tests_delta": true,
+    "source_paths": 2,
+    "test_paths": 9,
+    "scripts_unchanged": true,
+    "whole_source_module_ast_inverses": [
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "only_changed_method": "_stage_inputs",
+        "whole_module_ast_inverse": true
+      },
+      {
+        "path": "src/trader_domain/exec_plan.py",
+        "only_changed_method": "_entry_quote_matches",
+        "whole_module_ast_inverse": true
+      }
+    ],
+    "816_to_final_recovery_only_one_helper_changed": true,
+    "original_ten_recovery_assertion_ast_and_order_preserved": true,
+    "original_durable_reopen_helpers_and_two_prior_positive_test_bodies_held_from816": true,
+    "final_literal_only_file_reverse_exact": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "7ba8d3750733a08f954fa61ce43f2f9987772fef7079016e0a0f7954a87ec2dd",
+      "reviewed_locations": {
+        "_stage_inputs": [
+          245
+        ],
+        "_start": [
+          277
+        ],
+        "start": [
+          339
+        ],
+        "_close": [
+          446
+        ],
+        "close": [
+          496
+        ],
+        "_observed": [
+          135
+        ]
+      }
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+      "reviewed_locations": {}
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "8d4f08611cc9b3fd0875814442f9f9c73b147e02b65d5f4da393c2c09cd1d940",
+      "reviewed_locations": {
+        "fetch_instrument_risk": [
+          558
+        ]
+      }
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6",
+      "reviewed_locations": {
+        "_source_begin": [
+          728
+        ],
+        "_complete_risk_listing": [
+          964
+        ],
+        "_source_complete": [
+          995
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "2481d494784541381c6f170427bf594c3f9a6d8ce6aefe91555c6d6dd3c8a362",
+      "reviewed_locations": {
+        "_entry_quote_matches": [
+          437
+        ],
+        "_dispatch_price": [
+          448
+        ],
+        "_initial_refusal": [
+          489
+        ],
+        "_build_dispatch": [
+          503
+        ],
+        "_facts": [
+          216
+        ],
+        "_quantity": [
+          290
+        ],
+        "_entry_tif": [
+          305
+        ],
+        "_entry_stop": [
+          377
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "sha256": "f9b4fcffc7b9dd48363b3d89a491b197c72473f38d1d643b8b29e125b1dd7edc",
+      "reviewed_locations": {
+        "_kept_contract_price": [
+          909
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "reviewed_locations": {
+        "open_paper": [
+          374
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d",
+      "reviewed_locations": {
+        "_owner_case": [
+          65
+        ],
+        "_leave_original_restart_row": [
+          993
+        ],
+        "_actual_retirement_returns": [
+          1339
+        ],
+        "_check_original_recovery_result": [
+          1061
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Native repository risk listing",
+      "conclusion": "The service now asks its staged native source bundle actual market client for USD-M instrument-risk filters before native collection/recovery. The native bundle creates its own public client, and that same client is the source registered RISK_LISTING producer. Original begin/strict exchangeInfo parser/complete/abort/end, public endpoint budget and exact current-root publication remain. The original retained startup owns the await and context; _current is rechecked afterward and no READY publication, deadline or fallback is introduced on failure."
+    },
+    {
+      "component": "Non-crossing LIMIT IOC/FOK",
+      "conclusion": "The sole exec_plan hunk removes IOC/FOK from the crossing requirement, allowing a valid non-marketable LIMIT to reach original venue expiry semantics. MARKET still requires crossing and GTX still requires non-crossing. The unchanged path still verifies the approval, strict models, original facts and expiry, directional slippage/worst-approved/tick/venue mark bands, quantity/step/minimum-notional, TIF/envelope, declared stop/liquidation and protection constraints. The edit grants no permission to cross outside a cap or loosen a stop."
+    },
+    {
+      "component": "Meaningful IOC price controls",
+      "conclusion": "New BUY/SELL × IOC/FOK controls call actual plan_dispatch using existing sealed unit approval builders; they require price/quantity/TIF/envelope/stop preservation, directional capping and actual venue-band refusal. The standalone MARKET control uses genuine schema-valid but unissued DATA only for the pure predicate and does not fabricate dispatch authority. Existing MARKET/GTX guards and all unrelated plan functions are byte-held."
+    },
+    {
+      "component": "Recovery cancellation custody",
+      "conclusion": "Explicit AsyncExitStack closes the original _owner_case once while its actual service/execution owners remain inspectable. The original cancellation at CREATED/SENT and ten durable/body oracles are retained. New checks require all five original completed cleanup returns in order, actual retained physical reap, one original execution error, no outstanding requests and the cancelled original service-retirement Task. The first result() checks that same original CancelledError: original service _close raises a sole retained error directly, _observed skips cancelled Task.exception(), and shield observes cancellation without consuming that Task result. No error is substituted, suppressed, reclassified as a receipt or used to acknowledge a durable SENT debt. Original recovery/reopen helpers remain unchanged."
+    },
+    {
+      "component": "Positive order sizing fixture",
+      "conclusion": "Only positive intent inputs request 0.0003 risk fraction rather than a sub-lot budget. Strict TradeIntent JSON construction and original Risk sizing/limits choose the actual quantity; no lot, min-notional, fee/slippage, approval or product budget is altered. The existing durable submit/setting/IOC-expiry/recovery assertions remain responsible for the real result, which is not inferred by review."
+    },
+    {
+      "component": "B33 source-count, scalar lineage and current market controls",
+      "conclusion": "Event-start expectations are updated to the supplied measured146/430 counts caused by the new per-row invalidation generator; typed/copy/hash obligations remain, with no timing-gain claim. The served-price test now matches the unchanged _kept_contract_price contract: exact scalar types/values/Decimal text and provenance are preserved, and original event/receipt times are not renewed. After a deliberately aged control, the separate future-event control waits with a bounded functional deadline for real public top/mark receipts, captures the original clock after reading them and still requires the original future-event refusal at unchanged age limits."
+    },
+    {
+      "component": "Required startup audit and fixture cleanup",
+      "conclusion": "Cold-reopen census now permits exactly the original required SQLITE_STARTUP_GRADE audit row: original prefix hash is retained, full audit chain is verified, action/actor/component/book/null fields and strict canonical grade payload are checked, and the entire outbox/order/fill census is equal. The subsequent readonly restore still requires whole captured census equality. Correct original loader name and two independent quiesce calls follow actual production teardown. Removed planning/store tests were private own-DATA/owner replacement subjects cancelled by user policy; genuine external store/money/lifetime controls remain."
+    }
+  ],
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "performance_or_router_load_claim": null,
+    "owner_runtime_static": "All actual fullPG, affected B/A, diagnostics and native attempts are Root-owned source-bound evidence; no pending outcome or acceptance inferred.",
+    "inherited_brain_fixture_scope": "f58 POLICY-only modeled Runner/UID/status/install/lockdown limits remain; this report grants no external vendor/kernel/SafeBox/login readiness.",
+    "open": [
+      "Actual changed original Linux controls and full tool-selected qualification scopes",
+      "Current native protection/recovery acceptance with real router load",
+      "All eighteen exit rows, applicable obligations, mutations, E2E/restart/recovery, final merged source train and verified merge/release/official deploy"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Terminal exit1 LOCK_HELD; shared canonical lock preserved without watcher/bypass."
+  },
+  "reviewed_source_predecessor": {
+    "head": "59e59172b83a219e5acc0a75ec88b4fcaedc5fb1",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.closed-6e54a70c.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.closed-6e54a70c.json",
+    "sha256": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+    "preserved_immutable": true
+  },
+  "literal_only_addendum": {
+    "base": "59e59172b83a219e5acc0a75ec88b4fcaedc5fb1",
+    "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+    "path": "tests/unit/execution/test_plan.py",
+    "sha256": "a469ef9d40ba1069feb57b040b7eba9a728eecf26d532602a5f5561414a552a1",
+    "changes": "Three new parameter lists pin IOC/FOK via TimeInForce(\"IOC\")/TimeInForce(\"FOK\"); one new refusal oracle pins RiskCode(\"NTC.EXCESSIVE_SLIPPAGE\"). Only formatter line wrapping accompanies it.",
+    "original_contracts": "Actual risk_intent.py:188-194 and risk_codes.py:186 declare these same existing wire literals.",
+    "independent_whole_file_reverse_exact": true,
+    "all_product_and_other_files_byte_held": true,
+    "assessment": "No test outcome, predicate, money/band/cap, recovery or source contract changes. Reuse the completed actual59e union assessment.",
+    "adoption_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\IOC-recovery-current-20261125\\literal-oracle-source-proof.json",
+      "sha256": "ec21b1304fab7cf051d964e456dc7f45c65cb07d0deffbfce852b15de68604fa"
+    },
+    "original_static_refusal": "Root retained 59e official PG unpinned-subject-constant refusal7 under archive prefix014bf46c; not relabeled as pass.",
+    "current_static": "Root original official PG23009 on actualb5ca93 remains separate; no result inferred."
+  }
+}

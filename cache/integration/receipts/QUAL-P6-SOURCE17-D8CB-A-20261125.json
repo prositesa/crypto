@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-SOURCE17-D8CB-A-20261125",
+ "label": "QUAL-P6-SOURCE17-D8CB-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-SOURCE17-D8CB-A-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls_observations.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T18:02:43Z",
+  "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "tree": "6716d5ce03292a54ae2d2470c102f8e62010338b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "47434629795e3a6d36b96adca80226de3773f0f3d0a1cd14a7cd8895ee26efb7"
+ },
+ "after": {
+  "utc": "2026-11-25T18:03:22Z",
+  "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "tree": "6716d5ce03292a54ae2d2470c102f8e62010338b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "47434629795e3a6d36b96adca80226de3773f0f3d0a1cd14a7cd8895ee26efb7"
+ },
+ "scope": {
+  "base": "f99d808823af9dee0fb42087750a4c61468a75c6",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_portal_tls_observations.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-SOURCE17-D8CB-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 21856
+}

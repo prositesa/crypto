@@ -1,0 +1,98 @@
+{
+  "tests/unit/ctl/test_market_loopback_hub.py": {
+    "base_sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "current_source_held": true,
+    "contracts": {
+      "synthetic_frame": {
+        "line": 82,
+        "end_line": 116,
+        "sha256": "84f9dd128eb72a63e4dedc0576d57a77776b65ba8ed11978a76b3e7a69805b27",
+        "source": "def synthetic_frame(name: str, now_ms: int, counter: int) -> str | None:\n    \"\"\"A frame of the stream ``name`` in the shape of the captured ones (SYNTHETIC numbers).\"\"\"\n    if name == \"!bookTicker\":\n        data: object = {\n            \"e\": \"bookTicker\", \"u\": 10_000 + counter, \"s\": \"BTCUSDT\", \"ps\": \"BTCUSDT\",\n            \"b\": \"82784.30\", \"B\": \"6.401\", \"a\": \"82784.40\", \"A\": \"5.654\",\n            \"T\": now_ms, \"E\": now_ms, \"st\": 1,\n        }  # fmt: skip\n    elif name == \"!markPrice@arr@1s\":\n        data = [\n            {\n                \"e\": \"markPriceUpdate\", \"E\": now_ms, \"s\": \"BTCUSDT\", \"p\": \"82786.24\",\n                \"ap\": \"82786.24\", \"P\": \"82779.56\", \"i\": \"82830.84\", \"r\": \"-0.00000500\",\n                \"T\": now_ms + HOUR_MS, \"st\": 1,\n            }\n        ]  # fmt: skip\n    elif name == \"tradingSession\":\n        data = {\n            \"e\": \"EquityUpdate\", \"E\": now_ms, \"t\": now_ms - HOUR_MS, \"T\": now_ms + HOUR_MS,\n            \"S\": \"NO_TRADING\",\n        }  # fmt: skip\n    elif name == \"btcusd_perp@depth@100ms\":\n        data = {\n            \"e\": \"depthUpdate\", \"E\": now_ms, \"T\": now_ms, \"s\": \"BTCUSD_PERP\", \"ps\": \"BTCUSD\",\n            \"U\": 500 + counter, \"u\": 500 + counter, \"pu\": 499 + counter, \"b\": [], \"a\": [], \"st\": 2,\n        }  # fmt: skip\n    elif name == \"btcusd_perp@markPrice@1s\":\n        data = {\n            \"e\": \"markPriceUpdate\", \"E\": now_ms, \"s\": \"BTCUSD_PERP\", \"p\": \"82786.2\",\n            \"ap\": \"82786.2\", \"P\": \"82779.5\", \"i\": \"82830.8\", \"r\": \"0.00010000\",\n            \"T\": now_ms + HOUR_MS, \"st\": 2,\n        }  # fmt: skip\n    else:\n        return None\n    return json.dumps({\"stream\": name, \"data\": data})\n"
+      },
+      "serve_peer": {
+        "line": 119,
+        "end_line": 137,
+        "sha256": "50a18981488ced29e3f0ada0fc473318d79f957fd3e7dd7b2d1a1930b5d65825",
+        "source": "async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:\n    \"\"\"Acknowledge every control message like the exchange does (any name) and push frames.\"\"\"\n    seen = 0\n    names: list[str] = []\n    counters: dict[str, int] = {}\n    try:\n        while not peer.finished.is_set():\n            while seen < len(peer.received):\n                message = peer.received[seen]\n                seen += 1\n                control = json.loads(message)\n                reply, names = control_reply(control, names)\n                await peer.send_text(json.dumps(reply))\n            now_ms = clock.now_utc_ns() // 1_000_000\n            for text in synthetic_frames(list(names), now_ms, counters):\n                await peer.send_text(text)\n            await asyncio.sleep(PUSH_EVERY_S)\n    except ConnectionClosed:\n        return\n"
+      },
+      "synthetic_frames": {
+        "line": 213,
+        "end_line": 222,
+        "sha256": "921cd712b9c2fb0c0d6fcf13b77038ab8487fda7da4428b3083f487f5c94cd94",
+        "source": "def synthetic_frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:\n    \"\"\"Advance each emitted feed's own sequence; unrelated/unknown names cannot create gaps.\"\"\"\n    frames = []\n    for name in names:\n        counter = counters.get(name, 0) + 1\n        text = synthetic_frame(name, now_ms, counter)\n        if text is not None:\n            counters[name] = counter\n            frames.append(text)\n    return frames\n"
+      },
+      "serve_rest": {
+        "line": 323,
+        "end_line": 326,
+        "sha256": "4cc6f70f5e855297b3f1c3e3669f5ff343dac35fa526fd822395644c2a99ffae",
+        "source": "def serve_rest(rig: LoopbackRig) -> None:\n    for fake, key in ((rig.futures, \"futures\"), (rig.coin_m, \"coin_m\")):\n        for path, name in REST_ROUTES[key].items():\n            fake.route(path, fixed(raw_body(name)))\n"
+      }
+    }
+  },
+  "src/trader/marketdata/reconcile.py": {
+    "base_sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "current_source_held": true,
+    "contracts": {
+      "Reconciler._take_row": {
+        "line": 657,
+        "end_line": 689,
+        "sha256": "6026ba74a7926eb62f24f8c0584db0f840ccb319ceaf45f84357b69b93b65950",
+        "source": "    def _take_row(self, top: BookTop, now: int) -> None:\n        source_record = self._store.record(top.symbol)\n        if source_record is None:\n            self._ledger.add(top.symbol, RestRow(top=top, verified_at_mono_ns=now))\n            return\n        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol\n            _SourceFamily.PROOF,\n            (source_record.venue.value, top.symbol),\n            \"Reconciler._take_row\",\n        )\n        try:\n            symbol = top.symbol\n            self._ledger.add(symbol, RestRow(top=top, verified_at_mono_ns=now))\n            snapshot = self._store.snapshot(symbol)\n            if snapshot is None:\n                return\n            if snapshot.top is None:\n                self._reseed(top, now)\n                self._counters.seeded += 1\n                return\n            standing = standing_of(snapshot, self._store.book_view(symbol, 1), top)\n            if standing.current:\n                self._counters.current += 1\n                self._confirm(symbol, snapshot, top, now)\n                self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n            else:\n                self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n                self._schedule(symbol, snapshot, now)\n        except BaseException:\n            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n            raise\n        finally:\n            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n"
+      },
+      "Reconciler._reseed": {
+        "line": 697,
+        "end_line": 712,
+        "sha256": "756f6278e1c137ca8fa0ab405dc3d509ff6acabc897d64561872949b9a0a8e11",
+        "source": "    def _reseed(self, top: BookTop, now: int) -> None:\n        \"\"\"Give the store the REST row as its book top (the stream is behind, or sent nothing).\n\n        The row is stored with the class of the stream that feeds the symbol: REALTIME when it is\n        watched (a per-symbol ``bookTicker`` stream, the symbols that keep a book), else\n        THROTTLED (only the all-symbol ``!bookTicker``), so that the grace of decision D12 that\n        applies to it is the right one (hardening finding H4-F2).\n        \"\"\"\n        receipt = Receipt(mono_ns=now, utc_ns=self._clock.now_utc_ns())\n        realtime = self._books.has_target(top.symbol)\n        self._store.apply_book_top(\n            BookTopEvent(stream=RESEED_STREAM, top=top),\n            receipt,\n            source_class=SourceClass.REALTIME if realtime else SourceClass.THROTTLED,\n            connection=None,\n        )\n"
+      },
+      "Reconciler._judge": {
+        "line": 763,
+        "end_line": 783,
+        "sha256": "52544186af7570697749bafb9140df6652bad882fc468fda1a630fcaf9ad1250",
+        "source": "    def _judge(self, symbol: str, snapshot: SymbolSnapshot, row: BookTop, now: int) -> None:\n        standing = standing_of(snapshot, self._store.book_view(symbol, 1), row)\n        if standing.current:\n            self._counters.current += 1\n            self._confirm(symbol, snapshot, row, now)\n        elif not self._recovery_allowed(symbol, now):\n            self._counters.recoveries_limited += 1\n        elif standing.top_ahead:\n            self._counters.gaps += 1\n            self._reseed(row, now)\n            self._counters.reseeds += 1\n            self._restart(symbol, SyncReason.REST_AHEAD)\n        elif standing.book_behind:\n            self._counters.books_behind += 1\n            self._restart(symbol, SyncReason.REST_AHEAD)\n        else:\n            self._counters.mismatches += 1\n            if self._books.has_target(symbol) and self._books.demand_resync(\n                symbol, SyncReason.TOP_MISMATCH\n            ):\n                self._counters.resyncs_demanded += 1\n"
+      }
+    }
+  },
+  "src/trader/marketdata/state.py": {
+    "base_sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+    "current_source_held": true,
+    "contracts": {
+      "MarketStateStore.apply_book_top": {
+        "line": 546,
+        "end_line": 601,
+        "sha256": "1fcd11ff068be16a011da902d99a0fa5221d050dc4fce9512d00b82eed2ca675",
+        "source": "    def apply_book_top(\n        self,\n        event: BookTopEvent,\n        receipt: Receipt,\n        *,\n        source_class: SourceClass,\n        connection: str | None,\n    ) -> ApplyResult:\n        \"\"\"Store a book top (``bookTicker`` or one row of ``!bookTicker``), or refuse it.\n\n        A top that changed nothing (the same update id) and one that goes backwards are not stored.\n        ``connection`` names the link that delivered it (None for a REST row).\n        \"\"\"\n        _check_connection(connection)\n        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol\n            _SourceFamily.INSTRUMENT,\n            (event.top.symbol,),\n            \"MarketStateStore.apply_book_top\",\n        )\n        try:\n            top = event.top\n            screened = self._screen(top.symbol, top.venue_tag)\n            if isinstance(screened, ApplyResult):\n                return screened\n            if top.source is DataSource.STREAM and self._is_overage(\n                receipt, top.event_ms, sample=True\n            ):\n                return ApplyResult.OVERAGE\n            if min(top.bid, top.ask, top.bid_qty, top.ask_qty) <= 0:\n                self._counters.nonpositive_quotes += 1\n            meta = self._meta[top.symbol]\n            last = meta.last_top_id\n            if last is not None and top.update_id <= last:\n                if top.update_id < last:\n                    self._counters.id_regressions += 1\n                    return ApplyResult.REGRESSION\n                self._counters.duplicate_tops += 1\n                return ApplyResult.DUPLICATE\n            self._snapshots[top.symbol] = replace(\n                self._snapshots[top.symbol],\n                top=top,\n                top_received_mono_ns=receipt.mono_ns,\n                top_throttled=source_class is SourceClass.THROTTLED,\n            )\n            meta.last_top_id = top.update_id\n            meta.top_connection = connection\n            meta.activity.observe(receipt.mono_ns)\n            self._counters.tops_applied += 1\n            self._source_points[top.symbol] = receipt.mono_ns\n            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n            return ApplyResult.APPLIED  # noqa: TRY300 - return evaluation remains inside the producer failure fence\n        except BaseException:\n            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n            raise\n        finally:\n            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol\n"
+      }
+    }
+  },
+  "src/trader/marketdata/subscriptions.py": {
+    "base_sha256": "f8f17ffe8cb8e8a0ffea5e04223b7a1ee8e5166e0eee4278af0242bd1d47356f",
+    "current_source_held": true,
+    "contracts": {
+      "SubscriptionManager._add_symbol": {
+        "line": 220,
+        "end_line": 254,
+        "sha256": "7d23745098f076a64ecd0246d1bd73deba8bf0eca6342832d0f2c7c4919600d4",
+        "source": "    def _add_symbol(\n        self,\n        listings: ListingSource,\n        symbol: str,\n        wanted: dict[ConnectionKey, list[str]],\n        issues: list[PlanIssue],\n        detail_symbols: Sequence[str],\n    ) -> None:\n        \"\"\"Add the per-symbol streams of one watched symbol to the wish (or record why not).\"\"\"\n        catalog = self._catalog\n        record = listings.record(symbol)\n        if record is None or not record.is_trading:\n            detail = f\"{safe_sample(symbol, MAX_SYMBOL_SAMPLE)} is not listed or not TRADING\"\n            issues.append(PlanIssue(PlanIssueKind.UNLISTED_SYMBOL, None, detail))\n            return\n        host = stream_host_for(record.venue, self._settings.coinm_host)\n        try:\n            names: tuple[tuple[StreamKind, str], ...] = (\n                (StreamKind.BOOK_TICKER, catalog.build_book_ticker(record.symbol)),\n                (\n                    StreamKind.DEPTH,\n                    catalog.build_depth(record.symbol, self._settings.depth_speed_ms),\n                ),\n                (StreamKind.KLINE, catalog.build_kline(record.symbol, WATCH_KLINE_INTERVAL)),\n            )\n            if symbol in detail_symbols:\n                names += (\n                    (StreamKind.AGGREGATE_TRADE, catalog.build_aggregate_trade(record.symbol)),\n                )\n        except ValueError:\n            detail = f\"no stream name for {safe_sample(symbol, MAX_SYMBOL_SAMPLE)}\"\n            issues.append(PlanIssue(PlanIssueKind.BAD_SYMBOL, None, detail))\n            return\n        for kind, name in names:\n            wanted.setdefault(ConnectionKey(host, catalog.route_for(host, kind)), []).append(name)\n"
+      }
+    }
+  },
+  "src/trader/adapters/paper/market.py": {
+    "base_sha256": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "current_source_held": true,
+    "contracts": {
+      "PaperMarket.capture_clock": {
+        "line": 36,
+        "end_line": 41,
+        "sha256": "0193d5df29e14b1748706b83450a5e38efeab44c796b4e5eace75c6667956ef6",
+        "source": "    def capture_clock(self) -> PaperOperationClock:\n        # A detached ClockOffsetSnapshot cannot replace this actual owned facade.\n        estimate = self.exchange_time.estimate()\n        if not estimate.usable_for_signing:\n            raise ValueError(\"owned exchange-time correction unavailable\")\n        return PaperOperationClock(self.exchange_time.corrected_utc_ns(), self.clock.monotonic_ns())\n"
+      },
+      "PaperMarket.observation": {
+        "line": 43,
+        "end_line": 133,
+        "sha256": "dc44b82c19b6292a7ea7926350eb4d50b378bc81d7b20130cf5ee4e771d604c5",
+        "source": "    def observation(\n        self,\n        profile: VenueProfile,\n        prior: PaperEngineRecord,\n        clock: PaperOperationClock,\n        *,\n        max_age_ns: int,\n    ) -> PaperObservation:\n        key = profile.key\n        snapshot = self.view.symbol(key.symbol)\n        book = self.view.book(key.symbol, None)\n        contract = self.contract_prices.latest(key)\n        if (\n            snapshot is None\n            or book is None\n            or snapshot.record.venue is not key.segment\n            or snapshot.record.symbol != key.symbol\n            or snapshot.record.family is not profile.family\n        ):\n            raise ValueError(\"exact listing snapshot and book are required\")\n        if type(contract) is not PaperContractPrint:\n            raise ValueError(\"exact original native contract-price publication required\")\n        contract = PaperContractPrint.model_validate(dict(vars(contract)), strict=True)\n        mark = snapshot.mark\n        top = snapshot.top\n        if (\n            mark is None\n            or top is None\n            or snapshot.mark_received_mono_ns is None\n            or snapshot.top_received_mono_ns is None\n            or contract.key != key\n        ):\n            raise ValueError(\"actual mark, top and contract-price publications are required\")\n        now = clock.monotonic_ns()\n        if any(\n            not 0 <= now - stamp <= max_age_ns\n            for stamp in (\n                snapshot.mark_received_mono_ns,\n                snapshot.top_received_mono_ns,\n                contract.received_mono_ns,\n            )\n        ):\n            raise ValueError(\"market publication is stale or from another monotonic chronology\")\n        if (\n            mark.event_ms * 1_000_000 > clock.now_utc_ns()\n            or contract.event_ms * 1_000_000 > clock.now_utc_ns()\n        ):\n            raise ValueError(\"future native market event\")\n        if (\n            book.symbol != key.symbol\n            or book.state not in {BookState.SEEDED, BookState.SYNCED}\n            or book.last_update_id != snapshot.book_last_update_id\n            or not book.bids\n            or not book.asks\n            or top.update_id < book.last_update_id\n        ):\n            raise ValueError(\"book/top lineage is unavailable or inconsistent\")\n        verdict = self.view.verdict(key.symbol)\n        if (\n            verdict.status is not VerdictStatus.PASS\n            or verdict.provisional\n            or verdict.excluded\n            or not verdict.gate_open\n            or not verdict.book_judged\n        ):\n            raise ValueError(\"Phase3 market verdict does not permit current Paper matching\")\n        if prior.mark_event_ms is not None and mark.event_ms < prior.mark_event_ms:\n            raise ValueError(\"mark publication regressed across committed state\")\n        if prior.contract_event_ms is not None and contract.event_ms < prior.contract_event_ms:\n            raise ValueError(\"contract-price publication regressed across committed state\")\n        new_book = prior.book_update_id != book.last_update_id\n        if prior.book_update_id is not None and book.last_update_id < prior.book_update_id:\n            raise ValueError(\"book identity regressed\")\n        sequence = 0 if prior.frame is None else prior.frame.sequence + 1\n        frame = MarketFrame(\n            sequence,\n            clock.now_utc_ns(),\n            mark.mark,\n            contract.price,\n            tuple(LiquidityLevel(p, q) for p, q in book.bids),\n            tuple(LiquidityLevel(p, q) for p, q in book.asks),\n        )\n        if (\n            not new_book\n            and prior.frame is not None\n            and (frame.bids != prior.frame.bids or frame.asks != prior.frame.asks)\n        ):\n            raise ValueError(\"same book identity changed bytes\")\n        return PaperObservation(\n            frame, book.last_update_id, mark.event_ms, contract.event_ms, new_book\n        )\n"
+      }
+    }
+  }
+}

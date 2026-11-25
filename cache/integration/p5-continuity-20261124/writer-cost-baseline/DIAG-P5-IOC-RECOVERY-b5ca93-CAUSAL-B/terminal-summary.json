@@ -1,0 +1,74 @@
+{
+  "label": "DIAG-P5-IOC-RECOVERY-b5ca93-CAUSAL-B",
+  "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "failed: tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+  ],
+  "started_utc": "2026-11-25T17:57:53.410176+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 386892,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 81.6,
+      "tail": "{\"files\": 2711, \"directories\": 205, \"skipped\": 0}",
+      "files": 2711,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 55.8,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 3,
+          "passed": 92
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+            "kind": "failed",
+            "fingerprint": "8486b36df9eaf89eff2917fb212ed4b18276fb5740a0487b754ab7fb6616b49e",
+            "lines": [
+              "E   FileExistsError: [Errno 17] File exists: '<tmp>'"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+            "kind": "failed",
+            "fingerprint": "8486b36df9eaf89eff2917fb212ed4b18276fb5740a0487b754ab7fb6616b49e",
+            "lines": [
+              "E   FileExistsError: [Errno 17] File exists: '<tmp>'"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+            "kind": "failed",
+            "fingerprint": "f6c3e5c1310c404de243806a908f72919cfcbf0842f36a41423601d13aab12b7",
+            "lines": [
+              "E   AssertionError: assert 'ACKED' == 'EXPIRED'",
+              "E",
+              "E     - EXPIRED",
+              "E     + ACKED"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

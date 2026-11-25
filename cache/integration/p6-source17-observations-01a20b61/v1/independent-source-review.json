@@ -1,0 +1,96 @@
+{
+  "format": "independent-integrated-source-review.v1",
+  "status": "INTEGRATED_SOURCE4_CHANGED_BODY_BATCH_OPEN1",
+  "reviewer": "/root/p6_integrated_review",
+  "reviewed_utc": "2026-11-25T18:16:09.469018+00:00",
+  "actual_head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+  "base": "f99d808823af9dee0fb42087750a4c61468a75c6",
+  "returned_source_head": "22f81120b8a34f7a959a61b81cba4aec0a732ff0",
+  "tested_CODE_head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+  "source_sha256": {
+    "deploy/router/portal_tls.py": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+    "tests/unit/service/default_ca_native_controls.py": "421b6cc945ce9652413f9a5c363eff467e2357399cf7c234ac0992fd47223981",
+    "tests/unit/deploy/test_portal_tls_observations.py": "0e552f04bbdb84ab9c5d372725064568599d0678e4a2363985330afcd992b5e8",
+    "scripts/linux_default_ca_control.py": "2d906549c8868495795a47fc4fd7ec22108b6ba2bac4c814b73db2a430583d5a"
+  },
+  "delivery_sha256": "01f9119994ec67b697d74d3ac2bbebb8ff6523f9f366df7b1106f02cd1db759d",
+  "scope": "One ongoing integrated review. Complete actual SOURCE4 production passive-observation delta, actual fixture/public signal row/optional external validator/new test module, minimum native-current reader/timing field association. No held generic body/control replay or per-slice execution gate.",
+  "findings": [
+    {
+      "id": "P6-S17-OBSERVE-SPAWN-FRESH-DEADLINE-01",
+      "priority": "P2",
+      "path": "deploy/router/portal_tls.py",
+      "source_sha256": "0bdb2cb5ad9147efdd9820c86023b97f2d6f0da1daaa0b7663a59808602135cf",
+      "lines": [
+        992,
+        998
+      ],
+      "title": "Optional observation occurs after the last parent birth budget check",
+      "source_fact": "Owner.tick registers its real operation, checks original Budget.remaining() at992-996, then newly invokes _observe(worker_launch_entered) at997 before _fork_exec at998. _observe reads the clock and invokes opt-in callback with no duration bound; on error it only marks observation_failed. No fresh parent deadline/cancellation check occurs between that work and fork.",
+      "concrete_sequence": "The opt-in observation can return after consuming the original operation horizon (or after stop becomes true during the callback); tick still enters real kernel fork. This is stale birth admission across new telemetry, not a claim that worker TLS/CSR work bypasses its own original deadline.",
+      "impact_limits": "Default observe=None remains unchanged and worker receives original operation.deadline_ns. Existing registered ownership/child-side deadline/cleanup are held. No failed native measurement, secret leak or product budget selection is inferred.",
+      "bounded_repair": "Place this optional telemetry before the existing original Budget.remaining(), or make the same original fresh check after observation immediately before fork. Preserve operation registration, cancellation predicate, original budget values and primary/FD ownership. No callback origin/authority fence or new budget.",
+      "meaningful_control": "A bounded own-Linux clock/child control where opt-in observation actually reaches the existing functional horizon/stop state before returning should prove birth refused before child spawn, while existing normal endpoint and original primary-failure cases remain reusable. No reviewer runtime and no need to replay unrelated controls."
+    }
+  ],
+  "complete_batch_other_findings": [],
+  "verified_source_association": [
+    "All4 joined d8 Gitbytes match returned SOURCE-DELIVERY. Product3 byteexact original diagnostic code; test-only canonical DATA repair is separate.",
+    "Production portal_tls whole AST independently inverse-exact to f99 after removing optional observer argument/attrs/method/calls and eventnames. Original lifecycle policy, budgets, worker wire fields, TLS strict validator/SKI-AKI and kernel/default FD behavior remain.",
+    "Closed optional report grammar validates allowed events, exact primitive types, monotonic nonnegative raw endpoints, count<=32, exact missing set and recording_failed flag; absent optional report retains original closed grammar.",
+    "Actual _issuer_event int(number) fixes direct IntEnum-vs-exactint row validation before JSON without changing waitid/real issuer transition guards or order.",
+    "Native current_binding consumes actual d8/source4 proof and old overlapping review bytes through actual f99 Git, not fake currentC0. Build174/selected348 unaffected by source4; no rebuild or old-image retag.",
+    "Timing projection returns raw owner/cancel observations and explicit UNMEASURED isolation/overhead/after-fork-upper limits with production_budgetsNone; no owner-watch span or missing event becomes issuance budget."
+  ],
+  "actual_evidence": {
+    "initial_DIAG": {
+      "head": "0dc41d6861db6ada731f9b7fc7fab8c919c6bf1d",
+      "outcomes": {
+        "passed": 5,
+        "failed": 1
+      },
+      "pytest_seconds": 0.33,
+      "archive_sha256": "c1605ece585bc5d1c96ea766a20e631af0126d8c4a58c87d7915c81b08034788",
+      "members_CRC": 8,
+      "failure_fingerprint": "a430d610b391582d40d4d7ad8bd29d849ef8c6c375cd61e6e43d735718365d46",
+      "CLEAN_ownedfreezeAbsent": true
+    },
+    "changed_failed1_DIAG": {
+      "head": "bebb12f5d5296680c9a626ddf09d1d2892b50e29",
+      "outcomes": {
+        "passed": 1
+      },
+      "pytest_seconds": 0.26,
+      "archive_sha256": "184f231f1839ed2f8a23526357c3081175c026e932bd0248088f95504869aa3e",
+      "members_CRC": 8,
+      "unchanged_five_not_replayed_here": true,
+      "CLEAN_ownedfreezeAbsent": true
+    },
+    "joined_required_A": {
+      "head": "d8cb624bfdff848db595d3443a4a5ab5972a046c",
+      "base": "f99d808823af9dee0fb42087750a4c61468a75c6",
+      "passed": 6,
+      "other_outcomes": 0,
+      "pytest_seconds": 0.33,
+      "archive_sha256": "6df4a425457f7ff7ba5c472b161b8262ffe2d96e72fd90335412b0e2406867af",
+      "members_CRC": 12,
+      "receipt": "TERMINAL/PROVEN_CLEAN_AND_UNCHANGED",
+      "source_clean_owned_cleanup": true
+    },
+    "whole_B": "Known architecture/HYG HOLD, not launched; A6 does not waive source finding or grant whole qualification."
+  },
+  "native_adapter_read": {
+    "current_binding_sha256": "60e27452c717392f8e8e7c3a2053ebbc67282df3cde027b0ffea85ce073fabd9",
+    "entry_sha256": "55f80989079e89cf5779195d19bfdfb74720ee5343960ecf936b3b56da56ec2f",
+    "no_additional_finding": true,
+    "actual_current_native53540": "Already separately authorized/running at request; reviewer neither queried nor stopped it. Later exact outcome remains a separate fact, not inferred here."
+  },
+  "review_debt_and_authority": "Actual source finding remains to fix under ownership. This is one retained batch within later integrated review before merge, not a per-slice approval/C0 gate. Existing source scopes and real ownership/deadline/mutation/phase gates remain. No reviewer execution/retirement/native acceptance grant.",
+  "reviewer_operations": {
+    "source_metadata_AST_zip_only": true,
+    "product_import_or_test": false,
+    "source_edits": false,
+    "target_network_native_runtime": false,
+    "sync": false
+  }
+}

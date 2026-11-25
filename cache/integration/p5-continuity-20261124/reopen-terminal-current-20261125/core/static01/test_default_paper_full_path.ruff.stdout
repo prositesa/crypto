@@ -1,0 +1,32 @@
+too-many-statements: Too many statements (76 > 50)
+   --> tests\unit\service\test_default_paper_full_path.py:257:5
+    |
+257 | def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+258 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+259 | ) -> None:
+    |
+
+too-many-statements: Too many statements (74 > 50)
+   --> tests\unit\service\test_default_paper_full_path.py:260:15
+    |
+258 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+259 | ) -> None:
+260 |     async def scenario() -> None:
+    |               ^^^^^^^^
+261 |         with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+262 |             assert isinstance(rig.clock, SystemClock)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_default_paper_full_path.py:320:101
+    |
+318 | …                     while True:
+319 | …                         assert rig.clock.monotonic_ns() < deadline, (
+320 | …                             "original IOC terminal state did not arrive before first deadline"
+    |                                                                                               ^^
+321 | …                         )
+322 | …                         terminal = execution._records.order(key)
+    |
+
+Found 3 errors.

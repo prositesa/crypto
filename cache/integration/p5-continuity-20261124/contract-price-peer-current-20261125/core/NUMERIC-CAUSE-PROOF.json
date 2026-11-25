@@ -1,0 +1,30 @@
+{
+  "captured_data_path": "tests/unit/binance_market/rest_data/book_tickers_fapi.json",
+  "captured_sha256": "f906d36642c3063cf6ce96bca1354a57274ec6f83fbce5fb2b2639abe1d56313",
+  "captured_rows": 15,
+  "actual_captured_BTC_fields": {
+    "symbol": "BTCUSDT",
+    "lastUpdateId": 11781065283009,
+    "bidPrice": "82779.90",
+    "askPrice": "82780.00",
+    "bidQty": "14.731",
+    "askQty": "7.287",
+    "time": 1791619500556
+  },
+  "existing_synthetic_market": {
+    "BOOK_BASE": 10000,
+    "stream_u": "BOOK_BASE +actual emitted stream/depth counter",
+    "depth_top": [
+      "82784.30",
+      "6.401",
+      "82784.40",
+      "5.654"
+    ]
+  },
+  "contradiction": "captured REST BTC head11781065283009/prices82779.90/82780.00 differs from this fixture synthetic depth/stream10000+ and82784.30/82784.40. Original peer omits watched btcusdt@bookTicker.",
+  "real_source_behavior": "Reconciler seeds a missing top and can reseed a REST-ahead row after grace; Store rejects each <=held update_id without renewing receipt. Therefore that captured REST head cannot be caught by a finite run of small fixture counters.",
+  "measured_runtime": "816 actual original-public-receipt freshness loop times out; no future guard reached. Exact reseed branch/stamp values not logged and NOT claimed as native observations.",
+  "observer_overflow": "UNKNOWN; never used as receipt/sequence/load evidence",
+  "repair": "only external peer REST BTC row matches existing synthetic depth/BBO; watched BBO name emitted through original peer current clock, aligned to actual emitted depth counter; actual decoder, ingress, native receive Clock and monotonic-id protection untouched",
+  "no_candidate_runtime": "UNRUN; Root official original test decides actual causal repair"
+}

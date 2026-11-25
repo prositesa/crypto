@@ -1,0 +1,109 @@
+{
+  "status": "FROZEN_CACHE_TEST2_STATIC_GREEN_RUNTIME_UNRUN",
+  "base": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "decision": "D-P5-IOC-ACK-THEN-DURABLE-TERMINAL-20261125",
+  "proposed_paths": [
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "proofs": [
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d",
+      "candidate_sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "changed_definitions": [
+        "_leave_original_restart_row",
+        "_resume_original_service_files",
+        "test_original_service_recovers_same_file_created_and_holds_sent_before_s9"
+      ],
+      "new_definitions": [
+        "_reopened_recovery_service"
+      ],
+      "all_original_assertions_held": 327,
+      "all_other_original_definitions_bytes_held": true,
+      "fresh_constructor_bytes_held": true,
+      "leave_inverse_AST_identical": true,
+      "resume_inverse_AST_identical": true,
+      "physical_reopen": "Original Settings retained before old physical cleanup; new real rig/clock and ExecutionStoreRuntime outside asyncio; open_writer on same configured data_path, matching core.db/paper.db device+inode, no new settings paths/config seed/SQLite replacement. Original original recovery assertions unchanged."
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+      "candidate_sha256": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+      "changed_definitions": [
+        "test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+      ],
+      "new_definitions": [
+        "_actual_ioc_terminal",
+        "_assert_actual_ioc_terminal_saved"
+      ],
+      "all_other_original_definitions_bytes_held": true,
+      "original_E2E_body_inverse_AST_identical": true,
+      "original_restart_helper_bytes_held": true,
+      "original_report_assertion_subject_change": "report snapshot EXPIRED changes to explicit initial ACKED; exact EXPIRED oracle retained against same actual PRIMARY/client/order durable record and PaperSaved, then original financial+machine restart equality.",
+      "readonly_wait_calls": [
+        "DispatchKey",
+        "execution._records.order",
+        "DispatchPurpose",
+        "execution._records.order",
+        "clock.monotonic_ns",
+        "asyncio.sleep"
+      ],
+      "no_private_driven_progress_or_deadline_renewal": true,
+      "terminal_physical_proof": "Same client/order ID and PRIMARY key; exact EXPIRED; zero cumulative quantity, zero real CoreOrder/engine/transition fills; actual financial history and original restart machine/financial equality."
+    }
+  ],
+  "product_edits": [],
+  "static": "Ruff2 and strict Mypy2 PASS; actual style/import/typing failures preserved and repaired, no successful unchanged runtime replay. Existing baseline contexts pinned; unrelated paths absent at baseline recorded.",
+  "runtime": "UNRUN. Root owns exact changed3 causal run and later required official scopes; original actual92 planner passes reused. All full phase/review/merge/deploy status remains Root-owned.",
+  "patch_sha256": "8f7ed5f262f258be7f997a4f4e1aa525da2ee4b0df57c82a96a0066b44179274",
+  "inverse_sha256": "d52f45d09bbf4ad676268e570f83d3c3cf4b2edd17db39cadf6eac33d28a3c23",
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\before\\tests\\unit\\service\\test_default_paper_execution.py": "30e07ba1e647a04be83f40d35b75763aefb23370998dd5c957a2b2f0b7d3a95d",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\before\\tests\\unit\\service\\test_default_paper_full_path.py": "68377b2e18e6158e3b454ba4ac9d4a35a901ab5e4cf9fb73ce09e7c5692d5e70",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\build.py": "901ef8460687259686993408711d842d979badaec90e73967bca02321f0a7590",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\candidate\\tests\\unit\\service\\test_default_paper_execution.py": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\candidate\\tests\\unit\\service\\test_default_paper_full_path.py": "fc5022decba4b19ae54a6b4e8436dc2e2a0e54ad907bc5bf8b35362006d49951",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\candidate.patch": "8f7ed5f262f258be7f997a4f4e1aa525da2ee4b0df57c82a96a0066b44179274",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\candidates.json": "f3af1d0d668e85e58b414e84ffa7541f03b7733c0c758c0632154291b67f931a",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\contracts.json": "25632d169b137d39bb0bcb88de3b6baac02efbb8625b95e8a820e6ccfa887d94",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\freeze.py": "13c312262af44a1eda61f48502c228b35ca19e4f5e9533e5f4e6e381593ee481",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\inverse.patch": "d52f45d09bbf4ad676268e570f83d3c3cf4b2edd17db39cadf6eac33d28a3c23",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\lesson.txt": "63997ea9efd315357a19e7f49d26075abe3c757b9be8b3ad09646d3ac6fd15af",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\measured-failures.json": "5c133b387b725fb7d44a2cc03eadc2c0c0d9d3540cc5dbd47039ca94910be9ba",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy04\\plan.json": "357366702969b341a00ca5fecc1cc1c27f3e0a93848ec8f1877927df3d502227",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy04\\result.json": "2910e9dc399760a2dcbca6451a97514c029a2b0736917d1ccf355c95cab072fb",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy04\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy04\\stdout.txt": "c6486965e2d627d08b7d2303fd23c6d0cd50fa99b45141b2d93bf22eed5da444",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy04.py": "a619ea0a5433b23d8cf9203c48670e49f4b2d5432e7f16d96b96e0dcd4c370d6",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy05\\plan.json": "d40a87d8d64ec07d9d44d012524b0880c8940a066b35d7b80a06d4d4a53ce88f",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy05\\result.json": "4ddc50ea220acfcaa73af835e65083693e72541cffa617d60cd06d25db11873e",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy05\\stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy05\\stdout.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\mypy05.py": "837721d66433965854b31ed1e786abda208a6c8e258c79b9a8eb1fe6e7133eac",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\preservation.json": "8a1b79731f61bcb908e6c8795346297fe93d151772455f4f75303ae5ad2b8001",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static.py": "1bedcb3091737ad7d377a9390bc7fbbc39c144baa1da9c5068bb54c9f5532020",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\ruff.json": "cfb50f57e3a567f337a0d77d6edce7affad5c2a52a4c6d47344c1442501c9471",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_execution.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_execution.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_execution.ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_full_path.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_full_path.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static01\\test_default_paper_full_path.ruff.stdout": "2560bbf0755f5af16c7e1ddd318288191d6641229dda4302eb4bd8f6d33b3d33",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static02\\ruff.json": "7b76143a7ec8b632b2f9350058a84abea0dd683bd6fc1de61c277e07e4b18a46",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static02\\test_default_paper_full_path.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static02\\test_default_paper_full_path.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static02\\test_default_paper_full_path.ruff.stdout": "504b1a33afca66c661f0b82e89f33cc1bac3b6114b5c4ce290bf33b09015a5b9",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static02.py": "848e210778b0e3f0f2fa25671e9a68d87baffda01e3802370485016c29c6a553",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static03\\ruff.json": "3d3e6fd1ffb0b27911d2b197ac82a61491eb311a59b5a047026c7e9e3b8fdbec",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static03\\test_default_paper_full_path.format.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static03\\test_default_paper_full_path.ruff.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static03\\test_default_paper_full_path.ruff.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static03.py": "5b7203f9377a2aee460e7afee09bc56d5209c63bf49e529773d4ea43f9c90882",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static05\\result.json": "89e5a224d584ce057c27791ed80217e241c7ca521f7229d8c7175e310e3d49a4",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static05\\test_default_paper_execution.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static05\\test_default_paper_execution.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static05\\test_default_paper_full_path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-reopen-terminal-b5ca93-20261125\\static05\\test_default_paper_full_path.stdout": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--fix",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-check-fix"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-format"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-check"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--fix",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-1-check-fix-corrected"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-1-format-corrected"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-1-check-corrected"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--show-traceback",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-outbox-pure-decode-6vxmp61e",
+      "--shadow-file",
+      "src/trader/store/repos/events.py",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-outbox-pure-decode-20261125\\events.candidate.py",
+      "--shadow-file",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-outbox-pure-decode-20261125\\test_outbox_job_decode.candidate.py",
+      "src/trader/store/repos/events.py",
+      "tests/unit/store/test_outbox_job_decode.py"
+    ],
+    "exit": 2,
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
+  }
+]

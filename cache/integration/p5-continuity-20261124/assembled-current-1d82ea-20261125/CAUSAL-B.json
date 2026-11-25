@@ -1,0 +1,28 @@
+{
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "context_reference": "939ab5bb7be40de042c942be503b11205fc4e724",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.json",
+  "review_sha256": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+  "review_scope_note": "Prior unchanged product review C0 retained; Root directly read complete actual events pureparse/per-read physical checks, real Store11/newpeer/default2 deltas. SAME final delta independentreview in progress; diagnostic only, no qualification. Exact review bytes snapshotted.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-ASSEMBLED-1d82ea\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/events.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_contract_prices.py",
+    "tests/unit/store/test_outbox_job_decode.py"
+  ],
+  "label": "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "tests/unit/store/test_outbox_job_decode.py",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ]
+}

@@ -1,0 +1,51 @@
+--- a/src/trader/store/repos/events.py
++++ b/src/trader/store/repos/events.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import hashlib
++from copy import deepcopy
+ from dataclasses import dataclass
+ from typing import TYPE_CHECKING
+ 
+@@ -10,6 +11,7 @@
+ from trader.store.audit_db import AuditLog as Audit
+ from trader.store.repos.base import RepositoryConflictError
+ from trader_domain.canonical_json import loads_strict
++from trader_domain.financial_job_scope import once_by_bytes_detached
+ from trader_domain.risk_records import JsonObject, canonical_json, plain_object
+ 
+ if TYPE_CHECKING:
+@@ -28,6 +30,18 @@
+     kind: str
+     payload: JsonObject
+     audit_sequence: int
++
++
++def _outbox_payload(body: str) -> tuple[JsonObject, str]:
++    raw = body.encode("ascii")
++
++    def parse() -> tuple[JsonObject, str]:
++        payload = plain_object(loads_strict(raw))
++        if canonical_json(payload) != body:
++            raise AuditIntegrityError("OUTBOX_PAYLOAD_CHANGED")
++        return payload, hashlib.sha256(raw).hexdigest()
++
++    return once_by_bytes_detached("store.outbox.payload", raw, parse, deepcopy)
+ 
+ 
+ def read_events(
+@@ -57,11 +71,8 @@
+             or type(audit_seq) is not int
+         ):
+             raise AuditIntegrityError("OUTBOX_ROW_CHANGED")
+-        payload = plain_object(loads_strict(body.encode("ascii")))
+-        if (
+-            canonical_json(payload) != body
+-            or hashlib.sha256(body.encode("ascii")).hexdigest() != digest
+-        ):
++        payload, actual_digest = _outbox_payload(body)
++        if actual_digest != digest:
+             raise AuditIntegrityError("OUTBOX_PAYLOAD_CHANGED")
+         if (
+             hashlib.sha256(

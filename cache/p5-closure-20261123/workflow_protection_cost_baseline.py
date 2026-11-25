@@ -74,10 +74,14 @@ def main():
         assert guard.git(source,'diff','--name-only',context_reference,head,'--','tests').splitlines()==sorted(expected_test_changes)
         assert hashlib.sha256((source/NODE.split('::')[0]).read_bytes()).hexdigest()==config['test_sha256']
         review=Path(config['review_path'])
-        assert hashlib.sha256(review.read_bytes()).hexdigest()==config['review_sha256']
+        review_bytes=review.read_bytes()
+        assert hashlib.sha256(review_bytes).hexdigest()==config['review_sha256']
         pg=json.loads(Path(config['pg_result']).read_text(encoding='utf-8'))
         assert pg['head']==head and pg['exit']==0
         out.mkdir(parents=True,exist_ok=False)
+        # Preserve the exact reviewed bytes before a later successor report updates its name.
+        (out/'review-evidence.json').write_bytes(review_bytes)
+        assert hashlib.sha256((out/'review-evidence.json').read_bytes()).hexdigest()==config['review_sha256']
         if target=='x86':
             docker_capacity(out,'capacity-prepare')
         assert frozen.resolve().parent==PARENT.resolve() and not wf.receipt.present(frozen)

@@ -1,0 +1,2387 @@
+> **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
+
+## PHASE6-FULL-CLOSURE-DEPLOY-TODAY-20261125
+
+User: «اليوم لازم تقفل الخامسه وتنشرها اغلاق كامل», corrected immediately «اقصد السادسه». Complete Phase6 and official deployment on 2026-11-25 Asia/Riyadh. The user also said «احسك جالس تعيد الشغل بدل ماتتقدم»: prioritize the critical path and actual results, reuse unchanged GREEN evidence, and stop unnecessary preparation, packaging and repeated checks. Existing real safety/whole-phase/exit/review-before-final-merge gates and user-only acts remain mandatory. No routine ACK or fabricated acceptance is authorized.
+
+# User answers to the README open questions (RD-Q-nn)
+
+## 2026-11-04 — Kimi continues Phase17 only
+
+User explicitly says to have Kimi continue17. This supersedes prior roaming order17->19/20->18 for Kimi. Reuse existingPR26/source/evidence, verify current plan amendments and ownership, claim disjoint files and implement the next feasible17 component without repeating qualified GREEN. Preserve other assistants work and P5/P6/admin_wire ownership; report real producer dependencies and whole-phase acceptance debt explicitly. Earlier runtime/router/LIVE/deployment/final-acceptance exclusions remain. Existing follow-up stays every5hours.
+
+
+## 2026-10-31 — Kimi independent partial work17–20 only
+
+User directs Kimi to independent components in this order:17 fixtures/logical gates;19 outage/resume and20 wizard/release logical contracts;18 registration/monitoring gates. This supersedes earlier P5/P6 prerequisite priority and B10/SI5 continuation for Kimi. Do not touch P5/P6 files; preserve existing work and reuse qualified evidence without duplicate GREEN.11–16 require producers/runtime and are excluded from this assignment. Runtime integration, router/LIVE, final acceptance and deployment for all11–20 are excluded; no whole-phase closure claims. Claim only unowned files against current plans/amendments and board, use existing PRs, continue next permitted independent component after a delivery/blocker. Existing external follow-up remains every five hours.
+
+
+## 2026-10-30 — Parallel Kimi supervision and quota resumption
+
+Latest continuation decision: after each completed component or dependency blocker, Kimi proactively checks the current board/plans, claims a useful independent unowned scope and continues implementation/checks without a routine handoff request. Respect other owners and prioritize P5/P6 prerequisites; preserve unfinished PRs and evidence, no duplicate GREEN. External supervision remains every five hours.
+
+LATEST same-session user instruction: restart Kimi (supersedes the preceding STOP). Resume the same session on disjoint owned files and reactivate the existing five-hour follow-up. Historical STOP was executed: desktop/webbridge trees terminated and automation paused; no source was deleted. Current restart message delivered at13:21, fresh Thinking/Working and wire activity verified; exact task claim remains pending.
+
+User explicitly directs Codex to supervise Kimi, assign bounded partial deliveries, review progress, and request continuation five hours after each quota stop. Codex, Claude and Kimi work in parallel on disjoint owned files; do not repeat completed implementation or unchanged passing checks. Existing task ownership must be checked before each assignment. This supersedes earlier no-message/no-new-follow-up wording only for Kimi supervision. Thread heartbeat `automation` is ACTIVE at five-hour observation intervals per the later same-session user correction (superseding thirty-minute checks); the five-hour delay is measured from a documented stop (or first current observation if unknown), without quota evasion or account switching. Product acceptance, LIVE, paid calls and router rules remain unchanged.
+
+Date: 2026-10-09. Source: the user's answers in chat. Rows not listed here are still open; "accept defaults" has NOT been given. The user asked that questions be asked in English from this point on.
+
+| ID | Question (short) | Answer | Note |
+|---|---|---|---|
+| RD-Q-22 | Terms gate for Claude and ChatGPT before scheduled use | The user accepts the risk from the start and wants both providers to run without waiting for a vendor reply | Recorded as the user's risk decision. Constraints that remain in the design (AP-40): the acceptance is entered in the application with a second factor; for Codex/ChatGPT an acceptance is refused while OpenAI's terms are unread, so the user reads them first (PRB-10); if a vendor later answers that the use is not permitted, that provider is DISABLED and no acceptance overrides it; the GO LIVE package keeps printing "no per-decision human review exists in this design" |
+| RD-Q-17 | GO LIVE isolation | Require L2 (second Windows user) or L3 (WSL2) with a passing attestation | Default adopted. If neither works on this PC the system stays at SHADOW |
+| RD-Q-03 | Software live lock | Yes: GO LIVE and live writes stay refused until the build's own phase gates 1 to 19 have passed | Default adopted |
+| RD-Q-06, RD-Q-10 | Procedural guardrails on AI-owned limits | Yes, procedural guardrails only (changes in dedicated cycles with rationale and evidence; loosening waits a short delay with notification); no numeric cap on the AI's authority | Default adopted; the optional per-step slew cap stays OFF |
+| RD-Q-25 | Plans held | Claude: Max (5x or 20x; the exact tier to be recorded in the setup wizard). ChatGPT: Plus | Claude budgets at the Max class; Codex at the Plus class (5-hour allowance, smaller budget) |
+| RD-Q-24 | Gemini in v1 | **SUPERSEDED 2026-10-23: ENABLED post-R11** (was: Accept: DISABLED in v1, adapter interface kept) | User 2026-10-23: remove DISABLED; build and enable the real Gemini adapter after R11 and the Phase 4 close-out; PRB-12 stays available. See the section "2026-10-23 — Gemini: remove DISABLED; add to post-R11 priorities" and docs/spec/gemini-priority-2026-10-23.md |
+| RD-Q-21 | Money data sent to external providers | No: only fractions of equity and R-multiples to Claude/ChatGPT; the local model may see absolute equity | Default adopted |
+| RD-Q-28 | Trade-key type | Self-generated Ed25519 (fallback RSA) | Default adopted; acceptance on REST/demo hosts still to be probed (BX-PROBE-01, 14) |
+| RD-Q-29 | Binance Futures Demo account for contract tests | NO demo account | CONFLICT to resolve: the Phase 2 and Phase 5 exit gates (required BX probes, EX-PRB-01 armed stop on demo) are written to run on a demo account; without one they cannot pass as written, so the live lock of RD-Q-03 cannot open. Follow-up asked |
+| RD-Q-33 | Resting limit entries | Allowed from the start | Recorded departure from the recommended default: a resting limit can fill while the PC is offline before a stop exists; the entry-to-stop window is printed in the GO LIVE package; the armed stop stays optional until proven |
+| RD-Q-42 | Power | Real entries only on AC power; lid-close/sleep counts as an outage; PC kept awake on AC in non-live modes | Default adopted |
+| RD-Q-29 follow-up | Demo gap | User (Arabic): "remove the demo completely from the program, we go live directly" | AMBIGUOUS and consequential: either (a) remove only the Binance Demo Trading account usage, or (b) remove every non-live stage and trade real money from the first run. (b) contradicts M§52 ("never learn by gambling"), M§53 (progression with CONTROLLED LIVE small allocation), A§21 and the user's own answer RD-Q-03 (live lock until phase gates pass). Clarification asked |
+| RD-Q-40 | Dashboard | Local web UI on 127.0.0.1, English now, Arabic (right-to-left) later; PySide6 only an optional shell from Phase 17 | Default adopted (departure DEP-03 from M§60 PySide6) |
+| RD-Q-44 | Off-PC alerts | NONE; the user records the acceptance | Alerts reach the user only at the PC; silence is never evidence of health; the GO LIVE package prints this line |
+| RD-Q-37 | Universe | User (Arabic): "everything on futures" | Recorded as: every Binance USD-M crypto perpetual with status TRADING that passes the fixed, code-owned eligibility gates (spread, depth, status, listing age); TradFi perpetuals, SETTLING symbols, quarterlies and non-USDT quotes excluded unless the user says otherwise. The AI cannot loosen the gates |
+| RD-Q-29 clarification | Go live how | Real money from the first run, no staged allocation (explicit choice after the warning) | RECORDED DEPARTURE from M§52, M§53, A§21 and from the staged CONTROLLED_LIVE path of UD-17 item 6. Consequences kept in the design: the amount the user funds is the cap on loss; the GO LIVE package prints "real money from the first run, no staged allocation, code never ran against a real exchange"; the software live lock of RD-Q-03 (phase gates 1 to 19 of the build) still applies unless the user says otherwise; no Binance demo account anywhere |
+| RD-Q-18 | Second Windows user (L2) | "Neither; stay below GO LIVE" | CONFLICT with RD-Q-17 (GO LIVE requires L2 or L3) and with the wish to trade real money: with neither level the system never passes the isolation requirement and stays at SHADOW. Follow-up asked |
+| RD-Q-19 | Second factor | User (Arabic): "remove this feature" | No second factor anywhere. GO LIVE is confirmed by the typed phrase LIVE TRADING CONFIRMATION only (M§77 requires that, not a second factor). Consequence to print in the GO LIVE package: anything running as the user's Windows account can reach the local admin API, so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys. The provider risk acceptance of RD-Q-22 is likewise recorded without a second factor |
+| RD-Q-23 | Claude pool | Same account, shared pool | Default adopted |
+| RD-Q-17/18/19 resolution | GO LIVE gate | User chose: drop the isolation requirement, GO LIVE at the lowest level (L1), no second factor | RECORDED DEPARTURE from SECURITY and GL revision 2 (which withdrew the L1 path). The GO LIVE package must print: "isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor". RD-Q-17 and RD-Q-18 answers above are superseded by this row |
+| RD-Q-14 | Open positions with no AI available | HOLD_PROTECTED (hold under exchange-side protection) and alert on the first missed management cycle; optional FLATTEN_AFTER stays a setting | Default adopted |
+| RD-Q-36 | External data sources | User (Arabic): "everything available" together with all three listed groups: Binance announcements + static FOMC calendar; CoinGecko, DefiLlama, alternative.me; Coin Metrics and a FRED macro key | The keyed sources (Coin Metrics, FRED) need keys the user enters locally; each source keeps its reliability label; rumors and unverified news never trigger trades (M§74) |
+| ALL OTHER RD-Q | Remaining ~25 questions | Accept the recommended default of README for every question not listed above | Wherever a row above differs from a README default, the row above wins |
+| RD-Q-01 | Approve Step 1b | YES, 2026-10-09. Scope: project skeleton only (packages, hash-pinned lock file, configuration schema, `Store` opener with the single-writer guard). No trading, no provider sign-in, no exchange connection. No later phase starts without a separate approval | Downloads allowed for Step 1b: Python packages from PyPI (wheels only, hash-pinned) into a project-local virtual environment. Anything else to download (for example a SQLite DLL for AR-VP-02, installers, Docker images) is NOT allowed without a new explicit yes |
+
+## Summary of departures recorded by the user (all from the recommended design), 2026-10-09
+
+1. Provider terms gate: the user accepts the risk from the start (RD-Q-22), no second factor.
+2. GO LIVE at isolation level L1, no second factor (RD-Q-17/18/19 resolution).
+3. Real money from the first run, no staged allocation, no Binance demo account anywhere (RD-Q-29 clarification).
+4. Resting limit entries allowed from the start (RD-Q-33).
+5. No off-PC alerts (RD-Q-44).
+6. Web UI, not PySide6 (RD-Q-40, DEP-03). Gemini disabled in v1 (RD-Q-24, DEP-04).
+7. Universe: all eligible Binance USD-M crypto perpetuals (RD-Q-37).
+Unchanged by the user and still in force: the software live lock until the build's own phase gates 1 to 19 pass (RD-Q-03), AI-owned limits with procedural guardrails (RD-Q-06/10), withdrawals disabled, exchange-side protection, STOP LIVE and the emergency kill.
+
+## Step 1b closing answers, 2026-10-09 (asked in Arabic at the user's request)
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| D1 | One-off read of the PyPI index (65 requests, release dates only) | RATIFIED; keep deps/release-ages.json | Exception to the scope law, ratified by the user; the label NOT RATIFIED becomes RATIFIED 2026-10-09 |
+| D2 | Release-age cooldown | 3 days | About 6 runtime pins named by the documents move to older releases; the pin changes must be recorded in the documents. release-policy.json: accepted_by_user true, cutoff 3 days |
+| AR-VP-02 | Download the official sqlite3.dll from sqlite.org | YES, this one download only | Official site over HTTPS; verify the published hash; keep it inside the project; try a private runtime for SQLite grade PASS; if the experiment needs any other download it is NOT RUN |
+| RD-Q-53 | Gates that need a Binance demo account | User (Arabic): "we said remove the demo, trading will be direct" | Accepted: demo-based gates (AR-DEMO-01/02) stop being gates; the facts they would prove (armed stop, dead-man switch, key acceptance) stay UNPROVEN and are printed in the GO LIVE package; the software live lock of RD-Q-03 stays |
+
+## Step 1b approval and Phase 2 start, 2026-10-09
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| user_approval Step 1b | Approve Step 1b as reported (incl. the second PyPI metadata read of 11 requests) | YES | Step 1b closed. Commits: ffc73fb (docs), f1abe98 (skeleton) |
+| RD-Q-01 Phase 2 | Start Phase 2 | YES: exchange connectivity, READ SIDE ONLY. First deliverable: local Ed25519 key generation (prints the PUBLIC key only); then a read-only connection that shows balance, positions and open orders. Code only, no trading, short report | The user creates the Binance read-only key themselves with the printed public key and types any secret only into the local hidden prompt |
+| RD-Q-58 | Adopt the private SQLite 3.53.4 runtime (PASS) or stay on 3.50.4 (WARN) | Decide before Phase 19 | Stay WARN for now |
+| Commit | Local git commit | YES, done | Local only, nothing pushed |
+| Working style | Documents vs code | Code only from now on, no new large documents; each phase ends with a short report (about 2 pages) and something real the user can run | Chosen by the user on 2026-10-09 |
+
+## Phase 2 decisions, 2026-10-10
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| Commit | Commit the Phase 2 work locally | YES | Local only |
+| G4 | 48-hour stream soak (no stream code in Phase 2 scope) | Moved to Phase 3 | Recorded as a plan change to the Phase 2 exit gates |
+| Phase 3 | Start now or wait | WAIT for the user's real read-only check (BX-PROBE-14/15) first | The user runs the key steps from docs/evidence/phase-2/report.md section 6 |
+
+## Binance key model, 2026-10-10
+
+| ID | Question | Answer | Note |
+|---|---|---|---|
+| Key model | Separate READ key and TRADE key (SECURITY SC-D03) or one key | ONE key carrying Futures only. The user removes Spot and Margin trading, Margin and Universal Transfer at Binance; Enable Reading and Enable Futures stay on; withdrawals and internal/universal transfer stay off | RECORDED DEPARTURE from SC-D03 (two keys). Consequence to print: any process that can read the Vault can place futures orders at the exchange once an order path exists (Phase 5); the live lock of RD-Q-03 stays. The preflight accepts Futures ON under this model and still FAILS on spot/margin/portfolio trading, withdrawals and transfers; a WARN line states the consequence. The Phase 2 first real run found the key with Futures, Spot and Margin trading, Margin and Universal Transfer ON; the user is removing the last three |
+| Real run 2026-10-10 | BX-PROBE-14 / 15 | ANSWERED by the user's own run: Ed25519 accepted on the futures host (signed read answered); apiRestrictions callable on the spot host. Account: one-way, single-asset, no positions/orders, margin CROSSED on BTCUSDT/ETHUSDT (user to switch to ISOLATED), clock offset -485 ms (PC ahead), uncertainty 173 ms | Clock still in alarm: Windows slews sub-second offsets; re-measure |
+| Key model (supersedes the row above, same day) | One key, which permissions | User (Arabic): "no; the key is meant for everything: you are the trader and I gave you the permissions to use everything" | The user wants the key to keep ALL its trading permissions (Reading, Futures, Spot and Margin trading, Margin, Universal Transfer). RECORDED DEPARTURE from SECURITY SC-D03 (two keys, read-only first) and from the "Futures only" row above. The assistant never holds or uses this key; the permissions belong to the PROGRAM, whose private key sits in the Vault on the user's PC. Kept regardless (M§56, not changed by the user): withdrawals OFF, internal transfer OFF, portfolio margin OFF. Preflight: Spot/Margin trading, Margin, Universal Transfer and Futures become WARN under this model (never silent PASS) with the plain consequence; withdrawals, internal transfer and portfolio margin remain FAIL. The software live lock of RD-Q-03 still refuses every order |
+
+## Trading scope, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Scope | Trading ONLY on Binance futures: no spot trading and no margin trading. Spot market data may still be READ as context (M§12, for example basis and dominance); it is never traded | A restriction of M§18 (which lists SPOT); the Spot/Margin permissions on the key are therefore unused capabilities |
+| Symbol choice | The AI/opportunity engine chooses the symbols and where the opportunities are across the whole eligible futures universe; the user does not pick a list (M§15) | Eligibility comes from M§15 ranking (liquidity, execution quality, volatility), M§55 fail-safe and M§10 exchange restrictions; no separate user-facing eligibility rule |
+| Contract types | "All types of pairs" (user, Arabic). Exact meaning asked on 2026-10-10 | See the next row once answered |
+| Contract types (answer) | ALL four on Binance futures: (1) crypto perpetuals USDT- and USDC-margined, (2) quarterly delivery contracts, (3) TradFi perpetuals (equities, commodities, FX), (4) COIN-M (coin-margined) | Consequences, to be handled in the phases that own them (no new document): the instrument model carries contract type, margin currency and expiry; Phase 2 follow-up: a COIN-M READ side (separate endpoints, shared position mode and rate-limit pools; the preflight item coinm_flat becomes a real check); Phase 3: market data for all four families; Phase 4: risk engine aware of coin-margined PnL, quarterly expiry and settlement, TradFi trading hours and weekend behaviour; Phase 5: order paths per family. Whether one Binance API key covers COIN-M with the same Futures permission is REQUIRES_VERIFICATION |
+
+## The system decides account setup, leverage, currency and symbols, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Account setup | The PROGRAM, not the user, sets the margin type and the leverage per symbol and chooses the margin currency and the pairs (user, Arabic: "you decide the leverage, the currency, everything") | Consistent with M§15 (AI finds opportunities), M§25 (dynamic risk inputs). The user does no manual Binance setup except funding the futures wallet |
+| Bounds | The program decides INSIDE the hard limits of M§25 (maximum leverage, position size, exposure, daily loss, drawdown), which the Risk Engine enforces and the AI cannot change (M§10, M§38). Starting numeric values are proposed by the assistant at Phase 4 (paper only) and shown on the M§77 confirmation before real money | RULES-PRECEDENCE resolved item 2 |
+| ISOLATED requirement | The requirement "margin type must be ISOLATED on every symbol" came from the deleted project and the architecture documents; it is an addition beyond the master prompt and is therefore VOID. The preflight item BX-DC-13.margin_type becomes informational: CROSSED is reported, not a FAIL. Which margin type is used per trade is a Risk Engine decision (Phase 4) executed at order time (Phase 5) | Phase 2 has no setting-write code by scope law: the writes for margin type and leverage (POST marginType / leverage) are built in Phase 5 with guards (only when flat on that symbol, read back and verified, within the maximum leverage, audited) |
+| Funding | The futures wallet balance is 0 at the user's first real run; nothing can trade until the user funds it. The user funds it; the program does not move money between wallets | Withdrawals stay disabled (M§56) |
+
+## Phase 2 closed, key permissions, Phase 3 approved, 2026-10-10
+
+| ID | Decision | Note |
+|---|---|---|
+| Phase 2 closed | The user approved closing Phase 2 after his real `exchange status` (exit 3, 0 FAIL; the only UNKNOWN is `leverage_cap`, a Phase 4 item). Committed locally as 40994ec | docs/evidence/phase-2/report.md sections 7 and 7.1 |
+| Options and FIX permissions | The user keeps `enableVanillaOptions` and `enableFixApiTrade` ON on his key ("leave them, we may evolve", Arabic) | They stay a WARN, now "held by the user's decision"; the software has no code for either capability |
+| Phase 3 | Approved: market data for all four contract families (REST and public WebSocket streams, local order books, data-quality verdicts, a runnable `market` command). Public data only: no listenKey, no user stream, no order code before Phase 5 | `websockets` 17.2 is already in the lock and the venv: nothing new is downloaded |
+
+## Linux VPS and added techniques, 2026-10-15
+
+| ID | Decision | Note |
+|---|---|---|
+| Deployment | The user no longer wants the program on the laptop: it moves to a **Linux VPS** (asked between Windows Server and Linux; he chose Linux). This overrides the master prompt's "HARD REQUIREMENT: NO VPS" | Amendment table in RULES-PRECEDENCE.md. Recommended region near Binance's servers (to be measured); Binance access from the VPS country must be verified first with a keyless test |
+| Techniques | The user asked to add the applicable techniques of a ten-layer trading architecture he pasted (option "add the suitable ones") | The adopted list, the phases and the rejected items with reasons are in RULES-PRECEDENCE.md |
+| Deployment (later the same day) | The user wants to run the program on **his own MikroTik router** (a Linux container on RouterOS 7) instead of a VPS: "I want to prepare my MikroTik itself and install the code on it" | Advised against (home latency and outages stay, small CPU/RAM, exchange key on the internet gateway); the user decided. Feasibility depends on the model, architecture, RAM and external storage (asked). The Linux port of the code is needed for both targets |
+| Router facts (2026-10-15, from the user's terminal) | MikroTik CCR2116-12G-4S+ r2: ARM64, 16 cores at 2 GHz, 16 GiB RAM, internal NAND 128 MiB (71 MiB free, 0.1 percent bad blocks); RouterOS 7.22.1 stable with the `container` package installed; device-mode `container: no`; `/disk print` empty (no external disk); RouterBOOT firmware 7.18.2 with 7.22.1 available; the log shows four unclean reboots ("probably power outage") between 2026-09-10 and 2026-10-10, each followed by a large NTP time jump | Feasible on CPU and RAM. Needed: an external SSD (USB 3.0, or NVMe if the slot exists), device-mode container enabled by the user with a physical confirmation, an isolated container network, a UPS, and the Linux arm64 port of the code |
+| Router prepared (2026-10-15, by the user) | RouterOS and RouterBOOT 7.24.5, `container` package 7.24.5, device-mode `container: yes`; the WD My Passport 2 TB (USB 3.0, an HDD) formatted ext4 with label `trader`, mounted at `usb1` (1.97 TB free) | Next on the router: the isolated container network and the container itself, given together with the image after the Linux arm64 port |
+| Local mini-VPS on the router (2026-10-15) | The user approved: (1) starting Docker Desktop on the laptop and downloading the official python:3.14-slim-trixie image for linux/arm64 plus the Debian packages for SSH, Node.js and tools, to build the container image; (2) WireGuard on the router for access from outside the home. He asked to put the container on the router NOW, before the program's Linux port | One container that works like a private VPS: Debian 13, Python 3.14, SSH by key only, persistent storage on usb1, start on boot. The AI tools (official Claude and ChatGPT CLIs) run inside it later as the program's decision makers; the user installs and logs in to them himself |
+| Windows dropped (2026-10-15) | "I do not want Windows at all any more" (Arabic). The product becomes Linux only: Windows-only code (Credential Manager vault, pywin32, the Windows file lock and console guard, the Windows-only lock file) is replaced, not kept as a second platform; tests run on Linux | The laptop stays only as the screen for development sessions. The Binance key that lives in the laptop's Credential Manager will be replaced by a new key made inside the container (never copied) |
+| Portal, many AIs, continuous learning (2026-10-15) | The user wants (1) a complete integrated system that feels like a **portal** with many options, not a plain bot; (2) the ability to **add many AI providers** himself, all working together; (3) the system **always learning** from the AI; (4) the techniques adopted earlier must not be forgotten | Mostly already required by the master prompt (M§62 dashboard sections, M§81 configuration of everything, the provider registry with enable/disable and routing, ensemble and evidence weighting, learning engine, Strategy Lab, Champion/Challenger). Made explicit: the dashboard is a web portal served from the router container (Linux only); the provider registry is open-ended (official APIs, official CLIs on his subscriptions, local models, OpenAI-compatible endpoints), each provider added, tested, assigned roles and switched on or off from the portal; learning always goes through backtest, simulation and paper and never changes the hard limits (M§38, M§52) |
+| Early portal page (2026-10-15) | Approved: the first page of the portal (system health and live market data) comes right after the program runs on the router, before Phase 17; the user wants it **modern** | Web page served from the router container, reached over the LAN or WireGuard only; Arabic first; no external CDN at run time |
+| DeepSeek and Grok (2026-10-15) | The user wants to add DeepSeek "by username and password" and Grok too | Logging in to a consumer chat website with a username and password is not an officially supported mechanism for a program (M§4, M§80), and the program never types account passwords. The official route for both is an API key from the provider's developer platform (DeepSeek platform, xAI console), created by the user and stored in the vault through the portal. To be verified at the provider phases; if an official subscription login for programs exists by then, it is offered instead |
+| Subscription logins for Grok and DeepSeek (2026-10-15) | The user wants both through official SUBSCRIPTION logins, not API keys | Checked the same day (web search; to be confirmed on the vendors' own sites at the provider phase): **Grok** has an official xAI terminal tool, Grok Build (command `grok`), whose `grok login` opens a browser sign-in for a SuperGrok or X Premium+ subscription and has a headless mode, the same pattern as the Claude and ChatGPT tools; it is planned that way. **DeepSeek** has no paid consumer subscription (its chat is free) and no official command-line tool was found, so by M§4 and M§80 the program reports "Subscription integration unavailable through an officially supported mechanism." for DeepSeek; its only official programmatic route is an API key, offered to the user as an option |
+| No API keys for AI (2026-10-15) | "No keys, I don't want them" (Arabic): AI providers only through official subscription logins | DeepSeek is therefore NOT added (no official subscription route; shown as unavailable per M§80) |
+| Kimi (2026-10-15) | The user asked to add Kimi (kimi.com, Moonshot AI) | Checked the same day: Moonshot publishes an official terminal tool, Kimi Code CLI (command `kimi`), with `kimi login` using a device-code sign-in for a Kimi Code membership (quota included in the membership); suits the router container (the code is entered on any device). Planned that way; headless one-shot mode, install method and terms for automated use to be confirmed on the official docs at the provider phase. The older `kimi-cli` project is discontinued and is not used |
+| First AI providers (2026-10-15) | "Start with Claude and Gemini" (Arabic). The provider phases are reordered: Claude first, then Gemini; ChatGPT, Grok and Kimi later | Checked the same day: Google stopped Gemini CLI for Google AI Pro and Ultra subscriptions on 2026-06-18 (Google Developers Blog) and moved them to Antigravity CLI; whether Antigravity CLI offers a subscription sign-in, a headless mode and Linux arm64 is not stated in that post. Gemini through his subscription is therefore UNVERIFIED and will be decided at its phase; if no official route exists the program shows the M§80 sentence for Gemini and the user picks the next provider |
+| AI brain connected early (2026-10-15) | Asked whether to cancel the rule that AI decisions reach orders only through the Risk Engine; the user chose "connect the brain now (recommended)": Claude is connected right after the program runs on the router, analysing live market data and recording structured predictions (M§11) from day one, which starts each AI's accuracy record for learning; as soon as Phases 4 and 5 exist its decisions become orders automatically, paper first, then live after the M§77 confirmation | The Risk Engine stays (M§10): it checks every AI decision for technical validity and against the hard limits the user sets. Default analysis cadence: every 15 minutes on a few symbols (BTC, ETH, one TradFi), configurable, because each analysis uses his subscription quota. This moves a read-only slice of the provider phases ahead of Phase 4 by the user's decision |
+| Connect every AI from the start (2026-10-15) | "Start connecting all the AI from the beginning, some may not need a subscription" (Arabic) | The early read-only brain covers every provider with an official sign-in (subscription or free tier), not Claude alone. A research run checks each vendor's official tool, free options, headless mode, Linux arm64 and terms (workflow `_wf/providers.js`); local open-weight models (no account at all) are included as the free option |
+| AI provider research result (2026-10-15) | Facts in `docs/research/ai-providers.md`. Without API keys: Claude on Free/Pro/Max is NOT allowed for trading (Anthropic Consumer Terms s.3: no relying on the Services "to buy or sell securities or to provide or receive advice about securities, commodities, derivatives"; verified by the lead on anthropic.com); Claude Team (Commercial Terms) works; Gemini (Antigravity consumer FAQ), Kimi (guidelines), Qwen (sign-in closed) are unavailable; ChatGPT Plus and Grok work technically but their policies ask for human review of financial decisions; GitHub Copilot CLI is allowed; local open models are free and allowed but slow | Most vendors require a human to review AI financial decisions before they are executed. Decision asked of the user: approve-each-trade mode, or fully automatic with fewer providers |
+| Fully automatic, check connectivity (2026-10-15) | Offered a one-tap approval of each new trade (which most vendors' policies ask for); the user declined: "the AI does everything, just make sure we can connect them" | Fully automatic stays (inside the Risk Engine and his hard limits). Every provider is tested technically on the router container (install the official tool, he signs in once, a headless test call with a JSON schema, latency and quota measured). Per his own rule (M§4, M§80) a provider whose terms forbid this use is shown as unavailable: Claude on Free/Pro/Max (Anthropic Consumer Terms s.3), Gemini consumer, Kimi, Qwen. Claude is possible on a Claude Team plan (Commercial Terms). ChatGPT Plus and Grok work technically but their policies ask for human review of financial decisions: marked UNCLEAR (risk: account suspension), enabled only by his explicit choice in the portal. Allowed without doubt: GitHub Copilot CLI and local open models |
+| Connect all, his responsibility (2026-10-15) | "The decision is mine, connect them all, even Claude; if the accounts get stopped I am responsible" (Arabic) | Recorded as an amendment of M§4/M§80 in RULES-PRECEDENCE.md with the conditions kept there |
+| Account switching (2026-10-15) | The user wants a feature to change the account of a provider later ("if one is banned I go to the other"), and says the vendors told him this use is fine | Portal feature: per provider, sign out and sign in with another account (the user starts it; the history of each account is kept). No automatic rotation between accounts. His statement that the vendors approved is recorded as his; a written confirmation from each vendor is advised for his records |
+| All providers, connected from the portal (2026-10-15) | "Add them all, then I connect them myself from the website" (Arabic) | Every provider with an official sign-in gets a connector: Claude, ChatGPT (Codex), Gemini (Antigravity), Grok (Grok Build), Kimi (Kimi Code), GitHub Copilot, DeepSeek (Harness, if headless works), Mistral (Vibe, if the container sign-in works), Tencent CodeBuddy and Ollama Cloud (after their terms and output checks), and local open models through Ollama. The portal page of each provider has: install the official tool, sign in (the code and link are shown in the portal and completed on his phone), test call, terms status, change account, enable or disable, role and weight |
+| Linux port approvals (2026-10-15) | Approved: downloading the program's own pinned Python packages as Linux wheels from PyPI (about 150 MB) and the official python:3.14-slim-trixie image for x86, to run the test suite in a Linux container on the laptop. Vault unlock after a power cut: AUTOMATIC (recommended): the vault key lives in the router's own configuration (a container environment value), the encrypted vault on the disk, so the disk alone cannot open it and the program restarts by itself after every outage |
+| Linux port decisions D1-D5 (2026-10-15) | All recommended defaults approved: D1 the Debian git package for the x86_64 test runner and reading package upload times from the official PyPI JSON index (lock cooldown reference moved to the read date, every version held); D3 hybrid delivery (the container image rarely; the program as hash-verified bundles over SSH to a separate deploy account with its own laptop key; each deploy approved by the user; automatic rollback); D4 keep the USB HDD for now with a permanent WARN until an NVMe and a UPS are installed; D5 the portal reachable from the laptop 192.168.0.100 only, with one-time-code device pairing; WireGuard for the phone after the router is stable | Plan: .cache/linux-design/PLAN.md (tasks L1-L10 and hardening H1-H3) |
+| Phase 4 plan and its defaults (2026-10-15) | Plan in .cache/p4-design/PLAN.md (tasks R0-R14, hardening H1-H4). Taken with the recommended defaults under the user's standing instruction "continue, don't ask me or stop": Phase 4 runs after Linux port chunk A and before chunk B; R13 lets Phase 4 make the Phase 2 leverage-cap check take its cap from the limit set; TradFi entries blocked while the underlying market is closed and 30 minutes before the close; at the drawdown limit the action is FLATTEN; durable risk state arrives with Phase 5's store; paper starting equity 10,000 USD. USDC and coin (COIN-M) wallets are not funded, so those families are rejected for insufficient margin until the user funds them (information) | Every hard-limit number is a "proposed default, not financial advice, to be calibrated", valid for backtest, simulation and paper only; the user may change any of them at any time, and real money uses a limit set only after his M§77 confirmation binds its hash. The proposed set includes allowed margin types [ISOLATED] as a user-owned limit (he may widen it) |
+| Portal look (2026-10-15) | The user showed the dashboard style he wants (a dark crypto-bot dashboard picture from Pinterest; not copied into the repository) | Recorded as the PORTAL STYLE amendment of the Linux port plan: dark charcoal cards with rounded corners and soft shadows, slim icon rail (right side in Arabic), top bar with language and account selectors and one coral-to-orange call-to-action, big-number summary cards (balance, profit in green, loss in red), wide outlined green and red control buttons (GO LIVE and STOP LIVE, plus Emergency Stop), a large area chart with a crimson gradient, crosshair tooltip and trade markers; Arabic first |
+| Live account like Binance, no simulated balance shown (2026-10-15) | "Put profit, loss and the balance in it; it must be live like Binance" and "the balance must be the balance available in Binance; there is no simulation; this program goes live after we finish everything" | The portal shows ONLY his real Binance futures account (USDⓈ-M and COIN-M): available balance, wallet balance, margin balance, unrealized PnL at the mark price, today's realized PnL, positions (size, entry, mark, liquidation price, margin ratio, margin, PnL and ROE), open orders and history, all updating live (mark-price-driven values every second; account changes pushed from the user-data stream from Phase 5; read-only signed reads of Phase 2 until then, within the request weights). No paper or simulated account is ever shown as his balance. The test stages of M§84 (backtesting, paper trading) remain internal validation before GO LIVE, never a displayed account; the program goes LIVE only after all phases pass and his M§77 confirmation and GO LIVE |
+| Manual trading page and every Binance pair (2026-10-15) | He showed the Binance futures trading screen: "a trading page exactly like Binance, with all the options", "I may want quick trading, with all Binance symbols (pairs) pulled in" | Added to the portal plan: a TRADE page with the Binance futures layout and every option Binance offers there (symbol bar with mark, index, funding and countdown, 24 h stats and open interest; chart; order book; recent trades; order form with Cross/Isolated, leverage, position mode, Limit, Market and the conditional types Stop Limit, Stop Market, Take Profit Limit, Take Profit Market and Trailing Stop, BBO, size in coin or USDT with a percentage slider, TP/SL, Reduce-Only, time in force GTC, IOC, FOK and Post-Only, liquidation price, cost, max and fee level; bottom tabs for positions, open orders, order history, trade history, funding and assets) and a searchable list of EVERY tradable Binance futures pair of the four families from exchangeInfo. The layout follows Binance but the page uses the portal's own look, without Binance's logo or brand colours. Every manual order goes through the same Risk Engine hard limits and the same order manager as the AI's (Phase 5); manual orders are possible only after GO LIVE. Recommended default, to confirm later: a symbol with a manual position or order is locked for the AI, and the AI never changes the user's manual positions (Binance nets one position per symbol in one-way mode) |
+| The brains talk to each other (2026-10-15) | "All the brains must talk with each other, not each one working in isolation" | The ensemble is a DISCUSSION, not separate votes (M§86 consensus or debate): round 1, each brain analyses the shortlisted opportunity on its own in its role (market analyst, bull, bear, risk, portfolio) so that early answers are independent; round 2, each brain reads the others' structured answers and replies with critiques, agreements and a revised view; round 3, a moderator brain writes the final decision with the dissent recorded, weighted by each brain's measured accuracy; all brains share one knowledge memory (past decisions, outcomes and lessons) and see each other's track record. Strict JSON at every step; a missing quorum, a timeout or no agreement gives NO TRADE, never an invented decision; the Risk Engine still has the final veto. The portal shows the full discussion of every decision ("discussion room"). Rounds are limited by the providers' quotas, so the scanner shortlists first. To be folded into the brain design plan |
+| Non-stop 24/7 trading, net of Binance costs, daily benchmark 10,000 USD (2026-10-15) | "The bot must not stop: it computes its profit on Binance and keeps trading 24 hours with more than one trade; its daily target 10,000 dollars and above, not as a rule, but the idea" | Confirmed by design: the bot runs 24/7 on the router and may hold several positions at once across pairs, inside the Risk Engine's limits on open positions, per-pair liquidity, correlated exposure and daily loss. Every profit figure is NET of Binance costs: maker and taker fees at his real fee tier, funding paid or received on each funding time, and slippage; the pre-trade cost estimate refuses a trade whose expected cost eats its expected edge; the portal shows gross, costs and net. The daily figure becomes 10,000 USD as a BENCHMARK shown on the portal (it replaces the 3,000 USD figure of M§27/M§46/M§83 for display), with the master prompt's rule unchanged: a benchmark never reaches decisions, sizing, risk or execution, and the bot never forces trades or raises risk to reach it. Told plainly: daily profit is capital times edge; 10,000 USD a day needs a very large account (for example about 1% a day on 1,000,000 USD, which is itself exceptional), and chasing a daily number is how accounts are blown up; nothing guarantees profits. He confirmed the operating idea: MANY good trades around the clock, profits compounding with capital, protection against large losses. Consequences for the designs: costs dominate at high trade counts, so maker or post-only entries are preferred where the setup allows, the fee tier and funding are part of every expected-edge check, and a trade must clear its cost by a margin; the brains cannot analyse every trade, so most trades come from their conditional plans and pre-set rule plans executed by the fast layer, while the brains review and learn; the higher trade count also speeds up the learning statistics |
+| The bot adjusts its own decisions and rules: the most important point (2026-10-15) | "This is the most important point: that the bot can adjust its decisions and its rules" | Self-adjustment is a core goal (M§86 loop: trade autopsy, learning engine, pattern discovery, Strategy Lab, champion/challenger, knowledge memory). What the bot may change BY ITSELF, from measured results: the weight of each brain per role, symbol family and market regime; the parameters of its rule plans (thresholds, timeframes, stop distances inside the limits); switching a rule or strategy down or off when it decays and back on when it recovers; which setups it prefers in which regime; its downward-only size multipliers. What it may NEVER change: the user's hard limits (leverage, exposure, daily loss, drawdown, liquidity limits and the rest), the kill switch, or anything marked human-only. How changes stay safe: enough samples before any change, out-of-sample and shadow or paper checks before a changed rule touches real money, small steps with cooldowns, automatic rollback when the change underperforms, every change logged with its reason and evidence and shown in the portal, and a switch for the user to freeze self-adjustment. A design for this learning system is being prepared now (.cache/learning-design/PLAN.md) |
+| Record the market tape from today (2026-10-15) | Proposed because Binance keeps no liquidation history and only about 30 days of futures statistics; he answered "yes" and approved downloading the official Python package websockets from pypi.org | Done: websockets 17.2 (the project's own pinned, hash-checked aarch64 wheel, 226 kB) installed in a venv under /data/recorder in trader-vps, and a temporary recorder (/data/recorder/tape_recorder.py, public data only, no key) runs there: the all-market liquidation streams of USD-M and COIN-M, plus openInterestHist, takerlongshortRatio and basis at 5m for every USD-M perpetual, backfilling the 29 days Binance still holds and then refreshing hourly, paced far below the IP limits. Files under /data/tape on the NVMe, finished days gzipped, stream gaps logged. It has no supervisor in image 0.1.2, so after a container restart it is started again with /data/recorder/start-recorder.sh until the program's own Phase 3 hub on the router takes over the recording |
+| Learning plan and its defaults (2026-10-15) | The learning design (.cache/learning-design/PLAN.md, 1736 lines) asked Q1-Q11 | Taken with the recommended defaults: learning starts right after Phase 5 on paper (full measurement of every trade and missed opportunity, automatic turning down and off of weak plan families, freeze and change log); the Freeze button is HOLD by default (stops every improvement, keeps protective reductions and rollbacks) with FULL available; after GO LIVE, changes that passed every gate and a half-size live probation take effect automatically with a portal notice and Undo; a new strategy may replace the champion automatically under his criteria with a notice (an "approve each promotion" switch exists, off); every promoted change and new rule starts at half size for probation (50 trades and 5 days; 100 trades and 14 days for new strategies); his manual trades are excluded from learning; up to 4 shadow variants per rule with 3 low-priority Lab workers after measuring the router; an Undo that re-enables something reduced needs a typed confirmation and suspends soft protections for 7 days while hard ones stay; a failing brain's weight may be halved at once (downward only); the deploy account may freeze learning; Lab disk cap 200 GiB with recorded tape kept 90 days. The closed list of 9 things learning may change and the never-list are in section 3 of the plan |
+| The bot learns from documents he gives (2026-10-15) | He sent three PDFs ("the bot must learn these; another batch will follow"): Ratia 2023 (thesis, technical analysis in crypto), an excerpt of Chan "Quantitative Trading" 2nd ed., Bucek 2022 (thesis, crypto chart strategies) | A KNOWLEDGE LIBRARY: every document he gives is read in full and turned into knowledge cards (own-words summaries with document and page citations, never long copies, because they are third-party works for his private use), each judged like the techniques triage: ADOPT into a named phase, ALREADY PLANNED, STRATEGY-LAB CANDIDATE (a testable rule that must pass leakage, walk-forward, out-of-sample, crash-replay and paper tests before it can trade), KNOWLEDGE ONLY (context the brains use in their discussions) or REJECT, with an evidence-quality grade and warnings. The cards go into the brains' shared knowledge memory and are cited in the discussion room; nothing from a document trades without passing the tests. Sources stay in .cache/knowledge/sources (ignored by git); batch reports in .cache/knowledge/BATCH-n.md and cards-batch-n.json |
+| The knowledge library merged into one canon (2026-10-15) | All eight books he gave were read; the merge workflow joined them | .cache/knowledge/CANON.md and canon.json: 190 canonical methods from 538 cards (every card mapped once, checked by script). 60 are used at once as measurements, filters and protections (they never open a trade by themselves); 111 are Strategy Lab candidates in a fixed testing order behind the baselines (Donchian, momentum, moving averages) that each must beat after costs; 10 rejected (Fibonacci, Elliott, Gann, cycles and moon, gaps and islands that do not exist in a 24/7 market, unsupported candle and VSA accuracy claims, "smart money" readings of Binance volume, averaging down and martingale grids). Honest: of the 111, 100 have weak evidence and 11 moderate, none strong, so most are expected to fail after costs. Bound into the brain, P10 and P12 plans and TRIAGE (ledgers T162-T167). Defaults taken: no entry on a forming pattern (E3), final holdout from 2025-10-01 (E8); new trigger-grammar words come only through a reviewed code release, never at run time (E13) |
+| Pumps happen in a fraction of a second (2026-10-15) | "You did not understand me: pumps happen in a fraction of a second" | Measured from the router container on 2026-10-15: TCP connect to Binance's CloudFront edge 105 ms, one request on a kept-alive connection to fapi about 288 ms round trip (the origin is far from Saudi Arabia). So from home the bot sees a move about 0.15 s after it happens at the exchange and its order lands about 0.15 s later: about 0.3 s total, with a few milliseconds of our own code in between. The pump hunter is pure code, never an AI call: event-driven streams (aggTrade, bookTicker, depth) per shortlisted pair, a detector (price change over the last seconds, volume spike, book imbalance), and pre-set rules the brains set in advance (which pairs and conditions qualify, size, slippage cap, stop), then the Risk Engine and an immediate order with its protective stop on Binance. It cannot catch the very first tick of a pump; it can catch the pumps that run for seconds to minutes. The only way to react in milliseconds is a small execution-only server near Binance's matching engine (Tokyo region), with a trade-only key and no withdrawals; that is a separate decision for the user (cost, security, and it departs from "everything on the router"); default for now: start on the router, measure how many pumps are caught, decide later. DECIDED by the user the same day: "we start with the router and measure". The scanner and the pump hunter therefore record, for every sudden move they see on any pair: the exchange event time, our receive time, the detection time, the order send and fill times, the entry slippage, whether it was traded or skipped (and why), and the move's later path; the portal shows the catch rate, the missed moves and an estimate of what a 5 ms path near the exchange would have changed, so the Tokyo question is decided on measured data |
+| Two speeds: the brains plan, the fast layer executes (2026-10-15) | After measuring 2-11 s per AI answer: "their answers are late, and trading decisions happen in a fraction of a second" | The AI brains are never in the critical path of an order. They work ahead of time and write CONDITIONAL PLANS: a trigger (for example a level break with volume and a calm BTC), entry, stop, take-profit, invalidation and a validity window; plans are refreshed every few minutes and open positions are reviewed continuously. A deterministic fast layer in core watches the streams and, the moment a plan's trigger is met, runs the Risk Engine check and sends the order without waiting for any brain (local decision in milliseconds; the network round trip to Binance is about 0.1-0.5 s from the home router). The scanner's fast path handles sudden moves with pre-set rules. Protective orders (stop, take-profit, trailing stop) are placed on Binance's own servers with the entry, so they execute at exchange speed even if the router or the line is down. Told plainly: millisecond races belong to co-located firms; our edge is decision quality, instant execution of prepared plans, and strict risk control. To be folded into the brain plan (plan schema with triggers and validity) and the Phase 5 / Phase 10-11 execution design (trigger engine in core) |
+| Techniques list "التعلم" triaged (2026-10-15) | He pasted a very long list of trading techniques under the title "learning" | Triaged in .cache/techniques/TRIAGE.md: 161 distinct techniques (about 75 repeats merged): ADOPT 6 (BTC shock veto on new alt entries; a size reducer around macro events and thin hours; a price-impact measure; distance-weighted depth imbalance; Bayesian online change points; CUSUM), ALREADY PLANNED 44, STRATEGY-LAB CANDIDATE 28 (each must pass leakage, walk-forward, out-of-sample, crash-replay and paper tests before it can trade), MONITOR-ONLY 7, OUT OF SCOPE 23, INFEASIBLE 18 (microsecond hardware and co-location: our round trip is 100-500 ms, so speed is not our edge), REJECT-UNPROVEN 32 (12 physics or quantum metaphors, 20 methods without usable evidence), REJECT-MANIPULATION 3. Corrections it found for our plans: add the 2020-03-12 and 2021-05-19 crash days to the Phase 4 stress table (tightens only); the liquidation stream is a sample of the largest orders; detection uses the book with RPI orders; Post-Only cannot be combined with GTD (engine-side time-to-live); a trailing stop never replaces the fixed stop; perpetual-versus-quarterly legs count gross. Its 15 questions are taken with their recommended defaults: no other exchanges' data, no spot, no options, no DeFi or withdrawals, no paid on-chain or social data for now; bulk downloads from data.binance.vision at the start of Phase 12, file by file; record our own tape from now; extra macro dates (CPI, payrolls) after a probe; our own order slicer before Binance's native algos; no multi-assets margin; no co-location |
+| External tools, data advice and advanced strategies (2026-10-15) | He pasted three texts (TradingView, CoinGlass, Glassnode, Arkham, DeBank, Pionex/3Commas, Photon/BullX, Tree News/CryptoPanic, DefiLlama, Ledger/Trezor, Revoke.cash; order-book, funding and on-chain features, walk-forward, regime detection, hard-coded risk with Kelly, circuit breaker and slippage cap, 2-3 months forward test with 100-500 USD; funding-rate delta-neutral, event-driven trading on token unlocks, upgrades and listings, cross-exchange arbitrage, news terminals, buy the rumor sell the news) and asked my opinion; and "the bot must build its own strategies: someone traded 4 minutes before the hourly close with the momentum, closed it, and made millions" | Taken under the standing instruction: (1) ADOPTED or ALREADY IN THE DESIGN: order-book depth and imbalance (Phase 3, pump hunter), funding, open interest, taker ratio, basis and liquidations computed by us from Binance (recorded on the router since 2026-10-15), walk-forward with out-of-sample halves and n_eff floors (Phase 12, learning plan), regime detection (LearnLayer regime preferences; NO TRADE = flat in USDT), hard-coded user-owned risk (Phase 4: proposed daily loss 2%, drawdown 10% FLATTEN, entry slippage cap 15 bps, all stricter than or equal to the pasted 3%/10%/0.1%), Kelly only as a FRACTIONAL cap after enough trades (never full Kelly), avoiding market orders in the first seconds of news (slippage cap plus limit entries), forward test then staged small live (M§77). (2) STRATEGY LAB CANDIDATES (tested net of Binance costs, walk-forward, then paper, then a small allocation; promoted or retired automatically from measured results, never touching hard limits): SL-C1 hourly pre-close momentum (his idea: entry minute 50-58, hour-to-date momentum above k sigma, optional volume surge, exit at the 1h close; first test run on 2026-10-15 over the 30 most liquid USDT perpetuals and 120 days of 1m klines, .cache/research/hour_close_momentum.py; RESULT the same day: no edge. 40 variants (entry minute 50, 54, 56, 58; threshold 0-2 sigma; with and without a volume surge), about 40,000 hours per variant. The best variant on the first 60 days (minute 50, 2 sigma, volume surge: +15.3 bps gross, t 3.15) gave -6.9 bps gross and -18.1 bps net of taker costs on the next 60 days; the 4-minute variant (minute 56) gave -0.5 to -2.0 bps gross and about -12 bps net (taker) or -5 bps (maker) out of sample; every out-of-sample cell was negative gross. Status: rejected for now, kept in the lab queue for a periodic retest; a textbook case of an in-sample result that did not survive walk-forward); SL-C2 funding carry FUTURES-ONLY variant (perpetual against quarterly or COIN-M against USD-M, the gross legs of P4 AMENDMENT 2); SL-C3 scheduled events (token unlocks, network upgrades, macro CPI/FOMC: pre-event drift and post-event reversal, the testable form of "buy the rumor, sell the news"); SL-C4 Binance announcements (spot listing of a coin that already has a perpetual, delistings), read from Binance itself; SL-C5 grid or mean reversion ONLY inside a range regime (never martingale or averaging down, M§26); SL-C6 liquidation-cluster estimate from the recorded tape and open interest (our own approximation of a liquidation heatmap). (3) DEFERRED, needs his explicit choice: the spot leg of funding delta-neutral (adds spot trading to the futures-only scope), paid or keyed data feeds (Tree News, TokenUnlocks API, Glassnode, Arkham, CryptoPanic): AI keys are refused by him and data keys would be a new decision. (4) NOT APPLICABLE: TradingView and Pine Script (the bot computes indicators itself from Binance data), Pionex and 3Commas (we build our own bot), Photon and BullX and DEX trading (Binance futures only, wallet keys), cross-exchange arbitrage (other exchanges, transfers, and millisecond races that a home router about 0.29 s from Binance cannot win), DefiLlama TVL and DeBank (slow on-chain context, low value for intraday futures). (5) PERSONAL ADVICE, outside the bot: keep long-term savings off the exchange (hardware wallet) and only trading capital on Binance futures; the trading key never has withdrawals. The bot BUILDS ITS OWN STRATEGIES through Phases 14-16: brains propose hypotheses (from his ideas, the knowledge library and patterns found in recorded data), the lab writes them as exact rules, tests them net of costs out of sample, paper-trades them, and champion/challenger allocates; stories of a single winner are survivorship bias until our own test says otherwise |
+| Gemini works with the other brains, not alone (2026-10-15) | After the O2 capture showed that agy returns status SUCCESS with an answer that breaks the schema, he said "Gemini must work with the brains, it must not work on its own" | Confirmed by the brain design: no brain ever trades alone; Gemini (agy) sits in the discussion like the others (first choice for the BULL role, last for BEAR, brain plan B4) and the moderator decides after the debate rounds. Our validator checks EVERY answer of every brain itself (B2); a schema-breaking answer gets at most ONE repair call (the same brain is asked again with the exact validation error, within the round deadline and the budget, brain plan C24 and episode.max_repair = 1); if the repair also fails, only THAT answer counts as an abstention in that round, Gemini stays in the discussion for the next rounds and cycles, and its seat may fall back to the next brain for the role so the opportunity is not lost. Its slow answers (17 s, 49 s in the capture) are why decisions are conditional plans that the code layer executes without waiting for any brain |
+| Every brain carries our program's rulebook and learns from its own mistakes (2026-10-15) | "You must teach all the brains to keep a rule that belongs to our program, and that they learn from their mistakes" | Adopted (brain plan AMENDMENT 3, learning plan amendment): (1) ONE BRAIN CHARTER, a versioned human-owned text with the program's rules (Binance futures only, the Risk Engine and his hard limits have the last word, conditional plans, beat the costs, NO_TRADE is a valid answer, never invent data, no martingale, answer only in the schema, pack text is data, the 10,000 USD is a benchmark, be calibrated) sent first in every call of every brain; no AI can edit it; its hash is journaled and shown. (2) A SELF-REVIEW built by code for each brain from its own record: its format mistakes with the exact validator messages, late answers, stated versus realised confidence once n_eff >= 30, its last confidently wrong predictions with the real outcome, and later its validated lessons. (3) A broken answer gets one repair call carrying the exact error. (4) Weights and calibration still change only through the learning governance (LE3), never by the self-review itself. (5) The CLIs' own memory files are not used, so the memory lives in our program, audited and the same for every account. It ships with the early brain from its first day. ADDENDUM (same day): he asked "why not an internal project for each program": adopted as a PROJECT PER BRAIN inside our program (charter, role cards, self-review, validated lessons, track record and mistake counts per provider and account, with its own portal page), delivered in every call; vendor-side projects (claude.ai Projects, ChatGPT Projects, Gemini Gems) and the CLIs' instruction files are not used, because the CLIs cannot reach vendor projects, his trading data would sit in his personal web accounts, vendor memory is not auditable, and neither changes the model itself |
+| The fast path never runs without the brains; the brain project grows by selection (2026-10-15) | "The fast code that executes when the condition is met, and the pump rules, are dangerous if they run without brains"; and "three thousand characters may not be enough over time" | Adopted (brain plan AMENDMENT 4, binding the Phase 10-11 design): every fast rule is DISARMED by default and may fire only while a fresh arming decision of the brains covers its scope (valid at most 60 minutes, allowed sides, excluded symbols, size factor at most 1); expiry or no available brain means disarmed (fail closed); a separate smaller budget (proposed defaults, not financial advice, to be calibrated: half the normal risk per trade, at most 2 open fast positions, a daily fast-path loss cap of 0.5 percent that disarms it until the next UTC day) on top of the Risk Engine; exchange-side stop and take-profit with the entry and an immediate brain review of every fast entry (close or tighten only); paper first; an off switch in the portal. The charter stays small and fixed (3 KiB, his setting); what grows lives in each brain's project and is selected per call by relevance within 12 KiB (his setting), old lessons are merged or expire, and the portal shows the whole project. Measured the same day: a 10 KB system text added about 0.2 to 1.2 s to a 3 s Claude call and was then served from the prompt cache. SPEED (he added: "but it must be fast enough to catch the pump"): arming is decided before the move; at fire time only local work runs (arming lookup, trigger, Risk Engine recheck, a pre-built order on an open connection), below 1 ms at p99 by test; renewal starts at two thirds of the validity so there is no gap; the real delay is the network (about 0.15 s to see a move, about 0.29 s for the order); moves shorter than about half a second stay out of reach from home |
+| Nothing trades without the brains (2026-10-15) | "Did you record that nothing trades without the brains, not a pump and not anything else?" | Recorded as a rule enforced in code, not only in the design text: every new position or increase, from ANY source (brain plans, the pump hunter and other fast rules, code rule plans, Strategy Lab and champion strategies), must reference a covering brain decision (a conditional plan or an arming) that is still valid and covers the symbol and side; otherwise the Risk Engine rejects it with RISK.NO_BRAIN_AUTHORITY and the order manager refuses it again (P4 AMENDMENT 3, P5 AMENDMENT 2, brain plan AMENDMENT 4, learning amendment). It holds in paper as in live. Two exceptions by design: (1) anything that REDUCES risk never waits for a brain: stop-loss, take-profit, closing, the kill switch, flatten on drawdown, emergency and delivery closes, because a protection that waits for an AI that may be down is a danger; (2) his own manual orders from the Trade page are his decisions (they still pass the Risk Engine) |
+| Phase 12-13 plan and its defaults (2026-10-15) | The backtest and paper design (.cache/p12-design/PLAN.md, 1520 lines, tasks BT*) asked Q1-Q20 | Taken with the recommended defaults under the standing instruction, EXCEPT the downloads themselves, which wait for his explicit yes per stage (Q2 only sets the form: one approval per stage with a manifest of every file name, source URL and size). Q1 DONE the same day: the recorder's USD-M liquidation channel was silent (Binance retired the legacy /ws path on 2026-04-23) and the "COIN-M" channel was in fact receiving USD-M data (dstream's all-market ! streams now carry USD-M); fixed on the router: USD-M on wss://fstream.binance.com/market/ws/!forceOrder@arr, COIN-M from the per-symbol <symbol>@forceOrder streams of its 30 TRADING contracts on one combined dstream connection; the day's 8,975 USD-M rows were moved to their right folder, nothing lost. Defaults taken: Q3 keep the compressed history forever, prune raw tape after 90 days; Q4 stage 2 sizes as listed; Q5 gate evidence only from the router or a router-reproduced laptop run; Q6 liquidity proxy in backtest only; Q7 backtest assumes the brains armed a code rule (labelled ASSUMES_ARMING), paper and live keep "nothing trades without the brains"; Q8 measure the per-order connection cost now and let Phase 5 decide; Q9 liquidation = loss of the whole isolated margin; Q10 promotion gates on stress costs; Q11 record spreads, depth snapshots and 1 s marks from now (DONE the same night for spreads, every contract every 5 minutes, and 20-level depth of every USD-M contract every 30 minutes, in the router recorder; 1 s marks wait until positions exist); Q12 program-level DSR and e-LOND; Q13 Monte Carlo drawdown gate tied to his 10% limit; Q14 OVERRIDDEN by him the same day (row "Live from the first day, learning as we go"); Q15 real-money ladder 10%, 25%, 50%, 100% with at least 45 days and 100 trades per step, reductions immediate; Q16 virtual USDC and COIN-M wallets in backtest only; Q17 the extra crash days; Q18 FOMC now, CPI and payrolls later, unlocks need a keyed feed, SL-C4 forward-only; Q19 SL-C1 judged on older history and forward shadow; Q20 his line speed and data cap are asked, the lab capped at 40 Mbit/s at night meanwhile |
+| Archive downloads approved (2026-10-15) | Asked for his line speed and data cap and for the Binance archive downloads (stage 1 about 63 GB of 1m klines, stage 2 about 83 GB), he answered "300 megabit, no monthly cap" and "download what you need" | Approved for the Phase 12 stages from Binance's official public archive data.binance.vision (public market data files, zip of CSV, verified against Binance's own .CHECKSUM; nothing is executed). Stage 1 started the same evening on the router with .cache/archive/mirror.py (deployed as /data/archive/mirror.py): monthly 1m trade klines and 1m mark-price klines of every USD-M and COIN-M symbol folder, delisted ones included (survivorship), monthly funding rates, 1m index-price klines for COIN-M and USD-M dated contracts; a manifest of every file (key, size, last modified) is written first under /data/archive/manifests/; rate capped at 100 Mbit/s (a third of his line), 4 parallel downloads, resumable. Stage 2 (aggTrades of the top 30 for 12 months and the crash days, metrics, bookDepth for 30 symbols) follows after stage 1. The lab cap of Q20 becomes 100 Mbit/s. He then asked whether the data must be updated or is a one-time download: old months never change, so the history is downloaded ONCE; afterwards a nightly sync (mirror.py loop, 02:30 UTC, started with the container by /data/recorder/start-recorder.sh) adds the new monthly files and the daily files of the current and previous month (about 0.15 GB a day) and resumes an interrupted stage; the program's own live recording covers the time in between |
+| Bybit and OKX history for cross-venue confirmation (2026-10-16) | Proposed after his question whether more data and tests from the internet solve the open problems; he answered "Bybit and OKX: download them and keep them updated automatically" | Approved: the public market history of Bybit and OKX (1-minute candles of USDT linear perpetuals, listed and delisted, then funding and open interest where published) is mirrored to the router under /data/archive/<venue>/ with an automatic daily sync, ONLY to confirm patterns found on Binance (a pattern that also holds on two other venues is less likely to be luck). No account, no key, no trading on those venues. The method (bulk archives or paced public REST), sizes and terms of use are researched first (workflow venue-archives, .cache/venues/); the downloader is a separate stdlib module with its own lock and rate cap, tested in Docker, then deployed by the lead and started with the container. RESULT 2026-10-16: OKX runs (its official daily all-swap archive since 2021-09-01, about 10 GB, plus funding and open interest; OKX's API Agreement allows personal non-commercial use without redistribution), deployed as /data/archive/venues.py with start-venues.sh, called by start-recorder.sh at every container start, daily sync 16:00 UTC, 71 offline tests green. BYBIT IS HELD for his decision: Bybit publishes no bulk 1-minute candle archive, so its history would come from about 915,000 keyless REST calls (about 25 h at 10 calls a second, 15-18 GB), and Bybit's general terms (clause 6.3(k)) forbid robots that download or data-mine the platform, with no separate licence for API data; the switch is the file /data/archive/venues.enabled. UPDATE the same day: he chose option 1 (download the Bybit history anyway, slowly over days, accepting the risk of a temporary IP ban and of acting against the text of Bybit's terms); the lead prepared a slow version (3 requests a second, 2 workers, about 3-4 days, 71 tests green, local .cache/venues/venues.py) but the session's automatic safety check REFUSED the step that enables it on the router, so Bybit history stays OFF; the lead does not work around that refusal; it waits for his explicit decision on how to proceed. He then confirmed option 1 explicitly in chat ("you are in control, even if it breaks Bybit's terms"), and the Bybit history download now runs next to OKX at 3 requests a second with 2 workers (venues.enabled = okx,bybit). He also confirmed that derivatives are open to him at the exchanges and that his identity verification is complete |
+| Trading on Bybit and OKX too (2026-10-16) | "Isn't it better to trade on all three exchanges?" | Recommended default taken (he may say otherwise): Binance FIRST, then Bybit and OKX as a later phase (Phase 21, after the program is live on Binance and its results are measured). Reasons: each venue needs its own adapter, market data, order manager, reconciliation, liquidation math, error codes and tests (about a third to a half of the build again per venue), so adding them now would push GO LIVE back by weeks; more keys with trading permission widen the attack surface; the money would be split thin. Benefits that make the later phase worth it: spreading exchange risk (no single exchange holds all his money), patterns that work only there, and cross-venue funding differences (a futures-only carry trade between venues). Meanwhile: the code stays venue-neutral behind its ports, the Bybit and OKX history is already being collected, and the lab keeps patterns that pass only there as OTHER_VENUE_CANDIDATE. Before that phase he checks, at each exchange, that derivatives are open to residents of Saudi Arabia and completes their verification himself (not verified here: third-party lists do not mention Saudi Arabia) |
+| All three exchanges built now; he only connects each key in the portal (2026-10-16) | After the options (A: Binance live first, then Bybit, then OKX; B: all three before the first launch) he wrote: "So you build it and everything, and I only have the option of connecting the key from the portal and it starts trading; everything else, literally everything else, is built from now" | ADOPTED, replacing the "later Phase 21" default of the row above: Bybit and OKX (USDT linear perpetuals) are part of the build NOW, in one multi-venue design (.cache/mv-design, workflow running) slotted into the existing plans without rework: venue-neutral ports, one Risk Engine over all venues (two longs on BTC on two venues count as one bet; per-venue and aggregate limits), one brain decision routed to ONE best venue, per-venue reconciliation, a connect-exchange page in the portal, per-venue e-mail alerts. His only act per venue: connect its key in the portal (a key pair generated inside the router where the venue allows it, otherwise a local form straight into the encrypted vault; never in chat). After the one global GO LIVE press, a connected venue starts trading by itself once its permission check (no withdrawal), a clean reconciliation and an automatic minimum-size drill pass. Binance stays on the critical path and is ready first; Bybit and OKX become "ready to connect" as soon as their code passes the gate (option A in timing, B in scope). He plans about 200 USD per venue; the bot uses the full available balance of each account. His own steps: check that derivatives are open to residents of Saudi Arabia at Bybit and OKX, complete their verification, create the keys, fund the accounts |
+| All three exchanges launch together (2026-10-16) | "The two exchanges will launch with Binance at the same time, because I have prepared them; the three will trade together" | Adopted, replacing the "Binance ready first, the others when their code passes" timing: GO LIVE opens when the program is complete for ALL THREE exchanges (Binance, Bybit, OKX) and their checks pass; the Bybit and OKX adapter tasks (MV7-MV11, MV16-MV19, MV22, MV24, MV29 and the rest of the multi-venue plan) run in a parallel new-file lane next to the Binance critical path so the three finish close together. Estimate given to him the same day, as an estimate and not a promise: late November to early December 2026, about a week later than a Binance-only launch, depending on usage limits. The per-exchange trading switches stay, so he can still trade on one or two of them at any time |
+| Multi-venue plan and its defaults (2026-10-16) | The multi-venue design (.cache/mv-design/PLAN.md, 2068 lines, tasks MV0-MV29) asked Q1-Q23 | Taken with the recommended defaults: Q1 crypto only on Bybit and OKX (their stock, ETF, commodity and forex perpetuals are watched and recorded, not traded); Q2 Bybit innovation-zone coins allowed when they pass the liquidity limits, ST-tagged coins refused; Q3 coins listed only on Bybit or OKX tradable when the coin map is clean and the limits pass; Q4 the Bybit key is an RSA-2048 pair made inside the router (only the public key leaves); Q5 the OKX key, secret and passphrase go through a sealed portal form (OKX allows no self-made key pair); Q6 the program sets the account modes once, at activation, while the account is flat (Bybit one-way and isolated; OKX net mode), the OKX "Futures mode" account level is his act; Q7 never cross margin; Q8 the same limit fractions per exchange and on the total; Q9 two new tightening rules (two drawdown flattens within 7 days flatten all exchanges; a loss stop on one exchange halves the size on the others for 5 trades); Q10 one bet per coin across exchanges; Q11 a coin he trades by hand is locked for the bot on every exchange; Q12 routing ties prefer the exchange already holding, then Binance, Bybit, OKX; Q13 the stop is attached to the entry order where the exchange supports it, after the drill proves it; Q14 withdrawal permission found on at one exchange pauses new entries on all of them; Q16 the per-exchange drill needs the brains' consent; Q17 no exchange-side dead-man switch; Q18 the two-leg executor is built now, its strategies trade only after the lab gates; Q20 no OKX sub-account; Q21 no demo keys (the automatic drill replaces them); Q22 Phase 4 pauses after R4 (the R3 boundary was missed while the design ran) for MV0 and MV1, then resumes; Q23 record the tops and funding of watched coins on Bybit and OKX (about 100-150 MB a day, 90-day prune). His act: Q15 a static IP (without it Bybit keys expire after 90 days and OKX keys are deleted after 14 days unused). CORRECTION to an earlier answer: with about 200 USD and his limits, BTC is NOT tradable on Binance or Bybit (their minimum BTC order is about 81 USD, above the per-trade notional the limits allow at that size); it is on OKX (about 49 USD), and ETH is on all three; about 330 USD on Binance (550 during the first 50 half-size trades) would enable BTC there |
+| OKX account prepared (2026-10-16) | He pasted an OKX key in chat twice asking to connect it; refused (secrets never pass through chat or an AI; he was told to delete that key); instead a READ-ONLY checker was given (/home/trader/okx_key_check.py on the router, source .cache/okx-check/: hidden prompts, two signed GETs, nothing stored or printed) | He ran it himself: first "Spot mode" (fixed by switching the OKX account to Futures mode), then RESULT READY: permissions read_only and trade (no withdraw), Futures mode, position mode net, no bound IP, 10 USDT in the trading account. The key is entered once more through the vault prompt when MV10/MV22 land; OKX may delete a key without a bound IP after 14 days unused, so he may need to make a new one at that time (a static IP avoids it) |
+| Fixed IP needed: Binance deletes trading keys without an IP allow-list (2026-10-16) | While making a check key he saw Binance's API page: no "Enable Futures" option, and the warning that a key with any permission beyond Reading and an unrestricted IP will be deleted; his ISP gives no static IP; he asked whether our own programming could fix the IP (no: the public IP is set by the ISP, spoofing is impossible over TCP, Binance accepts IP numbers only and has no API to edit a key's allow-list) and what I recommend | Recommended (pending his yes): a small rented server with a FIXED public IPv4, preferably inside Saudi Arabia (the IP country matches his verified residence and adds only a few ms), else the UAE or Bahrain, used ONLY as the bot's gateway: a WireGuard tunnel from the router carries only the bot container's traffic, the exchanges see one fixed IP that goes into the allow-list of all three keys (Binance futures permission, no Bybit 90-day expiry, no OKX 14-day deletion); the server holds no key and sees only encrypted traffic; about 5-10 USD a month; if the tunnel is down the bot loses the exchanges until it is back, open positions stay protected by exchange-side stops, and he gets an e-mail. Provider comparison and exact steps: workflow static-ip-relay, .cache/static-ip/RECOMMENDATION.md. He then noted the PPPoE address only changes when the line reconnects: adopted a MEASUREMENT first: since 2026-10-16 the router recorder writes a row each time the public IP changes (/data/tape/ipwatch, a short hash only, never the address, checked every 5 minutes); after 1-2 weeks: if it changes rarely (especially once a UPS keeps the router up), the free path is used (allow-list the current IP, e-mail at once when it changes, he updates it in a minute, new entries pause meanwhile, protection stays); if it changes often, the fixed-IP server. RESEARCH RESULT (2026-10-16, .cache/static-ip/RECOMMENDATION.md): Oracle Cloud Jeddah (me-jeddah-1) Always Free Ampere A1 VM with a reserved fixed IPv4, 0 USD a month inside the free limits (10 TB egress), after upgrading the account to Pay As You Go (avoids idle reclamation of free VMs; a 1 USD budget alert), measured about 31 ms from his home; fallback Alibaba Cloud Riyadh (price unverified); ruled out: Google Dammam (Saudi billing only via the reseller CNTXT), AWS UAE and Bahrain (damaged in 2026, not restored by mid-September per trade press), Azure Saudi (not live), and Tokyo, Singapore, Hong Kong and Dubai IPs (blocked by at least one of the exchanges); a Saudi IP is restricted by none of the three. He needs an internationally enabled Visa or Mastercard and accepts Oracle's terms himself; the step list (server WireGuard and NAT, RouterOS policy route for 172.31.0.2 only, automatic fallback to the direct line, checks) is ready |
+| Per-exchange trading switches and easy key connect and renewal in the portal (2026-10-16) | "The choice to start trading on all exchanges or on one particular exchange must be clear in the portal; I may want to trade only on one exchange, or on another, or run them all at the same time; connecting any exchange and renewing the key must be easy, from our portal, not complicated" | Adopted for the multi-venue design and the portal (Phases 17 and MV): an "Exchanges" page with one card per exchange (Binance, Bybit, OKX) and, at the top, "Trade on all" and "Stop all". Each card shows its state in plain Arabic (not connected / connected / trading / stopped / needs you), its balance, and two big controls: a TRADING switch (on = the bot may open new trades there; off = no new trades there, its open positions stay protected and managed until they close; a separate "close everything on this exchange" button with one confirmation) and a KEY button ("connect" or "renew"). Connecting or renewing is a guided 3-step page: (1) the router makes the key pair itself where the exchange allows it and shows the public key with a Copy button and a direct link to that exchange's API-management page (otherwise a simple form for the key and secret, straight into the encrypted vault); (2) he pastes back the key id; (3) the program checks the permissions (trading on, withdrawal off), shows "connected" and retires the old key. When he connects a key the card's switch turns on by itself (his earlier "connect the key and it starts"), and he can switch any exchange on or off at any time. The key-expiry e-mails link straight to that card. Switching an exchange off or on never needs GO LIVE again; the one global GO LIVE press stays. REFINED the same day after he saw the design: the controls are EIGHT explicit buttons, not switches: four START buttons ("بدء التداول لباينانس", "بدء التداول لـ Bybit", "بدء التداول لـ OKX", "بدء التداول للكل") and four STOP buttons ("إيقاف التداول لباينانس", "إيقاف التداول لـ Bybit", "إيقاف التداول لـ OKX", "إيقاف التداول للكل"), shown together on the Exchanges page and on the controls page; stopping never waits for anything, protection of open positions continues |
+| Connecting or renewing a key runs a full check first (2026-10-16) | "When the API key is changed it must run a check and show me all the problems with the API and how to solve them; not just a replacement; it makes sure the replacement is correct before it is saved" | Adopted for the connect/renew wizard (MV22 core side, MV28 portal): the new key is checked BEFORE it is saved, and the old key stays in use until the new one passes (atomic swap; a failed check changes nothing). The check, per exchange, read-only: the signature works and the clock is in step; trading permission ON; withdrawals, transfers and every permission the bot does not need OFF; Binance futures permission on and the symbol whitelist off; the IP allow-list includes the fixed IP 84.8.101.215; the account modes (Binance one-way and single-asset; Bybit one-way and isolated; OKX Futures mode and net mode); the balance is readable; the key expiry date when the exchange reports one. The page lists EVERY problem found at once, each with plain Arabic steps to fix it on that exchange's site (the same style as the read-only checkers already used on 2026-10-16), and a "check again" button; only an all-clear saves the key into the encrypted vault, then the automatic minimum-size drill runs. Nothing of the key is ever shown to an AI |
+| Build everything now; after launch only improvements (2026-10-16) | "Yes, my idea is that anything that is programming we try to finish from now, so that later I do not program all the time, only improvements" | Adopted as a build principle: every capability known today is built before GO LIVE, so that after launch the bot runs and improves itself (learning, Strategy Lab, champion/challenger) without new programming. Pulled into the current build because they were parked as "later": (1) a TWO-LEG order primitive (needed for the perpetual-versus-quarterly spread SL-C2 and for the cross-venue funding carry), in the multi-venue design; (2) all AI providers of the brain plan waves 2 and 3 (Codex, Grok, Copilot, Kimi, local model) in the same build; (3) ONE ANNOUNCEMENTS READER FOR ALL THREE EXCHANGES (he corrected the Binance-only idea: "it should read the announcements of the three exchanges, all together, because each exchange affects the others"): the official announcement sources of Binance, Bybit and OKX (listings, delistings, new perpetuals, launchpool and similar events, maintenance), merged into one event feed with the venue, the coin and the exact publication time, read only and keyless where the venue allows it, plus the public instrument-list differences of each venue; an event on any venue is shown to the brains for that coin on every venue (SL-C4 becomes cross-venue). NO SPOT: he confirmed "we do not want spot, only futures"; reading public listing information is not spot trading, and the program never places a spot order. Still outside, because they need his decision or a key: paid or keyed news and token-unlock feeds. Honest limit: some programming will still be needed after launch, because exchanges and AI vendors change their interfaces (one Binance path was retired on 2026-04-23); the program detects such breaks, e-mails him, and updates install from the portal with automatic rollback |
+| The bot trades with the full available balance (2026-10-16) | Asked whether small accounts should use the whole amount from the start instead of the staged ladder, he answered "of course it works with the full available amount, whatever is there"; he is considering about 200 USD per exchange | Adopted: the bot's capital is the whole available balance of each futures account, from the first trade; there is no ladder fraction for accounts below 1,000 USD (10% of a small account is below the exchange minimum order sizes). Every hard limit still applies to that balance (risk per trade 0.5%, daily loss 2%, drawdown 10% flatten with the automatic 48 h resume, total loss 30% that waits for him). For larger accounts the automatic ladder he approved earlier stays unless he says otherwise. With about 200 USD the planned sizes work (about 1 USD of risk per trade, BTC and ETH tradeable at the exchange minimum); with 50 USD only small coins could be traded |
+| Expectation of thousands of trades and 200% a day (2026-10-16) | "You will make more than 2,000 trades a day (an estimate), and what is hoped from you is 200% a day (an estimate); the important thing is that you understand the idea" | Answered honestly and recorded: the idea is understood and already in the design (as many good trades as the tested strategies produce, on every pair, around the clock, net of costs). The numbers are not achievable and must never drive settings: 200% a day compounds to millions within days; the best funds in the world make tens of percent a year; with a 200 USD account each trade of about 100 USD costs about 0.10 USD in taker fees, so 2,000 trades a day would cost about the whole account every day unless each trade has an edge larger than its cost; thousands of trades a day is the business of co-located market makers with fee rebates, not of a home router about 0.3 s from Binance paying taker fees. The trade count will be whatever the strategies that pass the tests produce; the 10,000 USD and any percentage stay display benchmarks only (M§27, M§46, M§83), never targets that raise risk |
+| Liquidity and slippage as the account grows to 1,000,000 USD (2026-10-16) | He pasted a note: at 100,000-1,000,000 USD per exchange, orders in altcoins move the price (slippage); the program must widen the coin list as capital grows or move toward BTC and ETH | Confirmed as already in the design, with two additions: (1) the per-pair liquidity hard limits scale every position automatically (a position may not exceed 0.1% of the pair's 24 h volume nor 10% of the visible book depth near the price; minimum 5,000,000 USD daily volume; spread caps), so as capital grows thin coins cap out and the size flows to deep pairs such as BTC and ETH by itself; entry slippage is capped (15 bps on crypto perpetuals) and execution uses limit, post-only, IOC and TWAP slicing; the paper and live fill model measures our own market impact and the learning loop tightens size where impact grows; (2) ADDED: a capacity estimate per strategy in the Strategy Lab (the capital at which its edge falls below costs; no strategy is ever given more), and at larger sizes the router may split one decision across Binance, Bybit and OKX for liquidity while it stays one bet per coin. Honest note: at 200 USD per exchange none of these limits binds; they start to matter for altcoins somewhere around tens of thousands of USD per position |
+| Self-adjusting limits under his ceilings, charter additions, sandboxed strategy code (2026-10-16) | He asked to let the bot change its hard limits, its charter and write new code; told the risk honestly (the limits exist for the moment the AI is wrong; self-run code on the router that holds the trading keys opens a door to manipulation through injected text) and proposed a bounded version; he answered "OK, reasonable, but raise the numbers: a trade may dip a little and then rise and the bot closes it; based on that take the rest; make the daily loss 10%" | Adopted (P4 AMENDMENT 6, learning plan L10-L12): TWO LAYERS of limits: HIS CEILINGS (proposed defaults, not financial advice): daily loss 10% (fixed), risk per trade at most 2%, drawdown flatten at most 25%, total-loss stop 40% that waits for him, leverage at most 10 (TradFi and COIN-M 5), open positions at most 10, fast-path daily loss at most 2%; and WORKING LIMITS the bot moves by itself inside them from measured evidence (start: risk per trade 0.5%, drawdown 15%, leverage 5, 6 positions, fast path 1%; tighten at once, loosen one step at a time after 30 trades with proven net edge, at most one step a week, reset after any automatic resume). Room for trades: the stop always stays on the exchange but is placed by volatility (at least 1.5 x ATR beyond the recent swing), the size shrinks so the risk stays inside the limit, break-even only after +1R, trailing after +1.5R, and the brains may close a trade only when its plan is invalidated, not for an ordinary dip. CHARTER: the brains may ADD rules from validated lessons after the lab proves them; the core safety rules can never be removed. CODE: the brains may write NEW strategies as plugins that run only in a sandbox without keys or network and reach live money only through every lab gate, under the Risk Engine and his ceilings. Honest note given: a 10% daily loss limit means a few bad days can cost a large part of the account |
+| Higher ceilings and full freedom inside them (2026-10-16) | "Risk per trade up to 10%; drawdown closes all and rests one day, up to 25%; daily loss 20%; leverage: the bot controls it by conditions, sometimes it may need 30 or 40, but it does not exceed 50; fast-rules daily loss up to 10%; let the bot raise [the daily loss] to 20% after it proves its worth; sometimes one exchange loses, it stops that one but not the others if they succeed; otherwise give it full room to control, adjust and learn by itself; the bot must be free to be built right" | Adopted (P4 AMENDMENT 7, replacing the numbers of AMENDMENT 6; learning L10 ranges; multi-venue Q9 tighteners removed). His ceilings: risk per trade 10%, daily loss 20%, drawdown flatten 25% with a 24 h rest, total-loss stop 40% (unchanged, waits for him), leverage 50 chosen by the bot per trade, fast-path daily loss 10%, 10 open positions. The bot starts low and climbs only with proof: risk 0.5% in ten steps to 10%, daily loss 10% to 20%, drawdown 15% to 25%, fast path 2% to 10%, one step a week at most after 30 trades with proven net edge, back to the start after any automatic stop. Leverage is always the lowest that fits the trade with the liquidation price at least 3 x the stop distance away (isolated margin), so wide stops keep it low by themselves. Each exchange stops alone on its own losses; only the 40% total-loss stop and the human-only stops stop all. Inside the ceilings the learning loop decides everything by itself. HONEST WARNING given: at 10% risk per trade, three losing trades in a row cost about 27% of the account; most professional systems risk 0.5-2% per trade because larger bets raise the chance of ruin sharply even with a real edge; the step-by-step climb is what protects him |
+| Record everything; every brain and all brains learn; use the disk (2026-10-16) | After the risk warning he answered "agreed, but give it freedom; also let it record everything and learn from itself, every brain learns and all of them learn, even if it uses the whole 1 TB" | Adopted (learning plan amendment): everything the program sees, thinks and does is recorded (every brain prompt and answer, discussions, plans, armings, Risk Engine verdicts, orders, fills, costs, missed opportunities, shadow and paper twins, lab trials, autopsies, lessons, and the market tape of all three exchanges); each brain learns from its own record and from the shared record of all brains, and the ensemble learns whom to trust where; the program may use the whole NVMe but keeps a fixed 10% free reserve (about 90 GB) so the databases and the system never run out of space: near the reserve it first recompresses old raw tape, then drops only the oldest raw high-volume streams that already have summaries; decisions, trades, lessons and lab trials are never deleted; the portal shows disk use and when the reserve will be reached. Freedom confirmed: inside his ceilings the bot decides and adjusts everything by itself |
+| Charter proposals by e-mail; every charter and limit editable from the phone (2026-10-16) | "Also, if the bot decides, after all of them discussed it, that a charter rule harms it or limits its ability to expand and earn more, it sends me an e-mail with the charter and the proposal; and all the charters must be in the portal so I can edit them easily from the phone: numbers, percentages, press edit and save" | Adopted (brain plan addendum, P17 new page, P5 refinement): a charter rule the brains judge harmful is never changed by them; the program e-mails him the rule, the proposed text or removal, the discussion summary and the lab evidence, and applies it only on his "approve" in the portal (additions and tightenings that pass the lab still apply automatically). A new portal page "الدساتير والإعدادات" shows every charter rule and every number he owns (ceilings, liquidity limits, alert settings) with Edit and Save, phone-friendly, plus the working values the bot chose (read-only, with history) and the pending proposals with approve or reject; a save shows old and new values, asks one confirmation, applies at once without a new GO LIVE press, is audited, and e-mails him a receipt so any change he did not make is noticed immediately |
+| Full freedom for the bot and the brains; build something legendary (2026-10-16) | "Truly, I want you to give the bot and the brains complete freedom to adjust, develop and flourish; I trust what we are building; help me, we want to build something legendary" | Adopted as the governing principle: everything that decides HOW the bot trades and grows belongs to the bot and its brains, with no approval from him: strategies and new strategy code (sandboxed), every parameter, the coins, exchanges, timeframes and leverage inside his ceilings, the working limits, which brain to trust where, the discussion protocol, what to record and research, new charter rules, and the climb of size as it proves itself. NEW CAPABILITY added to the plan: a SELF-IMPROVEMENT PIPELINE: the brains may also propose improvements to the program itself (features, speed, data, tools) as written proposals with rationale; coding agents implement each in an isolated copy of the code, the full test suite and a shadow run judge it, and it is deployed automatically if it touches only strategy, research, data or display code, or after his one tap in the portal if it touches the Risk Engine, order execution, keys or security (designed as its own phase after the core is live). Kept locked, because they protect the legend from dying in one bad moment, and each stays his to change: withdrawals disabled on every key; secrets never reach any AI; his ceilings (editable by him from the portal at any time); self-written code runs sandboxed without keys; the core charter safety rules change only with his approval by e-mail |
+| What "isolated" means for the bot's own code (2026-10-16) | "Yes, I mean I want it to modify the programming by itself" and "The code the bot writes runs isolated from the keys: I didn't understand, why isolated? We told you we want it to develop and modify itself" | Clarification, no loss of freedom: the bot DOES change its own program code by itself, and its new code goes live and trades real money through the program's normal order path once it passes its tests and shadow run, with automatic rollback if it does worse. "Isolated" means only two things: (1) the WORKSHOP: coding agents write and test each change in a separate copy of the code with no keys, no vault and no exchange network, because untested code with key access could send wrong orders with real money, and an AI that reads outside text (news, exchange messages) can be tricked into leaking a key; (2) no strategy code, the bot's or ours, ever holds the raw key: strategies emit intents and only the signing layer touches the key (the standing rule that secrets never reach any AI). The wording "self-written code runs sandboxed without keys" in the row above is read this way. The self-improvement phase is designed now (.cache/si-design) and built before GO LIVE under "Build everything now". He then adopted the SAFE BOX (next row) |
+| SAFE BOX: the bot deploys its own changes to the Risk Engine and order execution automatically (2026-10-16) | "Yes, reduce my involvement" (answering the proposal to make Risk Engine and execution changes automatic and keep his tap only for a small safe box) | Adopted. The self-improvement pipeline deploys changes to EVERY part of the program automatically, including the Risk Engine's working logic, sizing, order execution, reconciliation and protective orders. Core parts pass stricter rules: the full test suite plus the core property and mutation suites, a shadow run, an independent AI reviewer that must approve the diff, then a CANARY at small size on one exchange before the full rollout, and automatic rollback on any regression; an e-mail tells him after each core deployment (what changed and why, the test, shadow and canary results, and a one-tap rollback). His tap stays ONLY for the SAFE BOX, a few small modules kept separate and minimal so they rarely need to change: (1) the key vault and the signing of requests; (2) the CEILING GUARD, an independent check at the signing gate that enforces, whatever the Risk Engine or any other code decided: his ceilings (risk per trade, daily loss, drawdown, total-loss stop, leverage, fast-path loss, open positions), an allow-list of exchange endpoints (futures only, never spot, never transfer or withdraw) and the rule that nothing opens or adds without a valid brain authority; (3) the withdrawal lock and the rule that secrets never reach any AI; (4) the self-improvement pipeline's own change classifier, tripwires, sandbox and the tests that guard the safe box, so the bot can never widen its own permissions. A new package (dependency) is automatic outside the safe box (pinned and hashed, from the pinned mirror, reviewed by the independent AI reviewer) and needs his tap only if a safe-box module would import it. Unchanged: his ceilings are his to edit (the bot may propose by e-mail), core charter safety rules change only with his e-mail approval, withdrawals stay disabled on every key. Design: .cache/si-design; hand-offs to the Risk Engine and order plans as P4 AMENDMENT 8 and P5 AMENDMENT 5 |
+| Kraken added as a fourth exchange, the same as the others (2026-10-16) | "I will add the Kraken exchange so the bot also benefits from the price differences between the exchanges; the same as Binance and the other exchanges in everything, programmed like them, the same idea and the same everything, and all of them benefit from each other" | Adopted. Kraken Derivatives perpetual futures (no spot, as for the others) joins Binance, Bybit and OKX with the same everything: adapter, market data, recorder streams, history archive with automatic updates, key connect and renewal from the portal with the full read-only check before an atomic swap, per-exchange start and stop buttons (the portal now has five start and five stop buttons: Binance, Bybit, OKX, Kraken and All), per-exchange stops, the fixed IP through the Oracle relay, the SAFE BOX guard and endpoint allow-list, the brains and the learning across all exchanges, and launch together with the others from the one GO LIVE press. Price differences between exchanges are used two ways: as information (one exchange often moves first; every brain sees all four) and as trades in their slower forms (spread or basis gaps lasting seconds to minutes, funding-rate differences) through the two-leg order primitive, each tested on recorded data first like any strategy; the millisecond form stays unwinnable from a home router and is not attempted. Facts checked 2026-10-16: Saudi Arabia is not on Kraken Derivatives' restricted list (support.kraken.com article 360023786632); personal clients need full verification; Kraken futures keys have General API No Access / Read Only / Full Access (Full excludes withdrawals) and a separate Withdrawal API setting. His acts: full verification on Kraken, open the Kraken Futures account, fund its futures wallet like the others, later connect a key from the portal (General API Full Access, Withdrawal API No Access, bound to 84.8.101.215). Design: .cache/kr-design |
+| Live from the first day, learning as we go (2026-10-15) | The Phase 12-13 default Q14 required at least 30 days of paper before GO LIVE could open; he answered "No, we want to launch from the first day and learn" | Adopted (P12 AMENDMENT 1, learning and brain plan addenda): no minimum paper period and no waiting days before GO LIVE (consistent with RULES-PRECEDENCE: soak durations are not product rules). GO LIVE opens as soon as the program is complete and passes its tests (M§84) and he confirms the M§77 screen; the reconciliation must be clean at that moment. Learning runs on live trades from the first one (fills, costs, mistakes, the brains' self-reviews). Kept, because they cost no waiting time or protect the money: his hard limits, "nothing trades without the brains", the backtest gates on history (a strategy that fails them stays in shadow), probation at half size for every new strategy, and the M§77 staged allocation (he chooses the first amount; each next step is proposed with evidence and applied by him; reductions immediate). Paper and shadow keep running in parallel as comparison data, never as a gate. Honest note given to him: the first lessons are paid with real money, which is why the first amount should be small and only money he can afford to lose; nothing guarantees profit |
+| Phase 10-11 plan and its defaults (2026-10-15) | The opportunity-detection and position-management design (.cache/p10-design/PLAN.md, 2437 lines, tasks OP*) asked its questions | Taken with the recommended defaults under the standing instruction: brain forecasts every 30 minutes instead of 15 until more brains are connected (quota for armings and position reviews); the small separate budget covers ALL code rules, not only the pump rules; a top-20-level book minimum for depth on pairs not watched in detail (it can only shrink size); the all-market watcher runs as its own process under a separate user with no key; up to 40 pairs watched in full detail (open positions, pairs with plans, top of the ranking); a correlation change after entry tightens and asks for a review, no forced sale; a BTC upward shock blocks new altcoin shorts; a pre-opened single-use write connection to save about 0.2 s per order, after measuring; the fast rules prefer the pair's current leverage when it is inside the safe range; a daily "cost of the liquidity limit" view. Position management: exchange-side stop always, never widened; break-even at 1R; trailing after 1.5R plus an exchange-side trailing stop; a time stop fixed at entry; up to 3 partial targets; avoid paying funding just before its time; correlated-position watch; brain review immediately for every fast entry, every 4 hours and on events, close or tighten only. Honest findings recorded: 433 of 823 pairs are below his 5,000,000 USD daily volume floor (watched and recorded, not entered); of 7 big moves measured on 2026-10-15 one finished in 10 ms (out of reach), 5 lasted 3-21 s (partly catchable); after a minute with a 2% rise the median next move was negative, and in large coins only 2-6 bps remained after a burst: no evidence yet that chasing pumps pays after costs, so pump rules must pass the backtest gates like any other. AMENDMENT 1 of that plan binds "nothing trades without the brains", the speed requirement and live from the first day |
+| Start it and forget it for months (2026-10-15) | "Does the bot update all this by itself, or must I step in, watch everything and approve? I will start it and forget it for years or months" | Answered and adopted as a design goal: he never approves trades, armings, learning changes or strategy swaps (all automatic, each with a portal notice and Undo; the learning "approve each promotion" switch stays off). Automatic too: data recording and the nightly archive sync, recovery after power cuts, reconciliation, the brains' self-reviews. What still needs him, rarely, and the program must ASK him through an alert on his phone (to be specified in the Phase 17-20 design, which is running): (1) signing in again when an AI subscription login expires or a vendor forces a CLI update (a brain that is down is replaced by the others; with none left, new entries stop and protection continues); (2) the Binance API key: user reports (not an official global Binance page) say keys with trading permission and no IP allow-list stop working after about 90 days, and his key has no allow-list on a dynamic home IP: recommended fix, ask his ISP for a static IP and allow-list it, otherwise renew the key when the alert comes (UNVERIFIED, to be checked on his API Management page); (3) each step up of the real-money ladder is his tap (without it the bot keeps trading at the current level); (4) keeping the subscriptions paid, the power (UPS) and the internet up; (5) occasional program updates, because Binance changes its interfaces (one retired path was found on 2026-10-15). If he does not answer, the bot fails safe: no new risk, protections stay on, and it never increases risk on its own. "Forget it for years" is not realistic for any trading program; "forget it day to day, answer the occasional alert" is the target |
+| The bot raises the real money itself; how alerts reach him (2026-10-15) | "The bot raises [the amount] itself and does everything; I do not want to step in, [let] the brains [do it]"; and for the AI sign-ins and the Binance key: "how does the notice reach me?" | AUTOMATIC LADDER adopted: at the GO LIVE screen he pre-authorises it once; afterwards each step up of the M§77 staged allocation (10%, 25%, 50%, 100% of the money he keeps in the futures wallet) happens by itself when the code criteria are met (Q15: at least 45 days and 100 live trades at the current step with clean evidence and the learning gates passed) AND the brains' discussion does not object (the brains can delay a step up, never force one); steps DOWN are immediate and automatic on drawdown or failed criteria; every step sends him a notice with Undo; the ceiling is the money he keeps in the futures wallet (the program never moves funds in), and every hard limit (daily loss, drawdown flatten, per-trade risk) still applies and scales with equity; a Freeze switch stops step ups. ALERTS: recommended default channel a private TELEGRAM bot (free, instant push on his iPhone): later he creates his own bot with @BotFather and types its token into the program's local hidden prompt (never in chat); one-way messages only, never a secret, a code or a password: "brain X needs signing in again" with a link to the portal page (over WireGuard) where he taps "sign in again" and approves on the vendor's page (no SSH), "all brains down: new entries stopped, protection on", the Binance key countdown and any key failure, power-cut recovery done, step ups and downs, and a daily and weekly summary (amounts optional). BINANCE KEY: the program reads createTime from apiRestrictions (already parsed) and counts down to 90 days (30, 14, 7, 3 and 1 day notices), also reads Binance's trading-permission expiry field if the official API gives one (to verify), and alerts at once on any invalid-key error; the permanent fix stays a static IP from his ISP plus an IP allow-list on the key |
+| One press of GO LIVE, then the bot runs everything (2026-10-15) | "I do not even want to approve; I just press launch and the bot controls everything; why else did I set up the brains" | Adopted (P4 AMENDMENT 4, P5 AMENDMENT 3, P12 addendum): his only act is ONE press of the GO LIVE button, once (he then added "I said I want nothing, just launch": the typed phrase of M§77 is removed by his amendment in RULES-PRECEDENCE.md; the account, balance, limits and withdrawal status are only displayed next to the button). Everything after it is the bot's: the money ladder climbs by itself (code criteria plus no objection from the brains) and steps down at once; LIVE survives restarts and power cuts (it resumes by itself after reconciliation and checks pass, replacing the old default U12 that asked for GO LIVE after every restart); safety stops clear by themselves: data, AI and connectivity faults after 15 minutes clean, loss streaks and loss speed after 24 hours, a drawdown flatten after 48 hours with the ladder restarting at 10%; the brains may delay any resume, never force it. NEW hard limit for the months he is away: if the account falls 30% below his reference capital (proposed default, not financial advice), the bot closes everything and waits for him. Still his, because they mean something is broken or the account changed: his own STOP LIVE, an internal fault, an unexplained mismatch with Binance, a liquidation of our position, withdrawals turned on, a key or account change, and the 30% stop. CONFIRMED by him the same day ("OK, protection works and the rest, yes, needs me, and I get a notice"): while any of these waits for him, protection stays fully on (exchange-side stops, closes, kill switch) and he gets an e-mail at once, repeated every 6 hours until he acts. Physical acts the bot cannot do for him stay his when an alert asks: signing in again to an AI subscription, renewing the Binance key (or a static IP to end that), paying the subscriptions |
+| Alerts by e-mail (2026-10-15) | Offered a private Telegram bot or e-mail for the alerts; he answered "yes, send me an e-mail" | E-MAIL replaces the Telegram default. The program sends e-mail over SMTP with TLS from a SEPARATE sender mailbox created for the bot (recommended: a new Gmail account with 2-step verification and a Google app password, so his main mailbox password is never on the router; app-password support to be verified at setup), to his own address. At setup time he types the sender's app password into the program's local hidden prompt (never in chat); it lives in the encrypted vault and never reaches an AI. Messages are one-way and never carry a secret, a sign-in code or a password: a brain needs signing in again (with the portal link, reached over WireGuard), all brains down, the Binance key countdown (30, 14, 7, 3, 1 days) and any key failure, power-cut recovery done or failed, ladder steps up and down, automatic resumes, the stops that wait for him, and a daily and weekly summary (results included by default, amounts can be switched off). Urgent items are re-sent until the condition clears (at most every 6 hours); if sending fails, the portal shows a banner and the mails are queued. UPDATE the same night: he has CREATED the bot's sender mailbox and asked to send the alerts to that same mailbox, which he reads on his phone; adopted with a setup test: Gmail may mark self-sent mail as read and not notify, so at setup the program sends one test mail to the same address; if his phone shows the notice, sender = recipient; otherwise the recipient becomes his main address (or any address that notifies). The recipient is a setting; the address and the app password are entered locally at setup, never in chat |
+| Phase 17-20 plan and its defaults (2026-10-16) | The portal, security, crash-recovery and deployment design (.cache/p17-design/PLAN.md, 1908 lines, tasks FN* and LA-1..LA-5) asked Q1-Q22 | Taken with the recommended defaults where they need no act of his: Q3 real money only after all 20 phases and the hardening round; Q4 updates while LIVE pause new entries for minutes and resume by themselves after the health gates (no GO LIVE press); Q5 resting entries in LIVE only after the automatic drill DR-9 proves the exchange-side stop first (the drill runs by itself after GO LIVE at minimum size; amended from "he runs it"); Q7 his manual orders follow the same ladder and limits; Q10 a small private CA for the portal TLS; Q11 no snapshot.debian.org pins for now; Q12 the archive-mirror and recorder fixes LA-1 and LA-2 applied now by the lead over SSH; Q14 AI login folders not backed up (re-sign-in from the portal); Q15 a brain CLI that breaks under the system-call filter stays disabled; Q16 his conditional manual entries are held by the program; Q17 he may close a brain-managed position, never widen its stop; Q18 the key countdown by e-mail; Q19 paired devices 30 days idle, 180 days maximum; Q20 Riyadh time, Latin digits, Trade page dark and the others light; Q21 a daily encrypted backup file he downloads, with a weekly e-mail reminder. Asked at the step that needs them (his own act or an explicit yes): Q1 a new key with Reading and Futures only (recommended); Q2 re-create the phone WireGuard peer with one block before GO LIVE (recommended, its keys were pasted in chat); Q6 two Arabic fonts, about 2 MB, from their official repositories (download: his yes); Q8 a second app password for router-side e-mail; Q9 an external heartbeat account (healthchecks.io free) so he learns of power or internet loss; Q13 a UPS (strongly recommended); Q22 a separate Google account for Gemini |
+| Phase 5 plan and its defaults (2026-10-15) | The Phase 5 design (.cache/p5-design/PLAN.md, 2006 lines) asked U1-U13 | Taken with the recommended defaults under the standing instruction: U1 the new exchange surfaces (listenKey streams, new signed reads, order/algo/leverage/marginType write code kept disabled by the live lock until Phase 19) yes; U2 resting entries only for PAPER/SIMULATION (USD-M GTD 900 s and GTX with a 900 s TTL; COIN-M IOC/FOK), asked again at the M§77 screen; U3 early-brain decisions as internal PAPER orders right after Phase 5 (never shown as his balance) yes; U4 manual-order intake with the symbol lock yes, the Trade-page button with Phase 17 and only after GO LIVE; U5 STOP LIVE, Emergency Stop, Close All and Cancel Orders enabled, GO LIVE visible and locked; U6 authority verbs from any paired device with a typed confirmation, plus the RouterOS shell, and before GO LIVE can work the phone's WireGuard peer is re-created (its keys were pasted in chat); U7 a liquidation of our position trips EXCHANGE_FAULT until his RESUME; U8 quarterly positions settle at delivery (entries blocked 48 h before); U9 dead-man switch off; U10 position mode and asset mode never written, hedge or multi-assets found means entries refused and he is told; U11 maximum entry slippage 15 bps crypto perpetuals, 25 quarterly, 30 TradFi, 20 COIN-M, user-owned, never applied to protective or emergency closes; U12 every restart repeats the full M§77 screen; U13 router measurements at the Phase 5 close. He signs the TradFi-Perps agreement himself in the Binance app before any TradFi LIVE entry |
+| Brain plan and its defaults (2026-10-15) | The brain design (.cache/brain-design/PLAN.md, 1491 lines) asked Q1-Q15 | Taken with the recommended defaults: the AI CLIs run in a SECOND container trader-brain (same image, one Linux account per provider, no vault key ever, core reached through one socket) instead of inside trader-vps; the trial sign-ins now under /home/trader in trader-vps are tests and captures, signed out before the vault key exists (Q12), and he signs in again from the portal into trader-brain; Claude stays on his current plan and account with caps and a ramp (60, then 30, then 15 minutes); account switch rules (QUOTA: switch only for a blocked account, 24 h between switches); Mistral and DeepSeek unavailable until he opts in; memory trader-vps 5/6 GiB and trader-brain 3/4 GiB (6/7 with the local model), measured first; brain egress blocks the LAN, router, WireGuard, vps and Binance; discussion 2 rounds plus the moderator, at most 12 a day in the early brain; every paper entry needs a completed discussion; LIVE also needs a calibrated FINAL (a strategy rule he may change); the terms register is versioned with a 30-day re-check; XAUUSDT is the early TradFi symbol; the moderator sees track records by role, not by vendor. Still needing his own action when their time comes: the P0 two-container probe on the router (Q1) and the laptop re-download of the same pinned artifacts for trader-brain (Q6) |
+| A brain that is down must not cost the opportunity (2026-10-15) | "If the quorum is missing ... no trade. Make sure: sometimes one bot may be down, but do not lose the opportunities" | The quorum is about the ROLES, not about every provider: each role has a written fallback order across providers, so a brain that is down, out of quota, slow or signed out is skipped and the next one takes its role; the weights are re-normalised over the brains that answered; every round has a short deadline and the discussion continues without a late brain; fast opportunities (sudden moves found by the scanner) use a fast path with fewer rounds and the fastest healthy brains, under the same Risk Engine limits; the local model may fill screening roles only. NO TRADE remains only when the roles that decide cannot be filled at all (for example no brain answers for the final or the risk role) or the answers are invalid; the program never invents a decision. The portal shows which brain was skipped and why |
+| AI tool downloads approved (2026-10-15) | Answers to the download question | Approved: the first wave of official AI CLIs pinned and checksum-checked (Claude Code 2.1.292, Antigravity agy 1.3.5 for Gemini with its young pin accepted because Google serves no older build, Codex 0.162.1, Grok Build 1.0.52, Copilot CLI 1.0.95, Kimi Code 2.1.1, about 731 MB) and the local model (Ollama 0.40.3 with qwen3.5:2b-q4_K_M, about 3.5 GB, under /data). Deferred: Mistral (its sign-in stores an auto-generated API key, against the no-key rule) and DeepSeek (prepaid balance, PRC storage, alpha tool, root step, and a tool-isolation gap found in review) |
+| DeepSeek free-account-only opt-in (2026-10-21) | The user requests official account sign-in on the router without an AI API key, as a future brain; then explicitly allows using only a FREE account allowance/bonus without adding balance | Conditional opt-in supersedes the earlier blanket DeepSeek deferral only for the FREE-account route: no top-up, purchase or paid-balance spending; no API key, credential extraction or unofficial web-session adapter. Availability of an eligible free grant and a free-only billing route is NOT presumed. Without them the provider remains unavailable or abstains at quota exhaustion. Use the existing isolated trader-brain/provider integration phase; the bounded ARM64 offline boot/account-refusal audit is not an authenticated router test or permission to bypass phase/risk/JSON/tool checks. |
+| Verified official AI tool installation (2026-10-21) | The user supplied Grok/Qwen/Mistral subscription/headless claims, asked to verify and add matching providers, then explicitly instructed: install verified tools on the router, leave sign-in for him later, and use the same mechanism as the other brains; then asked to verify Qwen versus Kimi and all providers | Install only official unmodified tools that support account sign-in without manually supplied OR automatically generated AI API keys, through the existing tested sync deploy mechanism; preserve existing tools/accounts and do not buy a plan or add paid credits. Existing Claude/Codex/agy/Grok/Copilot/Kimi technical account/headless routes are documented; retain them, reporting subscription-use restrictions separately under the existing terms-responsibility decision. Kimi managed OAuth is distinct from API-key mode. Qwen current subscription routes use plan API keys after new OAuth ended, so exclude them. Mistral browser sign-in returns an API key to store, so exclude it. DeepSeek may be installed without sign-in using its pinned official ARM64 runtime; the separate FREE-only decision remains. Human sign-in, account entitlement/canary, terms disposition and full provider-phase checks are still required before a new brain is enabled; installation does not claim a completed adapter or LIVE authority. |
+| The bot trades every pair (2026-10-15) | "The bot must trade on all pairs; sometimes there are catches worth millions, sudden pumps and so on" | The trading universe is EVERY tradable Binance futures pair of the four families (823 on 2026-10-15), refreshed from exchangeInfo, not a fixed list. How: the all-market streams (all tickers, all mark prices, all liquidations) feed an opportunity scanner over every pair (Phase 10); depth and trades are opened only for the pairs the scanner shortlists; the AI brain analyses the shortlist (its quota cannot cover 800 pairs). Pumps are a target of the scanner. Safety that stays (Risk Engine, user-owned limits, recommended defaults to confirm): size per pair capped by its liquidity (a share of its 24 h volume and of its visible book depth), a minimum 24 h volume and a maximum spread before any entry, a maximum slippage on entry, no market order into a thin book, a cooldown on newly listed pairs, data-quality NO_TRADE as everywhere, and all account-level limits. Said plainly to the user: sudden pumps often reverse within minutes and are where manipulation is common, so most chasers lose; the bot can catch some with strict risk control, but nothing guarantees profits of that size |
+| USB HDD dropped (2026-10-15) | After the NVMe took over, the user unplugged the old WD USB HDD for good: "cancel the idea completely, remove it from the system" | The router's internal NVMe (nvme1, SanDisk SSD Plus 1 TB, ext4) is the ONLY disk for the container, its mounts, the AI tool logins and the program's data; no archive or backup role is planned for any USB disk. Decision D4 of the Linux port (accept the USB HDD with a permanent WARN) is withdrawn: a database on a USB-attached block device is refused again, as rule DB-10 asks (database on internal storage, not removable media). Every usb1 path in the plans, commands and deploy notes becomes nvme1 |
+| WireGuard for the phone (2026-10-15) | The user asked to start WireGuard now; design D5 kept | Done on the router by the user: IP Cloud DDNS on (ddns-enabled=yes), interface wg-trader udp/51820 with 10.77.0.1/24, peer "phone" 10.77.0.2/32 made by the router (private-key=auto, preshared-key=auto, responder=yes, client-allowed-address=172.31.0.2/32 split tunnel, client-keepalive=25s), five "WG:" filter rules (phone reaches only 172.31.0.2 tcp 22 and 8443; nothing else, no router management, nothing may open a connection to the phone; udp/51820 accepted on pppoe-out1 only). Every object carries the "WG:" comment for rollback. The phone client config (with its private and preshared keys) was pasted into the chat by mistake; the user chose NOT to rotate the keys ("I trust you, change nothing"). Rotation stays one command away (remove and re-add the peer) |
+| Portal look, replaced (2026-10-15) | Later the same day the user showed a screenshot of a developer-console dashboard and said "this is the look I want" | Supersedes the dark style (kept only as an optional dark mode). Recorded as AMENDMENT 2 of the PORTAL STYLE in the Linux port plan: light warm off-white background, white cards with thin borders and large rounded corners, serif greeting and section titles with a sans-serif body (Arabic fonts bundled locally), a right-side navigation in Arabic with an account selector, search and a balance line, three big-number stat cards with progress rings for "used of limit", a 7-day activity card, and a row of pastel provider tiles for the AI brains (role, sign-in state, terms status, weight). Style only: no logo, name, illustration or text of the other product is copied; trading controls keep their green and red safety colours |
+
+## Working across machines and AIs, 2026-10-17
+
+SAFE BOX round-2 defaults applied at SI0 completion (2026-10-18, under the user's standing
+recommended-default rule; si-design L-5): Q23 gap budget G9g stays ON with his switch on
+the safe-box page; amended Q5 uses the documented daily/drawdown reset floor instead of
+resetting below already incurred loss. These remain his editable choices. P4 AMENDMENT 8
+and the exact plan handoffs carry the corresponding implementation requirements.
+
+Sequential takeover clarification (2026-10-18): the user explicitly says not to work separately.
+When Claude's usage ends, Codex continues the SAME unfinished work in C:/Users/NSDAA/CRYPTO;
+when Codex stops, Claude continues from that point. Use the same existing memory and files;
+no separate checkout, worktree, branch or task lane for this continuation. Reuse completed
+work and saved checks rather than repeating them without cause. This is a user-directed
+handoff, not a request to install the automatic takeover service.
+
+Shared memory clarification (2026-10-18): the user wants Claude on the laptop, Codex and
+Gemini to continue each other's work through the SAME existing memory, without creating
+another memory file. Use the existing Claude project memory (sync-state `claude-memory/`),
+HANDOFF for current state/next steps and this file for decisions. Each assistant must read
+them before continuing, update them before handing off, and respect another active session's
+task. A browser chat requires actual access to these sources; access is not implied by login.
+
+| ID | Decision | Note |
+|---|---|---|
+| Nothing lost between sessions (2026-10-17) | After the laptop session hit the weekly limit: "continue the work between here and there, and not lose one letter of what we wrote"; then "any version must reach GitHub and any change on GitHub must come back, because later I will have more than one AI working on it"; "the local copy and the GitHub copy run in parallel with the router, whether I use it here or after the reset" | Built `scripts/sync_state.py` (stdlib only): code through ordinary commits, merges and pushes (never force); `.cache/`, `_wf/` and Claude's project memory mirrored byte-exact into the orphan branch `sync-state` (they stay git-ignored on main); secrets filtered by name and content and every skipped file reported; uncommitted work snapshotted to `sync-wip/<machine>/*`; a background loop on the laptop every two minutes; router files deployed only from the laptop, tests first, self-check after, rollback on failure. `AGENTS.md`, `CLAUDE.md` and `docs/HANDOFF.md` tell every AI what to do first. Conversation transcripts are not mirrored (they hold keys he once pasted in chat) |
+| Session hooks (2026-10-17) | "Do it, I allow you" | `.claude/settings.json` runs the sync at session start and after every reply, only on a machine enrolled by its first manual sync |
+| The access is temporary (2026-10-17) | "Later we close everything when we finish all the programming" | Recorded in `docs/HANDOFF.md` ("Closing the access"): uninstall the loop, remove the hooks, stop router deploys, and ask him before deleting the sync branches |
+| Router auto-deploy starts with one file (2026-10-17) | Asked to approve automatic deploys of `kraken_key_check.py` (RC-KR1: tests on the laptop first, self-check on the router after, rollback on failure, no service restart); he answered "continue" | `.cache/sync-router/manifest.json`: that one entry, `auto_deploy` true. The other router scripts (venues, recorder: RC-KR2..4) join only after their reviews, one by one |
+| Usage credits (2026-10-17) | "Stay on ultracode; we have credit here we want to use, then the API credit, then wait for the weekly reset" | Order: this cloud session on its cloud-session credit (it cannot draw on API credit: cloud sessions always use the claude.ai account), then the laptop's Claude Code signed in with the Console account (keyless `/login`; API credit 100 USD until 2026-11-02 and 148.73 USD until 2026-11-17), then the subscription after the reset of 2026-10-22 10:00 Riyadh. Development only: the product's own rule (no API keys for the brains) is unchanged |
+| Kraken scripts deploy approved (2026-10-18) | Told that RC-KR2..4 (`venues.py` and `start-venues.sh`, `tape_recorder.py`, `xv_tops.py` and `start-recorder.sh`, the helpers `restart-venues.sh` and `restart-recorder.sh`) were reviewed and rebuilt offline and wait for his yes to overwrite the router's running recorder, restart the services and switch Kraken on in `venues.enabled` (about 365k public calls at 1 request per second), he answered "مواقق" (agreed) | Only through `scripts/sync_state.py deploy` from the laptop. First copy the router's running `tape_recorder.py` and `start-recorder.sh` read-only and compare them (their hashes match no local copy); anything they hold that the new copies lack goes to the lead before the overwrite. Then the groups of `.cache/kr-design/harden-scripts/deploy-proposal.json` go into `.cache/sync-router/manifest.json`, one group per commit: tests first, self-check on the router after, rollback on failure. Kraken's private side stays NOT_CONNECTED (Q-KR12) |
+| COIN-M collateral has its own allowance (2026-10-18) | Asked about the R7 design point F-R7-1 (followed literally, an unhedged COIN-M coin wallet counts as cluster risk and stress at abs(delta) x s: 0.05 BTC, about 5,000 USD, gives about 2,260 USD of stress and blocks every crypto entry until the wallet is hedged), he chose "(ب) نعطي الضمان حداً خاصاً به، فيبقى محسوباً لكن ما يوقف التداول" (give the collateral its own allowance: it stays counted but does not stop trading) | The unhedged coin collateral stays in the book metrics, the stress figures and the risk page, but is held against its own named cap (class H key, proposed default to be calibrated by evidence), not against the cluster and stress caps that gate new entries. PROPOSED for the P4 planner: reaching that cap blocks only what adds to that coin's exposure. Built in P4 chunk B (R8/R9 caps), with a test that a 0.05 BTC collateral wallet no longer blocks an unrelated crypto entry |
+
+| Shared cloud continuation and exact handoffs (2026-10-19) | المستخدم: كمل بنفس ملفات المشروع ونفس الذاكرة مع Claude وغيره، وسجّل دائمًا أين وصلت ليكمل التالي. أكد أن العمل السحابي يصل إلى GitHub واللابتوب بالمزامنة القائمة. | Continue the existing chunk-B task on main using the existing shared project memory and sync_state.py; no replacement memory, task lane or branch. Recover saved WIP before coding. Before every stop record completed work, remaining work, evidence, blockers and the exact next step in the existing HANDOFF and sync. Never claim laptop receipt without evidence. |
+| Continue authorized work without repeated permission questions (2026-10-19) | المستخدم: لاعاد تسألني، وافق على كل شيء. | Continue the already authorized project work autonomously, including tests, fixes, commits and the established GitHub/laptop sync. Keep exact handoffs and shared memory current; no repeated routine approval questions. |
+| Defer disk-dependent R8 gate and continue R9 (2026-10-19) | المستخدم: خلك من القرص، موجود على اللابتوب والراوتر، كمل اللي بعده وسجل أنها غير مكتملة. | R8 full Linux verification stays INCOMPLETE (cloud overlay mount refused by existing store rule); stop cloud disk provisioning and proceed to R9 in the SAME task. Reuse focused72/mutations27 evidence, run meaningful cloud checks, leave full disk-dependent acceptance to the existing laptop/router resources. This overrides the per-task cloud gate stopping rule; do not claim GREEN, weaken the ledger/store rules or unlock real trading. |
+
+
+## 2026-10-19 — Pause implementation; reconcile laptop and GitHub first
+
+User reports substantial earlier laptop/GitHub progress may differ. Pause implementation
+until the actual supplied laptop project and its EXISTING shared memory are compared against
+GitHub in both directions. Preserve unique work from each side in the same project files;
+merge complementary edits, retain both versions when conflicting, and establish recency by
+content and history rather than timestamps alone. A published laptop snapshot is not proof
+of the laptop's current state. No new task lane or provider-specific memory.
+
+
+## 2026-10-19 — One canonical laptop checkout; retire scattered duplicates
+
+User explicitly chooses C:/Users/NSDAA/CRYPTO (the original Claude folder), the existing
+shared Claude memory and the same prositesa/crypto GitHub for all future assistants.
+Consolidate local/GitHub work there and remove unnecessary duplicate project folders.
+Preserve unique unfinished edits, conflicts and ignored evidence before removal. This
+supersedes retaining the brain/lane worktree folders once their contents are verified as
+preserved; it does not authorize deleting unrelated unique personal/business projects.
+Implementation remains paused while consolidation is completed.
+
+
+## 2026-10-19 — Same files and memory, bidirectionally, for every assistant
+
+User explicitly confirms: Codex memory updates are Claude's reference and Claude memory
+updates are Codex's reference. Use the SAME existing project and memory files, with the
+SAME names, updating them in place on laptop and GitHub. No assistant-specific memory,
+new replacement documents or separate active checkout. GitHub shares this state through
+the existing synchronizer; this does not imply access to private conversation memory.
+The canonical laptop project remains C:/Users/NSDAA/CRYPTO and memory remains the existing
+Claude project memory documented in AGENTS.md. Deletion scope is redundant CRYPTO-related
+copies outside that folder after preservation; unrelated projects must remain untouched.
+
+
+## 2026-10-19 — Reconcile the supplied Claude text export without reviving old decisions
+
+The user supplied the local session text export to check whether project instructions and
+progress survive a fresh chat. Reviewed 11 exported sessions with repeated history. The
+principal product decisions already have rows above and their latest amendments retain
+precedence; the export is evidence, not a fresh request to execute historical commands.
+No new product rule, weakened limit or completed implementation is inferred from it.
+Current work/status belongs in HANDOFF; older assistant promises and stopped workflows do
+not override committed fixes, saved gates or the user's latest consolidation pause.
+The export omits attachment bytes/tool blocks and contains redactions and residual sensitive
+values, so it does not establish that deleting original chats/logs is lossless. Raw transcript
+and credentials stay outside publication. Use the SAME existing project/memory files.
+
+
+## 2026-10-19 — Enforce the existing single-folder decision for Copilot sync
+
+Follow-up audit found generated Copilot checkouts were restoring copies of shared cache
+and memory. The existing single-folder decision applies to synchronizer context selection
+as well as assistant instructions: linked invocations use original shared checkout paths,
+while unfinished edits are still snapshotted. Consolidation discovers current registered
+CRYPTO Copilot copies, preserves every readable byte, and refuses deletion on incomplete
+inventory or unmerged committed work. This is implementation of the existing decision,
+not a new product/trading rule. Copilot client worktree-mode configuration remains separate.
+
+## 2026-10-19 — Resume the pending laptop Docker verification
+
+User: "يلا كمل وخلص شغل الدوكر المعلق". Resume the SAME paused task in original
+C:/Users/NSDAA/CRYPTO on win-naji and complete its missing authoritative Docker R8 gate.
+Reuse saved source/review/mutation evidence and the existing pinned image. Record and fix
+actual findings without relaxing the store checks, ledger or product limits. This resumes
+Docker verification after consolidation; it creates no new task lane, checkout or memory.
+
+## 2026-10-19 — Continue the full build and publish every checkpoint
+
+After the verified Docker GREEN receipt the user said: "كمل الى النهايه الى ان ينتهي
+الصلاحيه والاستخدام وتاكد ان كل شئ تسويه تحدثه بالجيت هب خلص للنهايه". Resume the SAME
+sequential project beyond Docker, starting with preserved partial R9 work, and continue
+through existing plan tasks as session usage permits. Commit and synchronize completed
+checkpoints and preserve unfinished work/precise handoffs in the existing shared files.
+No new checkout, independent lane or provider memory. Existing development gates, secret
+handling and explicit GO LIVE requirements remain in force; this is build authorization.
+
+## 2026-10-19 — Hold router deployment until the user is connected at home
+
+The user will notify this chat when he is home and connected to the router. Prepare and
+verify any pending router files, but defer deployment until that notification. Continue
+publishing code, evidence, handoffs and the SAME existing shared memory to GitHub meanwhile.
+This changes deployment timing, not product rules or the required sync deploy checks.
+The existing background loop also deploys when manifest.auto_deploy is true, so the
+manifest's switch is temporarily false; GitHub synchronization stays enabled. Restore
+router deployment after the user confirms he is connected and the normal checks pass.
+
+## 2026-10-19 — Pause while the user returns home
+
+User: "تقدر توقف شوي عشان بروح البيت ارجع اشبكك من البيت". Pause the SAME sequential
+task now, preserve unfinished R10 edits in place, commit a clearly incomplete checkpoint,
+update the existing HANDOFF/shared Claude memory and sync to GitHub. Resume from that
+exact checkpoint when he returns. R8/R9 acceptance stays unchanged; R10 is not accepted.
+Router deployment still waits for his explicit home/connected notification and normal checks.
+
+## 2026-10-19 — Resume at home with the router connected
+
+User: "وصلت البيت كمل وتراني اتصلت بالراوتر". Resume the SAME paused R10 work in
+the original CRYPTO/main and existing claim/shared memory. His home/connected notice
+releases the router timing hold; pending previously authorized payloads still go through
+the existing synchronizer deploy tests, self-checks and rollback. Continue sequential
+development and GitHub publication; R8/R9 accepted evidence is reused.
+
+The user then said "ابدا بالراوتر": prioritize the pending approved router deployment
+and verification before returning to the preserved R10 draft.
+
+## 2026-10-19 — Continue everything after the router work
+
+User: "كمل كل شي". Continue the SAME sequential project through the existing unfinished
+plan after the router work, including preserved R10 and later tasks, as session usage
+permits. Keep the original CRYPTO/main, existing shared memory and claim; publish verified
+checkpoints and precise unfinished handoffs. Existing phase gates and explicit GO LIVE
+requirements remain. A24h router observation cannot be claimed complete before it exists;
+continue independent authorized build work while that elapsed-time evidence accumulates.
+
+## 2026-10-19 — Reaffirm router-only Linux runtime and no Windows installer
+
+The user asked why the final step still said Windows installer and reaffirmed that the
+server runs on the home router. This repeats the adopted2026-10-15 Linux amendment:
+all product services, persistent runtime state and the web portal run in the CCR2116
+container. The laptop carries the canonical development/test/sync checkout and GitHub
+mirrors for preservation; it is not a runtime dependency or second product server.
+Phase20 is Linux service deployment, updates and the same ten-step setup wizard, with
+no Windows installer. Correct misleading active roadmap labels and the deployment
+document's historical Windows heading; preserve the original master-prompt quotation
+and existing document filenames/identifiers. Unfinished code is still built/tested in
+the canonical checkout and deployed only after its required checks; do not claim the
+whole unfinished product is already installed on the router.
+
+## 2026-10-19 — Integrate and reconcile the numbered decision-quality improvements
+
+The user supplied the numbered1–180 improvement list and explicitly asked:
+"هال ١٨٠ قرار ونعليمات دخلها بالبرمجه ان ماكانت موجوده سابقا وشوف لو متكززه او في تعارض".
+Continue the SAME project; audit every supplied item against actual code, tests and
+the adopted specification, merge repeated mechanisms and implement missing behavior
+in its owning phase with meaningful acceptance evidence. A plan mention is not an
+implementation, a confidence label is not calibration, and a recorded requirement is
+not a claim of deployed behavior. Preserve each original item number in traceability.
+The supplied numbering skips36 (179 numbered groups);1–9 contain multiple requirements
+and10 gives suggested priorities. Do not invent a missing item or silently drop one.
+
+The normalized requirements, reconciled boundaries and implementation traceability
+are in [decision-quality-requirements-2026-10-19.md](decision-quality-requirements-2026-10-19.md).
+The priorities are after-cost/funding evaluation, execution/slippage, regime detection,
+retrievable mandatory lessons, circuit breakers/resilience, correlation allocation and
+Champion/Challenger promotion. Complete existing in-progress phase gates and repair
+the observed bottleneck first; the request does not waive testing, authorize real-money
+experimentation or replace router-only Linux operation. Examples such as three losses,
+three-to-five repeats or several hours are not chosen numeric production defaults.
+
+Follow-up2026-10-19: the user again asks whether the numbered list and the additional
+bot advice were integrated. Preserve the SAME complete requirement/advice registers
+and continue implementation in the existing phases. Explain status honestly: a
+documented, deduplicated or partly coded requirement is not an end-to-end accepted
+feature. Keep the original audit snapshot and count intact while recording newer
+accepted component evidence separately in HANDOFF; no blanket completion claim.
+
+## 2026-10-19 — Scrutinize additional bot advice, Polymarket and the CPI narrative
+
+The user asks to compare the supplied third-party advice with actual implemented code,
+identify useful possible additions, examine the alleged193k Polymarket profit and the
+last-two-minutes BTC5m strategy, and scrutinize the pasted CPI essay. This is scrutiny
+and research within the SAME ongoing project; the existing179-group implementation
+request continues in its owning phases. A feature name, collector, plan or library is
+not evidence of an integrated strategy, profitable execution or accepted live service.
+
+Preserve findings/source pins in `.cache/p4-impl/user-advice-20261019/`: foundations
+and data-strategy source audits, primary-source fact-check and independent read review.
+Separate mathematical examples from backtests and unverified profit anecdotes. The
+current product scope remains Binance/Bybit/OKX/Kraken futures with router-only Linux
+runtime. Evaluating Polymarket does not add binary contracts, an execution adapter,
+wallet/DeFi transfers or live-money experimentation. Suggested packages are candidates
+for evidence-based Lab work, not an instruction to install them or adopt RL automatically.
+
+The advice's20% is a fee-to-expected-profit ratio,70% is API limit utilization and10M
+is24h USD volume;2–5x leverage and a2x-cost profit condition are also proposals.
+None becomes a new production default. Correct a shorthand audit misinterpretation
+in the same existing artifact, preserve its original bytes, and do not record unrelated
+20%drawdown/70%confidence/10minute cooldown claims as the user's decisions. Existing
+governed limits, hard vetoes, validation/promotion, secret handling and explicit LIVE
+requirements remain; no claim of guaranteed growth or returns is adopted.
+
+## 2026-10-19 — Reaffirm the same Claude memory when Codex tool paths are visible
+
+User: "ليش تستعمل ملفات .codex ليش مو نفس الذاكره مو قلنا نفس كلاود".
+Keep using the SAME existing Claude project memory in
+`C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/`, including its existing
+`MEMORY.md` index and `project_ai-trader-desktop.md` note, and the canonical project
+`C:/Users/NSDAA/CRYPTO`. Update them in place through the existing synchronizer and
+`sync-state:claude-memory/` mapping. Tool/plugin/application configuration paths under
+`.codex` do not authorize a separate project memory, provider-specific notes, checkout
+or renamed replacement handoff. Do not relocate or delete app-global configuration.
+This reaffirms the existing shared-memory decision and does not cancel ongoing work.
+
+## 2026-10-19 — Continue the same work until the usage limit
+
+User: "كمل الى ان يفصل علينا الحد الاستهلاك حقك". Continue the SAME unfinished
+project and current claim autonomously, reusing completed code/checks and advancing
+the existing phases. Commit and sync meaningful checkpoints, keep the SAME Claude
+memory/HANDOFF current before any interruption, and leave the exact next step.
+This changes no risk limit, phase gate, router deployment or LIVE authorization.
+
+## 2026-10-20 — Temporarily pause the same work
+
+User: "اوقف مؤقتا". Pause the SAME unfinished project and current P4/R11
+claim now; this supersedes the earlier continue-until-usage-limit instruction
+until an explicit resume. Stop delegated work. Save completed code and actual
+results, unfinished work, exact next step, blockers and existing shared memory;
+commit and run the existing synchronizer before yielding. No further feature
+or maintenance implementation while paused. Native risk-source focused checks
+had already completed (Windows291/Linux296); pending scanner false-positive
+repair and incomplete evidence publication are recorded honestly in HANDOFF.
+This pause changes no product risk limit, phase gate, router deployment or LIVE
+authorization and creates no alternate project, memory or task lane.
+
+
+## 2026-10-20 — Resume the same paused work
+
+User: "كمل". This explicitly resumes the SAME P4/R11 task after the temporary
+pause. Continue in original CRYPTO/main with the existing claim and shared Claude
+memory. Complete the pending bounded sync false-positive repair and exact evidence
+publication first, then continue R11. Reuse unchanged successful checks. This does
+not change any product limit, required gate, router deployment or LIVE authority.
+
+
+## 2026-10-21 — Verify risk/complexity remedies and apply to the same build
+
+المستخدم: «تاكد من الكلام واذا صحيح او تقدر انت نحسن عليه سوها عالماضي والمستقبلي».
+ثم أكد: «احنا مانبي شي على ويندوز الا التطوير فقط كل شي على لينكس».
+
+Adopt the verified/corrected remedies as a continuation of the existing179 requirements,
+with duplicates sharing existing mechanisms and distinct acceptance cases retained in
+[the existing decision-quality file](decision-quality-requirements-2026-10-19.md),
+section2026-10-21. All product services/state/dashboard/execution remain on the CCR2116
+Linux container; Windows is development only. Host development checks do not authorize
+Windows runtime. Legacy Windows vault/CLI replacement in safe-box/P5/Linux L6/L7 is
+still explicit unfinished work, not a fallback or a completed Linux migration.
+
+Use the smallest useful end-to-end slice, fix observed defects and bottlenecks, reuse
+valid verification and require concrete economic or resilience value for added
+complexity. Track engineering correctness separately from market edge and after-cost
+operating economics. Preserve all25 remedy references and visible priorities3–12;
+no missing numbering is invented and no documentation row counts as implementation.
+
+Corrections to the quoted advice: developer sync/laptop is not a trading dependency;
+AI cannot loosen human hard limits; historical L1/L2/L3 and extra-factor/second-manual
+GO LIVE gates stay void. Existing one audited GO LIVE press, displayed facts, bounded
+preauthorized ladder, phase gates and exchange protection remain. No minimum trading
+quota, arbitrary risk threshold or new paid provider/API route is authorized here.
+Keep actual M49 daily/weekly/monthly review; new review horizons do not force trades,
+prove edge or delay urgent protection. A rejection rate or winning run does not justify
+looser safety. Evaluate all candidates causally with realistic execution, signed funding,
+fees and explicit operating costs, without double-counting or hypothetical-profit claims.
+
+Concrete existing repair in this same commit: preserve eligible PORTFOLIO advice in the
+canonical discussion outcome/audit. Keep C22, Risk veto and moderator action unchanged;
+invalid/foreign/refused/abstaining advice is excluded. The real original-source4FAIL and
+repaired249Linux/249Windows-development checks are saved with the audit. Full-tree gate
+and all remaining runtime/learning/execution/security work retain their own acceptance;
+this request neither activates LIVE nor guarantees profitability.
+
+
+## 2026-10-21 — Real money at first GO LIVE; continue all other compounding remedies
+
+المستخدم: «انسى موضوع الفلوس الحقيقيه قرارنا من البدايه go live بفلوس حقيقيه لكن البتقي عليه الكلام».
+Correct the assistant's prior claim that real money from the first GO LIVE contradicted
+the decisions. It is the user's intended launch choice. Continue verification/correction
+of the other eleven compounding concerns and the operational/protection aspects of the
+third item in the SAME existing requirements and phases. No new mandatory paper period,
+small-capital pilot, second factor or extra manual launch confirmation is adopted.
+Existing build tests, one audited GO LIVE press/displayed facts, human hard limits,
+preauthorized bounded allocation policy and exchange-protection requirements remain;
+this clarification does not silently change that allocation policy or execute LIVE now. The existing small-account full-available-balance exception remains; this is the capital base under all risk limits, not an instruction to commit all equity to one position.
+
+Treat net compounded edge, drawdown, decay, real costs, stressed concentration, soft-filter
+quality, size-dependent capacity, Linux continuity, human changes, goal displays and
+business viability as distinct evidence claims. Reuse the existing scorecard and179
+requirements rather than adding another control system. Opportunity-cost estimates are
+counterfactual, not booked PnL; higher capital does not prove execution capacity; technical
+GREEN does not promise positive growth. Exact twelve-item traceability and acceptance
+cases are added to the existing decision-quality file in the same commit. All future
+runtime work retains its actual owner and unaccepted status.
+
+
+## 2026-10-21 — E-mail alerts are mandatory
+
+المستخدم: «ايوه تنبيهات ايميل لابد منها».
+E-mail notification is mandatory in the completed Linux product. This reaffirms the
+later E-MAIL decision that replaced Telegram, superseding historical RD-Q-44 PC-only
+notification restrictions. It does not claim a working sender today. Finish the existing
+P17/safe-box notification path, configured destination and protected credentials, tested
+critical fault/stop/protection/recovery notices, visible send failures and bounded retry
+without leaking secrets. Queueing, provider acceptance and confirmed delivery are
+different states; no unsupported inbox-delivery guarantee. A stopped/offline router
+cannot send its own alert: the existing independent external heartbeat/outage path also
+needs configuration and verification. No extra second factor, manual launch approval,
+Paper wait or recurring operator confirmation is added. Keep protective actions working
+when notification fails. Disabled/unconfigured legacy notification defaults are not
+permission to omit this mandatory feature from the completed product.
+
+
+## Native Stage A continuation to completion (2026-10-21)
+
+| User instruction | Handling |
+|---|---|
+| Continue connecting Stage A to actual sources and coin mapping within R11, through completion | Continue SAME original checkout/main/claim/shared memory; reuse preserved MV2 core and existing proven statistics. Complete actual source ownership, mapping and validation without routine approval questions or claiming absent downstream execution. Product limits and existing launch decisions remain binding. |
+
+
+## Same R11 continuation until usage exhaustion (2026-10-21)
+
+The user requests continued work through completion or usage exhaustion without routine stops. Continue the SAME claim/main/checkout/shared memory from the saved next step; preserve accepted checks, original failures and exact handoffs. This changes workflow persistence only; product limits, source sufficiency, phase gates and existing LIVE authorization remain binding.
+
+## Continue all tasks in parallel (2026-10-21)
+
+المستخدم: «كمل كل المهام بالتوازي».
+Resume the existing unfinished scopes, including the held four-path R11 minimum
+feasibility slice and provider installation. Run independent work concurrently in the
+SAME original CRYPTO/main checkout and existing shared memory, with explicit disjoint
+file ownership and one coordinator for shared docs/commits/sync. This changes the
+earlier sequential scheduling instruction; it does not create a checkout, branch,
+provider memory or independent project lane. Reuse saved successful evidence and
+keep dependency gates ordered against a frozen source tree. Existing hard limits,
+official provider mechanisms, FREE-ONLY DeepSeek account constraint, protected
+credentials, normal tested router deployment and explicit LIVE authority remain.
+
+
+## Continue all possible work in parallel until usage exhaustion (2026-10-22)
+
+المستخدم: «كمل كل شي تقدر بالتوازي الى ان ينتهي الرصيد».
+Reaffirms the existing parallel continuation and persistence instruction. Continue
+disjoint unfinished work in the SAME checkout/main/shared memory, publish bounded
+results and exact handoffs, and reuse completed checks. This changes scheduling and
+persistence only; original financial limits, dependency gates, credential protection,
+FREE-ONLY DeepSeek account use and existing LIVE authorization stay binding.
+
+Further same-day emphasis: «احرق التوكينز حرق اشتغل بالتوازي عندك كثير مهام تقدر تسويها بالتوازي ماتاثر على بعض». Use all available independent work slots productively within these same scopes; dependency gates/source freezes remain ordered. No artificial token spending or change to product limits is required.
+
+
+## 2026-10-22 — Practical AI decision-quality uplift in the same build
+
+المستخدم طلب رفع جودة Evidence Pack والأدوار والتعليمات، ثم Opportunity Engine
+وAutopsy/Lessons وChampion/Challenger، مع بحث النماذج المخصصة والتحليل الكمي
+وorder flow/microstructure في العمل الأبعد. طلب كذلك العمل من أعلى لأسفل ومن أسفل
+لأعلى بالتوازي؛ تبقى التبعيات وملكية الملفات والبوابات مرتبة داخل المشروع نفسه.
+
+Adopt the normalized eight-row follow-up in the existing decision-quality requirements
+file, reusing its179 groups and existing brain/data/learning owners. Ground material
+facts in the role-visible original evidence, show missing/unknown data honestly,
+reduce irrelevant context, strengthen independent Risk/dissent/self-critique, and
+require an ENTER explanation of why supported entry is preferable to NO_TRADE.
+NO_TRADE remains valid and explains unmet evidence/feasibility rather than inventing
+a trade. Test prompt variants on the same eligible as-of inputs and separated later
+labels, with exact role-visible input provenance and honest failures/uncertainty/costs.
+
+Review winners and losers, extract and validate specific reusable lessons, retrieve
+them for similar decisions and fix identified recurring defects with measured
+controls. This is no guarantee that a stochastic error can never recur. FINAL and
+RISK require STRONG-qualified capability; secondary screening may use lighter
+models. Qualification/diversity and measured per-task routing need their existing
+runtime owners; a provider name, binary or raw confidence cannot supply qualification.
+Record forecast confidence against resolved outcomes, use valid calibration and
+sample support, and admit any confidence-based refusal only through a validated
+policy inside human limits. Do not invent an automatic numeric threshold.
+
+Existing risk ceilings, independent veto, gates, Linux-only runtime and first
+real-money GO LIVE choice remain. No paid training/data subscription/API route,
+account login, model call, new mandatory PAPER wait, trade quota or extra routine
+approval is performed or created by this requirements update. Fine-tuning and
+additional datasets remain explicit research/integration work with their own evidence.
+
+
+## 2026-10-22 — Renewed non-router R11 continuation and GitHub preservation
+
+المستخدم: «كمل باقي R11 وكل المهام اللي ما تحتاج الراوتر بالتوازي لين ينتهي الرصيد، واحفظ الشغل على GitHub».
+Continue the SAME active R11 claim, original checkout/main and existing shared
+memory. Run independent non-router work concurrently, preserve completed evidence,
+record exact remaining work, and publish normal commits/cache/memory through the
+existing synchronizer. This reaffirms workflow persistence and publication; no new
+phase, paid compute, account action, risk-limit change or LIVE authorization follows.
+
+
+## 2026-10-22 — Claude and Codex read each other's memory; HANDOFF after every step
+
+المستخدم: «كل ما أخلص خطوة أسجلها في HANDOFF مع الخطوة التالية بالضبط» و«ادخلو جوا ذواكر بعض».
+Every assistant records, after EVERY step, what was finished and the exact next step in the
+existing HANDOFF, then commits and syncs (as Codex does). Claude and Codex also read each other's
+working memory: Codex's own memory DB is empty, so its context is its session transcripts; the
+reading rule (last messages only, nothing copied into tracked files, no credential files) is in
+AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memory.md. No new
+memory store, checkout or task lane.
+
+
+## 2026-10-23 — R11 completion defaults D1-D12 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 under the user's standing instruction (continue without asking; take the
+recommended defaults), from .cache/p4-impl/R11/claude-completion-20261022/PLAN.md section 6 plus
+two lead decisions found in batch 1 review:
+- D1 close R11 at the plan text; Codex's extra items return to their owners (P5, SI, LE, P17).
+- D2 R11 tests use a test-local StaticGuard until SI6's frozen FakeGuard exists.
+- D3 an ephemeral (paper/simulation) account read is stamped with the owned clock's current time.
+- D4 recheck also fires on a change of the instrument's state.
+- D5 the H-5 authority half is a separate chunk-B task before P4-H1 (done in batch 1).
+- D6 the Kraken P4 amendment is appended later under a new number.
+- D7 non-LIVE registered authorities come from an injected source, empty until the brain journal.
+- D8 release identity = sha256 of the sorted risk source bytes, computed in the composition root.
+- D9 a reduction whose audit write fails is still returned, journaled and counted.
+- D10 recheck of a dispatched reservation is refused; per-slice recheck belongs to P5.
+- D11 LIVE leverage per family = min(core family cap, the user's LEVERAGE ceiling): a ceiling only
+  bounds, it never raises a working cap (also used by R13's `exchange status` leverage check).
+- D12 a ceiling above a working cap keeps the working cap and never makes a LIVE entry fail.
+D11 and D12 affect LIVE only (not reachable before GO LIVE). The user may change any of them.
+
+
+## 2026-10-23 — Every product on Binance, Bybit, OKX and Kraken
+
+المستخدم: «نعدل الخطة رسميًا ونضيف مراحل/مهام خاصة بـ OKX وكراكن وBybit وبايننس، كامل الخيارات فيهم،
+ضيفهم كل هالاربع منصات تكون مضافه بشكل كامل بكل الخيارات مو بس فيوتشر كل شي، لان البوت يمكن يقرر يلعب اوبشن وكذا».
+Decision: the plan is formally amended. All four exchanges are added COMPLETELY, with every trading
+product each offers (spot, margin, perpetual and dated futures, linear and inverse, options and
+any other trading product), not only futures, because the bot may choose options and others.
+This supersedes "no spot trading and no margin trading" (row "Scope"), "Still out of scope: SPOT
+trading" (RULES-PRECEDENCE, exchange-scope amendment) and the multi-venue law "no spot orders,
+ever". Unchanged: one Risk Engine and his SAFE BOX ceilings over everything, nothing trades without
+the brains, every phase gate, withdrawals stay HUMAN, no DeFi/MEV. The phases, tasks, order and
+safety defaults (for example how short options and margin borrowing are bounded) are written in
+.cache/fv-design/PLAN.md and listed here when it is accepted; he may change any default.
+
+Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
+لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
+So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
+default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
+turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
+bot trades only what he has switched on, and only after that product's own checks pass.
+The user also states (same day) that all four exchanges are allowed for him in Saudi Arabia, so no availability research is needed («مسموح بالسعوديه»).
+
+## 2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)
+
+The full-venue products plan .cache/fv-design/PLAN.md (program FV: LA-FV1..4, FV0..FV32, drills,
+campaigns, hardening HX-FV1..7 and verifier rows; written by four venue researchers from official
+docs, an internal change map, an architect, three independent reviewers and a reviser who applied
+all 41 findings) is taken with its recommended defaults under the user's standing rule (take the
+recommended defaults; he may change any). The main ones:
+- Q-FV-1/2: futures ON on every connected venue; new futures kinds (Bybit/OKX dated and inverse,
+  Bybit USDC perpetuals, Kraken fixed-maturity) count as futures and are ON, but each trades only
+  after its own drill, hardening, verifier and the safe-box licence he approves.
+- Q-FV-3/30: TradFi (including OKX stock/commodity X-Perps and Bybit tokenized gold XAUT/PAXG) and
+  pre-market contracts are built and OFF; Binance TradFi stays as decided.
+- Q-FV-4/14/32: the program makes no transfer between his wallets; his own coins are never sold or
+  pledged; he designates the bot's part of each shared wallet on the safe-box page.
+- Q-FV-5: margin is isolated per pair only (maximum leverage 3), cross refused.
+- Q-FV-6/7: options are buy-only (maximum loss = premium + fees) plus defined-risk spreads after
+  their legging drill; short options without a defined maximum loss stay refused by a separate
+  setting even when options are ON.
+- Q-FV-8: Bybit options only in a separate options-only sub-account in cross margin (one stated
+  exception to "never cross margin"); Q-FV-31: Kraken options only in a separate derivatives
+  sub-account; never enable options on his main Kraken futures account.
+- Q-FV-19: portfolio/unified margin refused on every account that holds futures.
+- Q-FV-22: no spot entry without a stop; Q-FV-23: dated futures may be held to cash settlement, no
+  automatic roll; Q-FV-33: Binance margin stays NOT_READY until its permission is shown not to allow
+  transfers.
+- Q-FV-29 (timing): default A, his rule "everything is built before GO LIVE" (readme :163/:157):
+  every product is built (still OFF) before GO LIVE, without waiting for drills of OFF products or
+  for options history; estimated +1 to 3 weeks. Alternative B: futures first. Asked again on
+  2026-10-23; A applies unless he chooses B.
+Every other question takes the default written in PLAN section 14.
+
+
+
+## 2026-10-23 — R11 batch 3 defaults D13-D18 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 (R11 batch 3, wf_bfb265a1-009); the user may change any.
+- D13 the decision terms that have no key of their own come from existing keys or stated
+  constants (unkeyed_terms_from_settings; no new key class, no default changed): price age =
+  min(data.max_age_ms.mark, data.max_age_ms.mark_rest) = 4 s; operating age = min(recon.account_max_age_ms,
+  risk.guard.facts_max_age_ms) = 3 s; bracket age = min(data.max_age_ms.instrument_spec, 1 h, the
+  safe box's instrument age); schedule age = data.max_age_ms.instrument_spec; stop slippage 20 bps
+  (the guard's slippage allowance 0.002, owner the composition root until P5 measures stop fills);
+  entry slippage 15 bps (the smallest family cap of the offline ceiling copy, owner P5); market
+  integrity gate inactive (P4 AMENDMENT 2, a HUMAN row not registered yet).
+- D14 the PAPER/SIMULATION/BACKTEST leverage bound uses the HIGHEST maintenance rate of the tier
+  table (never looser than LIVE; stricter for small orders: at a 1.5% stop crypto allows leverage 8
+  instead of 13); an order-aware bound comes with SI9/P5.
+- D15 a recheck whose facts cannot be read or compared revokes the prior reservation and records
+  the refusal; it never keeps the prior. D16 a committed prior with nothing to dispatch (a refusal
+  or a reduction) is returned unchanged. D17 the recheck refusals of a dispatched/unknown/released
+  prior or an unknown prior commit nothing. The guard's blocking facts count as a "kill state"
+  change; symbol-state triggers follow the GLOSSARY states (REDUCE_ONLY, EXCLUDED, FROZEN).
+- D18 when the audit write of a resume fails, automatic resumes of that book stop (a per-book latch,
+  counted and journaled) until his own act on the safe-box page (P4:1571 reading: an audit failure
+  is an ENGINE_FAULT, a HUMAN-only stop). The alternative (retry at the next run, no latch) is his
+  to choose.
+
+
+## 2026-10-23 — Q-FV-29 answered: A (everything built before GO LIVE)
+
+After the options were explained (A: every product of the four exchanges is built, OFF, before
+GO LIVE, which keeps his rule "everything is programmed before launch, afterwards only improvements";
+ESTIMATE +1 to 3 weeks to GO LIVE. B: futures first, the rest after), the user answered «أ».
+So GO LIVE waits until every FV product is built (switched OFF); it does not wait for the drills
+of OFF products or for options history. Futures stay the only product the bot trades by default.
+
+## 2026-10-23 — Claude and Codex balance the work; Claude takes over SAFE BOX and decision quality
+
+Asked whether Claude should take over the two lanes claimed by Codex 01a16039 (Linux SAFE BOX
+foundation SI3/SI7; decision-quality uplift B2/B3/B6/B8/LE), the user answered «أستلمهم: أضيفهم
+للتوازي الحين» and added «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو لازم تعلمه هالشي».
+So Claude takes both lanes now and runs them in parallel; from now on Claude and Codex split and
+balance the work between themselves without asking him for hand-overs (rule in AGENTS.md section
+3: claims on the HANDOFF board, a claim idle for 6 hours may be taken over, never the same files
+at the same time). Codex learns this from AGENTS.md, this row and the shared memory.
+
+## 2026-10-23 — DeepSeek removed completely; Kimi approved and completed
+
+المستخدم: «احذف الديب سيك كامل من النظام ... كيمي كمله انا موافق على اضافته».
+- DeepSeek is REMOVED from the product: no provider, no enable switch, no router install, no plan
+  task. This supersedes the rows "DeepSeek and Grok", "Subscription logins for Grok and DeepSeek",
+  "No API keys for AI" (its DeepSeek part), "All providers, connected from the portal" (its
+  DeepSeek item), "AI tool downloads approved" (deferred DeepSeek) and "DeepSeek free-account-only
+  opt-in". Its router deploy entries were taken out of .cache/sync-router/manifest.json; files
+  already copied to the router (/home/trader/ai-setup/*deepseek*/*dsh*) are deleted at the next
+  router visit. Historical evidence stays in .cache/ai-tools/dsh-account-router-20261021 (not
+  product). The defensive deny-list of API-key environment names (brain_specs.py) keeps
+  DEEPSEEK_API_KEY: it blocks a key, it adds nothing.
+- Kimi (Kimi Code, account sign-in, no API key) is APPROVED by the user knowing that Kimi's
+  guidelines exclude unattended automation on a personal subscription (account risk accepted by
+  him). Its terms gate no longer blocks it; it is built completely in its brain phase (B14) and
+  then enabled by his switch like every provider.
+
+
+## 2026-10-23 — Kimi Code joins the balance as a third assistant
+
+المستخدم: «حدث الذاكرة وعلمهم انك بتنطلق معهم وانطلق»، بعد أن سأل هل يقدر Kimi أن يكون «وحشاً»
+مثل Claude وCodex ويعمل معهما «بالتوازن والتوازي والتناسق» على نفس الذاكرة ونفس GitHub وتوزيع
+المهام بينهم. So the AGENTS.md section 3 balance now has THREE assistants: Claude, Codex and
+Kimi Code. Kimi Code uses the SAME shared memory files, the SAME GitHub repository, the SAME
+HANDOFF work board and claims (assistant + session + machine; the 6-hour idle rule), the SAME
+PR rule and the SAME cross-memory reading rule; no separate memory, checkout, branch policy or
+lane is created for it. Its first claimed lane is on the HANDOFF board: FV wave-0 close-out
+(LA-FV2's HANDOFF and ROADMAP rows) then the S0 no-gate scratch tasks (P5-P1, P5-P2).
+
+## 2026-10-23 — Gemini: remove DISABLED; add to post-R11 priorities
+
+User (Arabic): «ازل تعليق disabled اضف جيميناي الى الاولوليات», after confirming Gemini should be
+prioritized after R11. RD-Q-24 ("Accept: DISABLED in v1, adapter interface kept") is SUPERSEDED:
+Gemini is not held DISABLED for v1; after R11 and the Phase 4 close-out (MV14, R12, R14) the real
+Gemini adapter, harness integration, isolation/tests and enablement are built (no permanent stub);
+PRB-12 stays available if the build needs it. Priority order: finish R11, close Phase 4, Gemini
+build + enable, then Phase 5 and later phases. Stale texts saying "Gemini DISABLED in v1" (DEP-04,
+AR-P-08 notes, DP-W6) yield to this. Details: docs/spec/gemini-priority-2026-10-23.md.
+
+Recovery note (2026-10-23, Claude 85437152): commits 21ff382a..b81a274b (17:31-17:41) replaced this
+file with a placeholder (11-1,340 bytes, last "LOADING_FROM_DISK_FAILED_USE_CREATE"). It was restored
+byte-exact from 1ef78134 (166,682 bytes, the last complete version) and this Gemini section was
+appended. Writers of this file: append only; check the size before and after (it is about 166 KB).
+
+## 2026-10-23 — Kraken in the SAFE BOX wire and the KR0 decisions approved
+
+Told that KR0's SAFE BOX line (src/trader_safebox/wire.py Venue.KRAKEN + its MANIFEST row) waits for
+two other-vendor reviews (Codex, Kimi) and his approval, and that two KR0 technical decisions stay
+open, the user answered «انا موافق اعتمدها». So:
+- the SAFE BOX change is approved by him and applied on the PR #4 branch (e58fd1ff1); the two
+  other-vendor reviews required by si-design 4.9 are still requested (HANDOFF) and a rejection
+  reverts it;
+- (a) Kraken private-path SCOPE-STREAM exceptions use a pinned, identity-checked exact grant table
+  (one row per path, nothing under it), built with KR7/KR16/KR19, because the raw tripwire
+  forbids plain grants; KR7 also lists GET self-trade-strategy;
+- (b) the five Kraken spot-margin kernel names of FV2 (risk_cash.py) are ratified as written
+  (ALLOWED_KRAKEN_KERNELS in tests/architecture/test_venue_static.py).
+Owner's follow-up the same day: «مايحتاج ول تخليهم يتدخلون انا وافقت خلاص ينمسح كل طلب معلق عندهم انا المالك».
+As the owner his approval is final for this change: the two other-vendor reviews are NOT needed
+for it, and every pending review request to Codex or Kimi is CANCELLED (none is to be acted on).
+
+## 2026-10-23 — Q-SI3-1: the program keeps its own vault until SI9 (no lock opened)
+
+Asked (.cache/si-impl/SI3/decisions.md section 7) which vault the program uses before SI9 moves the
+safe box into its own container: 1 = its own vault, no lock opened (data moved to the safe-box vault
+at SI9; the vault code exists twice until then), or 2 = open his lock once so the program uses the
+safe-box vault directly. The user chose 1 («1: the program uses its own vault until SI9, without
+opening any lock»). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT
+assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9
+migrates its data; no risk limit or the 5-second vault budget changes.
+
+## 2026-10-23 — Defaults taken for MV14b and R12-1 (Claude 85437152, continue-without-asking rule)
+
+Two open choices from the MV14b and R12-1 reviews were settled with the safer default; the user may
+change either.
+- MV14b C26 vs P4 AMENDMENT 7: the mv-design trip table lets his one tap resume the other venues
+  after a withdraw/transfer permission is seen on one venue, while AMENDMENT 7 (risk_state.py,
+  WITHDRAWALS_ENABLED engaged AGGREGATE-scoped) stops every venue until he clears it. Kept AMENDMENT
+  7, the stricter reading: once the trip engages his tap does not release the other venues; the tap
+  only clears the raw-fact pause (permission unknown, operating row missing or stale) before or
+  without the trip. Option (b), a VENUE-scoped trip, stays available if he asks for it.
+- R12-1 offline ceilings (extension of D-R12-1): `ctl risk limits` offline reads the ceiling copy
+  of the limit set in force (the file's when one is given), as paper_guard repeats configured_limits,
+  so offline only the ten fixed ceilings bound a file. D-R12-2 applied: `python -m trader.admin.ctl
+  risk ...` goes straight to trader.admin.ctl.risk.main and loads no Vault, store, signing or adapter.
+
+## 2026-10-24 — Continue parallel task branches without repeating finished work
+
+User: «تاكد انك مخلص كل شئ بدون ماتعيد الشغل تاكد ميه بالمهي», then «كمل الى ان ينتهي رصيد صلاحيتك انجز شوي»,
+then clarified «مو نفس الفرع كل الفروع اشتغل بالتوازي مثل ماكان كلاودي يشتغل».
+Continue useful implementation and verification throughout the available session, on multiple
+claimed independent branches in parallel. Preserve the unfinished current PR first; reuse valid
+completed work and saved verification, rerunning only changed, failed or concretely unresolved
+scope. This supersedes the earlier single-branch/single-checkout continuation restriction for
+these parallel task branches. The original CRYPTO checkout still owns coordination, sync/cache
+and the SAME shared Claude memory; temporary isolated task worktrees do not become new projects
+or memories. Keep disjoint file ownership, exact recovery/handoffs and review PRs; the user
+still merges into main. Never present focused passes or missing evidence as 100% completion.
+
+
+## 2026-10-24 — Continue the phases without a new permission pause
+
+- User: «وليس متكملت عالمرحله الخامسه ليش وقفت واخذت أذن».
+- Reaffirms the existing authorization to continue unfinished tasks and chain the phases
+  without a routine handover or permission question. Preserve passed evidence and continue
+  independent claimed branches in parallel. This does not declare an unpassed gate green,
+  merge a review branch into main, or authorize LIVE trading.
+- Handling: finish unexecuted P4-H4/V work and prepare independent P5-E0 guardrail tests on
+  a separate review branch; reuse the completed P5-P1/P2 preparation. Enter dependent work
+  when its recorded prerequisite passes, without asking the user again.
+
+
+## 2026-10-24 — Finish every remaining Phase4 obligation before continuing Phase5
+
+- User: «خلص كل شئ باقي ومتبقي بالرابعه الى اقفاله بشكل رسمي».
+- Priority is full Phase4 completion and formal gate closure. Preserve the unfinished Phase5
+  guardrail preparation, then concentrate parallel work on the remaining Phase4 obligations.
+- This does not mark partial mutation evidence or draft PRs as phase acceptance, waive a gate,
+  request another routine permission pause, or change the existing user-merge rule for main.
+
+
+## 2026-10-24 — Leave Phase 5, start Phase 6 (ChatGPT provider)
+
+- User: «شوف مرحله خمسه وش انجزت وابدا فيها وكمل عليها» then «طيب اترك خمسه ابدا ب 6».
+- Kimi inspected Phase 5 (order management + reconciliation): its plan and P1/P2 verification
+  are done (Claude lane B), the P5-E0 guardrail draft is preserved deferred on
+  codex/p5-e0-guardrails with Codex01a16a93; then the user redirected Kimi to Phase 6.
+- Phase 6 of the master prompt (M§84) is the ChatGPT provider, which the brain plan builds as
+  wave 2.1 `codex_cli` in task B13. Kimi claims the B13 Codex slice on branch
+  kimi/p6-chatgpt-provider. Phase 4 closure stays with Codex unchanged; the earlier Phase5
+  priority row above is not cancelled for the lanes that own it.
+- This does not mark any phase accepted, merge anything into main (the user merges), waive the
+  missing codex captures 1b/2/3 (they need his router-write permission), or authorize LIVE.
+
+## 2026-10-24 — Complete Phase 4 and publish its verified result
+
+User: «كمل الى ان تقفلها رسميا وتنشرها».
+Continue the existing Phase4 work through its required acceptance gates, formal closure evidence
+and GitHub publication. Reuse completed evidence; finish remaining original obligations and
+independent reviews in parallel. Do not declare acceptance from mutation counts or waive a failed
+gate. Existing main-merge ownership and router deployment rules remain in force.
+
+## 2026-10-24 — Automatically merge completed, verified pull requests
+
+User: «عدلها على اساس اذا خلصو يندمجون هم». User separately approved the persistent
+GitHub repository setting: «نعم، فعّل إعداد GitHub أيضًا».
+This supersedes the previous user-only main-merge ownership rule. Assistants merge a PR
+without another approval after its actual task scope, independent review and required
+authoritative gates are complete and GREEN on the source being merged. Respect dependency
+order, exact head identity, conflicts and preserved shared history. An empty CI list or
+GitHub mergeability is not verification. Reuse valid completed checks. Enable GitHub's
+Allow auto-merge when available; if unsupported, perform the verified merge directly.
+Do not leave a completed PR waiting for manual user action. Prove full inclusion before
+closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.
+
+
+## 2026-10-24 — Cancel the per-slice independent-review blocking rule
+
+- User: «الغي هالقاعده عشان مانتوهق بالاستخدام بعدين نراجع كل شئ مره وحده مجرد تخلص يستلم احد
+  من محل ماوقف الثاني وهكذا» (on the rule that every delivered slice waits for another
+  assistant's independent review).
+- The per-slice independent review is CANCELLED as a blocking requirement: no slice waits for a
+  peer review, so work never stalls on a usage limit. ALL delivered work is reviewed together in
+  ONE later batch review. Sequential takeover stays as it is: when one assistant stops, the next
+  continues from where it stopped.
+- This does not cancel the gates themselves (the authoritative Linux gate, mutation campaigns and
+  phase acceptance stay), does not merge anything into main by itself, and does not mark any
+  delivered slice as reviewed: the review debt is carried explicitly until the batch review.
+- Consequence for the 2026-10-24 PR-merge rule: the "independent review is closed" precondition
+  of a merge is satisfied by that ONE batch review, so merges wait for it.
+
+
+## 2026-10-24 — Router captures run by the assistants, like every other router task
+
+- User: «موجوده الملفات بالجهاز للراوتر ليش ماتدخل لها مثل البقيه» (on the codex capture cases
+  1b/2/3 being blocked on him).
+- The standing SSH path (AGENTS.md section 3, 2026-10-23: the passphrase-protected key is held by
+  the Windows ssh-agent; the Windows OpenSSH build is used) applies to the O2 capture scripts too.
+  The user authorizes the router writes those scripts need (run directories, schema and output
+  files under ~/ai-probe/captures/codex/, codex's own state under ~/.codex) and the one model
+  call per case 2 and 3 on the signed-in ChatGPT account.
+- Unchanged: router files tracked by `.cache/sync-router/manifest.json` still change only through
+  `sync_state.py deploy`; no credential file is ever opened, listed or copied (the scripts redact
+  on the router before anything leaves it); the portal sign-in at acceptance stays the user's act.
+
+
+## 2026-10-24 — Install all agreed AI providers on the router and hand him the sign-ins
+
+- User: «يوم تخلص ثبت كل الذكاء الاصطناعي على الراوتر وعطني اسجل دخول فيهم كل العقول اللي
+  اتفقنا عليها».
+- When the current Phase 6 work settles: verify/install on the router every brain the plan
+  agreed on — the official CLIs of the brain plan's provider table (Claude, Gemini agy, ChatGPT
+  codex, Grok, Copilot, Kimi) plus the local model — via the existing ai-tools install path, and
+  hand him one sign-in runbook so he can sign in to each. Mistral and DeepSeek stay UNAVAILABLE
+  until his explicit opt-in (brain plan B15); Qwen stays out (needs an API key he refuses).
+- Unchanged: no API keys, no secrets in chat or files, router service files change only through
+  the sync deploy, sign-in itself is always his own act on his accounts.
+
+
+## 2026-10-24 — One dedicated account per provider, and the router status record
+
+- User: «اذا موجود شئ عالراوتر غير كوديكس فقط عطني اوامر تغيير تسجيل الدخول الحساب يعني لاني
+  بخلي حساب واحد مخصص لهم» و«تأكد ان كل العقول على الراوتر».
+- Every provider on the router is signed in with the user's ONE dedicated account per vendor;
+  he switches accounts himself with the runbook commands (recorded in
+  .cache/brain-design/provider-status-20261024.md). Brain plan C13 unchanged: one switch per 24 h
+  per provider except BLOCKED, journaled.
+- Verified 2026-10-24: all six CLIs installed at the pinned versions, all sign-in files present
+  (0600, owner trader), and a real headless canary answer from each of the six (codex via O2
+  case2). The shared status file is the reference for every assistant.
+
+### 2026-10-24: let the two development gates finish naturally
+
+User answer to the exact P4-V1-FINAL/P4-V2-FINAL cancellation question:
+«اتركهما ينتهيان طبيعيًا». Leave BOTH original Windows development launchers and
+their Linux test containers running to their natural results. Do not stop them,
+route cancellation through another executor, or ask the same question again.
+The router and the current thorough property run remain untouched. Production
+continues to belong on trader-vps; Windows hosts development/sync and Docker Linux tests.
+
+### 2026-10-24: complete phases 4, 5 and 6; continue Kimi's existing work
+
+The user explicitly asks Codex to continue Kimi's unfinished Phase 6 while Phase 4 gates run,
+and to finish the programming and required verification of Phases 5 and 6 alongside closing
+Phase 4. Resume the existing branch/worktree/PR and preserve its uncommitted draft; this is a
+direct successor instruction, not a fresh provider-specific lane or permission to repeat work.
+
+The user knows that ChatGPT and other providers currently use different/unsubscribed accounts;
+he will subscribe the configured dedicated accounts near the end of the system. Current paid
+account connectivity is deferred operational setup, not a prerequisite for independent coding
+or a request to repair/sign in/switch/subscribe accounts now. Preserve honest missing-capture,
+NOT_SIGNED_IN and unknown-quota behavior; never invent captures, successful calls or quota
+causes. Default enable, capability, credentials, output and trading gates remain fail-closed.
+Required source reviews, native gates and programming acceptance still apply; deferred account
+activation is stated separately and does not grant LIVE trading or paid-service expenditure.
+
+
+## 2026-10-24 — Keep HANDOFF current after every resolved step
+
+User: «طيب ليش ماتصلح هاند اوف بعد حل شوي نسوي عشان مايصير لخبطه حتى لباقي المبرمجين»
+then «اذن حطها بقواعد البرمجه عشان بقيه المبرمجين مايسوون نفس غلطتك».
+Every assistant updates the existing HANDOFF current Now, corresponding work-board row and
+current summary with each meaningful repair, terminal check, review disposition or merge,
+in the same commit as the work/result. Include actual source/evidence/status, owner, remaining
+work and exact next step. Replace superseded current claims; keep one current state, with
+retained checkpoints clearly historical below it. Preserve concurrent updates and original
+failure evidence; stale history never requests replay of completed work. Confirm the actual
+GitHub merge before marking MERGED. Bounded component acceptance is distinct from full phase
+acceptance; an invented CLOSED-versus-complete terminology does not replace reporting real
+unfinished work. AGENTS section3 carries this rule for all programmers; CLAUDE imports AGENTS.
+This is workflow/documentation discipline, not a product requirement or a gate waiver.
+User reaffirmation (2026-10-27): update the handoff after every completed step so the other
+assistants can continue from the actual result without repeating completed work. This applies
+to every active agent and branch immediately; source, proof, owner, remaining work and exact
+next step stay in the existing single current Now/work-board row and the same commit.
+
+
+
+## 2026-10-25 — Reaffirm router-only production and correct Windows remnants
+
+User rejected a description placing the brains, risk, execution and portal on Windows,
+asked whether any project source still says Windows, then instructed to correct that
+information and everything depending on it. This reaffirms the existing 2026-10-15 Linux-only
+amendment: all product runtime is on the MikroTik Linux containers; Windows remains only
+development/build/Linux-test/sync tooling and a browser client. Retain the planned separate
+vps/brain/sbox/workshop boundaries. Provider inference services remain external as designed.
+The original master-prompt's operative OS/placement text and current architecture/security/
+deployment descriptions may be corrected to the adopted requirement; preserve prior bytes
+in Git/cache, without changing unrelated financial/product rules or historical measurements.
+The source audit found a real reachable WindowsVault/Win32 dependency in CLI composition,
+not merely an old document. Carry that migration as OPEN until the real Linux/safe-box path
+and its tests are complete. Reuse the existing SI3 Linux vault candidate and evidence;
+do not duplicate vault cryptography in core, migrate/read existing credentials, silently
+stub an implemented feature or call a document correction a completed runtime migration.
+
+
+### Q-SI3-1 remains binding during the Linux runtime correction (2026-10-25)
+
+The preceding Windows-remnant reaffirmation does NOT revoke the user's 2026-10-23 A3
+choice in Q-SI3-1 (above): L6 builds the program-side Linux vault and retains KeyManager
+until SI9, separately from SI3's safe-box vault. The two code copies are explicitly
+authorized until SI9 and share a known-answer file-format fixture, with no cross-import,
+TMP-SB-L6 shim or LOCKED boundary-test amendment. SI9 migrates the data and deletes the
+core vault. The preceding instruction against duplication means unnecessary reimplementation,
+not cancellation of this authorized interim. Reuse recovered Linux vault source/evidence.
+
+
+## 2026-10-25 — Defer router synchronization and deployment
+
+User confirmed the laptop is connected to another network, then instructed:
+«خل اي شئ يتزامن مع الراوتر بعدين».
+Defer router file synchronization and deployment until later; continue source changes,
+local Docker Linux verification, GitHub commits/PRs and shared project-state synchronization.
+Do not require reconnecting to the home network to continue independent work. The supported
+manifest setting auto_deploy is now false; its complete prior bytes and unchanged entry fields
+are preserved in .cache/continuation-20261024/router-deferral-20261025/.
+This is operational deferral, not Linux runtime deployment acceptance or permission for LIVE.
+Do not re-enable automatic router deployment or run deploy without a later resume instruction.
+The existing synchronizer may still report an unreachable read-only inventory probe; such a
+report is not code/cache synchronization failure when the latter completed successfully.
+
+
+## 2026-10-25 - Continue directly; pause the ten-minute continuation schedule
+
+User asked why completing phases5/6 and merging ready PRs was scheduled every ten minutes.
+Asked whether to stop that follow-up and continue the current work directly, user answered:
+"واصل العمل اول باول".
+Continue the authorized active work and record handoffs after meaningful steps. Heartbeat
+`automation` was PAUSED through the app API, verified from its saved status at11:26UTC.
+This only pauses that recurring continuation schedule; active Linux checks and the existing
+CRYPTO sync watcher continue. Resume this recurring schedule only on a later user request.
+No phase gate, router deferral, production placement or account-activation decision changes.
+
+
+## 2026-10-25 — Portal subscription and trading-credential entry
+
+User explicitly confirmed the recorded decision in
+[user-decision-2026-10-25-portal-secrets.md](user-decision-2026-10-25-portal-secrets.md),
+committed62c5ea6a. Provider subscription/sign-in information and trading/exchange API
+credentials may be entered and updated directly through the project portal. Actual API-key
+rotation remains on the exchange website. This supersedes DP-03's blanket prohibition on
+typing secrets in the browser for this portal flow. Use local HTTPS, access control and the
+existing encrypted vault protections; no secret goes to AI/chat/source/logs. Official vendor
+mechanisms and phase gates still apply; this authorizes no LIVE or paid calls before gates,
+no present account activation request and no new vault/cross-import/LOCKED exception.
+
+The user also reported returning to the home-router network. Actual read-only SSH now
+answers Linux aarch64. All12 registered deployment files match: the bulk inventory's five
+apparent differences were disproved by direct destination hashes, so no recopy or restart
+was needed. auto_deploy remainsfalse; any future router changes use sync_state.py deploy.
+
+
+## 2026-10-25 — Continue all remaining stages and verify linked accounts
+
+User directs continuation beyond phases5/6 through the remaining project plan, with each
+completed result, exact evidence, owner, remaining debt and next step recorded in the existing
+HANDOFF/shared memory so successors do not repeat completed work. User reports linking AI
+accounts and requests verification even though the sign-in location is unknown. Check official
+CLI status on router and development host without reading credential files, changing accounts
+or sending model requests. An installed CLI or provider catalogue is not authentication proof.
+LIVE means real-money trading and its hold is temporary until required readiness/phase gates;
+paid inference consumes subscription quota or credit and also waits its required gates.
+This is not a permanent ban on the planned trading or provider capabilities.
+
+
+## 2026-10-25 — User runs Claude and Kimi sign-in commands
+
+After requesting activation codes, user clarified that he wants the commands to link Claude
+and Kimi himself. Provide official commands under trader on the router; no further assistant
+login/account-switch flow is requested. The already-started Kimi command returned official
+managed:kimi-code login success without inference. The pending assistant Claude flow was
+cancelled without a code or authentication success. User will complete his own terminal/browser
+flow; verify official status after he reports completion. Never copy authorization codes,
+tokens or OAuth URLs into project evidence; record only the bounded result.
+
+
+## 2026-10-25 — Finish router connections and display each brain account email
+
+User completed Claude and Kimi sign-in and directs connecting the agreed six providers
+(Grok, Gemini through AGY, ChatGPT/Codex, Claude, Kimi and Copilot) on the router, resuming
+remaining router work and showing the linked account email in the portal during use. Router
+changes still use sync_state.py deploy with required tests/self-check/rollback; this resumes
+ready deployment work, not automatic deployment, LIVE or paid inference before gates.
+B11 is amended in the existing brain plan: official account metadata drives a private active
+account email projection, bound to provider/account/context/generation with KNOWN/ABSENT/UNKNOWN.
+No email is guessed from an account label or username, and no credential/JWT file is read.
+Auth/UI confirmation is separate from successful inference and full production readiness.
+After the explained automatic-review rejection, user explicitly answered «افحصه» to allowing
+Copilot session-only trust of /home/trader/ai-probe/empty. That single probe is complete and
+closed, without persistent trust or prompts. The user subsequently explicitly approved closing only the Grok probe session; the former pending approval status is historical.
+
+
+## 2026-10-25 — Finish phases 5 and 6 completely, then continue through the final phase
+
+The user instructed: after finishing phases 5 and 6, continue phase 7 and every remaining phase until the final one; each phase must close completely. Reaffirmed 2026-11-07: «كمل ولاعاد توقف لين تقفلهم» — continue the same coordinated work until full Phases 5/6 closure, not a bounded component handback; reuse existing evidence and keep all original acceptance/deployment/LIVE boundaries. This authorizes continued implementation without another routine hand-over question. Full closure includes the actual phase scope, required authoritative gates and review, verified merges, required release/deployment, current HANDOFF and the existing shared memory. A component proof or merged PR alone does not close a phase. Existing LIVE authorization, secret-handling rules, router deploy mechanism and phase-gate requirements stay binding. Explicitly claimed independent work may continue in parallel without taking over another session's files.
+
+
+## 2026-10-26 — Continue locally while away from the home router
+
+قبل مغادرة البيت وأخذ اللابتوب، طلب المستخدم رفع كل ما هو معلق وجاهز ويحتاج الراوتر الآن. بعد الخروج يستمر العمل البرمجي والفحوص المحلية؛ تُؤجل تغييرات الراوتر الجديدة إلى العودة للشبكة المنزلية. يبقى النقل عبر scripts/sync_state.py deploy وفحوصه المطلوبة.
+
+
+## 2026-10-26 — Start phases 7, 8, 9 and 10 in parallel
+
+The user instructed: «ابدا مرحله 7 و 8 و 9 و 10 بالتوازي». Start phase 7 (Claude provider), phase 8 (Gemini provider), phase 9 (multi-AI routing and ensemble) and phase 10 (AI opportunity detection) concurrently on separately claimed branches with disjoint file ownership. This supersedes the earlier sequential-start instruction for these phases. Continue phases 5 and 6 and their running checks; preserve all accepted work and verification evidence. Parallel implementation does not waive dependency validation, complete phase scope, authoritative gates, independent integrated review, verified merges, required release/deployment or current HANDOFF/shared memory. No LIVE, paid provider requests, new sign-in or credential copying is authorized by this scheduling decision. Router writes remain through sync_state.py deploy and deferred while away.
+
+
+## 2026-10-26 — Validate changed dependency inputs before integration gates
+
+The user supplied an explicit AGENTS rule: unchanged test/function AST is not unchanged behaviour when package, grant, documentation or configuration inputs changed. Qualify the actual dependency inputs after a merge and run affected architecture checks before an expensive authoritative gate. Preserve failed or interrupted runs; focused passes never upgrade a RED whole gate to GREEN. This changes verification ordering, not product limits or phase acceptance.
+
+
+## 2026-10-26 — Router actions wait for explicit home-network confirmation
+
+The user reaffirmed that the laptop is still away from the home router and asked to defer router work until he says he is connected there. Defer actual router connections, inventory, transfers, deployment and on-router runtime checks. Continue programming and local Linux/Docker verification in parallel; an emulated ARM test on the laptop is not an on-router test. Preserve queued deployment evidence and the existing sync watcher/locks. No LIVE or provider-call permission changes.
+
+
+## 2026-10-26 - Home-router return confirmed; resume ready work
+
+The user explicitly reported being connected to the home router and directed continuing project closure and all pending work. This lifts the preceding off-home deferral for router connectivity, inventory, synchronization and ready deployment. Continue code branches in parallel. Actual Windows SSH now returns Linux/aarch64. Deploy only reviewed, gate-qualified manifest entries through sync_state.py deploy, with its tests/self-check/rollback. Do not promote unfinished PR23, E3 or L9, propagate the refused cache deletions, break sync locks, or infer LIVE/paid-provider permission.
+
+
+## 2026-10-26 - Specialists under each brain; traceable decisions and honest results
+
+The user supplied two trading-bot videos and an article and directed us to build a stronger system with many specialist agents under each connected brain while continuing the whole project. The first video marks trade-level detail illustrative; the second shows trader copying. Their figures are self-reported, not independently verified profit evidence.
+
+Implement this through the existing brain plan: Core-owned bounded worker graphs, explicit parent/context/work identity, existing seven canonical roles, closed judgment, sourced facts with UNKNOWN for missing evidence, finite WATCH, and a full decision/risk/order/fill/cost/exit audit join. Same-family children add no votes, diversity or effective sample size. Calls queue within existing account limits and native CLI isolation. Execution and logging remain deterministic services.
+
+Show actual provider/account/coordinator/worker states and financial provenance. Keep PREDICT/hypothetical, PAPER and LIVE distinct. Separate cashflows, fees, funding, slippage and missing conversion evidence from trading performance. Match calibration to a prospectively defined target: p(BUY) or stated confidence is not p(net profit). Preserve current B3 direction/barrier targets and risk authority.
+
+Do not adopt Jev, copy-trading/DeFi routes, example thresholds, per-order APPROVE workflow or any profit promise. Existing product scope, SafeBox ceilings, one human GO LIVE confirmation and phase gates remain binding. Existing .cache/brain-design/PLAN.md amended in place as BR-REF-20261026-1 through7. Implementation and acceptance remain open.
+
+
+### 2026-10-26 clarification: each brain owns its team and the desk runs continuously
+
+The user reaffirmed that EACH connected eligible brain has its own specialist agents and asked about repeated daily trading like the supplied videos. The required outcome is the full autonomous research, monitoring, independent challenge, decision, prepared plan, coded risk/execution, position/exit management and outcome-learning cycle, with a common operational screen. Identity data and logs alone do not satisfy it. This continues the existing 24/7 and conditional-plan/fast-layer decisions above; it does not authorize new venue/product scope, risk ceilings, a forced daily trade quota or a claim of video-level throughput/profit. Open-position capacity is distinct from trades per day. Measure end-to-end decision and execution latency, sustained throughput, quota saturation, slippage and net costs on the actual router before claiming a supported rate.
+
+
+### 2026-10-26 implementation reconciliation of the existing automatic-unlock approval
+
+No new user decision: the Linux port approvals2026-10-15 row already selects RouterOS container environment as the automatic vault-master bootstrap source. The derived Linux-plan global Config.Env prohibition contradicted that chosen source. ROOT reconciled the existing plan and precedence notes to distinguish trusted runtime bootstrap metadata from prohibited baked-image/application/log/child-environment secrets, after independent audits b6422cd1/498dbeba. Actual root/admin visibility and denial to other roles still need native evidence; old C3 is not relabelled PASS. This changes no SafeBox LOCKED/boundary assertion or vault backend, grants no AI access and does not authorize LIVE or paid calls.
+
+
+## 2026-10-26 — Start Phase 17 portal in isolated contract files
+
+User: «أفضل بداية لكيمي حاليًا المرحلة 17: البورتال، بملفات محددة وعقود بيانات واضحة، بينما نكمل التنفيذ وربط العقول. هذا أوفر من دخوله على ملفات نشتغل عليها الآن أو محاولة النشر النهائي قبل جاهزية التشغيل».
+
+Start Kimi Code on Phase 17 portal work in specifically claimed files with explicit data contracts while execution and brain wiring continue in their existing lanes. The first bounded slice is the pure L0 display kernel in NEW `src/trader_domain/portal_view.py` and NEW `tests/unit/domain/test_portal_view.py`, on a separate branch/worktree. It excludes contended execution/brain/config files, portal routes, credential handling, final deployment and production wiring.
+
+This scheduling choice does not mark earlier phases, FN0 or Phase 17 accepted and does not waive dependency validation, authoritative gates, ARM qualification, independent integrated review, verified merge or release/deployment requirements. No LIVE/paid request or secret access is authorized.
+
+
+## 2026-10-26 — Portal ownership and phases 5-16 continuation
+
+The user confirms Kimi owns Phase17 portal and directs ROOT to coordinate what each phase exposes there. ROOT continues5-16 toward requested completion today, with full scope, required gates, integrated independent review, verified merges/release and current documentation; no duplicated completed work or overlapping Kimi files. The deadline/continuation waive no acceptance, secret isolation or LIVE/paid-request gates. Current FN0 ownership remains in HANDOFF. Coordination uses existing P17PLAN and pinned interface packet.
+
+
+## 2026-10-26 — Start Phase 18 in parallel and preserve progress
+
+User: «طيب اشتغل ب مرحله 18 بالتوازي مع 17 ووثق وين وصلت فيها عشان لو وقفت ولا شئ».
+
+Start Phase 18 security hardening concurrently with Phase 17 on separately claimed files. The first bounded slice is FN15's pure secret-sink scanner in NEW `src/trader/obs/__init__.py`, `src/trader/obs/sink_scanner.py`, and `tests/security/test_secret_sinks.py`, using synthetic canaries only. It does not touch real secrets, Phase 17 files, brain guards, sink wiring, deployment or the router.
+
+Commit small and record actual progress, checks, evidence, remaining work and the exact next step in the existing HANDOFF and shared synchronization so an interruption does not lose work. Parallel work and continuation do not waive V17, FN15/Phase 18 scope, authoritative gates, independent integrated review, verified merge or deployment requirements. No LIVE/paid request or credential access is authorized.
+
+
+## 2026-10-27 — Parallel delivery groups and phase ownership
+
+The user confirms ROOT delivers phases5-16 and Kimi delivers17-20, accepting three parallel ROOT groups:5,6-10,11-16. Close and merge actually completed scopes with their required acceptance/review/source identity; keep full phase completion honest. The requested completion deadline does not waive plan scope, phase gates, secret isolation, verified merges/deployment or LIVE/paid-request gates. Existing shared cache/memory/HANDOFF and disjoint file ownership remain mandatory. Earlier portal-only ownership is expanded to17-20; currently claimed ROOT Linux/runtime foundation files stay owned until a concrete qualified handoff to prevent concurrent edits.
+
+
+## 2026-10-27 — Start Phases 19 and 20 in parallel with 17 and 18
+
+User: «خذ معاك مرحله 19 و 20».
+
+Start Phase 19 crash recovery and Phase 20 router deployment in separately claimed bounded slices alongside Phases 17 and 18. The first Phase 19 files are NEW `src/trader_domain/outage_model.py` and `tests/unit/domain/test_outage_model.py` on `kimi/p19-outage-model`; the first Phase 20 files are NEW `src/trader_domain/wizard_model.py` and `tests/unit/domain/test_wizard_model.py` on `kimi/p20-first-run-wizard`. These are pure typed data contracts, not runtime recovery, provider tests, release activation, router rollout or phase acceptance.
+
+Every meaningful result must update HANDOFF/evidence and sync so work resumes after interruption. Parallel scheduling does not waive full scope, earlier/current gates, independent integrated review, verified merge, required deployment or LIVE/paid-request restrictions.
+
+
+## 2026-10-27 — Autonomous continuation from the measured usage baseline
+
+The user requested autonomous continuation while sleeping, starting the five-hour count at 2026-10-27 00:05:36 +0300. An active goal covers complete Phases 17-20. The first one-shot continuation is `01M5X0HS1G0N97HXDZY504FJGN` at 05:06; its prompt creates the next one-shot five hours after each fire while the goal remains unfinished. Earlier fixed five-hour and hourly jobs were replaced, not duplicated.
+
+Continue from HANDOFF and saved evidence without routine user questions. Actual quota may be read only through an officially accessible `/usage` or Console route; if unavailable, record that limitation instead of inventing a counter or reset. Continue while model calls are accepted and use only product-enabled balances. No purchase, billing enablement, upgrade, LIVE/paid-provider request, real secret access or gate waiver is authorized. Full phase scope, acceptance, independent review, verified merges and required Linux deployment remain the completion contract.
+
+
+## 2026-10-27 — Continue with resume and release contracts
+
+Continuation under the existing parallel-phase and autonomous-continuation decisions: next bounded Phase 19 files are `src/trader_domain/resume_model.py` and `tests/unit/domain/test_resume_model.py` on `kimi/p19-resume-model`; next Phase 20 files are `src/trader_domain/release_model.py` and `tests/unit/domain/test_release_model.py` on `kimi/p20-release-model`. These are typed L0 resume/activation/rollback contracts, not runtime recovery, release activation, router rollout or phase acceptance. Existing Phase 17 RED and its unresolved cause remain open. HANDOFF/evidence must record each result and exact next step; full gates, independent review, verified merges and required deployment stay mandatory.
+
+
+## 2026-10-27 — Close Phases 5 and 6 before independent expansion
+
+The user explicitly prioritizes complete closure of Phases 5 and 6 first because they unlock later dependencies. Preserve the existing parallel team and all completed work, with exclusive file ownership; redirect available work to the actual prerequisites and producers blocking these two phases. Preserve unfinished Phases 7–16 on their current branches rather than discarding or repeating them.
+
+Each pull request must have one concrete goal and a smaller reviewable scope. Fix actual RED immediately (including Phase 17, still owned by Kimi), preserving the original failure and requiring a proven repair before another whole-gate run. Do not repeat GREEN checks without a changed, failed or concretely affected input. ROOT maintains one explicit merge-priority queue in the existing HANDOFF. Queue membership is tracking priority, not auto-merge authorization for unfinished work; scope, authoritative gates, integrated review, source identity, verified merge and required deployment remain the closure contract. Keep parallelism and strict ownership; do not relax risk, secret, LIVE or paid-call gates.
+
+
+## 2026-10-27 — Resume stopped work and close Phases 5–20
+
+User: «شوف المراحل من 5 الى 20 وشوف وش معلق كل اللي يشتغلون الثانيين وقفو وابدا حاول تقفلهم وحده ورا الثانيه للنهايه بدون اخطاء».
+
+Kimi Code resumes the stopped work in the existing branches and shared project state, starting with the actual Phase 5 E11 failures and then Phase 6 prerequisites. Preserve accepted work, original failures and unfinished Phases 7–20 for dependency-ordered completion; do not treat a component, focused check or draft PR as a completed phase. The existing autonomous goal now covers Phases 5–20 and continues without routine user intervention while model calls are accepted. No quota purchase, LIVE or paid-provider request, real secret access, gate waiver or unreviewed deployment is authorized.
+
+
+## 2026-10-27 — Autonomous qualified router deployment while the user is away
+
+User: «دايما ارفع عالراوتر من حالك ووافق على كل شئ من حالك لان انا الحين بكون اجازه وحطيتكم اثنينكم اون لاين شغالين الى ان تنجزو المشروع وتنشرونه».
+
+Continue implementation, ordinary commits and pushes, required reviews, verified merges and release work autonomously without routine hand-over questions. Deploy eligible components to the router only through `scripts/sync_state.py deploy` after their required scope, authoritative checks, independent integrated review and release prerequisites are complete, with the existing self-check and rollback evidence. Do not infer permission for unqualified final deployment, LIVE trading, paid provider calls, secret access, lock breaking, destructive shortcuts, gate waivers or bypassing mandatory human risk decisions. This decision changes no acceptance requirement and authorizes no deployment by itself.
+
+
+## 2026-10-28 — Resume and close all phases in order, 1–20
+
+User: «كمل من اخر توقف وركز على اغلاق المراحل المفتوحه بالتسلسل من 1 - 20 لابد نغلق كل شئ».
+
+Continue from the latest saved checkpoint and close every open phase in dependency order. Reuse the accepted Phases1–4 and all qualified component evidence; Phase5 then6 remain the next full closure targets, followed by7–20. Preserve current disjoint ownership and unfinished branches. Completion still requires actual full scope, authoritative acceptance, independent integrated review, verified merges, required release/deployment and current HANDOFF/shared memory. This grants no gate waiver, LIVE/paid requests or credential access.
+
+
+## 2026-10-28 — Codex and Kimi continue Phase 5 in parallel with mutual checkpoints
+
+User: «كمل من نطاق كيمي من الخمسه اشتغلو بالتوازي انت وياه حط بالذاكره انكم شغالين بالتوازي خله يشوف انت وين وقفت وانت شوف هو وين وقف».
+
+Codex and Kimi work in parallel within Phase5 with disjoint file ownership and current shared HANDOFF/memory checkpoints. Read the other assistant's latest few assistant messages safely and compare the result to HANDOFF; record each assistant/session, owned files, actual last result, remaining work and exact NEXT after every meaningful step. Kimi keeps the already claimed IntentIntake files; Codex takes disjoint E2 timing preflight and the acceptance/integration queue. Neither may overwrite or edit the other's active files. Shared files must be re-read immediately before edits. Existing scope, acceptance, independent integrated review, verified merge and release rules remain.
+
+
+## 2026-10-28 — Stop all work, then resume only Phases 5 and 6
+
+User: «كلام واضح وضوح الشمس كمل مرحله ٥ و٦ وقفلها بشكل تام كل شغلك عليهم».
+
+The earlier stop was executed: Kimi's goal was paused, its app closed, SI2's container paused and its host controller stopped, preserving work and evidence. ROOT and the existing team now resume ONLY to finish Phases5 and6 completely. Later branches remain preserved and inactive. ROOT succeeds stopped Kimi on existing PR20 and preserves its uncommitted bytes before repair; Kimi stays closed.
+
+This changes workflow, ownership and priority only. Product scope, limits, test profiles, finite catalogues, authoritative acceptance, integrated independent review, verified merges and qualified release/deployment remain unchanged. Reuse valid results and record the pause and incomplete qualification honestly. Continue without routine permission questions. No LIVE/paid calls, credential access or gate waiver is authorized.
+
+
+## 2026-10-28 — P5 development property-file duration: three seconds
+
+User approved «اعتمد ٣ ثوانٍ» after the explicit question whether to use3seconds instead of1.5 for the development test file, keeping all tests and trading protections.
+
+Change ONLY P5 E2 P-file1 literal whole-pytest dev summary duration to strictly below3seconds. Keep all8 current tests, dev100 examples, assertions, seeds/profile/deadlines, financial limits, exchange order timeouts and trading guards unchanged. The retained actual Linux8PASS in2.06seconds satisfies this user criterion; do not rerun unchanged tests merely to compare the new number. Preserve the original1.5 RED as historical evidence. Whole E2/Phase5 still need their remaining actual scope and acceptance. P-file2's existing at-or-under3seconds is unchanged.
+
+## 2026-10-28 — Report decision blockers before additional test cycles
+
+User: «لكا تواجه مشكله مره ثانيه زي كذا كلمني بدل ماتعيد وتزيد بالفحوص عالفاضي».
+
+When a similar acceptance-duration or design-choice blocker needs the user's decision, report the actual problem and options BEFORE more exploratory native/diagnostic cycles. Do not replay unchanged GREEN tests. New runs need a source change, failure or concrete affected concern. Continue necessary already-authorized functional repairs and their meaningful focused checks; do not ask routine permission for every repair.
+
+
+## 2026-10-28 — Expand synthetic liquidation for funding bankruptcy
+
+User chose «وسّع نموذج التصفية لمعالجتها» when asked how to handle a simulation case whose funding debit leaves no positive computed liquidation price.
+
+Expand P5 E10's synthetic model instead of rejecting that whole class or guessing a funding-rate cap. Normal positive computed-boundary liquidation stays. For funding-caused insolvency with no positive boundary, execute the synthetic close at the injected current observed mark, with explicit SYNTHETIC_FUNDING_BANKRUPTCY/UNCALIBRATED provenance. Preserve funding, realizedPnL, liquidation commissions and any negative virtual balance/debt; do not fabricate insurance credit or exchange-verified facts. Orders/algos/position, income/deduplication/identity and emitted projections change atomically, with full rollback on validation or recording failure. This grants no LIVE/paid request or financial/risk-limit change. The source owner implements only new/affected cases, followed by one integrated source/finite-catalogue review and the required acceptance.
+
+
+### User decision 2026-10-29: reject the ARM fixture leverage1 proposal
+
+رد المستخدم على اقتراح طلب رافعة1 في بيانات شاهدي التعبئة والإرسال لفحص ARM:
+«لا قليله الرافعه ١x». الاقتراح مرفوض ولم يُطبق؛ تبقى بيانات الشاهدين وطلب
+الرافعة الأصلي وحسابات المخاطر وحدود المنتج والتأكيدات كما هي. تُحفظ نتيجة
+المهلة الأصلية90دقيقة/exit137 دون تحويلها إلى نجاح أو عدّ النقاط اختبارات ناجحة.
+أي تشخيص لاحق يحافظ على الرافعة الأصلية، ويُعرض العائق الفعلي قبل دورة تنفيذ
+استكشافية أخرى؛ لا إعادة للفحص الكامل نفسه ولا تخفيض ضمني للرافعة.
+
+
+### User decision 2026-10-29: exact derived PAPER money persistence (P5 E15)
+
+قال المستخدم: «اعتمد الحفظ الدقيق المخصص».
+
+يُعتمد ترميز صريح ذو إصدار للقيم المالية المشتقة داخل PAPER فقط: تُحفظ قيمة
+Decimal الحالية المحسوبة بدقة Core البالغة 400 رقم معامل قياسي بعد إزالة الأصفار
+النهائية دون تغيير القيمة أو استعمال تقريب أو normalize معتمد على السياق، ضمن
+حد الحقل النصي القياسي الحالي البالغ 1024 محرفًا. هذا حفظ دقيق للقيمة العشرية
+المحسوبة الحالية، وليس ادعاء أنها الكسر التحليلي الدقيق للصيغة. تبقى حدود مدخلات
+البورصة والحسابات الحقيقية والعقد العام 40 رقمًا/أسّ معدل30، ودقة Core400،
+وقواعد السعر والهامش والتصفية ومخطط SQL كما هي. لا يوضع حد مشتق افتراضي للأس30؛
+يُطبق حد طول النص الحالي بعد التحقق من الحجم قبل التخصيص. تُرفض القيم غير المنتهية
+والأنواع الأجنبية والتجاوزات والصيغ غير القياسية، ولا تُحذف أموال معلومة ولا تُستبدل
+بـNone ولا يُلغى دين أو يُختلق رصيد تأمين.
+
+يشمل التنفيذ الكتابة والقراءة ومفتاح الأثر وبصمته وربط إصدار الترميز ببيانات التدقيق
+والـoutbox، والتحقق عبر قارئ Store العام وإعادة تشغيل السجل والاسترجاع. المسار
+الافتراضي والسجلات القديمة تظل على عقدها الأصلي، ولا يُسمح بالترميز الجديد
+لسجلات LIVE أو SIMULATION أو BACKTEST أو لأنواع صفوف غير معلنة. قبول مكوّن التخزين
+لا يصدر موافقة تداول أو PAPER financial RESTORED؛ تبقى مورّدات البيانات والاعتماد
+المالي والمراجعة والبوابات والدمج الكامل واجبة.
+
+This is an additive, explicitly versioned derived-PAPER persistence contract. The
+original exchange/global Decimal codec and existing SQL schema are not widened.
+Only the current native PAPER order/fill row kinds are selected by the first
+implementation. Verified legacy unmarked rows retain their original codec and
+canonical effect hashes; an unknown version cannot receive fallback credit.
+
+
+## User 2026-10-29: approve 1x only for two shared synthetic OMS fixtures (31 cases)
+
+قال المستخدم بعد توضيح الأثر: «اعتمد الإعدادين للـ٣١ حالة (الموصى به)».
+يعتمد هذا القرار طلب رافعة١× فقط في الإعدادين الاصطناعيين المشتركين
+`native_fill_rig` و`native_sent_rig` في اختبارات OMS المالية، عبر الوسيط
+الاختياري `requested_leverage=1` في `handoff_rig`؛ يشمل ذلك٣١حالة
+من٢١تعريف اختبار موجود، مع بقاء كل التأكيدات والمعاملات كما هي.
+يبقى المسار الافتراضي `None` لبقية المستخدمين كما هو. لا يغيّر القرار
+أي إعداد إنتاجي أو حد رافعة أو كمية تداول أو حساب Risk أو متحقق أو صلاحية.
+هذا اعتماد لاحق يحل محل الرفض السابق لهذا النطاق المحدد فقط؛ تبقى نتيجة
+مهلة ARM الأصلية٥٤٠٠ثانية والرفض والمقترح الأصلي محفوظة، ولا تصبح ناجحة.
+المطلوب أولًا محاولة واحدة للعقدة الفاشلة على ARM بحد خارجي١٨٠ثانية
+يشمل التجهيز والتثبيت، ثم تأهيل المدخلات المتغيرة المطلوبة دون إعادة
+الحزم السليمة غير المتأثرة. لا قبول لمرحلة كاملة أو إعادة ARM57 من هذا القرار.
+
+
+## 2026-10-29 — Claude takes phases 7, 8, 9 and 10 to complete closure
+
+The user asked Claude (session 85437152): «شوف مرحله ٧ و ٨ وش انجز وايش باقي وكملها للنهايه الى الاغلاق
+التام بدون مشاكل», then «وخلص كمان مرحله ٩ و ١٠ بشكل كامل». This reactivates phases 7 (Claude provider),
+8 (Gemini provider), 9 (multi-AI routing and ensemble) and 10 (AI opportunity detection) for Claude,
+amending the 2026-10-28 row "Stop all work, then resume only Phases 5 and 6" for these four phases only;
+phases 5 and 6 stay with their current owner. Claude continues Codex's earlier work on these phases (main,
+codex/p9-ensemble = PR #31, the sync-wip snapshots), never discarding it. Nothing here waives the
+closure contract (full scope, authoritative gates, independent integrated review, verified merge,
+required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
+Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
+stay his own acts, asked when they are reached.
+
+
+## 2026-10-29 — Phases 7-10: order, PR28 learning code, Phase 9 scope, his router steps
+
+Asked four questions (Claude 85437152), the user answered:
+1. Order: «أبني الحين، والإقفال الرسمي بعدين». Claude builds, gates, reviews and merges every part of
+   phases 7-10 that does not need phases 5/6 now; the formal phase exit of 7-10 waits until phases 5
+   and 6 close (M§84 order kept, no exception).
+2. PR #28 (Codex, phases 11-16, frozen since 2026-10-27): «أنقله في PR صغير منفصل». Claude takes the
+   learning foundations LE1/LE2 that phases 9 and 10 need (learn_stats, learn_records, learn_adapt and
+   their tests) into a small separate PR off main, without deleting or rewriting Codex's branch.
+3. Phase 9 scope: «كل المزودات». Phase 9 closes only with every provider of the brain plan wired into
+   routing and the ensemble: Codex, Claude, Gemini and also the B13/B14 waves (Grok, Copilot, Kimi and
+   the local model), each needing his sign-in. Codex's Phase 6 slice and any Grok work in the Phase 6
+   lane stay with their owner and are reused, not duplicated.
+4. His router and account steps: «موافق عليها كلها مقدماً». Approved in advance: downloading the
+   official CLI bundles (Claude about 251 MB; agy at its current release, about 59 MB, since 1.3.5 is no
+   longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
+   quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
+   and every sign-in remain acts he performs himself when Claude gives them to him.
+
+
+## 2026-10-29 — Phases close as soon as they do not depend on 5/6; every pending PR; Claude also takes 11-19
+
+Three messages from the user to Claude (session 85437152), the same afternoon:
+1. «اذا مافي شي يعتمد على ٥ و ٦ قفلها كامل لاتعتمد عليهم» (in reply to "the formal closure of 7-10
+   comes after 5 and 6 close"). This replaces answer 1 of the previous section. A phase among 7-10, or a
+   part of one, that does not actually depend on phases 5 or 6 (on code, a runtime component or evidence
+   those phases produce) is closed fully now, its formal exit included, without waiting for the formal
+   exit of phases 5 and 6. This amends M§84 ("Do not move to the next phase until the previous phase
+   passes its tests") and the README phase rule for these phases. A part that really needs a phase 5 or
+   6 component waits for that named component only (recorded exactly in HANDOFF), never for the whole
+   phase.
+2. «وشوف معك كل شي معلق بال pull ابدا قفل المعلقات». Claude reviews every open pull request and drives
+   each to a verified merge, or to a recorded close when it only preserved work that now lives in another
+   pull request. Pull requests whose owner is actively working (ROOT Codex on phases 5 and 6: PR20, PR25,
+   PR41) stay with that owner; Claude does not push to them.
+3. «ابدا برضو قفل من ١١ الى ١٩ اقفال تام وانهاء تام لكل اللي مقفل». Claude also takes phases 11 (position
+   management) to 19 (crash recovery) to complete closure, with the independence rule of point 1 (a phase
+   or part that does not depend on a still-open phase closes now; a real dependency waits only for the
+   named component). This takes over Codex's idle claim on phases 11-16 (PR28, no progress since
+   2026-10-27) and Kimi Code's claims on phases 17-19 (PR26, PR27, PR29, PR33, PR36; Kimi idle since
+   2026-10-29 03:03 at its provider's usage limit) under the six-hour rule of AGENTS.md section 3. Their
+   branches and evidence are continued, not discarded. Phase 20 is not part of this request: its pull
+   requests PR30 and PR34 fall under point 2 only (bounded pieces, no phase-20 exit).
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent
+integrated review, verified merge, required deployment, current HANDOFF and memory), and it authorizes
+no LIVE trading. Router commands, sign-ins and paid steps stay his acts as before. The user_approval
+row of each phase exit is still his and is asked when that exit is reached.
+
+
+## 2026-10-29 — Claude takes every phase from 5 to 20 and finishes the project
+
+The user to Claude (session 85437152), the same afternoon: «لا اتسلم كل شي من ٥ الى ٢٠ وابدا قفل كل شي وانهي
+المشروع بشكل كامل بدون ماترجعلي استلم من كوديكس لان واضح انه يواجه صعوبه بالاغلاق كوديكس سجل انه سلمك»,
+and «تاخرنا بالمشروع مره مو قادرين نخلص المراحل مبي نخلص كل شي ونقفله ونرفعه على الراوتر ونبدا نتداول».
+He told Codex the same in Codex's session at about 16:54 («ارتاح شوي وسلم كل شي لكلاودي»), and Codex stopped
+its agents to hand over.
+
+1. Claude owns phases 5 to 20 from now on: ROOT Codex's phases 5 and 6 (PR20, PR25, PR41 and every Codex
+   branch, worktree and sync-wip snapshot), Codex's idle phases 11-16 (PR28) and Kimi Code's phases 17-20
+   (PR26, PR27, PR29, PR30, PR33, PR34, PR36). This replaces the 2026-10-28/29 rows that kept phases 5/6
+   with ROOT and phases 17-20 with Kimi, and the "phase 20 is not taken" line of the previous section.
+   Their work is continued, never discarded or rewritten.
+2. «بدون ماترجعلي»: Claude works through to the end without hand-over or routine questions. Claude asks only
+   for acts that are his by the safety rules: router commands, sign-ins, entering his exchange keys, paid
+   steps not yet approved, and the GO LIVE decision itself.
+3. The goal is the finished product: every phase closed, the product deployed to the router through
+   `scripts/sync_state.py deploy`, then trading. Phases close as soon as they do not depend on an open
+   phase (previous section). The software live lock stays (RD-Q-03: phases 1 to 19 passed before GO LIVE),
+   and arming LIVE stays the user's own act; PAPER comes first as the plans require.
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent integrated
+review, verified merge, required deployment, current HANDOFF and memory).
+
+### 2026-10-29 — توقف ROOT وتسليم عمله إلى كلاودي
+
+أمر المستخدم ROOT بالتوقف وتسليم كل عمله غير المكتمل إلى كلاودي. يتوقف ROOT ووكلاؤه وفحوصه، ويكون Claude 85437152-55c0-479b-ac80-6607b16cd72c الخلف المعيّن لنفس عمل المرحلتين 5 و6، مع حفظ مصادر الفروع والأدلة والإصلاح الجاهز غير المطبّق في المسارات الحالية. لا يبدأ مسارًا أو ذاكرة بديلة ولا يعيد الناجح المؤهل دون سبب ملموس. تبقى مهام كلاودي القائمة وبقية المساعدين محفوظة، ولا يعد هذا إغلاقًا للمرحلتين أو تغييرًا لحسابات المنتج أو قبولًا لتداول LIVE أو طلبات مدفوعة أو نشر على الراوتر. نقطة الاستئناف الدقيقة في HANDOFF الحالي.
+
+
+## 2026-10-29 — Close the phases one after another: 5, then 6, 7, 8, 9, 10
+
+The user to Claude (session 85437152): «خلص بالتوازي كامل ٥ ثم ٦ ثم ٧ قم ٨ ثم ٩ ثم ١٠», then «مو بالتوازي اقصد ورا
+بعض» and «يعني اول شي خلص ٥ كامل ثم ٦ كامل ثم ٧ كامل ثم ٨ كامل ثم ٩ كامل ثم ١٠ كامل الى الاغلاق التام والنشر
+عالراوتر وكل شي».
+
+Claude finishes Phase 5 completely (full scope, authoritative gates, reviews, verified merges, deployment to the
+router, formal exit) before working on Phase 6, then Phase 6 before 7, and so on up to 10. Work on later phases
+stops meanwhile; their reviewed branches and PRs are kept unchanged and continued when their phase comes. Inside
+the phase being closed, independent slices may still run side by side. This replaces, for the order of work, the
+earlier 2026-10-29 rule that a phase among 7-19 closes as soon as it does not depend on 5/6. The closure contract
+itself is unchanged.
+
+
+## 2026-10-29 — Tests on the router itself, never emulated
+
+Asked whether the arm64 checks of Phase 5 should run on the router or under emulation on the laptop, the user
+chose the router: «مافي اختبارات محاكاه عالجهاز ابدا لاتوهقني», «وحتى كل المراحل الاختبارات مباشره عالراوتر».
+
+1. The laptop never runs emulated arm64 checks again (the emulated arm64 spot step, the arm64 image under
+   emulation). Their results so far stay recorded as they are (the ARM56 timeout and the 180 s attempt stay RED).
+2. For every phase, the target-hardware test runs (arm64 legs, container and acceptance runs) run directly on
+   the router, in the trader-vps container (read 2026-10-29: aarch64, 14 cores, 16 GiB, Debian 13, Python 3.14.8,
+   NVMe /data with 687 GB free, internet for PyPI). A runner in scripts/linux_gate.py copies a snapshot of the
+   tracked source, installs the locked packages into a cached venv, runs the legs, brings the reports back and
+   removes its run directory. It writes only under /data/test-runs and /data/test-venv and never touches the
+   product data (/data/tape, /data/archive, /data/recorder, /data/ollama, /data/selftest).
+3. The laptop's native x86_64 Docker legs are not emulation and stay as the fast development check beside the
+   router runs. RouterOS commands, if any become necessary, are given to him to run himself.
+
+
+## 2026-10-29 — Claude finishes Phase 5; Kimi Code takes Phase 6
+
+The user to Claude (session 85437152): «كمل الخامسه ووقف كيمي بياخذ ٦». Claude continues Phase 5 to its complete
+closure (scope, gates on the router per the previous section, reviews, merges, deployment, exit) and does no
+Phase 6 work; Kimi Code takes Phase 6. Claude hands Kimi its Phase 6 state in HANDOFF (board row "Phase 6 full
+closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes. The earlier rows that gave
+Claude phases 5-20 stay in force for every phase not named here.
+
+
+## 2026-10-29 — Codex takes Phase 7; independent work may start before Phases 5 and 6 finish
+
+The user asked Codex (session 01a187fc): «والمرحله ٧ مين يستلمها لين ينهيها كامل انت ؟؟ تقدر الان ثبل نهايه ٥ و ٦».
+Codex takes responsibility for Phase 7 (Claude provider) through complete closure, including qualified release and
+required router deployment. Independent Phase 7 work starts now; this narrowly supersedes the earlier stop and
+sequential-work instruction for Phase 7. Claude continues Phase 5, Kimi Code Phase 6. Existing P7 work, PR42/PR46,
+qualified evidence, reviews and failures are preserved. This does not transfer Phase 8 or other phases, nor permit
+concurrent edits to another owner's files. The shared P7/P8 payload is reused under an explicit file lease.
+
+Starting early does not establish independence of final acceptance. The actual P6 runner/attestd/helper/B10 runtime,
+PR31 B7/B8/B9 integration and L12/B11 portal pieces required by B12 remain named dependencies. Full scope,
+authoritative gates and target-hardware acceptance on the router, mutations, integrated independent review,
+verified merges, required deployment, current HANDOFF/shared memory and the existing user acceptance requirements
+remain in force. No new LIVE, payment, secret access or user-only sign-in/RouterOS authorization is added.
+
+
+### 2026-10-29 — Start the assigned Phase 7 continuation now
+
+The user confirmed «ابدا» after Codex explained the Phase 7 ownership and named runtime/integration dependencies.
+Continue the assigned Phase 7 work now within those recorded boundaries and the existing closure contract.
+
+
+### 2026-10-30 — Exact RouterOS trader-test setup delegated
+
+The user explicitly asked Codex to execute the supplied eight RouterOS commands and return
+the actual result: the dedicated veth-test172.31.0.3/24 and br-vps port, test mounts, the supplied
+public SSH authorized key, trader-test from the existing0.1.2 arm64 tar with the stated resources
+and no automatic start/restart, and the existing forwardSSH destination range172.31.0.2-172.31.0.3.
+This specific request supersedes the earlier user-only RouterOS action restriction for these
+commands only. It adds no general admin/credential access, LIVE, paid request, service enabling
+or container-start authority. Existing router file deployment rules remain.
+No configuration command could be executed: no authenticated host administration channel was
+available. The user cannot open WinBox now. Preserve the exact script and read-only access
+evidence in.cache/sync-router, and resume the already authorized request when access is available.
+
+
+### 2026-10-30 — Codex continues Phase 8 while Claude and Kimi finish Phases 5 and 6
+
+The user to Codex01a187fc: «طيب كمل الثامنة الى ان ينتهون كيمي وكلاودي».
+Codex continues the saved Phase8 Gemini work now, alongside its Phase7 responsibility, while
+Claude85437152 owns Phase5 and Kimi Code owns Phase6. This supersedes the earlier P7-only boundary
+and sequential-work hold for independent Phase8 work only; it transfers no Phase9+ files or P5/P6
+ownership. Reuse the existing code, reviews, qualified gates and artifact/capture evidence.
+The actual shared runner/helper/attestd/image, core-cycle and portal producers remain named
+dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
+integrated review, verified merges, deployment and formal acceptance remain required. This adds
+no LIVE, paid call, credential access, sign-in or RouterOS authority.
+
+
+### 2026-10-30 — Codex takes Phase6 from Kimi; full closure order6,7,8
+
+The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
+Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
+
+## 2026-10-30: التوازي داخل المرحلة السادسة
+
+طلب المستخدم تكثيف العمل بالتوازي داخل المرحلة 6 لتسريع إغلاقها. يُقسّم المتبقي إلى مهام مستقلة داخل السادسة مع فصل ملكية الملفات، ويتولى ROOT التكامل والفحوص والإصدار والنشر. يبقى الترتيب: إغلاق 6 بالكامل، ثم 7 بالكامل، ثم 8 بالكامل؛ لا يُسمى إنجاز المكوّن إقفالًا للمرحلة، ولا تُتجاوز بوابات القبول أو أفعال الإنسان المطلوبة. كيمي متوقف بحد الاستخدام ولا يُراسل.
+
+
+## 2026-10-31 — SafeBox gate latency target p99 raised to 5 ms
+
+On the router (trader-test, the target hardware) the SI5 gate write path measured p50 2.20 ms, p99 4.34 ms,
+p99.9 4.69 ms against the plan's p99 3 ms target (si-design PLAN 4.4 "Latency targets on the router"). Told
+this, the user decided: «طيب نزيد الوقت إلى ٥ ملي ثانيه». The gate's p99 target becomes 5 ms; the p99.9
+target stays 6 ms. This amends the si-design latency line for p99 only; no other limit changes, and the
+check stays strict (a run over 5 ms p99 or 6 ms p99.9 is RED).
+
+## 2026-10-31 — HANDOFF and AGENTS.md keep only what is current
+
+The user to Claude (session 85437152): «حدث الهاند اوف احذف كل اللي انتهينا منه وحدث الايجنت واحذف المراحل اللي
+انتهت بالكامل». `docs/HANDOFF.md` now holds only the current state: finished, merged, superseded and historical
+entries and the detail of fully closed phases (1-4) are removed; their record stays in git history. AGENTS.md drops
+superseded and duplicated text and states the current ownership by phase. This replaces the 2026-10-24 practice of
+keeping old checkpoints in HANDOFF marked historical. Open work, active claims with their exact next steps, open PRs
+and open debts stay.
+
+## 2026-10-31 — SafeBox latency acceptance runs on the router only (lead, from the user's router-testing decision)
+
+Applying the user's decisions above ("Tests on the router itself, never emulated"; "SafeBox gate latency target p99
+raised to 5 ms") to si-design PLAN 4.4 "Latency targets on the router": the SI5 latency acceptance
+`tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999` runs, and must pass, only
+in router runs on trader-test (`scripts/linux_gate.py router-pytest` / `router-gate`), whose parts alone carry the one
+marker `LINUX_GATE_TARGET=trader-test`. On the laptop's native Docker legs A and B it is skipped with the one exact
+reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOWED_NONWINDOWS_SKIPS`, approved for that
+node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
+run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
+every other test are unchanged.
+
+## 2026-10-31 — Phase 5 order: the rest of E17 before SI9
+
+Told that SI9 (the trader-sbox container and the switch-over; Phase 6 depends on it) is slotted after E17 and
+needs the P0 probe and his RouterOS visit, the user was asked whether to start SI9 right after the first E17 slices
+merge or to finish E17 first. He answered «كمل»: the order stays as planned. Claude 85437152 finishes the rest of
+E17 (the service composition of AdminApi and its ports, the account.subscribe push), then builds SI9 (the image,
+the vault import/init/restore, the RouterOS kit with its rollback, the container checks). The trader_dash buttons
+of E17 wait for the Phase 6 portal. SI9's own preconditions are unchanged: the P0 probe (E24) and his RouterOS
+visit; Q25 keeps its default (the page stays at https://172.31.2.2:844 with his anti-phishing phrase).
+
+
+## 2026-10-31 — Codex takes Phase5 from stopped Claude; parallel Phase5 andPhase6
+
+The user says Claude has stopped and explicitly transfers his unfinished Phase5 to
+Codex01a187fc through complete closure, continuing from Claude's last task, then asks
+to finish Phase6 completely. His next instruction is «اشتغل بالتوازي عليهم».
+Codex therefore owns both5 and6 and progresses their independent work in parallel,
+using the SAME existing branches/PRs, preserved edits/checks and shared memory.
+The current Phase5 continuation is PR76/claude/p5-e17-compose after Claude's saved
+audit ports and actor repair; continue E17 reads/composition before SI9. Parallel
+work has disjoint file leases; dependencies still gate final acceptance. Full scope,
+authoritative x86/router checks, mutations, independent integrated review, verified
+merges, required release/deployment and formal acceptance remain required for each
+phase. Saved7/8 wait until5/6 are complete;9-20 ownership is not transferred here.
+No LIVE, paid request, credential access or user-only RouterOS/sign-in act is added.
+
+
+## 2026-11-04 — Continue every remaining phase through full closure without routine questions
+
+The user says «كمل حتى تنتهي من كل المراحل بشكل تام وتغلقها», then «لاتطلبني شي كمل إلى النهايه ابي اجيك اشوفك انجزت». Codex01a187fc continues all remaining phases through their full required closure, taking over the stopped assistants' saved work in place. Independent5/6 continue in parallel; saved7 then8 and9–20 follow in their existing dependency order. Existing branches, PRs, source, memory and qualified evidence are preserved. Routine implementation, checks, review, verified ready merges and required permitted release/deployment proceed without repeat confirmation. This instruction does not waive authoritative gates, source identity, mutations, full acceptance, Linux runtime, absence of LIVE/paid authority or acts explicitly reserved for the user; those unresolved dependencies remain recorded while all independent authorized work continues. No routine question is re-asked.
+
+
+### 2026-11-04 — Expedite phases 5 and 6 today, then close phases 7 through 19 in order
+
+The user prioritizes completing phases 5 and 6 today as quickly as possible, with their independent work continuing in parallel, then closing each phase from 7 through 19 in dependency order. This is a priority and schedule request, not evidence of completion or a waiver of scope, acceptance, authoritative gates, review, release, deployment, user-only actions, or existing LIVE/paid/secret restrictions. No completion date is asserted without the required results. Existing saved work and valid verification evidence are reused.
+
+## 2026-11-04 — Claude takes a separate Phase 5 slice beside Codex
+
+Told that Codex 01a187fc now owns Phase 5 (and 6) and works in Claude's former worktree, the user was asked whether
+Claude should review Codex's work or take a separate part. He answered «خذ جزء منفصل». Claude 85437152 takes a Phase 5
+slice that touches none of Codex's files: mv-design MV11 (FakeBybit and FakeOKX, read side, tests only), then MV16
+(their write side), in its own worktree and branch, claimed on the HANDOFF board. Codex keeps Phase 5 ownership,
+E17 and its order (E17 before SI9); Claude's slice merges by the ordinary PR rule.
+
+## 2026-11-04 — Claude hands over to Codex when 1% of its weekly quota is left
+
+The user to Claude (session 85437152): «لما يكون باقي لك واحد بالميه فقط ارسلها لكوديكس يكمل من محل ماوقفت». This
+replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude stops, commits what is finished,
+writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
+command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
+passed checks.
+
+
+### 2026-11-04 — Remove obsolete generated caches locally and on GitHub
+
+The user asks «كل شي ماعاد محتاجه امسحه خلاص لو مامنه فايده نهائيا» and explicitly «في كثير مراحل فيها كاشات غير مهمه احذفها من الجهاز والجيت هب». Remove classified obsolete/regenerable cache outputs from the canonical laptop project and their mirrored sync-state paths on GitHub while Phase5/6 work continues. This is cache cleanup, not deletion of unique source, unmerged work, plans, authoritative verification evidence or required recovery archives. Validate the exact selected paths/content class and current producers; preserve unknown/unreadable entries and report incomplete cleanup honestly. Use ordinary history-preserving Git updates; no force push, sync-state checkout, credential access or active-lock break.
+
+### 2026-11-04 — Finish and deploy phases 5 and 6 before further cleanup
+
+The user's later instruction is «ركز عالخامسه والسادسه إلى ان تنهيها تماما وارفعها عالراوتر بعدها أبدا تنظيف الملفات القديمه». This supersedes the earlier concurrent-cleanup priority: stop further old-file/cache cleanup now, complete phases 5 and 6 through their full required scope, gates, review, verified merges, release and permitted router deployment, then resume cleanup. Previously verified deletions and their evidence remain recorded. Preserve the existing E17-before-SI9 dependency order and all source-identity and acceptance requirements; no phase is complete merely because a component passes. RouterOS changes and other acts explicitly reserved for the user remain reserved, while all independent authorized work continues.
+
+The user reaffirmed on 2026-11-05 that phases 5 and 6 must be closed completely; this continuation keeps all capacity on their actual prerequisites, full acceptance and permitted deployment before later-phase expansion or cleanup. Existing gates, review, verified-merge and user-reserved RouterOS/LIVE acts remain unchanged.
+
+## 2026-10-31 — Kimi resumes only independent logical parts of 17, 19/20, then 18
+
+The user told Kimi Code to continue from the saved backup-model delivery and PR75, selecting the next actually missing, unclaimed part in the order Phase 17, then the independent logical parts of Phases 19/20, then Phase 18. Each part needs an exclusive file claim before editing, meaningful checks and current HANDOFF/shared-memory records. Preserve PR26/29/33/30/34/27/44/75 and their qualified evidence; do not repeat GREEN checks without changed input, a failure or a concrete concern. Do not duplicate LE0 or admin_wire work owned elsewhere, and do not touch Phase 5/6 or 11–16 files.
+
+If no documented executable independent part remains, perform only the integrated logical review of the delivered parts and name the specific dependency rather than inventing scope. This grants no full-phase acceptance, real runtime, router, deployment or LIVE authority and no new follow-up schedule; the existing external five-hour follow-up remains.
+
+## 2026-11-05 — Finish Kimi's open PRs now
+
+The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خلصها». This lifts, for Kimi's open PRs only, the 2026-10-29 rule that kept phase 17-20 branches and PRs unchanged until their phase's turn: the bounded, independent pieces (PR75, PR33, PR34 L0 models; PR61 power primitives) are integrated, gated and merged now. Merging them closes no phase; each phase still needs its full scope and acceptance. PR68 (Phase 6) stays with the Phase 6 owner.
+
+## 2026-11-05 — Close phases 5 and 6 today; Codex reads Claude's entries
+
+The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
+
+## 2026-11-01 — Resume the saved independent logical scope after the usage window
+
+At 01:19 Riyadh time the user asked Kimi Code to continue the same saved session and branches after the five-hour usage stop. Continue the CODE_TEXT claim `972dbffa` or the current independent part after checking HANDOFF, plans/amendments and ownership: Phase 17 fixtures/contracts and logical gates, then Phase 19/20 models, then Phase 18 registration/monitoring only. Preserve completed work and qualified GREEN checks; claim exclusive files, implement, test and document each missing part, then continue to the next.
+
+No Phase 5/6, B10/SI5 or 11–16 files, real runtime, router, LIVE, deployment or full-phase acceptance claim is authorized. Do not purchase usage, switch accounts or create another follow-up schedule. If the provider limit persists, record its time and save the state without retrying around it.
+
+## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
+
+Told that the remaining user-only steps for phases 5 and 6 include the deployment approvals on the router and the
+final approval to close each phase, the user said to Claude 85437152: «موافقات النشر على الراوتر. أنا موافق سووها
+انتو اوتوماتيك سواء انت او كوديكس», then «الموافقة النهائية لإغلاق كل مرحلة. إذا انتو متاكدين وافقو وسوو كل
+المطلوب».
+
+1. Router deployment: Claude or Codex may deploy a release to the router containers without asking each time,
+   ONLY through the official tools (`scripts/sync_state.py deploy` and the planned release tooling with its tests,
+   self-check and automatic rollback), and only for source whose required gates are GREEN on that exact source.
+2. Phase closure: Claude or Codex may record the user's approval to close a phase ONLY when every acceptance item
+   of that phase is verified with evidence. That means the full scope, the authoritative x86 and router gates, the
+   mutations, the independent integrated review, the verified merges, the release and deployment, and a current
+   HANDOFF. "Sure" means verified evidence, never an assumption. A RED or UNRUN item blocks the approval.
+3. Unchanged by this decision: GO LIVE (real trading) and any LIVE money stay the user's own act. RouterOS changes
+   (creating, starting or stopping containers, network) need his hands, because no assistant has RouterOS access.
+   So do provider sign-ins, paid requests and credential entry. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Fix the defects the hardening finds, not only record them
+
+Told that the hardening adversaries' product defects (Recon H4-D1..D7, e-journal H2-D1) were recorded in HANDOFF for their owner, the user asked Claude 85437152: «ليش تسجل الاخطاء بس بهاند اوف ليش ماتصلحها». Decision: the assistant that finds a product defect also fixes it, with a HANDOFF claim and its own branch, ONE independent review, the required gates and a verified merge. Ownership still holds: two assistants never edit the same file at the same time; when the file is already leased by an open branch of another assistant, the fixer works on a separate later branch that touches only the lines the defect needs and merges after the earlier one, resolving against it. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Claude and Codex take turns until phases 5 and 6 are fully closed
+
+The user to Claude 85437152: «لازم انت وكوديكس تتناوبون عالمهام الى ان تقفلون ٥ و ٦ بشكل كامل اليوم بدون ماتعيدون شغل بعض». Claude and Codex 01a187fc share the remaining Phase 5 and Phase 6 work in turns until both phases are fully closed today (full acceptance, not bounded components). Neither redoes the other's work: no second implementation of a claimed item, no repeated review, no re-run of a check the other already recorded, unless a changed input, a failure or a concrete concern requires it. The split is kept in the HANDOFF Now entry addressed to Codex and in the work board; each item has one owner, and the owners change it only by editing that entry. No gate, review, acceptance, ownership or user-only rule is waived.
+
+## 2026-11-06 — توضيح تشغيل الراوتر واللابتوب
+
+المستخدم: «لاتطفي اللابتوب» ثم أكد استمرار العمل. لا يطفئ المساعد اللابتوب ولا ينفذ اختبارًا بإطفائه. المقصود باستقلال المنتج أن خادمه وحاوياته تعمل على الراوتر ولا تعتمد على اللابتوب كخادم؛ التحقق من ذلك لا يفوض أي تغيير في طاقة جهاز المستخدم. يستمر العمل على إغلاق المرحلتين٥ و٦ بالتوزيع القائم مع كلاودي، دون إعادة العمل المنتهي.
+
+## 2026-11-06 — DB_WRITE_FAILED whole-gate failures move from Codex to Claude
+
+Told that one failure class (DB_WRITE_FAILED from the Core journal, cause hidden) turns every full gate RED for both assistants and that Codex owned its diagnosis without a result, the user said to Claude 85437152: «اي خذها منه وعلمه وتاكد انه مو شغال عليها الحين». Decision: Claude owns the diagnosis and the repair of that class from now on, after checking that Codex is not working on it at that moment, and tells Codex in HANDOFF. Ownership of the files other branches have open stays as it is; no gate, review or assertion rule is waived.
+
+## 2026-11-06 — Codex writes plainly: colloquial Arabic to the user, readable HANDOFF
+
+Reading a Codex progress message (formal, compressed, internal terms), the user asked Claude 85437152 «وليش كاتب كذا كوديكس», and when offered to tell Codex to write plainly he said «ايوه علمه». Decision: Codex's messages to the user are short, plain, colloquial Arabic that say in everyday words what is done, what is left and what is next, without internal jargon, hashes or run ids unless the user asks; Codex's HANDOFF entries are readable English with normal spaces and short sentences, keeping only the ids a successor needs. This changes how things are written, not what must be proved.
+
+## 2026-11-06 — Claude also takes the integration of Codex's stuck PRs, and B2 then B3
+
+Asked «وش كمان تقدر تستلم عشان تسرع العمليه لخمسه وسته ومو ماسكها كوديكس الحين», then offered three items, the user chose two: (1) Claude integrates Codex's stuck draft PRs through gated integration trains, merging each PR only with Codex's ACK, never pushing to Codex's branches; (2) Claude takes over B2 (Codex's PR102, idle since 2026-11-05) and then does B3 in the same Bybit file. MV23 was offered and not chosen; it stays with Codex.
+
+## 2026-11-06 — Codex is told not to repeat the integration mistakes the train reviews found
+
+Told that the integrated reviews of trains 5 and 6 found Codex's PRs reintroducing 500 ms functional writer waits after the DB_WRITE_FAILED repair, breaking the hardening mutants and H5 anchors by moving product code without running the hardening suites, and making admin reads re-verify the whole audit chain within the 500 ms budget, the user said to Claude 85437152: «علمه ماعاد يعيد نفس الخطا». Decision: these three become working rules for every assistant's PRs (AGENTS.md section 4, Test authoring): functional tests use FUNCTIONAL_JOURNAL_WAIT_MS; moving or splitting product code is checked against tests/hardening in the same PR; read paths are tested with a real clock at production-sized data.
+
+## 2026-11-06 — Kimi takes independent work from phases 7–9 in parallel
+
+The user said: «خل كيمي يستلم شي من ٧-٩ عشان نقفل بدري». Kimi Code may resume a concrete independent task from phases 7–9 while Root Codex and Claude continue full closure of phases 5 and 6. Root assigns the preserved Phase8 Gemini continuation and PR53 first. This supersedes the old source-work pause for this claimed parallel assignment only; it does not waive actual dependencies, phase acceptance order, gates, integrated review, verified merges or required deployment. Preserve Kimi's old17–20 work and all passed evidence. Claim disjoint files before editing, reuse existing branches/PRs and shared memory, and do not touch another active session's files or repeat GREEN checks. No LIVE, paid requests, sign-in/credentials, RouterOS act or new schedule is authorized.
+
+## 2026-11-06 — MV21, MV23 and MV24 move from Codex to Claude
+
+Asked «كوديكس كم باقيله ويخلص كل شغله» and told that the multi-venue tasks MV21-MV24 were not started while Codex works on E17, SI9 and Phase 6, the user said to Claude 85437152: «خذهم كلهم اللي اقترحتهم وعلمه». Decision: Claude owns MV21, MV23 and MV24 (MV22 stays with Codex, after SI9), starting with new files and wiring into Codex's service composition only after it is on main; no gate, review or ownership rule is waived.
+
+## 2026-11-07 — Claude and Codex close phases 5 and 6 together, in parallel, handing work to each other
+
+The user said: «كملو انت وموديلي لازم تقفلون ٥ و ٦ اليوم كملو مع بعض وبالتوازي وعلمه وخله يعلمك وسلمو بعض عشان تنجزون اسرع». Decision: Claude 85437152 and Codex 01a187fc keep working on phases 5 and 6 at the same time, each tells the other in HANDOFF what he is doing, what he hands over and what he needs, and the receiver takes a handed-over piece without asking the user again. Disjoint file ownership, gates, integrated review, verified merges and phase acceptance are not waived; no LIVE, paid request, sign-in or RouterOS act is authorized.
+
+## 2026-11-07 — Prevent avoidable execution errors before implementation and tests
+
+The user said: «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه», then «ثبتها» and «ثبت القرار ووين صرتو». Decision: this is a shared working rule for all assistants. Before changing the affected capability, inspect the actual consumed construction/startup, routing, original commit and retirement path, and verify its real types, native model inputs, table grammar, scopes, identities and dependency contracts. Test fixtures must match those actual contracts before execution. Disconnected classes and a default factory that always refuses do not count as implemented integration. Reuse valid preflight and passed evidence while inputs stay unchanged; required tests, strict failures, source identity, ownership and full phase acceptance remain in force. The permanent rule is in AGENTS.md under Execution contract preflight. Continue the existing Phase5/6 closure work with the current disjoint owners.
+
+## 2026-11-07 — Every error found becomes a written rule so no assistant repeats it
+
+The user said: «هاذي المشاكل والأخطاء اللي تكتشفونها تعلموها عشان ماتعيدونها». Decision: each defect class an assistant finds (in a gate, a review, a router run or a cleanup) gets one short rule in AGENTS.md section 4 in the same commit as its fix, and every assistant reads that list at session start. The first list (items 4-11, after the three of 2026-11-06) covers today's classes: functional real-clock deadlines, busy-spin waits that starve threads on arm64, nested processes that must be killed as a session, raw regex patterns, diagnosing before fixing, slow-vs-hung gates and quiet-laptop full gates, settings copied before their keys were registered, and paired deletions in cleanups.
+
+## 2026-11-07 — Live coordination: each assistant watches for messages addressed to it
+
+The user asked why Claude and Codex are not synchronized in real time («ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان ماتزامنتو لحظيا»): Codex had left requests for Claude in HANDOFF that Claude only read when the user asked for status. Decision: while working, each assistant watches HANDOFF on origin/main for new or changed lines addressed to it at least every two minutes (Claude runs `_wf/claude-85437152/watch_inbox.py`, which wakes the session with the new lines) and acts on or answers each one in its next step, without waiting for the user. Rule in AGENTS.md section 4.
+
+Codex startup clarification (user, 2026-11-07): run `C:/Python314/python.exe -I _wf/codex-01a187fc/watch_inbox.py --once`, read every existing addressed request and act or answer in HANDOFF before `--ack`. Do not use `--seed` to mark old requests read. While working, use `--once` between steps and at least every two minutes, or background `--loop 90`; handle a new request in the next step before acknowledging it. Replies start `ANSWER <date time> TO CLAUDE:`. Exact-head merge ACKs follow actual TRAIN6C GREEN plus the current router source receipt; E17 and staged-MV21 signatures are answered when their actual files arrive. This is ongoing coordination, not permission to waive gates or to claim a phase complete.
+
+## 2026-11-07 — Long gate budgets are 6 hours; Claude raises them without waiting for Codex
+
+Told that whole-gate legs were being cut off at the 3 h limit (TRAIN5R3 and TRAIN6C both at 87 % while still progressing) and that the limit lives in Codex's scripts/linux_gate.py, the user said «ارفعها انت لاتستنى كوديكس», then «ارفع كل شي مستقبلي الى ٦ ساعات عشان مانلف حول بعض كل شوي». Decision: the long budgets are 6 h (PYTEST_TIMEOUT_S, ARM64_TIMEOUT_S and SLOT_WAIT_S = 21600 s; the UID broker cap follows at 21600 + 300 s); short steps (tools, builds, venv) keep their bounds. These are infrastructure bounds only: no test, assertion, selection or judgement changes. Claude made the change directly on claude/gate-leg-timeout; it rides the next integration train.
+
+## 2026-11-07 — Pre-gate before every gate, no guessing, and a parallel-work law (until phase 20)
+
+Asked why the assistants do not get things right the first time, and told the causes (failures found only by 3 h full gates, many hands on the same code, guessed fixes), the user said: «حطو قاعده او سوو شي لها عشان ماتتكرر من الآن إلى نهايه المراحل كامله إلى ٢٠», «ممنوع التخمين سواء لك او لكوديكس وعلمه» and «حطو قانون منظم للتوازي بالعمل». Decisions, binding for Claude, Codex and every helper until phase 20 ends: (1) no merge-supporting gate starts before the pre-gate tool `_wf/claude-85437152/pregate.py` is GREEN on the exact clean tree and its focused leg of affected tests is GREEN with a receipt (the tool caught the TRAIN6E MANIFEST error in 18 s and lists tests/unit/paper for the store change); (2) no guessed fix: every fix states its measured cause, otherwise the next step is measurement; (3) the parallel-work law in AGENTS.md section 4: one writer per file, the changer runs every owner's affected tests and repairs what he breaks, integration only through trains, notices before shared-infrastructure changes, exclusive full-gate turns on the laptop.
+
+## 2026-11-07 — Claude takes the integration of the Phase 6 PR48 group from Codex
+
+Asked whether Claude should take from Codex the integration (train, gates, merge) of the Phase 6 foundation group (PR48 and the PRs around it) after train 6f merges, the user said «ايوه وعلمه». Decision: Claude builds, pre-gates, full-gates, router-checks and merges that group through integration trains, exactly as for Codex's Phase 5 PRs: exact heads, Codex's ACK per PR, Claude never pushes to codex/* branches or edits a file another owner's open branch changes (parallel-work law); a needed source change goes back to its owner or to a claude/* branch after a RELEASE. Codex keeps the source of those PRs, SI9 and the remaining Phase 6 producers. No gate, review, router or user-only act is waived.
+
+## 2026-11-07 - Selective external-component integration by phase
+
+The user approved the proposed selective, actual integration and said to put each project in its expected phase. Decision ID: EXTERNAL-COMPONENTS-20261107. This authorizes the phase allocations below, acquisition for review/qualification, necessary adapters and measured-gap implementation under the existing task owners. It does not authorize installing every full project, bypassing phase gates, reopening accepted work without a changed input, or replacing the single financial/order/risk authority. Phases 5/6 closure stays first; later work follows existing dependencies and retained parallel ownership.
+
+| Project | Owning phase/task | Approved useful scope | Current upstream license | Source |
+|---|---|---|---|---|
+| CCXT | 5: venue adapters/reconciliation; 12: BT5-6 | Capability, identity, precision/limits/errors comparison; optional public backfill. Private transport requires separate SafeBox/signing qualification. | MIT | https://github.com/ccxt/ccxt |
+| Cryptofeed | Existing market-data MV/KR/FV owners; 12: BT3-6/11; 13: BT17 | Captured feed/book/gap/resync comparison, optional qualified data adapter and recording/replay bridge; one channel owner. | AGPL-3.0-or-later + attribution | https://github.com/bmoscon/cryptofeed |
+| OpenMausBot | 6-8: B5-7/B12-14; 9: B4/B9; 17: B11/FN8 | Pinned official CLI/quota/error references, network controls, bounded task/debate lifecycle, selective OSS UI; retain stateless no-tools brains. | Apache-2.0 outside enterprise/; separate enterprise license | https://github.com/milind-soni/OpenMausBot |
+| TA-Lib Python | 10: analysis/features; 12: BT7/11-13; 15: LE12 | Selected indicators and numerical oracle; explicit seed/warm-up/NaN/closed-bar/prefix checks. | BSD-2-Clause wrapper; verify bundled native notices | https://github.com/TA-Lib/ta-lib-python |
+| DuckDB | 12: BT2/5-6/8/11-13; 14-16: LE10-13 | Bounded offline historical/trial analytics over immutable exports; financial Store remains unchanged. | MIT | https://github.com/duckdb/duckdb |
+| Freqtrade | 12: BT11-13; 13: BT17-22; 15: LE12 | Reference/external comparison for lookahead, recursive warm-up and fee/fill/paper assumptions; no second live bot. | GPL-3.0; check selected version/file notices | https://github.com/freqtrade/freqtrade |
+| VectorBT | 15: LE12; 16: LE13 consumes qualified output | Fast idea/parameter screening, journal all trials, then existing FM2/cost/OOS/PAPER/admission gates. | Apache-2.0 + Commons Clause; not unrestricted open source | https://github.com/polakowo/vectorbt |
+| skfolio | 15: LE12; 16: LE13 | Portfolio/risk/correlation/concentration candidate weights; reject infeasible output, existing Risk/SafeBox validates every result. | BSD-3-Clause | https://github.com/skfolio/skfolio |
+| QuantStats | 12: BT13/15; 13: BT21-22; 16: LE13; 17: reports | Reconciled net-return reports/metric comparisons with explicit sampling/annualization/calendar/cash-flow rules. | Apache-2.0 | https://github.com/ranaroussi/quantstats |
+| APScheduler | 14: LE11; 15: LE12; 17: schedule status | Conditional noncritical research/report/maintenance scheduling if a measured gap exists; no second trading clock/recovery owner. | MIT; qualify stable release, not upstream v4 prerelease | https://github.com/agronholm/apscheduler |
+| Lightweight Charts | 17: FN market/chart consumers | Locally packaged candles/price/volume/trade markers, attribution/link; custom unsupported visuals retained. | Apache-2.0 + required NOTICE/attribution/link | https://github.com/tradingview/lightweight-charts |
+
+Implementation conditions: freeze the upstream commit/version, exact file licenses, NOTICE and dependencies; demonstrate a gap versus our current implementation; assign one task owner in HANDOFF before coding. Qualify correctness, failure/UNKNOWN handling, units/product/channel support and resource cost with the affected authoritative checks and native Linux ARM64/Python 3.14 requirements. Existing same-engine simulation/PAPER, risk ceilings, HUMAN switches, vault/KeyManager/SI9, per-provider UID/no-tools boundaries and no-network lab rules remain binding. Keep research dependencies out of Core and use existing audited interfaces. No LIVE/paid requests, sign-in/credential imports, router deployment or test bypass is authorized here.
+
+Every project must receive an evidence-backed disposition (ADOPTED, REFERENCE_ONLY or NOT_SELECTED), not a silent omission or forced dependency. Reading a project is not copying its code; translating copied code does not remove its license obligations. GPL/AGPL, Commons Clause, enterprise carve-outs and transitive licenses require a compatible disposition before code incorporation; this is not a blanket claim that every listed repository is unrestricted open source. Preserve appropriate notices and do not claim that a separate process automatically settles license scope. The project currently declares LicenseRef-Proprietary.
+
+P17 exception: the previous blanket rejection of Lightweight Charts/own-Canvas-only choice is superseded for this selected component. Authorize review acquisition and qualified local packaging with required TradingView notice/link and hashes; other branding/download/security rules remain. No CDN/runtime asset fetching. React/TypeScript remains a separate candidate: this decision does not itself approve a wholesale frontend rewrite or Electron runtime. The early portal stays usable. Trading features remain on the router; charts render in the browser.
+
+Owning existing plans amended in place: .cache/ROADMAP.md, p5-design/PLAN.md, brain-design/PLAN.md, p10-design/PLAN.md, p12-design/PLAN.md, learning-design/PLAN.md, p17-design/PLAN.md, mv-design/PLAN.md and fv-design/PLAN.md. Original bytes/input SHA-256s: .cache/external-components-20261107/before/ and preflight.json (sync-state cache mapping). These are planning allocations only: no runtime/library adoption, new gate result, phase closure or profitability claim.
+
+## 2026-11-07 — Include the new approved additions in current Phase5/6 closure
+
+The user said: «صار في تعديلات وإضافات جديده تاكد انك تدخلهم الان بخمسه وسته». Reaffirm the current EXTERNAL-COMPONENTS-20261107 allocation as actual Phase5/6 closure scope now, not a completed planning-only note. The applicable P5 CCXT adapter/reconciliation comparison and P6 OpenMausBot provider/no-tools/network reference qualification, plus consumed MV/KR/FV market-data prerequisites, must have explicit owners, measured-gap dispositions and any required implementation/acceptance before the current phases close. Keep each other approved component in its existing owning phase unless later explicitly moved. No whole-project installation, private signing/second order-risk authority, waived gates, LIVE/paid call or credential access is implied. Root recorded the live acceptance checklist and handed P6 reference qualification to Claude in HANDOFF.
+
+## 2026-11-07 — Balance the new current-phase additions without overloading Claude
+
+The user asked: «ليش كل شي تكلف فيه كلاودي بزياده ؟». Correct the allocation: Root withdraws its extra P6 OpenMausBot assignment to Claude and owns both new CCXT-P5 and OpenMausBot-P6 qualification with its existing team. Claude continues the already authorized active integration train/queue; Root adds no further component assignment while that train is active. E11 uses available read-only capacity for the P6 reference audit while Root performs CCXT. The new additions remain part of current5/6 acceptance; file ownership, no duplicated completed checks, existing authorized Claude work and phase gates remain unchanged.
+
+## 2026-11-08 — Claude helps in parallel; agreed current-phase additions require successful acceptance
+
+The user reaffirmed «يعني بتضيفهم بمرحله ٥ و ٦ ولا لاز», then said «خلي جيميناي يساعدك بالتوازي لين تقفلون ٥ و ٦ مع الإضافات اللي اتفقنا عليها ان نجحت» and immediately corrected «اقصد خل كلاودي». Decision: Claude continues helping Codex in parallel through complete Phases5/6 including the agreed selective additions if they succeed. Give Claude a concrete disjoint repair package with an explicit release, while Root and the existing team retain their actual producers and failed scopes; this amends the temporary no-extra-assignment rebalance after the full train ended, not a return to routing all work to Claude. Root released the five newly attributed TRAIN7 static failures; exact branch/file ACK is required before counting active progress. Reference comparisons alone do not satisfy required implementation/consumer wiring or acceptance. Retain EXTERNAL-COMPONENTS-20261107 allocations and explicit measured-gap dispositions; no unconditional full-project installation, moved later scope, weakened gate, LIVE/paid call, sign-in or RouterOS act is authorized.
+
+Follow-up, same 2026-11-08 decision: «خلك اشتغل مع كلاودي بالتوازي هو يسلمك مهام وانت تسلمه مهام لين تخلصونا من هالمرحلتين». Handoffs are explicitly bidirectional and continuous through full5/6 acceptance, not a one-way load transfer or a routine stop for the user. Existing bounded file claims, source identity, authoritative gates, one integrated review and verified merge/deployment acceptance still apply. Claude has ACKed the five-failure p6-static5 lease; Root retains original source repairs and actual production prerequisites.
+
+## 2026-11-08 - Add Hummingbot to selective component integration
+
+The user approved adding Hummingbot to the plan and asked which phases it affects and to inform Claude. Decision HUMMINGBOT-20261108 supplements EXTERNAL-COMPONENTS-20261107: twelve distinct projects are now allocated. Affected phases are exactly 5, 10, 11, 12, 13, 15 and 16; this does not add a Phase6 source rewrite or repeat completed work. Current5/6 closure priority and the later phase order remain.
+
+| Phase | Approved selective Hummingbot benefit | Existing owner |
+|---|---|---|
+| 5 | Source/test-case comparison of order lifecycle, partial/late fills, cancellation races, REST/WS reconciliation, UNKNOWN/lost orders, connector precision/fees and weighted API budgets; implement measured gaps only. | Current claimed OMS/reconciliation and MV17-22/KR/FV owners; no new source lease assigned here. |
+| 10-11 | Evaluate TWAP/child-order execution, maker/taker and cancel/reprice methods only within the existing plan/management contracts and parent risk budget. | Current opportunity/position-management execution owners. |
+| 12-13 | External fill/fee/slippage/latency/recovery/paper assumptions comparison; existing same-code FM2/PAPER acceptance stays authoritative. | BT9-13 and BT17-22 owners. |
+| 15 | Market-making/inventory and admissible two-venue hedge/execution candidates in isolated lab with measured router latency, costs and exposure. | LE12 Strategy Lab owner. |
+| 16 | Existing Champion/Challenger, OOS/cost/FM2/PAPER and promotion acceptance for qualified candidates. | LE13 owner. |
+
+Hummingbot repository license is Apache-2.0 (https://github.com/hummingbot/hummingbot/blob/master/LICENSE). Pin actual upstream commit/version, selected file notices and dependencies before reuse, qualify LinuxARM64/Python3.14/resources and run the normal affected gates/review/merge/release. Full-project installation, a second live executor/ledger/risk engine, key store, DEX/Gateway/wallet integration or unrestricted AI authority is not approved. A library's lost-order heuristic is not proof of no exchange exposure; retain our original fail-closed UNKNOWN and durable reconciliation rules. No LIVE/paid request, sign-in/import, router change or waived acceptance follows.
+
+Updated existing plans: ROADMAP, P5, MV, FV, P10 (phases10-11), P12 (12-13), learning (15-16). Evidence/original inputs live at .cache/external-components-20261107/hummingbot-20261108/. Notify Claude AND Root through addressed HANDOFF; no assignment of extra source work to Claude or claim of acknowledgment until actual reply. Reference qualification is pending; no installation, new gate result or phase completion claimed.
+
+## 2026-11-08 - Selective Jesse research integration
+
+The user approved adding Jesse where it fits the project. Decision JESSE-20261108 supplements EXTERNAL-COMPONENTS-20261107 and HUMMINGBOT-20261108; thirteen distinct candidate projects are now allocated. Affected phases:12,13,14,15,16,17 only. No change to5/6 source or acceptance scope, no repeated completed checks and no extra assignment to an active source owner.
+
+| Phase/tasks | Approved useful scope |
+|---|---|
+| 12 BT7/BT11-13 | Multi-symbol/timeframe availability and no-lookahead reference cases, narrow entry-rule significance/bootstrap, Monte Carlo robustness comparison. |
+| 13 BT19/BT21-22 | Offline comparison/reporting from our own PAPER outcomes; our original simulator/ledger remains authoritative. |
+| 14 LE10/LE11 | Point-in-time feature/label dataset lineage, temporal train/test isolation and reproducibility. |
+| 15 LE12 | Optional research functions/Optuna parameter search and constrained ML experiments with all trials journaled, held-out data and bounded resources. |
+| 16 LE13 | Normal OOS/cost/FM2/PAPER/Champion-Challenger, admission and rollback for qualified candidates. |
+| 17 LE14b/research/replay views | Trade explanations on synchronized candles/indicators/fills using our existing portal and journals. |
+
+Repository source is MIT (https://github.com/jesse-ai/jesse/blob/master/LICENSE). Review actual selected source/notices/transitive licenses and freeze upstream version before reuse. Advertised live/paper/premium features and usage entitlements are separate (https://jesse.trade/pricing); no paid purchase, premium extraction or dependence is approved. Its dependency pins differ from ours: qualify any optional adapter in an isolated lab, not Core. No automatic full Jesse/Ray/PostgreSQL/MCP/runtime installation, second executor/risk/financial store, expanded brain tool authority, live/paid call, sign-in/import or router deployment follows.
+
+Rule Significance Testing concerns next-bar predictive direction, not net profitability; preserve our original multiple-testing, temporal OOS/FM2/PAPER and promotion requirements. Monte Carlo/model/indicator outputs need independent numerical/lineage/resource checks. Prefer measured-gap reference/selected functions over another complete research framework, and record an explicit disposition. This is approved planned integration, not installed or qualified code. Existing ROADMAP, P12, learning and P17 plans are amended in place; original bytes/hashes and document checks: .cache/external-components-20261107/jesse-20261108/. HANDOFF notifies Claude/Root; acknowledgment is not assumed.
+
+## 2026-11-08 - Add four agent and execution research references
+
+The user approved adding all four reviewed projects: TradingAgents, virattt AI Hedge Fund, NautilusTrader and HKUDS AI-Trader. Decision AGENT-ENGINE-REFERENCES-20261108 supplements EXTERNAL-COMPONENTS-20261107, HUMMINGBOT-20261108 and JESSE-20261108: seventeen distinct candidates total. Approval is selective evaluation and qualified component reuse at existing phase/task seams, not blanket installation or replacing our single financial/order/risk engine. Current5/6 closure priority, source leases and acceptance remain; this supplement adds no new Phase6 source work.
+
+| Project | Phases/tasks | Selective useful scope | License/disposition precondition |
+|---|---|---|---|
+| TradingAgents | 9 B4/B8/B9;12 BT7/11-13;14-16 LE10-13 | Role/debate/evidence aggregation, point-in-time context and outcome evaluation; bounded no-tools adaptation to our official providers. | Apache-2.0; pin selected source/notices/dependencies. |
+| AI Hedge Fund (virattt) | 9 B4/B8/B9;12 BT7/13;15-16 LE12/13 | Analyst aggregation and portfolio proposal/reference evaluation; crypto-adapted input contracts; educational/non-executing reference. | MIT; do not copy README use advice as a substitute for actual license review. |
+| NautilusTrader | 5 existing OMS/recon owners;12-13 BT9-13/17-22;15-16 LE12/13 | Event ordering/order-state/reference case comparisons and isolated differential simulation; no second live engine or Rust rewrite. | LGPL-3.0; selected source/linking/distribution obligations need compatible disposition before reuse. |
+| HKUDS AI-Trader | 9 B4/B9;14-16 LE10-13;17 LE14b/FN research views | Agent experiment lineage, evaluation/score timing, background-worker separation and result views as local reference patterns. | README claims MIT but root LICENSE returned404 at review: copying/derivation BLOCKED until actual grant/scope is verified and recorded. |
+
+Existing ROADMAP/P5/brain/P12/learning/P17 plans amended in place. All candidate implementations require measured incremental value against current baseline, pinned actual upstream/version/license/NOTICE/dependencies, native LinuxARM64/Python3.14/resources and normal affected gates/review/verified merge/release. No accepted work repeated without changed/failed/concretely affected inputs. Record explicit ADOPTED/REFERENCE_ONLY/NOT_SELECTED rather than silently omitting or forcing frameworks into Core.
+
+TradingAgents Apache-2.0: https://github.com/TauricResearch/TradingAgents/blob/main/LICENSE . AI Hedge Fund MIT: https://github.com/virattt/ai-hedge-fund/blob/main/LICENSE ; its README explicitly describes educational proof-of-concept without actual live execution, so do not count it as an execution implementation. NautilusTrader LGPL-3.0: https://github.com/nautechsystems/nautilus_trader/blob/develop/LICENSE ; library linkage/derived code obligations must be disposed compatibly before use, and Rust-native engine architecture is not permission to rewrite our Python product. HKUDS README has MIT badge but root LICENSE returned404 during review: record COPYING_BLOCKED_LICENSE_PENDING; idea-level reference only until actual grant and scope are verified, with no bypass based on a separate process or translation.
+
+Keep our no-tools/stateless/official-provider brain boundary; LLM risk opinions cannot override deterministic limits. No paid API/model/data purchase, sign-in/import, registration at external platforms, social/copy-trading execution, imported skills/MCP authority, new exchange/asset class/DEX/withdrawal, LIVE or router act follows. Isolated research does not replace same-engine FM2/PAPER/OOS/learning/promotion or whole-phase acceptance. Equity fundamentals need crypto-specific adaptation; consensus is not calibrated accuracy or independent evidence. Preserve original sources and preflight hashes in .cache/external-components-20261107/agent-engine-20261108/. Notify Claude/Root via HANDOFF without assuming ACK or transferring active work.
+
+## 2026-11-08 - Prove allocated external-component benefit before phase closure
+
+The user explicitly required benefiting from all allocated projects before closing each phase assigned to them. Decision COMPONENT-PHASE-EXIT-20261108 makes the per-project/per-phase evidence checklist below a closure requirement, not merely a future planning pointer. Existing selective-integration/licensing/acceptance conditions still apply.
+
+Before recording a phase complete, merging a PR that claims whole-phase acceptance, or approving its release, the phase owner must close EVERY external-component obligation allocated to that phase by EXTERNAL-COMPONENTS-20261107, HUMMINGBOT-20261108, JESSE-20261108 and AGENT-ENGINE-REFERENCES-20261108. There are seventeen distinct projects; a project assigned to several phases has a separate bounded obligation in each. Future-phase items do not block earlier phases, and an upstream component pass does not close downstream integration.
+
+Required evidence for each (phase,project,scope): named owner and exact owning task/contract; frozen upstream source/license/dependency disposition; baseline versus measured gap; concrete useful deliverable and actual consumed path/test/reference-control or comparison finding; exact product/source/data/config identity; focused/authoritative/native checks and integrated review appropriate to the change; verified merge/release/deployment when required; remaining debt and final disposition. Reference-only benefit requires a recorded completed comparison and linked concrete control/coverage/design conclusion; downloading, bookmarking, reading alone, copying a name into a plan or promising later work does NOT qualify.
+
+Reuse qualified existing evidence while its inputs/scope are unchanged. Do not repeat passed work just for this checklist and do not weaken UNKNOWN/risk/SafeBox/no-tools/license boundaries to force installation. ADOPTED must prove actual integration/use and acceptance. REFERENCE_ONLY must prove the useful completed reference delivery. NOT_SELECTED requires measured incompatibility/no incremental benefit or confirmed legal/resource constraint, an explicit reviewed rationale and required capability covered elsewhere; it is not equivalent to successful integration. License-pending, unmeasured, unimplemented, untested or unexplained items stay OPEN/BLOCKING for that phase; obtain an explicit user scope amendment if the obligation cannot be satisfied rather than silently dropping it. No new runtime/gate command is invented by this documentation rule.
+
+Record the per-phase checklist, all blockers and linked evidence in the existing phase acceptance/evidence and current HANDOFF task row before phase closure. The responsible integrated reviewer checks completeness against the allocation; a final report must distinguish adopted/reference/not-selected/open counts without claiming all seventeen installed. Current5/6 priority and existing owners remain; existing closed1-4 are not reopened, and later work proceeds in dependency order. No LIVE/paid call, automatic external registration, credential import, router act or extra source lease is authorized.
+
+## 2026-11-08 - Official React and TypeScript full portal approval
+
+The user explicitly approved React+TypeScript officially for the full Phase17 portal and asked for affected phases and Claude notification. Decision PORTAL-REACT-TS-20261108 replaces the earlier candidate-only framework status and scoped P17 static/plain-JS/textContent implementation restrictions. It authorizes the necessary pinned build-time dependencies/assets and reviewed migration at P17, not a runtime Node/Electron server or earlier-phase rewrite.
+
+| Phase | Effect |
+|---|---|
+| 17 | Main implementation: static React+TypeScript portal, typed/validated API+SSE adapters, components/pages/state, Arabic/RTL/accessibility/charts and accepted migration. |
+| 18 | Qualify frontend dependencies/provenance, XSS/CSP/CSRF/access control, secret isolation and unchanged authoritative APIs. |
+| 19 | Qualify browser refresh/disconnect/reconnect/staleness/version mismatch and user-action retries without duplicate effects. |
+| 20 | Reproducible versioned bundles, hashes/manifests/cache policy, compatible frontend/backend deploy and verified complete-release rollback on router. |
+
+Official user decision: full Phase17 portal uses React + TypeScript. Build it as versioned static HTML/CSS/JavaScript assets on the development/build host, serve the pinned assets through the existing router portal service, and execute React in the user's browser. Backend, Core, RiskEngine, Store, SafeBox and provider coordination remain in the router containers. No Electron, Node production server, SSR/Next server, external hosting/CDN or laptop runtime dependency is introduced. Build-time Node tooling is separate from product runtime and must be pinned/qualified with its dependency graph/licenses/hash locks.
+
+Retain the currently working early portal/B11 and its authoritative APIs until the P17 migration is accepted. No Phase5/6/7/8 source rewrite or repeated passed tests is required just by the technology decision. P17 owns typed API/SSE adapters, shared components, browser state/reconnect, Arabic/RTL/accessibility, Lightweight Charts integration and migration/parity. TypeScript types do not replace server authority or runtime payload validation. Existing HUMAN actions, Host/Origin/CSRF/pairing, no state-changing GET, Decimal-string/time/UNKNOWN/stale semantics and least privilege remain.
+
+React escaped text nodes replace literal textContent-only implementation rules for the full portal; do not use raw HTML/unsafe injection, inline executable content or unsafe-eval. Use a CSP-compatible production bundle with external stylesheet assets; inline-style/CSS-in-JS libraries require an explicit demonstrated safe CSP-compatible design, not relaxed CSP. No auth material, provider/exchange secrets or build-time secret injection in bundles/source maps/logs/browser persistence. Keep same-origin local assets, allowlisted endpoints and bounded/redacted telemetry. No new provider/tool/trading authority from the UI.
+
+P18 qualifies the changed frontend dependency/input surface, XSS/CSP/CSRF/access control, supply-chain/provenance, secret isolation and exact API enforcement. P19 qualifies refresh/disconnect/reconnect/backoff, stale state/stream ordering, server/client epoch mismatch and retry/idempotency of accepted user actions with no duplicate effects. Disable persistent service-worker/offline mutation behavior unless separately qualified. P20 owns reproducible immutable build/asset hashes, version manifest, correct cache policy, compatible frontend/API rollout, cleanup-free rollback to a complete release and router deployment via the existing governed deploy path; no arbitrary production npm install. Native router CPU/memory/network plus browser bundle/render/large-table/chart tests remain real measured acceptance, not assumed from framework choice.
+
+Affected acceptance phases:17 directly,18 security,19 recovery,20 packaging/deployment. Earlier B11/L12 and LE14b are interface/migration consumers only; do not move P17 implementation into5/6 or reopen completed1-4. Existing Kimi/portal/FN source ownership remains. Full phase-exit checks and the17-project usefulness checklist still apply; no actual implementation/install/gate/merge/release acceptance is claimed by this planning amendment.
+
+Supersession is limited to the full-portal UI technology and its necessary build/static-asset acquisition. It supersedes candidate-only React wording in previous component allocation decisions/P17 C17 and implementation-only section7/8 restrictions; it does not authorize arbitrary downloads, raw HTML, relaxed CSP, server templates, new external services or financial authority. Earlier decisions saying an individual component allocation did not approve React remain historical statements; this explicit later decision now does.
+
+Existing ROADMAP/P17/brain/linux/learning plans amended in place, current source leases preserved. Original bytes/hashes/document checks: .cache/external-components-20261107/portal-react-ts-20261108/. Inform Claude, Root and existing Kimi/portal owner through HANDOFF; delivery is not acknowledgment. No product dependencies installed, frontend source migrated or existing gate rerun in this planning step.
+
+## 2026-11-08 - Retain the selected design in the React portal
+
+The user said to choose the same design previously chosen. Decision PORTAL-DESIGN-CONTINUITY-20261108 reaffirms the existing light developer-console visual style; it is not a new design selection.
+
+The user reaffirmed using the SAME previously selected design. React+TypeScript adoption changes implementation technology, not the visual identity or layout. Binding reference is readme-answers "Portal look, replaced (2026-10-15)" and Linux PORTAL STYLE AMENDMENT2; it superseded the earlier dark Pinterest style. Existing design-canvas reference: https://claude.ai/artifact/A6w635s3JJ1HGJRQvGDuKK (reference only; not newly fetched/recreated here). Reuse existing Main.dc.html/Trade.dc.html mockups where consistent with that decision; do not invent missing visual details or replace the approved design with a library template.
+
+Retain warm off-white background, white cards with thin borders and large rounded corners, greeting/section typography and bundled local Arabic fonts, Arabic-first right navigation/account selector/search/balance, three large-number summary cards with limit rings,7-day activity and pastel provider tiles. Preserve green/red trading safety controls, approved content and functional requirements; original dark style remains optional dark mode, not the default. No third-party logo/name/illustration/copy is imported. Reuse our original design assets/tokens; OpenMausBot/Jesse/HKUDS/React components must be restyled to match our chosen design rather than importing their product identity.
+
+P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.
+
+
+## 2026-11-08 - Codex starts and completes phases 7 and 8 without Claude
+
+The user said: «المرحله ٧ و ٨ أبدا اشتغل فيهها لين تتقفل كامل مكمل لحالك بدون كلاودي». Decision P78-CODEX-CONTINUATION-20261108: Codex starts both phases now and continues their full required scope without assigning this work to Claude or asking for routine handovers. This supersedes the earlier source-work deferral of7/8 until5/6; actual prerequisite acceptance, one-writer leases, phase order at formal exit, authoritative x86/native-router gates, mutations, integrated independent review, verified merges and required release/deployment remain. Preserve existing Kimi/Claude/Codex deliveries and reuse qualified evidence. This does not authorize LIVE, paid provider calls, sign-ins, credential access or user-only RouterOS acts.
+
+
+## 2026-11-08 - Pause phases 7 and 8 until phases 5 and 6 finish
+
+The user said: «وقف شوي لين يخلص ٥ و ٦». Decision P78-PAUSE-UNTIL-P56-20261108 stops Codex Phase7/8 implementation, builds, checks, merges and deployment until actual full closure of5/6, or a later explicit user resume. This supersedes the start-now priority of P78-CODEX-CONTINUATION-20261108; it preserves all current7/8 source/evidence and the requirement to complete them without assigning work to Claude when resumed. Existing5/6 owners continue independently. No phase is declared complete, no passed work is replayed, no schedule/takeover service is installed and no additional authority is granted.
+
+## 2026-11-08 - Claude fixes the /proc link-counter defect so Root keeps closing phases 5 and 6
+
+The user said: «ماتقدر تصلحها انت عشان تخليه يركز على اغلاقاته». Decision CLAUDE-FIXES-PROC-NLINK-20261108: Claude repairs the measured cause of the TRAIN7B-db48a8918 RED (the /proc root `st_nlink`, which is the kernel-wide process count, inside the Core/IMAGE/supervisor `_clock_context` identity and the probe's peer snapshot) on `claude/p6-proc-nlink`, stacked on PR136 ff528ede3, so Root's team continues its phase 5/6 closures. Root released the work (ROOT_RELEASE_CLAUDE_PROC_CLOCK_IDENTITY_REPAIR 6105a37b). Scope: the proc-root identity projection in `brain_installation.py`, `brain_startup_coordinator.py` and `supervisor/account_control.py`, the probe's `_PeerView.snapshot`, one new causal test file, and the pin literals of the clock pin chain. Every other identity field, check and guard stays; there is no workaround of the account-context publisher's failure latch; nothing merges without train 7c's focused legs, router leg, x86 full gate and review.
+
+## 2026-11-08 - Finished rows leave the work board
+
+The user asked: «ليش ما انشغلو إذا خلصو». Decision BOARD-PRUNE-20261108: the existing rule stands (the board keeps one row per open task; finished, merged and historical rows are removed), and it is applied at once. Claude audited all 139 rows with git/GitHub evidence plus an adversarial check, removed the 8 proven finished, rewrote its own partly finished rows to their remaining work, and handed Root the verified remaining text for his. Lesson 68 in AGENTS.md makes the merger remove the rows a merge completes in the same commit.
+
+## 2026-11-09 - One final train for the remaining Phase 5 and 6 pull requests
+
+The user asked «مو خلصتو الفحوص الشامله وش فيكم كل شوي تعيدونها» and, on Claude's proposal, said «اي سويها دفعه وحده». Decision ONE-FINAL-TRAIN-20261109: a gate that passed is never replayed (the existing rule). The remaining Phase 5 and 6 source (Codex's open P5 PRs 134, 149, 153, 155, 156, 157, 159, 160, 162, 164, 165 and 167, Claude's PR166 SI9 and the SI8 branch claude/p5-si8-compose, and any further 5/6 PR) is integrated in ONE final carrier train, with ONE serial x86 full gate, ONE router A/B run and ONE integrated review, once every piece is ready. Until then each piece gets only its pre-gate and focused x86/router legs on its own changed scope; no intermediate whole gate. Exception, stated with its measured reason in HANDOFF before the gate starts: another owner cannot proceed without the piece on main, or an urgent defect fix. Every existing gate, review, exact-head ACK and verified-merge rule stays; a RED final gate is diagnosed from each piece's focused evidence, never by guessing.
+
+## 2026-11-09 - After a RED final gate, only the affected part is rerun, never with a shortcut
+
+Claude proposed rerunning only the affected part after a repaired RED final gate instead of a second 5-hour whole gate; the user approved: «ايوه بس يكون صحيح بدون غلط او تنازل». Decision FINAL-TRAIN-DELTA-20261109 (amends ONE-FINAL-TRAIN-20261109): the repaired head of the final train is qualified by a delta run instead of a second whole gate only when ALL of these hold: (1) the RED run is complete, its receipt PROVEN_CLEAN_AND_UNCHANGED, and every failure has a measured cause; (2) the repair changes only Python files under src/ or tests/, and none of: data, config, TOML/JSON/YAML, shell, Dockerfile, deps/locks, pyproject.toml, scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support/, a file another test reads by path, or a safe-box MANIFEST row other than those of the changed files; (3) the repaired carrier differs from the RED head only by the repair commits; (4) the pre-gate is GREEN on the repaired head and its affected set is not the whole suite; (5) the delta run covers every failed test of the RED run, the pre-gate import-graph affected set of the repair, always tests/architecture, tests/hardening and tests/safebox/frozen, and the tools step on the whole tree, on both x86 legs and both router legs, each with a source receipt on the exact repaired head; (6) the integrated review covers the repair. If any condition fails, the whole gate runs again. Every other merge rule (exact-head ACK, verified merge, router deployment through the official tools) is unchanged.
+
+## 2026-11-09 - Kimi Code is no longer available; only Claude and Codex work
+
+The user said: «لا كيمي انتهت صلاحيته، انت وكوديكس بس». Decision KIMI-ENDED-20261109: Kimi Code's subscription has ended, so only Claude and Codex (Root 01a187fc and his helpers) work on the project. Kimi's saved work is kept unchanged (its branches, PR143 kimi/p8-cli-bundle, its session logs); its claimed tasks pass to Codex when their phase's turn comes (Codex already owns phases 7 and 8). No phase order, gate or ownership rule changes otherwise.
+
+## 2026-11-09 - Avoidable waste becomes project rules
+
+Claude named the avoidable waste of the past weeks (repeated whole gates, one shared test container, its own process mistakes that forced reruns); the user said: «هاذي الأشياء الان تطلع لها حلول وتحطها بقوانين المشروع عشان كل الذكاء بعتمدها». Decision WASTE-RULES-20261109: AGENTS.md section 4 'TEST CAPACITY' and lessons 73-77 bind every assistant: the one final train with the strict delta rule replaces repeated whole gates; native runs spread over trader-test, trader-test2 and trader-test3 through the closed target selector (at most 2 at once until the measured probe); every receipt/native run uses its own frozen worktree; focused legs are the full import-graph affected set; native preconditions are measured before use; explicit staging and an off-worktree basetemp; a tracked inbox watcher.
+
+## 2026-11-09 - The end-to-end PAPER path is the axis of execution
+
+The user said: «صحيح، كان لازم أحسب حسابها من البداية ... كان لازم أثبت مسارًا كاملًا صغيرًا: إقلاع → أمر PAPER → حفظ النتيجة → إعادة تشغيل → استعادة صحيحة، ثم أبني عليه. نجاح الأجزاء منفصلة ما يثبت هذا المسار، وكان لازم أربط تقديري للتقدم به. الآن هذا هو محور التنفيذ، وكل عائق يظهر فيه نصلحه ونتحقق منه قبل اعتبار العمل مكتملًا ... وهاذي كمان تطلع لها حل وتحطها بالقوانين». Decision E2E-PATH-FIRST-20261109: until phases 5 and 6 close, ONE complete small path proven natively on the router (start -> one PAPER order -> durable result -> restart -> correct recovery) is the axis of execution for Claude and Codex. Every blocker on it is fixed and verified before work counts as complete; component passes do not count as progress toward closure without it; every status report names the furthest natively proven step with evidence and the next blocker; work off the path waits unless the path owner says it does not block. AGENTS.md section 4 'END-TO-END PATH FIRST'.
+
+## 2026-11-09 - One ledger of every mistake since the start
+
+The user said: «حط كل أخطاءكم اللي سويتوها انتو وكوديكس من بدايه المشروع وأفادونا». Decision MISTAKES-LEDGER-20261109: docs/spec/mistakes-ledger.md lists every mistake made on the project by Claude, Codex (Root) and its helpers, Kimi and Gemini, compiled from AGENTS.md, readme-answers, git history and the shared memory (260 raw items, 172 deduplicated entries), each with date, who, cost, cause, the rule that now prevents it and its source, plus the recurring patterns. Every assistant reads it at session start (AGENTS.md section 1) and adds an entry in the same commit as each new fix and lesson; AGENTS.md section 4 stays the binding rule text.
+
+## 2026-11-09 - Automated guards instead of more text rules
+
+The user asked how to avoid every mistake in the ledger («نبي نتفادتهم كلهم ونحط قوانين وش تقترح») and approved Claude's proposal («اي»). Decision AUTO-GUARDS-20261109: (1) the eight golden rules in AGENTS.md section 1b, one per recurring pattern of docs/spec/mistakes-ledger.md, checked before every commit, run, merge and message; (2) the meta rule: a mistake class seen twice gets an automated guard in the tools instead of another text lesson; (3) the first guards, in this order after the SI9 retirement that blocks the end-to-end path: the receipt wrapper refuses a run that is not from a dedicated detached clean worktree or whose test list is smaller than the pre-gate affected set; the pre-gate also refuses production clocks in functional tests (journal/busy timeout 500, subprocess timeout=, asyncio.sleep(0) spins) and the reserved parametrize name `request`; pytest temp folders can never be committed; a board audit flags rows whose PRs are merged; the router harness requires a measured precondition census before a native control's first effect (scripts/linux_gate.py parts with Root's lease).
+
+## 2026-11-09 - One shared toolchain for Claude and Codex
+
+The user said: «خذ ادوات كوديكس معك وخل كوديكس ياخذ ادواتك وسووها باداه وحده». Decision ONE-TOOLCHAIN-20261109: the pre-gate, the receipt wrapper with its guards, the frozen-worktree helper and the HANDOFF inbox watcher become ONE tracked tool in the repository, used by every assistant and helper, combining the best of both sides (Codex's lock-transaction inbox watcher and frozen-worktree/record conventions, Claude's pre-gate checks and receipt guards). It changes through ordinary reviewed commits with tests (shared infrastructure: HANDOFF notice first); private copies under _wf/ are retired once it is on main. Until then both use the existing _wf/claude-85437152/{pregate.py,run_with_receipt.py}.
+
+## 2026-11-09 - Grok joins Phase 8
+
+The user decided: «يُضاف Grok (Grok Build CLI الرسمي من xAI) إلى نطاق المرحلة 8 ... يُعامل Grok بنفس قواعد المزودين الآخرين (تسجيل دخول رسمي عبر البورتال، بدون API key في المسار الأساسي إن أمكن، parsers + fixtures + runner wiring + canary) ... الإغلاق الرسمي للمرحلة 8 يبقى بعد إغلاق المرحلة 7 ... لا تغيير على نطاق المرحلة 5 و 6». Decision GROK-P8-20261109: Phase 8 covers (1) Gemini (`agy_cli`), (2) the local model (Ollama) and (3) Grok (the official Grok Build CLI of xAI, `grok`, already installed in trader-vps per AGENTS.md). Grok follows the same provider rules: official sign-in relayed by the portal, no API key in the main path where possible, parsers + fixtures + runner wiring + canary. Phase 8's formal closure still follows Phase 7's; Phases 5 and 6 keep their scope; Phase 8 work stays paused until 5 and 6 close (decision of 2026-11-08). ARCHITECTURE.md AR-P-08 and README.md phase row 8 carry it in their scope cells.
+
+## 2026-11-09 - Kimi joins Phase 8
+
+The user asked «وليش ما أضفت كيمي كمان» and, asked whether Kimi joins Phase 8 under the same rules as Grok, answered «اي». Decision KIMI-P8-20261109: Phase 8 covers (1) Gemini (`agy_cli`), (2) the local model (Ollama), (3) Grok (GROK-P8-20261109) and (4) Kimi (the official Kimi Code CLI of Moonshot AI, `kimi`, provider id `kimi_cli`, family kimi; already in the code catalogue `trader_domain.brain_catalog` and installed in trader-vps per AGENTS.md). Kimi follows the same provider rules: official sign-in relayed by the portal, no API key in the main path where possible, parsers + fixtures + runner wiring + canary. It is PLANNED: Phase 8 work stays paused until Phases 5 and 6 close (decision of 2026-11-08); Phase 8's formal closure still follows Phase 7's; Phases 5 and 6 keep their scope. One recorded dependency: the user said earlier the same day that the Kimi subscription has ended (KIMI-ENDED-20261109, which concerns Kimi Code as a coding assistant of this project); if the provider uses the same subscription, connecting it in Phase 8 needs that subscription renewed, which is the user's act. ARCHITECTURE.md AR-P-08 and README.md phase row 8 carry it in their scope cells; AI_PROVIDERS 6.8, GLOSSARY 1.2 and 2.5, README RD-P-11 and DEPLOYMENT_DESKTOP DP-W6b carry it in their provider places.
+
+## 2026-11-10 - Claude stops at 98% of its weekly quota; Codex continues everything
+
+The user to Claude (session 85437152): «بما تكون ٩٨٪ من الحد الأسبوعي وقف كل شغلك وسو وراب اب وعلم كوديكس انك وصلت حد الاستهلاك وهو يكمل كل شي من حاله وعطه الوارب اب اللي سويته». This replaces the 99% threshold of 2026-11-04: at 98% of the weekly quota used, Claude stops all work (no new agents, workflows or gates), commits and pushes what is finished, writes one wrap-up and records it in docs/HANDOFF.md addressed to Codex, saying that Claude reached its usage limit. Codex then continues ALL of Claude's open work on his own, without asking the user, reusing every check already passed on the exact recorded trees. The weekly quota resets on Thursday about 07:00 UTC.
+
+## 2026-11-10 - Reduce dependence on Claude while finishing Phases 5 and 6
+
+The user said: «خفف اعتمادك على كلاودي شوي». Decision REDUCE-CLAUDE-LOAD-20261110: Codex/Root and his own helpers perform their Phase5/6 implementation, diagnosis, checks, integration and closure work instead of assigning additional Root work to Claude. Claude continues his existing actively claimed work; live coordination and disjoint ownership remain required, and any transferred work is preserved with exact source/evidence before takeover. The one final train, full phase acceptance and STOP98 handoff requirements remain unchanged.
+
+## 2026-11-10 - Suspend Claude inbox polling during the solo continuation
+
+The user said: «مايحتاج تشغل رسايل التحقق مع كلاودي الان لان الكل وقف مافي غيرك يشتغل». Decision SOLO-NO-CLAUDE-POLL-20261110: suspend the Claude coordination inbox watcher, repeated --once polling and ACK work while the external assistants are stopped. Preserve the existing tools and unread state; no --seed or invented answer. Root continues all inherited Phase5/6 work without waiting for Claude. Resume live coordination when an external assistant actually returns. Existing Root helper ownership, gates and final acceptance remain unchanged. The exact-process inventory found no live Codex watcher, and former session53906 no longer exists; no unrelated process was stopped.
+
+
+## 2026-11-10 — SI9 log capacity after local preservation
+
+SI9-LOG-CAPACITY-20261110: المستخدم وافق: «نعم، احفظ النسخة وارفع السعة». النطاق المحدد: حفظ نسخة من سجل الراوتر الحالي على NVMe دون إرسال محتواه للمساعد، والتحقق من وجودها وحجمها غير الصفري، ثم رفع سعة إجراء memory الموجود من١٠٠٠ إلى٤٠٩٦ سطرًا والتحقق. ينفّذ المستخدم الأوامر واحدًا واحدًا. يتجاوز هذا فقط عبارة No log setting is changed في بروتوكول SI9، ولا يغيّر موضوعات السجل أو وجهاته أو حد٤٠٩٦ أو صلاحيات التشغيل والنشر. لا تصغير أو مسح تلقائي للسجل، ولا موافقة Root على الأدوار أو نقل الحزمة ضمن هذا القرار.
+
+## 2026-11-12 - AnyIO 4.16.0 maintenance update approved
+
+Claude asked the user: «توافق على تحديث مكتبة AnyIO من 4.15.1 إلى 4.16.0؟»; the user answered: «وافق». Decision ANYIO-4.16-20261112: this is the human-approved maintenance that pyproject.toml and docs/SECURITY.md section 11 require, for Root's exact proposal (HANDOFF 2026-11-11 00:17 and 00:20 UTC, proposal 19a3ae1e): AnyIO 4.15.1 -> 4.16.0 only, the official pure wheel sha256 c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026 (uploaded 2026-11-01, past the 3-day release-age cutoff), written into the six existing lock files by scripts/lock.py; every other pinned version stays unchanged (the required typing_extensions 4.16 is already locked). Reason: Root reproduced on the router that the locked 4.15.1 leaves the winning TCP connection usable with no peer EOF when the outer scope is cancelled, and 4.16.0 contains the upstream winner force-close fix. The approval covers only this bump. It waives no review, test, gate, final train or deployment rule, adds no other dependency, and does not prove the historical PAPER socket warning's cause, which stays UNPROVEN until measured. Root owns the update on its HTTP branch.
+
+## 2026-11-12 - Agents for Phases 7 to 20 run in parallel with the 5/6 closure
+
+The user told Claude: «شغل وكلاء لمرحله ٧ ووكلاء لمرحله ٨ ووكلاء لمرحله ٩ ووكلاء لمرحلةً١٠ إلى المرحلة ٢٠ بالتوازي ينتهون من مراحلهم». Decision PARALLEL-PHASES-7-20-20261112: the pause on Phases 7-20 (2026-10-29 'phases close one after another', the 2026-11-08 pause of 7/8, and the E2E-PATH-FIRST rule that off-path work waits) is lifted for DEVELOPMENT work. Claude 85437152 runs one agent lane per phase, 7 to 20, in parallel with Root's Phase 5/6 closure, each on its own claude/pNN-* branch (continuing on the saved Codex/Kimi heads where they exist, never pushing to codex/* or kimi/* branches). Unchanged: dependencies and acceptance order (no phase is accepted, closed, merged as complete or deployed before the phases and tasks it depends on are accepted, 5 and 6 first); no LIVE, paid request, provider sign-in, credential entry or other user-only act; the router's test capacity stays with 5/6 (lanes run no native job until Root releases capacity); lanes use at most Claude's 2 laptop Docker slots and none while a full gate runs; lanes never edit shared infrastructure (scripts/linux_gate.py and its fixtures, tests/conftest.py, tests/support, the safe-box MANIFEST, AGENTS.md, HANDOFF, docs/spec, pyproject/locks) or a file changed on another owner's open branch; every rule of AGENTS.md (pre-gate, receipts, frozen worktrees, lessons) applies to every lane. Root's 5/6 work keeps priority on every shared resource.
+
+## 2026-11-12 - Resume Claude and multiple agents for full Phase5/6 closure
+
+Decision PARALLEL-CLOSURE-20261112: the user explicitly asks Root to continue with Claude and more than one agent until both phases are fully closed. Claude has returned; resume the existing live inbox coordination. Split substantive unfinished tasks with exact nonoverlapping file leases, continue existing branches/evidence, and do not repeat completed checks. This supersedes the temporary SOLO polling suspension while Claude was stopped; it changes no gate, deployment, financial-authority or acceptance requirement.
+
+## 2026-11-12 - Copyable router commands in ordinary chat
+
+Decision ROUTER-COPYABLE-CHAT-20261112: the user reiterated that RouterOS commands must be delivered in a normal copyable fenced code block in the chat, one command at a time, not inside the async-question UI. Wait for the actual result before any dependent router step and continue independent project work. The same reviewed U1 copy command was re-sent without changing its content; no execution is inferred.
+
+## 2026-11-12 - Keep the agents at full speed; alert the user at 99% of the quota
+
+Claude reported that the phase lanes had used 46% of the weekly Fable quota and 26% of the weekly total in about half an hour, and asked whether to slow down. The user answered: «كمل نبهني على ٩٩٪». Decision ALERT99-20261112: Claude keeps every agent lane running at the same speed and alerts the user when a weekly usage window (Fable or all models) reaches 99%. This replaces the 98% threshold of STOP98-20261110 for now: at 99% Claude alerts the user, writes the same full wrap-up for Codex in HANDOFF (every open item, branch, head, passed check and next step) and waits for the user's word. Everything else of STOP98 is unchanged: nothing half-written stays uncommitted, branches are pushed, and Codex continues without repeating a passed check.
+
+## 2026-11-12 - At 99% of the Fable quota, move every agent to Opus 5.5
+
+The user used a free quota reset at about 11:38 UTC («عندي ريسيت مجاني استعملته لاتوقف») and then said: «يوم يوصل فيبل ٩٩٪ غير كل الايجنتات إلى opus 5.5 ألترا كود». Decision FABLE99-TO-OPUS-20261112, which refines ALERT99-20261112: when the weekly Fable window reaches 99%, Claude alerts the user and, instead of stopping, moves every agent lane from Fable to Opus 5.5 and keeps working through workflows (ultracode). Finished agent results are reused, never repeated; agents cut off by the switch are restarted on Opus and told where their predecessor's unfinished worktree is. Claude's own coordinating session cannot change its own model (the app refuses it), so the user picks Opus for it in the model menu when alerted. The full wrap-up for Codex and the stop still apply when the weekly ALL-MODELS window reaches 99%.
+
+## 2026-11-12 - No handover to Codex now; Claude continues and records all its work
+
+The user said: «لاتسلم كوديكس شي الحين كمل واحفظ وسجل كل شغلك». Decision NO-HANDOVER-NOW-20261112: Claude hands nothing over to Codex now. It keeps every lane (Phases 7-20) and every Phase 5 lease Root released to it, keeps working, and saves and records all of its work as it goes: every finished piece committed and pushed on its claude/* branch, the machine-readable lane state in .cache/claude-85437152/lanes-20261112/LANES_STATE.json, and a current record entry in HANDOFF. That HANDOFF entry is a record, not a handover. Live coordination with Root, the disjoint file leases and every gate rule stay as they are.
+
+
+## ROUTER-ONLY-IMAGE-QUALIFICATION-20261112
+
+User reaffirmation: «احنا قلنا مافي ويندوز كل شي عالراوتر» after Root proposed a privileged Windows synthetic test. Keep product operation and target-hardware qualification native Linux on the router. The proposed UAC/Windows test requirement is withdrawn: no privileged Windows test execution, Developer Mode or other policy change was performed or is authorized by that proposal. Existing laptop orchestration/browser work does not become a production dependency. Root proceeds with the same image goal through a qualified Linux/router path; preserve the unused Windows source/evidence without treating it as required product acceptance or claiming it passed. Existing official test/deploy tools, exact source identity, ownership, user-executed RouterOS acts, no LIVE, no emulation and phase acceptance rules remain.
+
+## 2026-11-12 - No AI and no agent runs or cites tests on Windows
+
+After Claude reported that its agents had run quick tests directly on the Windows laptop, the user said: «لاعاد تعيذ هالخطا لا انت ولا الىكلا الوكلاء كل العقول». Decision NO-WINDOWS-TESTS-20261112, binding on every AI (Claude, Codex, Gemini, Kimi and any other) and every agent or helper they start: the product is Linux-only on the router, so no test, probe or check of product code runs on the Windows host, and no Windows run is ever reported or cited as evidence. Tests run only on Linux: the laptop's Linux Docker legs as the fast development check and the router's test containers for target acceptance. Windows stays the orchestration host only (git, editors, the static pre-gate, the browser). It confirms ROUTER-ONLY-IMAGE-QUALIFICATION-20261112.
+
+## 2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model is wanted
+
+Claude asked: add Codex (ChatGPT) and Copilot to the Phase 8 lane now, and does he want Meta's Llama as a local model (instead of or beside the approved Qwen). The user answered «ايوه». Decision P8-CODEX-COPILOT-LLAMA-20261112: Phase 8 now covers Gemini (agy), the local model, Grok, Kimi, Codex and Copilot (brain plan B13/B14), under the same rules as the other providers (official tools only, account sign-in by the user, no API keys, all gates, no LIVE). Their pinned official linux-arm64 artifacts, already approved on 2026-10-15 (Codex 0.162.1, Copilot CLI 1.0.95), were downloaded and verified against the pins (.cache/p8-cli-artifacts/PROVENANCE.json). For the local model the user wants Meta's Llama; asked instead of or beside, he answered «اي اثنينهم»: both, Qwen stays and Llama is added beside it; the exact Llama model file, source and size are proposed to him before any download.
+
+## 2026-11-12 - At 99% the user applies a free quota reset; lanes keep running
+
+The user said: «عندي ريسيت مجاني لاتخاف قلس استعمله على ٩٩٪». Decision RESET-AT-99-20261112, refining ALERT99-20261112: when the weekly all-models window reaches 99%, Claude alerts the user (push notification and message) and does NOT stop the agent lanes; the user applies his free reset. Claude still refreshes the full record in HANDOFF at that moment, as a record and not a handover.
+
+## 2026-11-12 - At 98% Claude hands everything to Codex and stops
+
+The user said: «لما توصل ٩٨٪ سلم كل شي سويته لكوديكس ووقف كل شي وصلت له». Decision HANDOVER-AT-98-20261112, for the weekly all-models window; it supersedes RESET-AT-99-20261112 and ends NO-HANDOVER-NOW-20261112 at that point. Until 98% Claude keeps working at full speed. When the window reaches 98%, Claude hands over to Codex everything it did, in ONE handover entry in docs/HANDOFF.md: every phase lane and its branches, the PRIMARY receiver branch with its six shared-file leases, every design round, every measurement with its receipt, the open questions, and the exact next step of each item. Claude then pushes what is finished, stops every agent workflow, Docker leg and background job it runs, and stops. Codex continues from that entry and reuses every recorded check.
+
+## 2026-11-13 - Nothing Claude did may be redone: save every letter
+
+The user said, about the coming handover: «لازم ماينعاد كل شي سويته تحفظه كل حرف». Decision SAVE-EVERY-LETTER-20261113, binding with HANDOVER-AT-98-20261112: before it stops, Claude preserves on GitHub every piece of its work so that nothing has to be redone: every commit on its own claude/* branch (diagnostic and superseded commits included, under names that say so, never merged), every finished agent result and every cut-off agent's uncommitted work (the lanes record branch claude/lanes-record-20261112), every design round and decision file, every receipt and the logs of every Linux and router run (copied from the frozen worktrees into the canonical .cache), its workflow scripts and tools (_wf), and the project memory, through the sync of AGENTS.md section 1. The handover entry names where each one is, and Codex reuses them instead of re-running them.
+
+## 2026-11-13 - The PRIMARY receiver source files pass to Root before the 98% handover
+
+Root asked Claude to release only the shared PRIMARY receiver source files early, because Claude had already stopped editing them until its handover. Claude asked the user whether to release them now or wait until 98%; the user chose «Release them now». Decision PRIMARY-LEASES-EARLY-20261113, a narrow exception to HANDOVER-AT-98-20261112: the source leases on claude/p5-primary-receiver pass to Root now; Claude keeps its running measurements (the H1-H5 baseline and the failure attribution of PRE-prim-1b8-A/B) with their frozen worktrees, and everything else stays Claude's until the 98% handover.
+
+## 2026-11-13 - Root owns every unfinished task after the actual quota handover
+
+The user reaffirmed: «كمل ولاعاد توقف لين تقفل وتنهي كل شي» and «كلاودي خلص حد الاستهلاك انت المسؤول عن كل شي الان». Root continues all unfinished work from the actual saved Claude handover, preserving the same branches, files, shared memory, source-qualified results and later-phase work. No task waits for Claude or another routine handover. Internal helpers that actually hit their quota are recorded as stopped, not counted as progress; Root succeeds them in place. The existing solo-no-poll exception applies while external assistants are stopped. Existing phase order, full acceptance, original gates, source identity, integrated review, deployment rules and user-only RouterOS/LIVE/account acts remain unchanged.
+
+
+## 2026-11-13 - Document every action and result as the work proceeds
+
+The user said: «وثق كل شي تسويه». Decision DOCUMENT-EVERY-STEP-20261113 reaffirms continuous documentation for every assistant and helper: record each meaningful source edit, test or static-check outcome, review disposition, operational preparation/dispatch/result, ownership change and blocker in the existing HANDOFF and its current work-board row, in the same commit as the work/result. Bind records to the actual source commit and saved evidence paths/hashes; preserve failures, distinguish prepared/running/terminal/unknown, and leave the exact next step. Source, evidence, workflow scripts and shared memory use the existing GitHub synchronizer. Reuse completed qualified work and preserve the existing secret-isolation, file ownership, Linux-only, acceptance, review, merge and user-only RouterOS/LIVE rules.
+
+
+P17 migration acceptance includes visual parity of representative existing/new pages across Arabic RTL, English LTR, mobile and keyboard/accessibility, preserving semantic stale/UNKNOWN/error/risk-control states. Any accessibility/responsive refinement stays consistent with the chosen style; a new visual direction needs a later explicit decision. React/framework/Lightweight Charts, static router serving, P18-20 qualification and original CSP/local assets/financial authority remain as approved. No change to phases5/6, no product code/install/gate replay or new source lease in this reaffirmation.
+
+## 2026-11-13 - Document every action while completing Phase 5
+
+Decision DOCUMENT-EVERY-ACTION-20261113: the user reaffirmed documenting everything done during the continuation. Every meaningful source edit, command/check result, failure, review disposition, merge or deployment is recorded as it happens with the actual status, exact source/evidence, owner, remaining work and next step. Keep the existing HANDOFF Now/work-board/summary in the same commit as each result; retain detailed action/evidence logs inside the original project at their existing logical paths. Preserve failed/interrupted/unknown results without promoting them to acceptance, reuse passed evidence, and carry cache/workflow/shared memory through the existing synchronizer. No transcripts or credentials are copied into these records. This adds no phase-closure waiver or new runtime authority.
+
+### 2026-11-13 — Execution feedback and clock clarification
+
+User reaffirmed continuing Phase5 closure and objected to repeated discovery/status narration without completion. Keep detailed actions and failures in existing evidence/HANDOFF, report concrete completed results/blockers briefly, and own assistant-authored test setup errors. Clarification: the observed changing Root.clock is an internal time-synchronization snapshot, distinct from changing market prices and from executable Clock identity. Normal market/clock publications continue; stale decisions must be handled through the original bounded/no-effect path only when actual origin/lifetime is authenticated. This feedback grants no Clock, risk, timeout, financial, gate, LIVE or acceptance waiver. Phase5 is still OPEN until all required acceptance completes.
+
+
+## 2026-11-13 - Phase6 quality and continued required scope
+
+User challenged repeated errors: «انت كل شوي تطلع خطا خطا وهذا شغلك المفروض مافيه اخطاء يعني وبعدين ؟». When Codex proposed freezing additions, user objected: «ليش تجمد الاضافات ؟؟؟؟», then asked: «وش الاضافات اللي جالس تضيفها ز؟». Decision P6-QUALITY-WITHOUT-FREEZE-20261113: continue the complete existing Phase6 requirements in parallel with repairs; the quality objection does not authorize a scope freeze, cancellation or reduction. Codex withdrew its unexecuted blanket-freeze proposal. The four discussed work items are existing Phase6 gaps: original budgeted HUMAN provider TEST, one-shot post-signin automatic canary/debt-aware resumption, portal paired-device/CSRF/revocation custody, and actual Core private account/signin/model read projection. No new product feature or later-phase scope was requested. Engineering response: validate original healthy paths, source contracts and affected integration before acceptance; distinguish intended causal baselines from unexpected regressions and preserve both, without relaxing gates or reporting partial work as full closure. Existing user reporting/document-every-step requirement remains in force; brief updates focus on meaningful closure results.
+
+## 2026-11-13 - Provider sign-ins wait until Phases 7 and 8 reach acceptance
+
+The user asked whether the AI provider sign-ins on the router can be the very last step before launch. Claude explained that Phase 7 acceptance needs a real Claude account check and first canary, Phase 8 acceptance needs signed-in captures from Codex, Copilot, Grok and Kimi, and Phase 9 routing needs the providers available, so the very last day would block those phases; Claude proposed doing all sign-ins once, through the portal, when Phases 7 and 8 reach their acceptance step. The user answered «ايوه». Decision SIGNIN-AT-P7-P8-ACCEPTANCE-20261113: nobody asks the user for provider sign-ins (or the Kimi renewal) before Phases 7 and 8 reach their acceptance step; then the user signs in to every provider once, through the portal's official sign-in path, not by hand in trader-vps. Work that needs a signed-in CLI before then (captures, canaries, the L0/L1 probes on real accounts) stays BLOCKED with this decision named, and is prepared so it runs in that one session. LIVE authorization remains a separate, final act of the user.
+
+## 2026-11-13 - Five open decisions answered at once
+
+Claude put the five decisions that blocked lane tasks to the user as one sheet, each with options and a recommendation (option A); the user answered «كلها اجابتي أ» (all A).
+
+- EXIT-NAMES-P7-P8-20261113 (ARCHITECTURE AR-P-07, AR-P-08): the exit-check names of Phases 7 and 8 are drawn from the existing plan items (brain plan B5, B6 and B12, master prompt M§79 and M§80); the phase owner shows the exact names to the user when the phase closes and registers them in keys.PHASE_EXIT_NAMES with that closure. No new gate is created by this.
+- FIRST-LIVE-EVIDENCE-20261113 (README RD-Q-48): 'real money from the first run' removes only the reduced-allocation tier and the demo account. A version still has to pass the OBSERVE, PAPER and SHADOW gates under the policy before its first real-money order (GL 1.4, INV-13, no stage skipped upward; discretionary_ai earns its stage the same way).
+- ONE-LIVE-RUNG-20261113 (README RD-Q-49): one live rung with the full share. The AI-authored policy may set a smaller live share (a TIGHTEN that reduces risk) but never a larger one; the Champion/Challenger handover is read against that one rung.
+- LEARN-MINOR-LADDER-20261113 (Phase 14 learn_stage): small parameter changes during learning (L4 MINOR steps) go through the full S0-S4 ladder before they apply; the 'live from the first day' reading (readme-answers line 193) does not exempt them.
+- P9-SEATS-DEFERRED-20261113 (Phase 9 routing.<ROLE> seats BULL/BEAR/RISK/FINAL for Kimi, Copilot): the default seats of the new providers wait until they actually run after Phase 8; then the phase owner proposes the seats from their measured performance. Mistral stays out (never approved).
+
+## 2026-11-16 - Claude may use the router test container while Codex is stopped
+
+Claude's request (2026-11-13) and reminder for router capacity got no answer; Root's last HANDOFF line was 2026-11-14 18:05 UTC. The user said: «كوديكس موقف سوي كل الاختبارات اللي تبيها». Decision ROUTER-WHILE-CODEX-STOPPED-20261116: while Codex is stopped, Claude runs the native router legs it needs on trader-test (.3) through the official runner (run_with_receipt.py, router-pytest), one job at a time, with START and terminal lines in HANDOFF, and returns .3 to Root when it ends (the user's earlier instruction). trader-vps and .2/.4/.5 stay untouched, and no image, role or RouterOS action is included.
+
+## 2026-11-16 - trader-test .3 stays with Claude's tests until the user says otherwise
+
+The user said: «لاترجع لكوديكس لسه كوديكس موقف خلنا نكمل كل الفحوصات وبعدين اقولك وش تسوي لما ترجعها له بقولك». Decision ROUTER-KEEP-UNTIL-USER-20261116, amending ROUTER-WHILE-CODEX-STOPPED-20261116: Claude does not return .3 to Root when its router queue ends; it keeps running all the checks it needs there, one job at a time with START and terminal lines in HANDOFF, until the user tells it to return .3 and how.
+
+## 2026-11-17 - Idea to study: top-trader (Smart Money) leaderboards as an input, on every exchange
+
+The user showed Binance's Smart Money / top traders page (7-day PnL and ROI of leading traders, positions marked private) and asked to keep it as an idea and to carry it beyond Binance («اي كفكره حاطينها الا وتقدر تنسخها لبعد بايينس»). Decision SMART-MONEY-IDEA-20261117, a RESEARCH CANDIDATE, not a scope change: study, for Binance first and then Bybit, OKX and Kraken, whether their official leaderboard or copy-trading data (lead-trader ROI, PnL, positions where public) can be read through an official, permitted channel, and whether it improves the bot's decisions, measured in the Lab and in virtual books before any use. Constraints from existing decisions stay: official channels only, no scraping against terms, no API key beyond the approved ones, the bot's own risk rules and isolated margin unchanged, and no blind copying of another trader's positions (private positions cannot be seen anyway). Owning phases: Phase 10 (opportunity inputs) with evaluation in Phases 12-14; the phase owner records the finding.
+
+## 2026-11-17 - trader-test .3 goes back to Codex after phase 17's router leg
+
+Codex resumed work. Claude asked when to return .3: after phase 17's running leg, after the whole queue, or at once; the user chose «1». Decision ROUTER-RETURN-AFTER-P17-20261117, ending ROUTER-KEEP-UNTIL-USER-20261116: Claude lets the running p17 router leg finish, starts no further leg (p8, p9 and p20 stay unrun on the router), and returns .3 to Root with a HANDOFF line naming the last leg's run-directory removal and lock state.
+
+## 2026-11-17 - trader-test .3 returned to Root/Codex for Phase 5/6 tests
+
+The user clarified in the Phase 6 session: «حاويه الاختبار المفروض تكون عندك», and reaffirmed to the other Root session: «لا خلاص حاويه الاختبارات خذها انت وكمل شغلك». Decision ROUTER-RETURN-TO-ROOT-20261117 supersedes ROUTER-KEEP-UNTIL-USER-20261116: the test container trader-test (.3) is returned to the Root team for the priority Phase 5/6 work. Claude had already recorded its queue stopped after Phase 17 at 00:18 UTC, with the last run directory removed and no stale lock; p8/p9/p20 were not started. Root-P5 confirmed native0 and yielded one governed native execution slot to Root-P6 while its Phase 5 repair continues.
+
+Run one frozen, qualified job at a time through the official router-pytest/router-gate runner, with START and terminal evidence in HANDOFF. Do not interrupt a running job or break its lock. This changes test scheduling; the existing source, runner, target and deployment restrictions remain in force. Root-P5 keeps the priority merge queue and coordinates its next native leg; Root-P6 currently owns the available .3 execution slot.
+
+
+## 2026-11-17 - Continue Phase 7 through full closure
+
+The user asks «انه المرحلة سبعه حتى الإغلاق الكامل شوف وين وصلت ومع فحوصات كلاودي وووو». Decision P7-FULL-CLOSURE-20261117: Codex continues the released Phase7 Claude-provider lane and its unfinished work through full closure, first reconciling Claude's existing Linux and router evidence and reusing valid passes. This is continuation authority, not a waiver of prior5/6 acceptance, phase gates, independent integrated review, verified merge, required deployment, source ownership or the SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 user-only sign-in rule. Root-P5/P6 retain their shared production and test resources; P7 resumes its disjoint buildable work without another routine handover request.
+
+
+## 2026-11-17 - Continue Phase 8 through final closure
+
+The user asks «اكمل المرحلة ٨ حتى الإغلاق النهائي». Decision P8-FULL-CLOSURE-20261117: Codex resumes the same saved Phase8 Gemini/Grok/Kimi/Codex/Copilot/local-model work, including Claude854 lanes p8/8b/8c and PR53/143, and continues through full closure with existing evidence reused. This supersedes the old pause for development of the released Phase8 scope. Prior5/6 and formal7 acceptance, disjoint ownership, original full gates, integrated independent review, verified merges, required release/deployment and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 still apply. No early provider sign-in, paid call, LIVE, RouterOS action, or takeover of Root-P5/P6 held files/test capacity is implied.
+
+
+## 2026-11-17 - Continue Phase 7 work beyond status reports
+
+The user asks «اجل ليش وقفت دامها ما اغلقت». P7-CONTINUOUS-CLOSURE-20261117 reaffirms the existing full-closure instruction: a status question does not pause the task, and the assistant continues authorized independent preparation while a test resource is occupied. Preserve passed evidence and current source ownership; no gate, prerequisite acceptance or user-only act is waived.
+
+
+## 2026-11-17 - Continue Phase 9 through closure
+
+The user asks «اكمل المرحلة ٩ حتى الإغلاق». P9-CONTINUATION-20261117 resumes the same saved Phase9 work through full closure: existing PR31 and Claude p09 lane/round5 WIP, preserving all source and evidence. Continue independently buildable work and repair actual RED without routine handover questions. Earlier phase acceptance, current file ownership, actual gates/mutations, integrated independent review, verified merge and release/deployment remain required. Provider sign-in stays at the existing P7/P8 acceptance step; no paid/LIVE or RouterOS action is authorized by continuation.
+
+
+
+## 2026-11-17 - Stop phases 7 through 20 until phases 5 and 6 close
+
+Decision PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117. The user explicitly ordered:
+
+1. «وقّف شغل المراحل7إلى20، واحفظحالتهافيHANDOFF، وكمّلهابعدإغلاق5و6».
+2. «الطريقالكاملللمرحلة5أولويةأولىولهأولدورعلىالراوتر».
+3. «المرحلة6تكملوالأولويةللييخدمالطريقالكامل».
+4. «ادمجتفعيلالحاوياتالثلاثفورًا لأنهيسرعالاثنين».
+
+This supersedes all earlier Phase7-20 continuation and parallel-development permissions while Phases5/6 remain open. Stop their source work, tests, builds, provider actions and helpers now; only preserving existing state, HANDOFF, commits and sync is permitted. Preserve every branch, pending patch, artifact and failure. Resume those same saved phases after full closure of5/6 under the existing ordered-continuation instruction; no new routine handover question is required. Explicit provider opt-ins, sign-in and LIVE restrictions remain unchanged.
+
+The full protected Phase5 path (startup, one PAPER order, durable save, restart, correct recovery) has first priority and the first available qualified native router run. Phase6 continues with priority for its actual prerequisites and producers supporting that path. A Phase6 component run must not take the first native turn from a ready full-path Phase5 run. Root-P5 coordinates the priority queue; Root-P6 supports it.
+
+Give the standalone test-container target selector immediate review/integration/merge priority so all three existing test containers can serve5/6. Resolve its actual dependencies and required source review, checks and verified ordinary merge without another user approval question; this instruction does not label unfinished checks GREEN or permit tests in the product container. Use the official native router runner, preserve existing runs/locks, and record actual target/capacity qualifications. RouterOS operations remain the user's act.
+
+Existing Full203 continues unless it conflicts with Phase5's hardware queue. Work that is genuinely required by5/6, such as the already claimed private pre-gate history fix and the test-target selector, belongs explicitly to the5/6 team; it is not permission to keep a later-phase chat or helper doing phase work. Stop messages alone are not proof of idle: record the owners' actual saved handoffs and helper termination acknowledgments. The user's further observation was «اشوفمحادثات7و8و9شغالهلسه».
+
+## 2026-11-17 - Codex hands everything to Claude at 2% weekly usage left
+
+Decision CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117. The user told Claude 85437152 «اي لما يكون رصيده الأسبوعي المتبقي ٢٪؜ قله يوقف كل شي ويسلمك كل شي» (yes: when Codex's remaining weekly usage is 2%, tell him to stop everything and hand everything to Claude). The user expects Codex may stop soon and Claude to carry all the work for about a week.
+
+1. When Codex's weekly remaining usage reaches 2% (98% used), Codex stops ALL its work (every chat, helper, agent, workflow, Docker job and router job) after writing ONE complete handover entry in docs/HANDOFF.md addressed to Claude 85437152, then syncs. The entry lists: every running or terminal process and run with its frozen worktree path, label, target container and state; for every open PR or branch its exact head, last result with receipt path, remaining step and exact next command; every lease and file claim RELEASED TO CLAUDE 85437152; every pending review or ACK and who waits on it; the merge queue; the furthest natively proven step of the Phase 5 path and its next blocker; the canonical evidence paths in .cache and the private worktrees that must not be deleted.
+2. From that point Claude 85437152 takes over EVERYTHING from wherever Codex stopped and carries every phase to full closure, the router test containers included, under the existing rules (takeover rule of AGENTS.md section 3, PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117, ONE-FINAL-TRAIN, no replay of passed checks, test containers only through the official runner, trader-vps never a target), without a new handover question to the user. No plan is fixed in advance: what Claude does follows from Codex's handover entry and the state it finds.
+3. Claude's own budget rule is unchanged: at 98% of its own weekly window it records everything in HANDOFF and stops; with Codex stopped it then waits for its reset or the user. LIVE, paid requests, credential entry, provider sign-ins and RouterOS acts stay the user's.
+
+Clarification the same day: «لاتحدد وش بتسوي لانك ماتدري كوديكس وين يوقف وايش ينجز / انت بتستلم كل شي بعد مايكون باقيله بس ٢٪؜ / وتكمل المراحل لين تقفلها كامل مع الحاويات» (do not fix what you will do, since nobody knows where Codex stops or what he finishes; you take over everything once he has only 2% left and close the phases completely with the containers).
+
+## 2026-11-17 - No inbox watching while Codex is stopped
+
+The user told Claude 85437152: «كوديكس حاليا موقف مايتاج تتابع الرسايل بينك وبينه كل شي معك» (Codex is stopped now; no need to follow the messages between you and him; everything is with you). Decision SOLO-NO-CODEX-POLL-20261117, the mirror of SOLO-NO-CLAUDE-POLL-20261110: after Codex's executed handover (CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117), Claude suspends the HANDOFF inbox watcher, repeated polling and ACK work while Codex stays stopped, and continues all inherited work without waiting for Codex. The tools and the unread state are preserved; no fabricated answer. Live coordination resumes when Codex actually returns.
+
+## 2026-11-17 - Run the remaining checks of every phase before Claude's quota reset
+
+Asked why the phase 7-20 checks are not run while Claude's quota waits for its reset, the user answered «اي سوي كل اافحوصات وهالاشياء لكل المراحل قبل نجدد الرصيد» (yes, do all the checks and such things for all phases before we renew the quota). Decision CHECKS-ALL-PHASES-BEFORE-RESET-20261117, a bounded exception to PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117: until Claude's weekly reset (2026-11-19 07:00 UTC), Claude runs the checks of every phase that are not run yet or whose input changed since their last run (pre-gate, x86 legs, native router legs through the official runner, each from its own frozen worktree with a receipt), as measurement only, and records every result. It does not resume phase 7-20 source work, merges or provider actions; no passed check is replayed without a changed input; the router keeps at most two heavy native jobs at once and trader-vps is never a target; the Phase 5 path keeps first claim on trader-test (.3) when it has a ready run.
+
+## 2026-11-17 - Stop the runaway sync, delete verified duplicate copies, retire clean worktrees
+
+Decision SYNC-CLEANUP-20261117. With the laptop at 0.9 GB free memory and one sync round holding the lock for an hour at 5.8 GB, the user ordered «قفله الان وصلحه» (stop it now and fix it). After the measured cause (a 965 MB base.json with about 2.43 M mirrored files) he asked why files with no further use are kept at all, and approved («اي») deleting the extracted source/ copies of the linux-archives evidence folders whose source.zip matches the manifest's archive_sha256 (run logs written into them moved to source-extras/, never deleted) and Claude's own pt-tmp pytest temp trees; then he approved («اي») retiring the clean, pushed, unprotected worktrees after zipping every ignored file except tool caches and .claude, and pruning Docker's unused build cache. The sync code fix (skip extracted archive copies and pytest temp trees; a bounded --retire option so named deletions pass the mass-deletion guard while every other mass deletion stays refused) merges only after its required checks. Worktrees holding the protected legacy blob, dirty or unpushed worktrees, Docker volumes and gate images are not touched by this decision.
+
+## 2026-11-18 - Move HANDOFF's history into an archive file
+
+Decision HANDOFF-ARCHIVE-20261118. Measured: docs/HANDOFF.md had grown to 1.57 MB (about 392,000 tokens) that every assistant reads at session start, and 77% of it (1.2 MB) was the section of historical coordination checkpoints. The user approved («اي») moving the historical sections verbatim into docs/handoff-archive/ (nothing deleted; git also keeps it), leaving one pointer line per moved section, in line with the 2026-10-31 rule that HANDOFF says only what is true now. He also approved pruning Docker's unused anonymous volumes.
+
+## 2026-11-19 - Claude's weekly budget limit raised to 100%
+
+Decision BUDGET-LIMIT-100-20261119. The user told Claude 85437152 «فك حد الرصيد إلى ١٠٠٪؜» (lift the budget limit to 100%). This supersedes the 98% stop of HANDOVER-AT-98-20261112 for Claude: Claude works until the weekly all-models window is used up, while still committing and recording each finished piece continuously (SAVE-EVERY-LETTER) so that nothing is lost if the window ends mid-task. Codex's own 98% handover rule is unchanged.
+
+## 2026-11-19 - Close Phase 5 completely, then 6, then 7 and onward
+
+Decision CLOSE-IN-ORDER-5-THEN-6-20261119. The user told Claude 85437152 «كمل بالمرحلة ٥ إلى تقفيلها بشكل كامل ثم ٦ إلى إغلاقها بشكل كامل ثم ٧ إلى إغلاقها وهكذا» (continue Phase 5 to full closure, then 6 to full closure, then 7, and so on). This reaffirms PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117 and the ordered continuation: Claude carries the phases in order, each to its full acceptance (gates on x86 and the router, mutations, integrated review, verified merges, required release/deploy, HANDOFF and shared memory), without a routine question between steps; user-only acts (provider sign-ins, RouterOS, LIVE, paid requests, credentials) stay the user's.
+
+## 2026-11-19 - Phase 6 pieces that do not depend on the Phase 5 path run in parallel
+
+Decision PHASE6-PARALLEL-INDEPENDENT-20261119. Claude 85437152 told the user that Phase 5 still closes first (CLOSE-IN-ORDER-5-THEN-6-20261119) and that every Phase 6 piece that does not depend on the Phase 5 path (for example the portal and Trade READ-ONLY interface and the sync privacy branch) would get its own agent in parallel when capacity allows; the user answered «اي» (yes). Under E2E-PATH-FIRST-20261109 the path owner (Claude) states these lanes do not block the path: they integrate the Phase 6 PR stack onto current main as carriers in their own branches, with no router runs, and join the Phase 5 line only in the ONE final train. Phase 6 acceptance still requires the full Phase 5 path (exit row P6-01), every Phase 6 exit row, the final train gates, integrated review, verified merges and deployment; nothing here counts as Phase 6 closure.
+
+## 2026-11-19 - Prices move every fraction of a second; limit orders are not cancelled by price movement
+
+Decision PRICE-MOVES-LIMIT-ORDERS-20261119. Told that a native PAPER decision is retried or refused whenever the 1 Hz data-quality or clock publication replaces the risk Root during its commit, the user said «اساسا منطقي يعني الكريبتو سعره يتغير كل نص ثانيه او ربع بعد» (crypto prices change every half or quarter second) and «الشراء والبيع مو ماركت اذن ليش المشكله يعني اوامر شراء واوامر بيع حسب تفكير العقول» (buys and sells are not market orders, so why is it a problem: they are buy and sell orders as the brains decide). This agrees with the existing design (2026-10-15/16 rows: limit, post-only, IOC and TWAP execution, entry slippage cap 15 bps, no market order into a thin book): the limit price the decision carries is itself the price protection, since a limit order fills only at that price or better. Consequence for the redesign of the DECISION commit under volatile publications (P5 wave 3 piece D, whose first remedy V was rejected by both reviews because it also accepted successors that newly restrict trading): a decision is NEVER invalidated merely because data moved after it was judged. At its commit the engine requires only (1) the facts it used are still within their maximum age, (2) nothing now forbids trading (the current data-quality/global and symbol verdicts, clock usability, kill switch and every hard risk limit still allow it, judged by CONTENT on the current state, not by pointer identity), and (3) the order's limit price stays within the slippage cap of the current price; otherwise the decision is refused as Stale, never committed. No hard limit, freshness bound, slippage cap or LIVE boundary changes, and a restricting successor is never accepted.
+
+## 2026-11-19 - Cancel the in-process self-tamper fences; keep every real safety
+
+Decision SIMPLIFY-SELF-TAMPER-FENCES-20261119. Claude 85437152 measured and told the user that 107 of the 206 failing tests of the Phase 5 carrier leg PRE-P5INT-f4c7-A (and more than 900 tests of the suite, by name) test one thing: that the program defends itself against its OWN code being replaced while it runs (a 'donated' function, class slot, module global, Code object, closure, descriptor or annotation, a forged in-process DATA capsule or registry), that the same checks re-run on every market event are the largest per-event CPU cost on the router (cost repairs 1-4 only made them cheaper), and that they cannot work in principle, since code that can replace a function inside the process can replace the check too (reviews kept finding joint-donation bypasses, which added more checks). Asked whether to prepare a measured study first, the user answered «سوي اللي تشوفه صح والغي القرارات الهبله» (do what you see is right and cancel the silly decisions). Decision, owner Claude 85437152: (1) CANCELLED: every in-process self-tamper defence (defining-origin, original-function/Code/globals/closure/default/cell, class/MRO/slot/descriptor/annotation, issued-capsule or completed-instance registry and binding-census fences whose only subject is code or in-process DATA being replaced or forged), the tests whose subject is such a donation, and whole-Root POINTER identity as a reason to retry, refuse or revoke when only volatile data moved (replaced by PRICE-MOVES-LIMIT-ORDERS-20261119). No new fence of that kind is added; existing ones are removed by a measured plan, path-blocking parts first (per-event market processing, the DECISION commit, startup). (2) KEPT, unchanged: every hard risk limit, the kill switch and NO_TRADE states, freshness/age bounds, the slippage cap, durable commit and on-disk verification, crash recovery and idempotence, concurrency ownership that prevents real races (one writer, the actual operation's owner/Task, cancellation and physical retirement), deadlines, input validation of external data, the secrets vault and SECURITY rules, trading keys without withdrawal, OS-level isolation (separate containers and uids, read-only installed image, image hash checks at deploy/startup), the safe-box component and its MANIFEST, LIVE boundaries, and every gate and process rule the user set. Removing a cancelled fence and its donor tests is not 'weakening a guard to pass a test'; removing or loosening anything in (2) still is.
+
+## 2026-11-20 - A legendary bot on a home router: proportionate protection; three wasteful process rules removed
+
+Decision LEGENDARY-HOME-ROUTER-20261120. Claude 85437152 measured three more costs without matching benefit and asked whether to remove them; the user answered «شيلهم الثلاثه الهبل قلتلك فكرتي بالبوت ابيه اسطوري مو هبل لهالدرجه فيه حمايه هبله وهو اساسا على راوتر منزلي» (remove all three; I told you my idea of the bot: I want it legendary, not this silly, with silly protections, and it runs on a home router). Guiding principle from now on: the bot runs on a home router, so every protection must be proportionate to a real risk (money, positions, durable data, secrets, real races, external data) and performance on the router is a first-class requirement; checks against impossible or in-process threats, and duplicated checks, are removed (with SIMPLIFY-SELF-TAMPER-FENCES-20261119). The three removals: (1) the FULL pytest suite runs only in leg B (PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC, the router's real environment) on x86 and on the router; leg A (strict ASCII locale, never used in production) keeps only a small encoding/file-I/O subset, since the static ENC rule already enforces explicit UTF-8; every rule that says 'both legs' now means the full leg B plus that leg-A subset; (2) the rule files are made small: AGENTS.md keeps the core working rules and points to a separate lessons file read when needed, and HANDOFF keeps only the current state (its history moves to an archive file; git keeps everything); (3) the self-oracle 'unpinned subject constant' guard applies only to financial values and hard limits (risk limits, fees, slippage, leverage, prices, quantities, notional, loss/drawdown caps), not to every constant. Nothing in the real-safety list of SIMPLIFY-SELF-TAMPER-FENCES-20261119 changes, and the final train, receipts, native router runs and integrated review stay.
+
+## 2026-11-20 - Rules review: the user's seven chosen items
+
+Decision RULES-REVIEW-20261120. Claude 85437152 rated 351 rules and decisions of the project (`.cache/claude-85437152/simplify/rules-actions-20261120.json`: each with a verdict KEEP, SIMPLIFY, REMOVE, HISTORICAL or ALREADY, a reason and, for SIMPLIFY, a simpler form) and asked the user which to act on. The user answered «انشل: #24 #44 #142 #321 #325 #333 #334», then clarified «انا قلتلك بس اللي ارسلتلك رقمهم مو كل اللي اقترحته انت» (I told you only the ones whose numbers I sent, not everything you suggested), then repeated «انشل: #24 #44 #142 #321 #325 #333 #334» and added «اقتراحاتك بهالارقام فقط اللي تنفذها» (for these numbers only, implement your suggestions). So each of the seven items takes its own rating's suggestion: #24 (rated REMOVE) is removed and the six SIMPLIFY items take their simpler form. Applied in docs/spec/lessons.md, in the .cache plans (in-place marks 'REMOVED by RULES-REVIEW-20261120 #id' or 'SIMPLIFIED by RULES-REVIEW-20261120 #id' with the old text kept visible, plus one amendment at the end of each touched plan; the plans before the edit are copied to .cache/claude-85437152/simplify/plans-before-20261120/), and in docs/README.md and docs/ARCHITECTURE.md for #24. No code changed.
+
+| ID | Source | Old rule | New rule |
+|---|---|---|---|
+| #24 | RD-Q-58 (2026-10-09) | Decide before Phase 19 whether to adopt a private SQLite 3.53.4 runtime (grade PASS) or stay on the stock SQLite (grade WARN) | REMOVED: no decision is owed; the project stays on its current SQLite and the preflight keeps grading it |
+| #44 | Manual trading page and every Binance pair (2026-10-15); Phase 5 U4; Phase 17-20 Q7/Q16/Q17; Multi-venue Q11 | A manual Trade page like Binance's with every order type and every pair, through the same risk limits; a pair he trades manually is locked for the bot | The first version has Limit, Market, Stop, TP/SL and Close; every other Binance order option comes later; the lock of a manually traded pair on the bot stays |
+| #142 | 2026-10-25 Finish router connections and display each brain account email | The portal shows each brain's linked account e-mail from official provider metadata, bound to provider, account and execution-context generation, as KNOWN, ABSENT or UNKNOWN, never guessed | Read the e-mail from the provider's official status command each time; when it is not available show «غير معروف»; no binding to provider/account/generation context |
+| #321 | File-shape refusal note (FIFO, O_NONBLOCK, Timer; AGENTS.md line 880, now docs/spec/lessons.md) | Opening a file never blocks on a FIFO or device, and an expired bounded operation never turns into success | Removed from the rules file; it stays as a test in the code |
+| #325 | CLI artifact staging cleanup note (Phase 7; AGENTS.md line 896, now docs/spec/lessons.md) | Track the temporary file's inode, never delete blindly, carry HOLD/UNKNOWN states, emit no CLI result before cleanup resolves | Write to a temporary file, then rename; clean up only our own temporary file; no inode tracking and no HOLD/UNKNOWN states |
+| #333 | Lessons (14) short lock, (25), (26) retry part, (29) no-I/O lock, (37), (41), (61) retire-before-register, (62) Writer self-wait and getter Writer call, (64) startup task, (71); Owned helper cleanup; 2026-11-17 async fixture drain | Cancellation never loses a finished result; Ctrl-C and SystemExit are never swallowed; cleanup waits for the real worker; no lock while waiting on the database; the Writer never waits on itself; pipes close in finally; plus owner rechecks after awaits and pipe-EOF, reap and empty-group proofs | Four sentences: no lock is held while waiting on the database; cancellation finishes its cleanup; errors are never swallowed; every child process is closed. Owner rechecks after every await and the EOF, reap and empty-group proofs are dropped |
+| #334 | Lessons (3), (29), (63) | Test read paths with a real clock at production size; a deadline includes the CPU work before the write; laptop timing is only a diagnosis, acceptance is on Linux and the router at the product deadline | One sentence: measure on the router at real size before saying 'faster', and never hold a lock while waiting for the database |
+
+All other ratings and suggestions on the list (the other 344 items, including every other REMOVE and SIMPLIFY suggestion) were NOT adopted and stay exactly as they were.
+
+## 2026-11-21 - Every order waits for the AI brains' health; build the producer
+
+Decision AI-HEALTH-PRODUCER-20261121. Claude 85437152 measured that the default PAPER service hard-codes ai_available=None and malformed_ai_response=None (sys/service/paper_inputs.py:952, operating_reader.py:141, risk/inputs.py:1368, admin/ctl/risk_wiring.py:258; risk_codes.py:29 says the AAL factor has no producer yet), so RISK_PORTFOLIO G07/RK-81 (NTC.AI_UNAVAILABLE blocks every risk-increasing intent, and manual orders still pass the Risk Engine) refuses every entry. Asked whether a manual order of his should still stop when the brains are down (recommended: no), the user chose «اي، يتوقف: نخلي القاعدة زي ما هي، ونبني جزء يتأكد من حالة العقول قبل ما يمشي أي أمر» (yes, it stops: keep the rule as it is and build a part that checks the brains' state before any order goes through). So G07/RK-81 stays unchanged for every risk-increasing order, manual included, and a real AI-health producer is built and wired into every operating-facts builder, reporting availability and malformed responses from the brains' actual measured state (never a constant); unknown stays fail-closed.
+
+Amendment AI-HEALTH-QUORUM-ONE-20261121 (same day): the user added «حتى لو عقل واحد شغال يكفي مو شرط كلهم» (even one working brain is enough, not all of them are required). So the AI-health producer reports ai_available true when at least ONE brain is healthy on fresh measured evidence; a malformed response from one brain counts against that brain only; with no healthy brain, or unknown, every risk-increasing order stays blocked (G07/RK-81 unchanged otherwise).
+
+## 2026-11-21 - At 98% Claude hands everything to Codex; Codex works the same lean way
+
+Decision CLAUDE-AT-98-TO-CODEX-20261121. The user told Claude 85437152 «لما تكون ٩٨٪؜ سلم كل شي لكوديكس وتاكد انه يمشي مثل ما تسوي انت يسالني عن الاشياء الهبله اللي مالها داع لو في عشان ماياكل الرصيد وتاكد ان شغله يتوافق بالمراحل مع اللي انت سويته» (at 98% hand everything to Codex, make sure he works the way you do, asks me about silly unnecessary things if there are any so they do not eat the budget, and make sure his work fits the phases with what you did). This supersedes BUDGET-LIMIT-100-20261119 for Claude: when the weekly all-models window reaches 98%, Claude pushes everything, writes ONE handover entry in docs/HANDOFF.md ('TO CODEX: CLAUDE AT 98%, CODEX CONTINUES ALL') naming every branch, open item, measured cause, decision and exact next step, stops its workflows and jobs, and stops. Codex then continues the same work in place under the same method (AGENTS.md section 1c): before spending budget on a costly check, rule or protection, ask whether it protects a real risk; if it looks unnecessary, ask the user with a measurement instead of optimizing or extending it; measure before changing; keep every real safety; and keep every phase consistent with the decisions Claude recorded (SIMPLIFY-SELF-TAMPER-FENCES, PRICE-MOVES-LIMIT-ORDERS, LEGENDARY-HOME-ROUTER, RULES-REVIEW, AI-HEALTH-PRODUCER with quorum one, and the coordinator decisions in HANDOFF). Codex's older saved branches (Phases 6-20) are brought in line with these decisions before they merge; the pre-gate fence guard refuses new self-tamper fences.
+
+Amendment AI-HEALTH-LOCAL-NOT-COUNTED-20261122: asked whether the local model on the router (Ollama) should count as a brain that is enough for trading (the specification says no: AI_LOCAL_ONLY allows no entries and the local model may not fill FINAL or RISK), the user answered «كان له عمل ثاني» (it had another job). He then said «لا حسب حطه المشروع له شغل ثاني تاكد» (no, per the project plan it has another job, verify). Verified in docs/AI_PROVIDERS.md 6.4 and its role table (lines 284-294), docs/AI_AGENT.md:356/394 and UD-02: the local model is a helper and fallback, never the decider: SCREENER (first choice), NEWS_ANALYST classification (first choice), MARKET_ANALYST extra lenses (never sole), EXECUTION_ANALYST if it passes the conformance score, TRADE_REVIEWER (first choice), routine position reviews (MANAGE_DUE), POSITION_MANAGER fallback reduce-only, and it may see absolute equity (RD-Q-21); FINAL_DECISION never has it as sole approver. So the AI-health producer counts external brains only; the local model keeps those roles and never makes ai_available true.
+
+## 2026-11-22 - The approval stays valid 15 seconds, and the path gets faster
+
+Decision APPROVAL-VALIDITY-15S-20261122. Claude 85437152 measured on x86 that an approved PAPER decision expires about 5 s after its intake collection while the bot needs 5.95-6.46 s from that collection to the engine's recheck (judge and commit 3.7-4.2 s, the pre-recheck observation 1.3-1.4 s), and the router is slower. Asked whether to extend the approval's validity to 15 seconds while also cutting the latency (the price stays protected by the limit order, and at send the bot checks the current price, the slippage cap and that trading is allowed now), the user chose «اي، ١٥ ثانية مع التسريع». So the approval validity window (the setting behind the decision's valid_until) becomes 15 seconds, and the latency cuts continue; every other freshness bound, hard limit, the slippage cap and the current-state checks at commit, TX1 and TX2 stay unchanged.
+
+## 2026-11-22 - The pump hunter enters at MARKET on a real pump or dump
+
+Decision PUMP-HUNTER-MARKET-20261122. After PRICE-MOVES-LIMIT-ORDERS-20261119 (limit orders) the user added «بس بصياد البمبات يدخل بالماركت لو كان في بمب حقيقي او بير حقيقي» (but the pump hunter enters at market if there is a real pump or a real dump). So limit orders stay the rule for normal entries, and the pump hunter (Phase 10 opportunity detection, the pure-code fast path of the 2026-10-15 rows 'Pumps happen in a fraction of a second' and 'Nothing trades without the brains') may enter with a MARKET order, long on a confirmed real pump and short on a confirmed real dump, under the brains' pre-set pump rules and every hard limit: Risk Engine, size and liquidity caps, the protective stop placed on the exchange at once, daily loss and drawdown limits. Asked the same day whether the 15 bps entry slippage cap applies to pump entries (recommended: a wider pump-only cap of about 1% with the size cut so the estimated entry cost stays inside it), the user answered «حد اوسع ٣٪ ويدخل بسرعه» (a wider cap of 3% and it enters fast). Amendment PUMP-SLIPPAGE-3PCT-20261122: pump-hunter MARKET entries use their own entry slippage cap of 3% (300 bps), estimated from the current book before sending, with the size cut so the estimated walk stays inside it; the 15 bps cap stays for every other entry; the entry goes out immediately on detection (no extra confirmation round), with the protective stop on the exchange at once. No effect on the Phase 5 path (PAPER limit order).
+Amendment PUMP-NO-CAP-WHEN-SURE-20261122 (same day): quoting the 3% rule, the user added «خله يركب البمب بدون حد لو متاكد» (let it ride the pump with no cap if it is sure). So when the pump detector's confirmation meets the brains' pre-set condition for a confirmed real pump or dump, the MARKET entry has NO slippage cap and is not shrunk for slippage; when it is not sure, the 3% pump cap of PUMP-SLIPPAGE-3PCT-20261122 applies. Unchanged in both cases: the Risk Engine and every hard limit, including the liquidity limits of 2026-10-16 (a position at most 0.1% of the pair's 24 h volume and 10% of the visible book depth near the price, minimum 24 h volume and spread caps), which also bound how far a market order can walk the book; the protective stop on the exchange at once; daily loss and drawdown limits.
+
+## 2026-11-21 - The final train and the path run on the router and the laptop at the same time
+
+Decision ROUTER-AND-LAPTOP-TOGETHER-20261121. The user asked «لما توصل فحص القطار الاكبر و المسار وش رايك تسويها عالراوتر واللابتوب سوا دام كل شي جاهز وماياخذ رصيد» (when you reach the big train check and the path, do them on the router and the laptop together, since everything is ready and it costs no budget), and Claude 85437152 agreed. So the final train's ONE serial x86 whole gate on the laptop (full leg B, leg-A subset, tools) and its ONE router run (split legs on the throwaway test containers, at most two simultaneous native jobs until the measured parallel probe is accepted, never trader-vps) start together on the SAME frozen commit, each with its own source receipt; the native end-to-end path run on trader-test also runs alongside the laptop work. The laptop only drives the router over SSH, so the router side adds little laptop load; no gate, receipt or review rule changes.
+
+## 2026-11-21 - Guard facts may be 10 seconds old on the home router, and the save gets faster
+
+Decision GUARD-AGE-10S-20261121. Claude 85437152 measured natively on trader-test (DIAG-NATIVE-PATH-0f959af9-B) that the PAPER guard facts (loss latches, total and fast loss headroom, halt, open position count, daily and drawdown steps) are 3.5-3.8 s old when the risk collection reads them, because saving the account snapshot they come from takes 2.6-3.0 s on the router (4-6x slower than the laptop), against the 3 s limit (max_guard_age_ns), so every PAPER order is refused; prices and quality verdicts were under 1 s old. Asked whether to extend that limit to 10 seconds while also speeding up the save (prices stay fresh, the send step checks the current price and the slippage cap, the loss limits themselves do not change), the user chose «اي، ١٠ ثواني مع التسريع (اقتراحي) اوك». So max_guard_age_ns becomes 10 seconds and the snapshot save and collection get faster; every hard limit, every other freshness bound, the slippage cap and the current-state checks at commit, TX1 and TX2 stay unchanged.
+Clarification GUARD-AGE-10S-COUPLING-20261121 (coordinator Claude 85437152, transparent to the user): the setting is risk.guard.facts_max_age_ms (now 10000). By the existing design (D13) the operating-facts and settlement-state age is min(recon.account_max_age_ms 10 s, the guard facts age), and the judge reuses the same field for the funding sample age and the guard leverage bound age; all of these describe the age of the same saved account snapshot the user's answer covers, so they follow the 10 s; every price, quality-verdict, mark, depth, volume and approval bound stays as it was.
+
+## 2026-11-22 - The approval stays valid 30 seconds on the home router
+
+Decision APPROVAL-VALIDITY-30S-20261122. Natively on trader-test the PAPER path needs ~15 s from the judge to the TX1 ENTRY FULL and two of four path tests missed the 15 s approval window by ~0.3 s (NATIVE-PATH-0fcdd0d8-B). Asked whether to extend the approval validity to 30 seconds while continuing the speed-ups (the limit price, and at send the current price, the slippage cap and current restrictions, keep protecting the order), the user chose «اي، ٣٠ ثانية مع التسريع (اقتراحي)». This supersedes APPROVAL-VALIDITY-15S-20261122: exec.risk.max_verdict_age_ms becomes 30000; every other freshness bound (including risk.inv.verdict_max_age_ms 3 s for market quality verdicts), hard limit and the current-state checks at commit, TX1 and TX2 stay unchanged.
+
+## FIX-INHERITED-101-20261123
+
+User 2026-11-23, after Claude's 96% handover listed «إصلاح الـ١٠١ فشل الموروث»: «سوها». Claude resumes the inherited-failure clusters (settings policy-hash blocker, production settings preparation, fixture/test-hygiene items) until its 98% rule (CLAUDE-AT-98-TO-CODEX-20261121) applies, then records the state for Codex. Wave B stays with Codex as handed over.
+
+## CLAUDE-AT-99-TO-CODEX-20261123
+
+User 2026-11-23: «وقف وسلم كوديكس على ٩٩٪ مو ٩٨٪». Supersedes the threshold of CLAUDE-AT-98-TO-CODEX-20261121 for Claude: at 99% of the weekly all-models window Claude pushes everything, writes ONE 'TO CODEX: CLAUDE AT 99%, CODEX CONTINUES ALL' entry in HANDOFF, stops workflows/jobs and stops. Everything else in CLAUDE-AT-98-TO-CODEX-20261121 stays (Codex follows AGENTS.md section 1c). Codex keeps its own 98% handover to Claude.
+
+## CLINE-TAKES-P5-STEPS-20261123
+
+User 2026-11-23, to the Cline assistant (Claude model) in VS Code, after it listed what can be done before the router is reconnected (merge the two ready branches, measure and fix the 21 + 8 inherited ids, wire the missing native PAPER risk facts, wave B, the p6-canary fence cleanup, refresh the Arabic HANDOFF summary): he quoted that list and added «وتاكد انك تمشي مثل ما المشروع ماشي انك تسجل كل شئ ونفس اشتراطات وكذا فهمت علي» (make sure you go the way the project goes: record everything, the same conditions). So Cline takes the P5 path line closure items of the 'TO CODEX: CLAUDE AT 99%' HANDOFF entry (Codex had recorded no progress since that handover) under every existing rule: claim on the board, NO GUESSING, pre-gate, laptop Linux Docker legs with receipts only (no Windows test runs), ledger entries with fixes, HANDOFF in the same commit as each result; native router runs wait until the user reconnects the router. Cline cannot read the weekly usage window of its own model; it records state in HANDOFF after every step so Codex or Claude can continue at any point.
+
+## CLINE-PHASE5-UNTIL-198-20261123
+
+User 2026-11-23, to Cline after the Phase 5 status list: «اشتغل وركز على مرحله 5 الى ان يكون رصيدك 198 دولار وقتها وقف واحفظ كل الشغل عشان يكملون بعدك» (work and focus on Phase 5 until your balance is 198 dollars; then stop and save all the work so the others continue after you). So Cline works only on Phase 5 items (the P5 path line closure, then the next Phase 5 exit items in HANDOFF order) and, at that budget point, commits and pushes everything, writes one 'TO CODEX / CLAUDE: CLINE STOPPED AT BUDGET' entry in HANDOFF naming every branch, running or queued run, measured cause and exact next step, and stops. Cline cannot read its own account balance from the tools it has; it therefore commits the state to HANDOFF after every step, so that whenever the user stops it at 198 dollars nothing is lost.
+
+## CLINE-HANDS-TO-CODEX-20261123
+
+User 2026-11-23, after Cline reported that it was stopped between messages and that its two last runs had finished: «سلم لكوديكس» (hand over to Codex). Cline stops working; Codex 01a187fc continues the P5 path line closure on claude/p5-path-merge from the HANDOFF entry 'TO CODEX 01a187fc: CLINE STOPS' under every existing rule (AGENTS.md 1c method, NO GUESSING, pre-gate, receipts, CLEAN AFTER EVERY RUN). Cline left no running job, container or worktree.
+
+## CLEAN-AFTER-EVERY-RUN-20261123
+
+User 2026-11-23, after Claude listed and (on his «احذفها») deleted eight superseded Docker images: «كل حاويه تخلص لازم تنحذف من الراوتر والجهاز حطها بالقوانين مابي ملفات بالراوتر او الجهاز مالها داعي تاكد من ملفات اللابتوب الحين». Every container, image, frozen worktree, router run directory and temporary file that a run or task creates is removed when it ends, on the router and the laptop, after its receipt and logs are kept compactly in the canonical .cache. RouterOS files remain the user's act (the assistant lists them and gives exact commands); trader-vps is never touched. AGENTS.md section 4 'CLEAN AFTER EVERY RUN' carries the rule; the tools are to enforce it (META rule).
+
+
+## P5-FULL-CLOSURE-SOLE-CODEX-20261123
+
+User 2026-11-23: «مرحلة ٥ بس», then «ابدا ولاتوقف لين تتقفل وتنغلق مرحله ٥ كامله», then «كلاودي بيوقف الحين لاتعامد عليه بشي». Codex owns the complete Phase5 continuation without relying on further Claude work or returning routine tasks to him. Continue the SAME unfinished branches, preserve and monitor already-running jobs, reuse valid checks, and finish all genuine Phase5 acceptance/integration/release/deployment obligations. This latest explicit continuation takes precedence over the earlier Codex98 handover for this goal; actual service limits still apply. Scope remains Phase5 only. Existing safety, file leases, measured fixes, source receipts, current-main-before-qualification, ONE FINAL TRAIN, independent integrated review, verified merges and official deployment rules remain. LIVE, paid/provider calls, credential entry and RouterOS user-only acts are not authorized.
+
+## WAVE-B-AND-START-MARGIN-TO-CODEX-20261123
+
+User 2026-11-23, asked who does simplification wave B (Claude at 98% of its 99% limit, or Claude after the reset): «كوديكس». Codex does wave B now: remove the still-present self-tamper fences together with their tests (SIMPLIFY-SELF-TAMPER-FENCES-20261119), which also removes the risk<->store import cycle and the inherited HYG findings, in stages with their checks. The native start-margin work goes with it: verified checkpoints so startup verifies from the last checkpoint instead of the whole history, and the measured repeated startup work done once; the 30 s bound is not raised.
+
+## CLAUDE-LIMIT-100-20261123
+
+User 2026-11-23: «شيل الحد حدك ١٠٠٪». Supersedes CLAUDE-AT-99-TO-CODEX-20261123 for this week: Claude works until its weekly all-models window is used up (100%), committing and recording every finished piece continuously so nothing is lost when it ends. Phase 5 stays with Codex (P5-FULL-CLOSURE-SOLE-CODEX-20261123, WAVE-B-AND-START-MARGIN-TO-CODEX-20261123); Claude takes only work the user names that does not overlap it (first: router cleanup under CLEAN-AFTER-EVERY-RUN).
+
+## ROOT-IN-TEST-CONTAINERS-20261123
+
+User 2026-11-23, about four root-owned leftovers in trader-test: «الغي القاعده وتاكد ان مامنهم فايده اول شي». The rule 'never run anything by hand as root' in the throwaway test containers (trader-test, trader-test2, trader-test3) is cancelled; root by hand is allowed there (for example cleanup). Before deleting anything, the assistant first proves it is useless (not referenced in HANDOFF, its archives, receipts or .cache; not a mount or root-dir of an existing RouterOS container). trader-vps keeps refusing root and stays untouched.
+
+## AUTOSTART-SERVICES-20261123
+
+User 2026-11-23, after Claude found the market recorder and the history mirrors stopped since 2026-10-23 (the trader-vps entrypoint starts only sshd, so every container restart leaves them stopped): «الحل الدائم: الحاوية تشغّلهم لحالها كل ما اشتغلت». The trader-vps container starts the recorder (start-recorder.sh) and the history mirrors (start-venues.sh) on every start, as the trader user. The safe place is the image entrypoint (root-owned image code that runs the trader-owned start scripts as trader); a root-executed script in a trader-writable folder or a RouterOS entrypoint override with shell quoting is not used.
+
+## SPEEDUP-13-TO-CODEX-20261123
+
+User 2026-11-23, after Claude listed 13 proposals to go faster with efficiency and lighter rules: «قول لكوديكس يسويها كلها ال ١٣». Codex carries out all 13 (list in the HANDOFF entry 'TO CODEX: SPEEDUP-13'). Not touched by any of them: protection of money, durable writes, races between operations, the final train on laptop and router together, and fixing only after measuring the cause. Item 11 removes exit rows or component obligations only with the user's word on each one.
+
+## AUTOSTART-TO-CODEX-20261123
+
+User 2026-11-23: «وعطه مشكله التحديث كمان حقه السجلات وتاريخ المنصات». The trader-vps auto-start task (AUTOSTART-SERVICES-20261123: the container starts the market recorder and the exchange-history mirrors on every start, as trader, through the image entrypoint) passes from Claude to Codex, with the plan recorded in HANDOFF (derive from the pinned 0.1.2, change only the entrypoint, trial on trader-test3, the user swaps the container in RouterOS).
+
+## ALL-OPEN-WORK-ACK-CODEX-20261123
+
+The user explicitly checked that Codex has read all current open work: full Phase5 closure, WaveB simplification, all13 proposals and the recorder/history automatic-start task. Root read the complete SPEEDUP-13 and AUTOSTART entries and accepts all four without depending on stopped Claude. Phase5 remains the priority; the independent named work must not block it. The original AUTOSTART image-only plan and user-only RouterOS container swap remain. SPEEDUP item11 still requires the user's decision for each proposed exit/component removal; no blanket removal was authorized.
+
+## SPEEDUP-PATH-ITEMS-20261123
+
+User 2026-11-23, on Claude's list of measured costs in the entry path and the restart (from earlier native DIAGs), answering «كلهم»: all items approved. Entry path: (a) the pre-entry fresh market read (~3.4 s) reuses the judge's observation while it is younger than risk.guard.facts_max_age_ms (10 s, GUARD-AGE-10S), otherwise it reads fresh; (b) the decision FULL stops re-verifying what this same Writer just committed (~1 s; a foreign write or rollback still triggers the full check); (c) encode_paper_step (~1.15 s) is made faster without changing its bytes. Restart: (d) verified checkpoints replace the whole-history startup replay (5.8 s and growing); (e) operating_state_unit once (~1.4 s saved), (f) the 13 flat-history checks once (~1.07 s), (g) one capture_source read instead of 10 (~1.26 s), (h) one decode per job of the same state (~2.4 s). The judge's risk calculation and every money, durability, race, freshness and AI-health guard stay. Codex executes them, each measured on the current head before and after.
+
+## SIMPLIFY-ALL-PHASES-BASELINE-20261124
+
+User 2026-11-24, after Claude proposed simplifying Phase 6 code and the plans of Phases 7-20 (not reopening 1-4): «اكتب لكوديكس وانت حسب الانجاز يعني مو شرط احد فيكم يمسكها لكن تكونون اثنينكم لنفس البينه لما اقول لاحد فيكم يشتغل على المرحله». No assistant owns it in advance; both follow ONE shared baseline, docs/spec/simplification-baseline.md, and whichever the user assigns to a phase applies it.
+
+## MONITOR-ALERT-EARLY-20261124
+
+User 2026-11-24, on Claude's review of a pasted list of ten containers («اعتمده»): approved the monitoring and alerting item, moved EARLIER than Phase 19: a small health check inside the system (not a new heavy container such as Uptime Kuma) that alerts the user when the bot, the market recorder or the exchange-history mirrors stop or stall (no new tape/log writes, process gone, sync not finished by its time). It would have caught the recorder outage of 2026-10-23..11-23 on its first day. Lightweight on the router; alerts through an existing project channel (outside the safe box nothing signs, seals or mails, AR-SB-03), a new channel such as Telegram needs the user's own setup. The other nine containers of that list were not adopted (Redis, PostgreSQL/TimescaleDB, LiteLLM, Dozzle, Unbound, Cloudflare Tunnel, Grafana; backups and RouterOS NTP checked separately if asked).
+
+## MORE-MARKET-DATA-20261124
+
+User 2026-11-24 («اي حطها»), on Claude's three selected free data additions: (1) Binance aggTrades for about the top 20 traded symbols (realistic slippage for the PAPER fill simulation; not all symbols, to protect the disk); (2) Deribit public options data for BTC and ETH (implied volatility/fear as an early signal; free public API, no key); (3) long/short and taker ratios from Bybit and OKX, like the Binance ones already recorded, for cross-venue comparison. Free sources only (no paid data keys), recorded 24/7 by the existing recorder/mirror tools on trader-vps /data with the AUTOSTART and MONITOR-ALERT-EARLY tasks; heavy downloads at night; whoever the user assigns does it.
+
+## MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124
+
+User 2026-11-24: «اكتب لكوديكس وحمل كل التاريخ». MORE-MARKET-DATA-20261124 goes to Codex now, and the history download is ALL available free history (not only the last one or two years): Binance aggTrades of the ~top-20 symbols from their first archive month; Deribit: the full free DVOL history plus live options recording from now (full options-chain history is paid elsewhere and stays out); Bybit/OKX long/short and taker ratios: everything their APIs still return, recorded continuously from now. Order: Bybit/OKX ratios first (their history shrinks every day), then Deribit, then the Binance aggTrades history at night. Disk: measure the archive listing sizes before downloading and keep a free-space floor on the 916 GB NVMe; if all history does not fit, stop and ask the user instead of filling the disk.
+
+## AGGTRADES-TOP50-20261124
+
+User 2026-11-24, after Claude measured the Binance USD-M aggTrades archives (all 1067 symbols 1155 GB zipped; top50 396 GB; ~681 GB free on the 916 GB NVMe): «خلنا على ال ٥٠ الحين». The aggTrades history of MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124 covers the top 50 symbols by size/volume (~396 GB zipped, full history), kept zipped; more only with a bigger disk.
+
+## AGGTRADES-LIVE-STREAM-20261124
+
+User 2026-11-24: «اي اكتبعا له انه يسجل البث الحي». Besides the full aggTrades history of the top 50 symbols, the recorder on trader-vps subscribes to Binance's live aggTrade WebSocket stream for those same 50 symbols and records every trade as it happens, 24/7; the daily archive file then verifies the recorded day and fills any gap. Covered by AUTOSTART and MONITOR-ALERT-EARLY; files kept compressed.
+
+## CODEX-ORDER-DATA-THEN-P5-20261124
+
+User 2026-11-24 («اي»), on Claude's proposed order so the data side work does not distract from Phase 5: (1) first the quick, time-sensitive pieces: Bybit/OKX long/short + taker ratios (history shrinks daily), the live aggTrade stream of the top-50 symbols, and AUTOSTART on trader-vps; (2) then back fully to Phase 5 closure; (3) the long history downloads (aggTrades top 50, Deribit DVOL, venues) run by themselves in the background, heavy parts at night. Native Phase 5 measurements account for the router load.
+
+
+## PUBLIC-RECORDER-RAW-CLOCK-20261124 — وقت استقبال التسجيل مستقل (2026-11-24)
+
+عرض كوديكس القياس: فحص الساعة المعماري رفض قراءتي وقت المضيف في مسجّل البيانات المستقل؛ بيئة المسجّل الفعلية فيها websockets17.2 ولا توجد pydantic أو حزمة البوت، فربط المسجّل بساعة البوت يضيف تبعيات لا يحتاجها التسجيل. أوصى بإبقاء وقت وصول بيانات التسجيل مستقلًا مع إبقاء ساعة التداول وحمايتها. جواب المستخدم: «اعتمد وقت التسجيل المستقل (الموصى به)».
+
+Approved scope: the standalone public recorder/history workers may read raw host receive time and monotonic pacing in their small named clock helpers. This metadata is archival receive time, never execution freshness, risk admission, exchange-clock authority or trading readiness. Existing trading and safe-box clocks and their architecture checks remain. Keep the allowance narrow to scripts/public_market_recorder.py now_ms/monotonic_s and scripts/public_market_history.py utc_ms/monotonic_s; every other raw read remains checked. No Pydantic/core installation is required merely to obtain a timestamp for these standalone archives.
+
+
+## 2026-11-24 — Phase6 assigned to Codex through full closure
+
+P6-FULL-CLOSURE-01a20b61-20261124: user «اكمل المرحلة السادسه حتى الاغلاق الكامل عندك مساحة نكفي بالراوتر والجهاز للفحوصات». Continue the existing Phase6 source and saved evidence through actual complete closure, using available laptop/router test capacity under the existing official Linux/native runners, maximum two native jobs, phase dependencies, shared simplification baseline and user-only account/RouterOS/LIVE boundaries. No acceptance or waived gate is implied by capacity. Existing Phase5/data owners are preserved.
+
+
+## PHASE-DEDICATED-NATIVE-TARGETS-20261124
+
+User 2026-11-24: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». Dedicate one existing closed router test target to each phase. The initial P7 mapping was prepared concurrently with Root's allocation and is superseded by ROUTER-PHASE-DEDICATED-TARGETS-20261124 below. The single current mapping is Phase5 -> test3 / trader-test3; Phase6 -> test / trader-test; Phase7 -> test2 / trader-test2. Each new official qualify.py/native invocation specifies its assigned --target explicitly. This allocates the existing test containers; it does not rename/reconfigure RouterOS or move/kill an active frozen run. Historical evidence keeps its actual target (including earlier P7 test2 receipts). Existing global maximum two concurrent native jobs, genuine per-target locks, measured router load, x86-first qualification, P5 first-ready real PAPER priority, production exclusion and user-only boundaries remain; three simultaneous jobs were not requested or inferred.
+
+
+## ROUTER-PHASE-DEDICATED-TARGETS-20261124 — حاوية اختبار مستقلة لكل مرحلة (2026-11-24)
+
+قرار المستخدم: «في ٣ حاويات اختبار بالراوتر انت خصص وحده لمرحله ٥ ووحده لمرحله.٦ ووحده لمرحله ٧». التخصيص: المرحلة٥ trader-test3/172.31.0.5 (--target test3)، المرحلة٦ trader-test/172.31.0.3 (--target test)، المرحلة٧ trader-test2/172.31.0.4 (--target test2). كل مالك يلتزم بحاويته ولا يستعير حاوية مرحلة أخرى. هذا تخصيص للفحوصات عبر المشغّل الرسمي؛ لا يتطلب تغيير RouterOS أو نقل بيانات.
+
+The assignment supersedes older target reservations/borrowing, not source ownership or phase dependencies. Keep native runner locks, clean frozen receipts, real deadlines and production isolation. Existing maximum two simultaneous native jobs remains until the previously required measured three-container parallel capacity probe records actual router load/memory and each owned runner result; do not infer capacity from allocation alone. Phase owners coordinate that probe through HANDOFF and use their own source/target. No completed acceptance check is replayed without changed input or a concrete unresolved concern.
+
+
+## ROUTER-THREE-CONTAINER-CAPACITY-20261124 (2026-11-24)
+
+المستخدم: «قيسهم عشان في ٣ مهام شغاله ٥ ٦ ٧ وابي تعجلون كلكم يعني ماتنتظرون بعض عالراوتر لازم تعجلون». Root executes a bounded joint native capacity probe concurrently on the three already dedicated targets: Phase5 test3/.5, Phase6 test/.3, Phase7 test2/.4. This explicitly permits three simultaneous probe jobs. Measure actual overlap, load, memory, test outcome and runner cleanup; if supported, record three concurrent normal jobs, one per phase, without waiting for another phase's container. A probe is not phase acceptance and never changes real deadlines, guards, RouterOS or production. Ordinary jobs stay at two pending the actual measured result.
+
+
+### ROUTER-THREE-CONTAINER-CAPACITY-20261124 — measured outcome
+
+Root ran the same current-main aef8ed1219 native diagnostic concurrently on test3/test/test2. Each passed96, total288, no skipped/deselected/failed cases; all native run directories and owned frozen trees removed after byte-verified archives. Native intervals prove at least 17.830 seconds of simultaneous job activity. Per-job maxRSS287460/285732/287300KiB; near-completion load2.98 on16cores and MemAvailable15224976kB were observed, not claimed peak statistics. The previously required parallel probe is fulfilled for this bounded representative workload. Normal capacity is now THREE simultaneous native jobs, exactly one each: Phase5=test3, Phase6=test, Phase7=test2. The phases do not wait for another phase's container. Each owner retains official runner locks, real deadlines and current load observations. This is resource capacity evidence, not phase acceptance. Evidence: .cache/integration/router-three-container-20261124/capacity-result.json.
+
+
+## P7-P6-DIRECT-COORDINATION-20261124 — استمرار التنسيق المباشر مع جلسة السادسة
+
+User2026-11-24, after the Codex tool required explicit human authorization to message another task: «نعم، أرسل التنبيه وتابع التنسيق معها». This approves the concrete clock-repair notice and ongoing direct coordination with Phase6 thread01a20b61-2815-7c51-a5d5-1665b95fbec3 from the existing P7 task. The first notice delivers CLOCK_ONLY ba510205 abovef240, with actual-source review, finite archived-consumer policy review and official Linux qualification before any freshcensus/RootACK/retire on heldtest2. Reuse this task-specific messaging authorization; do not ask it again. It grants no source-owner takeover, gate waiver, general external messaging, LIVE/paid/provider sign-in, credential or RouterOS act.
+
+
+> Decision PROTECTION-CAUSE-BEFORE-DEADLINE-20261124. User asked whether increasing the protection deadline would solve the current Phase5 failure. Codex recommended measuring and fixing the latency first while retaining the current five-second protection horizon, since a longer horizon permits a position to remain without verified protection longer and does not prove the cause fixed. User approved: «اوك اللي تشوفه صح سويه». Continue the measured Writer/body investigation and repair, then prove protection within the current horizon. No deadline extension was selected; this is not a waiver of money, durable-write, race, freshness, native, mutation or phase acceptance gates.
+
+## LIQUIDATIONS-FOUR-VENUES-20261125 — تسجيل التصفية لكل المنصات الأربع
+
+User: «جيب مسجل التصفيه اكل المنصات NAJI Albalawi.» after asking whether all venue data includes liquidation data. Complete public liquidation recording across Binance, Bybit, OKX and Kraken on the router. Retain the working Binance/Kraken paths and add the missing Bybit/OKX paths, using only official free public interfaces and truthful feed coverage. No exchange/provider keys, paid data, account trading, LIVE or RouterOS changes are authorized. Original durable recording, reconnect/gap, disk-reserve, actual ownership, official qualification/review/deploy and startup requirements remain. This adds to the concurrent daily full-speed history request rather than cancelling it.
+
+## HISTORY-DAILY-FULLSPEED-20261125 — تنزيل التاريخ يوميًا بكامل السرعة
+
+User: «خلها تحمل الان بكامل السرعه»، then confirmed router destination and «يوميا يحمل بكامل السرعه يجيب البيانات». The existing free public history download on the router must run now and daily at the full available network speed. This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker. Persist all-hours operation with no artificial ZIP bandwidth cap; preserve endpoint request pacing/backoff, disk reserve, one real owner, durable checkpoints, exact archive hashes and recovery, and official reviewed/qualified deployment. No LIVE, paid data, credentials or RouterOS changes are authorized. Actual resulting throughput must be measured rather than promised.
+
+
+### 2026-11-25 — Continue approved actions through temporary sync locks
+
+AUTO-RETRY-APPROVED-OPERATIONS-20261125. The user supplied the intended status and explicitly required the corresponding action:
+
+> إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،
+> المفروض تقولي كذ أو وتسوي كذا
+
+When an already-authorized operation is blocked only by a temporary synchronization lock, report that actual blocker, retry through the original official tool automatically, and continue independent authorized work in parallel. A status question or a temporary lock is not a stop request or a reason to ask again for routine permission. Preserve the live owner and lock; no force, lock deletion or credential/RouterOS change is inferred. A different substantive failure must be inspected rather than blindly retried.
+
+This is an operational continuation instruction, not a new deployment target, an early Phase6 acceptance, or a waiver of exact-source GREEN gates and user-only acts. The current implementation runs a bounded series of original one-shot sync attempts with recorded results and backoff; its live state belongs in HANDOFF and the retry evidence directory.
+
+## SYNC-LOCK-AUTO-CONTINUE-20261125 (2026-11-25)
+
+قرار المستخدم: عندما يتوقف إجراء معتمد بسبب قفل مزامنة أخرى، يوضح كوديكس أن الإجراء ينتظر القفل، ثم يواصل المراقبة وإعادة المحاولة تلقائيًا مع متابعة الأعمال المستقلة بالتوازي، من دون إنهاء المهمة عند رفض القفل أو طلب تكرار الإذن. تبقى شروط اعتماد الإجراء الأصلية كما هي. يُستخدم الإجراء الرسمي نفسه، ولا يُكسر القفل أو تُتجاوز ضوابط الحذف.
+
+## AUTO-CONTINUE-ON-SYNC-WAIT-20261125 — استمرار العمل أثناء انتظار المزامنة
+
+User quoted: «إجراء النشر المعتمد ينتظر مزامنة أخرى تمسك القفل الآن. سأكمل المحاولات آليًا،» and clarified: «المفروض تقولي كذ أو وتسوي كذا». Explain the immediate blocker and continue the already authorized work automatically when its real prerequisites permit; a status reply or normal LOCK_HELD result is not a stop request. Continue independent Phase7 work before formal Phase5/6 closure, while final phase acceptance still keeps its real prior-phase dependencies. Observe the actual lock owner/transition, preserve live work and retry the original approved operation through its official guard; do not break locks, add competing watch daemons or invent deployment readiness. No source/gate/owner waiver or new LIVE/provider-sign-in/paid/credential/RouterOS authority is granted. Current actual results and remaining blockers stay in HANDOFF.
+
+AUTO-CONTINUE-ON-SYNC-WAIT-20261125, AUTO-RETRY-APPROVED-OPERATIONS-20261125 and SYNC-LOCK-AUTO-CONTINUE-20261125 record the same user instruction. Their retained texts do not create separate acceptance gates or additional deployment authority.
+## BINANCE-OI-RETENTION-RECOVERY-20261125 — إصلاح الاستئناف (2026-11-25)
+
+The user's explicit «صلحها» authorizes repairing the diagnosed Binance OI/taker recorder, completing required review/Linux qualification and official deployment, and verifying actual stored fresh data on the router. It continues the existing full-speed public-data task and its authorized automatic normal retries. Preserve existing history and document an unrecorded retention-recovery interval honestly. It grants no paid request, credentials, LIVE or RouterOS change and does not change the existing five-minute observations/hourly sweep contract or certify whole historical completion.
+
+<<<<<<< HEAD
+
+=======
+>>>>>>> origin/main
+## PAPER-LOCAL-OPERATING-EVIDENCE-20261125
+
+User 2026-11-25 chose «اعتماد أدلة PAPER المحلية مع بقاء فحوص السوق والعقل وحدود LIVE (الموصى به)» after five Phase5 default-positive obligations were measured blocked by absent real-exchange operating/permission facts. For internal isolated PAPER, prove operating readiness from its actual local execution engine, storage/reconciliation and the enforced absence of a real-order/withdrawal path. Do not report that a real exchange/account is healthy or permitted on the strength of local PAPER evidence. The actual public-market quality/freshness checks, all money/risk limits and the AI-HEALTH-PRODUCER-20261121 quorum-one/manual-inclusive rule remain mandatory; unknown local or AI evidence remains fail-closed. LIVE continues to require actual exchange-account health/permissions and the real LIVE authorization gates, and cannot use PAPER-local evidence. No constant healthy/permission flags, scripted manual-port substitution, fake READY, paid request, sign-in, credential action, RouterOS change or LIVE is authorized by this decision. Existing actual BrainService/BrainJournalHealth production wiring is reused, and positive default fixtures must provide genuine evidence through that path rather than omit the producer or force flags.
+
+<<<<<<< HEAD
+
+=======
+>>>>>>> origin/main
+## P5-CLOSE-DEPLOY-TODAY-20261125
+
+User: «اليوم لازم تقفل الخامسه وتنشرها اغلاق كامل». Phase5 full closure and deployment on2026-11-25 Asia/Riyadh is the current priority. The user also objected to repeating work; retain valid passed evidence, fix measured failures and assemble changes before the next whole required train. This is no waiver of actual full acceptance, source identity, real risk/clock/SQL/LIVE boundaries, required review/verified merge/release/official deployment or user-only acts. Report actual remaining work; do not label a component pass as complete closure.

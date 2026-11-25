@@ -1,0 +1,70 @@
+{
+  "config": {
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "context_reference": "939ab5bb7be40de042c942be503b11205fc4e724",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-59e591.json",
+    "review_sha256": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "review_scope_note": "Prior unchanged product review C0 retained; Root directly read complete actual events pureparse/per-read physical checks, real Store11/newpeer/default2 deltas. SAME final delta independentreview in progress; diagnostic only, no qualification. Exact review bytes snapshotted.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-ASSEMBLED-1d82ea\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/events.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/service/test_default_paper_execution.py",
+      "tests/unit/service/test_default_paper_full_path.py",
+      "tests/unit/service/test_native_paper_contract_prices.py",
+      "tests/unit/store/test_outbox_job_decode.py"
+    ],
+    "label": "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+    "target": "x86",
+    "nodes": [
+      "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+    ]
+  },
+  "config_sha256": "9c3bc81092be848c95a41cd9d477673ad4808f88ca318a947e7570713a0a2a35",
+  "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+  "label": "DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T18:18:56Z",
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "tree": "ec1050b4208e4aba12b6785d1c675da7e2144573",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2713,
+    "tracked_index_sha256": "bc66b136670ff33b9350708447554a10506d8dae4d960f7785e774826c876735"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T18:18:36Z",
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "tree": "ec1050b4208e4aba12b6785d1c675da7e2144573",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2713,
+    "tracked_index_sha256": "bc66b136670ff33b9350708447554a10506d8dae4d960f7785e774826c876735"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-ASSEMBLED-1d82ea-CAUSAL-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+    "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+    "tests/unit/store/test_outbox_job_decode.py",
+    "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

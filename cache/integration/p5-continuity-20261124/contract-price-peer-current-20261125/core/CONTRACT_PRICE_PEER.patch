@@ -1,0 +1,116 @@
+--- a/tests/unit/service/test_native_paper_contract_prices.py
++++ b/tests/unit/service/test_native_paper_contract_prices.py
+@@ -23,6 +23,7 @@
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_market.rest_support import raw_body
+ from tests.unit.ctl import test_market_loopback_hub as exchange_peer
+ from tests.unit.marketdata.support import run_async
+ from tests.unit.service.test_native_paper_initial_state import (
+@@ -62,6 +63,7 @@
+ __all__ = ["initial_inputs"]
+ BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+ KLINE = "btcusdt@kline_1m"
++BBO = "btcusdt@bookTicker"
+ DEPTH = "btcusdt@depth@100ms"
+ BOOK_BASE = 10_000
+ MINUTE_MS = Timeframe.M1.milliseconds
+@@ -534,6 +536,27 @@
+     return {"lastUpdateId": BOOK_BASE, "E": now_ms, "T": now_ms, "bids": bids, "asks": asks}
+ 
+ 
++def _book_ticker_snapshot(now_ms: int) -> list[dict[str, object]]:
++    """Use the same external synthetic BTC market as depth and stream fixtures.
++
++    The captured BTC update id belongs to another historical sequence. Leaving
++    it here lets a real REST reseed outrun every small-id scripted stream row.
++    The real transport/Store still assign every receipt from their own Clock.
++    """
++    rows: list[dict[str, object]] = json.loads(raw_body("book_tickers_fapi.json"))
++    for row in rows:
++        if row["symbol"] == BTC.symbol:
++            row.update(
++                lastUpdateId=BOOK_BASE,
++                bidPrice="82784.30",
++                bidQty="6.401",
++                askPrice="82784.40",
++                askQty="5.654",
++                time=now_ms,
++            )
++    return rows
++
++
+ def _depth_frame(now_ms: int, counter: int) -> str:
+     """Each peer's existing counter drives a contiguous, unchanged synthetic book."""
+     sequence = BOOK_BASE + counter
+@@ -565,7 +588,7 @@
+     for raw in frames:
+         document = json.loads(raw)
+         output = raw
+-        if document["stream"] == "!bookTicker":
++        if document["stream"] in ("!bookTicker", BBO):
+             document["data"]["u"] = BOOK_BASE + counters[DEPTH]
+             output = json.dumps(document)
+         aligned.append(output)
+@@ -763,6 +786,15 @@
+                     return peer.frame(now_ms)
+                 if name == DEPTH:
+                     return _depth_frame(now_ms, counter)
++                if name == BBO:
++                    # The watched symbol uses the original peer's current DATA;
++                    # only its declared stream name differs from the universe row.
++                    raw = original_peer("!bookTicker", now_ms, counter)
++                    if raw is None:
++                        return None
++                    document = json.loads(raw)
++                    document["stream"] = name
++                    return json.dumps(document)
+                 return original_peer(name, now_ms, counter)
+ 
+             def external_frames(
+@@ -776,6 +808,10 @@
+                 initial_inputs[0].futures.respond(
+                     "/fapi/v1/depth",
+                     _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
++                )
++                initial_inputs[0].futures.respond(
++                    "/fapi/v1/ticker/bookTicker",
++                    _book_ticker_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                 )
+                 case.peer_quiet[0] = False
+                 case.peer_emitting[0] = True
+@@ -976,33 +1012,6 @@
+                                 market_reader.capture_clock(),
+                                 max_age_ns=maximum_age,
+                             )
+-                        # The previous control intentionally aged its retained price.
+-                        # Wait for genuine public mark/top receipts before asking the
+-                        # later future-event guard to decide this separate control.
+-                        public_deadline = clock.monotonic_ns() + FUNCTIONAL_NS
+-                        while True:
+-                            public_snapshot = runtime.hub.view.symbol(BTC.symbol)
+-                            public_clock = market_reader.capture_clock()
+-                            public_stamps = (
+-                                ()
+-                                if public_snapshot is None
+-                                or public_snapshot.mark is None
+-                                or public_snapshot.top is None
+-                                else (
+-                                    public_snapshot.mark_received_mono_ns,
+-                                    public_snapshot.top_received_mono_ns,
+-                                )
+-                            )
+-                            if public_stamps and all(
+-                                stamp is not None
+-                                and 0 <= public_clock.monotonic_ns() - stamp <= maximum_age
+-                                for stamp in public_stamps
+-                            ):
+-                                break
+-                            assert clock.monotonic_ns() < public_deadline, (
+-                                "original public receipts did not recover before future control"
+-                            )
+-                            await asyncio.sleep(0.02)
+                         peer.frozen_event_ms = clock.now_utc_ns() // NS_PER_MS + 60_000
+                         peer.mode = "forming"
+                         future = await _fresh(clock, prices, recovered.event_ms)

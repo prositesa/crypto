@@ -1,0 +1,52 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--fix",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-check-fix"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-format"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "src/trader/store/repos/events.py",
+      "-"
+    ],
+    "exit": 0,
+    "log": "ruff-0-check"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--fix",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "-"
+    ],
+    "exit": 1,
+    "log": "ruff-1-check-fix"
+  }
+]

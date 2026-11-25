@@ -1,0 +1,171 @@
+{
+  "base": "f76aeb9df68704498054a0b0de348510a094d805",
+  "decision": "D-P5-OUTBOX-PURE-DECODE-ONCE-PER-JOB-20261125",
+  "measurement": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-continuity-20261124/guard-finite-current-20261125/native-finite-observation.json",
+    "archive": "85271be7588b72e9a2febdb9bc971b6394f99a49467a388d98e6b403721456df",
+    "repo_sync_calls": 16,
+    "repo_sync_wall_s": 1.558281094,
+    "repo_consume_wall_s": 1.530329269,
+    "semantics": "inclusive/nonadditive; overhead NOT_ISOLATED; no isolated savings/5s claim"
+  },
+  "source_inverse": {
+    "whole_module_ast_equal": true,
+    "only_changes": [
+      "deepcopy/existing detached-helper imports",
+      "private pure body parser",
+      "read_events original pure decode/hash extraction"
+    ],
+    "original_read_events_signature_equal": true,
+    "original_class_bodies_equal": true
+  },
+  "duplicate_provenance": [
+    "_consume receives an OutboxEvent from read_events then passes that same row to PaperRiskRepository.verify; verify physically re-reads it through _event/read_events.",
+    "_protection_origin_at physically calls _event(current.event_id) for observation limit and again for head. Only the exact repeated raw body can reuse the pure decode.",
+    "The native reached verify2/history7; this proves no all16/all19-equal or exclusive-cost claim."
+  ],
+  "pure_inputs_and_boundary": [
+    "Input is body str after the unchanged exact scalar row type checks; ASCII encoding remains first.",
+    "loads_strict uses only supplied bytes: UTF8/BOM/nesting/duplicate-key/JSON number parsing.",
+    "plain_object produces only ordinary recursive JSON dict/list/str/int/bool/None; canonical_json and SHA256 depend only on that supplied DATA.",
+    "No model, Store, Root, Clock, Task, currentness or permission is read by the new pure helper.",
+    "Original parse errors propagate and are not cached. Canonical mismatch raises the same OUTBOX_PAYLOAD_CHANGED before digest checking; new text always gets the original strict parse."
+  ],
+  "physical_checks_every_read": [
+    "unchanged physical ordered outbox query and query read-budget entry/exit",
+    "unchanged scalar row type checks",
+    "actual freshly read row digest compared to pure actual-body digest",
+    "unchanged actual kind/audit_seq/payload_hash event-ID canonical derivation/check",
+    "unchanged physical audit SELECT and exact body binding",
+    "unchanged OutboxEvent construction, bounds, cursor/CAS/FULL/audit producers"
+  ],
+  "detachment_and_lifetime": [
+    "Existing namespace store.outbox.payload is private and unique; keys are whole exact raw bytes.",
+    "once_by_bytes_detached stores the pristine (JsonObject, digest) and deep-copies EVERY scoped return including first. Builtin dict/list deepcopy recursively isolates nested mutable payloads; tuple is independent because its dict element is independently copied, including empty dict.",
+    "Outside an actual owned job build runs every call with no extra copy. Existing same-thread/token/active scope owns entries and clears them in its finally; no new frame/cross-job cache.",
+    "Memory grows with distinct body bytes actually read within that job only, then all entries clear.",
+    "No DB row/audit/currentness/authority result is cached; changed raw bytes parse again, unchanged bytes with changed digest/id/kind/audit are checked against current physical rows."
+  ],
+  "new_tests": {
+    "path": "tests/unit/store/test_outbox_job_decode.py",
+    "before": "ABSENT",
+    "actual_cases": 11,
+    "subject": "real E4 FULL repository publication and actual Writer/SQLite/Audit/outbox reads",
+    "controls": [
+      "nested dict/list mutation cannot change later/durable payload",
+      "out-of-job/new-job parsing retains original lifetime",
+      "changed canonical body/digest",
+      "changed event ID/kind/audit coordinates/audit body even after cached decode",
+      "duplicate-key/noncanonical/nonobject/malformed external body keeps original repeated error"
+    ],
+    "count": "supplement after actual durable bytes/audit/copy oracles; no donor/native witness",
+    "runtime": "UNRUN: Root owns official changed controls/genuine Fill/native acceptance",
+    "existing_tests_or_assertions_changed": false
+  },
+  "contracts": {
+    "src/trader/store/repos/paper.py": {
+      "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+      "anchors": {
+        "def _consume(": [
+          2886
+        ],
+        "def _sync(": [
+          2706
+        ]
+      }
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63",
+      "anchors": {
+        "def _event(": [
+          2390
+        ],
+        "def verify(": [
+          2416
+        ]
+      }
+    },
+    "src/trader/store/repos/paper_protection.py": {
+      "sha256": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+      "anchors": {
+        "def _protection_origin_at(": [
+          384
+        ]
+      }
+    },
+    "src/trader_domain/financial_job_scope.py": {
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+      "anchors": {
+        "def financial_job_scope(": [
+          38
+        ],
+        "def _owned(": [
+          51
+        ],
+        "def once_by_bytes_detached[": [
+          96
+        ]
+      }
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "anchors": {
+        "def plain(": [
+          87
+        ],
+        "def plain_object(": [
+          128
+        ],
+        "def canonical_json(": [
+          140
+        ]
+      }
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "anchors": {
+        "def canonical_bytes(": [
+          139
+        ],
+        "def loads_strict(": [
+          219
+        ]
+      }
+    },
+    "src/trader/store/connection.py": {
+      "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d",
+      "anchors": {
+        "def read_budget(": [
+          597
+        ],
+        "def query(": [
+          649,
+          896
+        ]
+      }
+    },
+    "tests/unit/store/e4_support.py": {
+      "sha256": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+      "anchors": {
+        "def owner(": [
+          20
+        ],
+        "def repository(": [
+          44
+        ]
+      }
+    }
+  },
+  "static": {
+    "ruff_source": "three original stdin checks GREEN; unchanged thereafter",
+    "ruff_test": "test-final-static.json: final stdin Ruff/fmt/check GREEN",
+    "strict_mypy": "mypy-module-result.json + stdout: GREEN2; fresh owned canonical cache removed",
+    "module_binding": "new test checked as byte-identical cache-only basename with --no-explicit-package-bases; all strict rules unchanged",
+    "preserved_preparation_refusals": [
+      "one 101-character test assertion corrected",
+      "nonexistent logical NEW test path shadow refusal",
+      "defining-module loads_strict import correction"
+    ],
+    "product_runtime_tests_gate": "NOT_RUN_BY_AUTHOR"
+  }
+}

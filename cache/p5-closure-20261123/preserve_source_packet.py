@@ -15,11 +15,22 @@ assert hashlib.sha256(raw).hexdigest() == expected
 value = json.loads(raw)
 if 'files' in value:
     rows = value['files']
-else:
+elif 'packet_files' in value:
+    rows = value['packet_files']
+elif 'artifacts' in value:
     # Third observed packet schema: relative artifact names map directly to SHA.
     artifacts = value['artifacts']
-    assert isinstance(artifacts, dict)
-    rows = {name: {'sha256': digest} for name, digest in artifacts.items()}
+    if isinstance(artifacts, dict):
+        rows = {name: {'sha256': digest} for name, digest in artifacts.items()}
+    else:
+        # Observed outbox packet schema: a list of confined absolute path/hash rows.
+        assert isinstance(artifacts, list) and artifacts
+        assert all(isinstance(row, dict) and set(row) == {'path', 'sha256'} for row in artifacts)
+        rows = {row['path']: row for row in artifacts}
+        assert len(rows) == len(artifacts)
+else:
+    # Observed frozen ZIP manifest: relative names map to size and SHA rows.
+    rows = value['members']
 assert isinstance(rows, dict) and rows
 pending = []
 names = set()
@@ -42,6 +53,8 @@ for name, row in rows.items():
     assert hashlib.sha256(data).hexdigest() == row['sha256']
     if 'bytes' in row:
         assert type(row['bytes']) is int and row['bytes'] == len(data)
+    if 'size' in row:
+        assert type(row['size']) is int and row['size'] == len(data)
     assert not target.exists() or target.read_bytes() == data
     pending.append((target, data))
 assert manifest.read_bytes() == raw

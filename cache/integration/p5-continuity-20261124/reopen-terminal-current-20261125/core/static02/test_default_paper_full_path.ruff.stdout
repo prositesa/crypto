@@ -1,0 +1,26 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_default_paper_full_path.py:44:5
+   |
+43 |   if TYPE_CHECKING:
+44 | /     from collections.abc import AsyncIterator, Iterator
+45 | |     from contextlib import AbstractContextManager
+46 | |     from pathlib import Path
+47 | |
+48 | |     from tests.unit.binance_read.rig import LoopbackRig
+49 | |     from trader.execution.engine import ExecutionReport
+50 | |     from trader.admin.ctl.market_wiring import MarketRuntime
+51 | |     from trader.risk.native_paper import NativePaperMachineSnapshot
+52 | |     from trader.store.repos.paper import _NativeFlatHistory
+53 | |     from trader_domain.exec_machine import OrderRecord
+   | |______________________________________________________^
+help: Organize imports
+   |
+48 |     from tests.unit.binance_read.rig import LoopbackRig
+49 +     from trader.admin.ctl.market_wiring import MarketRuntime
+50 |     from trader.execution.engine import ExecutionReport
+   -     from trader.admin.ctl.market_wiring import MarketRuntime
+51 |     from trader.risk.native_paper import NativePaperMachineSnapshot
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

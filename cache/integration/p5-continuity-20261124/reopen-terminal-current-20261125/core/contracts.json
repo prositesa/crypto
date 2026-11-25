@@ -1,0 +1,213 @@
+{
+  "base": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+  "evidence": [
+    {
+      "path": "tests/unit/service/test_app.py",
+      "before_sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+      "excerpts": [
+        {
+          "subject": "settings_at",
+          "line": 104,
+          "end_line": 115,
+          "source": "def settings_at(directory: Path, *, shutdown_s: int = 20) -> Settings:\n    paths = {}\n    for name in (\"data_dir\", \"backups_dir\", \"logs_dir\", \"run_dir\"):\n        p = directory / name\n        p.mkdir(mode=0o700, parents=True)\n        paths[name] = str(p)\n    bootstrap = directory / \"bootstrap.toml\"\n    bootstrap.write_text(\n        bootstrap_text(paths=paths, extra=f\"[service]\\nshutdown_timeout_s = {shutdown_s}\\n\"),\n        encoding=\"utf-8\",\n    )\n    return load_settings(bootstrap)\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_paper_profiles.py",
+      "before_sha256": "940aaa14fc95e9ceb246a5b8f338f3e6a7e4bdd4c792a0b9eabccd22b7f805a2",
+      "excerpts": [
+        {
+          "subject": "_core",
+          "line": 74,
+          "end_line": 94,
+          "source": "@contextmanager\ndef _core(\n    directory: Path, clock: Clock, rows: tuple[ConfigRow, ...] = ()\n) -> Iterator[tuple[Settings, ExecutionStoreRuntime]]:\n    base = settings_at(directory)\n    settings = build_settings(base.bootstrap, rows)\n    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        if rows:\n\n            def seed(_owner: WriterThread, writer: WriterConnection) -> None:\n                for document in rows:\n                    _seed_data(writer, document, clock)\n\n            store.startup_call(seed)\n        yield settings, store\n    finally:\n        store.close()\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "before_sha256": "9f54af697e769f7454c3b8175cde32b3b435602bb3f517f968e0afc6fb98bb44",
+      "excerpts": [
+        {
+          "subject": "actual_core",
+          "line": 41,
+          "end_line": 53,
+          "source": "@contextmanager\ndef actual_core(\n    directory: Path,\n    clock: SystemClock,\n) -> Iterator[tuple[Settings, ExecutionStoreRuntime, WriterThread]]:\n    key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == \"exec.journal.db_timeout_ms\")\n    rows = (\n        row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),\n        row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),\n    )\n    with _core(directory, clock, rows) as (settings, store):\n        # Capture the actual owner outside its callbacks and the caller loop.\n        owner = store.startup_call(lambda actual, _writer: actual)\n        yield settings, store, owner\n"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+      "excerpts": [
+        {
+          "subject": "test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+          "line": 524,
+          "end_line": 612,
+          "source": "def test_default_service_restores_actual_completed_not_sent_from_same_physical_database(  # noqa: PLR0915 -- One genuine original completion, physical Store reopen, default Service recovery and unconditional retirement.\n    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch\n) -> None:\n    completed = asyncio.run(_completed_service_predecessor(initial_inputs, monkeypatch))\n    rig, streams, settings, old_store = initial_inputs\n    old_store.close()\n    store = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)\n    try:\n        store.open_writer(\n            core_database_settings(\n                settings.bootstrap.data_path(), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n            ),\n            wait_for_dead_holder=True,\n        )\n        assert vars(store)[\"_paper\"] is None\n\n        async def scenario() -> None:\n            async with _public(rig, streams, monkeypatch) as (source, parts, wiring):\n                service = NativePaperService(\n                    settings,\n                    store,\n                    public_source=source,\n                    public_parts=parts,\n                    wiring=wiring,\n                    keys=(BTC,),\n                )\n                calls = _Calls()\n                try:\n                    # Longer than the 4000 ms funding age limit (DATA_MAX_AGE_MARK_MS): the\n                    # restore cut alone would be refused; the fresh restore cut is not.\n                    limit_s = settings.get(DATA_MAX_AGE_MARK_MS) / 1000\n                    with (\n                        _original_recovery_modes(calls),\n                        _slow_risk_initialisation(limit_s + 0.5) as delays,\n                    ):\n                        runtime = await service.start()\n                    assert delays == [limit_s + 0.5]\n                    assert type(runtime) is NativePaperRuntime\n                    assert service.runtime is runtime\n                    assert [name for name, _thread in calls.rows] == [\"restore_operating_state\"]\n                    repository = runtime.require_started_repository()\n                    paper = runtime._paper\n                    assert type(paper) is PaperRepository\n                    assert paper.owner is store._paper\n                    history = await paper.native_flat_history()\n                    assert history.latest == (completed.saved,)\n                    assert history.financial is not None\n                    assert encode_financial(history.financial) == completed.financial\n                    machine = repository.machine_snapshot()\n                    assert machine.orders == completed.machine.orders\n                    assert machine.dispatches == completed.machine.dispatches\n                    assert machine.dispatch_states == completed.machine.dispatch_states\n                    assert machine.publication_id != completed.machine.publication_id\n                    snapshot = repository.read(RiskBook.PAPER)\n                    assert snapshot is not None\n                    assert all(state.status is StateStatus.RESTORED for state in snapshot.states)\n                    configuration = repository.paper_configuration(RiskBook.PAPER)\n                    assert type(configuration) is NativePaperConfigurationOwner\n                    # ACTIVE is supplied only to a task that read (measured DIAG-CONFIG-23b5b313-B:\n                    # record installed, the restart's own task read it, this task had not): the\n                    # production READ first, in this task, within its own horizon.\n                    read = await repository.capture_source_async(\n                        snapshot.stamp, deadline_ns=paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS\n                    )\n                    assert read.risk_publication_id == repository.machine_snapshot().publication_id\n                    assert configuration.capture().availability is PaperConfigAvailability.ACTIVE\n                    event_ids = await paper.owner.run(\n                        lambda writer: tuple(\n                            row[0]\n                            for row in writer.query(\n                                \"SELECT event_id FROM event_outbox ORDER BY seq\"\n                            )\n                        )\n                    )\n                    assert event_ids[:-1] == completed.event_ids\n                    assert len(event_ids) == len(completed.event_ids) + 1\n                    financial = service._financial\n                    assert type(financial) is paper_financial_source.NativePaperFinancialSource\n                    assert not financial._origin.bound[0].operating_pending\n                    assert not repository._works\n                    assert not paper._native_commits\n                    assert await service.start() is runtime\n                finally:\n                    await service.close()\n                assert runtime._job.physical_reaped\n\n        asyncio.run(scenario())\n    finally:\n        store.close()\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/store/settings.py",
+      "before_sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "excerpts": [
+        {
+          "subject": "core_database_settings",
+          "line": 61,
+          "end_line": 73,
+          "source": "def core_database_settings(\n    data_dir: Path,\n    *,\n    busy_timeout_ms: int = DEFAULT_BUSY_TIMEOUT_MS,\n    wal_autocheckpoint_pages: int = DEFAULT_WAL_AUTOCHECKPOINT_PAGES,\n) -> DatabaseSettings:\n    \"\"\"Settings of ``core.db``: durable, ``synchronous=FULL`` (GL 1.10, DB-02).\"\"\"\n    return DatabaseSettings(\n        path=data_dir / CORE_DB_FILENAME,\n        synchronous=SynchronousMode.FULL,\n        busy_timeout_ms=busy_timeout_ms,\n        wal_autocheckpoint_pages=wal_autocheckpoint_pages,\n    )\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "before_sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+      "excerpts": [
+        {
+          "subject": "paper_database_settings",
+          "line": 72,
+          "end_line": 78,
+          "source": "def paper_database_settings(data_dir: Path, *, busy_timeout_ms: int) -> DatabaseSettings:\n    \"\"\"E4's new file uses the same Store path/volume/locking rules, synchronous FULL.\"\"\"\n    return DatabaseSettings(\n        path=data_dir / SchemaKind.PAPER.value,\n        synchronous=SynchronousMode.FULL,\n        busy_timeout_ms=busy_timeout_ms,\n    )\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "before_sha256": "1ec0adb3284e464ae01f12063f90bc04a25b0a151854ccbef24340f6a0f23afd",
+      "excerpts": [
+        {
+          "subject": "VenueCore.accept",
+          "line": 691,
+          "end_line": 716,
+          "source": "    def accept(self, request: OrderRequest) -> CoreOrder:\n        if type(request) is not OrderRequest:\n            raise TypeError(\"order requires its exact native request model\")\n        request = OrderRequest.model_validate(request, strict=True)\n        self._check_request(request)\n        if any(\n            row.request.client_id == request.client_id\n            and (row.status in _ACTIVE or not self.closed_client_id_reusable)\n            for row in self.own_orders()\n        ):\n            raise VenueRefusal(-4116, \"duplicate client id never re-executes\")\n        now = self._now()\n        row = CoreOrder(\n            self._identity(\"SIM\"),\n            request,\n            OrderStatus.NEW,\n            (),\n            now + self.profile.latency_ns,\n            now,\n            resting=False,\n            expiry_reason=None,\n            rejection_code=None,\n        )\n        self.orders[row.order_id] = row\n        self.advance()\n        return self.orders[row.order_id]\n"
+        },
+        {
+          "subject": "VenueCore.advance",
+          "line": 1264,
+          "end_line": 1278,
+          "source": "    def advance(self) -> None:\n        now = self._now()\n        if now < self._last_time:\n            raise ValueError(\"synthetic exchange time cannot move backwards\")\n        self._last_time = now\n        for identity, row in tuple(self.orders.items()):\n            if row.status not in _ACTIVE:\n                continue\n            expiry = row.request.good_till_date_ms\n            if expiry is not None and now // NS_PER_MS >= expiry:\n                self.orders[identity] = replace(\n                    row, status=OrderStatus.CANCELED, expiry_reason=\"GTD\", updated_ns=now\n                )\n            elif row.ready_ns <= now:\n                self.orders[identity] = self._execute(row)\n"
+        },
+        {
+          "subject": "VenueCore._execute",
+          "line": 992,
+          "end_line": 1110,
+          "source": "    def _execute(self, row: CoreOrder) -> CoreOrder:\n        frame = self.frame\n        unselected = (\n            self.native_allocation is not None and self.native_allocation.selected_leverage is None\n        )\n        if frame is None or unselected:\n            return (\n                replace(\n                    row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=self._now()\n                )\n                if unselected\n                else row\n            )\n        request = row.request\n        now = self._now()\n        side = frame.asks if request.side is Side.BUY else frame.bids\n        with localcontext(_MATH):\n            best = side[0].price if side else None\n            refusal = self._initial_refusal(row, best)\n            if refusal is not None:\n                return refusal\n            plan = self._plan(row)\n            available = sum((quantity for _, quantity, _ in plan), _ZERO)\n            if (\n                request.tif is TimeInForce.FOK\n                and available != request.quantity - row.executed_quantity\n            ):\n                return replace(\n                    row, status=OrderStatus.REJECTED, rejection_code=-5021, updated_ns=now\n                )\n            # Preflight the whole proposed fill before consuming liquidity or changing state.\n            original = (\n                self.quantity,\n                self.entry_price,\n                self.wallet,\n                self.collateral,\n                self.native_allocation,\n            )\n            valid = True\n            try:\n                for level_price, amount, maker in plan:\n                    price = request.price if maker and request.price is not None else level_price\n                    fee = self.margin_value(amount, price) * (\n                        self.profile.maker_fee if maker else self.profile.taker_fee\n                    )\n                    signed = amount if request.side is Side.BUY else -amount\n                    before_quantity = self.quantity\n                    new, entry, change = self._booking(signed, price, fee)\n                    native = self._native_fill_allocation(new, price, change)\n                    self.quantity, self.entry_price = new, entry\n                    self.wallet += change\n                    self.collateral += change\n                    if native is not None:\n                        self.native_allocation, self.collateral = native\n                    size = (\n                        self.notional(new, price)\n                        if self.profile.brackets.basis is BracketBasis.NOTIONAL\n                        else abs(new)\n                    )\n                    tier = next(\n                        (\n                            tier\n                            for tier in self.profile.brackets.tiers\n                            if tier.floor <= size < tier.cap\n                        ),\n                        None,\n                    )\n                    increases = (\n                        before_quantity == 0\n                        or before_quantity * new < 0\n                        or new.copy_abs() > before_quantity.copy_abs()\n                    )\n                    if new and (\n                        tier is None\n                        or (\n                            increases\n                            and (\n                                self.leverage > tier.max_leverage\n                                or self.margin_value(new, price) / self.leverage > self.collateral\n                                or self.wallet < 0\n                            )\n                        )\n                    ):\n                        valid = False\n                        break\n            finally:\n                (\n                    self.quantity,\n                    self.entry_price,\n                    self.wallet,\n                    self.collateral,\n                    self.native_allocation,\n                ) = original\n            reference = request.price if request.price is not None else best\n            if not valid or (\n                reference is not None\n                and self.notional(request.quantity, reference) < self.profile.minimum_notional\n                and not request.reduce_only\n            ):\n                return replace(\n                    row, status=OrderStatus.REJECTED, rejection_code=-2019, updated_ns=now\n                )\n            for level_price, amount, maker in plan:\n                price = request.price if maker and request.price is not None else level_price\n                row = self._fill(row, price, amount, maker=maker)\n                self._budget[(request.side, level_price)] -= amount\n            if row.status is not OrderStatus.FILLED and (\n                request.order_type is OrderKind.MARKET\n                or request.tif in {TimeInForce.IOC, TimeInForce.FOK}\n            ):\n                return replace(\n                    row,\n                    status=OrderStatus.EXPIRED,\n                    expiry_reason=\"9\"\n                    if request.order_type is OrderKind.MARKET\n                    else \"IOC_REMAINDER\",\n                    updated_ns=now,\n                )\n            return replace(row, resting=True)\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "ffcf5cbe2f0032053bb0b0266db7ea12d6ccf7a822ae218f6d3ff7e4e99262ee",
+      "excerpts": [
+        {
+          "subject": "PaperVenue._prepare",
+          "line": 674,
+          "end_line": 695,
+          "source": "    def _prepare(\n        self, before: PaperState, clock: PaperOperationClock, plan: WirePlan\n    ) -> tuple[dict[InstrumentKey, VenueCore], dict[InstrumentKey, PaperEngineRecord]]:\n        cores = self._cores(before, clock)\n        records = {row.profile.key: row for row in before.engines}\n        for key, core in cores.items():\n            values = core.profile.model_dump(mode=\"python\", warnings=\"error\")\n            values[\"key\"] = core.profile.key\n            values[\"latency_ns\"] = plan.rtt_ns\n            core.profile = type(core.profile).model_validate(values, strict=True)\n            observation = self.market.observation(\n                core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns\n            )\n            apply_observation(core, observation.frame, new_book=observation.new_book)\n            records[key] = capture_engine(\n                core,\n                book_update_id=observation.book_update_id,\n                mark_event_ms=observation.mark_event_ms,\n                contract_event_ms=observation.contract_event_ms,\n                captured_utc_ns=clock.now_utc_ns(),\n            )\n        return cores, records\n"
+        },
+        {
+          "subject": "PaperVenue._response",
+          "line": 1020,
+          "end_line": 1038,
+          "source": "    async def _response[T: (VenueOrder, VenueAlgo, VenueConfig)](\n        self,\n        saved: PaperSaved,\n        snapshot: T,\n        reply_type: type[T],\n        plan: WirePlan,\n        clock: PaperOperationClock,\n        deadline_ns: int,\n    ) -> VenueResult[T]:\n        await self.waiter.wait_until(clock.monotonic_ns() + plan.rtt_ns)\n        if plan.fault == \"AFTER_LOST_REPLY\" or self.market.clock.monotonic_ns() >= deadline_ns:\n            return self._wire_fault(\"committed_reply_lost\", TransportPhase.READ)\n        code = self._matching_refusal(saved, snapshot)\n        if code is not None:\n            return self._venue_answer(\"matching_refusal\", code=code)\n        return self._venue_answer(\n            \"durable_reply\",\n            reply_type.model_validate_json(saved.transition.reply_json, strict=True),\n        )\n"
+        },
+        {
+          "subject": "PaperVenue.submit_order",
+          "line": 1040,
+          "end_line": 1100,
+          "source": "    async def submit_order(\n        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int\n    ) -> VenueResult[VenueOrder]:\n        source, methods = _economic_access(self.store)\n        if (\n            source is not None\n            and type(request) is OrderRequest\n            and request.envelope is not None\n            and request.envelope.origin is GateOrigin.SYSTEM\n        ):\n            if not methods[\"protection_in_task\"](source, self, token, request, deadline_ns):\n                return cast(\n                    \"VenueResult[VenueOrder]\",\n                    await methods[\"submit_protection\"](\n                        source, self, token, request, deadline_ns=deadline_ns\n                    ),\n                )\n            return await self._write(\n                \"SUBMIT_ORDER\",\n                token,\n                request,\n                deadline_ns,\n                lambda core: self._order(\n                    core,\n                    core.accept(\n                        methods[\"protection_order_data\"](source, self, token, request, deadline_ns)\n                    ),\n                ),\n                VenueOrder,\n            )\n        if source is not None and not methods[\"economic_in_task\"](\n            source, self, token, request, deadline_ns\n        ):\n            return cast(\n                \"VenueResult[VenueOrder]\",\n                await methods[\"submit_economic\"](\n                    source, self, token, request, deadline_ns=deadline_ns\n                ),\n            )\n        if source is not None and type(request) is OrderRequest and request.envelope is not None:\n            return await self._write(\n                \"SUBMIT_ORDER\",\n                token,\n                request,\n                deadline_ns,\n                lambda core: self._order(\n                    core,\n                    core.accept(\n                        methods[\"primary_order_data\"](source, self, token, request, deadline_ns)\n                    ),\n                ),\n                VenueOrder,\n            )\n        return await self._write(\n            \"SUBMIT_ORDER\",\n            token,\n            request,\n            deadline_ns,\n            lambda core: self._order(core, core.accept(request)),\n            VenueOrder,\n        )\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "before_sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "excerpts": [
+        {
+          "subject": "ExecutionReport",
+          "line": 199,
+          "end_line": 210,
+          "source": "@dataclass(frozen=True, slots=True)\nclass ExecutionReport:\n    \"\"\"Verified state only: ``order_state`` is the committed OMS state, None when unknown.\n\n    ``code`` is a RiskCode, never raw venue text or an HTTP status. UNKNOWN_OUTCOME carries\n    the client id reconciliation will look up.\n    \"\"\"\n\n    intent_id: str\n    status: ExecStatus\n    client_id: str | None = None\n    order_state: OrderState | None = None\n    code: RiskCode | None = None\n"
+        },
+        {
+          "subject": "ExecEngine._observed",
+          "line": 1538,
+          "end_line": 1572,
+          "source": "    def _observed(\n        self, record: DispatchRecord, observation: DispatchObservation\n    ) -> ExecutionReport:\n        result = observation.result\n        order = self._orders.order(record.key)\n        if result is None or type(order) is not OrderRecord or record.client_id is None:\n            return self._unknown(record)\n        snapshot = result.snapshot\n        if snapshot is not None and type(snapshot) is not VenueOrder:\n            return self._unknown(record)\n        evidence = OrderEvidence(\n            source=EvidenceSource.REST,\n            scope=record.scope,\n            key=record.instrument,\n            family=record.family,\n            client_id=record.client_id,\n            observed_mono_ns=self._now(),\n            result=VenueResult(result.outcome, snapshot),\n        )\n        try:\n            updated, effects = apply_evidence(order, evidence)\n        except ValueError:\n            # The E2 machine cannot settle this answer: the SENT row stays for reconciliation.\n            return self._unknown(record)\n        if updated.state is OrderState.ACKED and not effects:\n            state = self._oms.acknowledge(record.key, order, evidence).order.state\n        elif updated.state in _OUTCOME_STATES:\n            state = self._outcomes.outcome(record.key, order, evidence).order.state\n        else:\n            return self._unknown(record)\n        if state is OrderState.UNKNOWN or state is None:\n            return self._unknown(record)\n        return ExecutionReport(\n            record.key.intent_id, ExecStatus.RECORDED, client_id=record.client_id, order_state=state\n        )\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991",
+      "excerpts": [
+        {
+          "subject": "NativePaperExecution._read_events",
+          "line": 390,
+          "end_line": 418,
+          "source": "    async def _read_events(self) -> None:\n        subscription = self._subscription\n        if subscription is None:\n            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_EVENT_SUBSCRIPTION_REQUIRED\")\n        while not self._is_closed():\n            try:\n                event = await subscription.get()\n            except FeedClosedError:\n                if not self._is_closed():\n                    self._last_error = NativePaperExecutionUnavailable(\n                        \"PAPER_EXECUTION_FEED_CLOSED\"\n                    )\n                    self._wake.set()\n                return\n            if self._is_closed():\n                return\n            counters = subscription.counters\n            if counters.dropped or counters.rejected:\n                self._last_error = NativePaperExecutionUnavailable(\"PAPER_EXECUTION_EVENT_LOSS\")\n            if event.kind not in (\n                MarketEventKind.TOP,\n                MarketEventKind.MARK,\n                MarketEventKind.UNIVERSE,\n                MarketEventKind.INVALIDATED,\n                MarketEventKind.HEALTH,\n            ):\n                continue\n            self._dirty += 1\n            self._wake.set()\n"
+        },
+        {
+          "subject": "NativePaperExecution._market_events",
+          "line": 420,
+          "end_line": 437,
+          "source": "    async def _market_events(self) -> None:\n        while not self._is_closed():\n            await self._wake.wait()\n            self._wake.clear()\n            if self._is_closed():\n                return\n            async with self._lock:\n                if self._is_closed():\n                    return\n                if self._dirty == self._observed_dirty:\n                    continue\n                try:\n                    await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)\n                except (NativePaperFinancialUnavailableError, TimeoutError) as failure:\n                    self._last_error = failure\n                except BaseException as failure:\n                    self._last_error = failure\n                    raise\n"
+        },
+        {
+          "subject": "NativePaperExecution._observe_market",
+          "line": 439,
+          "end_line": 455,
+          "source": "    async def _observe_market(self, deadline_ns: int) -> None:\n        dirty = self._dirty\n        snapshot = self._repository.machine_snapshot()\n        if not snapshot.orders and not snapshot.dispatches and not snapshot.dispatch_states:\n            result = await self._financial.observe_flat_market(\n                self._runtime, deadline_ns=deadline_ns\n            )\n        elif snapshot.orders:\n            result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)\n        else:\n            result = await self._financial.observe_settings_market(\n                self._runtime, deadline_ns=deadline_ns\n            )\n        self._last_market = result\n        self._observed_coordinate = self._repository._financial_coordinate()  # noqa: SLF001 -- Exact original native owner association.\n        self._observed_dirty = dirty\n        self._last_error = None\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "excerpts": [
+        {
+          "subject": "NativePaperFinancialSource.refresh_market",
+          "line": 2197,
+          "end_line": 2199,
+          "source": "    async def refresh_market(self, runtime: NativePaperRuntime, *, deadline_ns: int) -> PaperSaved:\n        \"\"\"Run exactly one original refresh under retained, non-send ownership.\"\"\"\n        return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")\n"
+        },
+        {
+          "subject": "NativePaperFinancialSource._run_market",
+          "line": 2492,
+          "end_line": 2541,
+          "source": "    async def _run_market(self, pending: _MarketPending, ready: asyncio.Event) -> _EconomicOutcome:\n        await ready.wait()\n        _market_pending_issued(self, pending)\n        outcome = _EconomicOutcome()\n        paper = pending.binding.owners.binding.paper()\n        if paper is None:\n            outcome.error = NativePaperFinancialUnavailableError(\"PAPER_MARKET_STORE_RETIRED\")\n            return outcome\n        operation = None\n        try:\n            origin = _CHECK_SOURCE(self)\n            remaining = pending.deadline_ns - origin.clock.monotonic_ns()\n            if remaining <= 0:\n                raise NativePaperFinancialUnavailableError(\"PAPER_MARKET_HORIZON_REQUIRED\")\n            _market_pending_current(self, pending)\n            resources = pending.phase.resources\n            if resources is None:\n                raise NativePaperFinancialUnavailableError(\n                    \"PAPER_MARKET_RETAINED_RESOURCES_REQUIRED\"\n                )\n            repository = pending.binding.owners.repository\n            await resources.enter_async_context(repository.admission(RiskBook.PAPER))\n            _market_pending_current(self, pending)\n            operation = await self._new_market_operation(pending)\n            _market_pending_issued(self, pending)\n            task = pending.phase.task\n            if task is None:\n                raise NativePaperFinancialUnavailableError(\"PAPER_MARKET_RETAINED_TASK_REQUIRED\")\n            pending.binding.operations[task] = operation\n            pending.binding.issued[id(operation)] = operation, ()\n            _market_current(self, operation)\n            outcome.value = await operation.binding.venue.refresh()\n            await paper.owner.run(lambda writer: _economic_barrier(paper, writer))\n            operation.phase.reaped = True\n            if not operation.phase.installed:\n                raise NativePaperFinancialUnavailableError(\"PAPER_MARKET_FULL_INSTALL_DEBT\")\n            await resources.aclose()\n            operation.phase.resources = None\n            await self._complete_primary_observed(operation, outcome.value)\n        except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Retain original outcome through actual physical cleanup.\n            outcome.error = error\n        finally:\n            try:\n                _market_pending_issued(self, pending)\n                await self._retire_market(pending, operation, paper)\n            except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt) as error:  # noqa: BLE001 -- Cleanup failure remains retained physical debt.\n                pending.binding.failures.append(error)\n                if outcome.error is None:\n                    outcome.error = error\n        return outcome\n"
+        },
+        {
+          "subject": "NativePaperFinancialSource._complete_primary_observed",
+          "line": 3838,
+          "end_line": 3885,
+          "source": "    async def _complete_primary_observed(\n        self, operation: _EconomicOperation | _MarketOperation, actual_result: object | None\n    ) -> None:\n        completed = self._primary_completion(operation)\n        iterator = cast(\"Any\", completed.iterator)\n        repository = operation.binding.owners.repository\n        failure: BaseException | None = None\n        try:\n            async for event in iterator:\n                _CHECK_SOURCE(self, allow_closed=True)\n                received = self._check_primary_reception(completed.progress.pending)\n                if received.event is not event:\n                    raise NativePaperFinancialUnavailableError(\n                        \"PAPER_PRIMARY_ORIGINAL_YIELD_REQUIRED\"\n                    )\n                await self._observe_reception(completed, received)\n                self._delivery_permission(completed)\n                # AccountEvent has already been matched to its actual generated\n                # batch/received body; original _sync verified its financial FULL.\n                completed.progress.event_hashes.add(\n                    _primary_delivery_hash(received.saved, received.ordinal)\n                )\n                completed.progress.last_ordinal = received.ordinal\n                completed.progress.pending = None\n            if (\n                isinstance(operation, _EconomicOperation) and completed.progress.order_steps == 0\n            ) or completed.progress.last_saved_sequence < completed.saved.sequence:\n                raise NativePaperFinancialUnavailableError(\"PAPER_PRIMARY_MISSING_OBSERVATION_DEBT\")\n            completed.progress.finished = True\n            machine = repository.machine_snapshot()\n            for key in completed.progress.record_keys:\n                raw = dict(machine.dispatches).get(key)\n                if raw is None:\n                    raise NativePaperFinancialUnavailableError(\n                        \"PAPER_PRIMARY_COMPLETED_RECORD_LOST\"\n                    )\n                proof = _PrimaryObservedOutcome(raw.encode(\"ascii\"), machine, actual_result)\n                operation.binding.primary_outcomes[key] = proof\n        except BaseException as error:\n            failure = error\n            raise\n        finally:\n            try:\n                await iterator.aclose()\n            except BaseException as cleanup:\n                operation.binding.failures.append(cleanup)\n                if failure is None:\n                    raise\n"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "before_sha256": "d7277f3120caaded490e256ab2bda08b575d5d6769acd3c9c71fbd71aad426c2",
+      "excerpts": [
+        {
+          "subject": "NativePaperOrderRecords.order",
+          "line": 391,
+          "end_line": 397,
+          "source": "    def order(self, key: DispatchKey) -> OrderRecord | None:\n        if type(key) is not DispatchKey:\n            raise InvalidCommit(\"PAPER_RECORDS_EXACT_KEY_REQUIRED\")\n        for original, body in _snapshot(self).orders:\n            if original == key:\n                return TypeAdapter(OrderRecord).validate_json(body, strict=True)\n        return None\n"
+        },
+        {
+          "subject": "_snapshot",
+          "line": 649,
+          "end_line": 651,
+          "source": "def _snapshot(actor: NativePaperOrderRecords) -> NativePaperMachineSnapshot:\n    owner = _cleanup_owned(actor)\n    return owner.repository.machine_snapshot()\n"
+        }
+      ]
+    }
+  ],
+  "measured_cause": {
+    "recovery": "Fresh settings_at is intentionally exclusive and mkdir refuses existing data_dir. Actual reopen must retain Settings and open the existing Store, never regenerate bootstrap/dirs or reseed config.",
+    "IOC": "VenueCore.accept sets ready_ns=now+actual plan RTT; immediate advance skips until readiness. PaperVenue commits NEW snapshot and later waits RTT but returns the saved reply JSON. Initial ACKED report is correct. Existing automatic native Hub lifecycle advances actual order on subsequent public-market observations and PFS completes real primary observations. Fixture waits readonly within its original first deadline; no product or forced-progress change."
+  }
+}

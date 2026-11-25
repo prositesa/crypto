@@ -5,9 +5,10 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.domain.candle_support import BASE_OPEN_MS, make_candle
-from tests.unit.domain.market_support import make_record
+from tests.unit.domain.market_support import captured_listing, make_record
 from trader_domain import health_wire as wire
 from trader_domain import trade_display as td
 from trader_domain.canonical_json import canonical_bytes
@@ -169,6 +170,49 @@ def test_trade_request_families_roundtrip_and_page_continuation_needs_exact_revi
         document = json.loads(page[4:]) | change
         with pytest.raises(wire.WireError):
             wire.decode_request(_frame(document))
+
+
+def test_trade_unicode_symbols_roundtrip_in_continuation_and_detail() -> None:
+    symbols = tuple(
+        record.symbol
+        for record in captured_listing("fapi").records
+        if record.is_trading and not record.symbol.isascii()
+    )
+    assert symbols
+    for symbol in (*symbols, "界" * 60 + "USDT"):
+        request = wire.TradeUniverseRequest(
+            v=1, request_id="u", verb="trade.universe", after=symbol, revision=7, limit=2
+        )
+        assert (
+            wire.decode_request(wire.trade_universe_request("u", after=symbol, revision=7, limit=2))
+            == request
+        )
+        assert wire.decode_request(
+            wire.trade_detail_request("d", symbol)
+        ) == wire.TradeDetailRequest(v=1, request_id="d", verb="trade.detail", symbol=symbol)
+        reply = wire.TradeDetailReply(
+            v=1, request_id="d", verb="trade.detail", symbol=symbol, detail=None
+        )
+        assert wire.decode_reply(wire.encode_reply(reply)) == reply
+        with pytest.raises(ValidationError):
+            wire.TradeUniverseRequest(
+                v=1, request_id="u", verb="trade.universe", after=symbol, limit=2
+            )
+
+
+@pytest.mark.parametrize(
+    "symbol", ["", "btcusdt", "BTC USDT", "BTC\x00USDT", "A" * 65, 123, True, b"BTCUSDT"]
+)
+def test_trade_symbols_preserve_original_domain_validation(symbol: object) -> None:
+    with pytest.raises(ValidationError):
+        wire.TradeUniverseRequest.model_validate(
+            {"v": 1, "request_id": "u", "verb": "trade.universe", "after": symbol, "revision": 7},
+            strict=True,
+        )
+    with pytest.raises(ValidationError):
+        wire.TradeDetailRequest.model_validate(
+            {"v": 1, "request_id": "d", "verb": "trade.detail", "symbol": symbol}, strict=True
+        )
 
 
 def test_complete_native_display_with_maximum_book_candles_and_prints_fits_real_frame() -> None:

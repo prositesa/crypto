@@ -4,19 +4,35 @@ from __future__ import annotations
 
 import asyncio
 import json
+import socket
+import ssl
 import sys
+from functools import partial
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 
+import httpx2 as httpx
 import pytest
 
+from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_http_market_stream import market_http
 from tests.unit.marketdata import hubrig
+from tests.unit.service import trade_portal_native_controls as native
+from trader_dash import app as portal_app
+from trader_dash import server as portal_server
+from trader_dash.http_market_stream import PATH as STREAM_PATH
+from trader_dash.security import PortalSecurity
 from trader_domain import health_wire as wire
+from trader_domain.portal_devices import DEVICE_COOKIE_NAME
+from trader_domain.portal_security import PortalRequestPolicy
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
     from pathlib import Path
+
+    from starlette.types import Receive
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux protected Unix IPC")
 _SYMBOLS = "/api/v1/market/symbols"
@@ -137,3 +153,174 @@ def test_trade_external_query_rejects_before_native_io_and_still_requires_a_curr
             assert not value.native.client._busy
 
     asyncio.run(scenario())
+
+
+async def _wire_preceding_requests(
+    client: httpx.AsyncClient, origin: str, security: PortalSecurity, client_context: ssl.SSLContext
+) -> None:
+    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    assert (await client.get("/healthz")).status_code == 200
+    assert (await client.get(_SYMBOLS)).status_code == 403
+    assert (await client.get(STREAM_PATH, params={"symbols": native.SELECTED})).status_code == 403
+    assert (await client.get("/healthz", headers={"Host": "foreign.invalid"})).status_code == 400
+    issued = security._custody.issue_pairing()
+    headers = {"Origin": origin, "Content-Type": "application/json"}
+    paired = await client.post("/api/v1/devices/pair", json={"code": issued.code}, headers=headers)
+    assert paired.status_code == 200
+    assert all(
+        part in paired.headers["set-cookie"]
+        for part in ("HttpOnly", "Secure", "SameSite=Strict", "Path=/")
+    )
+    token = client.cookies[DEVICE_COOKIE_NAME]
+    assert type(native._document(paired.content)["csrf"]) is str
+    transport = httpx.AsyncHTTPTransport(local_address="127.0.0.2", verify=client_context)
+    async with httpx.AsyncClient(
+        base_url=origin, transport=transport, trust_env=False, timeout=wait
+    ) as denied:
+        reply = await denied.get(
+            _SYMBOLS,
+            headers={"Cookie": f"{DEVICE_COOKIE_NAME}={token}", "X-Forwarded-For": "127.0.0.1"},
+        )
+        assert reply.status_code == 403
+    replay = await client.post("/api/v1/devices/pair", json={"code": issued.code}, headers=headers)
+    assert replay.status_code == 403
+    target = "/api/v1/brains/openai/disable"
+    assert (await client.post(target, json={}, headers=headers)).status_code == 403
+    assert (
+        await client.post(target, json={}, headers={**headers, "X-Trader-CSRF": "invalid"})
+    ).status_code == 403
+
+
+async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool]) -> None:
+    events = (
+        []
+        if security is None
+        else [{"code": event.code.value, "status": event.status} for event in security.events()]
+    )
+    sys.stderr.write(
+        "NATIVE_HTTP_WIRE_FACTS "
+        + json.dumps(
+            {"page_phase": phase, "security_events": events}, sort_keys=True, separators=(",", ":")
+        )
+        + "\n"
+    )
+    sys.stderr.flush()
+
+
+async def _wire_scenario(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    rig: hubrig.HubRig,
+    phase: dict[str, bool],
+    request_entered: Callable[[httpx.Request], Awaitable[None]],
+) -> None:
+    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    material = make_server_certificate(
+        tmp_path, "wire", make_ca(tmp_path, "wire"), loopback_names()
+    )
+    context = material.server_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    client_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    client_context.load_verify_locations(cafile=material.ca_file)
+    client_context.minimum_version = ssl.TLSVersion.TLSv1_2
+    async with market_http(tmp_path, monkeypatch, rig) as (value, _native_app, _runtime):
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        owner = None
+        security = None
+        try:
+            listener.setblocking(False)  # noqa: FBT003 -- Native socket API requires a positional flag.
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(16)
+            port = listener.getsockname()[1]
+            origin = f"https://127.0.0.1:{port}"
+            policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
+            security = PortalSecurity(value.custody, policy)
+            application = portal_app.compose_http_app(security, value.native.client)
+            settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path, tmp_path)
+            owner = portal_server.build_server(settings, application, tls_context=context)
+            owner.lifespan = owner.config.lifespan_class(owner.config)
+            await owner.startup(sockets=[listener])
+            assert owner.started
+            async with httpx.AsyncClient(
+                base_url=origin,
+                verify=client_context,
+                trust_env=False,
+                timeout=wait,
+                event_hooks={"request": [request_entered]},
+            ) as client:
+                await _wire_preceding_requests(client, origin, security, client_context)
+                expected = tuple(row.record.symbol for row in rig.hub.trade_universe().rows)
+                phase["page_started"] = True
+                assert await native._page(client) == expected
+                phase["page_complete"] = True
+        finally:
+
+            async def shutdown() -> None:
+                if owner is not None:
+                    owner.should_exit = True
+                    await owner.shutdown(sockets=[listener])
+
+            async def close_listener() -> None:
+                listener.close()
+
+            await native._retire(
+                (partial(_wire_report, security, phase), shutdown, close_listener), sys.exception()
+            )
+
+
+def test_native_httpx_paired_trade_sequence_over_real_tls_h11(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual wire/HTTP mechanics; own-UID DATA, not native1002/PairUnix/FD7 acceptance."""
+    wait = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    rig, http_data = native._rig()
+    phase = dict.fromkeys(
+        (
+            "page_started",
+            "page_complete",
+            "body_entered",
+            "body_complete",
+            "query_entered",
+            "query_complete",
+        ),
+        False,
+    )
+    actual_body, actual_query = (portal_app._body, portal_app._trade_query)
+
+    async def observe_body(receive: Receive, limit: int) -> bytes:
+        if phase["page_started"]:
+            phase["body_entered"] = True
+        value = await actual_body(receive, limit)
+        if phase["page_started"]:
+            phase["body_complete"] = True
+        return value
+
+    def observe_query(
+        value: portal_app._Input,
+    ) -> wire.TradeUniverseRequest | wire.TradeDetailRequest:
+        if phase["page_started"]:
+            phase["query_entered"] = True
+        query = actual_query(value)
+        if phase["page_started"]:
+            phase["query_complete"] = True
+        return query
+
+    async def request_entered(_request: httpx.Request) -> None:
+        if phase["page_started"]:
+            for name in ("body_entered", "body_complete", "query_entered", "query_complete"):
+                phase[name] = False
+
+    monkeypatch.setattr(portal_app, "_body", observe_body)
+    monkeypatch.setattr(portal_app, "_trade_query", observe_query)
+
+    async def run() -> None:
+        try:
+            async with asyncio.timeout(wait):
+                await rig.boot()
+                await _wire_scenario(tmp_path, monkeypatch, rig, phase, request_entered)
+        finally:
+            await native._retire((rig.hub.stop, http_data.aclose), sys.exception())
+
+    asyncio.run(run())
+    assert rig.hub.live_tasks == 0
+    assert rig.transport.live_sessions == ()

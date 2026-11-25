@@ -1,0 +1,35 @@
+{
+  "base": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+  "head": "e3672ba8f7f8bb6e6555c4d669c82c3cc660d43a",
+  "clean": true,
+  "paths": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "758314a6300142b3845447b8a1d15947d10815bcbd3ec84ea2c5f169ae8fc6d0"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+    }
+  ],
+  "manifest_sha256": "4e141b4f9f7b3734dfa06a0a64e90472318270175c1384ebaaf7c6824e2c27ac",
+  "old_definitions_AST_held": true,
+  "literal_edits": {
+    "tests/sim/campaign_support.py": {
+      "TimeInForce.IOC": 1,
+      "TimeInForce.GTC": 1,
+      "RiskCode.DUPLICATE_INTENT": 1,
+      "RiskCode.MISSING_ORDER_BOOK": 1
+    },
+    "tests/sim/test_campaign_rc.py": {
+      "RiskCode.MISSING_ORDER_BOOK": 2
+    },
+    "tests/sim/test_campaign_ex.py": {}
+  },
+  "runtime": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,63 @@
+{
+  "original_E19_required_RC": [
+    "RC-FT01",
+    "RC-FT02",
+    "RC-FT03",
+    "RC-FT04",
+    "RC-FT05",
+    "RC-FT06",
+    "RC-FT07",
+    "RC-FT08",
+    "RC-FT09",
+    "RC-FT10",
+    "RC-FT11",
+    "RC-FT12",
+    "RC-FT13",
+    "RC-FT14",
+    "RC-FT15",
+    "RC-FT17",
+    "RC-FT18",
+    "RC-FT19",
+    "RC-FT20",
+    "RC-FT21",
+    "RC-FT22",
+    "RC-FT23",
+    "RC-FT24",
+    "RC-FT25",
+    "RC-FT26",
+    "RC-FT28",
+    "RC-FT29",
+    "RC-FT30",
+    "RC-FT31"
+  ],
+  "original_E19_required_EX": [
+    "EX-T01",
+    "EX-T02",
+    "EX-T03",
+    "EX-T04",
+    "EX-T05",
+    "EX-T07",
+    "EX-T08",
+    "EX-T09",
+    "EX-T12",
+    "EX-T15",
+    "EX-T16",
+    "EX-T18"
+  ],
+  "all_row_acceptance": "OPEN; new3 are prepared subcases only, runtime UNRUN",
+  "partial_new_coverage": {
+    "RC-FT20": "fresh20 race only; leak/excess repair remains",
+    "RC-FT28": "external book-gap/503 no-entry only; other original variants remain",
+    "EX-T18": "zero-fill NTC gate-close cancel only; other originals remain"
+  },
+  "all_other_original_requirements_remain": [
+    "every original switch variant",
+    "RC-U01..U08 after every applicable campaign",
+    "full real-child crash matrix and sharedDB20/200",
+    "RC-FT01 full golden/hash",
+    "clock/power/midnight",
+    "filled protect-first/repair/emergency",
+    "mutations/whole workflow/native/container/release"
+  ],
+  "no_added_product_requirement_or_new_acceptance_list": true
+}

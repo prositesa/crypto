@@ -1,0 +1,24 @@
+C-06 Which emergency and recovery tests close Phase 5
+- RC 9.2 gives FT13-16, FT19, FT22-26 and FT29 to Phase 19. AR-P-05 lists RC-FT23 and the EmergencyJournal in Phase 5.
+- DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange, with these changes:
+  - FT15 is re-expressed as a router power cut;
+  - FT16 (Windows sleep gap) is void and replaced by a host-clock-jump variant of FT17;
+  - FT27 needs the AI harness and moves to Phase 6.
+- Phase 19 re-runs the emergency and recovery set as drills on the router, with no Phase 5 code change.
+
+C-07 PAPER venue in Phase 5
+- Requirements OQ-02 default: no. Reliability: yes. Testing Q-02: asks. The computed task: include it. User row 124: "paper first as soon as Phases 4 and 5 exist".
+
+Keys (class H, AI NEVER; move from deferred unless new): exec.intent.max_revisions 3; exec.report_wait_ms 8000; exec.settle_window_ms 5000; exec.indeterminate.recheck_ms 1000; exec.indeterminate.max_wait_s 60; exec.retry.entry_attempts 0; exec.retry.reduce_only_attempts 3; exec.retry.backoff_ms [200, 400, 800]; exec.fault.unknown_trip_count 3 (new); exec.fault.unknown_trip_window_s 3600 (new); exec.manual.symbol_lock true (new; HUMAN rows only).
+
+Tests:
+- the "BUY BUY BUY BUY" test: 20 concurrent identical intents give 1 dispatch;
+- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;
+- write-ahead order by sink spy (DP-3);
+- the governor burst test (protective requests never queue behind data reads).
+- P-file 2: a RuleBasedStateMachine over the real ExecEngine, OMS and Recon over the in-memory FakeBinance (through BinanceTradeFace) and the in-memory sink.
+  - Rules: submit (including the same decision again), deliver/drop/refuse answers, stream events, fills, query lag, advance clock, crash_at, restart, recon tick, cancel entry, twap slice, foreign order.
+  - Invariants DP-1..DP-9 read from the venue request log.
+  - stateful_step_count 20-30.
+
+Mutations: M5-01..M5-12, M5-16, M5-17, M5-19, M5-20, M5-68, M5-69, M5-79, M5-80, M5-90; the manual lock ignored.

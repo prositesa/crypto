@@ -1,0 +1,43 @@
+{
+  "base": "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16",
+  "source_before_sha256": {
+    "tests/unit/service/trade_portal_native_controls.py": "adcc24a03937cd4d52b2a10dd2258b75c03b419285dfcb14b744c8707eb58b40",
+    "scripts/linux_trade_portal_control.py": "52efd5e6218c63b01262a204eb36b4e71d80b6f5baf5c4b9f96c7ab424d0f5ab"
+  },
+  "source_after_sha256": {
+    "tests/unit/service/trade_portal_native_controls.py": "e1003775513ea693b2cb8a1037993e84a238825a5b84f096ba75f1a2d9c2a4b1",
+    "scripts/linux_trade_portal_control.py": "a86e7ef7a2e1baeca2edb104819c3453074b829c1a5d4e922983c0cfb665d7e1"
+  },
+  "whole_fixture_inverse_status_try_to_original_assert_AST_exact": true,
+  "whole_control_inverse_single_FIXTURE_SHA256_AST_exact": true,
+  "original_single_GET_and_status_200_assert_exact": true,
+  "diagnostic_channel": "stderr only; original role stdout protocol held",
+  "diagnostic_fields": [
+    "http_status",
+    "public_error_code"
+  ],
+  "codes_exact_bytes": [
+    "PORTAL_REQUEST_REFUSED",
+    "MARKET_PAGE_CHANGED"
+  ],
+  "fallback": "UNRECORDED",
+  "no_runtime_replay": "Root direction: low-impact closed diagnostic, no standalone native or healthy Graph replay; exact next joined source native records actualstatus",
+  "native_status_cause": "UNRECORDED_OLD7244_NO_AUTH_CLOCK_OR_CAUSE_INFERENCE",
+  "claim_sync": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-market-page-diagnostic-01a20b61",
+    "claim": "61ebabdcf58b97e45049a2fe67abe4a13ac279f4",
+    "started_utc": "2026-11-25T19:50:59.041159+00:00",
+    "ended_utc": "2026-11-25T19:52:03.771654+00:00",
+    "exit": 1
+  },
+  "outside2_non_docs_mode_objects_held": 2828,
+  "code_head": "f347c0a7d255581d3bd8da84f67f74baae49d69a",
+  "code_tree": "7faf39682978ee416a047916da0bb23387dfe4d4",
+  "source_status": []
+}

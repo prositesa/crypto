@@ -1,0 +1,7 @@
+src\trader\store\repos\paper_protection.py:688: error: Argument 1 to "__call__" of "_lru_cache_wrapper" has incompatible type "type[object]"; expected "Hashable"  [arg-type]
+src\trader\store\repos\paper_protection.py:688: note: Following member(s) of "object" have conflicts:
+src\trader\store\repos\paper_protection.py:688: note:     Expected:
+src\trader\store\repos\paper_protection.py:688: note:         def __hash__() -> int
+src\trader\store\repos\paper_protection.py:688: note:     Got:
+src\trader\store\repos\paper_protection.py:688: note:         def __hash__(self: object) -> int
+Found 1 error in 1 file (checked 5 source files)

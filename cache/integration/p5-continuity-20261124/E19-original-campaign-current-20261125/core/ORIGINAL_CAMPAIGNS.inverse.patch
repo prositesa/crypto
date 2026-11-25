@@ -1,0 +1,365 @@
+--- a/tests/sim/campaign_support.py
++++ b/tests/sim/campaign_support.py
+@@ -14,7 +14,6 @@
+ from urllib.parse import urlsplit
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+-from tests.unit.binance_read.fake_exchange import error_reply
+ from tests.unit.binance_read.rig import loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as peer
+ from tests.unit.service import test_default_paper_execution as execution_cases
+@@ -23,19 +22,14 @@
+ from tests.unit.service import test_native_paper_order_records as actor_cases
+ from trader.adapters.base.transport import httpx2_transport, stdlib_transport
+ from trader.adapters.base.transport.wire import prepare_request
+-from trader.execution.engine import ExecStatus
+ from trader.execution.settings_writes import SettingsVerdict
+-from trader.marketdata.events import MarketEventKind
+-from trader.marketdata.feeds import FeedPolicy
+ from trader.store import core_database_settings
+ from trader.store.audit_db import AuditLog
+ from trader.store.migrate import paper_database_settings
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader_domain.canonical_json import canonical_bytes
+-from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
++from trader_domain.clock import NS_PER_MS, SystemClock
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+-from trader_domain.exec_machine import OrderState
+-from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
+ 
+ if TYPE_CHECKING:
+@@ -44,11 +38,9 @@
+ 
+     import pytest
+ 
+-    from tests.unit.binance_read.fake_exchange import Recorded, Reply
+     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+     from trader.adapters.base.transport.model import HttpRequest, TransportSettings
+     from trader.adapters.base.transport.wire import PreparedRequest
+-    from trader.marketdata.events import EventSubscription
+     from trader.risk.native_paper import NativePaperMachineSnapshot
+     from trader.store.repos.paper import _NativeFlatHistory
+     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+@@ -59,9 +51,6 @@
+     from trader_domain.exec_machine import OrderRecord
+ 
+ MAX_HTTP_OBSERVATIONS = 4096
+-CONCURRENT_DISPATCHES = 20  # PLAN E11: twenty identical concurrent intents.
+-BOOK_GAP_ID_STEP = 1_000_000  # External update IDs, never time or a production budget.
+-CAMPAIGN_EVENT_QUEUE = 128
+ 
+ 
+ @dataclass
+@@ -280,152 +269,3 @@
+     )
+     assert len(actual_orders) == 1
+     assert actual_orders[0].request.client_id == terminal.order.client_id
+-
+-
+-async def fresh_ioc_race(case: Campaign) -> Terminal:
+-    """RC-FT20: all twenty callers enter before the first dispatch has completed."""
+-    intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
+-    document = intent.model_dump(mode="json")
+-    document["time_in_force"] = TimeInForce.IOC
+-    intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+-    deadline = case.deadline()
+-    settings = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+-    assert settings.verdict is SettingsVerdict.READY
+-    assert settings.code is None
+-    before = case.runtime.require_started_repository().machine_snapshot()
+-    assert before.dispatches == before.orders == before.dispatch_states == ()
+-    reports = await asyncio.gather(
+-        *(
+-            case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+-            for _ in range(CONCURRENT_DISPATCHES)
+-        )
+-    )
+-    accepted = [report for report in reports if report.status is ExecStatus.RECORDED]
+-    duplicates = [report for report in reports if report.status is ExecStatus.DUPLICATE]
+-    assert len(accepted) == 1
+-    assert len(duplicates) == CONCURRENT_DISPATCHES - 1
+-    assert all(report.code is RiskCode.DUPLICATE_INTENT for report in duplicates)
+-    report = accepted[0]
+-    assert report.code is None
+-    assert report.order_state is OrderState.ACKED
+-    assert report.client_id is not None
+-    clock = case.initial[0].clock
+-    assert isinstance(clock, SystemClock)
+-    order = await full_cases._actual_ioc_terminal(clock, case.service, intent, report, deadline)
+-    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+-    record = case.execution._records.record(key)
+-    assert record is not None
+-    assert record.client_id == report.client_id == order.client_id
+-    assert record.scope.book is RiskBook.PAPER
+-    history = await assert_flat_and_audited(case)
+-    full_cases._assert_actual_ioc_terminal_saved(history, order)
+-    machine = case.runtime.require_started_repository().machine_snapshot()
+-    assert [key for key, _raw in machine.dispatches if key.purpose is DispatchPurpose.PRIMARY] == [
+-        key
+-    ]
+-    return Terminal(intent, key, record, order, machine, history)
+-
+-
+-@dataclass(frozen=True)
+-class RestingEntry:
+-    intent: TradeIntent
+-    key: DispatchKey
+-    record: DispatchRecord
+-    order: OrderRecord
+-
+-
+-async def submit_resting_entry(case: Campaign) -> RestingEntry:
+-    """EX-T18's actual zero-fill working entry, accepted through default PAPER."""
+-    intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
+-    assert intent.time_in_force is TimeInForce.GTC
+-    deadline = case.deadline()
+-    setting = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+-    assert setting.verdict is SettingsVerdict.READY
+-    assert setting.code is None
+-    report = await case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+-    assert report.status is ExecStatus.RECORDED
+-    assert report.code is None
+-    assert report.order_state is OrderState.ACKED
+-    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+-    record = case.execution._records.record(key)
+-    order = case.execution._records.order(key)
+-    assert record is not None
+-    assert order is not None
+-    assert record.client_id == order.client_id == report.client_id
+-    assert order.order_id is not None
+-    assert order.state is OrderState.ACKED
+-    assert order.cumulative_quantity == 0
+-    await assert_flat_and_audited(case)
+-    return RestingEntry(intent, key, record, order)
+-
+-
+-@contextmanager
+-def external_book_gap(actual: Environment) -> Iterator[list[str]]:
+-    """RC-FT28: real pu-chain break; actual loopback503 prevents a snapshot repair.
+-
+-    Only the declared external exchange's IDs and REST response change. Recovery
+-    keeps the advanced external IDs; rolling them backwards would manufacture a
+-    different stale-feed failure. No Store/Root/receipt/Clock is written here.
+-    """
+-    rig = actual.initial[0]
+-    path = "/fapi/v1/depth"
+-    previous = rig.futures.routes[path]
+-    requests: list[str] = []
+-
+-    def unavailable(message: Recorded) -> Reply:
+-        if message.query.get("symbol") != "BTCUSDT":
+-            return previous(message)
+-        assert message.method == "GET"
+-        requests.append(message.path)
+-        return error_reply(503, -1000, "SYNTHETIC RC-FT28 depth resync unavailable")
+-
+-    rig.futures.route(path, unavailable)
+-    # The original peer emits this higher pu, while the real Hub still holds
+-    # the prior chain. It detects GAP itself and performs the real failed GET.
+-    actual.exchange.books["BTCUSDT", 1].baseline += BOOK_GAP_ID_STEP
+-    try:
+-        yield requests
+-    finally:
+-        rig.futures.route(path, previous)
+-        assert rig.futures.routes[path] is previous
+-
+-
+-def campaign_events(case: Campaign) -> EventSubscription:
+-    return case.execution._hub.subscribe_events(
+-        {MarketEventKind.TOP, MarketEventKind.VERDICT, MarketEventKind.HEALTH},
+-        {"BTCUSDT"},
+-        CAMPAIGN_EVENT_QUEUE,
+-        FeedPolicy.CONFLATE_BY_KEY,
+-    )
+-
+-
+-async def wait_missing_book(case: Campaign, events: EventSubscription, deadline_ns: int) -> None:
+-    """Wait on actual Hub events, never spin or drive a matching/quality operation."""
+-    clock = case.initial[0].clock
+-    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+-        while True:
+-            verdict = case.execution._hub.view.verdict("BTCUSDT")
+-            if (
+-                not verdict.gate_open
+-                and case.execution._hub.view.book("BTCUSDT", None) is None
+-                and RiskCode.MISSING_ORDER_BOOK.value in {code.value for code in verdict.ntc_codes}
+-            ):
+-                return
+-            await events.get()
+-
+-
+-async def wait_entry_canceled(
+-    case: Campaign, entry: RestingEntry, events: EventSubscription, deadline_ns: int
+-) -> OrderRecord:
+-    """EX-T18: original automatic owner must cancel; reads never cause progress."""
+-    clock = case.initial[0].clock
+-    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+-        while True:
+-            order = case.execution._records.order(entry.key)
+-            assert order is not None
+-            assert order.client_id == entry.order.client_id
+-            assert order.order_id == entry.order.order_id
+-            assert order.cumulative_quantity == 0
+-            if order.state is OrderState.CANCELED:
+-                return order
+-            await events.get()
+--- a/tests/sim/test_campaign_rc.py
++++ b/tests/sim/test_campaign_rc.py
+@@ -10,21 +10,14 @@
+ from typing import TYPE_CHECKING
+ 
+ from tests.sim.campaign_support import (
+-    assert_flat_and_audited,
+     assert_public_loopback_only,
+     assert_same_primary,
+-    campaign_events,
+     environment,
+-    external_book_gap,
+-    fresh_ioc_race,
+     started,
+     submit_ioc,
+-    wait_missing_book,
+ )
+-from tests.unit.service import test_default_paper_execution as execution_cases
+ from trader.execution.engine import ExecStatus
+ from trader_domain.risk_codes import RiskCode
+-from trader_domain.risk_verdict import VerdictDecision
+ 
+ if TYPE_CHECKING:
+     from pathlib import Path
+@@ -51,60 +44,3 @@
+             assert_public_loopback_only(actual.trace)
+ 
+     asyncio.run(scenario())
+-
+-
+-def test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+-) -> None:
+-    """PLAN E11 twenty-way race; RC-FT20/RC-U01 same ti_, not twenty new approvals."""
+-
+-    async def scenario() -> None:
+-        async with environment(tmp_path, monkeypatch) as actual:
+-            async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+-                terminal = await fresh_ioc_race(case)
+-                await assert_same_primary(case, terminal)
+-            assert_public_loopback_only(actual.trace)
+-
+-    asyncio.run(scenario())
+-
+-
+-def test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+-) -> None:
+-    """RC-FT28 book-gap/5XX clause only; other original variants remain OPEN."""
+-
+-    async def scenario() -> None:
+-        async with environment(tmp_path, monkeypatch) as actual:
+-            async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+-                assert case.execution._hub.view.verdict("BTCUSDT").gate_open
+-                assert case.execution._hub.view.book("BTCUSDT", None) is not None
+-                before = case.runtime.require_started_repository().machine_snapshot()
+-                events = campaign_events(case)
+-                deadline = case.deadline()
+-                try:
+-                    with external_book_gap(actual) as requests:
+-                        await wait_missing_book(case, events, deadline)
+-                        intent = execution_cases._actual_new_intent(
+-                            case.execution, risk_fraction="0.0003"
+-                        )
+-                        evaluated = await case.bootstrap.evaluate_paper(
+-                            intent, deadline_ns=deadline
+-                        )
+-                        assert evaluated.answer is not None
+-                        assert evaluated.answer.approval is None
+-                        assert evaluated.answer.verdict.decision is VerdictDecision.REJECTED
+-                        assert RiskCode.MISSING_ORDER_BOOK in evaluated.answer.verdict.reason_codes
+-                        report = await case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+-                        assert report.status is ExecStatus.REFUSED
+-                        assert report.code is RiskCode.MISSING_ORDER_BOOK
+-                        assert requests
+-                        current = case.runtime.require_started_repository().machine_snapshot()
+-                        assert current.dispatches == before.dispatches == ()
+-                        assert current.orders == before.orders == ()
+-                        assert current.dispatch_states == before.dispatch_states == ()
+-                        await assert_flat_and_audited(case)
+-                finally:
+-                    events.close()
+-            assert_public_loopback_only(actual.trace)
+-
+-    asyncio.run(scenario())
+--- a/tests/sim/test_campaign_ex.py
++++ b/tests/sim/test_campaign_ex.py
+@@ -10,24 +10,14 @@
+ from typing import TYPE_CHECKING
+ 
+ from tests.sim.campaign_support import (
+-    assert_flat_and_audited,
+     assert_public_loopback_only,
+     assert_same_primary,
+-    campaign_events,
+     environment,
+-    external_book_gap,
+     reopened,
+     started,
+     submit_ioc,
+-    submit_resting_entry,
+-    wait_entry_canceled,
+-    wait_missing_book,
+ )
+ from trader.execution.engine import ExecStatus
+-from trader_domain.canonical_json import loads_strict
+-from trader_domain.exec_ids import DispatchPurpose
+-from trader_domain.exec_journal import DispatchRecord
+-from trader_domain.guard_wire import WriteRequest, decode
+ from trader_domain.risk_codes import RiskCode
+ 
+ if TYPE_CHECKING:
+@@ -55,46 +45,3 @@
+             assert_public_loopback_only(actual.trace)
+ 
+     asyncio.run(scenario())
+-
+-
+-def test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+-) -> None:
+-    """EX-T18 no-trade-condition variant, zero fills; never a fake Guard receipt."""
+-
+-    async def scenario() -> None:
+-        async with environment(tmp_path, monkeypatch) as actual:
+-            async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
+-                entry = await submit_resting_entry(case)
+-                events = campaign_events(case)
+-                deadline = case.deadline()
+-                try:
+-                    with external_book_gap(actual) as requests:
+-                        await wait_missing_book(case, events, deadline)
+-                        await wait_entry_canceled(case, entry, events, deadline)
+-                        assert requests
+-                        assert case.execution._records.record(entry.key) == entry.record
+-                        machine = case.runtime.require_started_repository().machine_snapshot()
+-                        cancel_rows = [
+-                            DispatchRecord.from_body(loads_strict(raw.encode("ascii")))
+-                            for key, raw in machine.dispatches
+-                            if key.purpose is DispatchPurpose.CANCEL_ENTRY
+-                        ]
+-                        assert len(cancel_rows) == 1
+-                        cancel = cancel_rows[0]
+-                        assert cancel.safety_exit
+-                        assert cancel.scope == entry.record.scope
+-                        assert cancel.instrument == entry.record.instrument
+-                        wire = decode(WriteRequest, cancel.canonical_request)
+-                        assert wire.params["origClientOrderId"] == entry.order.client_id
+-                        assert [
+-                            key
+-                            for key, _raw in machine.dispatches
+-                            if key.purpose is DispatchPurpose.PRIMARY
+-                        ] == [entry.key]
+-                        await assert_flat_and_audited(case)
+-                finally:
+-                    events.close()
+-            assert_public_loopback_only(actual.trace)
+-
+-    asyncio.run(scenario())

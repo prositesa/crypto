@@ -1,0 +1,159 @@
+{
+  "baseline": "a7d4ed4eda0e584e0b2ea92681b6d5fbfd3b9ed3",
+  "root_head_at_freeze": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+  "path_hashes": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "before_sha256": "b1d41654df802eb76de3440c11ff2c60a746689d5dba0b861566dc02f787899e",
+      "candidate_sha256": "13285b20ceefc7f5166c24f62e47482eb8d833b12f43a822f269f5b16863ee7e"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "before_sha256": "3f34bdae37d9283c66a8be7928e7bfe714ff1d4e222c6a0ff0be5e0f9119dce8",
+      "candidate_sha256": "798b9536f1d8b1bcf7a7fe8b674ae84c8edc08442215d321d4f62e62f552b646"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "before_sha256": "888d6a9a05e5904189e3add9aeee23a69836fef9891c2ac4309f8ecc78391672",
+      "candidate_sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+    }
+  ],
+  "every_original_function_and_class_byte_and_AST_exact": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "HttpTrace",
+      "sha256": "066cad9274b888353266b5b80d3e39890cce79cbe41dd57b9cdd2e3890025e02"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "observe_http",
+      "sha256": "8b9d8cb4b5152fc06c8498c6e0645f8e9b09430b26120b761ec21ac9dc05974e"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "assert_public_loopback_only",
+      "sha256": "c20115598c7ce7649804da649c12b1bf424f39bb49e41b6b7ec940d484e7a639"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "Environment",
+      "sha256": "20bff9bb7e689fe41640e096a8a75f77fc2b76eae880ead8bc6d162a8dc14585"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "Campaign",
+      "sha256": "0879dcc03d6e5dc5f53ae71ecffefd800d19a6d1f8af054d0755106bcce7aad4"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "Terminal",
+      "sha256": "f8649e0412ba565a8bdd481ae7274d693d08fab7b521948ba9ab90794038fb20"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "environment",
+      "sha256": "ae27ae17fcdd29b551a823cff0e58954485f092dba8fc7a78b188eee15210b7d"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "started",
+      "sha256": "bc9143b512c7d4a70a98cc8f63ab319ea45f2a2baf4e73d1760904d94fad9f38"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "reopened",
+      "sha256": "eabeada4ed16df8cfa20a5aa04713e78347d3f9f614803ddc34c9f420fdd573f"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "assert_flat_and_audited",
+      "sha256": "c6c45a080ce2b95fe9a5162dd7369d8e6b739206cbcfa11b6761acdedc527a7f"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "submit_ioc",
+      "sha256": "f75020913e893bcbf1660780aa718c68edb3403f6f9f0585d43f7520fd1a6ca3"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "assert_same_primary",
+      "sha256": "05ec78857b12a9d7ed75c963ce1934a8ebed548a1e3ff86b01bc24758463baa0"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "name": "test_rc_ft20_concurrent_duplicate_keeps_one_physical_primary",
+      "sha256": "2a9f4dee0e7c9832b42c1ad1a2f7574cd34d3496772a574aab5c28c74182d377"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "name": "test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+      "sha256": "17e8035ca47eac83040be4f00e7decf26cc4a52c3ff65550aa60cd5737d64f67"
+    }
+  ],
+  "added_blocks": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "fresh_ioc_race",
+      "line": 285,
+      "end_line": 326
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "RestingEntry",
+      "line": 330,
+      "end_line": 334
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "submit_resting_entry",
+      "line": 337,
+      "end_line": 359
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "external_book_gap",
+      "line": 363,
+      "end_line": 390
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "campaign_events",
+      "line": 393,
+      "end_line": 399
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "wait_missing_book",
+      "line": 402,
+      "end_line": 414
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "name": "wait_entry_canceled",
+      "line": 417,
+      "end_line": 431
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "name": "test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "line": 56,
+      "end_line": 68
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "name": "test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "line": 71,
+      "end_line": 110
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "name": "test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "line": 60,
+      "end_line": 100
+    }
+  ],
+  "all3_original_test_bodies_and_Root_Environment_exchange_and_old_oracles_held": true,
+  "no_product_or_other_test_path_edits": true,
+  "runtime": "UNRUN",
+  "forward_inverse_verified_only_owned_CACHE": true
+}

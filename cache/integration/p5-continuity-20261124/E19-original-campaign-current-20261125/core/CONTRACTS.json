@@ -1,0 +1,100 @@
+{
+  "source_contracts": [
+    {
+      "path": "docs/RECONCILIATION.md",
+      "sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59",
+      "start_line": 397,
+      "end_line": 432
+    },
+    {
+      "path": "docs/EXECUTION.md",
+      "sha256": "175113fa0c918909c8a1618b1e78157a72793be1c3fd06cbda349511d6977eae",
+      "start_line": 502,
+      "end_line": 525
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "a3ddeccb7f3f2357d30b2bfe45779a6482483f239265ce9ed1cf60a7f522c329",
+      "start_line": 407,
+      "end_line": 418
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "6600c087d18accde492f9c2ef51524d24dac1aba943e8582263a65c8f43a4e64",
+      "start_line": 118,
+      "end_line": 313
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "8ed94de9473d616e78b7b056d189d5cdeff1dbbe4183d7246d5e20a981ed0f79",
+      "start_line": 715,
+      "end_line": 1142
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "392d50dd92ea9ad9fd034e03875a8225691cb7d159eee8f7ccdc165ee5dae991",
+      "start_line": 420,
+      "end_line": 548
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "sha256": "fbe20ba3a789b245ffd440cb35d115d57511eb6a2a4ad85ae9148ded4cb83aca",
+      "start_line": 1485,
+      "end_line": 1530
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "start_line": 445,
+      "end_line": 470
+    },
+    {
+      "path": "src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "start_line": 114,
+      "end_line": 136
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "2481d494784541381c6f170427bf594c3f9a6d8ce6aefe91555c6d6dd3c8a362",
+      "start_line": 304,
+      "end_line": 325
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "sha256": "0d3a66175c126bb544e728dd676c45e25d97aba924869c830d9785bbcc890973",
+      "start_line": 45,
+      "end_line": 215
+    },
+    {
+      "path": "tests/sim/test_exit_keys.py",
+      "sha256": "58985c81b71d2618cddd18bd23cdc9b242398f8b4282be25543466b2905ec22c",
+      "start_line": 1,
+      "end_line": 60
+    }
+  ],
+  "canonical_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+  },
+  "new_case_mapping": [
+    {
+      "id": "RC-FT20",
+      "test": "test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "authority": "RC-FT20 + PLAN E11 twenty identical concurrent intents",
+      "expected": "one actual accepted PRIMARY,19 DUPLICATE_INTENT, exact same cid/terminal FULL records, no other order, audit/flat/debts/physical cleanup"
+    },
+    {
+      "id": "RC-FT28",
+      "test": "test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "authority": "RC-FT28 book-gap and5XX clause + RC-U04/M\u00a755",
+      "expected": "native Hub sees missing book after actual external pu-gap/503, Risk refuses MISSING_ORDER_BOOK, no dispatch/order/fill or financial exposure; other FT28 variants remain OPEN"
+    },
+    {
+      "id": "EX-T18",
+      "test": "test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+      "authority": "EX-T18 original any NTC entry-gate closure + EX-77/RC-FT31 cancellation rule",
+      "expected": "actual default working zero-fill entry canceled by same cid, exactly one safety CANCEL_ENTRY dispatch, no second primary/no fill; other EX18 variants remain OPEN"
+    }
+  ]
+}

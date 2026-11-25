@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+  "p5_root_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -29,7 +29,7 @@
   "data_deploy_queue_started": "2026-11-24T13:14:22.241835+00:00",
   "data_deploy_session": "76691 TERMINAL EXIT0; no active Root data queue",
   "p5_next_source": "Coretest-only initialSETTING_LEVERAGE SYSTEM capture +exacthot-substage spans; claim/sync/C0/static beforeRootruntime, no sourceperffix/Clock/safety change",
-  "updated_utc": "2026-11-25T19:43:15.403210+00:00",
+  "updated_utc": "2026-11-25T19:59:56.340413+00:00",
   "p5_guard_collection": "f5fe exact shared affected x86B71GREEN/2.30s/A[]/archive6694fc1f/clean+ownedfreezeremoved; exact test974422ef releasedP6; no source/product waiver",
   "last_normal_sync": "70501 TERMINAL LOCK_HELD; no bypass",
   "core_baseline_capture": {
@@ -118,7 +118,7 @@
   "p5_carrier_pr": {
     "number": 216,
     "url": "https://github.com/prositesa/crypto/pull/216",
-    "head": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+    "head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
     "draft": true,
     "merged": false,
     "mergeable_observed": false,
@@ -189,7 +189,7 @@
   "p5_runtime_source": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
   "p5_current_diagnostics": {
     "head": "efb316f8d943361fc5e43023284d6c997e7eff30",
-    "all_terminal": false,
+    "all_terminal": true,
     "scope": "DIAGNOSTIC_NOT_QUALIFYING",
     "label": "DIAG-P5-CURRENT-GUARD-efb316-NB",
     "state": "TERMINAL_RED1_ARCHIVED_OWNED_CLEANUP",
@@ -488,7 +488,7 @@
       "load_window": "WINDOW_ENDED_RECEIPT_NOT_DECLARED_TERMINAL"
     }
   },
-  "p5_live_runtime_jobs": 2,
+  "p5_live_runtime_jobs": 0,
   "p5_current_A66": {
     "label": "P5-CURRENT-ca81e1-A",
     "head": "ca81e128c7c1bef6424b0896d84cce84eaa309b0",
@@ -605,7 +605,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+  "p5_current_root_code_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -18080,8 +18080,8 @@
     }
   },
   "p5_current_source_review": {
-    "status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "current_head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+    "status": "OPEN_COVER_COMPILER_ONLY_DELTA",
+    "current_head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
     "previous_head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
     "previous_report_sha256": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-6ed1a2.json",
@@ -19086,11 +19086,11 @@
       "archive_sha256": "336660a6fa962e43ca3af46a4388e5dd50fc4722bb25f62cdc2eeabe4f34f05d"
     },
     "failed3_native1": {
-      "state": "RUNNING",
-      "sessions": {
-        "FAILED3_B": 18712,
-        "NB": 35181
-      }
+      "state": "ALL_TERMINAL_ARCHIVED_OWNED_CLEANUP",
+      "failed3_passed": 3,
+      "native_failed": 1,
+      "failed3_archive": "b48bce5aa247afed43492f7b3e4a750e1c29d86d7bfc32adc87a0a8c9ddcfac3",
+      "native_archive": "4a46a9482fa1bff1dcb7c5aa13edc1270005d13d5a826c971cb9676583d4e45f"
     }
   },
   "p5_filled_observer_error_union": {
@@ -19106,5 +19106,66 @@
     "product_unchanged": true,
     "old_assertions_held": true,
     "runtime": false
+  },
+  "p5_original_E19_campaign_union": {
+    "base": "9b6f2f0df63b67f39f675be197f4926d64efb3b5",
+    "head": "e3672ba8f7f8bb6e6555c4d669c82c3cc660d43a",
+    "clean": true,
+    "paths": [
+      {
+        "path": "tests/sim/campaign_support.py",
+        "sha256": "758314a6300142b3845447b8a1d15947d10815bcbd3ec84ea2c5f169ae8fc6d0"
+      },
+      {
+        "path": "tests/sim/test_campaign_rc.py",
+        "sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+      },
+      {
+        "path": "tests/sim/test_campaign_ex.py",
+        "sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+      }
+    ],
+    "manifest_sha256": "4e141b4f9f7b3734dfa06a0a64e90472318270175c1384ebaaf7c6824e2c27ac",
+    "old_definitions_AST_held": true,
+    "literal_edits": {
+      "tests/sim/campaign_support.py": {
+        "TimeInForce.IOC": 1,
+        "TimeInForce.GTC": 1,
+        "RiskCode.DUPLICATE_INTENT": 1,
+        "RiskCode.MISSING_ORDER_BOOK": 1
+      },
+      "tests/sim/test_campaign_rc.py": {
+        "RiskCode.MISSING_ORDER_BOOK": 2
+      },
+      "tests/sim/test_campaign_ex.py": {}
+    },
+    "runtime": false,
+    "phase_acceptance": false
+  },
+  "p5_current_finite_e7": {
+    "head": "e7de9340eef03e154a6ccf3ef1361cb73f6f5b73",
+    "source_product": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+    "session": 23183,
+    "state": "TERMINAL_RED_ARCHIVED_OWNED_CLEANUP",
+    "same_observer_reused": true,
+    "exit": 1,
+    "archive_sha256": "8d5640b4794e4d9d118bab7d089f33ba8cc58d12d091d176291f1062873dd430",
+    "observation_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\guard-finite-6ed-current-20261125\\native-finite-observation.json"
+  },
+  "p5_cover_schema_reuse_union": {
+    "base": "e3672ba8f7f8bb6e6555c4d669c82c3cc660d43a",
+    "head": "ae383d57bd55c9114227fe2f7b2d935ec9d5e7c0",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper_protection.py",
+        "sha256": "667b0b8db7a9bef996bf1f08240f53fa421b2c220d5b30dc2f985276dbee1b62"
+      }
+    ],
+    "whole_module_inverse_ast_exact": true,
+    "compiler_cache_maxsize": 1,
+    "per_call_kind_selection_and_raw_validation_held": true,
+    "runtime": false,
+    "phase_acceptance": false
   }
 }

@@ -1,0 +1,21 @@
+{
+  "only_fault_writes": [
+    "declared external exchange BTC book baseline monotonically increases",
+    "real loopback /fapi/v1/depth GET returns synthetic503 while fault context active"
+  ],
+  "native_states_never_written": [
+    "Store",
+    "Root",
+    "receipt",
+    "Clock",
+    "financial ledger",
+    "order state",
+    "Guard receipt",
+    "capability",
+    "native IMAGE"
+  ],
+  "functional_wait": "FUNCTIONAL_JOURNAL_WAIT_MS only; same original caller deadline covers race/settings/submit/terminal; actual Hub subscription awaits, no sleep, busy spin or matching advance",
+  "REST_restore": "restore original route, preserve advanced external IDs; no rollback/resync helper manufactures healthy receipts",
+  "real_protection_oracles": "actual zero exposure/fills, same primary cid, risk refusal, actual cancel-by-id, immutable original record, audited FULL histories, empty retained debts and physical cleanup",
+  "known_source_read_limit": "_market_events currently visibly observes market; no explicit entry-gate cancel scheduling found there. This is a source-read concern only; Root runtime is authoritative. EX18 has no skip/xfail/waived expectation."
+}

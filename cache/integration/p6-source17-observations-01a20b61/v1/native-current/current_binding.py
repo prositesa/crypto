@@ -1,4 +1,4 @@
-"""Current SOURCE4 metadata over retained V11 workflow bodies; no target operation."""
+"""Joined finite-policy/diagnostic metadata over retained V11 workflow bodies."""
 
 from __future__ import annotations
 
@@ -16,8 +16,9 @@ if TYPE_CHECKING:
 C = Path("C:/Users/NSDAA/CRYPTO")
 A = Path(__file__).resolve().parent
 V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
-HEAD = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
-TREE = "ab7cd57b3e8897162b6c3068d78e60c565004e40"
+HEAD = "UNBOUND"
+J7244 = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
+TREE = "UNBOUND"
 PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
 D8 = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
 J4177 = "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e"
@@ -63,6 +64,42 @@ def _pinned(reference: Mapping[str, Any]) -> dict[str, Any]:
     return _object(path)
 
 
+def _verify_joined_paths(
+    source: Path,
+    tree: Mapping[str, object],
+    base_tree: Mapping[str, object],
+    binding: Mapping[str, Any],
+) -> None:
+    finite = _pinned(binding["finite_policy_guard"])
+    diagnostic = _pinned(binding["page_diagnostic_guard"])
+    current_rows = {**finite["source_after_sha256"], **diagnostic["source_after_sha256"]}
+    _require(
+        finite["base"] == diagnostic["base"] == J7244
+        and finite["portal_inverse_constants_only_all_other_AST_exact"] is True
+        and diagnostic["whole_fixture_inverse_status_try_to_original_assert_AST_exact"] is True
+        and diagnostic["whole_control_inverse_single_FIXTURE_SHA256_AST_exact"] is True,
+        "Actual bounded finite-policy/diagnostic source inputs changed",
+    )
+    _require(
+        {
+            name: row
+            for name, row in tree.items()
+            if not name.startswith("docs/") and name not in current_rows
+        }
+        == {
+            name: row
+            for name, row in base_tree.items()
+            if not name.startswith("docs/") and name not in current_rows
+        },
+        "Joined source outside seven actual returned paths changed",
+    )
+    for name, pin in current_rows.items():
+        _require(
+            hashlib.sha256((source / name).read_bytes()).hexdigest() == pin,
+            "Current returned source7 changed",
+        )
+
+
 def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     """No formal-phase predicate; original current source/artifact/qualification facts only."""
     binding = _object(A / "BINDINGS.json")
@@ -71,7 +108,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
         and before["tree"] == TREE == binding["tree"]
         and not before["status_porcelain"]
         and source.resolve() == Path(binding["source"]).resolve(),
-        "Exact clean joined SOURCE4 carrier required",
+        "Exact clean joined finite-policy/diagnostic carrier required",
     )
     previous = load_retained("component_ready.py", "p6_s17_retained_ready")
     old_binding = _pinned(binding["retained_binding"])
@@ -79,6 +116,8 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     legacy = prior._retained()
     legacy._verify_retained_v8()
     tree, old_tree = legacy._tree(source, HEAD), legacy._tree(source, PRIOR)
+    base_tree = legacy._tree(source, J7244)
+    _verify_joined_paths(source, tree, base_tree, binding)
     joined = _pinned(binding["source4_join"])
     adoption = _pinned(binding["current_adoption"])
     _require(
@@ -101,7 +140,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     _require(
         {
             name: row
-            for name, row in tree.items()
+            for name, row in base_tree.items()
             if not name.startswith("docs/") and name not in fixture_changed
         }
         == {
@@ -116,7 +155,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     _require(
         {
             name: row
-            for name, row in tree.items()
+            for name, row in base_tree.items()
             if not name.startswith("docs/") and name not in changed
         }
         == {
@@ -133,7 +172,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     _require(
         {
             name: row
-            for name, row in tree.items()
+            for name, row in base_tree.items()
             if not name.startswith("docs/") and name not in rows
         }
         == {
@@ -144,7 +183,10 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
         "Current source outside exact SOURCE4 changed",
     )
     for name, pin in rows.items():
-        _require(hashlib.sha256((source / name).read_bytes()).hexdigest() == pin, "SOURCE4 changed")
+        _require(
+            hashlib.sha256(legacy._git(source, "show", J7244 + ":" + name)).hexdigest() == pin,
+            "Retained7244 SOURCE4 input changed",
+        )
     # Old scoped reviews retain their true old heads. For overlapping SOURCE4,
     # match that review to the actual f99 Git object, never relabel it current C0.
     for prefix, expected_head in (
@@ -231,7 +273,7 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     success = _pinned(binding["ddb_success"])
     cleanup = _pinned(binding["ddb_official_cleanup"])
     _require(
-        success["current_A6BD_physical_custody_released"] is True
+        success["current_D741_physical_custody_released"] is True
         and success["result"]["namespace_removed"] is True
         and success["result"]["namespace_progress"]["pending_durability"] is False
         and cleanup["original_q_cleanup"] is True
@@ -254,14 +296,26 @@ def _verify_current_a(
     text = stdout.decode("utf-8")
     _require(
         result["head"] == HEAD
-        and result["base"] == J4177
+        and result["base"] == J7244
         and result["before"]["tree"] == before["tree"]
         and result["leg"] == "A"
         and result["target"] == "x86"
         and result["required"] == binding["current_required"]
-        and result["status"] == "GREEN"
-        and result["leg_launched"] is True
-        and result["exit"] == result["gate_exit"] == result["pregate_exit"] == 0
+        and result["exit"] == result["pregate_exit"] == 0
+        and (
+            (
+                result["required"] == []
+                and result["status"] == "NOT_REQUIRED"
+                and result["leg_launched"] is False
+                and "gate_exit" not in result
+            )
+            or (
+                bool(result["required"])
+                and result["status"] == "GREEN"
+                and result["leg_launched"] is True
+                and result["gate_exit"] == 0
+            )
+        )
         and result["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
         and result["worktree_removed"] is True
         and process["terminal"] is True
@@ -280,7 +334,13 @@ def project_timing(summary: Mapping[str, object]) -> dict[str, object]:
     result["source17"] = {
         "owner_observations": retained._raw(summary, (*retained._OWNER, "observations")),
         "cancel_observations": retained._raw(summary, (*retained._CANCEL, "observations")),
-        "production_budgets": None,
+        "production_budgets": retained._raw(summary, (*retained._DEFAULT, "production_budgets")),
+        "owner_production_budgets": retained._raw(
+            summary, (*retained._OWNER, "production_budgets")
+        ),
+        "cancel_production_budgets": retained._raw(
+            summary, (*retained._CANCEL, "production_budgets")
+        ),
         "isolated_duration": "UNMEASURED_NOT_DERIVED_FROM_OWNER_WATCH",
         "limits": [
             "Readback confirmation follows worker reap/drain/FD retirement, not exact child fsync.",

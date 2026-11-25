@@ -15,8 +15,9 @@ records them from today until the program's own Phase 3 hub runs on the router a
   so counts are lower bounds.
   One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
 * futures statistics for every TRADING USD-M perpetual: openInterestHist, takerlongshortRatio and
-  basis at period 5m. The first pass backfills the 30 days Binance still has; afterwards each
-  symbol is refreshed every hour. Rows are appended once each (deduplicated by timestamp).
+  basis at period 5m. The first pass uses a conservative 29-day backfill window. Full sweeps
+  target an hourly cadence; during long sweeps BTCUSDT and ETHUSDT are also checked when due
+  between statistics requests. Rows are appended once each (deduplicated by timestamp).
 
 * spreads: the best bid and ask of every USD-M and COIN-M contract every 5 minutes (books/um,
 books/cm);
@@ -115,7 +116,7 @@ from typing import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+    from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Sequence
     from email.message import Message
 
 try:
@@ -834,7 +835,13 @@ class MetricFile:
         return True
 
 
-async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], MetricFile]) -> int:
+async def poll_symbol(
+    pacer: Pacer,
+    symbol: str,
+    files: dict[tuple[str, str], MetricFile],
+    *,
+    on_page: Callable[[], Awaitable[None]] | None = None,
+) -> int:
     added = 0
     for metric, (path, key, extra) in METRICS.items():
         mf = files.setdefault((metric, symbol), MetricFile(metric, symbol))
@@ -858,11 +865,15 @@ async def poll_symbol(pacer: Pacer, symbol: str, files: dict[tuple[str, str], Me
             } | extra
             body = await fetch(pacer, path, params)
             if not isinstance(body, list):
+                if on_page is not None:
+                    await on_page()
                 break  # an error or a rate-limit pause: the next pass retries from mf.last
             added += mf.append([r for r in body if isinstance(r, dict)])
             start = (
                 end + 1
             )  # an empty window (no data yet, for example before a listing) is skipped
+            if on_page is not None:
+                await on_page()
     return added
 
 
@@ -874,11 +885,33 @@ async def poll_statistics(stop: asyncio.Event) -> None:
         symbols = await perpetual_symbols(pacer)
         symbols.sort(key=lambda symbol: (symbol not in {"BTCUSDT", "ETHUSDT"}, symbol))
         added = 0
+        focus = tuple(symbol for symbol in ("BTCUSDT", "ETHUSDT") if symbol in symbols)
+        focus_due = began + REFRESH_S
+
+        async def refresh_focus_if_due(focus_symbols: tuple[str, ...] = focus) -> None:
+            nonlocal added, focus_due
+            observed = time.monotonic()  # noqa: TID251 -- Existing archival pacing clock; share one sequential statistics writer.
+            if stop.is_set() or observed < focus_due:
+                return
+            focus_due = observed + REFRESH_S
+            for focus_symbol in focus_symbols:
+                if stop.is_set():
+                    break
+                try:
+                    # No hook on focus calls: retain one writer without recursive scheduling.
+                    added += await poll_symbol(pacer, focus_symbol, files)
+                except (OSError, ValueError, TypeError) as exc:
+                    log.warning("statistics %s: %s: %s", focus_symbol, type(exc).__name__, exc)
+
         for symbol in symbols:
             if stop.is_set():
                 break
             try:
-                added += await poll_symbol(pacer, symbol, files)
+                await refresh_focus_if_due()
+                if symbol in focus:
+                    added += await poll_symbol(pacer, symbol, files)
+                else:
+                    added += await poll_symbol(pacer, symbol, files, on_page=refresh_focus_if_due)
             except (OSError, ValueError, TypeError) as exc:
                 log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
         log.info(

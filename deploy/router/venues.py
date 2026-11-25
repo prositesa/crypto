@@ -19,8 +19,8 @@ manifests
 verified)
     python -I venues.py sync                      every enabled venue: refresh, then fetch only
 what is new
-    python -I venues.py loop                      sync every day at 16:00 UTC (survives a failed
-night)
+    python -I venues.py loop                      sync now, then throughout the day (survives a
+failed pass)
     python -I venues.py --selftest                offline self-check (no network, no lock,
 nothing under ROOT)
 
@@ -91,7 +91,7 @@ file truncated first), so a stop step can read the pids (kr-design LA-KR6). Keys
 would leave
 ROOT are refused.
 
-Pacing: Bybit 10 requests/s over at most 4 kept-alive connections (documented limit 120/s; HTTP
+Pacing: Bybit 3 requests/s over at most 2 kept-alive connections (documented limit 120/s; HTTP
 403 means
 over the limit: every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until
 the next
@@ -106,13 +106,13 @@ error 1015 and apiLimitExceeded are strikes: the first pauses Kraken 10 minutes,
 row stops
 Kraken until the next run, and any of them writes kraken_rps_cap = 1 into
 manifests/kraken-state.json,
-which caps every later run at 1 request/s. All bytes share one cap: $VENUES_MBIT (default 60
-Mbit/s).
-Which venues the daily sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
+which caps every later run at 1 request/s. Bytes are uncapped by default; a positive
+$VENUES_MBIT sets one shared optional cap. Zero disables only byte pacing.
+Which venues the sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
 
-Budget and disk: a venue's daily sync takes no new file after SYNC_BUDGET_S (20 h); the next
-sync takes
-the rest. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
+Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next
+pass resumes the rest. The loop starts immediately, waits one hour after complete passes,
+and waits at least 15 minutes after incomplete or failed passes. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
 file: below
 10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve}
 in
@@ -156,7 +156,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 ROOT = Path(os.environ.get("VENUES_ROOT", "/data/archive"))
-RATE_BYTES_S = max(float(os.environ.get("VENUES_MBIT", "60")), 0.1) * 1_000_000 / 8
+_mbit_limit = float(os.environ.get("VENUES_MBIT", "0"))
+RATE_BYTES_S = 0.0 if _mbit_limit == 0 else max(_mbit_limit, 0.1) * 1_000_000 / 8
+SYNC_POLL_S = 3600.0
+SYNC_RETRY_S = 900.0
 BYBIT_RPS = float(
     os.environ.get("VENUES_BYBIT_RPS", "3")
 )  # gentle: the user chose the slow pace (2026-10-16)
@@ -848,17 +851,19 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
 
 
 class Bucket:
-    """One byte-rate cap shared by every download of both venues (debt-based, so any chunk size
-    works).
+    """An optional shared byte cap; zero permits every chunk without byte-pacing sleeps.
+    Positive limits retain the original debt-based pacing for any chunk size.
     """
 
     def __init__(self, rate: float) -> None:
-        self.rate = max(rate, 1.0)
+        self.rate = 0.0 if rate == 0 else max(rate, 1.0)
         self.tokens = self.rate
         self.t: float | None = None
         self.lock = threading.Lock()
 
     def take(self, n: int) -> None:
+        if self.rate == 0:
+            return
         with self.lock:
             now = CLOCK.mono()
             if self.t is not None:
@@ -3194,16 +3199,17 @@ def next_sync(now: float) -> float:
 
 def loop(work_lock: TextIO) -> None:
     while True:
-        now = CLOCK.now()
-        CLOCK.sleep(next_sync(now) - now)
+        delay = SYNC_RETRY_S
         fcntl.flock(work_lock, fcntl.LOCK_EX)  # waits while a fetch holds it
         try:
             write_pid(work_lock)
-            sync()
-        except Exception as exc:  # The loop must survive a failed night.  # noqa: BLE001 -- Keep the original daily-loop recovery boundary.
+            if all(sync().values()):
+                delay = SYNC_POLL_S
+        except Exception as exc:  # The loop must survive a failed pass.  # noqa: BLE001 -- Keep the original loop recovery boundary.
             log.error("sync failed: %s: %s", type(exc).__name__, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
         finally:
             fcntl.flock(work_lock, fcntl.LOCK_UN)
+        CLOCK.sleep(delay)
 
 
 USAGE = (
@@ -3245,7 +3251,11 @@ def main(argv: list[str] | None = None) -> int:
                     print("another venues loop runs (it holds .venues-loop.lock)")  # noqa: T201 -- Standalone CLI/self-check output.
                     return 0
                 write_pid(single)
-                log.info("loop started: sync every day at %02d:%02d UTC", *SYNC_AT_UTC)
+                log.info(
+                    "loop started: sync now; complete poll %.0f s, incomplete retry %.0f s",
+                    SYNC_POLL_S,
+                    SYNC_RETRY_S,
+                )
                 with (ROOT / ".venues.lock").open("a", encoding="utf-8") as work:
                     loop(work)
             return 0

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.fake_exchange import error_reply
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.service import test_default_paper_execution as execution_cases
@@ -22,14 +23,19 @@ from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from trader.adapters.base.transport import httpx2_transport, stdlib_transport
 from trader.adapters.base.transport.wire import prepare_request
+from trader.execution.engine import ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
+from trader.marketdata.events import MarketEventKind
+from trader.marketdata.feeds import FeedPolicy
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
 
 if TYPE_CHECKING:
@@ -38,9 +44,11 @@ if TYPE_CHECKING:
 
     import pytest
 
+    from tests.unit.binance_read.fake_exchange import Recorded, Reply
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.adapters.base.transport.model import HttpRequest, TransportSettings
     from trader.adapters.base.transport.wire import PreparedRequest
+    from trader.marketdata.events import EventSubscription
     from trader.risk.native_paper import NativePaperMachineSnapshot
     from trader.store.repos.paper import _NativeFlatHistory
     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
@@ -51,6 +59,9 @@ if TYPE_CHECKING:
     from trader_domain.exec_machine import OrderRecord
 
 MAX_HTTP_OBSERVATIONS = 4096
+CONCURRENT_DISPATCHES = 20  # PLAN E11: twenty identical concurrent intents.
+BOOK_GAP_ID_STEP = 1_000_000  # External update IDs, never time or a production budget.
+CAMPAIGN_EVENT_QUEUE = 128
 
 
 @dataclass
@@ -269,3 +280,153 @@ async def assert_same_primary(case: Campaign, terminal: Terminal) -> None:
     )
     assert len(actual_orders) == 1
     assert actual_orders[0].request.client_id == terminal.order.client_id
+
+
+async def fresh_ioc_race(case: Campaign) -> Terminal:
+    """RC-FT20: all twenty callers enter before the first dispatch has completed."""
+    intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
+    document = intent.model_dump(mode="json")
+    document["time_in_force"] = TimeInForce("IOC")
+    intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+    deadline = case.deadline()
+    settings = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+    assert settings.verdict is SettingsVerdict.READY
+    assert settings.code is None
+    before = case.runtime.require_started_repository().machine_snapshot()
+    assert before.dispatches == before.orders == before.dispatch_states == ()
+    reports = await asyncio.gather(
+        *(
+            case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+            for _ in range(CONCURRENT_DISPATCHES)
+        )
+    )
+    accepted = [report for report in reports if report.status is ExecStatus.RECORDED]
+    duplicates = [report for report in reports if report.status is ExecStatus.DUPLICATE]
+    assert len(accepted) == 1
+    assert len(duplicates) == CONCURRENT_DISPATCHES - 1
+    assert all(report.code is RiskCode("RISK.DUPLICATE_INTENT") for report in duplicates)
+    report = accepted[0]
+    assert report.code is None
+    assert report.order_state is OrderState.ACKED
+    assert report.client_id is not None
+    clock = case.initial[0].clock
+    assert isinstance(clock, SystemClock)
+    order = await full_cases._actual_ioc_terminal(clock, case.service, intent, report, deadline)
+    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    record = case.execution._records.record(key)
+    assert record is not None
+    assert record.client_id == report.client_id == order.client_id
+    assert record.scope.book is RiskBook.PAPER
+    history = await assert_flat_and_audited(case)
+    full_cases._assert_actual_ioc_terminal_saved(history, order)
+    machine = case.runtime.require_started_repository().machine_snapshot()
+    assert [key for key, _raw in machine.dispatches if key.purpose is DispatchPurpose.PRIMARY] == [
+        key
+    ]
+    return Terminal(intent, key, record, order, machine, history)
+
+
+@dataclass(frozen=True)
+class RestingEntry:
+    intent: TradeIntent
+    key: DispatchKey
+    record: DispatchRecord
+    order: OrderRecord
+
+
+async def submit_resting_entry(case: Campaign) -> RestingEntry:
+    """EX-T18's actual zero-fill working entry, accepted through default PAPER."""
+    intent = execution_cases._actual_new_intent(case.execution, risk_fraction="0.0003")
+    assert intent.time_in_force is TimeInForce("GTC")
+    deadline = case.deadline()
+    setting = await case.bootstrap.prepare_paper_settings(intent, deadline_ns=deadline)
+    assert setting.verdict is SettingsVerdict.READY
+    assert setting.code is None
+    report = await case.bootstrap.submit_paper(intent, deadline_ns=deadline)
+    assert report.status is ExecStatus.RECORDED
+    assert report.code is None
+    assert report.order_state is OrderState.ACKED
+    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    record = case.execution._records.record(key)
+    order = case.execution._records.order(key)
+    assert record is not None
+    assert order is not None
+    assert record.client_id == order.client_id == report.client_id
+    assert order.order_id is not None
+    assert order.state is OrderState.ACKED
+    assert order.cumulative_quantity == 0
+    await assert_flat_and_audited(case)
+    return RestingEntry(intent, key, record, order)
+
+
+@contextmanager
+def external_book_gap(actual: Environment) -> Iterator[list[str]]:
+    """RC-FT28: real pu-chain break; actual loopback503 prevents a snapshot repair.
+
+    Only the declared external exchange's IDs and REST response change. Recovery
+    keeps the advanced external IDs; rolling them backwards would manufacture a
+    different stale-feed failure. No Store/Root/receipt/Clock is written here.
+    """
+    rig = actual.initial[0]
+    path = "/fapi/v1/depth"
+    previous = rig.futures.routes[path]
+    requests: list[str] = []
+
+    def unavailable(message: Recorded) -> Reply:
+        if message.query.get("symbol") != "BTCUSDT":
+            return previous(message)
+        assert message.method == "GET"
+        requests.append(message.path)
+        return error_reply(503, -1000, "SYNTHETIC RC-FT28 depth resync unavailable")
+
+    rig.futures.route(path, unavailable)
+    # The original peer emits this higher pu, while the real Hub still holds
+    # the prior chain. It detects GAP itself and performs the real failed GET.
+    actual.exchange.books["BTCUSDT", 1].baseline += BOOK_GAP_ID_STEP
+    try:
+        yield requests
+    finally:
+        rig.futures.route(path, previous)
+        assert rig.futures.routes[path] is previous
+
+
+def campaign_events(case: Campaign) -> EventSubscription:
+    return case.execution._hub.subscribe_events(
+        {MarketEventKind.TOP, MarketEventKind.VERDICT, MarketEventKind.HEALTH},
+        {"BTCUSDT"},
+        CAMPAIGN_EVENT_QUEUE,
+        FeedPolicy.CONFLATE_BY_KEY,
+    )
+
+
+async def wait_missing_book(case: Campaign, events: EventSubscription, deadline_ns: int) -> None:
+    """Wait on actual Hub events, never spin or drive a matching/quality operation."""
+    clock = case.initial[0].clock
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+        while True:
+            verdict = case.execution._hub.view.verdict("BTCUSDT")
+            if (
+                not verdict.gate_open
+                and case.execution._hub.view.book("BTCUSDT", None) is None
+                and RiskCode("NTC.MISSING_ORDER_BOOK").value
+                in {code.value for code in verdict.ntc_codes}
+            ):
+                return
+            await events.get()
+
+
+async def wait_entry_canceled(
+    case: Campaign, entry: RestingEntry, events: EventSubscription, deadline_ns: int
+) -> OrderRecord:
+    """EX-T18: original automatic owner must cancel; reads never cause progress."""
+    clock = case.initial[0].clock
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+        while True:
+            order = case.execution._records.order(entry.key)
+            assert order is not None
+            assert order.client_id == entry.order.client_id
+            assert order.order_id == entry.order.order_id
+            assert order.cumulative_quantity == 0
+            if order.state is OrderState.CANCELED:
+                return order
+            await events.get()

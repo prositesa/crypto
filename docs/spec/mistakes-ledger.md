@@ -2770,3 +2770,8 @@ Repeated validation of fixed dataclass schemas rebuilt TypeAdapter compiler obje
 ### P5-TEST-OBSERVER-ERROR-BEFORE-WRITE-UNKNOWN-NORMALIZATION-20261125
 
 The actual filled child reached durable QUERY ACK, then a test observer failed before its fill boundary. Production dispatch correctly treats an arbitrary write exception as INDETERMINATE; its later stale-order error hid the first fixture error. The test observer must retain its own first synthetic traceback before bare rethrow, without changing production error classification, returning fake venue results or weakening state assertions. Reuse the genuine passed Cover DATA control; run only the changed filled witness through the official selected leg.
+
+
+### P5-CURRENT-CONTRACT-BEFORE-RESTING-TIF-CHANGE-20261125
+
+Root incorrectly recalled GTC noncross rejection from an older summary while requesting an unnecessary GTX fixture supplement. The author read the actual current function, whose final returnTrue permits it. Root canceled the supplement before any write/static/runtime; preserve the original accepted GTC case. Contextual adoption now records actual current contract/source hash and unchanged old-definition AST, while new financial enum fields/expected codes use their independently read wire literals to satisfy the existing oracle guard. Do not generate new fixture work from memory of an older branch.

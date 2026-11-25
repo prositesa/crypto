@@ -16,12 +16,18 @@ pre-gate then found two protected Phase5 projection findings and one fixture
 RSS expectation finding. P6 repaired the latter and its bounded static check
 passed; the protected producer findings and whole qualifying gates remain open.
 
-The six-path process-controls proposal `d0fb1b8d` is byte-verified against
-actual31 by parent `e062071e`. It adds actual grandchild cleanup, real TERM-to-
-KILL timing and bounded stderr witnesses to the original composed route. Adoption
-must preserve the newer direct RSS expectation; no source lease, runtime or
-acceptance is inferred from this CACHE-only proposal. Real900s TTL/native,
-vendor install/recovery/rollback and official account/canary acceptance remain open.
+The six-path process-controls proposal `d0fb1b8d` was explicitly released by P6
+after the RSS repair and adopted contextually from `6f05ccb8`. Actual source32
+is clean pushed `250a170b`, code `a7c7cc3e`; source custody is RETURNED to P6.
+Actual AST31/TOML/Ruff/format/strict Mypy31 and the original full bounded
+pre-gate are GREEN0. Its selected B18/A1 scope has not run. Delivery `335de0ca`,
+ZIP `3230e97c`/61 members and parent `cf60a585` bind the actual committed bytes.
+The direct RSS expectation stays held. Of386 baseline assertions,383 are AST-exact;
+three closed-control predicates extend admission only for the new internal controls,
+and13 assertions are added. This is disclosed for the same integrated reviewer,
+not described as386 identical assertions. The actual grandchild cleanup, real
+TERM-to-KILL timing and bounded stderr witnesses remain runtime UNRUN. Real900s
+TTL/native, vendor install/recovery/rollback and account/canary acceptance stay open.
 
 P6 has ordinarily joined the seven returned B6 paths from exact `e191dd12`
 into its current `262fd99e` carrier. Its same integrated actual-source review
@@ -106,8 +112,17 @@ window contains241 product functions. Actual `default_registry` was called312
 times with79.73s cumulative; `_adapter_of` was called125424 times with79.58s
 cumulative. These costs overlap and do not establish an unprofiled speed gain.
 The original property/profile/real journal and product bytes remain unchanged.
-Both diagnostic plugins are NEVER MERGE. A bounded test-only reuse of a real
-validated registry is being prepared; no speed repair or later run has passed yet.
+Both diagnostic plugins are NEVER MERGE. Bounded test-only reuse of a real
+validated registry is now actual source `95c6dbe3`, clean pushed docs head
+`8f9a7780`; its exact property byte hash is `c660c930`. Fresh settings, real
+owners/journal/fsync and all30 assertions/examples/sequence logic remain held.
+The unprofiled Linux diagnostic passed2 in34.14s: account call26.99s, runner
+call0.19s and account setup0.11s. Archive `b08df813`, delivery `03b2abd3`, ZIP
+`716f85a0`/27 members and parent `1b448568` verify the result, source and owned
+cleanup. The old54.10s baseline remains; random traces and load are not controlled,
+and about3s remains NOT MET. A separate NEVER-MERGE causal cost control/mutant
+is running; no kill is yet claimed. Durable bootstrap reuse is a CACHE proposal
+and has no shared-fixture lease or later runtime evidence.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

@@ -105,18 +105,24 @@ tool-selected delta; an unchanged input does not receive another historical proo
    updated31 grammar and seven controls passed251 on24aff (overlapping scope).
    Separate NEW
    account property file4 is actual6996b77 with original x86 diagnostic2PASS;
-   dev100 took54.10s, so its existing approximately3s target remains unmet and
-   bounded attribution now identifies312 actual Registry constructions as the
-   dominant profiled cost. Test-only reuse preparation keeps all real validation,
-   journal/fsync, examples and coverage; no speed gain is claimed. Real900s
+   dev100 initially took54.10s. After actual local real-schema reuse95c6dbe3,
+   the same2 properties passed34.14s (account26.99s, runner0.19s); original
+   validation/journal/fsync/examples/coverage remain. Delivery03b2/parent1b448
+   bind the clean result and cleanup. The approximately3s target remains unmet;
+   random traces/load are not controlled. The causal cost pair is NEVER-MERGE;
+   durable bootstrap reuse is still CACHE-only. Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual
    static30/TOML is GREEN, delta8/other23 held, deliveryac06/ZIP8b9e/parentae4c
    verify source31. All custody RETURNED to P6; SAME actual integrated review
    closes source31/current17bf context with zero findings. The real900s/native
-   subject remains UNRUN. R8 process-controls manifestd0fb/parente062 is ready
-   in CACHE; actual adoption must preserve P6's newer direct RSS pin. Protected
-   projection findings still prevent whole qualifying gates/native acceptance.
+   subject remains UNRUN. R8 is now actual clean pushed250a170b/codea7c7cc3e,
+   source32 RETURNED to P6, preserving its direct RSS pin. Actual static31/TOML
+   and original full bounded pre-gate are GREEN0; selected B18/A1 are UNRUN.
+   Delivery335de0ca/ZIP3230e97c61/parentcf60a585 verify source and proofs.
+   Three disclosed closed-control predicates extend383 otherwise exact baseline
+   assertions; the same integrated reviewer and actual runtime remain pending.
+   Protected projection findings still prevent whole gates/native acceptance.
    None is full26/native/B6 or phase acceptance.
 6. DONE: P7 OpenMausBot scoped reference disposition is reconciled against exact6680;
    current source/control/license anchors, useful quota proof and killed mutant

@@ -44,6 +44,8 @@
 
 ## P6 current owner actions — 2026-11-25
 
+- **PUBLIC-OKX-CORRECTIVE-CUT-FCAC753-20261125 / Root / PR219:** Same source reviewC0/7047209 binds exactfcac; full shared x86A50/B1492 GREEN, nativeB sole test3 RUNNING and nativeA follows immutable fcac input. Final4 qualification/merge/corrective deploy remainOPEN. Initial PR218 delivery147c9c55 proves officialEXIT0/all9remoteSHA/sevenactualFLOCKpairs and stored53-file progress; original-history owned worktree archivedc1fb9ffc and removed normally/source5f977 preserved. Corrective diagnostic3 archives/index845255bb preserve REDs and84PASS; source4/branchclaims/other owners remain intact. No current corrected-production or completed-full-history/OI claim.
+
 - **P6-CURRENT-OWNER-ACTIONS-20261125:** Root01a20b61/win-naji: clean pushed10c66358/PR217 Draft, code7391. Normal-main static693files: Mypy643/fence0 GREEN, exactly2 protected projection findings (archive96cedc92); no current whole B/A/native pass.
 - **P5 source-owner action required:** release/adopt ONLY two expected=dict(request) lines (patchb08bca43/proof09d85f60); HYG8 six producer/two test regions (cb6c/eef89b, lifetime supplement8c3e); Phase6 keys constant/map6 hunk (af4f/1fa). All concrete packets are ready, all real guards retained; no P6 writer on those protected paths. These requests grant no phase acceptance or deadline change.
 - **Independent P7:** new test_account_properties.py is claimed dbbeb4f0; no overlap with returned P6 source, no duplicate21/55/537. Source ownership and unfinished phase/runtime/deploy obligations remain explicit below.

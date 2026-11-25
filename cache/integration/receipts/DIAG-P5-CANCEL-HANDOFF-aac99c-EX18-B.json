@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B",
+ "label": "DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B",
+  "--",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "before": {
+  "utc": "2026-11-25T22:00:40Z",
+  "head": "aac99c98808153600eaa330195478700c9e1ef5e",
+  "tree": "fa5958c993f57eed54aef12d847b14570f503c94",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "23a6931c981388d19ed546e436e00d06952e0dd4e3890c7050f5e940cb0c5b9f"
+ },
+ "after": {
+  "utc": "2026-11-25T22:03:09Z",
+  "head": "aac99c98808153600eaa330195478700c9e1ef5e",
+  "tree": "fa5958c993f57eed54aef12d847b14570f503c94",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "23a6931c981388d19ed546e436e00d06952e0dd4e3890c7050f5e940cb0c5b9f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 634448
+}

@@ -1,0 +1,88 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T22:22:30.848392+00:00",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "base": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "All actual4 non-doc paths d341..509753, including8eb no-handoff report,0738 original write failure trace,AAC narrowed operation and509 frame-free cancellation chronology. Unchanged d341/Source7/C1 bodies inherited without remap.",
+  "previous_review": {
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-d341dd.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-d341dd.json",
+    "sha256": "eea23e2b01fbfd95545501a38ed12a20a2553c589cff5c3ecceb34a60acdb1ab",
+    "preserved_untouched": true
+  },
+  "actual_non_doc_paths": [
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba",
+      "git_blob": "3405d7b89d7a445436ba223b46885daaf4a3b356"
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "sha256": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+      "git_blob": "cef8d4cbb6f30433222f08a9ebd8bf5c740504a4"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "23bb48c8abd323091d1041090e9beab87b0d2dfd6850a078c84988219f919962",
+      "git_blob": "80b2eb60ac2142d34d1dcff864e860df456931dc"
+    },
+    {
+      "path": "tests/unit/sim/test_venue_core.py",
+      "sha256": "2fbe40413e4370b703a7dade393b0a59ca757e328558c709ab50a7dd52cfe768",
+      "git_blob": "c6de439179fc9cca81c61c0c52b9873739fee518"
+    }
+  ],
+  "source_evidence": {
+    "manifest_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-frame-free-cancel-chronology-20261126\\repair-v1\\manifest.json",
+    "manifest_sha256": "1f09559a624ae78ab27fc88db424df8a65dea22592572c168ffb4cf862b8d604",
+    "adoption_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\frame-free-cancel-chronology-20261126\\adopted-source-proof.json",
+    "adoption_sha256": "e23b3b787857a425f913bca6126ced48e37ac4e883f75b4c99a41921248cfb04",
+    "core_whole_module_inverse_AST_exact": true,
+    "all_existing_venue_core_test_helpers_bodies_assertions_AST_held": true,
+    "only_new_parametrized_test_definitions": [
+      "test_cancel_refuses_clock_rewind_without_changing_any_state",
+      "test_cancel_with_stale_frame_roundtrips_without_running_ready_work"
+    ],
+    "new_case_count": 4
+  },
+  "reviewed_changes": [
+    {
+      "path": "src/trader/sys/service/paper_entry_cancel.py",
+      "assessment": "Retain the actual SystemReport. An absent economic operation now raises ordinary financial-unavailable with original typed status/code/outcome facts; it does not create a cancel result, FULL or OUTCOME. Removing the redundant operation-is-not-None operand is valid after that explicit raising branch. Original Task/target/deadline/loan/finally and actual successful OUTCOME contracts remain."
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "assessment": "Existing scoped monkeypatch fixture captures original dispatch._write once; wrapper forwards identical arguments/deadline and one await on the same Task, returns the exact result, and only prints CANCEL_ENTRY Exception tracebacks before the same bare raise. Context restores the original binding. No Clock, query, task, success predicate, assertion or product authority change."
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "lines": "546-549,722-731,1158-1167",
+      "assessment": "Only an actually active order/NEW conditional reads original validated injected _now once. A time earlier than canonical _last_time refuses before row or engine mutation. Real canceled row.updated_ns and canonical operation _last_time use the same actual instant. Terminal no-op behavior/row identity/status predicates remain. No advance/observe/trigger/matching/frame/liquidity-budget/money/funding/position operation is added."
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "lines": "249-267,1272-1286,1490-1516,1519-1577",
+      "assessment": "Original CoreSnapshot chronology/request scope/model checks and restore remain intact. Last_time describes latest engine operation, not fresh market data; unchanged old frame stays old. Original funding requires explicit current-clock instant/transaction id and settles separately; cancellation does not book or consume funding. Ready work and market facts are not advanced merely to serialize a cancellation."
+    },
+    {
+      "path": "tests/unit/sim/test_venue_core.py",
+      "assessment": "Two parametrized real cases each test normal and conditional cancel. Same stored target row/time, canonical export/restore, stale frame retained, other already-ready order/eligible trigger unchanged with no child/fill/income/position, and whole outside-cancel snapshot equality. Injected-clock rewind asserts whole state unchanged. Uses original simulation core/profile/order/frame constructors, no fake native authority. All old test/helper/assertion ASTs held; no tests run by reviewer."
+    }
+  ],
+  "runtime_and_acceptance_limits": [
+    "Actual AAC original EX18 archive4fec6cac reached real retained economic cancel handoff and failed capture_engine/CoreSnapshot._request because row.updated_ns exceeded old _last_time. Historical failure remains; source repair is not a runtime pass.",
+    "Prior passed RC28/20fresh/filled/recovery/CPC remain source-bound Root evidence; reviewer neither repeats nor promotes them. Root owns new4/failed EX18 and actual official tool-selected affected scope.",
+    "No product/import/runtime/native tests, workflows, new agents, profiler/framework or tracked source edits by reviewer. Only immutable source/constructor reads, Git/hash/stdlib AST checks and own cache report.",
+    "Actual current static/runtime/tool-scope results, native5s with router load, all18 exits, whole qualification/mutations/finaltrain/merge/release/deploy stay Root-owned OPEN until exact evidence. No fake clock/freshness, savings, protective success or whole-phase acceptance inferred."
+  ],
+  "coordination": {
+    "start_sync": "One normal sync attempt; terminal refusal/lock reported separately, no loop/watcher/override",
+    "end_sync": "One normal end sync follows publication; terminal result reported separately"
+  }
+}

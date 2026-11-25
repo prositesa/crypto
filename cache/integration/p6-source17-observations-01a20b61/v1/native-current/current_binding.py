@@ -16,10 +16,11 @@ if TYPE_CHECKING:
 C = Path("C:/Users/NSDAA/CRYPTO")
 A = Path(__file__).resolve().parent
 V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
-HEAD = "1d414df5f003698a85dfcda1c3bab313111f431a"
+HEAD = "02c0f397e9075ca959c5da71d3ee2c9a992db608"
+SNAPSHOT_HEAD = "1d414df5f003698a85dfcda1c3bab313111f431a"
 B626 = "b626eb91cb6e657fea0d9871f1293f17b4a2c55c"
 J7244 = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
-TREE = "af2924f2f666e215fd7a28cd8df388be2be5d21a"
+TREE = "77da5abcfdb61c45e52e76018dcf785663cbec8e"
 PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
 D8 = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
 J4177 = "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e"
@@ -88,7 +89,21 @@ def _verify_joined_paths(
             hashlib.sha256(legacy._git(source, "show", B626 + ":" + name)).hexdigest() == pin,
             "Historical finite-policy/source7 input changed",
         )
-    current_rows = {**historical_rows, **snapshot["source_after_sha256"]}
+    unicode = _pinned(binding["unicode_guard"])
+    adoption = _pinned(binding["unicode_adoption"])
+    _require(
+        unicode["base"] == adoption["base"] == SNAPSHOT_HEAD
+        and adoption["head"] == HEAD
+        and adoption["source_after_sha256"] == unicode["current_sha256"]
+        and adoption["outside3_non_docs_mode_objects_held"] is True
+        and unicode["all_objects_modes_outside_source3_and_owned_docs_held"] is True,
+        "Actual original-domain Unicode source3 context changed",
+    )
+    current_rows = {
+        **historical_rows,
+        **snapshot["source_after_sha256"],
+        **unicode["current_sha256"],
+    }
     _require(
         finite["base"] == diagnostic["base"] == J7244
         and finite["portal_inverse_constants_only_all_other_AST_exact"] is True
@@ -107,12 +122,12 @@ def _verify_joined_paths(
             for name, row in base_tree.items()
             if not name.startswith("docs/") and name not in current_rows
         },
-        "Joined source outside seven actual returned paths changed",
+        "Joined source outside ten actual returned paths changed",
     )
     for name, pin in current_rows.items():
         _require(
             hashlib.sha256((source / name).read_bytes()).hexdigest() == pin,
-            "Current returned source7 changed",
+            "Current returned source7 plus Unicode3 changed",
         )
 
 
@@ -317,22 +332,21 @@ def _verify_current_qualification(
     text = stdout.decode("utf-8")
     _require(
         result["head"] == HEAD
-        and result["base"] == B626
+        and result["base"] == SNAPSHOT_HEAD
         and result["before"]["tree"] == before["tree"]
-        and result["leg"] == "B"
+        and result["leg"] == "A"
         and result["target"] == "x86"
         and result["required"] == binding["current_required"]
         and result["exit"] == result["pregate_exit"] == 0
-        and result["status"] == "GREEN"
-        and result["leg_launched"] is True
-        and result["gate_exit"] == 0
+        and result["status"] == "NOT_REQUIRED"
+        and result["leg_launched"] is False
         and result["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
         and result["worktree_removed"] is True
         and process["terminal"] is True
         and process["exit"] == 0
         and "PREGATE GREEN (static)." in text
         and q.receipt.selected_scope(text, "B", native=False) == binding["current_B"]
-        and q.receipt.selected_scope(text, "B", native=False) == result["required"]
+        and q.receipt.selected_scope(text, "A", native=False) == result["required"]
         and q.receipt.selected_scope(text, "A", native=False) == binding["current_required_A"]
         and q.receipt.unchanged(result["before"], result["after"]),
         "Actual current original full PG/required A source evidence changed",

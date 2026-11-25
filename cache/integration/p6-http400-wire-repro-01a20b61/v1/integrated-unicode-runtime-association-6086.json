@@ -1,0 +1,335 @@
+{
+  "format": "integrated-review.source-and-runtime-association.v1",
+  "status": "INTEGRATED_SOURCE3_UNICODE_AND_TEST_PORT_CORRECTION_COMPLETE_FINDINGS0",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T22:12:23.455548+00:00",
+  "findings": [],
+  "retained_complete_body_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\integrated-unicode-source-read-ea48.json",
+    "sha256": "ae2a3899417a0207d198b1d7944f16accb1481f2290ccf0d838924ccb5ea72f2",
+    "preserved": true,
+    "body_replay": false
+  },
+  "actual_code_head": "608608284f73bf14027600677718583fda7334bd",
+  "actual_code_tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+  "product_code_head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+  "source3_sha256": {
+    "src/trader_domain/health_wire.py": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123",
+    "tests/unit/service/test_trade_wire.py": "82b5fe60c20e2ebb49bedb6f653c1a910fd70541122013aa7cbc73d2d6f08e09",
+    "tests/unit/dash/test_http_trade.py": "a2bb0cb6ea25739b55aaa57c739698df910992b0780a36c8eba7af5c21030e7a"
+  },
+  "outside3_nonDocs_mode_objects_held_vs_1D414": 2827,
+  "test_only_runtime_finding": {
+    "id": "P6-UNICODE-TLS-FIXTURE-PORT-RANGE",
+    "old_actual_error": "PortalServerHeldError at ServerSettings.__post_init__156 before HTTP",
+    "source_problem": "listener.bind port0 can select an ephemeral port exceeding original allowed49151",
+    "actual_old_selected_port_value": "UNRECORDED; no fabricated failed numericport",
+    "correction": "608608 only bind to original native.PORT8443 plus explicit1024..49151 assertion; same held socket retained through Uvicorn startup",
+    "status": "CLOSED_IN_ACTUAL_SOURCE_AND_ONE_FAILED_SELECTOR",
+    "independent_whole_test_AST_inverse_exact": true,
+    "product_and_nine_wire_control_bytes_held": true,
+    "STATIC1_sha256": "c61ca62dd31528f4ae2836cc947dd72fe13821b1777ff37ef9496b7c769f15d5"
+  },
+  "actual_causal_evidence": {
+    "AF03_original_real_TLS_RED": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\query-control\\FINAL.json",
+      "FINAL_sha256": "f4fe31cb39b17b22ba8638183e0fffc17524bcace7cc45686f308a0184f78a24",
+      "actual_head": "af036e5fc0d9ae09ad8fef0d577f7f2efd033a3e",
+      "actual_tree": "befe0de89a13acc4d6bee2295a84ccfe08324f31",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-HTTP400-QUERY-AF03-X86-20261126.zip",
+      "archive_sha256": "63e984ae484fbb2bd99b915b940b985f3df22f2bfbf095747b222de491f57d81",
+      "CRC_unique_members": 8,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-11-25T21:50:03Z",
+        "head": "af036e5fc0d9ae09ad8fef0d577f7f2efd033a3e",
+        "tree": "befe0de89a13acc4d6bee2295a84ccfe08324f31",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "9a6c934c5b6b0d6c4a3849cc921013b908ffa322ce2167356cf268d163b4cf1e"
+      },
+      "after": {
+        "utc": "2026-11-25T21:51:58Z",
+        "head": "af036e5fc0d9ae09ad8fef0d577f7f2efd033a3e",
+        "tree": "befe0de89a13acc4d6bee2295a84ccfe08324f31",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "9a6c934c5b6b0d6c4a3849cc921013b908ffa322ce2167356cf268d163b4cf1e"
+      },
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11",
+            "kind": "failed",
+            "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+            "lines": [
+              "E   AssertionError"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "Gate_pytest_seconds": 11.7,
+      "owned_frozen_absence_checked": true,
+      "closed_wire_facts": [
+        {
+          "page_phase": {
+            "after_present": true,
+            "body_complete": true,
+            "body_entered": true,
+            "limit_present": true,
+            "page_complete": false,
+            "page_iteration": 30,
+            "page_started": true,
+            "query_complete": false,
+            "query_entered": true,
+            "query_failure_family": "VALIDATION_ERROR",
+            "query_failure_line": 224,
+            "revision_present": true
+          },
+          "security_events": [
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "HOST",
+              "status": 400
+            },
+            {
+              "code": "CLIENT",
+              "status": 403
+            },
+            {
+              "code": "PAIR_REPLAYED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISSING",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISMATCH",
+              "status": 403
+            },
+            {
+              "code": "MALFORMED",
+              "status": 400
+            }
+          ]
+        }
+      ]
+    },
+    "EA48_product_nine_wire_pass_and_fixture_one_fail": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\unicode-control\\FINAL.json",
+      "FINAL_sha256": "e7cb829b8605ab33a30b590769c9b6cbc24a00f399183dff33a9fc44ebbc4d3b",
+      "actual_head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+      "actual_tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-UNICODE-WIRE-EA48-X86-20261126.zip",
+      "archive_sha256": "9b0e715c2cb5f441b44b41428eff17e73698fa7e0b46f34524d58de4c0717832",
+      "CRC_unique_members": 8,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-11-25T22:04:26Z",
+        "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+        "tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "83ab91f7664be718958e8ab211c667738814a691af5f2552701e22170e6421bb"
+      },
+      "after": {
+        "utc": "2026-11-25T22:06:04Z",
+        "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+        "tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "83ab91f7664be718958e8ab211c667738814a691af5f2552701e22170e6421bb"
+      },
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 9
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11",
+            "kind": "failed",
+            "fingerprint": "2879ea5c6286a9f3a91439671a8309d53ce374b6133b8b344b53a0ce38594d67",
+            "lines": [
+              "E   trader_dash.server.PortalServerHeldError: PORTAL_SERVER_HELD"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "Gate_pytest_seconds": 9.9,
+      "owned_frozen_absence_checked": true,
+      "closed_wire_facts": []
+    },
+    "6086_corrected_real_TLS_failed_selector_only_GREEN": {
+      "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\listener-control\\FINAL.json",
+      "FINAL_sha256": "a8461d14f5c64d40669ce920ed1f51eaa88d437dcb584671e68cefa7cc4f8d55",
+      "actual_head": "608608284f73bf14027600677718583fda7334bd",
+      "actual_tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-UNICODE-TLS-6086-X86-20261126.zip",
+      "archive_sha256": "fda3e7c3b3ea26b699d8a9fc5fa0fcda96502b364207429b51f944026c746d77",
+      "CRC_unique_members": 8,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-11-25T22:08:33Z",
+        "head": "608608284f73bf14027600677718583fda7334bd",
+        "tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "e6d1ecfaddcb9af38c3ef15a5cb508e88affff45989d491ec6b933426c919461"
+      },
+      "after": {
+        "utc": "2026-11-25T22:10:26Z",
+        "head": "608608284f73bf14027600677718583fda7334bd",
+        "tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "e6d1ecfaddcb9af38c3ef15a5cb508e88affff45989d491ec6b933426c919461"
+      },
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "Gate_pytest_seconds": 10.8,
+      "owned_frozen_absence_checked": true,
+      "closed_wire_facts": [
+        {
+          "page_phase": {
+            "after_present": true,
+            "body_complete": true,
+            "body_entered": true,
+            "limit_present": true,
+            "page_complete": true,
+            "page_iteration": 31,
+            "page_started": true,
+            "query_complete": true,
+            "query_entered": true,
+            "query_failure_family": "UNRECORDED",
+            "query_failure_line": 0,
+            "revision_present": true
+          },
+          "security_events": [
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_UNPAIRED",
+              "status": 403
+            },
+            {
+              "code": "HOST",
+              "status": 400
+            },
+            {
+              "code": "CLIENT",
+              "status": 403
+            },
+            {
+              "code": "PAIR_REPLAYED",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISSING",
+              "status": 403
+            },
+            {
+              "code": "CSRF_MISMATCH",
+              "status": 403
+            }
+          ]
+        }
+      ]
+    },
+    "pytest_seconds": {
+      "AF03": 9.32,
+      "EA48": 7.59,
+      "6086": 8.8
+    },
+    "no_replay_of_nine_passed_cases": true,
+    "no_single_run_GREEN10_claim": true,
+    "mechanism": "same full captured market universe over own-UID real loopbackTLS/h11/httpx2. AF03 query validation failed page30; corrected6086 full31pages/querycomplete with original seven expected auth/security denials and no MALFORMED400.",
+    "not_native_positive": [
+      "UID1002/1003",
+      "PairUnix/FD7",
+      "Root profile",
+      "native timing or installed IMAGE"
+    ]
+  },
+  "original_full_PG_actual": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\UNICODE-PG-RESULT.json",
+    "sha256": "27909a615deecd5b91b428108c928d52ee0f8a55b2439ef5de72d5b2f4ae1b22",
+    "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+    "exit": 0,
+    "before_after_source_tool_held": true,
+    "B14": [
+      "tests/architecture",
+      "tests/integration/service/test_lifecycle.py",
+      "tests/integration/service/test_market_loopback.py",
+      "tests/integration/service/test_socket_linux.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_adminwire.py",
+      "tests/unit/ctl/test_core_client.py",
+      "tests/unit/dash/test_core_market.py",
+      "tests/unit/dash/test_http_healthz.py",
+      "tests/unit/dash/test_http_trade.py",
+      "tests/unit/domain/test_brain_portal_view.py",
+      "tests/unit/service",
+      "tests/unit/sys/power/test_heartbeat.py",
+      "tests/unit/sys/power/test_outage.py"
+    ],
+    "A": [],
+    "whole_B_runtime": "KNOWN_HYG_HOLD_NOT_LAUNCHED",
+    "not_relabelled_fullPG_as6086": true
+  },
+  "build_closure": "All174+348 original2d850 inventory rows mode/blob independently held atEA48;6086 test-only change outside inventory. No rebuild/retag.",
+  "custody_delivery_at_record": {
+    "present": true,
+    "independent_of_source_content_judgement": true,
+    "no_adoption_or_new_lease_inferred": true
+  },
+  "limits": [
+    "One ongoing final integrated-review debt, not a per-slice execution gate.",
+    "RETURN/receiving train association remains when delivered; no unchanged body or runtime replay needed.",
+    "Original native1D414 wholecase remains failed GraphHTTP400 until actual new native evidence; own-UID reproduction does not confer native acceptance.",
+    "No RootONE/installed/phase/finalmerge grant by reviewer."
+  ],
+  "reviewer_operations": [
+    "local immutable Git/AST and actual raw JSON/ZIP metadata reads",
+    "ignored immutable review artifacts only"
+  ],
+  "no_reviewer_tests_target_source_Git_or_sync": true
+}

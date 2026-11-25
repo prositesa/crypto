@@ -1,0 +1,132 @@
+--- a/src/trader_domain/venue_core.py
++++ b/src/trader_domain/venue_core.py
+@@ -722,8 +722,12 @@
+     def cancel(self, order_id: str) -> CoreOrder:
+         row = self.orders[order_id]
+         if row.status in _ACTIVE:
+-            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
++            now = self._now()
++            if now < self._last_time:
++                raise ValueError("synthetic exchange time cannot move backwards")
++            row = replace(row, status=OrderStatus.CANCELED, updated_ns=now)
+             self.orders[order_id] = row
++            self._last_time = now
+         return row
+ 
+     def _post_only_crosses(self, request: OrderRequest) -> bool:
+@@ -1154,8 +1158,12 @@
+     def cancel_conditional(self, algo_id: str) -> CoreAlgo:
+         row = self.algos[algo_id]
+         if row.status is AlgoStatus.NEW:
+-            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=self._now())
++            now = self._now()
++            if now < self._last_time:
++                raise ValueError("synthetic exchange time cannot move backwards")
++            row = replace(row, status=AlgoStatus.CANCELED, updated_ns=now)
+             self.algos[algo_id] = row
++            self._last_time = now
+         return row
+ 
+     def refuse_when_triggered(self, algo_id: str) -> None:
+--- a/tests/unit/sim/test_venue_core.py
++++ b/tests/unit/sim/test_venue_core.py
+@@ -1,5 +1,6 @@
+ """P5 section8 concrete fill and native-money laws; Fraction/literal oracles."""
+ 
++from dataclasses import replace
+ from decimal import Decimal, localcontext
+ from fractions import Fraction
+ from typing import Never
+@@ -1404,3 +1405,92 @@
+         engine.accept(order(supplied, quantity=quantity))
+     assert engine.orders == {}
+     assert engine.quantity == 0
++
++
++@pytest.mark.parametrize("conditional", [False, True])
++def test_cancel_with_stale_frame_roundtrips_without_running_ready_work(
++    *, conditional: bool
++) -> None:
++    p = profile(latency_ns=2_000_000)
++    engine, clock = core(p)
++    engine.observe(frame())
++    target = engine.accept(order(p, price="98", tif=TimeInForce.GTC))
++    target_algo = engine.conditional(
++        _conditional(
++            p, 2, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="110", quantity="1"
++        )
++    )
++    ready = engine.accept(order(p, serial=3))
++    trigger = engine.conditional(
++        _conditional(
++            p, 4, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="95", quantity="1"
++        )
++    )
++    before = engine.export_state()
++    assert target.status is ready.status is OrderStatus.NEW
++    assert target_algo.status is trigger.status is AlgoStatus.NEW
++    clock.advance_ns(p.latency_ns + 1)
++    now = clock.now_utc_ns()
++    assert ready.ready_ns < now
++    assert before.frame is not None
++    assert before.frame.mark_price > D(95)
++    assert before.frame.utc_ns < now
++    if conditional:
++        canceled_algo = engine.cancel_conditional(target_algo.algo_id)
++        assert canceled_algo == replace(target_algo, status=AlgoStatus.CANCELED, updated_ns=now)
++        assert engine.algos[target_algo.algo_id] == canceled_algo
++    else:
++        canceled = engine.cancel(target.order_id)
++        assert canceled == replace(target, status=OrderStatus.CANCELED, updated_ns=now)
++        assert engine.orders[target.order_id] == canceled
++    current = engine.export_state()
++    assert current.last_time_ns == now
++    assert current.frame == before.frame
++    assert engine.orders[ready.order_id] == ready
++    assert engine.algos[trigger.algo_id] == trigger
++    assert trigger.child_order_id is None
++    assert engine.quantity == 0
++    assert not current.fills
++    assert not current.income
++    if conditional:
++        assert current.orders == before.orders
++        assert current.algos[1:] == before.algos[1:]
++    else:
++        assert current.algos == before.algos
++        assert current.orders[1:] == before.orders[1:]
++    # Only the real canceled row and canonical operation instant changed. This
++    # also preserves budget, cash/collateral, funding IDs and native allocation.
++    assert (
++        replace(current, orders=before.orders, algos=before.algos, last_time_ns=before.last_time_ns)
++        == before
++    )
++    restored = VenueCore.restore_snapshot(
++        current, clock, initial_wallet=D(100000), initial_collateral=D(10000), initial_leverage=10
++    )
++    assert restored.export_state() == current
++
++
++@pytest.mark.parametrize("conditional", [False, True])
++def test_cancel_refuses_clock_rewind_without_changing_any_state(*, conditional: bool) -> None:
++    engine, clock = core()
++    engine.observe(frame())
++    target = engine.accept(order(engine.profile, price="98", tif=TimeInForce.GTC))
++    target_algo = engine.conditional(
++        _conditional(
++            engine.profile,
++            2,
++            side=Side.BUY,
++            algo_type=AlgoType.STOP_MARKET,
++            trigger="110",
++            quantity="1",
++        )
++    )
++    before = engine.export_state()
++    clock.step_utc_ns(-1)
++    if conditional:
++        with pytest.raises(ValueError, match="synthetic exchange time cannot move backwards"):
++            engine.cancel_conditional(target_algo.algo_id)
++    else:
++        with pytest.raises(ValueError, match="synthetic exchange time cannot move backwards"):
++            engine.cancel(target.order_id)
++    assert engine.export_state() == before

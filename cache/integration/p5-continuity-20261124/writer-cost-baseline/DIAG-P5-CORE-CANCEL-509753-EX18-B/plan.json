@@ -1,0 +1,59 @@
+{
+  "config": {
+    "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+    "context_reference": "aac99c98808153600eaa330195478700c9e1ef5e",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-509753.json",
+    "review_sha256": "5650278ede3cdf1fef591a7ad850bd885b015fec5f36f2f77eabd4c84a3144db",
+    "review_scope_note": "Actual joined source509 integrated C0; current main already ordinarily merged with all non-documentation bytes identical. Original failed EX18 only; Core4 are included once in separate official tool-selected B15, not optional replay. Prior passed controls retained. This diagnostic is not final phase qualification.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-CORE-CANCEL-509753\\result.json",
+    "expected_source_changes": [
+      "src/trader_domain/venue_core.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/sim/test_venue_core.py"
+    ],
+    "label": "DIAG-P5-CORE-CANCEL-509753-EX18-B",
+    "target": "x86",
+    "nodes": [
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ]
+  },
+  "config_sha256": "e81791f3598476706650e40d0f739bdf87d8cbf30a9134792717a1ff3d00f487",
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "label": "DIAG-P5-CORE-CANCEL-509753-EX18-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T22:25:14Z",
+    "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+    "tree": "49a4e2ea4f3e89ba28f1d45be937baa0b27b7829",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "a613aa6a8a310b71086db9b8c9695d5a5dd0b8783dc252d65b6a834db77ad9ce"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T22:24:55Z",
+    "head": "62eda5448cfdb4b355ae600506affec97eea4243",
+    "tree": "640a85f771de23ed4c4d9487662ed7a8012ef4fd",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "122b5f5b36f3bc408a7d02cae3a5615ef545c98f2501c1c7928c0c478dacf771"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CORE-CANCEL-509753-EX18-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

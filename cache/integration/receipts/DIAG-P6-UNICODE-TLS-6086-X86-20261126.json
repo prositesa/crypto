@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-UNICODE-TLS-6086-X86-20261126",
+ "label": "DIAG-P6-UNICODE-TLS-6086-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-UNICODE-TLS-6086-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T22:08:33Z",
+  "head": "608608284f73bf14027600677718583fda7334bd",
+  "tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "e6d1ecfaddcb9af38c3ef15a5cb508e88affff45989d491ec6b933426c919461"
+ },
+ "after": {
+  "utc": "2026-11-25T22:10:26Z",
+  "head": "608608284f73bf14027600677718583fda7334bd",
+  "tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "e6d1ecfaddcb9af38c3ef15a5cb508e88affff45989d491ec6b933426c919461"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-UNICODE-TLS-6086-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 540900
+}

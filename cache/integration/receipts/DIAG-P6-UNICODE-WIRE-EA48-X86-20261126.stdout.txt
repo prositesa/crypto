@@ -1,0 +1,40 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -s tests/unit/service/test_trade_wire.py::test_trade_unicode_symbols_roundtrip_in_continuation_and_detail tests/unit/service/test_trade_wire.py::test_trade_symbols_preserve_original_domain_validation tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+.........NATIVE_HTTP_WIRE_FACTS {"page_phase":{"after_present":false,"body_complete":false,"body_entered":false,"limit_present":false,"page_complete":false,"page_iteration":0,"page_started":false,"query_complete":false,"query_entered":false,"query_failure_family":"UNRECORDED","query_failure_line":0,"revision_present":false},"security_events":[]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11", "kind": "failed", "fingerprint": "2879ea5c6286a9f3a91439671a8309d53ce374b6133b8b344b53a0ce38594d67", "lines": ["E   trader_dash.server.PortalServerHeldError: PORTAL_SERVER_HELD"]}
+
+=================================== FAILURES ===================================
+__________ test_native_httpx_paired_trade_sequence_over_real_tls_h11 ___________
+tests/unit/dash/test_http_trade.py:370: in test_native_httpx_paired_trade_sequence_over_real_tls_h11
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_trade.py:366: in run
+    await _wire_scenario(tmp_path, monkeypatch, rig, phase, request_entered)
+tests/unit/dash/test_http_trade.py:240: in _wire_scenario
+    settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path, tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+src/trader_dash/server.py:156: in __post_init__
+    _require(
+src/trader_dash/server.py:53: in _require
+    raise PortalServerHeldError
+E   trader_dash.server.PortalServerHeldError: PORTAL_SERVER_HELD
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+1 failed, 9 passed in 7.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T22:04:36.474902+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 233628, "steps": {"snapshot": {"exit": 0, "seconds": 74.5, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11", "kind": "failed", "fingerprint": "2879ea5c6286a9f3a91439671a8309d53ce374b6133b8b344b53a0ce38594d67", "lines": ["E   trader_dash.server.PortalServerHeldError: PORTAL_SERVER_HELD"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+RED DIAG-P6-UNICODE-WIRE-EA48-X86-20261126: pytest-B: 2 finding(s)

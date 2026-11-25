@@ -1,0 +1,99 @@
+{
+  "format": "integrated-review.source-content-retained.v1",
+  "status": "INTEGRATED_SOURCE3_UNICODE_BODY_READ_FINDINGS0_NEW_RUNTIME_ASSOCIATION_PENDING",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T22:07:18.601813+00:00",
+  "findings": [],
+  "actual_head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+  "actual_tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+  "base": "1d414df5f003698a85dfcda1c3bab313111f431a",
+  "source3_sha256": {
+    "src/trader_domain/health_wire.py": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123",
+    "tests/unit/service/test_trade_wire.py": "82b5fe60c20e2ebb49bedb6f653c1a910fd70541122013aa7cbc73d2d6f08e09",
+    "tests/unit/dash/test_http_trade.py": "17d005db21e8f80edd04f80db05cb610920e253f3bdfa49e632d09b0dcb42f38"
+  },
+  "source_context_sha256": "342a1d3b3b8c438cb76bc46d3e87683c23a6bd0889d2ec303531042f5706c3fe",
+  "complete_changed_read": {
+    "production_path": "src/trader_domain/health_wire.py",
+    "production_change": "one import of existing exchange_models.Symbol and SymbolName=Symbol; no other AST change",
+    "whole_module_inverse_AST_independently_verified": true,
+    "authoritative_existing_domain_path": "src/trader_domain/exchange_models.py",
+    "domain_sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+    "domain_rule": "StrictStr with _valid_symbol: nonempty, length<=64, original uppercase equality, printable and no whitespace/control; nonASCII already valid",
+    "wire_consumers": [
+      "SnapshotRequest/SubscribeRequest symbols bounded original tuple",
+      "TradeUniverseRequest.after + original revision-required validator",
+      "TradeDetailRequest.symbol",
+      "MarketRow.symbol + original cross-symbol consistency",
+      "TradeDetailReply.symbol + original detail consistency"
+    ],
+    "preserved": "frame262144, MAX_SYMBOLS, codecs, strict schemas, query byte/field/integer boundaries, revision, pagination, risk/financial/auth/ownership/deadline logic",
+    "import_context": "exchange_models independent of health_wire; existing market_models already imports original domain models; no added cycle",
+    "test_trade_wire": "captured original fapi Unicode plus maximum64character multibyte domain symbol continuation/detail requests and detail-reply roundtrip; missing-revision negatives; empty/lowercase/whitespace/control/65chars/int/bool/bytes reject",
+    "new_real_TLS_test": "full captured native._rig universe over actual own-UID loopback TCP/TLS/h11/httpx2 keepalive+production application/query/wire; original native._page request sequence; real auth/IP/CSRF preceding negative calls",
+    "test_privacy": "only closed phase booleans/page count/query source line/failure family and existing code+status; no raw query/body/cookie or exception-message output",
+    "test_lifetime": "original FUNCTIONAL_JOURNAL_WAIT_MS outer timeout; independent native._retire report/server/listener and hub/data finalizers preserve initiating failure; no native UID/PairUnix/FD7/Root positive claim",
+    "all_preexisting_test_defs_AST_held": true
+  },
+  "actual_before_reproduction": {
+    "head": "af036e5fc0d9ae09ad8fef0d577f7f2efd033a3e",
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\query-control\\FINAL.json",
+    "FINAL_sha256": "f4fe31cb39b17b22ba8638183e0fffc17524bcace7cc45686f308a0184f78a24",
+    "archive_sha256": "63e984ae484fbb2bd99b915b940b985f3df22f2bfbf095747b222de491f57d81",
+    "unique_CRC_members": 8,
+    "actual_report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "skips": {}
+    },
+    "pytest_seconds": 9.32,
+    "actual_phase": {
+      "page_iteration": 30,
+      "query_entered": true,
+      "query_complete": false,
+      "query_failure_family": "VALIDATION_ERROR",
+      "query_failure_line": 224,
+      "page_complete": false
+    },
+    "receipt": "TERMINAL PROVEN_CLEAN_AND_UNCHANGED AF03",
+    "owned_frozen_removed": true,
+    "actual_pass_floor": "zero; genuine RED preserved",
+    "source_context_cursor_metadata": "packet reports position58/8chars/nonASCII; raw query not emitted. Existing domain Symbol accepts valid captured symbols whereas old alias ASCII regex cannot.",
+    "native_root_positive": false
+  },
+  "build_input_closure": {
+    "inventory_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-current-tls-bootstrap-build-01a20b61/v1/artifacts/source-input-inventory.json",
+    "sha256": "83db7b24fb9ffc8cfaf17cc8d65139e7e49b8b8aca65a838bca99370fefd4729",
+    "independently_checked_current_ea48_git_mode_blob_rows": {
+      "build_selected": 174,
+      "selected": 348
+    },
+    "changed_inventory_rows": [],
+    "health_wire_exchange_models_and_tests_in_inventory": false,
+    "existing_actual_build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "no_retag_or_rebuild": true
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-http400-wire-repro-01a20b61\\v1\\STATIC-UNICODE.json",
+    "sha256": "c5d2a79eb33f538af5015e502e6365562b1867fa98423e9ec166e1c3ca80e8cc",
+    "AST_Ruff_format_normalstrictMypy3": "GREEN"
+  },
+  "new_checks": "New Unicode DIAG and current fullPG were pending at initial retained body read; no GREEN or qualification inferred. Old36a9 PG not relabelled to ea48.",
+  "retained_other_integrated_source": "aec6b7a0c5592ac22e6b4f681b38a67956ee2fee385ad649bc8769d9188abb7e; no body replay",
+  "remaining_debt": [
+    "Read actual current new DIAG/fullPG/RETURN/joined context when delivered; associate evidence without repeating this complete source read.",
+    "Wholetrain/current native and phase acceptance remain separate OPEN."
+  ],
+  "limits": [
+    "No per-slice execution gate or RootONE from reviewer.",
+    "No current Root HTTP success, installed IMAGE or native timing claim."
+  ],
+  "reviewer_actions": [
+    "local immutable Git/AST/metadata/actual AF03 ZIP reads",
+    "ignored immutable review JSON only"
+  ],
+  "reviewer_tests_target_source_Git_sync_actions": false
+}

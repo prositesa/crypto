@@ -1,0 +1,101 @@
+[
+  {
+    "path": "src/trader_domain/venue_core.py",
+    "changed_methods": [
+      {
+        "method": "VenueCore.cancel",
+        "one_actual_now_read": true,
+        "rewind_before_mutation": true,
+        "only_new_state_write": "_last_time = same now after actual cancel",
+        "all_old_row_lookup_active_terminal_and_store_logic_AST_held": true
+      },
+      {
+        "method": "VenueCore.cancel_conditional",
+        "one_actual_now_read": true,
+        "rewind_before_mutation": true,
+        "only_new_state_write": "_last_time = same now after actual cancel",
+        "all_old_row_lookup_active_terminal_and_store_logic_AST_held": true
+      }
+    ],
+    "every_other_function_AST_held": true,
+    "unchanged_functions": [
+      "CoreOrder.average_price",
+      "CoreOrder.executed_quantity",
+      "CoreSnapshot.__post_init__",
+      "CoreSnapshot._fill_provenance",
+      "CoreSnapshot._fills",
+      "CoreSnapshot._identity_bounds",
+      "CoreSnapshot._income",
+      "CoreSnapshot._liquidity",
+      "CoreSnapshot._native_flags",
+      "CoreSnapshot._orders",
+      "CoreSnapshot._position",
+      "CoreSnapshot._record_tag",
+      "CoreSnapshot._request",
+      "CoreSnapshot.detached",
+      "LiquidityLevel.__post_init__",
+      "MarketFrame.__post_init__",
+      "VenueCore.__init__",
+      "VenueCore._atomic",
+      "VenueCore._booking",
+      "VenueCore._check_liquidation",
+      "VenueCore._check_request",
+      "VenueCore._close_row",
+      "VenueCore._execute",
+      "VenueCore._fill",
+      "VenueCore._identity",
+      "VenueCore._initial_refusal",
+      "VenueCore._liquidate",
+      "VenueCore._native_fill_allocation",
+      "VenueCore._now",
+      "VenueCore._plan",
+      "VenueCore._post_only_crosses",
+      "VenueCore._reducible",
+      "VenueCore._triggered",
+      "VenueCore._triggers",
+      "VenueCore.accept",
+      "VenueCore.advance",
+      "VenueCore.conditional",
+      "VenueCore.delever",
+      "VenueCore.export_state",
+      "VenueCore.funding",
+      "VenueCore.funding_transaction",
+      "VenueCore.inverse",
+      "VenueCore.liquidation_price",
+      "VenueCore.liquidation_result",
+      "VenueCore.maintenance",
+      "VenueCore.margin_value",
+      "VenueCore.notional",
+      "VenueCore.observe",
+      "VenueCore.observe_mark",
+      "VenueCore.own_orders",
+      "VenueCore.refuse_when_triggered",
+      "VenueCore.restore_snapshot",
+      "VenueCore.revise",
+      "VenueCore.select_native_leverage",
+      "VenueCore.unrealized",
+      "VenueRefusal.__init__",
+      "_gap_flag",
+      "_money",
+      "_time"
+    ]
+  },
+  {
+    "path": "tests/unit/sim/test_venue_core.py",
+    "every_original_test_helper_and_assertion_AST_held": true,
+    "new_parametrized_tests": [
+      "test_cancel_refuses_clock_rewind_without_changing_any_state",
+      "test_cancel_with_stale_frame_roundtrips_without_running_ready_work"
+    ],
+    "new_case_count": 4,
+    "meaningful_oracles": [
+      "Real stored cancel row/status/time",
+      "Canonical export and native restore roundtrip",
+      "Other ready MARKET row unchanged",
+      "Already-eligible conditional trigger unchanged/no child",
+      "Original stale frame retained",
+      "Whole outside-cancel snapshot equality including budget/cash/collateral/position/fills/income/funding IDs/native allocation",
+      "Real injected-clock rewind refusal with whole-state equality"
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+{
+ "label": "DIAG-P6-UNICODE-TLS-6086-X86-20261126",
+ "tested_head": "608608284f73bf14027600677718583fda7334bd",
+ "tested_files": {
+  "tests/unit/dash/test_http_trade.py": "a2bb0cb6ea25739b55aaa57c739698df910992b0780a36c8eba7af5c21030e7a"
+ },
+ "scope": "REAL_OWN_TLS_H11_HTTPX_PAIRED_PAGE_NO_NATIVE_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-UNICODE-TLS-6086-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T22:08:32Z",
+  "head": "608608284f73bf14027600677718583fda7334bd",
+  "tree": "c3ad81c33502e86c4b32f48cd7065fbeee09f080",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "e6d1ecfaddcb9af38c3ef15a5cb508e88affff45989d491ec6b933426c919461"
+ }
+}

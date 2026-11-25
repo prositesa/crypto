@@ -1,0 +1,21 @@
+{
+  "head": "aac99c98808153600eaa330195478700c9e1ef5e",
+  "context_reference": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-d341dd.json",
+  "review_sha256": "eea23e2b01fbfd95545501a38ed12a20a2553c589cff5c3ecceb34a60acdb1ab",
+  "review_scope_note": "Prior actual combinedsource reviewd341/eea23 retained for untouched sources. Rootdirect read smallsource realSystemReport no-handoff branch +narrowedNone proof, sameTask failure-only originalwrite trace fixture; integratedsmall-delta review debt staysOPEN beforemerge under user per-slice review waiver. This diagnostic does NOT falsely claim priorreportreviewsAAC; requiredcurrentfullstaticGREEN. Only remainingfailedEX18; actualRC28/20fresh/filled/recovery/CPC passedreceipts retainedNOToptionalrerun. No native/phase qualification, no retry/clock/deadline/authority change.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-CANCEL-REPORT-CUSTODY-aac99c\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_entry_cancel.py"
+  ],
+  "expected_test_changes": [
+    "tests/sim/campaign_support.py"
+  ],
+  "label": "DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B",
+  "target": "x86",
+  "nodes": [
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "context_reference": "aac99c98808153600eaa330195478700c9e1ef5e",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-509753.json",
+  "review_sha256": "5650278ede3cdf1fef591a7ad850bd885b015fec5f36f2f77eabd4c84a3144db",
+  "review_scope_note": "Actual joined source509 integrated C0; current main already ordinarily merged with all non-documentation bytes identical. Original failed EX18 only; Core4 are included once in separate official tool-selected B15, not optional replay. Prior passed controls retained. This diagnostic is not final phase qualification.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-CORE-CANCEL-509753\\result.json",
+  "expected_source_changes": [
+    "src/trader_domain/venue_core.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/sim/test_venue_core.py"
+  ],
+  "label": "DIAG-P5-CORE-CANCEL-509753-EX18-B",
+  "target": "x86",
+  "nodes": [
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ]
+}

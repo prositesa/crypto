@@ -1,0 +1,153 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id ________
+tests/sim/campaign_support.py:496: in wait_entry_canceled
+    await events.get()
+src/trader/marketdata/events.py:207: in get
+    return await self._feed.get()
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/feeds.py:291: in get
+    await waiter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/sim/test_campaign_ex.py:100: in test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/test_campaign_ex.py:74: in scenario
+    await wait_entry_canceled(case, entry, events, deadline)
+tests/sim/campaign_support.py:487: in wait_entry_canceled
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 95, in observed_write
+    return await original_write(writes, operation, token, command, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/dispatch.py", line 243, in _write
+    return await writes.cancel_order(token, command, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/adapters/paper/venue.py", line 1191, in cancel_order
+    await methods["submit_protection"](
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        source, self, token, request, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 2605, in submit_protection
+    return await paper_entry_cancel.submit_economic(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self, venue, token, request, deadline_ns=deadline_ns
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 616, in submit_economic
+    return await _observe_protection_operation(operation, retained)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_protection_source.py", line 657, in _observe_protection_operation
+    raise outcome.error
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 4004, in _run_economic
+    outcome.value = await paper_entry_cancel.dispatch_economic(operation)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/sys/service/paper_entry_cancel.py", line 627, in dispatch_economic
+    return await _write(
+           ^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/dispatch.py", line 243, in _write
+    return await writes.cancel_order(token, command, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/adapters/paper/venue.py", line 1196, in cancel_order
+    return await self._write(
+           ^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "/work/src/trader/adapters/paper/venue.py", line 1013, in _write
+    saved = await self._persist(
+            ^^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "/work/src/trader/adapters/paper/venue.py", line 615, in _persist
+    engines=tuple(
+            ^^^^^
+  File "/work/src/trader/adapters/paper/venue.py", line 616, in <genexpr>
+    capture_engine(
+    ~~~~~~~~~~~~~~^
+        core,
+        ^^^^^
+    ...<3 lines>...
+        captured_utc_ns=clock.now_utc_ns(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/work/src/trader/adapters/paper/state.py", line 48, in capture_engine
+    snapshot = core.export_state()
+  File "/work/src/trader_domain/venue_core.py", line 1513, in export_state
+    return CoreSnapshot(
+           ~~~~~~~~~~~~^
+        self.profile,
+        ^^^^^^^^^^^^^
+    ...<19 lines>...
+        self.native_allocation,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    ).detached()
+    ^
+  File "<string>", line 19, in __init__
+  File "/work/src/trader_domain/venue_core.py", line 205, in __post_init__
+    self._orders()
+    ~~~~~~~~~~~~^^
+  File "/work/src/trader_domain/venue_core.py", line 321, in _orders
+    self._request(order)
+    ~~~~~~~~~~~~~^^^^^^^
+  File "/work/src/trader_domain/venue_core.py", line 267, in _request
+    raise ValueError("snapshot order time changed")
+ValueError: snapshot order time changed
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 496, in wait_entry_canceled
+    await events.get()
+  File "/work/src/trader/marketdata/events.py", line 207, in get
+    return await self._feed.get()
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/marketdata/feeds.py", line 291, in get
+    await waiter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/tests/sim/campaign_support.py", line 210, in started
+    yield Campaign(initial, bootstrap, service, execution, runtime)
+  File "/work/tests/sim/test_campaign_ex.py", line 74, in scenario
+    await wait_entry_canceled(case, entry, events, deadline)
+  File "/work/tests/sim/campaign_support.py", line 487, in wait_entry_canceled
+    async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+=========================== short test summary info ============================
+FAILED tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+1 failed in 51.83s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T22:00:49.257793+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 317104, "steps": {"snapshot": {"exit": 0, "seconds": 83.7, "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}", "files": 2729, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 54.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id
+RED DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B: pytest-B: 3 finding(s)

@@ -1,0 +1,69 @@
+{
+ "label": "DIAG-P6-UNICODE-WIRE-EA48-X86-20261126",
+ "tested_head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+ "tested_files": {
+  "src/trader_domain/health_wire.py": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123",
+  "tests/unit/service/test_trade_wire.py": "82b5fe60c20e2ebb49bedb6f653c1a910fd70541122013aa7cbc73d2d6f08e09",
+  "tests/unit/dash/test_http_trade.py": "17d005db21e8f80edd04f80db05cb610920e253f3bdfa49e632d09b0dcb42f38"
+ },
+ "scope": "REAL_OWN_TLS_H11_HTTPX_PAIRED_PAGE_NO_NATIVE_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 1,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-UNICODE-WIRE-EA48-X86-20261126",
+  "label": "DIAG-P6-UNICODE-WIRE-EA48-X86-20261126",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-UNICODE-WIRE-EA48-X86-20261126",
+   "--",
+   "-s",
+   "tests/unit/service/test_trade_wire.py::test_trade_unicode_symbols_roundtrip_in_continuation_and_detail",
+   "tests/unit/service/test_trade_wire.py::test_trade_symbols_preserve_original_domain_validation",
+   "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+  ],
+  "before": {
+   "utc": "2026-11-25T22:04:26Z",
+   "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+   "tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "83ab91f7664be718958e8ab211c667738814a691af5f2552701e22170e6421bb"
+  },
+  "after": {
+   "utc": "2026-11-25T22:06:04Z",
+   "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+   "tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "83ab91f7664be718958e8ab211c667738814a691af5f2552701e22170e6421bb"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P6-UNICODE-WIRE-EA48-X86-20261126: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 296124
+ },
+ "after": {
+  "utc": "2026-11-25T22:06:05Z",
+  "head": "ea48a65f292346e5963ac25b0337298dd147a61b",
+  "tree": "6dbd8c8cf2423e2def85cc81cf80de33c6f61b31",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "83ab91f7664be718958e8ab211c667738814a691af5f2552701e22170e6421bb"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-UNICODE-WIRE-EA48-X86-20261126.zip",
+ "archive_sha256": "9b0e715c2cb5f441b44b41428eff17e73698fa7e0b46f34524d58de4c0717832",
+ "archive_members": 8
+}

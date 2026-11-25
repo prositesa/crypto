@@ -1,0 +1,27 @@
+{
+  "decision": "D-P5-FRAME-FREE-CANCEL-CHRONOLOGY-20261126",
+  "actual_failure": "AAC EX18 cancel economic handoff IS reached, then PaperVenue._persist -> capture_engine -> export_state/CoreSnapshot._request rejects row.updated_ns > last_time_ns.",
+  "raw_stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-HANDOFF-aac99c-EX18-B.stdout.txt",
+    "sha256": "6cfb9c196420c5a9055609b6c62e0435f42221c33331b6ad367ebc93d93570a0",
+    "characters": 8207,
+    "markers": [
+      {
+        "needle": "capture_engine",
+        "character_start": 4781,
+        "character_end": 4795,
+        "excerpt": "    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/src/trader/adapters/paper/venue.py\", line 1196, in cancel_order\n    return await self._write(\n           ^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n    )\n    ^\n  File \"/work/src/trader/adapters/paper/venue.py\", line 1013, in _write\n    saved = await self._persist(\n            ^^^^^^^^^^^^^^^^^^^^\n    ...<13 lines>...\n    )\n    ^\n  File \"/work/src/trader/adapters/paper/venue.py\", line 615, in _persist\n    engines=tuple(\n            ^^^^^\n  File \"/work/src/trader/adapters/paper/venue.py\", line 616, in <genexpr>\n    capture_engine(\n    ~~~~~~~~~~~~~~^\n        core,\n        ^^^^^\n    ...<3 lines>...\n        captured_utc_ns=clock.now_utc_ns(),\n        ^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "needle": "ValueError: snapshot order time changed",
+        "character_start": 5749,
+        "character_end": 5788,
+        "excerpt": "ate\n    return CoreSnapshot(\n           ~~~~~~~~~~~~^\n        self.profile,\n        ^^^^^^^^^^^^^\n    ...<19 lines>...\n        self.native_allocation,\n        ^^^^^^^^^^^^^^^^^^^^^^^\n    ).detached()\n    ^\n  File \"<string>\", line 19, in __init__\n  File \"/work/src/trader_domain/venue_core.py\", line 205, in __post_init__\n    self._orders()\n    ~~~~~~~~~~~~^^\n  File \"/work/src/trader_domain/venue_core.py\", line 321, in _orders\n    self._request(order)\n    ~~~~~~~~~~~~~^^^^^^^\n  File \"/work/src/trader_domain/venue_core.py\", line 267, in _request\n    raise ValueError(\"snapshot order time changed\")\nValueError: snapshot order time changed\nTraceback (most recent call last):\n  File \"/work/tests/sim/campaign_support.py\", line 496, in wait_entry_canceled\n    await events.get()\n  "
+      }
+    ]
+  },
+  "archive_sha256": "4fec6cac3833a5688ea771d24a54cf02fff4e88e90b4787f28e11e48450b1e9f",
+  "cause": "Original cancel/cancel_conditional read the actual injected Clock into the canceled row but left canonical engine operation time behind. Earlier _prepare matching had happened to mask that missing clock update.",
+  "fix": "One actual validated _now instant; refuse rewind before replacement; use the same instant for the canceled row and canonical operation time. No advance/observe/matching/trigger/funding/frame or price freshness change, and no snapshot guard relaxation.",
+  "runtime": "UNRUN_BY_AUTHOR. Existing AAC RED remains immutable; Root runs new meaningful cases/original EX18 and original tool-selected affected scope."
+}

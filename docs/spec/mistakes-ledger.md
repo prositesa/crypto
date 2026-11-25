@@ -2922,3 +2922,8 @@ Measured R9 account property remains26.99s (whole two-property34.14s), with orig
 
 
 R10 measured outcome on exacte930 (2026-11-25): original x86 two-property DIAG is2PASS/17.17s, account11.04/setup0.21/runner0.16, archive814efe67 with exactsource/index and ownedcleanup proven. BeforeR9 is34.14/account26.99; randomtrace/load variation prevents controlled performance attribution and the3s target remainsNOT_MET. The source-derived native fsync arithmetic was not observed by this run; its P7-only causal/mutant pair is separately authorized later. Explicitly returned sharedfixture d721 custody toP6; no classmethod alternative adopted.
+
+
+### 2026-11-25 R11: expected read-only consumer, not writer authority
+
+Measured original B19/18f9 has501PASS1FAIL (archive4306): health.py is an existing isinstance V2 reader and lacks admin constructors/ACCOUNT_ACTIVATE/append. One expected-set member adds it; all208 other assertions/whole normalized module and all product/fixture/property inputs stayheld. P6 exact release8f33 and claim7bd2/sync8804 precede source. First candidate apply-check failed because development patchc2a06 used CRLF against LF; preserved without force/ignore/reject. Automated NEW sibling LF+isolated-index apply/inverse guard proves payload8c7 and old39b byte exact. Current static1 isGREEN; lesson82 requires original current tool-selected qualification, not a historical501 plus DIAG union. Root holds DIAG and will decide qualifying scope after fullPG; no extra test or source waiver.

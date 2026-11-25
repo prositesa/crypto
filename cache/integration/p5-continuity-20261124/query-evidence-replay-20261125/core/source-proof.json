@@ -1,0 +1,47 @@
+{
+  "status": "CACHE_SOURCE_PROOF_NOT_RUNTIME_OR_QUALIFICATION",
+  "base": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "root_ack": "d1470061b754748de43d1e698bd344fdd1696f8a",
+  "whole_file_inverses": {
+    "src/trader/store/repos/paper.py": "EXACT_ORIGINAL_BYTES after removing only the stated replay mark and getter plumbing",
+    "src/trader_domain/exec_journal.py": "EXACT_ORIGINAL_BYTES after removing only VenueResult.liquidation_status filter",
+    "tests/unit/execution/test_liquidation_metadata.py": {
+      "all_original_nonimport_module_nodes_ast_held": true,
+      "original_nonimport_nodes_count": 5,
+      "new_tests": [
+        "test_query_note_roundtrip_excludes_only_transient_liquidation_metadata"
+      ],
+      "old_codec_literals_and_permanent_assertions": "UNCHANGED"
+    }
+  },
+  "transient_evidence_cause": {
+    "actual_recorded_failure": "PRIMARY QUERY -> PaperRiskEvent.evidence_bindings -> PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED",
+    "source_guaranteed_difference": "The manual dataclass codec enumerates all fields, including $.result.liquidation_status; VenueResult's typed Field(exclude=True) omits that field even when supplied. Thus default null or supplied status is an extra manual field.",
+    "runtime_full_body_delta": "NOT_CAPTURED; do not claim an observed complete runtime JSON comparison or that no other runtime difference exists",
+    "changed_boundary": "Only the VenueResult liquidation_status dataclass field is excluded; every other _tree/_record_tree branch, money/default field, note_payload call and strict canonical Evidence validator is byte-held.",
+    "new_real_control": "Construct an actual accepted QUERY OrderEvidence containing a filled VenueOrder. Compare complete independent wire fields/money/defaults, then strict Evidence validation plus canonical typed dump equality. Cover absent/default, explicit None, and every supplied LiquidationStatus. This would fail old manual field inclusion; actual old-RED/fixed-GREEN remains Root runtime, UNRUN by author.",
+    "wire_contracts": "EvidenceSource.QUERY.value is Q; Decimal canonical text strips trailing zeroes; actual constructors/Enums were read, no permissive model construction or tolerance."
+  },
+  "verified_predecessor_replay": {
+    "actual_reached_call": "_sync -> _consume -> PAPER_RISK_EVENT_KIND protection-origin branch -> check_system_origin -> check_checkpoint -> _protection_origin_at -> _protection_history_at, before this new Risk row's original verify/effect scope completion",
+    "eligibility": [
+      "Capture only the original _Trust accepted by existing _trusted(writer, entry_fingerprint); nonincremental never registers a replay mark.",
+      "Normal completed _trust has precedence. Otherwise only this synchronous replay's captured _Trust is considered.",
+      "The same actual Writer weakref and fresh actual SELECT total_changes()/PRAGMA data_version fingerprint must still match at the reuse read.",
+      "Current Risk publication must equal the actual journal publication, its event id must equal the already-verified projection head, and _after must cover the requested predecessor limit.",
+      "Only the existing sparse per-dispatch state at or before limit is returned, and any ineligible/error prefix falls back to the original history loop."
+    ],
+    "unverified_future": "A row currently being verified cannot advance this projection: _index_protection_history remains after the original effect-event scope exit. New/partial journal heads that do not match projection head fall back.",
+    "nested_and_lifetime": "No await is introduced. An entry with an existing replay mark discards it, never restores it. finally clears on every return/error; _reset also clears. A nested sync's finally leaves no outer replay mark. Existing successful normal trust may still be used only through its unchanged actual completed-verify/FP/head guards. No assumption that arbitrary reentrancy cannot occur is needed.",
+    "read_contract": "WriterConnection uses SQLite autocommit and read_budget does not pin a snapshot. The fresh reuse-point fingerprint is retained; no snapshot/epoch assumption is added.",
+    "preserved_original_work": "Whole paper inverse proves every original _sync audit.verify/verify_new, _consume row, event/effect verification, _after advancement, projection update, current/parent/financial/footer consistency, own-FULL and error invalidation, _Trust completion, query and read-budget call remains in original order.",
+    "fallbacks": "Nonincremental, changed fingerprint/Writer, unknown SQL, foreign commit/data_version, rollback, mismatched current/projection head, insufficient _after and error prefixes retain the old full physical scan and strict error behavior.",
+    "data_not_authority": "The mark carries the existing actual verified-prefix _Trust only during one synchronous replay. It grants no execution, result, IO, currentness, FULL or budget authority; no cache/nonce/registry/epoch/new fence exists."
+  },
+  "unchanged_companion": {
+    "src/trader/store/repos/paper_protection.py": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+    "src/trader/store/repos/paper_risk.py": "7a60df8b125170b0f5488b611b8b47bbb3c83927c7e343653b95258e8fd0e771",
+    "note": "These are read-only exact current typing/contract shadows, not adoption candidates. No PFS or query_lifecycle edit."
+  },
+  "safety": "All original money/schema/canonical/H5/approval/real resource/Task/Clock/5s6s/FULL/parent/current/foreign/rollback validation remains. No actual speedup/whole acceptance claimed."
+}

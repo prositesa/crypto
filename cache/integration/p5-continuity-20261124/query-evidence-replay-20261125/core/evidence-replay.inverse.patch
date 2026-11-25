@@ -1,0 +1,205 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -711,7 +711,6 @@
+             DispatchKey, list[tuple[int, paper_protection._ProtectionHistory]]
+         ] = {}
+         self._protection_history_head: str | None = None
+-        self._protection_replay_trust: _Trust | None = None
+         self._native_binding_lock = Lock()
+         self._primary_query_deliveries: dict[NativePaperWork, _PrimaryQueryDelivery] = {}
+         self._native_backend: NativePaperBackend | None = None
+@@ -2698,7 +2697,6 @@
+         self._configuration_publication = None
+         self._protection_history = {}
+         self._protection_history_head = None
+-        self._protection_replay_trust = None
+ 
+     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
+         return (scope, *self._financial_scopes)
+@@ -2709,13 +2707,7 @@
+             self._home(writer)
+             requested = {_scope(scope) for scope in scopes}
+             fingerprint = self._fingerprint(writer)
+-            trusted = self._trust
+             incremental = self._trusted(writer, fingerprint)
+-            # Only this original incremental prefix may serve predecessor DATA.
+-            # A nested sync discards, and never restores, an outer replay mark.
+-            self._protection_replay_trust = (
+-                trusted if incremental and self._protection_replay_trust is None else None
+-            )
+             self._trust = None
+             audit = AuditLog(writer, self.owner.clock)
+             if incremental:
+@@ -2741,8 +2733,6 @@
+             if self._risk is not None:
+                 self._risk.invalidate_primary_effect_index()
+             raise
+-        finally:
+-            self._protection_replay_trust = None
+ 
+     def _index_protection_history(
+         self, event: OutboxEvent, publication: PaperRiskPublication
+@@ -2763,9 +2753,8 @@
+         self, writer: WriterConnection, key: DispatchKey, limit: int
+     ) -> paper_protection._ProtectionHistory | None:
+         current, journal = self._risk_publication, self._risk
+-        trust = self._trust if self._trust is not None else self._protection_replay_trust
+         if (
+-            trust is None
++            self._trust is None
+             or current is None
+             or journal is None
+             or current is not journal._publication
+@@ -2779,7 +2768,7 @@
+         if state.error is not None:
+             return None
+         # Autocommit/read_budget does not pin a snapshot. Recheck at the reuse read.
+-        if trust.writer() is not writer or trust.fingerprint != self._fingerprint(writer):
++        if not self._trusted(writer, self._fingerprint(writer)):
+             return None
+         return state
+ 
+--- a/src/trader_domain/exec_journal.py
++++ b/src/trader_domain/exec_journal.py
+@@ -486,11 +486,7 @@
+         return {
+             name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields
+         }
+-    return {
+-        field.name: _tree(getattr(value, field.name), depth + 1)
+-        for field in fields(value)
+-        if not (isinstance(value, VenueResult) and field.name == "liquidation_status")
+-    }
++    return {field.name: _tree(getattr(value, field.name), depth + 1) for field in fields(value)}
+ 
+ 
+ def note_payload(key: DispatchKey, ev: JournalEvidence) -> bytes:
+--- a/tests/unit/execution/test_liquidation_metadata.py
++++ b/tests/unit/execution/test_liquidation_metadata.py
+@@ -5,30 +5,13 @@
+ import pytest
+ from pydantic import TypeAdapter
+ 
+-from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+-from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+-from trader_domain.exec_ids import (
+-    BookLetter,
+-    ClientIdRole,
+-    DispatchKey,
+-    DispatchPurpose,
+-    Ownership,
+-    client_id,
+-)
+-from trader_domain.exec_journal import note_payload
+-from trader_domain.exec_machine import Evidence, EvidenceSource, OrderEvidence, ReadObservation
++from trader_domain.exec_machine import ReadObservation
+ from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_money import LiquidationStatus
+-from trader_domain.venue_models import (
+-    AlgoType,
+-    MarginType,
+-    VenueOrder,
+-    VenuePosition,
+-    VenueResult,
+-    VenueScope,
+-)
++from trader_domain.venue_models import MarginType, VenuePosition, VenueResult, VenueScope
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ 
+@@ -208,92 +191,3 @@
+     assert result.snapshot == position == observation.result.snapshot
+     assert result.liquidation_status is None
+     assert observation.result.liquidation_status is None
+-
+-
+-@pytest.mark.parametrize(
+-    ("supplied", "status"),
+-    [(False, None), (True, None), *((True, status) for status in LiquidationStatus)],
+-)
+-def test_query_note_roundtrip_excludes_only_transient_liquidation_metadata(
+-    status: LiquidationStatus | None, supplied: bool
+-) -> None:
+-    scope = VenueScope(book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+-    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+-    dispatch = DispatchKey("ti_" + "0" * 26, DispatchPurpose.PRIMARY, 0, 0)
+-    identity = client_id(dispatch, ClientIdRole.ENT, BookLetter.PAPER, key.segment, 0)
+-    order = VenueOrder(
+-        scope=scope,
+-        key=key,
+-        family=ContractFamily.CRYPTO_PERPETUAL,
+-        order_id="query-codec-order",
+-        client_id=identity,
+-        side=Side.BUY,
+-        order_type=AlgoType.LIMIT,
+-        status=OrderStatus.FILLED,
+-        quantity=Decimal("0.001"),
+-        executed_quantity=Decimal("0.001"),
+-        price=Decimal(82760),
+-        average_price=Decimal("82759.90"),
+-        tif=TimeInForce.GTC,
+-        good_till_date_ms=None,
+-        reduce_only=False,
+-        update_time_ms=123,
+-        ownership=Ownership.OWN,
+-    )
+-    outcome = ClassifiedOutcome(OutcomeClass.ACCEPTED, "paper:committed_read")
+-    result = (
+-        VenueResult(outcome, order, liquidation_status=status)
+-        if supplied
+-        else VenueResult(outcome, order)
+-    )
+-    evidence = OrderEvidence(EvidenceSource.QUERY, scope, key, order.family, identity, 456, result)
+-    note = loads_strict(note_payload(dispatch, evidence))
+-    assert isinstance(note, dict)
+-    expected = {
+-        "source": "Q",
+-        "scope": {"book": "PAPER", "venue_id": "BINANCE", "segment": "USD_M"},
+-        "key": {"segment": "USD_M", "symbol": "BTCUSDT"},
+-        "family": "CRYPTO_PERPETUAL",
+-        "client_id": identity,
+-        "observed_mono_ns": 456,
+-        "result": {
+-            "outcome": {
+-                "outcome_class": "ACCEPTED",
+-                "rule": "paper:committed_read",
+-                "http_status": None,
+-                "exchange_code": None,
+-                "retry_after_s": None,
+-            },
+-            "snapshot": {
+-                "scope": {"book": "PAPER", "venue_id": "BINANCE", "segment": "USD_M"},
+-                "key": {"segment": "USD_M", "symbol": "BTCUSDT"},
+-                "family": "CRYPTO_PERPETUAL",
+-                "order_id": "query-codec-order",
+-                "client_id": identity,
+-                "side": "BUY",
+-                "order_type": "LIMIT",
+-                "status": "FILLED",
+-                "quantity": "0.001",
+-                "executed_quantity": "0.001",
+-                "price": "82760",
+-                "average_price": "82759.9",
+-                "tif": "GTC",
+-                "good_till_date_ms": None,
+-                "reduce_only": False,
+-                "update_time_ms": 123,
+-                "ownership": "OWN",
+-            },
+-            "native_code": None,
+-        },
+-        "event": None,
+-        "ack_semantics": None,
+-    }
+-    # Literal independent wire fields preserve money/defaults; no schema tolerance.
+-    assert note["evidence"] == expected
+-    raw = canonical_bytes(note["evidence"])
+-    adapter = TypeAdapter[Evidence](Evidence)
+-    decoded = adapter.validate_json(raw, strict=True)
+-    assert isinstance(decoded, OrderEvidence)
+-    assert decoded.result is not None
+-    assert decoded.result.liquidation_status is None
+-    assert canonical_bytes(loads_strict(adapter.dump_json(decoded))) == raw

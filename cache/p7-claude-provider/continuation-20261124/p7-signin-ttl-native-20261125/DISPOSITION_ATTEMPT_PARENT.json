@@ -1,0 +1,55 @@
+{
+  "purpose": "ROOT_ACTUAL_ONE_DISPOSITION_REFUSAL_NOT_NATIVE_TEST",
+  "review_sha256": "b6bdd2d76a9f7fe98d6698d4adb23389f9ddff43b2d6f82f11692413557974e0",
+  "root_decision_sha256": "cf35fd38b4d2c9eb9ba28e4a33ddb76048861e8353ff7a46b7fe354a616e4a9f",
+  "archive_sha256": "62a6204eb5a31c5ca07d4fc7d902e80a13b1b7890c8ebc70fb018b70982d49e9",
+  "CRC_byte_verified_members": 6,
+  "remote_exit": 3,
+  "outer_shell_exit": 1,
+  "source_held": true,
+  "started_utc": "2026-11-25T09:13:52.681087+00:00",
+  "ended_utc": "2026-11-25T09:13:53.142264+00:00",
+  "original_unknowns": [
+    {
+      "pid": 6394,
+      "previous_birth": 32675876,
+      "state": "ABSENT_AT_READ"
+    },
+    {
+      "pid": 6396,
+      "previous_birth": 32675885,
+      "state": "ABSENT_AT_READ"
+    }
+  ],
+  "actual_refusal": {
+    "errno": null,
+    "error_type": "DispositionRefusedError",
+    "facts": {
+      "pgid": 6404,
+      "pid": 6404,
+      "ppid": 69,
+      "reason": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+      "session": 6404,
+      "start_ticks": 33203044,
+      "state": "OBSERVED",
+      "uid": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "failed_phase": "PRECHECK",
+    "namespace_removed": false,
+    "phase": "PARTIAL_OR_REFUSED",
+    "purpose": "FIXED_P7_FAILED_TTL_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+    "uncertainty": "RETENTION_UNCONFIRMED"
+  },
+  "no_effect_milestone_reached": true,
+  "original_INFRA_unchanged": true,
+  "no_extra_target_read_or_retry": true,
+  "secondary_retention_error_exact_reason": "UNRECORDED_NOT_INFERRED",
+  "source_defect_found_offline": "read_record.stat tuple compared to JSON list in public-record guard and marker-retention comparison",
+  "no_case_or_phase_acceptance": true
+}

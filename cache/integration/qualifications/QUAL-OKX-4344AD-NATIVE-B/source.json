@@ -1,0 +1,31 @@
+{
+ "label": "QUAL-OKX-4344AD-NATIVE-B",
+ "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+ "base": "e29cd00d7bd73ebff726339ec1003a06850c1916",
+ "leg": "B",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OKX-4344AD-NATIVE-B",
+ "status": "LEG_RUNNING",
+ "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "owner_pid": 321588,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OKX-4344AD-NATIVE-B\\source.json",
+ "before": {
+  "utc": "2026-11-25T09:12:51Z",
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "tree": "6062985fc6eedeac57ef0be29a61bebcdcc5b7ae",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2527,
+  "tracked_index_sha256": "36ca55d69ce670c78f92e0a7bccb3f2731e17063914167c0fbbe310f1cfd96af"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/architecture",
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ]
+}

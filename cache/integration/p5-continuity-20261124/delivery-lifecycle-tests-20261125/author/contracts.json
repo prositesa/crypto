@@ -1,0 +1,136 @@
+{
+  "fixture": {
+    "off_loop": "delivery_inputs delegates the existing audited strict ConfigRow/history/version_of+1 FJW helper synchronously; no fixture.__wrapped__, Task or thread",
+    "same_objects": "Same original rig/streams/Store, _actual_primary, _live_setting_peer and crossing_peer. No native receipt/lifecycle/loan fabrication.",
+    "settings": "Only original EXEC_GATE_READ_TIMEOUT_MS and EXEC_GATE_WRITE_TIMEOUT_MS audited functional rows; production protection verify_deadline=5s and SYSTEM deadline implementations remain unchanged."
+  },
+  "operation": {
+    "subject": "Original Source.refresh_market task, real TRADE/protect, original delivery bridge/opener and original one receiver read method.",
+    "holds": "Event-based actual operational opener or actual Source-specific _ReceiverQuery read loan; captured originals delegated with unchanged args/results. Every nonmatching role/instance delegates immediately.",
+    "cleanup": "Finally releases the owned gate and joins shielded refresh under FJW. Source.close and Task.cancel are genuine APIs, never mutation of binding/receipt/lifecycle fields. No sleep, retry, clock restamp, monitor/profiler slot or result substitution."
+  },
+  "cases": [
+    {
+      "case": "test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+      "observes": "Original operational registration cannot move startup primary or S9 witness; original _primary_admit_s9 refuses while real operational role OPENING; genuine finish must be READY, physically retired and delivery slot cleared, startup/S9 unchanged.",
+      "regression": "Accidental startup-slot reuse, S9 transfer or retained strong caller slot after READY."
+    },
+    {
+      "case": "test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+      "observes": "While actual read loan is paused, original public startup opener and different-Task re-entry refuse; actual prior role, loan, task and startup/S9 remain; no revoke or join. Then original read/query completes.",
+      "regression": "Cleanup on pre-registration refusal revokes or joins another live role; ambiguous role selection."
+    },
+    {
+      "case": "test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+      "observes": "Cancels actual retained delivery caller, waits actual join entry, proves caller/refresh cannot retire while real opener is held, then requires original CancelledError, FAULTED/revoked/physically reaped role retained, unchanged cursor and raw pending PROTECT_FILL.",
+      "regression": "Cancellation returns before actual child retirement or erases real unresolved raw debt."
+    },
+    {
+      "case": "test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+      "observes": "Calls original close with real read loan held, original quiesce must wait, role is revoked, original read refusal remains exact PAPER_FINANCIAL_SOURCE_CLOSED; then original physical retirement, FAULTED role retained, unchanged cursor and raw pending PROTECT_FILL.",
+      "regression": "close or quiesce omits delivery role/loan, abandons a child or discards unresolved debt."
+    }
+  ],
+  "raw_debt": "Original PaperRepository risk journal primary_effects_pending under original Writer/read budget; no filtered projection, synthetic QUERY, partial completion, extra money formula or ledger mutation. Separate functional assertion read deadline only.",
+  "limitations": [
+    "CACHE static only; Linux runtime outcomes are UNKNOWN.",
+    "Successful READY/busy cases require actual QUERY canonical serialization, whose current producer repair belongs to Core. Do not weaken tests if that upstream dependency fails.",
+    "Source-close or cancellation cleanup may expose an actual existing failure; no acceptance catch, fixture close_error mutation or suppression is added.",
+    "No measured performance, original 5s acceptance or phase credit."
+  ],
+  "read_contracts": {
+    "src/trader/sys/service/paper_financial_source.py": {
+      "whole_file_sha256": "b3ac8464ab71b6ac94d4293b9556af885bcbc7d5f11ad42cff18f47f98545158",
+      "definitions": {
+        "_require_primary_read_loan": {
+          "line": 1731,
+          "sha256": "597a298f29276b9e963697d4dc6155a29fa8317d959b5e70ebb04a2de76445fd"
+        },
+        "finish_primary_stage": {
+          "line": 1862,
+          "sha256": "f691212accca462af65cf09b048ccb6d646558e6fa184bafe0f9dfb017f1de52"
+        },
+        "_primary_admit_s9": {
+          "line": 1946,
+          "sha256": "3a758941b8a0785feadbf5c8e400eecf46ecc3d2d5117a2eff1767c81bfd1f1f"
+        },
+        "_quiesce_primary_stage": {
+          "line": 1985,
+          "sha256": "9ebb98e25340f1c24cb42f1c7517be297af052809d9e5e4f4518f9e340261494"
+        },
+        "_join_primary_query_lifecycle": {
+          "line": 2001,
+          "sha256": "02c43b961a8bbc73896f9ce9378ed4fd1e698af32baa62bccbc3703c542717a2"
+        },
+        "_primary_delivery_query_stage": {
+          "line": 3638,
+          "sha256": "1249f1334fd65f15dd97149a4abb806893618caf671fc531f4f768fe3cb5c1cf"
+        },
+        "_verify_protected_primary_delivery": {
+          "line": 3697,
+          "sha256": "4c20295e3a69d2553795f2eda5d822215549d033e443158bc1bd9366a061f82b"
+        },
+        "_retire_primary_completion": {
+          "line": 3940,
+          "sha256": "a5af4a9e5e3bc0bed698ed617e20b3ab1a453307c782fea3ba63ea7e04fae5af"
+        },
+        "quiesce_economic": {
+          "line": 5801,
+          "sha256": "521d44204374f7d0ac2be273f758bc1abc6763ca1f4440a2d0e2ff37247ca9ff"
+        },
+        "close": {
+          "line": 5826,
+          "sha256": "88916184ad94a6b94e1a060383705350f27ba54e9f4abe9bbbeb537ae11b4c42"
+        }
+      }
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "whole_file_sha256": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5",
+      "definitions": {
+        "_receiver_loan": {
+          "line": 1289,
+          "sha256": "3f408546a0515ec905f40e093eb685277e8a67601ba3e81c687b057e74c6388b"
+        },
+        "_receiver_current": {
+          "line": 1299,
+          "sha256": "250f6042ba130d6c64a655349808245d1455db2cc051181e3cc00dc171db4ad4"
+        },
+        "order_by_client_id": {
+          "line": 1472,
+          "sha256": "ddca2ac482f1623506691c9101b36d45524e1002e918254775b7425251a2e077"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "whole_file_sha256": "f3ea05fd7605817abfe2fee2db1295b0cf0db0fc91fd390df36adaf7ffd1c999",
+      "definitions": {
+        "_actual_primary": {
+          "line": 205,
+          "sha256": "5275ee248c6c38c3bc6f4a1729cae5ab37aff83d1539124053a2519842756e2a"
+        },
+        "_deadline": {
+          "line": 277,
+          "sha256": "dbe576d525adcf36c04eef2f368f29bc3e780ca07aac2d9d5609b550dd95a8b4"
+        }
+      }
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "whole_file_sha256": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+      "definitions": {
+        "_functional_system_source_error_inputs": {
+          "line": 1564,
+          "sha256": "593a283947da4c0464cb0667db12f324d33b5739e18095f58761d6380fbe2f55"
+        }
+      }
+    },
+    "tests/unit/service/native_paper_market_peer.py": {
+      "whole_file_sha256": "c7f75f3a0e80b2f881f4d90e68bef95e03556ed0be0621f4ee28a0f41c89965f",
+      "definitions": {
+        "_cross_for_next_market": {
+          "line": 127,
+          "sha256": "861d4c2b7e99f3aa42023100f25507efcfe30b6ffefe67fc284b3e96b084908a"
+        }
+      }
+    }
+  }
+}

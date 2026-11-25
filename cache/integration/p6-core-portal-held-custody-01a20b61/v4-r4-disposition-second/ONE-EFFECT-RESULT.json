@@ -1,0 +1,99 @@
+{
+  "status": "ROOT_EXECUTED_ONE_R4_EFFECT_REFUSED_FIRST_GUARD_BEFORE_RESOURCE_EFFECTS_TARGET_HELD",
+  "executed_by": "ParentRoot exactlyonce underNEW72808grant; childdidnotrepeat",
+  "operation": {
+    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T09:14:42.912280+00:00",
+    "ended_utc": "2026-11-25T09:14:43.475773+00:00",
+    "exit": 1,
+    "source_held": true,
+    "program_sha256": "6119f2553b7e28705c18f0efaa09d70ca56e24929ecfdbd3d4b2bef5dfa32f65",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "host_invocation": {
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r4-disposition-second\\retire_once.py",
+      "--execute"
+    ],
+    "actual_exit": 1,
+    "root_new_decision_sha256": "72808ac90301e7842dfb4fec21f47a3ed098f6f490931ea6ca54f489f89ebcd9",
+    "invocation_count": 1
+  },
+  "actual_native_rows": [
+    {
+      "observation_only": true,
+      "owner_birth": 31614909,
+      "phase": "UNRESOLVED_ROOT_LIFETIME_AT_READ",
+      "process": {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5665,
+        "pid": 5665,
+        "pidfd_terminal": false,
+        "ppid": 69,
+        "session": 5665,
+        "start_ticks": 33208068,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+    },
+    {
+      "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+      "error_type": "ValueError",
+      "failed_phase": "PRECHECK",
+      "namespace_removed": false,
+      "phase": "PARTIAL_OR_REFUSED",
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+      "uncertainty": "PRESENT"
+    }
+  ],
+  "archive": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P6-CORE-PORTAL-E694-R4-20261125.zip",
+    "sha256": "3162cd73067bb846cddbac5eeafea9a4fac583ec5f4d4cbcb50e37a3a68b1277"
+  },
+  "CRC_unique_members": 6,
+  "all_workflow_bytes_equal_archive": true,
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "source_tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+  "source_held": true,
+  "actual_rejected_root": {
+    "gid": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pgid": 5665,
+    "pid": 5665,
+    "pidfd_terminal": false,
+    "ppid": 69,
+    "session": 5665,
+    "start_ticks": 33208068,
+    "uid": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "resource_prefix_DATA_or_namespace_effects_bythisinvocation": "NONE_sourcefirstguardbeforeALL_PREFLIGHT",
+  "native_reported_uncertainty": "PRESENT",
+  "post_refusal_external_resource_metadata": "UNOBSERVED_noextraSSH",
+  "retry_signals_or_new_read_bychild": false,
+  "root_classifier_or_whitelist_changed": false
+}

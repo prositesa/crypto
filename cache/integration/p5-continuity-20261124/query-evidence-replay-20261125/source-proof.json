@@ -1,0 +1,30 @@
+{
+  "base": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "before": "d1470061b754748de43d1e698bd344fdd1696f8a",
+  "head": "39cced2b2ec316cbbcd2ede5b62a9a5381f42c41",
+  "clean": true,
+  "paths": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "base_sha256": "231641be2d87b3b7de9e5361edb36c79736b6fa26cc0f1009cd9ef3a7c99980b",
+      "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465"
+    },
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "base_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+    },
+    {
+      "path": "tests/unit/execution/test_liquidation_metadata.py",
+      "base_sha256": "d35fe8b1102ce68021b9f5ee6c3f675edff52c4e78958aaeff1ac7d3169b615b",
+      "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+    }
+  ],
+  "author_manifest_sha256": "0620623d4c85b75f0190c4b508af111fcb268c62212e691775b7220ce69a3f78",
+  "source_ACK": [
+    "P5-QUERY-EVIDENCE-TRANSIENT-EXCLUSION-20261125",
+    "P5-VERIFIED-PREDECESSOR-REPLAY-20261125"
+  ],
+  "independent_review": "OPEN_REQUIRED",
+  "runtime": false
+}

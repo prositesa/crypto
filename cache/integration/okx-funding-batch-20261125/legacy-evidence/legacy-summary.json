@@ -1,0 +1,100 @@
+{
+  "created_utc": "2026-11-25T09:14:06.109240+00:00",
+  "scope": "SUPPLEMENTAL legacy Linux/amd64 regression, no qualification credit; no Git or trackedsource/test edits; no native/production/providerrequest",
+  "runs": [
+    {
+      "label": "venues-legacy-956880684144-20261125-original",
+      "original_suite": true,
+      "producer_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "tests": 153,
+      "unittest_seconds": 50.766,
+      "total_container_orchestration_seconds": 53.68169070011936,
+      "exit": 1,
+      "verdict": "ORIGINAL_RED_152_PASS_1_OBSOLETE_EXPECTATION_FAIL",
+      "warnings_retained": [
+        "........................................................................................................................F............./usr/local/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>"
+      ],
+      "variant": null,
+      "staged_input_hashes": {
+        "venues.py": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+        "start-venues.sh": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+        "restart-venues.sh": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+        "venues.enabled": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+        "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tests/fakes.py": "1d53ca23dd459671761c0a900dda6a99be42622ce1c196ad861f8f8e29fc8202",
+        "tests/test_bybit.py": "d1d0c43153cf10786847f5032bc9ccf6fcb2c83ad4005c34cc7e3d245ae75ac5",
+        "tests/test_core.py": "76519737bed07bf01e0fe2e20bd67cbf2d4f93e50c1e2d4b5f2bb60877b57638",
+        "tests/test_kraken.py": "8933822407c4633432ef4cf82e6c7acbe746d3aeda40ac4d672d371f691fba6a",
+        "tests/test_okx.py": "c26fbb87f5468c49884f07e6abdf34704a892707e4a2665607924f0b882d8dcc",
+        "tests/test_restart_venues.py": "1823473bb392743a6f29beebbeff503c4b185fce0070f43bb86063fb9c908bfa",
+        "tests/test_start_venues.py": "8e4201f1075cc49d47a5a3ed7b01186472e42f8042bda435a71c3bfe73eb37aa"
+      },
+      "container_id": "32198a6e067ffcbd6b52ee91efaca1877d474b26f5bbd34b4c205506131003fb",
+      "container_removed_actual_absence": true,
+      "stage_removed": true,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\venues-legacy-956880684144-20261125-original.zip",
+      "archive_sha256": "02b4b17b30886d9e8a89d00e0c02268dc8676254983bfecad75feda4d51aa019",
+      "verified_archive_members": 20,
+      "all_input_sources_held_after_archive": true
+    },
+    {
+      "label": "venues-legacy-956880684144-20261125-batch-expectation-variant",
+      "original_suite": false,
+      "producer_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "tests": 153,
+      "unittest_seconds": 54.146,
+      "total_container_orchestration_seconds": 57.68662469997071,
+      "exit": 0,
+      "verdict": "SUPPLEMENTAL_VARIANT_153_PASS_NOT_ORIGINAL_OR_QUALIFICATION",
+      "warnings_retained": [
+        "....................................................................................................................................../usr/local/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>"
+      ],
+      "variant": {
+        "only_byte_replacement": {
+          "old": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [10, 2])",
+          "new": "self.assertEqual([len(p[\"instFamilyList\"].split(\",\")) for p in monthly], [5, 5, 2])"
+        },
+        "original_test_sha256": "c26fbb87f5468c49884f07e6abdf34704a892707e4a2665607924f0b882d8dcc",
+        "variant_test_sha256": "5944720d42e49ee57983a03f92dc8a75965d7190c494b13877c19d6cf78e99f4",
+        "all_other_module_AST_and_bytes_held": true,
+        "original_result_not_relabelled": true
+      },
+      "staged_input_hashes": {
+        "venues.py": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+        "start-venues.sh": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+        "restart-venues.sh": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+        "venues.enabled": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+        "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tests/fakes.py": "1d53ca23dd459671761c0a900dda6a99be42622ce1c196ad861f8f8e29fc8202",
+        "tests/test_bybit.py": "d1d0c43153cf10786847f5032bc9ccf6fcb2c83ad4005c34cc7e3d245ae75ac5",
+        "tests/test_core.py": "76519737bed07bf01e0fe2e20bd67cbf2d4f93e50c1e2d4b5f2bb60877b57638",
+        "tests/test_kraken.py": "8933822407c4633432ef4cf82e6c7acbe746d3aeda40ac4d672d371f691fba6a",
+        "tests/test_okx.py": "5944720d42e49ee57983a03f92dc8a75965d7190c494b13877c19d6cf78e99f4",
+        "tests/test_restart_venues.py": "1823473bb392743a6f29beebbeff503c4b185fce0070f43bb86063fb9c908bfa",
+        "tests/test_start_venues.py": "8e4201f1075cc49d47a5a3ed7b01186472e42f8042bda435a71c3bfe73eb37aa"
+      },
+      "container_id": "54b1800761a1b14c5cff7d127d648f8d5cb58a59fa251840183077c0b64ccc5f",
+      "container_removed_actual_absence": true,
+      "stage_removed": true,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\legacy-evidence\\venues-legacy-956880684144-20261125-batch-expectation-variant.zip",
+      "archive_sha256": "353754ff79c49502fc6482383a550d4bc366cf339833ec97a64776e3ea39cc81",
+      "verified_archive_members": 20,
+      "all_input_sources_held_after_archive": true
+    }
+  ],
+  "paired_input_delta": {
+    "only_differing_file": [
+      "tests/test_okx.py"
+    ],
+    "only_replacement": "obsolete expectedbatch[10,2]->[5,5,2] in one Fetch funding-gap assertion",
+    "all_other_bytes_and_module_AST_held": true
+  },
+  "owned_stages_root_removed": true,
+  "limitations": [
+    "Original suite remains RED; it is not relabelled GREEN.",
+    "Variant changes only a legacy batching expectation and is supplemental; actual external max5behavior belongs to Root trackedTLS/qualification tests.",
+    "Each run retains one legacy unclosedTextIOWrapper ResourceWarning. The original harness does not treat that warning as an error.",
+    "Pinned producer file956880 is associated by exact bytes; this supplemental runner does not queryGit or assert qualifyinghead.",
+    "Original legacy fakes are reused unchanged and have no real provider network; Docker networknone is verified."
+  ]
+}

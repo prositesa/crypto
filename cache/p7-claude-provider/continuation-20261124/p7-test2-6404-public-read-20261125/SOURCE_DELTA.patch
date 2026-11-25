@@ -1,0 +1,288 @@
+--- P7.reviewed364175
++++ P7.fixed6404.readonly
+@@ -14,6 +14,7 @@
+ from typing import TYPE_CHECKING, Any
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
+ 
+     def _native_namespace_view() -> dict[str, Any]: ...
+ 
+@@ -31,6 +32,9 @@
+ PREFIX_COUNT = 3
+ PREFIX_IDENTITY_WIDTH = 2
+ PRIVATE_MODE = 0o700
++TCP_TABLE_BYTES = 262144
++TCP_MIN_COLUMNS = 10
++EXE_LINK_BYTES = 4096
+ ACTOR_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ PREFIXES: tuple[str, ...] = ("/run/brain", "/data/bin", "/home/ai")
+ PREFIX_RECORDS = {
+@@ -506,6 +510,235 @@
+     require(not select.select([timer], [], [], 0)[0], "READ_TIMER")
+ 
+ 
++def numeric_process(row: dict[str, Any]) -> dict[str, Any]:
++    result: dict[str, Any] = {
++        key: row[key]
++        for key in ("state", "pid", "ppid", "pgid", "session", "start_ticks", "pidfd_terminal")
++        if key in row
++    }
++    if "credentials" in row:
++        result["uid"] = row["credentials"]["Uid"][:4]
++        result["gid"] = row["credentials"]["Gid"][:4]
++    return result
++
++
++def _fd_snapshot(
++    directory: int, held: list[int], alive: Callable[[], None]
++) -> dict[str, tuple[int, int, int]]:
++    """Never readlink a descriptor. Only O_PATH/fstat; retain socket paths through table read."""
++    parent = os.open("fd", DIRECTORY, dir_fd=directory)
++    try:
++        names = sorted(os.listdir(parent))  # noqa: PTH208 -- Held proc FD enumeration; no path following.
++        require(len(names) <= PROCESS_LIMIT and all(n.isdecimal() for n in names), "FD_LIMIT")
++        result = {}
++        for name in names:
++            alive()
++            descriptor = os.open(name, os.O_PATH | os.O_CLOEXEC, dir_fd=parent)
++            try:
++                meta = os.fstat(descriptor)
++                result[name] = (meta.st_dev, meta.st_ino, stat.S_IFMT(meta.st_mode))
++                if stat.S_ISSOCK(meta.st_mode):
++                    held.append(descriptor)
++                    descriptor = -1
++            finally:
++                close_all((descriptor,), sys.exception())
++        require(sorted(os.listdir(parent)) == names, "FD_SET_CHANGED")  # noqa: PTH208 -- Same held proc FD, no target paths.
++        return result
++    finally:
++        close_all((parent,), sys.exception())
++
++
++def _bounded_proc_read(descriptor: int, limit: int, alive: Callable[[], None]) -> bytes:
++    result = bytearray()
++    while True:
++        alive()
++        chunk = os.read(descriptor, min(65536, limit + 1 - len(result)))
++        if not chunk:
++            return bytes(result)
++        result.extend(chunk)
++        require(len(result) <= limit, "TCP_TABLE_LIMIT")
++
++
++def _tcp_associations(
++    inodes: set[int], alive: Callable[[], None]
++) -> tuple[dict[str, str], list[dict[str, Any]]]:
++    """Discard all addresses. Output only socket-owned inode/state/local ports22 or22022."""
++    states: dict[str, str] = {}
++    result: list[dict[str, Any]] = []
++    for protocol in ("tcp", "tcp6"):
++        alive()
++        descriptor = -1
++        try:
++            descriptor = os.open(
++                "/proc/net/" + protocol, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
++            )
++            raw = _bounded_proc_read(descriptor, TCP_TABLE_BYTES, alive)
++            for line in raw.splitlines()[1:]:
++                alive()
++                parts = line.split()
++                require(len(parts) >= TCP_MIN_COLUMNS, "TCP_TABLE_ROW")
++                port = int(parts[1].rpartition(b":")[2], 16)
++                inode = int(parts[9])
++                if port in {22, 22022} and inode in inodes:
++                    state = parts[3].decode("ascii")
++                    require(re.fullmatch(r"[0-9A-F]{2}", state), "TCP_STATE")
++                    result.append(
++                        {"protocol": protocol, "local_port": port, "state": state, "inode": inode}
++                    )
++            states[protocol] = "READ_BOUNDED_ADDRESSES_DISCARDED"
++        except OSError as error:
++            states[protocol] = "UNOBSERVED_ERRNO_" + str(error.errno)
++        finally:
++            close_all((descriptor,), sys.exception())
++    return states, result
++
++
++def provenance_metadata(  # noqa: PLR0915 -- One held pidfd/proc/exe/netns metadata lifetime; no actions.
++    pid: int, expected_birth: int | None, *, alive: Callable[[], None]
++) -> dict[str, Any]:
++    """Held pidfd/proc lifetime + exe O_PATH + same-netns socket metadata; never payload."""
++    opened: list[int] = []
++    pidfd = -1
++    before: dict[str, Any] | None = None
++    stage = "PIDFD_AND_PROC"
++    try:
++        alive()
++        pidfd = os.pidfd_open(pid)
++        opened.append(pidfd)
++        directory = os.open(f"/proc/{pid}", DIRECTORY)
++        opened.append(directory)
++        before = process_from_held(pid, pidfd, directory)
++        if before["state"] != "OBSERVED":
++            return {"state": "UNOBSERVED_CHANGED", "pid": pid, "process": numeric_process(before)}
++        if expected_birth is not None and before["start_ticks"] != expected_birth:
++            return {
++                "state": "RECORDED_BIRTH_NOT_PRESENT",
++                "pid": pid,
++                "expected_birth": expected_birth,
++                "process": numeric_process(before),
++                "executable_or_socket_read": False,
++            }
++        alive()
++        stage = "EXECUTABLE_METADATA"
++        link = os.readlink("exe", dir_fd=directory)
++        require(len(os.fsencode(link)) <= EXE_LINK_BYTES, "EXE_LINK_LIMIT")
++        executable = os.open("exe", os.O_PATH | os.O_CLOEXEC, dir_fd=directory)
++        opened.append(executable)
++        exestat = os.fstat(executable)
++        require(stat.S_ISREG(exestat.st_mode), "EXE_NOT_REGULAR")
++        observer_net = os.open("/proc/self/ns/net", os.O_PATH | os.O_CLOEXEC)
++        opened.append(observer_net)
++        target_net = os.open("ns/net", os.O_PATH | os.O_CLOEXEC, dir_fd=directory)
++        opened.append(target_net)
++        observer_meta, target_meta = os.fstat(observer_net), os.fstat(target_net)
++        observer_identity = (observer_meta.st_dev, observer_meta.st_ino)
++        target_identity = (target_meta.st_dev, target_meta.st_ino)
++        network: dict[str, Any] = {
++            "state": "UNOBSERVED_DIFFERENT_NETNS",
++            "observer_netns": observer_identity,
++            "target_netns": target_identity,
++            "socket_associations": [],
++        }
++        if observer_identity == target_identity:
++            stage = "SOCKET_FD_AND_TCP_METADATA"
++            first = _fd_snapshot(directory, opened, alive)
++            socket_inodes = {inode for _, inode, kind in first.values() if kind == stat.S_IFSOCK}
++            tables, associations = _tcp_associations(socket_inodes, alive)
++            second = _fd_snapshot(directory, opened, alive)
++            require(first == second, "FD_SNAPSHOT_CHANGED")
++            network = {
++                "state": "OBSERVED"
++                if all(v == "READ_BOUNDED_ADDRESSES_DISCARDED" for v in tables.values())
++                else "PARTIALLY_OBSERVED",
++                "observer_netns": observer_identity,
++                "target_netns": target_identity,
++                "fd_snapshot_stable": True,
++                "tables": tables,
++                "socket_associations": associations,
++            }
++        alive()
++        stage = "FINAL_PROCESS_EXE_NETNS_RECHECK"
++        check = os.open("exe", os.O_PATH | os.O_CLOEXEC, dir_fd=directory)
++        opened.append(check)
++        check_stat = os.fstat(check)
++        net_check = os.open("ns/net", os.O_PATH | os.O_CLOEXEC, dir_fd=directory)
++        opened.append(net_check)
++        observer_check = os.open("/proc/self/ns/net", os.O_PATH | os.O_CLOEXEC)
++        opened.append(observer_check)
++        after = process_from_held(pid, pidfd, directory)
++        require(
++            after["state"] == "OBSERVED"
++            and all(
++                before[k] == after[k] for k in ("pid", "ppid", "pgid", "session", "start_ticks")
++            ),
++            "PROCESS_CONTEXT_CHANGED",
++        )
++        require(
++            link == os.readlink("exe", dir_fd=directory)
++            and (exestat.st_dev, exestat.st_ino, stat.S_IFMT(exestat.st_mode))
++            == (check_stat.st_dev, check_stat.st_ino, stat.S_IFMT(check_stat.st_mode)),
++            "EXE_CHANGED",
++        )
++        require(
++            (os.fstat(net_check).st_dev, os.fstat(net_check).st_ino) == target_identity
++            and (os.fstat(observer_check).st_dev, os.fstat(observer_check).st_ino)
++            == observer_identity,
++            "NETNS_CHANGED",
++        )
++        alive()
++        return {
++            "state": "OBSERVED_PROVENANCE_METADATA",
++            "pid": pid,
++            "process": numeric_process(after),
++            "executable": {
++                "link": link,
++                "dev": exestat.st_dev,
++                "ino": exestat.st_ino,
++                "type": stat.S_IFMT(exestat.st_mode),
++            },
++            "network": network,
++            "ownership_or_infrastructure_verified": False,
++            "executable_payload_or_privateFDtarget_read": False,
++        }
++    except (ProcessLookupError, FileNotFoundError) as error:
++        return {
++            "state": "ABSENT_AT_READ" if pidfd < 0 else "UNOBSERVED_CHANGED",
++            "pid": pid,
++            "error_type": type(error).__name__,
++            "errno": error.errno,
++            "failed_stage": stage,
++            "process_at_first_read": numeric_process(before) if before is not None else None,
++        }
++    except (OSError, ValueError) as error:
++        return {
++            "state": "UNOBSERVED_CHANGED",
++            "pid": pid,
++            "error_type": type(error).__name__,
++            "errno": getattr(error, "errno", None),
++            "failed_stage": stage,
++            "process_at_first_read": numeric_process(before) if before is not None else None,
++            "reason": str(error) if isinstance(error, ObservationRefusedError) else None,
++        }
++    finally:
++        close_all(tuple(reversed(opened)), sys.exception())
++
++
++def fixed_provenance(alive: Callable[[], None]) -> dict[str, Any]:
++    before = _native_namespace_view()
++    records = {
++        "rejected6404_birth33203044": provenance_metadata(6404, 33203044, alive=alive),
++        "parent69_actual_fresh_birth": provenance_metadata(69, None, alive=alive),
++    }
++    alive()
++    require(_native_namespace_view() == before, "PROVENANCE_NAMESPACE_CHANGED")
++    return {
++        "records": records,
++        "native_namespaces": before,
++        "FLOCK_STATE": "UNOBSERVED_NOT_TAKEN",
++        "classification_or_cleanup_authorized": False,
++    }
++
++
+ def capture() -> dict[str, Any]:  # noqa: PLR0915 -- One fixed read-only FD/timer custody lifetime.
+     require(len(PREFIXES) == PREFIX_COUNT, "FIXED_PREFIX_SCOPE_UNBOUND")
+     require(
+@@ -642,6 +875,21 @@
+         prefixes = {name: stat_leaf(name) for name in PREFIXES}
+         data_parent = stat_leaf("/data")
+         lock = runner_lock()
++        old_namespace = body.get("namespaces", {})
++        same_context = (
++            boot == body.get("boot_id")
++            and namespace["mandatory"] == old_namespace.get("mandatory")
++            and namespace["time_interface"]["state"]
++            == old_namespace.get("time_interface_state_only")
++        )
++        provenance = (
++            fixed_provenance(lambda: active(timer))
++            if same_context
++            else {
++                "state": "UNOBSERVED_RECORDED_BOOT_NAMESPACE_CHANGED",
++                "classification_or_cleanup_authorized": False,
++            }
++        )
+         require(identity(os.fstat(current))[:5] == identity(base)[:5], "NAMESPACE_CHANGED")
+         for parent, name, descriptor in edges:
+             require(
+@@ -668,6 +916,9 @@
+             "observer_ancestor_chain_at_read": observer_chain,
+             "pid1_at_read": pid1,
+             "root_process_ownership": "UNASSESSED_NO_ABSENCE_OR_DISPOSITION_CLAIM",
++            "fixed_two_pid_provenance": provenance,
++            "public_executable_binary_location_may_be_read": True,
++            "argv_env_cwd_privateFDtarget_payload_read": False,
+             "process_census_atomicity": "NONATOMIC_AT_READ_ONLY_UNKNOWN_REMAINS_HOLD",
+             "marker_metadata_only": markers,
+             "unobserved_processes_at_read": unobserved,

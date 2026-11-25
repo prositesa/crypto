@@ -1,0 +1,6 @@
+Static preparation only, no product/native/network execution.
+Initial build_preparation.py failed at host function AST comparison:
+KeyError: 'load'
+Cause: comparison incorrectly indexed native-probe definitions instead of host definitions.
+Correction: define hostdefs from the prepared host text, then compare host function/class ASTs.
+Generated target files had not been executed; the owned preparation files were safely regenerated.

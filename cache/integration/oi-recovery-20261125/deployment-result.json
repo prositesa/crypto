@@ -1,0 +1,31 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "merged_commit": "41a8c5707a3997a47f04f4f3bcf727e7d921acb5",
+  "runtime_sha256": "8b60d9355528a8355778870f1f0bbeb12d9b4aa96d8c794efd388d8de276ca47",
+  "tape_pid": 84,
+  "selected_deploy_order": [
+    "restart_tape_recorder",
+    "tape_recorder"
+  ],
+  "official_command": [
+    "deploy",
+    "--yes",
+    "--only",
+    "restart_tape_recorder",
+    "tape_recorder"
+  ],
+  "code": 0,
+  "lines": [
+    "plan: repo/deploy/router/restart_tape_recorder.py -> trader@172.31.0.2:/data/recorder/restart_tape_recorder.py (0644)",
+    "plan: repo/deploy/router/tape_recorder.py -> trader@172.31.0.2:/data/recorder/tape_recorder.py (0644)",
+    "restart_tape_recorder: deployed to /data/recorder/restart_tape_recorder.py",
+    "tape_recorder: deployed to /data/recorder/tape_recorder.py",
+    "sync win-naji: main at e29cd00d",
+    "code: integrated origin/main e29cd00d; pushed nothing; wip 3; backup 135",
+    "state: up 7793, down 0, conflicts 0, skipped 58852",
+    "router: reachable, drift 5 files",
+    "skipped: 34662 excluded suffix, 9789 possible secret (private key), 7859 possible secret (secret assignment), 5048 FileNotFoundError, 928 excluded directory, 475 secret name, 34 extracted archive copy, 26 unsafe name, 10 too large, 8 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)",
+    "refused 166846 local deletions (more than 100); run sync --allow-deletions to propagate them"
+  ],
+  "official_call_returned": true
+}

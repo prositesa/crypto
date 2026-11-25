@@ -1,0 +1,105 @@
+{
+  "schema": "bounded-independent-effect-workflow-review-v1",
+  "recorded_at_utc": "2026-11-25T09:13:22.256089+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "Same integrated full P6 workflow review; exact bounded R4 fixes and helper extraction extend retained full R3/PRECHECK reads. No new reviewer or unchanged28/13/7/2 replay.",
+  "status": "P6_R4_BOUNDED_EFFECT_WORKFLOW_REVIEW_CLOSED0_NO_EFFECT_GRANT",
+  "findings": [],
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r4-disposition-second\\MANIFEST.json",
+    "sha256": "f1c94f5bb687e6d8ea089b187806cb7e4bfc60be12d048dc977d3477f76fd9d0"
+  },
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "dev_ino": [
+    19,
+    23074372
+  ],
+  "fresh_label": "DISPOSE-P6-CORE-PORTAL-E694-R4-20261125",
+  "file_sha256": {
+    "retire_once.py": "ded58f70be267a97052e45ec320290bbe1a33c4067a06e2ade7f1b0202cd07d6",
+    "native_disposition.py": "d91f0ddd358de511b7646137df9cc4fc1bf345e37771fa368dc05c5715c84b3a",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "p2_selfcheck.py": "aaafb850ae5a0ae4fe2f799d85ddd64fc306ff4a6c0511cc1e18bcd172aaec5d"
+  },
+  "assembled": {
+    "sha256": "6119f2553b7e28705c18f0efaa09d70ca56e24929ecfdbd3d4b2bef5dfa32f65",
+    "bytes": 98243,
+    "original_transport_chars": 30711,
+    "limit": 32000,
+    "verified": "Independent literal source assembly+AST+compression/quoting only; exact6119/98243/30711. No target source import/call/PLAN/SSH or execution."
+  },
+  "closed_source_defects": [
+    {
+      "id": "P6-R4-RESOURCE-TRANSITION",
+      "priority": "P2",
+      "fix": "FixedDisposition.execute invokes arm_namespace_timer(self.timer,self.fast); helper calls original fresh first, then original timerfd_settime_ns(namespace2s). No expired30s renewal or widened budget.",
+      "actual_oracle": "Real same timerfd expiry remains readable and ValueError refuses rearm on d91; mutant480a restores renewal-before-fresh, exact same oracle fails ValueError-not-raised."
+    },
+    {
+      "id": "P6-R4-PARTIAL-OUTPUT-PRIMARY",
+      "priority": "P2",
+      "fix": "PARTIAL_OR_REFUSED output guarded and secondary aggregated with any prior cause on initiating primary; original finally closes real owned FDs, original primary is raised afterwards.",
+      "actual_oracle": "Two actual EBADF exceptions on owned duplicate FDs supply original+prior; real closed-reader pipe produces EPIPE. d91 raises identical EBADF primary after actual FD close and retains prior/EPIPE leaves; mutant480a escapes different BrokenPipe32 instead of originalOSError9."
+    }
+  ],
+  "helper_and_boundary_verification": [
+    "Old run body moved only into internal _run_owned(owner), apart from exactly guarded terminal emit. AST inverse verified mechanically. Public run constructs exactly FixedDisposition(probe,core,namespace,expected) and calls internal helper; no factory/callback selector/new Rootroute/admission interface.",
+    "Numeric ROOTSINCE emission is exact approved7a9 process_projection AST. Predicate/boot/ns/old-owner/unknown-Root checks unchanged; no new classifier, PID whitelist, SSH exemption or guarantee from previous at-read observations.",
+    "All other original class methods and core31a/namespaceea3/probe8a/reconstruction4eab/public19archive6f49 are held. Whole original resource/prefix/DATA ownership, all-parent named/heldFD edges, preflight-before-first-delete, markerLAST/stagingLAST/ownmarker recovery/physical caps/real flock remain retained from actual full read.",
+    "Host ded58 differs from reviewed R3 host0b8 only fresh LABEL. Prior consumed0bbc decision/result is not copied or reused. New invocation remains a distinct Root decision; original fixed664/test/e694/dev19ino23074372 and all source/hash/history/Clock/receipt/archive guards retained."
+  ],
+  "actual_changed_controls": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r4-disposition-second\\CAUSAL-CONTROL-RESULT.json",
+    "result_sha256": "1cf0a9ecc30b5e475ca949726f58671c980bd2d1fe7dad83a5dfaa1bf55b1a52",
+    "oracle_sha256": "aaafb850ae5a0ae4fe2f799d85ddd64fc306ff4a6c0511cc1e18bcd172aaec5d",
+    "fixed": {
+      "archive_sha256": "b76a01c61962c02c313ff9491d44f2047ec0fe7b20cd84340e9cf59ff27fcd5d",
+      "verified_unique_crc_members": 9,
+      "raw": "2PASS0.002s/run0.3, UID1000/x86_64/Python3.14.8, TERMINAL/PROVEN_CLEAN_AND_UNCHANGED/exit0/DIAGNOSTIC at664",
+      "subject_sha256": "d91f0ddd358de511b7646137df9cc4fc1bf345e37771fa368dc05c5715c84b3a"
+    },
+    "never_merge_mutant": {
+      "archive_sha256": "7bd53235858d01aed99138effe32d32bf5cf69e8130112f7b7f79dd4e0275f39",
+      "verified_unique_crc_members": 9,
+      "raw": "2 intended failures0.013s/run0.3, clean terminal exit1; no collection/infra failure. Exact assert at137 ValueError not raised and158 BrokenPipe32 is not OSError9. Same full command argv and unchanged oracle.",
+      "subject_sha256": "480a8394ac6574e436be4b15ba8d51e154c23f7fa407799782fb4b1126641069"
+    },
+    "coverage": "Real ordinary own UID timerfd/regularFD/closedpipe. Actual helper/orchestration path with explicit ordinary duck owner, no native Root constructor/profile/case or fake UID claim. Full raw stdout/summary/receipt archives read and byte/CRC checked; tested inputs matched.",
+    "owned_frozen_removed_reported": true,
+    "owned_containers": []
+  },
+  "static": {
+    "source2_sha256": "1e9d6399367b8b62a9f40c8ecf8aea19a59612aa2c5bff8bd7e44475bf25283c",
+    "test1_sha256": "03f11ff8ae3ba44a2d9eb34015af117d79ef523f1cd3bbfdeaedcc3ac426e072",
+    "actual": "Current source2 and unchanged oracle checks all exit0, AST/Ruff/format/normal strictMypy; first attempt records preserved. No reviewer product test."
+  },
+  "retention_and_correction": {
+    "prior_R3_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-r3-disposition\\independent-workflow-review.json",
+    "prior_R3_review_sha256": "d6654ec3596d736176e6565c7db6df65acc7f1f787e6895cb493c17b9b4215c8",
+    "historical_precision": "Earlier R3 review did not catch these two additional defects; parent found them before any second effect. This R4 record corrects that review gap and does not relabel old source or evidence. Original first invocation refused in initialPRECHECK before prefix/DATA/namespace effects; no invented prior unsafe-effect claim.",
+    "original_refusal_result_sha256": "58b444fce95889fb5ebd5f6226da26ec5b6b51e405f6a9d7bb1a055769afeb5e",
+    "original_refusal_archive_sha256": "b16adf7603a0d05f9ee2322a51d86ca6a9282faa53353208112fd4965ee29286",
+    "approved_numeric_review_sha256": "7a9dcca49d0e2059d73979e351bd6de36b00898073ae23eabffff24efbc29b66",
+    "unchanged_evidence_reuse": {
+      "core28": "816f6100d50be66af5cef8aefb577c9eeddf09ca4375080acfbaf7979e8e9e87",
+      "physical13": "2dfc5d1d6f6b67ac04aff74446827a7d32bc3218ec508b7cf0269913e70eda0c",
+      "projection7": "5da8d876fa9aeebb17e39b075bf41fbc222cd4902ea1d1b17ad1b57b8c1855da",
+      "numeric2": "921e8d8fd336487cd295b5fbc9dd85ee2b79ca3f266dd1f6fe39581f8fe114d0"
+    },
+    "current_facts_boundary": "LatestV5 f341/91c1/4568 are prior at-read external metadata only. They do not replace fresh native global guards or create cleanup authority; R4 has no classifier change."
+  },
+  "limits": {
+    "reviewer_network_native_effect_test_or_cleanup": false,
+    "Root_new_one_effect_grant": false,
+    "case_or_source0_native_or_qualification_or_phase_acceptance": false,
+    "actual_native_guard_budget_timing": "Whole native resource30s/final2s load timing and complete effect are not proved by ordinary controls. Original limits/refusal remain, and actual fresh physical facts/results must be preserved.",
+    "scope": "Only existing failed e694 five recordedbirthprefixes/sameDATA restore/originalnamespaceLAST, never another target or original native GREEN.",
+    "decision": "No open source finding in this exact bounded effect delta. Root separately decides NEW one invocation under existing user authority; prior grant consumed, no automatic retry or future facts/cleanup inferred."
+  },
+  "sync": "No parallel synchronization; parent handles normal shared coordination."
+}

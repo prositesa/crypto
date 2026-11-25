@@ -1,0 +1,12 @@
+GREEN: exact merged public release reuses all four clean shared qualifications and closed review
+START original official sync_state deploy; selected ['restart_tape_recorder', 'tape_recorder'] fresh tape PID 84
+plan: repo/deploy/router/restart_tape_recorder.py -> trader@172.31.0.2:/data/recorder/restart_tape_recorder.py (0644)
+plan: repo/deploy/router/tape_recorder.py -> trader@172.31.0.2:/data/recorder/tape_recorder.py (0644)
+restart_tape_recorder: deployed to /data/recorder/restart_tape_recorder.py
+tape_recorder: deployed to /data/recorder/tape_recorder.py
+sync win-naji: main at e29cd00d
+code: integrated origin/main e29cd00d; pushed nothing; wip 3; backup 135
+state: up 7793, down 0, conflicts 0, skipped 58852
+router: reachable, drift 5 files
+skipped: 34662 excluded suffix, 9789 possible secret (private key), 7859 possible secret (secret assignment), 5048 FileNotFoundError, 928 excluded directory, 475 secret name, 34 extracted archive copy, 26 unsafe name, 10 too large, 8 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)
+refused 166846 local deletions (more than 100); run sync --allow-deletions to propagate them

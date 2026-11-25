@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_actual_metadata_tamper_and_expected_hash_tamper_both_refuse (__main__.JSONStatControls.test_actual_metadata_tamper_and_expected_hash_tamper_both_refuse) ... ok
+test_actual_record_json_roundtrip_before_false_refuses_after_both_pass (__main__.JSONStatControls.test_actual_record_json_roundtrip_before_false_refuses_after_both_pass) ... ok
+test_actual_retention_failure_emits_closed_secondary_keeps_primary (__main__.JSONStatControls.test_actual_retention_failure_emits_closed_secondary_keeps_primary) ... ok
+test_literal_all_fixed_unknown_pids_explicitly_absent (p7_stat_updated_unknown_controls.PreviousUnknownControls.test_literal_all_fixed_unknown_pids_explicitly_absent) ... ok
+test_literal_either_fixed_unknown_present_refuses_numeric_facts (p7_stat_updated_unknown_controls.PreviousUnknownControls.test_literal_either_fixed_unknown_present_refuses_numeric_facts) ... ok
+test_literal_either_fixed_unknown_unobserved_remains_hold (p7_stat_updated_unknown_controls.PreviousUnknownControls.test_literal_either_fixed_unknown_unobserved_remains_hold) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+
+OK
+{"scope": "OWN_UID_REAL_READ_RECORD_JSON_ROUNDTRIP_AND_TAMPER", "actual_uid": 1000, "actual_gid": 1000, "bootstrap_values_are_UNIT_SCHEMA_DATA_not_OS_authority": true, "native_open_process_kernel_or_incident_effect": false}
+{"control": "REAL_METADATA_AND_EXPECTED_HASH_TAMPER", "full_stat_and_hash_checks_refuse": true}
+{"control": "REAL_RECORD_JSON_ROUNDTRIP", "before": {"guard": "PUBLIC_RECORD_CHANGED", "retain_marker": "RETAINED_MARKER_CHANGED"}, "after": {"guard": "PASS", "retain_marker": "PRESENT_VERIFIED"}}
+{"control": "REAL_RETENTION_CLOSED_SECONDARY", "exit": 3, "primary_preserved": true, "prior_cause_preserved": true, "retention_error": {"errno": null, "error_type": "DispositionRefusedError", "reason": "RETAINED_MARKER_CHANGED"}}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T09:20:34.143248+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62376, "steps": {"snapshot": {"exit": 0, "seconds": 84.4, "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}", "files": 2890, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 0.7, "tail": ""}}}
+GREEN DIAG-P7-JSONSTAT6-7376895-X86-20261125: run

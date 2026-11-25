@@ -582,8 +582,8 @@
     "fault": "GO LIVE from uid 1000 in its post-AMENDMENT-5 form: the trader uid 1000 admitted to every core.sock verb (authority verbs included)",
     "kind": "RUN",
     "module": "trader_domain.admin_wire",
-    "anchor": "    return rule is not None and uid != TRADER_UID and uid in rule.peers\n",
-    "replacement": "    return rule is not None and (uid == TRADER_UID or uid in rule.peers)\n",
+    "anchor": "    return type(uid) is int and rule is not None and uid != TRADER_UID and uid in rule.peers\n",
+    "replacement": "    return type(uid) is int and rule is not None and (uid == TRADER_UID or uid in rule.peers)\n",
     "killing": [
       "tests/unit/service/test_admin_api.py::test_a_peer_outside_the_matrix_is_refused_before_any_port",
       "tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader"

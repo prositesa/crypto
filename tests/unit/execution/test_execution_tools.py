@@ -22,8 +22,8 @@ strategy are lost, as the E1/E2 errata record for theirs). Each row names its so
 its killing tests:
 - M5-91 cap not applied: (a) exec_plan._dispatch_price drops the cap term from the BUY price
   (``min(cap, upper, worst)`` becomes ``min(upper, worst)``); (b) tools.check_entry_cap skips
-  its cap comparison. Killed by test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it
-  (a, b) and test_check_entry_cap_refuses_a_request_priced_beyond_its_cap (b).
+  its cap comparison. Killed by test_cap_keeps_limit_bound_when_market_moves_beyond_reference
+  (a) and test_check_entry_cap_refuses_a_request_priced_beyond_its_cap (b).
 - M5-92 TWAP crash re-sends a slice: TwapRunner.run ignores restore_twap after a restart (it
   starts the schedule again). Killed by test_twap_crash_at_cp_t_never_resends_or_reslices.
 - M5-93 failover resends on the backup connection: failover_action treats a SENT row (a write
@@ -608,7 +608,7 @@ def test_market_entry_never_leaves_core_uncapped() -> None:
 
 
 # --- the maximum-slippage cap ---------------------------------------------------------------
-def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:
+def test_cap_keeps_limit_bound_when_market_moves_beyond_reference() -> None:
     tool_rig = rig()
     reference = D(82_000)
     cap = cap_price(Side.BUY, reference, D(15), make_spec())
@@ -623,16 +623,21 @@ def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:
     assert isinstance(planned, DispatchPlan)
     assert planned.request.price == cap < ENTRY
     assert tools.check_entry_cap(planned.request, make_spec(), facts) is None
-    # The hub's best opposite price already beyond the cap: nothing is stored or sent, whole
-    # or sliced.
+    # PRICE-MOVES-LIMIT-ORDERS-20261119: a changed quote does not revoke the
+    # bounded LIMIT. The real venue book is above that limit, so it fills nothing.
     tool_rig.plans.overrides = {"reference_price": reference, "best_opposite": D(82_200)}
     report, _ = submit(tool_rig, 1401)
-    assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
+    assert (report.status, report.code) == (ExecStatus.RECORDED, None)
+    assert report.order_state is OrderState.EXPIRED
+    assert tool_rig.capture.requests[0].price == cap
     sliced, _, _, _ = twap_submit(tool_rig, 1424)
-    assert (sliced.status, sliced.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
-    assert tool_rig.sink.dispatch_state(key) is None
-    assert tool_rig.sink.records == {}
-    assert tool_rig.submits() == []
+    assert (sliced.status, sliced.code) == (ExecStatus.RECORDED, None)
+    assert len(tool_rig.capture.requests) > 1
+    assert all(
+        request.order_type is OrderKind.LIMIT and request.price == cap and request.tif is Tif.IOC
+        for request in tool_rig.capture.requests
+    )
+    assert executed(tool_rig) == 0
 
 
 def test_check_entry_cap_refuses_a_request_priced_beyond_its_cap() -> None:
@@ -645,9 +650,10 @@ def test_check_entry_cap_refuses_a_request_priced_beyond_its_cap() -> None:
     assert tools.check_entry_cap(above, make_spec(), facts) == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
     at_cap = planned.request.model_copy(update={"price": cap})
     assert tools.check_entry_cap(at_cap, make_spec(), replace(facts, best_opposite=cap)) is None
-    assert tools.check_entry_cap(
-        at_cap, make_spec(), replace(facts, best_opposite=cap + D("0.1"))
-    ) == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    assert (
+        tools.check_entry_cap(at_cap, make_spec(), replace(facts, best_opposite=cap + D("0.1")))
+        is None
+    )
     market = planned.request.model_copy(
         update={"order_type": OrderKind.MARKET, "price": None, "tif": None}
     )

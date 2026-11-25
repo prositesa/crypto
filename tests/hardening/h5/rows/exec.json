@@ -390,7 +390,7 @@
     "anchor": "        price = min(cap, upper, worst)\n",
     "replacement": "        price = min(upper, worst)\n",
     "killing": [
-      "tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it"
+      "tests/unit/execution/test_execution_tools.py::test_cap_keeps_limit_bound_when_market_moves_beyond_reference"
     ],
     "note": "E14 owner campaign payload (r6/e14/mutate.py, ADOPTED definitions of the test_execution_tools.py docstring); killing node is the docstring's. Plan row M5-91 split a/b as the docstring does (exec_plan cap term)."
   },
@@ -400,7 +400,7 @@
     "fault": "cap not applied (tools.check_entry_cap skips the cap) (PLAN.md:1596)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price > cap or price > upper or best > cap\n",
+    "anchor": "        beyond = price > cap or price > upper\n",
     "replacement": "        beyond = price > upper\n",
     "killing": [
       "tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap"

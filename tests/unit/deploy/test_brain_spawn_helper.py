@@ -3268,6 +3268,125 @@ async def _b6_read_one(descriptor: int) -> bytes:
         loop.remove_reader(descriptor)
 
 
+_B6_FAILURE_PREFIX = b"B6-WORKER-FAILURE "
+
+
+def _b6_failure_label(value: str, limit: int) -> str:
+    allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-<>"
+    return value if 0 < len(value) <= limit and all(c in allowed for c in value) else "<unknown>"
+
+
+def _b6_write_worker_failure(fd: int, role: str, failure: BaseException) -> None:
+    """Best-effort metadata to an already owned private log, never exception text."""
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600:
+            return
+        frames: list[dict[str, object]] = []
+        tb = failure.__traceback__
+        visited = 0
+        while tb is not None and visited < 16:
+            code = tb.tb_frame.f_code
+            basename = code.co_filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+            frames.append(
+                {
+                    "file": _b6_failure_label(basename, 96),
+                    "function": _b6_failure_label(code.co_name, 96),
+                    "line": tb.tb_lineno,
+                }
+            )
+            tb = tb.tb_next
+            visited += 1
+        number = failure.errno if isinstance(failure, OSError) else None
+        data = {
+            "role": role
+            if role in {"attestd", "runner", "core-cancel", "proc-attacker"}
+            else "unknown",
+            "exception": _b6_failure_label(type(failure).__name__, 64),
+            "errno": number if type(number) is int and -4095 <= number <= 4095 else None,
+            "frames": frames[-4:],
+            "truncated": tb is not None,
+        }
+        payload = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("ascii")
+        if len(payload) > 2048:
+            return
+        packet = b"\n" + _B6_FAILURE_PREFIX + payload + b"\n"
+        offset = 0
+        while offset < len(packet):
+            count = os.write(fd, packet[offset:])
+            if count <= 0:
+                return
+            offset += count
+    except BaseException:  # noqa: BLE001 -- Diagnostic failure must not replace the actual worker error.
+        return
+
+
+def _b6_failure_metadata_valid(value: object, role: str) -> bool:  # noqa: PLR0911 -- Closed metadata schema refuses each invalid shape immediately.
+    if not isinstance(value, dict) or set(value) != {
+        "role",
+        "exception",
+        "errno",
+        "frames",
+        "truncated",
+    }:
+        return False
+    if value["role"] != role or type(value["truncated"]) is not bool:
+        return False
+    label = value["exception"]
+    if not isinstance(label, str) or _b6_failure_label(label, 64) != label:
+        return False
+    number = value["errno"]
+    if number is not None and (type(number) is not int or not -4095 <= number <= 4095):
+        return False
+    frames = value["frames"]
+    if not isinstance(frames, list) or not 1 <= len(frames) <= 4:
+        return False
+    for frame in frames:
+        if not isinstance(frame, dict) or set(frame) != {"file", "function", "line"}:
+            return False
+        for name in ("file", "function"):
+            part = frame[name]
+            if not isinstance(part, str) or _b6_failure_label(part, 96) != part:
+                return False
+        if type(frame["line"]) is not int or not 0 < frame["line"] <= 2**31 - 1:
+            return False
+    return True
+
+
+def _b6_emit_worker_failures(fd: int, role: str, wait_status: int) -> None:
+    """After actual reap, print only bounded validated metadata, never raw logs."""
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600:
+            return
+        size = min(info.st_size, 8192)
+        tail = os.pread(fd, size, info.st_size - size)
+        records: list[object] = []
+        for line in tail.splitlines():
+            if not line.startswith(_B6_FAILURE_PREFIX):
+                continue
+            payload = line[len(_B6_FAILURE_PREFIX) :]
+            if len(payload) > 2048:
+                continue
+            try:
+                value: object = json.loads(payload)
+            except (ValueError, RecursionError):
+                continue
+            if not _b6_failure_metadata_valid(value, role):
+                continue
+            # Canonical readback rejects duplicate fields and non-native JSON spellings.
+            if json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii") != payload:
+                continue
+            records.append(value)
+        bounded = {"role": role, "wait_status": wait_status, "errors": records[-4:]}
+        print(  # noqa: T201 -- Only closed bounded metadata reaches the original Root log.
+            "B6-WORKER-DIAGNOSTIC " + json.dumps(bounded, sort_keys=True, separators=(",", ":")),
+            flush=True,
+        )
+    except (OSError, ValueError, TypeError, RecursionError):
+        return
+
+
 def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/handshake/result/audit lifetime.
     role: str,
     case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
@@ -3318,7 +3437,12 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
         finally:
             if not task.done():
                 task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            completed = await asyncio.gather(task, return_exceptions=True)
+            for failure in completed:
+                if isinstance(failure, BaseException) and not isinstance(
+                    failure, asyncio.CancelledError
+                ):
+                    _b6_write_worker_failure(2, role, failure)
             os.close(finish)
 
     scenario = _b6_scenario(case)
@@ -3456,6 +3580,44 @@ def _b6_worker(  # noqa: C901, PLR0912, PLR0915 -- Fixed original native worker/
         os.close(report)
 
 
+def _b6_worker_child(
+    role: str,
+    case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
+    listener: socket.socket,
+    report: int,
+    proceed: int,
+    finish: int,
+    parent: int,
+) -> None:
+    """The original fork branch exits identically, retaining only safe failure metadata."""
+    identity: tuple[int, int] | None = None
+    status = 1
+    try:
+        try:
+            if case.log_fd is not None:
+                info = os.fstat(case.log_fd)
+                if stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600:
+                    identity = info.st_dev, info.st_ino
+        except BaseException:  # noqa: BLE001 -- Metadata failure must not prevent the original worker.
+            identity = None
+        _b6_worker(role, case, listener, report, proceed, finish, parent)
+        status = 0
+    except BaseException as failure:  # noqa: BLE001 -- Preserve the original nonzero child exit.
+        if identity is not None:
+            for fd in (2, case.log_fd):
+                if fd is None:
+                    continue
+                try:
+                    current = os.fstat(fd)
+                except OSError:
+                    continue
+                if (current.st_dev, current.st_ino) == identity:
+                    _b6_write_worker_failure(fd, role, failure)
+                    break
+    finally:
+        os._exit(status)
+
+
 def _b6_start_worker(
     role: str,
     case: CorpusCase | StatusCase | AdmissionCase | signin_controls.SignInCase,
@@ -3472,12 +3634,7 @@ def _b6_start_worker(
         go_read, go_write = os.pipe2(os.O_CLOEXEC)
         pid = os.fork()
         if pid == 0:
-            status = 1
-            try:
-                _b6_worker(role, case, listener, writer, go_read, finish, parent)
-                status = 0
-            finally:
-                os._exit(status)
+            _b6_worker_child(role, case, listener, writer, go_read, finish, parent)
         closing, writer = writer, -1
         os.close(closing)
         closing, go_read = go_read, -1
@@ -3826,7 +3983,25 @@ def _native_composed_security_case(  # noqa: C901, PLR0912, PLR0915 -- One origi
         ready = select.select([attester[2], attester[1], 3], [], [], None)[0]
         custody._role_active(3)
         assert attester[2] in ready
-        assert os.read(attester[2], 1) == b"L"
+        try:
+            assert os.read(attester[2], 1) == b"L"
+        except BaseException as readiness_error:
+            try:
+                exited = select.select([attester[1], 3], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000)[
+                    0
+                ]
+                custody._role_active(3)
+                if attester[1] in exited:
+                    status = custody._wait(attester[0], 3)
+                    attester[4]["wait_status"] = status
+                    _b6_emit_worker_failures(log_fds["attestd"], "attestd", status)
+                else:
+                    print(  # noqa: T201 -- Fixed exit-uncertainty metadata, never unstable worker logs.
+                        'B6-WORKER-DIAGNOSTIC {"exit":"UNCONFIRMED","role":"attestd"}', flush=True
+                    )
+            except BaseException as secondary:
+                raise readiness_error from secondary
+            raise
         core = None
         if scenario == "S19":
             core_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)

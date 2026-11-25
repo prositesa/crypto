@@ -197,6 +197,12 @@ followed automatically while other ready work continues; it is not a stop reques
    and Root P7 releases the NEW exactc37 test toP6 for actual contextual adoption;
    no P7 source writer remains on source2. The owned mutant worktree is removed
    normally after archived Ruff-cache byte/CRC proof; raw refusals/refs stay.
+   Receiver update: journal2 and independent Defaultsetup5 are now ordinarily
+   joined at CODE33136aab/clean73768959. SAME compositionreview91529f24 closes
+   only the exact7 source composition, with2818 outside non-doc objects held;
+   SOURCE7-DELIVERY0f600011 and originalPG0/B32A2/archive24e6bade are published.
+   Original A1s remain source-bound, not a complete current B+A qualification.
+   Owner HYG beforeproof5baf8776 remains matched on33136 and unadopted.
    Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual

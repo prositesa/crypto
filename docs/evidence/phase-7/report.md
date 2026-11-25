@@ -75,6 +75,16 @@ contextual adoption. No P7 source writer remains on either path. The mutant
 worktree was removed normally after archiving its four owned Ruff-cache files;
 the initial cleanup refusal, raw logs, branch references and source evidence stay.
 
+P6 has now ordinarily adopted the exact journal2 with its separate DefaultCA
+setup5 at CODE `33136aab` (clean docs-only receiver `73768959`). Published
+SOURCE7-DELIVERY `0f600011` and SAME scoped composition review `91529f24` verify
+the seven exact files and2818 held outside non-doc objects/modes, with findings[].
+The original bounded PG is GREEN0/B32/A2, archive `24e6bade`; that is static
+preparation. Original source-bound A1 results remain separate. No whole-current
+qualifying B+A or native acceptance follows from the join. The owner's current
+HYG input proof `5baf8776` confirms the prepared overlay's before contexts still
+match33136; adoption/release by its owner remains outstanding.
+
 Read-only intersection audit `82a519b1`/ZIP5b920431/5CRC members proves B31 reaches
 all HYG8: six producers through the original architecture scan and two tests
 through service. All eight before pins, seven causal ASTs and the hygiene rule

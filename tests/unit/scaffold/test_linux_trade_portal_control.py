@@ -963,17 +963,11 @@ assert Path(tls.__file__).resolve() == root / "tests/unit/dash/test_server_inher
 assert before == (list(tests.__path__), list(tests.unit.__path__))
 print("PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED")
 """
-    stdout, stderr = tmp_path / "imports.stdout.txt", tmp_path / "imports.stderr.txt"
-    with stdout.open("wb") as out, stderr.open("wb") as err:
-        result = subprocess.run(
-            (sys.executable, "-I", "-B", "-c", program, str(root), str(partial)),
-            stdout=out,
-            stderr=err,
-            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-            start_new_session=True,
-            check=False,
-        )
-    assert result.returncode == 0, stderr.read_text(encoding="utf-8")
-    assert stdout.read_text(encoding="utf-8").strip() == (
-        "PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED"
+    from tests.support.owned_subprocess import run_owned  # noqa: PLC0415 -- Test-only runner must not be imported by the native protected helper.
+
+    result = run_owned(
+        (sys.executable, "-I", "-B", "-c", program, str(root), str(partial)),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "PROTECTED_AUXILIARY_IMPORTS_CONFIRMED_NO_ROOT_CONTROLS_CALLED"

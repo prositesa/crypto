@@ -2760,3 +2760,8 @@ The real native first-cover route authenticated existing protection images then 
 ### P5-WRITE-ACK-REQUIRES-THE-ACTUAL-QUERY-PRODUCER-20261125
 
 The real Binance write face intentionally returns accepted with no snapshot; an E19 fixture that fires CP-C from generic UNKNOWN outcome cannot truthfully assert a durable ACK. Hold that original unchanged result, obtain actual matching venue QUERY data through the original TLS reader, commit original OMS ACK from still-SENT, then kill after FULL. Preserve the ACK oracle and disclose that precise observation/kill boundary; do not synthesize snapshots or claim UNKNOWN-to-ACK production Recon. Actual fill-before-protection persistence uses only the surviving exchange fill bytes, original normalizer and native FULL publication. Retain all earlier source-bound passes and run only the changed witnesses before required final qualification.
+
+
+### P5-FIXED-SCHEMA-COMPILERS-ARE-NOT-PARSED-ANSWER-CACHES-20261125
+
+Repeated validation of fixed dataclass schemas rebuilt TypeAdapter compiler objects inside the original timed protection path. Reuse only those fixed compiler objects; every supplied raw payload must still run the identical strict validator, every dump serialize the current value, and every physical/currentness/financial check run unchanged. Prove inverse whole-module AST equality after restoring constructor expressions. Keep dynamic Cover kind selection local and original. Inclusive function CPU measurements do not isolate compiler cost or prove a five-second result; the unchanged actual native protection witness is required.

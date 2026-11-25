@@ -2,7 +2,7 @@
 # Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
 # No arguments requests all seven independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
-# "restart archive PID" retires only the owned history worker; its supervisor reloads it.
+# "restart archive|liquidations PID" retires only that owned worker; its supervisor reloads it.
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
 umask 077
@@ -47,21 +47,22 @@ own_session() {
     [ "$3" = "$$" ] && [ "$4" = "$$" ] || fail 'run MODE requires an owned setsid session'
 }
 
-restart_archive() {
-    private_file "$RUN/archive.restart.lock"
+restart_worker() {
+    private_file "$RUN/$1.restart.lock"
     "$PY" -I -c '
 import contextlib, fcntl, os, select, signal, stat, sys
 from pathlib import Path
 
 recorder, data, run, script = map(Path, sys.argv[1:5])
-raw_pid = sys.argv[5]
-launcher = run / "archive.launcher.lock"
-history = data / "archive/manifests/public-history/history.lock"
+mode, raw_pid = sys.argv[5:7]
+launcher = run / f"{mode}.launcher.lock"
+resource = data / ("archive/manifests/public-history/history.lock" if mode == "archive"
+                   else "tape/public-market/.liquidations.lock")
 
 def holds(pid, path):
     target = path.stat()
     if not stat.S_ISREG(target.st_mode):
-        raise RuntimeError("archive ownership lock is not a regular file")
+        raise RuntimeError(f"{mode} ownership lock is not a regular file")
     for descriptor in (Path("/proc") / str(pid) / "fd").iterdir():
         try:
             opened = descriptor.stat()
@@ -86,15 +87,15 @@ def alive(descriptor):
 
 def restart():
     if not raw_pid.isascii() or not raw_pid.isdecimal() or len(raw_pid) > 10:
-        raise ValueError("a numeric archive worker PID is required")
+        raise ValueError(f"a numeric {mode} worker PID is required")
     worker = int(raw_pid)
     if not 1 < worker < 2**31:
-        raise ValueError("archive worker PID is outside the kernel pid_t range")
-    with (run / "archive.restart.lock").open("a", encoding="utf-8") as request:
+        raise ValueError(f"{mode} worker PID is outside the kernel pid_t range")
+    with (run / f"{mode}.restart.lock").open("a", encoding="utf-8") as request:
         try:
             fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print("public-market archive restart already requested")
+            print(f"public-market {mode} restart already requested")
             return
         with contextlib.ExitStack() as bound:
             worker_fd = os.pidfd_open(worker)
@@ -108,26 +109,29 @@ def restart():
                         b"--root", os.fsencode(data / "archive"), b"--inventory",
                         os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
                         os.fsencode(recorder / "aggTrades-seed-plan.json")]
+            if mode == "liquidations":
+                expected = [b"-I", os.fsencode(recorder / "public_liquidation_recorder.py"),
+                            b"--root", os.fsencode(data / "tape/public-market")]
             if (process.stat().st_uid != os.getuid()
                     or (Path("/proc") / str(parent)).stat().st_uid != os.getuid()
                     or command(worker)[1:] != expected
-                    or command(parent) != [b"/bin/sh", os.fsencode(script), b"run", b"archive"]
+                    or command(parent) != [b"/bin/sh", os.fsencode(script), b"run", os.fsencode(mode)]
                     or fields[1:4] != [str(parent)] * 3
                     or os.getsid(parent) != parent or os.getpgid(parent) != parent
-                    or not holds(worker, history) or not holds(parent, launcher)
+                    or not holds(worker, resource) or not holds(parent, launcher)
                     or not alive(parent_fd) or not alive(worker_fd)):
-                raise RuntimeError("archive worker is outside the owned supervisor session or not ready")
+                raise RuntimeError(f"{mode} worker is outside the owned supervisor session or not ready")
             signal.pidfd_send_signal(worker_fd, signal.SIGTERM)
             if not select.select([worker_fd], [], [], 60)[0]:
-                raise RuntimeError("archive worker did not retire within60seconds; no forced kill")
-            print("public-market archive worker retired; supervisor reloads source")
+                raise RuntimeError(f"{mode} worker did not retire within60seconds; no forced kill")
+            print(f"public-market {mode} worker retired; supervisor reloads source")
 
 try:
     restart()
 except (OSError, ValueError, RuntimeError) as error:
-    print("public-market archive restart refused: " + str(error), file=sys.stderr)
+    print(f"public-market {mode} restart refused: " + str(error), file=sys.stderr)
     raise SystemExit(1) from None
-' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1"
+' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1" "$2"
 }
 
 case ${1:-start} in
@@ -144,8 +148,9 @@ case ${1:-start} in
         exit 0
         ;;
     restart)
-        [ "$#" = 3 ] && [ "$2" = archive ] || fail 'restart supports only archive with its worker PID'
-        restart_archive "$3"
+        [ "$#" = 3 ] || fail 'restart supports only archive|liquidations with its worker PID'
+        case $2 in archive|liquidations) ;; *) fail 'restart supports only archive|liquidations with its worker PID' ;; esac
+        restart_worker "$2" "$3"
         exit "$?"
         ;;
     run)

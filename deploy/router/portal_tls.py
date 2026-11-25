@@ -59,6 +59,22 @@ _VERB: Final = "tls.portal_leaf"
 _SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
 
 
+# Public measurement endpoints, never worker wire fields or production budgets.
+# Transfer entry is an after-fork upper endpoint, not the actual birth instant.
+OBSERVATION_EVENTS: Final = (
+    "worker_launch_entered",
+    "worker_fork_returned_upper",
+    "worker_retirement_requested",
+    "worker_reap_drain_fd_complete",
+    "durable_pair_readback_confirmed",
+    "sealed_bundle_entered",
+    "sealed_bundle_lease_registered",
+    "portal_birth_transfer_entered_upper",
+    "portal_birth_transfer_fd_complete",
+    "owner_close_complete",
+)
+
+
 class PortalTlsError(ValueError):
     """Fixed public refusal, never a private key, CSR or backend details."""
 
@@ -817,6 +833,7 @@ class Owner:
         *,
         operation_timeout_ns: int | None = OPERATION_TIMEOUT_NS,
         retirement_timeout_ns: int | None = RETIREMENT_TIMEOUT_NS,
+        observe: Callable[[str, int], None] | None = None,
     ) -> None:
         if any(
             value is not None and (type(value) is not int or value <= 0)
@@ -836,6 +853,25 @@ class Owner:
         self.spawn_uncertain = False
         self.closed = False
         self.held = "PORTAL_TLS_UNQUALIFIED_BUDGET"
+        self.observe = observe
+        self.observation_failed = False
+
+    def _observe(self, event: str) -> None:
+        """An optional passive read; its failure cannot change lifecycle custody.
+
+        Raw native-clock endpoints include measurement overhead. Missing or failed
+        observations cannot supply a production deadline or an exact child birth.
+        """
+        if self.observe is None:
+            return
+        try:
+            now = self.clock.mono_ns()
+            if type(now) is not int or now < 0:
+                self.observation_failed = True
+                return
+            self.observe(event, now)
+        except BaseException:  # noqa: BLE001 -- Passive telemetry cannot replace a real operation/error.
+            self.observation_failed = True
 
     def qualified(self) -> bool:
         return self.operation_ns is not None and self.retirement_ns is not None
@@ -907,6 +943,7 @@ class Owner:
         # A failed native signal must retain the old generation so the next read
         # retries the original Runtime's reload rather than declaring it complete.
         self.generation, self.info, self.held = generation, info, ""
+        self._observe("durable_pair_readback_confirmed")
         self.supervisor.logs.emit("portal", "TLS SHA256 " + info.sha256, self.clock.mono_ns())
 
     def tick(self, now: int, wall: int, *, stopping: bool) -> None:  # noqa: C901, PLR0911, PLR0912 -- One existing owner progresses or holds before a new birth.
@@ -927,6 +964,7 @@ class Owner:
                         self.unknown()
                         return
                     self.job.retirement_ns = now + self.retirement_ns
+                    self._observe("worker_retirement_requested")
                 if self.clock.mono_ns() >= self.job.retirement_ns:
                     self.unknown()
                     return
@@ -956,6 +994,7 @@ class Owner:
                 operation.deadline_ns,
                 lambda: self.closed or self.supervisor.stopping_at is not None,
             ).remaining()
+            self._observe("worker_launch_entered")
             child = self.kernel._fork_exec(
                 (
                     str(PYTHON),
@@ -972,6 +1011,7 @@ class Owner:
                 track_pidfd=True,
             )
             operation.child = child
+            self._observe("worker_fork_returned_upper")
             self.supervisor.selector.register(child.log_fd, selectors.EVENT_READ, self)
             operation.registered = True
         except BaseException as failure:
@@ -1058,6 +1098,7 @@ class Owner:
                 self.unknown()
                 return
             operation.retirement_ns = now + self.retirement_ns
+            self._observe("worker_retirement_requested")
         if operation.retirement_ns is not None and self.clock.mono_ns() >= operation.retirement_ns:
             self.unknown()
             return
@@ -1102,6 +1143,7 @@ class Owner:
             operation.cleanup_failed = True
             self.unknown()
             return
+        self._observe("worker_reap_drain_fd_complete")
         success = not operation.failed and os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0
         self.job = None
         if success:
@@ -1123,6 +1165,7 @@ class Owner:
         ):
             raise PortalTlsError("PORTAL_TLS_NOT_READY")
         deadline = self.clock.mono_ns() + self.operation_ns
+        self._observe("sealed_bundle_entered")
         descriptor = sealed_bundle(
             self.kernel,
             self.clock,
@@ -1133,6 +1176,7 @@ class Owner:
         )
         self.fd_debt[descriptor] = "owned per-launch native readonly FD"
         self.launch_deadlines[descriptor] = deadline
+        self._observe("sealed_bundle_lease_registered")
         return descriptor
 
     def release(self, descriptor: int) -> None:
@@ -1172,6 +1216,7 @@ class Owner:
         """The original Runtime now owns the actual unreaped child; transfer before FD close."""
         if group not in self.births or group.pid is None:
             raise PortalTlsError("PORTAL_TLS_BIRTH_CUSTODY")
+        self._observe("portal_birth_transfer_entered_upper")
         descriptor, group.pidfd = group.pidfd, None
         group.pid, group.bound = None, False  # Numeric authority moved to the actual Runtime.
         self.births.remove(group)
@@ -1180,12 +1225,14 @@ class Owner:
             self.fd_debt[descriptor] = "close attempted; native retirement unconfirmed"
             os.close(descriptor)
             del self.fd_debt[descriptor]
+        self._observe("portal_birth_transfer_fd_complete")
 
     def close(self) -> None:
         self.closed = True
         if self.job is None and not self.births:
             if self.fd_debt or self._spawn_unconfirmed():
                 raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
+            self._observe("owner_close_complete")
             return
         if self.retirement_ns is None:
             raise PortalTlsError("PORTAL_TLS_RETIREMENT_UNQUALIFIED")
@@ -1194,6 +1241,7 @@ class Owner:
             self.job.failed = True
             if self.job.retirement_ns is None:
                 self.job.retirement_ns = deadline
+                self._observe("worker_retirement_requested")
             deadline = min(deadline, self.job.retirement_ns)
         for group in self.births:
             deadline = min(deadline, self.birth_retirements.setdefault(id(group), deadline))
@@ -1210,6 +1258,7 @@ class Owner:
             select.select([], [], [], min(0.05, (deadline - now) / NS))
         if self.fd_debt or self._spawn_unconfirmed():
             raise PortalTlsError("PORTAL_TLS_FD_RETIREMENT_UNCONFIRMED")
+        self._observe("owner_close_complete")
 
 
 def _main(arguments: Sequence[str]) -> int:

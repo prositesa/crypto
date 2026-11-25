@@ -1,0 +1,17 @@
+{
+  "format": "p7.r10.root-approved-lint-clean-mutant.v1",
+  "Root_GO": "add del journal_seed immediately before original owners call, pass None; same public parameter, no noqa/rule suppression",
+  "original_exact_mutant": "STATIC_RED_NOT_EXECUTED eb20a535",
+  "original_first_Ruff": "MUTANT_STATIC_RUFF.json",
+  "variant_sha256": "f0ceac60b0445b5127db81088a00884b73baa83df53a7787823faa974b1b8d90",
+  "only_changed_helper": "account_owners",
+  "AST_changes_only": [
+    "Delete journal_seed",
+    "owners keyword journal_seed Name -> None"
+  ],
+  "all_other_property_AST_assertions_bytes_held": true,
+  "control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "shared_fixture_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "fixed649_GREEN_reused_without_rerun": true,
+  "runtime": "UNRUN"
+}

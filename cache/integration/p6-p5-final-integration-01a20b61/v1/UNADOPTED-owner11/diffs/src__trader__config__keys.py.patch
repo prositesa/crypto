@@ -1,0 +1,33 @@
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -189,11 +189,30 @@
+     "user_acceptance_checks",
+ )
+ PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
++# Effective Phase 6 report rows P6-01..11, in report order; Boolean results, not config defaults.
++# P6-08 passes only after the ENTIRE native role/image/install/release evidence is accepted AND
++# actual lockdown violations are zero. The raw count 0 is not a passed Boolean result.
++# ARCHITECTURE AR-P-06/391 and RULES-PRECEDENCE void the old probe/soak gates. No auth_soak_days
++# or early real-account gate: SIGNIN-AT-P7-P8-ACCEPTANCE defers accounts, not these mechanisms.
++PHASE_6_EXIT_NAMES: Final = (
++    "phase5_default_path_pass",  # P6-01
++    "shared_203_206_prerequisites_pass",  # P6-02
++    "schema_startup_binding_pass",  # P6-03
++    "early_portal_security_reads_pass",  # P6-04
++    "trade_market_streams_pass",  # P6-05
++    "provider_mechanisms_pass",  # P6-06
++    "version_cohort_schema_release_pass",  # P6-07
++    "lockdown_violations",  # P6-08
++    "selected_projects_reconciled",  # P6-09
++    "final_train_integrated_acceptance_pass",  # P6-10
++    "deployment_run_sync_pass",  # P6-11
++)
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

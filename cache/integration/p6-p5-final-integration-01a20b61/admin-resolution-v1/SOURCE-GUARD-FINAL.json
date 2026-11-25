@@ -1,0 +1,226 @@
+{
+  "HYG11_keys_projection_proposals": "UNADOPTED/UNTOUCHED",
+  "P5_head": "a8363197b0413a85308f29fd3a2d3c550752affa",
+  "Root_added_metadata_availability_assertions": [
+    {
+      "added_occurrences": 1,
+      "statement": "assert type(await lifetime.handle(0, _release_command())) is ReadReply"
+    },
+    {
+      "added_occurrences": 1,
+      "statement": "assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (False, False, False)"
+    }
+  ],
+  "Root_head": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+  "actual_source_WT_parent_server_v1_docs_or_ownership_writes": false,
+  "all_bytes_outside_single_conflicting_final_case_Root_P5_equal": {
+    "bytes": 44049,
+    "sha256": "65b31ea1697cc1b06bff0027f65d072fe69e7400549633f42a6e9be569b9a617"
+  },
+  "assertion_AST_limit": "Syntactic P5 coverage is not preservation of the obsolete metadata-audit behavior: the reply variable now comes from orders.list. Legitimate financial refusal/withdrawal/retirement assertions remain after that actual financial read.",
+  "candidate_git_blob": "804817c51bfda183ebaf41fa8a6f539597119058",
+  "candidate_sha256": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+  "candidate_whole_file_equal_current_Root": true,
+  "common_Root_P5_definition_bytes_and_AST_held": {
+    "_assert_sql_held_server": {
+      "AST_sha256": "1bf9c00c8c9d708f35c72026abb0759f19dbe142ed0ea68647f98494700d0332",
+      "source_sha256": "e376b9b4ed24ae143ae4066dc964838390dcd13511a8b71cde8b0e740de73ab4"
+    },
+    "_open_release_market": {
+      "AST_sha256": "9fe3a4b1dac3d3d79bbd72eddb4c7d624c0e8459dad44b922770b329490b4638",
+      "source_sha256": "d76ea32831fb5263676e90d37a16c9bb5f8a487935b5bef27d8bad849f46037a"
+    },
+    "_release_command": {
+      "AST_sha256": "e9d4ca43416c6b9027f5a3bdf6374fb4fadbb4d24e3daa68483531b8500ca6db",
+      "source_sha256": "2e2a1bed3dfb613b5006935f2fa001e25a45a354118dc280c17c11301f37b244"
+    },
+    "_safety_file_pins": {
+      "AST_sha256": "eef8220174c21a92dd32eb4817d71548fb57c12b1e1e797ba5d808fd33708fd7",
+      "source_sha256": "5c5aaf72b24ea981991f7ba124ea523d54704bc19ba44da022165be7a3423a99"
+    },
+    "current_admin": {
+      "AST_sha256": "05858994580fb0396e4be0ab905c2519bc5a24e65a56ae3669737c46c53787c8",
+      "source_sha256": "db860a663cf8130b39134983aa7032fcab894c1f3520880740561df6e3d8ca3e"
+    },
+    "current_safety_owner": {
+      "AST_sha256": "c964dd9d16cdaf4ecc365cd6c8e932970b8bc042fca42cdcd513a5e6be496e08",
+      "source_sha256": "0d433ce06d654977fa71ec293bebf62239650fc4f1ce4763b6d0e34d7221d26c"
+    },
+    "native_admin_settings": {
+      "AST_sha256": "26be1cb231338eda7954e902716c6d443f607e7bceec0d22200dfe877e561ae4",
+      "source_sha256": "2c046a0600819ae8343b169d10fc7ac9502e2183df3a4830a00d9918144d2b13"
+    },
+    "orders": {
+      "AST_sha256": "f4f056b936c901bdb5a3e97ee7f28773015daa596b139f27f6fa0fd55d929f67",
+      "source_sha256": "17574b11f2e6d14f06bfd713fb42882ee802cd4c09a3fe77cb988b09ba937f50"
+    },
+    "runtime": {
+      "AST_sha256": "70be388325689514e252a9c37d16dde98340260488aef27b58fb3444037be6bc",
+      "source_sha256": "bdeaeceee982b2825dbf74c374ed7691914fc6a1389ac18d506ece1e364318e9"
+    },
+    "sequence": {
+      "AST_sha256": "2a6a04334483beee0707dc4ba6f27edd388daa645447d27d15d2dbf843fbc88c",
+      "source_sha256": "dd60a659a0f1dcb4ffff118ff1bceec9eb1b3cfa992e30235d4a5cca47720270"
+    },
+    "test_actual_native_metadata_snapshot_and_integrity_retirement": {
+      "AST_sha256": "4336c882b1ef7603706edad9b588d91f0e6931131f90785b357d08e65c5c678e",
+      "source_sha256": "1ee6a78825540289dca37643487a1d27340c1e8ed333d24bff5e69f32f8c9e8d"
+    },
+    "test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner": {
+      "AST_sha256": "e7a869a047b6f3d0e88d04d06644d3f0b16c20722edc0a58f21131f6f6762585",
+      "source_sha256": "1492af3d5563d857f1cfd002ae72c3b62d987bdf5762455c99bbee272b77aafc"
+    },
+    "test_composed_native_publication_serves_risk_status_on_the_same_store": {
+      "AST_sha256": "67aca613f401192cc5d2a2949556accab6957b3b9fbd4ff5c9e4fd124543a812",
+      "source_sha256": "9ce0912dac0a1b83768de72c79d81b1cae01d27f840f4f5f7f14656992646888"
+    },
+    "test_composition_never_invents_authority_or_financial_state": {
+      "AST_sha256": "074e386aa94220a4f5d2b30d56e4d10e807a98aedf1dbbb537757415e0893ea3",
+      "source_sha256": "36003d648d44f04e995aad8a818175e995dba56caf2bcc56722ee0645810c3d0"
+    },
+    "test_core_writer_getter_returns_only_the_same_open_native_owner": {
+      "AST_sha256": "dee8e97f638dff9f4e37ce4c433d88e66f47c0cd62323950f72c0551a51cb73a",
+      "source_sha256": "18671c7e6726adca23185141ad4ae32e4c98c2b0bb3fdd34c8824779ecf3463c"
+    },
+    "test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store": {
+      "AST_sha256": "7529afc719b1c6fe544e257d9f6ec3d4588a1b58f8b3419810293e1a0ced5eb6",
+      "source_sha256": "b04d046ac506622a61115c870cdabfcfd389a3f4c8e4dac4e758d2e63aa2ca5a"
+    },
+    "test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal": {
+      "AST_sha256": "01a1d7f1eea31ce930770353d60b8d9b190b3ac250257da0433733858d01d169",
+      "source_sha256": "06e79d77c3382d9219d8db02353b390e69c98f16c2d651fec9f039de2599fe59"
+    },
+    "test_native_metadata_pending_close_retains_same_job_and_store_until_reaped": {
+      "AST_sha256": "f63b89d68c98dc3fcebe964ac39ab2a316800c461c53bd7877c154995f3890c5",
+      "source_sha256": "205227a86c0e0675b680395a599861a26e13101540dba55c902c35f67db3a9ab"
+    },
+    "test_native_safety_absence_is_distinct_from_existing_integrity_failure": {
+      "AST_sha256": "4499e79fba3770cb7976280a70db227db5e185448b7781992947488939081436",
+      "source_sha256": "352e840bb4050d9e2679933f2c869b20fbc6a1724f9e73bdb8dd2a856d37bfb2"
+    },
+    "test_pending_native_safety_keeps_public_reads_and_retains_one_open_on_cancel": {
+      "AST_sha256": "1dfd44d98683ccc24f318295d549e65c929826341eb2d5616047b1080a7515aa",
+      "source_sha256": "0f6db3ae0233fadf8f015e8f31a410baf52eda72d1f6671f85c28313e8b373bc"
+    },
+    "test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retirement": {
+      "AST_sha256": "adc618792f1df061f66a0f61cde6fb5f71deb2f4cd9c511eb4c53d57069aff60",
+      "source_sha256": "914f80a4cb4f9ef96261999ac773073caf7ad0b17ad7a0050652639ab483251e"
+    },
+    "test_production_ports_bind_same_unopened_runtime_to_deferred_factory": {
+      "AST_sha256": "8ef3be971f3bcc08b06e2cae36cae65dcb893d91ab297551b4edeb5d0ec9233f",
+      "source_sha256": "3fa34228de68a0d340486763e5f7085e4b234c207a90dd37ffa3559e56aad8bb"
+    },
+    "test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path": {
+      "AST_sha256": "8c4a08353310baaebebf58a412968944d0173083abca18d8c340b25d0171d62f",
+      "source_sha256": "b950b531574c8c208d0eddcf6b23ee5d91e4d202ffbd8ffa2c69c234712448dd"
+    },
+    "test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc": {
+      "AST_sha256": "2b934971c79bff6e1f82945f187887799a88c9238e3ac67061ab44fd1a51f6d0",
+      "source_sha256": "473ce11b5b89991e8775457498a8b19307e11a868f05f3668a05119ee0997e35"
+    },
+    "test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root": {
+      "AST_sha256": "095dc1b07d8b2c00dfcb3075a0e090f2193c4788591a66ee73287a4e0879ad5b",
+      "source_sha256": "cf91be41c1a9b5cfca853674ccc530a83abdbdf8a8c90ab8bf49e934aea0d064"
+    },
+    "test_release_schema_composition_rejects_another_real_runtime_source": {
+      "AST_sha256": "205e307ab35b85c04b701f60813545ad5ebd7fd281e4d74988d5d286b58b23ec",
+      "source_sha256": "ae551848a8ed6a9144104a9dd2a78a3e542b91fb0d1a37bfb83c1417d4328b9f"
+    },
+    "test_release_schema_composition_without_explicit_source_is_unavailable": {
+      "AST_sha256": "813c9cef73ac615879d28c036136826bb737a987d6bc883d13a3be3bc33852fb",
+      "source_sha256": "66d13470d1cb12b9fedc20ab340967699ab7576efa8c4579591c7189ed7dfa06"
+    },
+    "test_uncomposed_live_stop_is_unavailable_before_audit": {
+      "AST_sha256": "993b0f7f1ac0f12c78676b99905fe6367607e041c27f8555202f7cb1ba499d65",
+      "source_sha256": "e93ddeb7b7e19ef86f8ad996f88125f8d046f0e78686d2486d168f1343798fda"
+    }
+  },
+  "construction": "Keep all non-conflict raw ordinary merge bytes; select Root text in exactly two conflict hunks. Not a whole-file old-source copy.",
+  "constructor_call_AST_multiset_held_from_both_current_heads": {
+    "calls": 37,
+    "names": [
+      "DatabaseSettings",
+      "DbJournal",
+      "ExecutionStoreRuntime",
+      "OrdersListRequest",
+      "ProductionExecutionBootstrap",
+      "ReleaseSchemasRequest",
+      "SchemaReads",
+      "composition.AdminServerFactory"
+    ],
+    "sha256": "9d8143136dce0126302c8430df7f0eaf9f93409ff6980cc4102614ed93cbdca5"
+  },
+  "contract_reason": [
+    "SchemaReads uses read_core_schema/observe_schema and market metadata; no materialized order audit is added.",
+    "AdminReadRepository.orders verifies AuditLog and calls load_row with default verify_effect=True.",
+    "load_row mismatched effect raises AuditIntegrityError; StoreAdminReads reports integrity_failed and returns None; AdminApi refuses UNAVAILABLE and _AdminLifetime withdraws/halts/retires."
+  ],
+  "current_Root_actual_file_binding": "b909e2f2... at dae78, Git blob804817c51b. Earlier task d721 referred to separate test_admin.py R10 update, not this file.",
+  "current_actual_order_read_AST": "Assign(targets=[Name(id='reply', ctx=Store())], value=Await(value=Call(func=Attribute(value=Name(id='lifetime', ctx=Load()), attr='handle', ctx=Load()), args=[Constant(value=1002), Call(func=Name(id='orders', ctx=Load()))])))",
+  "draft_assertion_list_note": "Draft listed both source positions matching the increased ReadReply AST kind; this final count-delta lists exactly the two actual added assertion occurrences.",
+  "financial_assertions_retained_under_actual_order_read": [
+    "assert type(lifetime) is composition._AdminLifetime",
+    "assert type(await lifetime.handle(0, _release_command())) is ReadReply",
+    "assert type(reply) is RefusedReply",
+    "assert reply.code is RefusalCode.UNAVAILABLE",
+    "assert lifetime._integrity_failed",
+    "assert lifetime._withdrawn",
+    "assert lifetime._api is None",
+    "assert halted.is_set()",
+    "assert lifetime._schemas._closed",
+    "assert not owner.closed"
+  ],
+  "input_sha256": {
+    "p5": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+    "raw-merge": "1378d0d5bd31ceaf62418a3f0cb1bc2272cdceb6e5129944480cc4b2a81648eb",
+    "root": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+    "stage1": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22"
+  },
+  "new_P5_definitions_relative_virtual_stage1_preserved": [
+    "_open_release_market",
+    "_release_command",
+    "test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal",
+    "test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root",
+    "test_release_schema_composition_rejects_another_real_runtime_source",
+    "test_release_schema_composition_without_explicit_source_is_unavailable"
+  ],
+  "obsolete_P5_subject_AST_not_preserved": "Assign(targets=[Name(id='reply', ctx=Store())], value=Await(value=Call(func=Attribute(value=Name(id='lifetime', ctx=Load()), attr='handle', ctx=Load()), args=[Constant(value=0), Call(func=Name(id='_release_command', ctx=Load()))])))",
+  "obsolete_P5_test_name_replaced_with_current_Root_name": {
+    "test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime": "test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read"
+  },
+  "p5_assertion_AST_count": 207,
+  "p5_assertion_AST_syntactically_missing": [],
+  "producer_contracts_both_actual_committed_heads": {
+    "src/trader/admin/api/api.py": {
+      "Root_and_P5_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "byte_equal": true
+    },
+    "src/trader/store/repos/admin.py": {
+      "Root_and_P5_sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+      "byte_equal": true
+    },
+    "src/trader/store/runtime.py": {
+      "Root_and_P5_sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "byte_equal": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "Root_and_P5_sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+      "byte_equal": true
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "Root_and_P5_sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+      "byte_equal": true
+    },
+    "src/trader_domain/admin_wire.py": {
+      "Root_and_P5_sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+      "byte_equal": true
+    }
+  },
+  "root_assertion_AST_count": 209,
+  "root_assertion_AST_missing": [],
+  "runtime_Mypy_tests_source0_or_native": false,
+  "same_actual_load_row_default_effect_verification_AST_sha256": "e3d5b20761d811c1fb6a6781b2650f5f9facb8d19999cd30f1dc0d0cc0b1d9f2",
+  "server_required_API": "Current unchanged AdminServerFactory calls CoreServer(hub, health, path=..., socket_gid=..., allowed_uids=..., admin=...). Safety branch may call own_shutdown(close,before=...). Constructor/test DATA shape is retained.",
+  "source_guard_draft_sha256": "a49809e8b02a805d55435caca9a1bb14d4191bb700ad7dead094c40c331eb4ab",
+  "status": "CACHE_CONTEXTUAL_TEST_CONFLICT_RESOLVED_ROOT_METADATA_ORDER_CONTRACT"
+}

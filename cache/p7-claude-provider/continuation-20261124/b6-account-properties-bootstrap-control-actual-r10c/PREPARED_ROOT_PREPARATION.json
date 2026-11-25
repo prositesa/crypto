@@ -1,0 +1,14 @@
+{
+  "format": "p7.r10.root-owned-source-mutation-preparation.v1",
+  "fixed_property_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+  "mutant_property_sha256": "eb20a53554ddb22c8a749a4640c24f5613e176459f4a29fa06f02913e18e4f26",
+  "unchanged_control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "mutation": "Only P7 account_owners passes journal_seed=None instead of its actual seed to unchanged original owners. Shared test_admin.py remains d721 unchanged.",
+  "native_oracle_expected_unrun": "fresh-default-none case remains valid; closed-seed-recovery case sees an empty native journal and fails len(entries)==8. No fake owner, IO suppression or donor/auth probe.",
+  "native_fsync_counts_expected_not_observed": "fixed N2 fresh22 vs seeded17; unchanged R10 control must first pass.",
+  "ownership": "Only NEW P7 control module and P7-owned property file change on a future NEVER-MERGE branch; no shared fixture mutation or lease extension needed.",
+  "AST_changed_definition_only": "account_owners",
+  "syntax": "AST parse GREEN, no product imports/tests on Windows",
+  "Ruff_Mypy_runtime": "PENDING actual current source context; preparation is not a Green test or kill",
+  "source2_and_original701_packets": "unchanged"
+}

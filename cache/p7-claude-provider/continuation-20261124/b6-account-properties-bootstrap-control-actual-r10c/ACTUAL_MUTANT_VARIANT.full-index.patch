@@ -1,0 +1,14 @@
+diff --git a/tests/unit/brain/test_account_properties.py b/tests/unit/brain/test_account_properties.py
+index 75289ce6d0bb189f22d8123b1700d28b14882e48..b994ce610321aeb2390a1d1cd2674204e07c36d3 100644
+--- a/tests/unit/brain/test_account_properties.py
++++ b/tests/unit/brain/test_account_properties.py
+@@ -65,7 +65,8 @@ def account_owners(
+     # module-local factory after the original owners close, including on failure.
+     with pytest.MonkeyPatch.context() as patch:
+         patch.setattr(admin, "default_registry", actual_registry)
+-        with owners(directory, base, journal_seed=journal_seed) as active:
++        del journal_seed
++        with owners(directory, base, journal_seed=None) as active:
+             yield active
+ 
+ 

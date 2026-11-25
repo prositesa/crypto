@@ -1,0 +1,84 @@
+{
+  "HYG11_keys_projection_proposals": "UNADOPTED_UNTOUCHED",
+  "P5_assertion_ASTs_syntactically_held": 207,
+  "P5_head": "a8363197b0413a85308f29fd3a2d3c550752affa",
+  "Root_assertion_ASTs": 209,
+  "Root_head": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+  "additional_same_load_row_AST_sha256": "e3d5b20761d811c1fb6a6781b2650f5f9facb8d19999cd30f1dc0d0cc0b1d9f2",
+  "all_nonconflicting_final_case_prefix_Root_and_P5_held": true,
+  "artifacts": {
+    "CONFLICT-CHOICES.json": {
+      "bytes": 1875,
+      "sha256": "5b1894820c073c15bae339f49a33d182d721dc0b85b57ca355541f7988562d04"
+    },
+    "FROM-P5.diff": {
+      "bytes": 1649,
+      "sha256": "be918f0c478eec2c62fcdf554396040d4dc0729f61ced86196c738318e4dacf4"
+    },
+    "FROM-RAW-MERGE.diff": {
+      "bytes": 1888,
+      "sha256": "595112b03fe4cb51d7b893d51ba15181dd4bfa339d5333cd6735749e63617585"
+    },
+    "FROM-ROOT.diff": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "FROM-STAGE1.diff": {
+      "bytes": 11109,
+      "sha256": "9253cf9050e7d0a7a00811c0f71624f2853db36b08cd3d2694c7fd228e22b6e8"
+    },
+    "SOURCE-GUARD-FINAL.json": {
+      "bytes": 13698,
+      "sha256": "606b68b12437392853898311f200e09532ccd102dc483328af303ef10ad87186"
+    },
+    "SOURCE-GUARD.json": {
+      "bytes": 12588,
+      "sha256": "a49809e8b02a805d55435caca9a1bb14d4191bb700ad7dead094c40c331eb4ab"
+    },
+    "STATIC.json": {
+      "bytes": 1481,
+      "sha256": "fa34d08846c1b1682a7fdfb58e1a9b90659bd47706ba2c738e55a7ed23b3892b"
+    }
+  },
+  "candidate_equals_current_Root": true,
+  "candidate_path": "tests/unit/service/test_admin_composition.py",
+  "candidate_sha256": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+  "conflict_hunks_resolved": 2,
+  "d721_binding_correction": "d721 is parent separate test_admin.py R10 update, not this composition file; actual dae78 composition b909 is preserved",
+  "format": "p6.p5.admin-composition.cache-conflict-resolution.v1",
+  "no_Mypy_tests_runtime_source0_native": true,
+  "no_actual_source_WT_server_docs_or_ownership_writes": true,
+  "ordinary_merge_bases": [
+    "ab9d564719bd27534b660b7f471bd14ee62877c9",
+    "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b"
+  ],
+  "producer_contracts": {
+    "src/trader/admin/api/api.py": {
+      "Root_and_P5_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "byte_equal": true
+    },
+    "src/trader/store/repos/admin.py": {
+      "Root_and_P5_sha256": "81a3ba5f3b775319bfe8de286492608bf9f1e79b046c810cdf48b742310e7a63",
+      "byte_equal": true
+    },
+    "src/trader/store/runtime.py": {
+      "Root_and_P5_sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "byte_equal": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "Root_and_P5_sha256": "4d416c76fb99d2c4d3f3a17cef39b4173603f17570e59c470eb1b81a2a0bb33a",
+      "byte_equal": true
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "Root_and_P5_sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+      "byte_equal": true
+    },
+    "src/trader_domain/admin_wire.py": {
+      "Root_and_P5_sha256": "b8020b4b9f1f7347025551c80e9d22483d5da74b5325fe5085942880444cf335",
+      "byte_equal": true
+    }
+  },
+  "semantic_limit": "Obsolete P5 metadata-refusal assignment replaced with actual orders.list financial observer; do not call wrong-route behavior preserved. Financial refusal/withdrawal/retirement assertions retained on order read.",
+  "source_guard_final_sha256": "606b68b12437392853898311f200e09532ccd102dc483328af303ef10ad87186",
+  "static": "AST_Ruff_format_check_GREEN"
+}

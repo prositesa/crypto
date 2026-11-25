@@ -1,0 +1,11 @@
+--- a/tests/unit/brain/test_account_properties.py
++++ b/tests/unit/brain/test_account_properties.py
+@@ -65,7 +65,7 @@
+     # module-local factory after the original owners close, including on failure.
+     with pytest.MonkeyPatch.context() as patch:
+         patch.setattr(admin, "default_registry", actual_registry)
+-        with owners(directory, base, journal_seed=journal_seed) as active:
++        with owners(directory, base, journal_seed=None) as active:
+             yield active
+ 
+ 

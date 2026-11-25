@@ -1,0 +1,25 @@
+{
+  "hunks": [
+    {
+      "choice": "Current Root metadata/order-read semantics after actual producer contract read",
+      "p5": "def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime(\n    tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n) -> None:\n    \"\"\"The real integrity observer withdraws this lifetime; direct UID input is policy DATA.\"\"\"\n",
+      "raw_first_line": 1109,
+      "raw_hunk_sha256": "deb4c58dce983d84f566a19cb6a49bd13bb1ded705ef3d0d89b02d386b37d580",
+      "raw_last_line": 1119,
+      "root": "def test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read(\n    tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n) -> None:\n    \"\"\"Schema metadata stays readable; the actual order read detects financial corruption.\"\"\"\n"
+    },
+    {
+      "choice": "Current Root metadata/order-read semantics after actual producer contract read",
+      "p5": "            reply = await lifetime.handle(0, _release_command())\n",
+      "raw_first_line": 1151,
+      "raw_hunk_sha256": "9baeb2bba3729597be7e836e53b4060c833481265ed263b9ce8ed7769df8dfd6",
+      "raw_last_line": 1163,
+      "root": "            # Release metadata stays readable; it does not claim the financial rows are valid.\n            assert type(await lifetime.handle(0, _release_command())) is ReadReply\n            assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (\n                False,\n                False,\n                False,\n            )\n            # The actual order read joins the materialized row to its verified financial audit.\n            reply = await lifetime.handle(1002, orders())\n"
+    }
+  ],
+  "ordinary_merge_bases": [
+    "ab9d564719bd27534b660b7f471bd14ee62877c9",
+    "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b"
+  ],
+  "virtual_base_not_replaced_by_manual_single_base": true
+}

@@ -1,0 +1,123 @@
+{
+  "format": "p7.r10.p7-only-pair-precleanup-source-custody.v1",
+  "exact_target": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-bootstrap-control-01a20b62",
+  "resolved_parent": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees",
+  "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "claim": "0bd9fcd694b2d79dca274c4434e0d8b035aad04f",
+  "fixed_tested_head": "649cf616a7039ff9e464cd85236f69ac03902194",
+  "mutant_tested_head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "final_clean_pushed_head": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+  "branch": "codex/p7-account4-bootstrap-control-01a20b62",
+  "remote_head_verified": "1b61b4481d500f4f815189e589a58ceb0a6545d2",
+  "changed_paths_since_base": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/brain/test_account_bootstrap_control.py",
+    "tests/unit/brain/test_account_properties.py"
+  ],
+  "after_test_docs_only": true,
+  "control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "fixed_property_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+  "mutant_variant_sha256": "f0ceac60b0445b5127db81088a00884b73baa83df53a7787823faa974b1b8d90",
+  "shared_P6_fixture_sha256_held": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "all_other_product_profile_tools_source_held": true,
+  "original_WT_R10_CACHE_P6_and_old_rejected_applyproof_outside_target": true,
+  "no_link_junction": true,
+  "registered": true,
+  "no_nested_registered_or_physical_worktree": true,
+  "receipt_marks": [],
+  "active_owned_receipts": [],
+  "owned_containers": [
+    {
+      "label": "DIAG-P7-BOOTSTRAP-CONTROL-649CF61-B-20261125",
+      "owned_container_absent": true
+    },
+    {
+      "label": "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+      "owned_container_absent": true
+    }
+  ],
+  "retained_runtime": {
+    "fixed": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-BOOTSTRAP-CONTROL-649CF61-B-20261125.json",
+      "receipt_sha256": "70353c3db3f84a14abc8c0a4716339d81399a54331217358224735ed11b1957e",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-BOOTSTRAP-CONTROL-649CF61-B-20261125.zip",
+      "archive_sha256": "f0ce92a2a70baefed98a1d82aa811183102b48ec830764a91d830d642d539900",
+      "source_index_held": true
+    },
+    "mutant": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125.json",
+      "receipt_sha256": "d89e92970e27be4c0a28f294b64cf9abb43ab8e643b07d01cb3accaac5fbdfc3",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125.zip",
+      "archive_sha256": "91a5b8b4c260b83c86c30143640192fc261e77663b77cbfdb0f20bacc49fb508",
+      "source_index_held": true
+    }
+  },
+  "exported_bytes": {
+    "source/tests/unit/brain/test_account_bootstrap_control.py": {
+      "sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+      "bytes": 8248
+    },
+    "source/docs/HANDOFF.md": {
+      "sha256": "b8757038da5538e31ef2a8198f92dd83c544615326ec1b7b91aff8082b68e926",
+      "bytes": 460596
+    },
+    "source/docs/spec/lessons.md": {
+      "sha256": "1b773525612c0a106cc7c9e3ce523c48dac435ecd61972ca1c0b2a8db42c4010",
+      "bytes": 94008
+    },
+    "source/docs/spec/mistakes-ledger.md": {
+      "sha256": "d3ac6c2021f9ef845393fbd2164ccb7f9d0421de32e8f4221ca8933913308ad1",
+      "bytes": 668621
+    },
+    "fixed-source/tests/unit/brain/test_account_properties.py": {
+      "sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "bytes": 16019
+    },
+    "mutant-source/tests/unit/brain/test_account_properties.py": {
+      "sha256": "f0ceac60b0445b5127db81088a00884b73baa83df53a7787823faa974b1b8d90",
+      "bytes": 16036
+    },
+    "ACTUAL_CONTROL.full-index.patch": {
+      "sha256": "c84bcc327a980a48d32b5a604a3504c9d9cf397533942ca1ee23fdfa7700a2b3",
+      "bytes": 8784
+    },
+    "PREPARED_ROOT_PREPARATION.json": {
+      "sha256": "5dd612686917dadf4b9c9974486fa19d0c040cf392db027bf1ef5014e8fa4363",
+      "bytes": 1304
+    },
+    "PREPARED_ROOT_EXACT_EB20.patch": {
+      "sha256": "e0bb2025de9fe1596d0653f330f4f39238cd4e361dd8b37b6cb8d2b9f7235f81",
+      "bytes": 491
+    },
+    "runtime/fixed-OFFICIAL.zip": {
+      "sha256": "f0ce92a2a70baefed98a1d82aa811183102b48ec830764a91d830d642d539900",
+      "bytes": 10345
+    },
+    "runtime/fixed-receipt.json": {
+      "sha256": "70353c3db3f84a14abc8c0a4716339d81399a54331217358224735ed11b1957e",
+      "bytes": 1293
+    },
+    "runtime/fixed-pytest-B.log": {
+      "sha256": "3cef193442c740b7e4d5d4df777d511d89198338115c354b1c9a23c570890c00",
+      "bytes": 1501
+    },
+    "runtime/mutant-OFFICIAL.zip": {
+      "sha256": "91a5b8b4c260b83c86c30143640192fc261e77663b77cbfdb0f20bacc49fb508",
+      "bytes": 11578
+    },
+    "runtime/mutant-receipt.json": {
+      "sha256": "d89e92970e27be4c0a28f294b64cf9abb43ab8e643b07d01cb3accaac5fbdfc3",
+      "bytes": 1301
+    },
+    "runtime/mutant-pytest-B.log": {
+      "sha256": "6c8d44148d3bf4aca326f20bbb1958f6a0a7268f4a26bf822291e2dc1df5bd4e",
+      "bytes": 2995
+    }
+  },
+  "never_merge": true,
+  "official_qualify_cleanup_applicable": false,
+  "ordinary_remove_only_once_without_force": true,
+  "branch_refs_and_all_CACHE_retained": true
+}

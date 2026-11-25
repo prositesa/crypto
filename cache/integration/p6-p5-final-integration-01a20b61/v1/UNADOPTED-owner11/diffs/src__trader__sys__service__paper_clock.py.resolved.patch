@@ -1,0 +1,66 @@
+--- a/src/trader/sys/service/paper_clock.py
++++ b/src/trader/sys/service/paper_clock.py
+@@ -21,7 +21,6 @@
+     _BinanceClockService,
+     _OwnedExchangeTime,
+ )
+-from trader.admin.ctl.paper_clock_binding import register_native_paper_clock
+ from trader.marketdata.restmeter import MeteredRest
+ from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
+ from trader_domain.market_quality import RestRttWindow
+@@ -279,6 +278,22 @@
+         original._paper_bundle = self
+         self._service = _ClockService(self, original)
+ 
++    def native_paper_market_bundle_values(self) -> dict[str, Any]:
++        """The actual owner's fields after its lifetime check."""
++        self._require_open()
++        return {
++            "_runtime": self._runtime,
++            "_repository": self._repository,
++            "_clock": self._clock,
++            "_settings": self._settings,
++            "_budgets": self._budgets,
++        }
++
++    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime:
++        """The same original controller reader, after the actual owner lifetime check."""
++        self._require_open()
++        return self._reader._original
++
+     def _require_open(self) -> None:
+         """Actual lifetime only: closed bundle/runtime/repository or unretired work."""
+         if (
+@@ -476,32 +491,3 @@
+             return True  # Only the successful ORIGINAL physical drain sets it.
+         with self._loan_lock:
+             return self._closed and not self._loans and self._close_failure is None
+-
+-
+-def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
+-    """The actual owner's fields after its lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return {
+-        "_runtime": value._runtime,
+-        "_repository": value._repository,
+-        "_clock": value._clock,
+-        "_settings": value._settings,
+-        "_budgets": value._budgets,
+-    }
+-
+-
+-def native_paper_market_owned_reader(value: NativePaperClockBundle) -> _OwnedExchangeTime:
+-    """The same original controller reader, after the actual owner lifetime check."""
+-    if type(value) is not NativePaperClockBundle:
+-        raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
+-    value._require_open()
+-    return value._reader._original
+-
+-
+-register_native_paper_clock(
+-    NativePaperClockBundle,
+-    native_paper_market_bundle_values,
+-    native_paper_market_owned_reader,
+-)

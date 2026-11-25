@@ -1,0 +1,9 @@
+{
+  "error": "Initial preparer incorrectly required a single merge base before invoking merge-tree; actual history has two bases",
+  "actual_bases": [
+    "ab9d564719bd27534b660b7f471bd14ee62877c9",
+    "6b09955d0baa8c5b7ca8f21f6a10afcd3f44bc5b"
+  ],
+  "source_or_refs_or_sharedindex_or_WT_changed": false,
+  "correction": "Use ordinary merge-tree recursive virtual-base handling; retain all actual bases and its stage1 blobs"
+}

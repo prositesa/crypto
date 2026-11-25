@@ -1,0 +1,267 @@
+--- STAGE1/tests/unit/service/test_admin_composition.py
++++ resolved/tests/unit/service/test_admin_composition.py
+@@ -22,17 +22,18 @@
+ from tests.unit.execution.test_journal_model import make_record
+ from tests.unit.service.test_execution_store import configured
+ from tests.unit.service.test_server import FakePublicHub, health
+-from trader.admin.api.api import AdminApi
++from trader.admin.api.api import AdminApi, AdminApiError
+ from trader.config import build_settings
+ from trader.config.keys import PHASE_5_JOURNAL_KEYS
+ from trader.config.settings import Settings
+-from trader.store import core_database_settings
++from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
+ from trader.store.audit_db import AuditLog
++from trader.store.journal_db import DbJournal
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterClosedError
+ from trader.sys.service import admin_composition as composition
+ from trader.sys.service import app
+-from trader.sys.service.admin_reads import StoreAdminReads
++from trader.sys.service.admin_reads import SchemaReads, StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
+ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+ from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
+@@ -48,6 +49,7 @@
+     ReadReply,
+     RefusalCode,
+     RefusedReply,
++    ReleaseSchemasRequest,
+     RiskStatusRequest,
+ )
+ from trader_domain.clock import ManualClock, SystemClock
+@@ -935,3 +937,234 @@
+         asyncio.run(case())
+     finally:
+         store.close()
++
++
++def _open_release_market(store: ExecutionStoreRuntime) -> None:
++    """Explicit fixture startup only; neither composition nor a read provisions a database."""
++    data_dir = store.core_writer.settings.path.parent
++    store.open_market_schema(
++        DatabaseSettings(
++            path=data_dir / "market.db",
++            synchronous=SynchronousMode.NORMAL,
++            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        ),
++        wait_for_dead_holder=True,
++    )
++
++
++def _release_command() -> ReleaseSchemasRequest:
++    return ReleaseSchemasRequest(v=1, request_id="composed-schemas", verb="release.schemas")
++
++
++def test_release_schema_composition_without_explicit_source_is_unavailable(
++    runtime: ExecutionStoreRuntime,
++) -> None:
++    _open_release_market(runtime)
++    before = sequence(runtime)
++    api = composition.compose_admin(runtime)
++
++    async def scenario() -> None:
++        reply = await api.handle(0, _release_command())
++        assert reply == RefusedReply(
++            v=1,
++            request_id="composed-schemas",
++            verb="refused",
++            code=RefusalCode.UNAVAILABLE,
++        )
++        assert isinstance(await api.handle(1002, orders()), ReadReply)
++
++    asyncio.run(scenario())
++    assert sequence(runtime) == before
++
++
++def test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root(
++    runtime: ExecutionStoreRuntime,
++) -> None:
++    """Direct UID calls are policy DATA, not authenticated native Root/Core proof."""
++    _open_release_market(runtime)
++    before = sequence(runtime)
++
++    async def scenario() -> None:
++        source = SchemaReads(runtime)
++        try:
++            api = await asyncio.to_thread(composition.compose_admin, runtime, schemas=source)
++            first = await api.handle(0, _release_command())
++            assert type(first) is ReadReply
++            assert tuple(dict(row)["database_name"] for row in first.rows) == (
++                "core.db",
++                "market.db",
++            )
++            for uid in (1002, 1003):
++                denied = await api.handle(uid, _release_command())
++                assert type(denied) is RefusedReply
++                assert denied.code is RefusalCode.PEER_REFUSED
++            again = await api.handle(0, _release_command())
++            assert type(again) is ReadReply
++            assert again.rows == first.rows
++            assert api._ports.desk is None
++            assert api._ports.limits is None
++            assert api._ports.resumer is None
++            assert api._ports.recon is None
++            assert api._ports.run_id is None
++        finally:
++            await source.reap()
++
++    asyncio.run(scenario())
++    assert sequence(runtime) == before
++
++
++def test_release_schema_composition_rejects_another_real_runtime_source(
++    runtime: ExecutionStoreRuntime, tmp_path: Path
++) -> None:
++    _open_release_market(runtime)
++    other_settings = configured(tmp_path / "other-real-runtime")
++    other = ExecutionStoreRuntime(
++        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
++    )
++    try:
++        other.open_writer(
++            core_database_settings(other_settings.bootstrap.data_path()), wait_for_dead_holder=True
++        )
++        _open_release_market(other)
++        before = sequence(runtime), sequence(other)
++
++        async def scenario() -> None:
++            source, foreign = SchemaReads(runtime), SchemaReads(other)
++            try:
++                api = await asyncio.to_thread(composition.compose_admin, runtime, schemas=source)
++                assert isinstance(await api.handle(0, _release_command()), ReadReply)
++                assert await foreign.read() is not None
++                with pytest.raises(AdminApiError, match=r"^ADMIN_SCHEMA_RUNTIME_REQUIRED$"):
++                    await asyncio.to_thread(composition.compose_admin, runtime, schemas=foreign)
++                assert isinstance(await api.handle(0, _release_command()), ReadReply)
++                assert await foreign.read() is not None
++            finally:
++                await source.reap()
++                await foreign.reap()
++
++        asyncio.run(scenario())
++        assert (sequence(runtime), sequence(other)) == before
++    finally:
++        other.close()
++
++
++def test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Genuine factory/Store DATA; no installed schema, authority or native UID proof."""
++    settings = native_admin_settings(tmp_path)
++    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    _open_release_market(store)
++    owner = store.core_writer
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "absent-schema-safety")
++    bootstrap = ProductionExecutionBootstrap(settings, store)
++    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
++
++    async def scenario() -> None:
++        factory.bind_lifetime(asyncio.Event())
++        server = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "schema-native.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        try:
++            await asyncio.shield(lifetime._startup)
++            api = current_admin(lifetime)
++            assert type(api) is AdminApi
++            source = lifetime._schemas
++            assert type(source) is SchemaReads
++            reads = api._ports.reads
++            assert type(reads) is StoreAdminReads
++            assert reads._schemas is source
++            reply = await lifetime.handle(0, _release_command())
++            assert type(reply) is ReadReply
++            assert tuple(dict(value)["database_name"] for value in reply.rows) == (
++                "core.db",
++                "market.db",
++            )
++            await factory.reap()
++            assert source._closed
++            assert source._job is None
++            assert source._core_task is None
++            assert not owner.closed
++            assert isinstance(await lifetime.handle(0, _release_command()), RefusedReply)
++        finally:
++            await server.close()
++            await factory.reap()
++            await bootstrap.reap()
++
++    try:
++        asyncio.run(scenario())
++    finally:
++        store.close()
++
++
++def test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Schema metadata stays readable; the actual order read detects financial corruption."""
++    settings = native_admin_settings(tmp_path)
++    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    _open_release_market(store)
++    owner = store.core_writer
++    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "absent-tamper-safety")
++    bootstrap = ProductionExecutionBootstrap(settings, store)
++    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
++
++    async def scenario() -> None:
++        halted = asyncio.Event()
++        factory.bind_lifetime(halted)
++        server = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "tamper-native.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        try:
++            await asyncio.shield(lifetime._startup)
++            assert type(await lifetime.handle(0, _release_command())) is ReadReply
++            await asyncio.to_thread(
++                owner.call,
++                lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'),
++            )
++            # Release metadata stays readable; it does not claim the financial rows are valid.
++            assert type(await lifetime.handle(0, _release_command())) is ReadReply
++            assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (
++                False,
++                False,
++                False,
++            )
++            # The actual order read joins the materialized row to its verified financial audit.
++            reply = await lifetime.handle(1002, orders())
++            assert type(reply) is RefusedReply
++            assert reply.code is RefusalCode.UNAVAILABLE
++            assert lifetime._integrity_failed
++            assert lifetime._withdrawn
++            assert lifetime._api is None
++            assert halted.is_set()
++            await factory.reap()
++            assert lifetime._schemas._closed
++            assert not owner.closed
++        finally:
++            await server.close()
++            await factory.reap()
++            await bootstrap.reap()
++
++    try:
++        asyncio.run(scenario())
++    finally:
++        store.close()

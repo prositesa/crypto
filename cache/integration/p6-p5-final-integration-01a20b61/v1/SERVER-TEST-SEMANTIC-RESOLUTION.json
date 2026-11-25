@@ -1,0 +1,32 @@
+{
+  "status": "CACHE_ONLY_SEMANTIC_AUTO_MERGE_DUPLICATE_METHODS_RESOLVED",
+  "path": "tests/unit/service/test_server.py",
+  "raw_merge_sha256": "fd14a66887dd5947ba8247affa8c51fe47db2aa8ea57bc41e8bffdaf9a12757f",
+  "root_sha256": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998",
+  "p5_sha256": "37ad188a4b3067ab64c4d8ac6eaf3d708ad373a359bb298d5fb279ceb066d632",
+  "candidate_sha256": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998",
+  "candidate_exact_currentRoot": true,
+  "proof": [
+    {
+      "method": "trade_universe",
+      "first_line": 97,
+      "second_line": 120,
+      "body_AST_equal": true
+    },
+    {
+      "method": "trade_detail",
+      "first_line": 103,
+      "second_line": 126,
+      "body_AST_equal": true
+    },
+    {
+      "method": "borrow_trade_detail",
+      "first_line": 107,
+      "second_line": 130,
+      "body_AST_equal": true
+    }
+  ],
+  "why": "Git auto-merged identical protocol methods at two positions; remove second identical bodies only",
+  "AST": "GREEN",
+  "runtime_source0_lease_grant": false
+}

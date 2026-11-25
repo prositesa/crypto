@@ -1,0 +1,170 @@
+{
+ "format": "p7.account-property4.actual-paired-bootstrap-control.v1",
+ "mode": "mutant",
+ "never_merge": true,
+ "label": "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-bootstrap-control-01a20b62",
+ "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+ "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+ "source_observed": {
+  "utc": "2026-11-25T01:48:38Z",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+ },
+ "source_context_sha256": "7564d58143a2e93b99ae2ed28f84e477ab4b95b2df6bc21814b475b7a71e5269",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_bootstrap_control.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "Root-authorized P7-only paired control for R10: native fsync first, HUMAN prefix/private independent files/UID/mode/flock/default None/recovery. Fixed two-case control must pass before exact journal_seed=None forwarding mutant. Shared fixture stays d721; no original Hypothesis selection, profiling or speed/phase claim.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": []
+ },
+ "owner": "Codex /root/p7_composed_call_scenarios; Root01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_loaded": false,
+ "speed_measurement": false,
+ "mutant_selected": true,
+ "original_hypothesis_file_selected": false,
+ "status": "EXPECTED_MUTANT_KILL",
+ "leg_launched": true,
+ "worktree_removed": true,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T01:48:40Z",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+ },
+ "receipted_wall_seconds": 152.36120329983532,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125\\.cache\\linux-gate\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "verdict": "RED",
+  "findings": [
+   "step pytest-B failed with exit 1",
+   "failed: tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[closed-seed-recovery]"
+  ],
+  "started_utc": "2026-11-25T01:48:53.754613+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 215800,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 126.0,
+    "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}",
+    "files": 2870,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.4,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 8.9,
+    "tail": "",
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 1,
+      "passed": 1
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[closed-seed-recovery]",
+       "kind": "failed",
+       "fingerprint": "4b3c3d3f3e28064b4723fd2f726cb2f08d81722c639e046d526f71257a85b055",
+       "lines": [
+        "E   assert 0 == 8",
+        "E    +  where 0 = len(())"
+       ]
+      }
+     ],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+  "label": "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+   "--",
+   "--durations=3",
+   "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T01:48:42Z",
+   "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+   "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+  },
+  "after": {
+   "utc": "2026-11-25T01:51:13Z",
+   "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+   "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 371032
+ },
+ "pytest_duration_lines": [
+  "0.61s call     tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[fresh-default-none]",
+  "0.21s call     tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[closed-seed-recovery]"
+ ],
+ "raw_pytest_log_sha256": "6c8d44148d3bf4aca326f20bbb1958f6a0a7268f4a26bf822291e2dc1df5bd4e",
+ "intended_failure": "seeded recovery native prefix line50 len0vs8; unchanged fresh case PASS",
+ "original_pytest_exit": 1,
+ "after": {
+  "utc": "2026-11-25T01:51:13Z",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125.zip",
+ "archive_sha256": "91a5b8b4c260b83c86c30143640192fc261e77663b77cbfdb0f20bacc49fb508",
+ "exit": 0
+}

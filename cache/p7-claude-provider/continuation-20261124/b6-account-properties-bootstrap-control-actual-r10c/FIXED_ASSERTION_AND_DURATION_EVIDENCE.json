@@ -1,0 +1,35 @@
+{
+  "format": "p7.r10.fixed-bootstrap-pass-assertion-evidence.v1",
+  "fixed_head": "649cf616a7039ff9e464cd85236f69ac03902194",
+  "control_sha256": "9e41e98f414cb227dd3f2967b23fc1b7207e4ab079401ac63508463304ea441f",
+  "passed_control_cases": 2,
+  "source_bound_passed_real_fsync_count_assertions": {
+    "fresh-default-none": {
+      "journal_file": 16,
+      "journal_dir": 4,
+      "admin_file": 0,
+      "admin_dir": 2,
+      "sum": 22
+    },
+    "closed-seed-recovery": {
+      "journal_file": 10,
+      "journal_dir": 4,
+      "admin_file": 0,
+      "admin_dir": 3,
+      "sum": 17
+    }
+  },
+  "counter_contract": "increment only after original fsync returned; native source unchanged",
+  "per_case_duration_lines": [
+    "0.48s call     tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[fresh-default-none]",
+    "0.23s call     tests/unit/brain/test_account_bootstrap_control.py::test_native_bootstrap_durability_and_recovery_cost[closed-seed-recovery]"
+  ],
+  "raw_log_sha256": "3cef193442c740b7e4d5d4df777d511d89198338115c354b1c9a23c570890c00",
+  "first_result_duration_field_empty_preserved": true,
+  "empty_field_cause": "CACHE duration filter retained old basename; official log already contains both durations, no runtime rerun",
+  "cache_coordinator_presentation_only_correction": {
+    "before_sha256": "8f79659798ceec0ee8b60cf17568ccbc3602c88a3fac36e3584f7de404d4d03b",
+    "after_sha256": "c2a21adb48c44a4fbe7f8c604b55a45a6d320604169c0ff4f6c0a310555c1c2a",
+    "scope": "duration extraction uses selected basename; original command, source pins, acceptance and tests unchanged"
+  }
+}

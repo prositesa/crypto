@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-account-properties-bootstrap-control-actual-r10c\\mypy-mutant-cache",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "exit": 0,
+  "stdout": "Success: no issues found in 2 source files\n",
+  "stderr": "",
+  "source_sha256": "eb20a53554ddb22c8a749a4640c24f5613e176459f4a29fa06f02913e18e4f26",
+  "subject": "exact eb20 static-only, never runtime",
+  "source_held_during_check": true
+}

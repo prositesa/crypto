@@ -1,0 +1,25 @@
+diff --git a/tests/unit/service/test_server.py b/tests/unit/service/test_server.py
+index 2725278812..a64f9af04a 100644
+--- a/tests/unit/service/test_server.py
++++ b/tests/unit/service/test_server.py
+@@ -94,6 +94,20 @@ class FakePublicHub:
+             loop_lag=None,
+         )
+ 
++    def trade_universe(
++        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
++    ) -> td.TradeUniversePage:
++        del after, revision, limit
++        raise AssertionError("legacy public fixture does not provide Trade pages")
++
++    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None:
++        del symbol
++        raise AssertionError("legacy public fixture does not provide Trade details")
++
++    def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
++        del symbol
++        raise AssertionError("legacy public fixture does not provide Trade borrowing")
++
+     def subscribe_events(
+         self,
+         kinds: Collection[MarketEventKind],

@@ -1,0 +1,30 @@
+{
+  "delivery_sha256": "5f0cbebb0e60d4a800ceaecdd8906dda7a690abd69b4e5a2159a84c417eb4d5e",
+  "delivery_ZIP_sha256": "514144e9078d71ce4e5a2c50a93d33519bf1b1aa906a33b362f6ae3871f2e149",
+  "payload_and_CRC_members": 19,
+  "official_archive_sha256": "814efe672037050e28c314ab06617ca5753b2227df452d90fe5ac0f2b2faff3a",
+  "official_archive_unique_CRC_members": 8,
+  "original_receipt_and_raw_log_bound": true,
+  "tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+  "clean_return_head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "source2_matches_Git_and_frozen2944": true,
+  "after_test_docs_only": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "outcomes": {
+    "passed": 2
+  },
+  "pytest_seconds": 17.17,
+  "durations": [
+    "11.04s call     tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+    "0.21s setup    tests/unit/brain/test_account_properties.py::test_only_human_commands_authorize_immediate_or_deferred_account_changes",
+    "0.16s call     tests/unit/brain/test_account_properties.py::test_runner_never_selects_another_account_from_results_or_requested_accounts"
+  ],
+  "profile": "configured source/complete original child environment preserved; no direct observed generated-example count",
+  "freeze_absent_at_parent_read": true,
+  "fixture_custody": "RETURN P6 EXCLUSIVELY",
+  "property_custody": "Root P7 ONLY",
+  "scope": "DIAG only; target about3s NOT_MET, random traces/load unisolated; no timing speed/phase credit"
+}

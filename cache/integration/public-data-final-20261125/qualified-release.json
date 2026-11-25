@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "status": "ALL4_GREEN_SOURCE_REVIEW_CLOSED_AND_MERGED",
+  "qualified_head": "8928e6f73841ca8097e49c2a73b8a6c713fc6c0d",
+  "merged_commit": "d5e01bf5be7270a83c6a28533153ea2da9a249a4",
+  "qualifications": [
+    ".cache/integration/qualifications/QUAL-PUBLIC-8928-X86-A/result.json",
+    ".cache/integration/qualifications/QUAL-PUBLIC-8928-X86-B/result.json",
+    ".cache/integration/qualifications/QUAL-PUBLIC-8928-NATIVE-A/result.json",
+    ".cache/integration/qualifications/QUAL-PUBLIC-8928-NATIVE-B/result.json"
+  ],
+  "review": {
+    "path": ".cache/integration/public-data-final-20261125/review-8928e6f.json",
+    "sha256": "1c0071c3a4cc8078b6e58d7f39e73230a72373d7856f993aba22bba9ab445d15"
+  },
+  "files": [
+    {
+      "path": "scripts/public_market_recorder.py",
+      "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+    },
+    {
+      "path": "scripts/public_market_history.py",
+      "sha256": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af"
+    },
+    {
+      "path": "scripts/public_market_reconcile.py",
+      "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+    },
+    {
+      "path": "scripts/public_deribit_recorder.py",
+      "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+    },
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "sha256": "5be9ab3e41f434c5e4db5e6a137683e984b17dc37441ee97a42bc971a11699ab"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "sha256": "adedacd476bdb69997c83bd578702219f70d4e716332212bb7bc9da3fae77f81"
+    },
+    {
+      "path": "deploy/router/start-recorder.sh",
+      "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+      "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+      "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    }
+  ],
+  "restart_contract": "Capture and validate fresh actual archive PID immediately before official deployment; no historical PID reuse."
+}

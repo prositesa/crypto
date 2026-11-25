@@ -1,0 +1,103 @@
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -43,6 +43,7 @@
+ from trader_domain.venue_write_binding import WriteOperation
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Mapping
+     from contextlib import AbstractContextManager
+     from types import FunctionType
+ 
+@@ -355,7 +356,7 @@
+ 
+ def actor_operations(
+     binding: _EconomicBinding,
+-) -> tuple[object, ExecEngine, dict[str, FunctionType]] | None:
++) -> tuple[object, ExecEngine, Mapping[str, FunctionType]] | None:
+     """Fixed original protection actor path; never a settings/ENTRY role alias."""
+     issuer = records_module._NATIVE_PAPER_PROTECTION_ISSUER
+     if type(binding.records) is not issuer.actor:
+@@ -479,6 +480,10 @@
+     deadline_ns: int,
+ ) -> AlgoRequest:
+     require_protection_envelope(source, venue, token, request, deadline_ns)
++<<<<<<< CURRENT-INTEGRATED
++=======
++    original = canonical_bytes(request.model_dump(mode="json"))
++>>>>>>> UNADOPTED-FROZEN-OWNER-PROPOSAL
+     expected = dict(request)
+     expected["envelope"] = None
+     return AlgoRequest.model_validate(expected, strict=True)
+@@ -492,6 +497,10 @@
+     deadline_ns: int,
+ ) -> OrderRequest:
+     require_protection_envelope(source, venue, token, request, deadline_ns)
++<<<<<<< CURRENT-INTEGRATED
++=======
++    original = canonical_bytes(request.model_dump(mode="json"))
++>>>>>>> UNADOPTED-FROZEN-OWNER-PROPOSAL
+     expected = dict(request)
+     expected["envelope"] = None
+     return OrderRequest.model_validate(expected, strict=True)
+@@ -1279,11 +1288,11 @@
+     loan: object
+     reads: int = 0
+     used: bool = False
+-
+-
+-# Operational read scope only: Source's issued immutable loan remains the authority.
+-# Entries exist only across the ONE actual VenueReads invocation and its finally.
+-_RECEIVER_QUERIES: dict[object, _ReceiverQuery] = {}
++    queries: dict[object, _ReceiverQuery] | None = field(default=None, init=False, repr=False)
++
++
++# The actual primary lifecycle owns active loans. The scope retains its chosen map only
++# across the one VenueReads invocation, so finally can retire it after revocation.
+ 
+ 
+ def _receiver_loan(scope: _ReceiverQuery) -> _PrimaryReadLoan:
+@@ -1351,9 +1360,11 @@
+ 
+ 
+ def _query_scope_retire(scope: _ReceiverQuery) -> None:
+-    if _RECEIVER_QUERIES.get(scope.loan) is not scope or scope.reads != 1:
++    queries = scope.queries
++    if queries is None or queries.get(scope.loan) is not scope or scope.reads != 1:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")
+-    del _RECEIVER_QUERIES[scope.loan]
++    del queries[scope.loan]
++    scope.queries = None
+     scope.reads -= 1
+ 
+ 
+@@ -1371,11 +1382,16 @@
+         scope.reads += 1
+         return
+     loan = _receiver_current(scope)
+-    if scope.used or scope.reads or loan in _RECEIVER_QUERIES:
++    life = loan.lifecycle()
++    if life is None:
++        raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++    queries = life.read_queries
++    if scope.used or scope.reads or loan in queries:
+         raise InvalidCommit("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED")
+     scope.used = True
+     scope.reads += 1
+-    _RECEIVER_QUERIES[loan] = scope
++    scope.queries = queries
++    queries[loan] = scope
+ 
+ 
+ def _query_exit(scope: _ProtectionStage | _ReceiverQuery, error: BaseException | None) -> None:
+@@ -1578,7 +1594,10 @@
+     source_module._CHECK_SOURCE(source)
+     loan = source_module.NativePaperFinancialSource.primary_read_loan(source, venue)
+     if loan is not None:
+-        scope = _RECEIVER_QUERIES.get(loan)
++        life = loan.lifecycle()
++        if life is None:
++            raise InvalidCommit("PAPER_PRIMARY_QUERY_ORIGINAL_READ_SCOPE_REQUIRED")
++        scope = life.read_queries.get(loan)
+         if scope is not None:
+             if type(scope) is not _ReceiverQuery or scope.reads != 1:
+                 raise InvalidCommit("PAPER_PRIMARY_QUERY_ACTIVE_READ_CHANGED")

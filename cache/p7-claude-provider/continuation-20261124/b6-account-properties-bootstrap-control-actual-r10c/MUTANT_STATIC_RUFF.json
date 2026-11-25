@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_account_bootstrap_control.py"
+  ],
+  "exit": 1,
+  "stdout": "unused-function-argument: Unused function argument: `journal_seed`\n  --> tests\\unit\\brain\\test_account_properties.py:54:45\n   |\n52 | @contextmanager\n53 | def account_owners(\n54 |     directory: Path, registry: Registry, *, journal_seed: Path | None = None\n   |                                             ^^^^^^^^^^^^\n55 | ) -> Iterator[\n56 |     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]\n   |\n\nFound 1 error.\n",
+  "stderr": "",
+  "mutant_sha256": "eb20a53554ddb22c8a749a4640c24f5613e176459f4a29fa06f02913e18e4f26",
+  "shared_fixture_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+  "product_imports_tests_or_runtime_executed": false
+}

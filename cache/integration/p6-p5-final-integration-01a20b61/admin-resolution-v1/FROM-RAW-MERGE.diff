@@ -1,0 +1,38 @@
+--- RAW-MERGE/tests/unit/service/test_admin_composition.py
++++ resolved/tests/unit/service/test_admin_composition.py
+@@ -1106,17 +1106,10 @@
+         store.close()
+ 
+ 
+-<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2
+ def test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """Schema metadata stays readable; the actual order read detects financial corruption."""
+-=======
+-def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+-) -> None:
+-    """The real integrity observer withdraws this lifetime; direct UID input is policy DATA."""
+->>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa
+     settings = native_admin_settings(tmp_path)
+     store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     store.open_writer(
+@@ -1148,7 +1141,6 @@
+                 owner.call,
+                 lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'),
+             )
+-<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2
+             # Release metadata stays readable; it does not claim the financial rows are valid.
+             assert type(await lifetime.handle(0, _release_command())) is ReadReply
+             assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (
+@@ -1158,9 +1150,6 @@
+             )
+             # The actual order read joins the materialized row to its verified financial audit.
+             reply = await lifetime.handle(1002, orders())
+-=======
+-            reply = await lifetime.handle(0, _release_command())
+->>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa
+             assert type(reply) is RefusedReply
+             assert reply.code is RefusalCode.UNAVAILABLE
+             assert lifetime._integrity_failed

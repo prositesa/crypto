@@ -1,0 +1,13 @@
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index e372323d65..aafda183fd 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -2139,6 +2139,8 @@ class _ActualPaperOccupancy:
+     records: NativePaperOrderRecords
+ 
+     def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
++        assert DispatchPurpose.SETTING_MARGIN.value == "SETTING_MARGIN"
++        assert DispatchPurpose.SETTING_LEVERAGE.value == "SETTING_LEVERAGE"
+         owners = {}
+         for key in self.records.load_keys():
+             if key.purpose.value in ("SETTING_MARGIN", "SETTING_LEVERAGE"):

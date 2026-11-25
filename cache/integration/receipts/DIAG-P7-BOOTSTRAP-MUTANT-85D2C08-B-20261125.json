@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+ "label": "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125",
+  "--",
+  "--durations=3",
+  "tests/unit/brain/test_account_bootstrap_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T01:48:42Z",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+ },
+ "after": {
+  "utc": "2026-11-25T01:51:13Z",
+  "head": "85d2c086b16ab00d5ebd20240e338fdd9cdf01eb",
+  "tree": "d4d5473b170a01c7e05f22eb01feacd119f07404",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "e79167e9ff3820ae767723b0ffed4336a4ca54d77adb0b4fc360095424d3ce87"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P7-BOOTSTRAP-MUTANT-85D2C08-B-20261125: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 371032
+}

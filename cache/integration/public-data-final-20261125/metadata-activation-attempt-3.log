@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\recorder-health-20261125\activate_final_metadata.py", line 108, in <module>
+    with sync.held_lock(context, sync.LOCK_WAIT_S, break_lock=False):
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Users\NSDAA\CRYPTO\scripts\sync_state.py", line 908, in held_lock
+    token = acquire_lock(ctx, wait_s)
+  File "C:\Users\NSDAA\CRYPTO\scripts\sync_state.py", line 881, in acquire_lock
+    raise LockBusyError(f"the sync lock is held ({path})")
+public_final_sync_metadata.LockBusyError: the sync lock is held (C:\Users\NSDAA\CRYPTO\.git\sync-state\lock)

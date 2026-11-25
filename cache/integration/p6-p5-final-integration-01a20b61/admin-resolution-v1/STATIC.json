@@ -1,0 +1,46 @@
+{
+  "AST": "GREEN",
+  "Mypy_runtime_tests_source0_native": false,
+  "candidate_sha256": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\admin-resolution-v1\\contracts\\root\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_admin_composition.py",
+        "--no-cache",
+        "-"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "[]",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\admin-resolution-v1\\contracts\\root\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_admin_composition.py",
+        "--no-cache",
+        "-"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "",
+      "tool": "format"
+    }
+  ],
+  "config_git_source": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2:pyproject.toml",
+  "config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "format_apply_or_source_edits": false,
+  "status": "GREEN"
+}

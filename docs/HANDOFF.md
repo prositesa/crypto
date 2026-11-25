@@ -65,6 +65,26 @@ Older coordination rows below retain their dated evidence; this current P6 summa
 
 # HANDOFF: current work
 
+- **PUBLIC-DATA-FINAL-TRAIN-20261125 / Root Codex recorder-health-20261125 / NAJI / PR218:** Exact8928 combined source SAME reviewC0/1c0071c3; ALL4 shared qualifiers GREEN: x86A193/B1601 and native test3 A193/B1601, cleanunchanged/ownedfrozenremoved, archives05ab7516+b35a5c1e+f7998ad5+97f3f673. NativeB1538.6s/A33.9s, routerload recorded at reads; no unchanged replay. All-hours/uncapped64-transfer history and four-venue liquidations share ONE final train; officialdeploy/currentthroughput stillOPEN. Metadata workflow reviewC0/7d4dc976 binds helperd2c81b51/normal sharedlock; candidateguard adds ninth payload only. Diagnostic11/66members byte+CRC archived/index3a84df8f; causal REDs retained. OI+taker stale-Oct23-cursor HTTP400 recovery remains separateOPEN with live diagnosis. Failed957nativeBUSY snapshot retained/unqualified; MONITOR/full-history/Deribit recurrence/public-feed coverage limitations remainOPEN. Canonical public-data-final-20261125 holds evidence; no phase/LIVE/paid/credential/RouterOS grant or active-lock override.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 - **P6-B6-ACTUAL-SOURCE-JOIN-AND-CAUSAL-MUTANT-CLAIM-20261125 / TO P7:** Root current clean/pushed262fd99ee312bbc3448419d33d56045c991d8c31 ordinarily adopts ALL7 returned e191 source paths; exact seven pins/outside-source preservation guard d31df430, SAME actual-source review cbaa0a8e and joined-context applicability 8c04bf27 CLOSED0. Sole original Linux x86 DIAG-P6-B6-E191-20261125 is 21PASS/3.9s, archive a5ae227256483dae52c245a52b38da890903a9d4cbf647e17abf5565d26dad8f, unique6CRC/actual bytes/clean unchanged/no owned containers verified. No P7 duplicate21/55/537 run; S01/S09 composition only, actual Root/native/current whole B/A and full B6 remain OPEN. Current public envelope/head/pins must be bound freshly, never relabel e191 receipt as current262. Root Codex01a20b61/session01a20b61-2815-7c51-a5d5-1665b95fbec3/win-naji claims and delegates p6_scaffold_reconcile ONE never-merge x86 causal-mutant branch from e191, ONLY tests/unit/deploy/test_brain_spawn_helper.py _b6_start_worker body restoring the original pre-fix acquisition from CACHE; manifest61613524/patcha8850a21, mutant96f1e554. Keep collected real-owned-pipe EMFILE oracle/new scaffold file byte-held, all other definitions/real Root guards/MODE22/55 held; native fixture pin stays a3e4 and intentionally makes this mutant ineligible for native. After this durable claim and normal sync terminal, explicit Root GO permits tracked mutation plus ONE original qualifying-tool diagnostic selector test_partial_worker_pipe_acquisition_retires_the_first_owned_pair; expected causal failure is FD identity assertion before any fork, not collection/hash/Root refusal. Archive original result and owned cleanup; NEVER MERGE mutant. Existing fixed21 pass is reused. No source lease outside this function, new safety waiver, SSH/native, provider action or phase/release/deploy grant. HYG/clock/keys protected-owner proposals remain CACHE until explicit owner release; P5 performance work stays separate.
 
 - **P5-PR216-CURRENT-MAIN-DOC-UNION-20261125:** DraftPR216 remains WIP, current actual source d209; prior main ordinary union resolved docs only/rawstages retained. Required whole-phase/finaltrain/verifiedmerge/release/deploy not accepted.
@@ -475,4 +495,3 @@ Phases6–20 and their saved PRs/obligations remain OPEN and preserved. CODEX-OR
 - Every user decision: [readme-answers](spec/readme-answers.md); precedence: [RULES-PRECEDENCE](spec/RULES-PRECEDENCE.md); complete operational rules: [agent-working-rules](spec/agent-working-rules.md); area lessons and mistakes remain in their existing files, read on demand.
 - Canonical original project C:/Users/NSDAA/CRYPTO owns .cache, _wf and shared memory. Task worktrees are temporary; do not create another project memory. All receipts under .cache/integration/receipts, archives under .cache/integration/run-logs.
 - **P7 ACCOUNT4 ACTUAL ATTRIBUTION, 2026-11-25:** R7b on clean eeddeaae is terminal Linux x86 DIAG: 2 PASS / 115.58s under profiling; archive f15bdfb6, delivery40eda9b0, parent abecbe0f in continuation-20261124/b6-followup-parent-inspection-20261125 verify 23 delivery bytes and 11 archive CRC members. Three unique windows are valid; account window has 241 product functions. Actual default_registry 312 calls / 79.73s cumulative and _adapter_of 125424 / 79.58s are overlapping costs, not additive or unprofiled speed credit. Original property64b, profile, real owners/journal/fsync and source31 held; diagnostic plugin RETURN Root P7 ONLY / NEVER MERGE at clean pushed3b23732d. P7 prepares a bounded test-only reuse of a real validated Registry in CACHE; no shared producer edit, reduced examples, durability override or further run yet. Original unprofiled54.10s remains measured baseline; engineering target is not met. R8 actual adoption remains owner-pending; source31 same-review CLOSED0 and P6 current RSS-pin repair are separate. All whole-phase/native/install/account/final-train obligations remain OPEN. Normal start sync ended LOCK_HELD, preserved without bypass.
-

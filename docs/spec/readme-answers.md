@@ -2328,3 +2328,11 @@ User2026-11-24, after the Codex tool required explicit human authorization to me
 
 
 > Decision PROTECTION-CAUSE-BEFORE-DEADLINE-20261124. User asked whether increasing the protection deadline would solve the current Phase5 failure. Codex recommended measuring and fixing the latency first while retaining the current five-second protection horizon, since a longer horizon permits a position to remain without verified protection longer and does not prove the cause fixed. User approved: «اوك اللي تشوفه صح سويه». Continue the measured Writer/body investigation and repair, then prove protection within the current horizon. No deadline extension was selected; this is not a waiver of money, durable-write, race, freshness, native, mutation or phase acceptance gates.
+
+## LIQUIDATIONS-FOUR-VENUES-20261125 — تسجيل التصفية لكل المنصات الأربع
+
+User: «جيب مسجل التصفيه اكل المنصات NAJI Albalawi.» after asking whether all venue data includes liquidation data. Complete public liquidation recording across Binance, Bybit, OKX and Kraken on the router. Retain the working Binance/Kraken paths and add the missing Bybit/OKX paths, using only official free public interfaces and truthful feed coverage. No exchange/provider keys, paid data, account trading, LIVE or RouterOS changes are authorized. Original durable recording, reconnect/gap, disk-reserve, actual ownership, official qualification/review/deploy and startup requirements remain. This adds to the concurrent daily full-speed history request rather than cancelling it.
+
+## HISTORY-DAILY-FULLSPEED-20261125 — تنزيل التاريخ يوميًا بكامل السرعة
+
+User: «خلها تحمل الان بكامل السرعه»، then confirmed router destination and «يوميا يحمل بكامل السرعه يجيب البيانات». The existing free public history download on the router must run now and daily at the full available network speed. This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker. Persist all-hours operation with no artificial ZIP bandwidth cap; preserve endpoint request pacing/backoff, disk reserve, one real owner, durable checkpoints, exact archive hashes and recovery, and official reviewed/qualified deployment. No LIVE, paid data, credentials or RouterOS changes are authorized. Actual resulting throughput must be measured rather than promised.

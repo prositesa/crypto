@@ -6430,6 +6430,11 @@ def _primary_dispatch_restriction(
     return current_restriction(context, known.answer, current, commit_moment(current, clock))
 
 
+def _economic_operation_operand[T](_name: str, value: T) -> T:
+    """Diagnostic identity only; the existing OR owns evaluation and refusal."""
+    return value
+
+
 def _economic_operation_current(
     source: NativePaperFinancialSource, venue: PaperVenue
 ) -> _EconomicOperation:
@@ -6444,12 +6449,14 @@ def _economic_operation_current(
     _economic_issued(source, _paper(binding), operation)
     _economic_venue_binding(source, venue)
     if (
-        operation.phase.task is not task
-        or operation.phase.revoked
-        or operation.caller.done()
-        or operation.caller.cancelling()
-        or origin.clock.monotonic_ns() >= operation.deadline_ns
-        or not venue._lock.locked()
+        _economic_operation_operand("phase_task_mismatch", operation.phase.task is not task)
+        or _economic_operation_operand("phase_revoked", operation.phase.revoked)
+        or _economic_operation_operand("caller_done", operation.caller.done())
+        or _economic_operation_operand("caller_cancelling", operation.caller.cancelling())
+        or _economic_operation_operand(
+            "deadline_reached", origin.clock.monotonic_ns() >= operation.deadline_ns
+        )
+        or _economic_operation_operand("venue_unlocked", not venue._lock.locked())
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
     if operation.protection is not None:

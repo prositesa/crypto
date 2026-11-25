@@ -1370,6 +1370,77 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
     context_decode = risk_replay_module.decode_decision_context
     context_decode_full = risk_replay_module._decode_decision_context_full
 
+    operand = financial_source_module._economic_operation_operand
+    operand_names = (
+        "phase_task_mismatch",
+        "phase_revoked",
+        "caller_done",
+        "caller_cancelling",
+        "deadline_reached",
+        "venue_unlocked",
+    )
+    operand_pending: list[tuple[str, bool | int]] = []
+    operand_first: tuple[tuple[str, bool | int], ...] | None = None
+    operand_all_false = operand_order_unknown = operand_type_unknown = 0
+
+    def observed_operand[T](name: str, value: T) -> T:
+        nonlocal operand_first, operand_all_false, operand_order_unknown, operand_type_unknown
+        # Arm only after the original successful origin read saved the real first-fill scalar.
+        if prelude["first_fill_ns"] is None or operand_first is not None:
+            return operand(name, value)
+        if name == operand_names[0]:
+            operand_pending.clear()
+        if not isinstance(value, (bool, int)) or type(value) not in {bool, int}:
+            operand_type_unknown += 1
+            operand_pending.clear()
+            return operand(name, value)
+        index = len(operand_pending)
+        if index >= 6 or operand_names[index] != name:
+            operand_order_unknown += 1
+            operand_pending.clear()
+            return operand(name, value)
+        operand_pending.append((name, value))
+        if value:
+            operand_first = tuple(operand_pending)
+            operand_pending.clear()
+        elif index == 5:
+            operand_all_false += 1
+            operand_pending.clear()
+        return operand(name, value)
+
+    def operand_report() -> dict[str, Any]:
+        first = operand_first
+        return {
+            "status": (
+                "UNKNOWN_NO_TRUTHY_CAPTURE"
+                if first is None
+                else "PARTIAL_FIRST_CAPTURED_PREFIX"
+                if operand_order_unknown or operand_type_unknown
+                else "FIRST_TRUTHY_PREFIX"
+            ),
+            "first_refusal_cap": 1,
+            "evaluated_operand_cap": 6,
+            "all_false_attempts": operand_all_false,
+            "order_unknown": operand_order_unknown,
+            "type_unknown": operand_type_unknown,
+            "evaluated_prefix": [] if first is None else list(first),
+            "first_truthy": None if first is None else first[-1][0],
+            "remaining": [
+                {
+                    "name": name,
+                    "status": "UNKNOWN_NO_REFUSAL_VECTOR" if first is None else "NOT_EVALUATED",
+                }
+                for name in operand_names[0 if first is None else len(first) :]
+            ],
+            "first_fill_marker": "ORIGINAL_READ_ORIGIN_RETURN",
+            "timing": "NOT_MEASURED_NO_EXTRA_CLOCK",
+            "diagnostic_overhead": "NOT_ISOLATED",
+            "data_retained": "BOOL_INT_SCALARS_ONLY_NO_FRAMES_OWNERS_TASKS_DTOS",
+            "qualification": False,
+        }
+
+    monkeypatch.setattr(financial_source_module, "_economic_operation_operand", observed_operand)
+
     def prelude_snapshot(*, final: bool = False) -> dict[str, Any]:
         # At the existing 30s watchdog, copy scalars only. Bytes/grouping are final-only.
         result = {
@@ -2768,6 +2839,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
             + json.dumps(
                 {
                     "events": report,
+                    "economic_guard_first_refusal": operand_report(),
                     "primary_query_whole_result": query_report,
                     "plan_return_probe": plan_returns.report(),
                     "protection_prelude": prelude_snapshot(final=True),

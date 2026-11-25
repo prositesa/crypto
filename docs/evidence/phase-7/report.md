@@ -7,6 +7,22 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
 ## Current checkpoint, 2026-11-25
 
+Actual source31 from `24aff872` is ordinarily joined at P6 `17bf27b6`.
+The same integrated review `31bd616d` found no remaining findings on that source
+and its joined context. Its changed composed grammar plus seven precondition
+controls passed251 on Linux x86, archive `1214751d`; this overlaps the earlier
+243-pass scope and is not an additional independent count. The normal whole
+pre-gate then found two protected Phase5 projection findings and one fixture
+RSS expectation finding. P6 repaired the latter and its bounded static check
+passed; the protected producer findings and whole qualifying gates remain open.
+
+The six-path process-controls proposal `d0fb1b8d` is byte-verified against
+actual31 by parent `e062071e`. It adds actual grandchild cleanup, real TERM-to-
+KILL timing and bounded stderr witnesses to the original composed route. Adoption
+must preserve the newer direct RSS expectation; no source lease, runtime or
+acceptance is inferred from this CACHE-only proposal. Real900s TTL/native,
+vendor install/recovery/rollback and official account/canary acceptance remain open.
+
 P6 has ordinarily joined the seven returned B6 paths from exact `e191dd12`
 into its current `262fd99e` carrier. Its same integrated actual-source review
 `cbaa0a8e` and joined-context check `8c04bf27` found no remaining findings.
@@ -72,8 +88,8 @@ archive `b746600649de940fabbd84c0e904365ef681701b72fadd74345e339517cafa7a`.
 Actual-path static, source/index identity, byte-verified archive and official
 owned freeze cleanup are GREEN. Delivery `a2691833`/ZIP `9357134b` preserves
 all receipts. The executed contract implies dev100, not a profile override;
-the existing approximately3s dev target is NOT MET and its cost is not yet
-isolated. No extra test or mutant is run merely to repeat the functional pass.
+the existing approximately3s dev target is NOT MET. No extra test or mutant is
+run merely to repeat the functional pass.
 This remains diagnostic evidence, not a qualifying leg or recorded phase exit.
 
 The separately authorized NEVER-MERGE cost observation on exact `c4da3ccd`
@@ -83,8 +99,15 @@ The profiled account window used104.52s while the runner window used0.406s;
 fsync1874 calls/14.73s self and about2.09M getattr_static calls are observed.
 These are profiled elapsed costs, including blocking; overhead is unisolated
 and cumulative times are not additive. The record does not identify the product
-caller of those standard-library functions. A bounded CACHE-only caller-edge
-proposal is being prepared before any speed repair or another measured run.
+caller of those standard-library functions. The subsequent bounded attribution
+on exact `eeddeaae` passed2 in115.58s under profiling, archive `f15bdfb6`,
+delivery `40eda9b0`, parent `abecbe0f`. All three windows are valid and the account
+window contains241 product functions. Actual `default_registry` was called312
+times with79.73s cumulative; `_adapter_of` was called125424 times with79.58s
+cumulative. These costs overlap and do not establish an unprofiled speed gain.
+The original property/profile/real journal and product bytes remain unchanged.
+Both diagnostic plugins are NEVER MERGE. A bounded test-only reuse of a real
+validated registry is being prepared; no speed repair or later run has passed yet.
 
 Current independent runtime evidence on exact
 `4c2399027f0b965601146b8a547e6bbeddbb40fd` now includes the three bounded

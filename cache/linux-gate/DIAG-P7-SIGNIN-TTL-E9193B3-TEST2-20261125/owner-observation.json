@@ -1,0 +1,26 @@
+{
+  "label": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125",
+  "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+  "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7",
+  "creation": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 36966953,
+    "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7"
+  },
+  "receipt_state": "TERMINAL",
+  "receipt_exit": 3,
+  "outer_shell_exit": 1,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "verdict": "INFRA",
+  "qualification": "UNQUALIFIED",
+  "actual_failure": "attestd PermissionError errno13 at CredentialAudit.__enter__:260 opening inherited current directory after UID drop",
+  "TTL900_started": false,
+  "phase_accepted": false,
+  "namespace_cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED; HELD",
+  "old737_cause": "UNKNOWN; no retrospective cause transfer",
+  "frozen_cleanup_called": false,
+  "native_retry_or_next_composed": false,
+  "current_new_case_facts_not_old280": true,
+  "all_run_inputs_preserved": true
+}

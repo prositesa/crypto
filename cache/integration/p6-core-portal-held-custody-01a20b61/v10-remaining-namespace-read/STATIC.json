@@ -1,0 +1,63 @@
+{
+  "status": "ACTUAL_AST_RUFF_FORMAT_NORMAL_STRICT_MYPY2_GREEN_LINUX_UNRUN",
+  "files": {
+    "native_namespace_geometry.py": "0515a6e50503cc09c3bee2edece8b378400fb6c3131866f8f6253b58ddef74fc",
+    "geometry_selfcheck.py": "9d1bba3fc210444ad641bb9a25339a3442156cca33d52de76e28897a88db2a7a"
+  },
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\ruff-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\native_namespace_geometry.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\geometry_selfcheck.py"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\format-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\native_namespace_geometry.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\geometry_selfcheck.py"
+      ],
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\native_namespace_geometry.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read\\geometry_selfcheck.py"
+      ],
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_or_host_module_import_or_PLAN_or_target": false,
+  "initial_style": "Procfs numeric FD enumeration uses original os.listdir primitive with documented PTH208 rationale; no metadata/clock/profile waiver."
+}

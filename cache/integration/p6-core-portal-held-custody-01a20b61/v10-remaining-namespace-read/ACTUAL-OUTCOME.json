@@ -1,0 +1,203 @@
+{
+  "status": "ACTUAL_READONLY_GEOMETRY_SUCCESS_NOT_CLEANUP",
+  "decision_c0bf_consumed": true,
+  "operation": {
+    "purpose": "MANUAL_ROOT_READONLY_GEOMETRY_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T12:55:26.892883+00:00",
+    "ended_utc": "2026-11-25T12:55:28.259841+00:00",
+    "exit": 0,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "9b0f11b2698501ea5dc7bc918426dca3d315be23c88963ac3f5464a3080a8efe",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 22864,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "3c0da4aa80ab0ed19d511879c292c58eaace1fd1e12ce4d4c2f67569b1d09bb5",
+    "assembled_payload_sha256": "eb4134e4c886c535af11c77b9007643d642ae9b7e5c7c1178c05fdfc192aea37",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "geometry": {
+    "state": "OBSERVED_AT_READ_ORIGINAL_CAPTURE_GUARDS",
+    "root_stat": [
+      19,
+      23074372,
+      16832,
+      0,
+      0,
+      5,
+      4096,
+      1795582159425491009,
+      1795582159425491009
+    ],
+    "entry_count": 2457,
+    "snapshot_metadata_sha256": "08ef88915ebb9b15163e2f8f167742c0dd4cfd3c1500fedd10cff1cc15fa12ac",
+    "hash_domain": "canonical_ASCII_sorted_relative_name_and_stat9_rows_NO_payload",
+    "root_node_id": 0,
+    "node_columns": [
+      "id",
+      "parent_id",
+      "kind",
+      "depth"
+    ],
+    "kind_codes": {
+      "directory": 0,
+      "regular": 1,
+      "symlink": 2
+    },
+    "depth_histogram": [
+      [
+        1,
+        27
+      ],
+      [
+        2,
+        38
+      ],
+      [
+        3,
+        29
+      ],
+      [
+        4,
+        84
+      ],
+      [
+        5,
+        406
+      ],
+      [
+        6,
+        1831
+      ],
+      [
+        7,
+        42
+      ]
+    ],
+    "kind_counts": [
+      [
+        0,
+        248
+      ],
+      [
+        1,
+        2208
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "marker_present": true,
+    "marker_node_id": 2457,
+    "relative_filenames_or_symlink_targets_output": false,
+    "snapshot_is_not_a_deletion_or_durability_census": true
+  },
+  "directory_count": 249,
+  "restored_data": {
+    "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH",
+    "stat_before": [
+      66304,
+      22549396,
+      16872,
+      1000,
+      1000,
+      6,
+      4096,
+      1795609534336673177,
+      1795609544246593883
+    ],
+    "stat_after": [
+      66304,
+      22549396,
+      16872,
+      1000,
+      1000,
+      6,
+      4096,
+      1795609534336673177,
+      1795609544246593883
+    ],
+    "legacy": {
+      "entry_count": 4,
+      "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+      "xattr_names": []
+    },
+    "payload_read": false,
+    "metadata_write": false
+  },
+  "prefixes_absent_before_and_after": {
+    "/data/sb": {
+      "state": "ABSENT"
+    },
+    "/data/portal": {
+      "state": "ABSENT"
+    },
+    "/run/trader-portal": {
+      "state": "ABSENT"
+    },
+    "/run/trader-core": {
+      "state": "ABSENT"
+    },
+    "/run/trader-trade-portal-control": {
+      "state": "ABSENT"
+    }
+  },
+  "limits_before": {
+    "read_started_monotonic_ns": 345325167192479,
+    "read_ended_monotonic_ns": 345325169025158,
+    "RLIMIT_NOFILE": {
+      "soft": 500000,
+      "hard": 500000,
+      "infinity_constant": -1
+    },
+    "fd_counts": {
+      "open_fd_observed_count": 12,
+      "enumerated_then_closed_count": 1,
+      "unknown_reads": [],
+      "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS"
+    },
+    "public_load": {
+      "state": "OBSERVED_AT_READ",
+      "values": [
+        2.3330078125,
+        2.3671875,
+        2.89013671875
+      ]
+    },
+    "no_peak_or_cost_causality_claim": true
+  },
+  "limits_after": {
+    "read_started_monotonic_ns": 345325879614045,
+    "read_ended_monotonic_ns": 345325881419937,
+    "RLIMIT_NOFILE": {
+      "soft": 500000,
+      "hard": 500000,
+      "infinity_constant": -1
+    },
+    "fd_counts": {
+      "open_fd_observed_count": 12,
+      "enumerated_then_closed_count": 1,
+      "unknown_reads": [],
+      "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS"
+    },
+    "public_load": {
+      "state": "OBSERVED_AT_READ",
+      "values": [
+        2.3330078125,
+        2.3671875,
+        2.89013671875
+      ]
+    },
+    "no_peak_or_cost_causality_claim": true
+  },
+  "prior_pending_durability": true,
+  "settlement": "UNOBSERVED_NOT_PERFORMED",
+  "namespace_removed": false,
+  "archive_sha256": "38d8acc02a15dd7ea1ab034d26dd397997bd3a5ec33d08e7a98391ced7b9f1ab",
+  "archive_members": 11,
+  "no_new_effect_retry": true
+}

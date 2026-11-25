@@ -1,0 +1,49 @@
+{
+  "scope": "ACTUAL_NEW_NATIVE_FIRST_FAILURE_NOT_TERMINAL_RECEIPT_OR_OLD737_CAUSE",
+  "at_utc": "2026-11-25T12:47:11.331504+00:00",
+  "raw_role_log_sha256": "a798f8de56886d005cc7ee521571214c59871afb94bb93bbf363364d0d59c3f5",
+  "raw_role_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125\\run-0001\\root-role.log",
+  "creation": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 36966953,
+    "run": "DIAG-P7-SIGNIN-TTL-E9193B3-TEST2-20261125--role-77371db3c3972199d4e9775df026f5a7"
+  },
+  "actual_worker_diagnostic": {
+    "errors": [
+      {
+        "errno": 13,
+        "exception": "PermissionError",
+        "frames": [
+          {
+            "file": "test_brain_spawn_helper.py",
+            "function": "_b6_worker_child",
+            "line": 3603
+          },
+          {
+            "file": "test_brain_spawn_helper.py",
+            "function": "_b6_worker",
+            "line": 3459
+          },
+          {
+            "file": "brain_credential_audit.py",
+            "function": "__enter__",
+            "line": 260
+          }
+        ],
+        "role": "attestd",
+        "truncated": false
+      }
+    ],
+    "role": "attestd",
+    "wait_status": 256
+  },
+  "source_line260": "cwd = os.open('.', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)",
+  "prior_successful_marker_and_audit_directory_checks": "Actual exception frame is AFTER those calls, no markerownership/chmod failure inferred",
+  "native_cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+  "original900TTL_started": false,
+  "host_receipt": "RUNNING sourceguard/finalization at read; do not unlock/cleanup/retry",
+  "old737_cause": "UNKNOWN_NOT_RETROFITTED",
+  "recommendation_to_actual_P6_owner": "Safe fixture cwd afterUIDdrop beforeaudit, preserveallcredentialnegativeprobes/FDguards; sourcelease requested, noneassumed",
+  "target_query_or_signal_or_source_edit": false
+}

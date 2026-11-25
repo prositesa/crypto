@@ -48,7 +48,15 @@
   "tracked_files": 2707,
   "tracked_index_sha256": "b848617e51a2bbad299cdbdfff56f879671e5f12d3fe5a0c4d0d0791029f40d9"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T12:51:22Z",
+  "head": "9eb246272de2fa31d1d511223f1b52499b4d3b7e",
+  "tree": "0a3681a37ef2f21990e444a0c1a6eba7318113bc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2707,
+  "tracked_index_sha256": "b848617e51a2bbad299cdbdfff56f879671e5f12d3fe5a0c4d0d0791029f40d9"
+ },
  "scope": {
   "base": "cd2f96a1968925db00c8653cb79226aacc7e1415",
   "delta": true,
@@ -87,10 +95,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-MERGED-9eb246-B: pytest-B: 39 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 526288
 }

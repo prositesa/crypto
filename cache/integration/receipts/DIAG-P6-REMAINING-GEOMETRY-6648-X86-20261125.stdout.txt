@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_actual_own_fs_geometry_data_legacy_and_no_mutation (__main__.ReadOnlyGeometryControl.test_actual_own_fs_geometry_data_legacy_and_no_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T12:45:48.795571+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62376, "steps": {"snapshot": {"exit": 0, "seconds": 77.2, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P6-REMAINING-GEOMETRY-6648-X86-20261125: run

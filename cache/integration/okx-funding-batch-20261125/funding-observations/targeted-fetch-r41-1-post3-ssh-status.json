@@ -1,0 +1,33 @@
+{
+  "capture_attempted": true,
+  "capture_executed": true,
+  "code": 124,
+  "remote_mutation_or_product_test": false,
+  "provider_requests": false,
+  "label": "targeted-fetch-r41-1-post3",
+  "admission_kind_eligible": false,
+  "observed_owner_slots": 0,
+  "observer_sha256": "2679bfb2c5d4cfbd83a499fd94c77da0b756deb4a5e98f1c6995b23623487b51",
+  "template_sha256": "3a4166d7cb7a1f1a53e8fd8c975048efdc033f2eb157389416d659bffc507e45",
+  "input_bindings": {
+    "venues_before": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16.json",
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6"
+    },
+    "venues_before_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-ssh-status.json",
+      "sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649"
+    }
+  },
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "valid_packet": false,
+  "status": "SSH_FAILED_NO_VALID_PACKET"
+}

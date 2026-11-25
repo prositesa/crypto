@@ -1,0 +1,40 @@
+{
+  "kind": "ACTUAL_ORIGINAL_PUBLIC_CLI_FETCH",
+  "label": "targeted-fetch-r41-1",
+  "owner": "/root/recorder_health_review",
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 1800 /data/recorder/venv/bin/python -I /data/archive/venues.py fetch okx"
+  ],
+  "host_timeout_seconds": 1860,
+  "remote_timeout_seconds": 1800,
+  "remote_kill_after_seconds": 2,
+  "connect_timeout_seconds": 20,
+  "component_review_sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37",
+  "prior_overall_deploy_code": 1,
+  "terminal": true,
+  "no_qualification_or_completion_claim": true,
+  "actual_start_utc": "2026-11-25T12:29:27.601924+00:00",
+  "branch": "SSH_PROCESS_RETURNED",
+  "ssh_returncode": 0,
+  "code": 0,
+  "actual_end_utc": "2026-11-25T12:43:26.458081+00:00",
+  "elapsed_seconds": 838.8561607,
+  "raw_bindings": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\targeted-fetch-r41-1.stdout.txt",
+      "bytes": 14,
+      "sha256": "4c3f7d2ac43284454dba39fd5adcc8da2c710e50aaabd90f8e6c5442ca68753f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\targeted-fetch-r41-1.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

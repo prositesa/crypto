@@ -1,0 +1,266 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "status": "CLOSED0_COMPONENT_DATA_REPAIR_WITH_LIMITS",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T12:53:13.717140+00:00",
+  "scope": "Same integrated operational outcome review for the deployed qualified OKX funding batch repair. Actual targeted original fetch, full normal funding post4, final approved owner-only post1, preserved fullr16 baseline and compact proof. No new source/gate/workflow review replay or execution.",
+  "files": [
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/targeted-fetch-r41-1-outcome-proof.json",
+      "sha256": "436a3ff762527842c302afa04e137c48d999f2848bb438caac7e29169b89420c",
+      "bytes": 25216
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/targeted-fetch-r41-1-result.json",
+      "sha256": "bf9273247746c4f45fc22713f9f9b4ce5b31bb887827c572e184f759962e6c59",
+      "bytes": 1466
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/targeted-fetch-r41-1-tool-terminal-receipt.json",
+      "sha256": "be37a1f37f991431ec93777e61b99f7c887107070853497c3bc12dfe6028ff6f",
+      "bytes": 1391
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/funding-observations/targeted-fetch-r41-1-post4.json",
+      "sha256": "f60f6de584f765a9f7d6b44d59dcc129c54f2eea867d533d9b561deb203972e5",
+      "bytes": 32410
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/funding-observations/targeted-fetch-r41-1-post4-ssh-status.json",
+      "sha256": "6d48c4047034d028a7e638aed99dccf66cf721492ac9ed3619f5fd73e7e357ba",
+      "bytes": 1397
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/targeted-fetch-r41-1-owner-post1.json",
+      "sha256": "dc060dfd76fd83b608d4011070d4661a71b171f1a5f719f116891894e0cd171a",
+      "bytes": 14760
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/targeted-fetch-r41-1-owner-post1-ssh-status.json",
+      "sha256": "3ebe1c2d615dd9f6a9d98bcef46a28c3cc5fc0770d6f29cc52363b2ae077d058",
+      "bytes": 1646
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16.json",
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6",
+      "bytes": 36803
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r16-ssh-status.json",
+      "sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649",
+      "bytes": 1633
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/official-deploy-r41-deployment-result.json",
+      "sha256": "6540860418a6ce448f652ca37c8840b64df73bfb33a65cbab8b2a458533f51cf",
+      "bytes": 1931
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/component-deployment-review-r41.json",
+      "sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37",
+      "bytes": 10647
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/funding-observer-review-r23.json",
+      "sha256": "d91b009f9cfe3cf406618b999328a542ffa0a62c626b09ae8ea40158dac266e1",
+      "bytes": 8581
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/review-4344ad8.json",
+      "sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+      "bytes": 10111
+    }
+  ],
+  "binding_validation": {
+    "compact_proof_artifacts_verified": 25,
+    "all_path_length_SHA256_bindings_match": true,
+    "derived_counts_samples_checkpoints_and_log_match_raw_packets": true,
+    "actual_data_and_final_owner_SSH0_status_output_hashes_match": true
+  },
+  "reused_source_and_deployment": {
+    "qualified_head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+    "source_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+    "source_review_sha256": "078f99f0a3b755b7309d823eb103a9260abbdb90bcf20ae5ace87b9bce478867",
+    "all4_qualification_evidence": "Previously verified exact-head x86 A/B and dedicated test3 A/B GREEN/clean/removed frozen inputs reused; no source input changed or new qualification is claimed.",
+    "component_deployment_review_sha256": "508e018623ff4dafcc0f6b06cdf95d84301dd409c96e425d414c9622cb26fe37",
+    "original_r41_code": 1,
+    "original_per_entry_success": "venues: deployed to /data/archive/venues.py",
+    "later_sync_failure": "OPEN: missing registered unrelated DIAG-P7-NAMESPACE-OLD-COST-E919-X86-20261125 WIP directory",
+    "refused_local_deletions": 181980,
+    "router_drift_files": 5,
+    "whole_phase_acceptance": "OPEN"
+  },
+  "actual_targeted_fetch": {
+    "argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "sole_actual_executor": "/root/recorder_health_review",
+    "tool_session": 24941,
+    "tool_chunk": "de18a5",
+    "actual_start_utc": "2026-11-25T12:29:27.601924+00:00",
+    "actual_end_utc": "2026-11-25T12:43:26.458081+00:00",
+    "elapsed_host_seconds": 838.8561607,
+    "actual_SSH_and_tool_exit": 0,
+    "actual_stdout": "okx: complete\n",
+    "stdout_bytes": 14,
+    "stderr_bytes": 0,
+    "bounds_retained": "Connect20s, remote1800s/kill-after2, host1860s. Original one-writer/rate/free-space/HTTP/resume/integrity/durability protections unchanged.",
+    "outcome_oracle": "Command0/complete is not used alone: actual published monthly files/ledger/checkpoint/log and before-after observations below establish the bounded component result."
+  },
+  "observed_funding_outcome": {
+    "normal_kind": "VENUES_FUNDING_BOUNDED_READONLY",
+    "actual_normal_capture_exit": 0,
+    "observed_ms": 1795610858487,
+    "full_original_funding_schema_fields": 20,
+    "stable_metadata_at_read": true,
+    "manifest_summary_hash_matches": true,
+    "malformed_manifest_and_ledger_rows": 0,
+    "candle_manifest_hash_unchanged": true,
+    "funding_manifest_rows": {
+      "before": 1788,
+      "after": 1906
+    },
+    "funding_ledger_rows": {
+      "before": 1788,
+      "after": 1906
+    },
+    "new_monthly_keys": {
+      "before": 0,
+      "after": 118,
+      "new_unique": 118,
+      "month": "2022-01",
+      "comparison_complete": true,
+      "key_metadata_and_presence_scan_untruncated": true
+    },
+    "physical_known_path_and_ledger_size_matches": 118,
+    "missing_or_unverified_in_these118": 0,
+    "checksum_scope": "All118 new known monthly paths were stat-observed with ledger-size match; only2 new small files were directly fully read and compared by MD5/SHA with ledger Content-MD5 policy. This does not assert complete checksumming/ZIP replay of all118.",
+    "new_direct_full_checksum_samples": [
+      {
+        "key": "okx/funding/1INCH-USDT-SWAP/1INCH-USDT-SWAP-fundingrates-2022-01.zip",
+        "bytes": 701,
+        "md5": "80b8c2c7d6cb4bbc19424d0138b0f855",
+        "stable_regular_complete_read": true,
+        "matches_ledger_bytes_MD5_and_content_md5_policy": true
+      },
+      {
+        "key": "okx/funding/AAVE-USDT-SWAP/AAVE-USDT-SWAP-fundingrates-2022-01.zip",
+        "bytes": 716,
+        "md5": "9bb883b194ea445c89d93292c1e0ea78",
+        "stable_regular_complete_read": true,
+        "matches_ledger_bytes_MD5_and_content_md5_policy": true
+      }
+    ],
+    "prior_direct_preservation_samples": {
+      "count": 2,
+      "old_keys": [
+        "okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+        "okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip"
+      ],
+      "full_SHA256_MD5_bytes_and_fixed4096_prefix_equal_to_actual_r16": true,
+      "nonshrink_and_stable_at_read": true,
+      "scope": "Direct preservation proof is limited to these2 complete small files and their recorded prefixes, not all1788 prior archives."
+    },
+    "listing_checkpoints": {
+      "2021-10": {
+        "queried_families": 112,
+        "returned_monthly_files": 0
+      },
+      "2021-11": {
+        "queried_families": 120,
+        "returned_monthly_files": 0
+      },
+      "2021-12": {
+        "queried_families": 124,
+        "returned_monthly_files": 0
+      },
+      "2022-01": {
+        "queried_families": 124,
+        "returned_monthly_files": 118
+      }
+    },
+    "coverage_interpretation": "The recorded listing passes returned0 files for the three2021 months and118 January2022 monthly files. These facts do not establish provider-wide nonexistence/unrecoverability, all-family coverage, all intra-month timestamps, or whole historical completion. A listing checkpoint alone is plan evidence; actual118 materialized path/ledger results are separately observed."
+  },
+  "log_crosscheck": {
+    "baseline_append_fully_observed": true,
+    "same_log_inode": 46662465,
+    "baseline_offset": 2346111,
+    "append_bytes": 1300,
+    "rendered_all_observed_lines_UTF8_length_matches1300_bytes": true,
+    "recorded_funding_result": "1906/1906 files, ok118, skip1788",
+    "recorded_targeted_pass": "fetch finished in760s,750 requests",
+    "observed_50025_occurrences_in_only_this_append": 0,
+    "scope": "No50025 claim is limited to the complete1300-byte appended log interval. No global historic absence, bandwidth benchmark, or direct proof of other logged OI files is inferred."
+  },
+  "final_actual_owner_state": {
+    "actual_capture_exit": 0,
+    "tool_chunk": "45134a",
+    "observed_ms": 1795610901715,
+    "source9568_stable_bytes": 146564,
+    "start_script685b_and_restart34b_held": true,
+    "enabled": [
+      "okx",
+      "bybit",
+      "kraken"
+    ],
+    "unknown_enabled_tokens": [],
+    "loop": {
+      "pid": 15970,
+      "birth_ticks": 34197984,
+      "uid": 1000,
+      "ppid": 1,
+      "sid": 15970,
+      "pgrp": 15970,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "same_birth_as_prior_post_and_at_recheck": true,
+      "actual_FD4_FLOCK_dev": 66304,
+      "actual_FD4_FLOCK_inode": 46662467
+    },
+    "known13_workers": "All13 tape+7public+5XV remain PRESERVED at the bounded final observation, including tape14050. No process census or continuous-health claim.",
+    "work_resource": "Text16582 remains and its /proc stat was absent at this read; UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM. No free-resource or pidfd physical-join claim."
+  },
+  "preserved_failed_observations": [
+    {
+      "capture": "normal funding post1",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "36f75e9c058fcbc0a9c3bbbe66dadfebc25dba2a527985027d4f1ce5628248d0"
+    },
+    {
+      "capture": "normal funding post2",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "2b3b2772237f89a64f7b223ca653e7febbd92186418582c9247aa0a1c4b27e71"
+    },
+    {
+      "capture": "normal funding post3",
+      "code": 124,
+      "valid_packet": false,
+      "status_sha256": "086e325fb95e73ea4de6d1a43932612d98a6ba60376aae79fc80c16aeb2e2b97"
+    }
+  ],
+  "component_conclusion": "The repaired qualified batch policy produced a real completed targeted public fetch and118 newly stored provider-returned January2022 monthly funding archives, with bounded actual integrity/preservation and final process/source evidence. This closes this component data repair within the explicit coverage and verification limits above.",
+  "remaining_limits_and_obligations": [
+    "Original r41 whole-command/machine/tool EXIT1 and unrelated post-sync E919 failure remain OPEN, along with recorded refusal181980/drift5/global-phase obligations. This report creates no cosmetic overall0, waiver, old-source replay or unowned cleanup authority.",
+    "Three2021 months remain without returned monthly files; January124 queried families versus118 files is not all-family proof. Provider publication/nonexistence/recoverability and broader user full-history coverage are not closed by this component outcome.",
+    "Only2 new complete-file MD5 samples and2 prior complete-file preservation samples are directly verified here;118 size/ledger matches and1906 published-plan rows do not become all-file checksums, archive-wide preservation, replayed fsync/CRC, or total market data coverage.",
+    "Three prior124 captures and all diagnostic uncertainty remain genuine failed observations; later normal post4 success does not explain or retroactively relabel them.",
+    "Known13 workers/new loop/source snapshots are point observations, not continuous health, process census or physical joining of old88/16582. Data and owner packets deliberately have separate scopes.",
+    "No current/live freshness, instantaneous futures positions, all exchange feeds, full history100%, MONITOR/Deribit recurrence, bandwidth performance or whole-phase acceptance is claimed.",
+    "Reviewer inspected only local receipts/packets/bindings and wrote this cache report. No source edit, new test/gate or review replay, workflow/fetch execution, SSH/probe/provider request, signal, active metadata or production effect was performed."
+  ]
+}

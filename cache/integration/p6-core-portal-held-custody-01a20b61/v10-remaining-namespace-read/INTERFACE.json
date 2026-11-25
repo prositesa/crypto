@@ -1,0 +1,61 @@
+{
+  "status": "READONLY_NATIVE_HELPER2_RETURN_TO_COORDINATOR",
+  "helper_sha256": "0515a6e50503cc09c3bee2edece8b378400fb6c3131866f8f6253b58ddef74fc",
+  "control_sha256": "9d1bba3fc210444ad641bb9a25339a3442156cca33d52de76e28897a88db2a7a",
+  "APIs": {
+    "observe_namespace": "(original_N1_namespace_module, held_namespace_fd, *, uid, gid, active) -> dict; caller validates fixednamespace birth/named root; originalcapture enforces entry device/uid/gid/kind/nlink/FD/named before-after. Full9 root atread brackets.",
+    "observe_restored_data": "(original_core881_module, root_fd, data_fd, oldfacts[public_records][data_before][public], *, active) -> dict; constructs original DataBefore, same named/held restoredattrs, original recheck_legacy(data,basis,{}) hash4/xattrs.",
+    "observe_limits": "(*,active) -> dict; actual resource.RLIMIT_NOFILE, ownnumeric FDfstat counts (closed enumerator andunknowns separated), kernel public load atread. No targets/payloads."
+  },
+  "native_only_source_do_not_import_on_Windows": true,
+  "dependency_source_files": {
+    "namespace_mechanics.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v9-batched-namespace\\namespace_mechanics.py",
+      "sha256": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13"
+    },
+    "native_prefix_retirement.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v8-closed-hardlink-retirement\\native_prefix_retirement.py",
+      "sha256": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e"
+    }
+  },
+  "minimal_core_AST_dependencies": [
+    "RetirementRefusedError",
+    "require",
+    "canonical",
+    "identity",
+    "_record",
+    "DataBefore(with frozen dataclass decorator)",
+    "_no_active",
+    "legacy_inventory",
+    "recheck_legacy"
+  ],
+  "minimal_core_globals": [
+    "MAX_TOP_ENTRIES=256",
+    "imports os/hashlib/json/dataclass/cast",
+    "Mapping/Callable annotations"
+  ],
+  "minimal_namespace_AST_dependencies": [
+    "NamespaceRefusedError",
+    "require",
+    "identity",
+    "close_all",
+    "capture"
+  ],
+  "minimal_namespace_globals": [
+    "DIRECTORY",
+    "ENTRY_LIMIT",
+    "Identity annotation",
+    "os/stat/sys imports",
+    "Callable annotation"
+  ],
+  "helper_has_no_writes_or_root_effects": true,
+  "original_N1_outcome": "4184 preflight,1727 confirmedmutationlowerbound,197 sync,pendingdurability true; remaining geometry UNMEASURED until actual one read; never subtract these counts",
+  "output_privacy": "Raw relative names are hashed locally with fullstat9, never returned; anonymous integer nodes/parent/depth/kind/widths and originalsorted removal nodeIDs only. No file contents/link targets/FD targets.",
+  "exception_privacy": "Helper itself does not print errors; caller should retain bounded type/errno/code instead of emitting backend path text.",
+  "snapshot_limit": "Original atread capture semantics; not an atomic global proof or a deletion/durability census.",
+  "control_count": 1,
+  "control_scope": "Real ownUID tree7nodes/symlinktarget untouched, geometry/hash/anonshape, restoredDATA4 legacy read, actual newentry refusal, FD retirement/real limits. No Root profile fake.",
+  "runtime": "UNRUN; ONE originalLinuxrunner belongs coordinator",
+  "sourcewriter": "NONE; explicit RETURN both files",
+  "no_target_or_sync_or_effects": true
+}

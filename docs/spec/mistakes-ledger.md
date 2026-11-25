@@ -2765,3 +2765,8 @@ The real Binance write face intentionally returns accepted with no snapshot; an 
 ### P5-FIXED-SCHEMA-COMPILERS-ARE-NOT-PARSED-ANSWER-CACHES-20261125
 
 Repeated validation of fixed dataclass schemas rebuilt TypeAdapter compiler objects inside the original timed protection path. Reuse only those fixed compiler objects; every supplied raw payload must still run the identical strict validator, every dump serialize the current value, and every physical/currentness/financial check run unchanged. Prove inverse whole-module AST equality after restoring constructor expressions. Keep dynamic Cover kind selection local and original. Inclusive function CPU measurements do not isolate compiler cost or prove a five-second result; the unchanged actual native protection witness is required.
+
+
+### P5-TEST-OBSERVER-ERROR-BEFORE-WRITE-UNKNOWN-NORMALIZATION-20261125
+
+The actual filled child reached durable QUERY ACK, then a test observer failed before its fill boundary. Production dispatch correctly treats an arbitrary write exception as INDETERMINATE; its later stale-order error hid the first fixture error. The test observer must retain its own first synthetic traceback before bare rethrow, without changing production error classification, returning fake venue results or weakening state assertions. Reuse the genuine passed Cover DATA control; run only the changed filled witness through the official selected leg.

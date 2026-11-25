@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import threading
+import traceback
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -120,7 +121,11 @@ def filled_engine(risk: HandoffRig, gate: LoopbackGate) -> tuple[ExecEngine, Obs
     observed = ObservedOms(oms, NativeOmsPublication(oms, risk.durable))
 
     async def after_ack(transition: OrderTransition, deadline_ns: int) -> None:
-        await commit_actual_fill(risk, observed, transition, deadline_ns)
+        try:
+            await commit_actual_fill(risk, observed, transition, deadline_ns)
+        except Exception:  # noqa: BLE001 -- Observer errors precede actual write normalization.
+            traceback.print_exc(file=sys.stderr)
+            raise
 
     writes = QueryAcknowledgedWrites(face, gate, risk, after_ack)
     return ExecEngine(

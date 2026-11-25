@@ -75,6 +75,7 @@ if TYPE_CHECKING:
     from types import CodeType
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.execution.engine import ExecutionReport
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
@@ -379,17 +380,46 @@ async def _assert_setting_graph_and_publication(
     assert case.owner.machine_snapshot().publication_id == machine.publication_id
 
 
+async def _submit_primary_after_setting_as_production(
+    actual: system_cases._ActualSettingChain,
+) -> tuple[ExecutionReport, int]:
+    """One separate functional submit, with the original production observation boundary."""
+    original, case = actual.original, actual.original.active.case
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    latest: dict[str, object] = {}
+    await actor_cases._observe_market_as_production(original, deadline, latest)
+    with retry_observation(
+        partial(actor_cases._observe_market_as_production, original, deadline, latest),
+        before_tx1=partial(
+            actor_cases._observe_market_unless_current_as_production,
+            original,
+            deadline,
+            latest,
+        ),
+    ):
+        replayed = await original.intake.evaluate(
+            original.intent,
+            actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+        )
+        assert replayed.replayed
+        await actor_cases._observe_market_as_production(original, deadline, latest)
+        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+    return report, deadline
+
+
 async def _actual_primary_scenario(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> _CompletedPrimary:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
         system_cases._actual_setting_chain(active, initial_inputs) as actual,
+        system_cases._live_setting_peer(actual),
     ):
         original = actual.original
         case = active.case
         assert original.intent.origin is IntentOrigin.MANUAL
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        await actor_cases._observe_market_as_production(original, deadline)
         intake = await original.intake.evaluate(
             original.intent,
             actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
@@ -400,7 +430,7 @@ async def _actual_primary_scenario(
         approval.verify()
         await _complete_original_setting_with_identity_oracles(actual, deadline)
         before = await actor_cases._actual_paper_risk_events(active)
-        report = await actual.engine.submit(original.intent, deadline_ns=deadline)
+        report, deadline = await _submit_primary_after_setting_as_production(actual)
         assert report.status is ExecStatus.RECORDED, (report.status, report.code)
         assert report.order_state is OrderState.ACKED
         key = DispatchKey(original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

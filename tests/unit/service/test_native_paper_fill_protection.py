@@ -13,9 +13,8 @@ import traceback
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal
-from threading import Lock, get_ident
 from time import perf_counter_ns, thread_time_ns
-from typing import TYPE_CHECKING, Any, NamedTuple, Protocol, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import pytest
 
@@ -1164,319 +1163,8 @@ def _partial_budget_snapshot(
     }
 
 
-"""Finite stdlib profile.Profile CPU sampling on only the invoking thread.
-
-CPython 3.14 profile.py: scalar dispatch reads/writes t at 201-211; __init__
-initializes it at 178.  Resetting t before runcall excludes disabled CPU gaps.
-set_cmd/simulate_cmd_complete are the stdlib's synthetic-root/flush methods;
-runcall at 430-436 installs only sys.setprofile and removes it in finally.
-"""
-
-
-if TYPE_CHECKING:
-    from profile import Profile
-    from types import FrameType
-
-type _ThreadCpuJSON = (
-    bool | int | float | str | list[_ThreadCpuJSON] | dict[str, _ThreadCpuJSON] | None
-)
-_THREAD_CPU_LIMITS = {"JOURNAL_RETAINED": 1, "JOURNAL_WRITER": 6, "ORIGIN_WRITER": 1}
-_THREAD_CPU_FAULT_LIMIT = 12
-_THREAD_CPU_TOP_LIMIT = 20
-
-
-class _ThreadProfileState(Protocol):
-    dispatcher: Callable[[FrameType, str, object], object]
-    t: int
-    cur: object | None
-    timings: dict[object, object]
-
-
-@dataclass(slots=True)
-class _ThreadCpuSlot:
-    limit: int
-    profile: Profile | None = None
-    attempted: bool = False
-    active: bool = False
-    owner_thread: int | None = None
-    calls: int = 0
-    completed: int = 0
-    profiled: int = 0
-    drops: int = 0
-    faults: int = 0
-    partial: bool = False
-    unavailable: bool = False
-
-
-def _new_thread_profile() -> Profile:
-    from profile import Profile  # noqa: PLC0415 -- Optional guarded diagnostic factory.
-
-    return Profile(timer=thread_time_ns, bias=0)
-
-
-def _release_thread_profile(profile: Profile) -> None:
-    """Only a detached inactive profile, or the original's own worker finally."""
-    state = cast("_ThreadProfileState", profile)
-    state.cur = None
-    state.timings.clear()
-    # Break the guard -> bound dispatcher -> Profile cycle after its own hook left.
-    state.dispatcher = lambda _frame, _event, _argument: None
-    profile.stats = {}
-
-
-def _thread_profile_rows(profile: Profile) -> list[dict[str, _ThreadCpuJSON]]:
-    profile.snapshot_stats()
-    rows: list[dict[str, _ThreadCpuJSON]] = []
-    for (filename, line, function), values in profile.stats.items():
-        primitive, calls, own, cumulative, _callers = values
-        rows.append(
-            {
-                "filename": filename,
-                "line": line,
-                "function": function,
-                "primitive_calls": primitive,
-                "calls": calls,
-                "cumulative_cpu_s": cumulative / 1_000_000_000,
-                "self_cpu_s": own / 1_000_000_000,
-            }
-        )
-    return rows
-
-
-def _thread_row_cpu(row: dict[str, _ThreadCpuJSON], field: str) -> float:
-    value = row[field]
-    return float(value) if isinstance(value, (int, float)) else 0.0
-
-
-class _ProtectionCpuProfiles:
-    """One lazy Profile per fixed key; at most 1/6/1 admitted original calls."""
-
-    def __init__(self) -> None:
-        self._lock = Lock()
-        self._slots = {key: _ThreadCpuSlot(limit) for key, limit in _THREAD_CPU_LIMITS.items()}
-        self._closed = False
-        self._closed_drops = 0
-        self._unknown_key_drops = 0
-        self._faults: list[_ThreadCpuJSON] = []
-        self._fault_drops = 0
-
-    def _claim(self, key: str) -> _ThreadCpuSlot | None:
-        thread = get_ident()
-        with self._lock:
-            slot = self._slots.get(key)
-            if slot is None:
-                self._unknown_key_drops += 1
-                return None
-            if self._closed:
-                self._closed_drops += 1
-                slot.drops += 1
-                return None
-            if (
-                slot.active
-                or slot.calls >= slot.limit
-                or any(
-                    other.active and other.owner_thread == thread for other in self._slots.values()
-                )
-            ):
-                slot.drops += 1
-                slot.partial = True
-                return None
-            slot.calls += 1
-            slot.active = True
-            slot.owner_thread = thread
-            return slot
-
-    def _fault(self, key: str, slot: _ThreadCpuSlot, stage: str, error: BaseException) -> None:
-        with self._lock:
-            slot.faults += 1
-            slot.partial = True
-            slot.unavailable = True
-            if len(self._faults) < _THREAD_CPU_FAULT_LIMIT:
-                self._faults.append(
-                    {"key": key, "stage": stage, "error_type": type(error).__name__}
-                )
-            else:
-                self._fault_drops += 1
-
-    def _guard_dispatcher(self, key: str, slot: _ThreadCpuSlot, profile: Profile) -> None:
-        state = cast("_ThreadProfileState", profile)
-        original_dispatcher = state.dispatcher
-
-        def guarded(frame: FrameType, event: str, argument: object) -> object:
-            try:
-                return original_dispatcher(frame, event, argument)
-            except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                # Delegate once to the actual stdlib profiler.  Its own error
-                # must not replace a business return/exception or abort a call.
-                self._fault(key, slot, "dispatcher", error)
-                try:
-                    sys.setprofile(None)
-                except Exception as cleanup:  # noqa: BLE001 -- Only diagnostic hook cleanup is suppressed and recorded.
-                    self._fault(key, slot, "dispatcher_disable", cleanup)
-                return None
-
-        state.dispatcher = guarded
-
-    def run[T](self, key: str, operation: Callable[[], T]) -> T:  # noqa: C901, PLR0912, PLR0915 -- Same-thread profiler setup and finally custody stay around one original call.
-        slot = self._claim(key)
-        profile: Profile | None = None
-        previous = None
-        attempted_hook = False
-        original_entered = False
-        try:
-            if slot is not None:
-                try:
-                    previous = sys.getprofile()
-                    if previous is not None:
-                        with self._lock:
-                            slot.partial = True
-                            slot.drops += 1
-                    else:
-                        with self._lock:
-                            create = not slot.attempted
-                            slot.attempted = True
-                            profile = None if slot.unavailable else slot.profile
-                        if create:
-                            profile = _new_thread_profile()
-                            self._guard_dispatcher(key, slot, profile)
-                            with self._lock:
-                                slot.profile = profile
-                        if profile is not None:
-                            profile.simulate_cmd_complete()
-                            profile.set_cmd("PROTECTION_FINITE_CPU_" + key)
-                            # Same bracket as Profile.runcall, with a fixed label and
-                            # no repr(operation) or disabled CPU gap charged to this run.
-                            state = cast("_ThreadProfileState", profile)
-                            state.t = thread_time_ns()
-                            attempted_hook = True
-                            sys.setprofile(state.dispatcher)
-                except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                    self._fault(key, slot, "prepare", error)
-                    profile = None
-            original_entered = True
-            return operation()
-        finally:
-            if attempted_hook:
-                try:
-                    sys.setprofile(previous)
-                except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                    if slot is not None:
-                        self._fault(key, slot, "restore", error)
-            if profile is not None:
-                try:
-                    profile.simulate_cmd_complete()
-                except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                    if slot is not None:
-                        self._fault(key, slot, "flush", error)
-            if slot is not None:
-                release: Profile | None = None
-                with self._lock:
-                    slot.completed += int(original_entered)
-                    slot.profiled += int(attempted_hook)
-                    slot.active = False
-                    slot.owner_thread = None
-                    if self._closed or slot.unavailable:
-                        release = slot.profile
-                        slot.profile = None
-                if release is not None:
-                    try:
-                        _release_thread_profile(release)
-                    except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                        self._fault(key, slot, "release", error)
-
-    def clear(self) -> None:
-        detached: list[tuple[str, _ThreadCpuSlot, Profile]] = []
-        with self._lock:
-            self._closed = True
-            for key, slot in self._slots.items():
-                if not slot.active and slot.profile is not None:
-                    detached.append((key, slot, slot.profile))
-                    slot.profile = None
-        for key, slot, profile in detached:
-            try:
-                _release_thread_profile(profile)
-            except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                self._fault(key, slot, "clear", error)
-        detached.clear()
-
-    def report(self) -> dict[str, _ThreadCpuJSON]:
-        detached: list[tuple[str, _ThreadCpuSlot, Profile]] = []
-        rows: dict[str, _ThreadCpuJSON] = {}
-        try:
-            with self._lock:
-                self._closed = True
-                for key, slot in self._slots.items():
-                    rows[key] = {
-                        "state": "ACTIVE_UNKNOWN"
-                        if slot.active
-                        else ("UNREACHED" if slot.calls == 0 else "UNKNOWN"),
-                        "call_limit": slot.limit,
-                        "admitted_originals": slot.calls,
-                        "completed_originals": slot.completed,
-                        "profile_attempts": slot.profiled,
-                        "dropped_calls": slot.drops,
-                        "partial": slot.partial,
-                        "top_cumulative_cpu": [],
-                        "top_self_cpu": [],
-                    }
-                    if not slot.active and slot.profile is not None:
-                        detached.append((key, slot, slot.profile))
-                        slot.profile = None
-            for key, slot, profile in detached:
-                if slot.unavailable:
-                    continue
-                try:
-                    stats = _thread_profile_rows(profile)
-                    cumulative = sorted(
-                        stats,
-                        key=lambda row: _thread_row_cpu(row, "cumulative_cpu_s"),
-                        reverse=True,
-                    )
-                    own = sorted(
-                        stats,
-                        key=lambda row: _thread_row_cpu(row, "self_cpu_s"),
-                        reverse=True,
-                    )
-                    item = rows[key]
-                    if isinstance(item, dict):
-                        item["state"] = "PARTIAL_UNKNOWN" if slot.partial else "COMPLETE"
-                        item["top_cumulative_cpu"] = list(cumulative[:_THREAD_CPU_TOP_LIMIT])
-                        item["top_self_cpu"] = list(own[:_THREAD_CPU_TOP_LIMIT])
-                except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                    self._fault(key, slot, "snapshot", error)
-                    item = rows[key]
-                    if isinstance(item, dict):
-                        item["partial"] = True
-            with self._lock:
-                return {
-                    "schema": "protection-threadlocal-cpu-v1",
-                    "profiles": rows,
-                    "diagnostic_errors": list(self._faults),
-                    "diagnostic_error_drops": self._fault_drops,
-                    "unknown_key_drops": self._unknown_key_drops,
-                    "closed_drops": self._closed_drops,
-                    "cpu_timer": "thread_time_ns",
-                    "raw_timer_units": "NANOSECONDS",
-                    "reported_cpu_units": "SECONDS_DIVIDED_BY_1E9",
-                    "maximum_profiles": 3,
-                    "top_rows_per_sort": _THREAD_CPU_TOP_LIMIT,
-                    "timings": "INCLUSIVE_NONADDITIVE_CPU_NOT_WALL",
-                    "observer_overhead": "NOT_ISOLATED",
-                    "active_profile_snapshot": "UNKNOWN_NOT_READ_OR_DISABLED",
-                    "existing_profile_hook": "UNKNOWN_AND_FORWARD_UNCHANGED",
-                }
-        finally:
-            for key, slot, profile in detached:
-                try:
-                    _release_thread_profile(profile)
-                except Exception as error:  # noqa: BLE001 -- Optional profiler API only; the original operation is outside this handler.
-                    self._fault(key, slot, "snapshot_release", error)
-            detached.clear()
-            self.clear()
-
-
 @pytest.fixture
-def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary install/teardown; all original returns/exceptions forwarded unchanged.
+def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/teardown; all original returns/exceptions forwarded unchanged.
     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> Iterator[list[dict[str, Any]]]:
     rows: list[dict[str, Any]] = []
@@ -2569,7 +2257,6 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
     # Separate finite post-fill measurement, never a cache or an execution grant.
     step_tls = threading.local()
     step_samples = _StepReconstructionSamples()
-    cpu_profiles = _ProtectionCpuProfiles()
     step_jobs: list[dict[str, Any]] = []
     step_seen: set[str] = set()
     step_origin: dict[str, Any] | None = None
@@ -2707,8 +2394,6 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
             row["retained_operation_entered"] = True
             step_tls.current = row, writer_owner, repository, "RETAINED"
             try:
-                if row["role"] == "JOURNAL":
-                    return cpu_profiles.run("JOURNAL_RETAINED", operation)
                 return operation()
             finally:
                 row["retained_operation_completed"] = True
@@ -2732,8 +2417,6 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
             context[0]["writer_operations_entered"] += 1
             step_tls.current = context[0], owner, context[2], "WRITER"
             try:
-                if context[0]["role"] == "JOURNAL":
-                    return cpu_profiles.run("JOURNAL_WRITER", lambda: operation(writer))
                 return operation(writer)
             finally:
                 context[0]["writer_operations_completed"] += 1
@@ -2756,9 +2439,7 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
         previous = getattr(step_tls, "current", None)
         step_tls.current = step_origin, context[1], repository, "WRITER"
         try:
-            return cpu_profiles.run(
-                "ORIGIN_WRITER", lambda: origin_read(repository, writer, *args, **kwargs)
-            )
+            return origin_read(repository, writer, *args, **kwargs)
         finally:
             step_origin["writer_operations_completed"] = 1
             step_tls.current = previous
@@ -2856,17 +2537,10 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
     try:
         yield rows
     finally:
-        try:
-            plan_returns.stop()
-            if watchdog is not None:
-                # A TimerHandle owns no Task/thread to join and never calls the product.
-                watchdog.cancel()
-        finally:
-            try:
-                # Only after subject/teardown horizon; no profiler stats in business flow.
-                cpu_profile_report = cpu_profiles.report()
-            finally:
-                cpu_profiles.clear()
+        plan_returns.stop()
+        if watchdog is not None:
+            # A TimerHandle owns no Task/thread to join and never calls the product.
+            watchdog.cancel()
     report = []
     plan_context = next((row["context"] for row in rows if row["kind"] == "plan"), None)
     for captured in rows:
@@ -2942,7 +2616,6 @@ def protection_cause(  # noqa: C901, PLR0912, PLR0915 -- One bounded temporary i
                     "plan_return_probe": plan_returns.report(),
                     "protection_prelude": prelude_snapshot(final=True),
                     "step_reconstruction": step_report(final=True),
-                    "finite_cpu_profiles": cpu_profile_report,
                     "overflow": overflow,
                     "total_job_slots_used": job_slots_used,
                     "total_job_overflow": job_overflow_total,

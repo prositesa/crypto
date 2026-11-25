@@ -1,0 +1,942 @@
+unformatted: File would be reformatted
+    --> .cache/recorder/tape_recorder.py:84:8
+     |
+83   |     import fcntl
+     - except ImportError:  # --selftest and the offline tests also run on Windows; main() needs Linux (the router)
+84   + except (
+85   +     ImportError
+86   + ):  # --selftest and the offline tests also run on Windows; main() needs Linux (the router)
+87   |     fcntl = None
+--------------------------------------------------------------------------------
+123  | def fsync_dir(folder: Path) -> None:
+     -     if os.name != "posix":  # a folder cannot be opened on Windows (where only --selftest and the offline tests run)
+124  +     if (
+125  +         os.name != "posix"
+126  +     ):  # a folder cannot be opened on Windows (where only --selftest and the offline tests run)
+127  |         return
+--------------------------------------------------------------------------------
+180  |     except (OSError, EOFError, zlib.error) as exc:
+     -         log.error("gzip of %s does not read back (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+181  +         log.error(
+182  +             "gzip of %s does not read back (%s: %s); the plain file is kept",
+183  +             path,
+184  +             type(exc).__name__,
+185  +             exc,
+186  +         )
+187  |         tmp.unlink(missing_ok=True)
+--------------------------------------------------------------------------------
+205  |         try:
+     -             with (gzip.open(path, "rb") if path.name.endswith(".gz") else open(path, "rb")) as handle:
+206  +             with gzip.open(path, "rb") if path.name.endswith(".gz") else open(path, "rb") as handle:
+207  |                 if not path.name.endswith(".gz"):
+--------------------------------------------------------------------------------
+222  | RESERVE_FRACTION = 0.10  # the fixed 10 % free reserve of the filesystem
+     - RESERVE_PAUSE_BYTES = 20 * 10**9  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
+223  + RESERVE_PAUSE_BYTES = (
+224  +     20 * 10**9
+225  + )  # raw writes pause below the reserve + 20 GB (the SAFE BOX HOLD level)
+226  | RESERVE_RESUME_BYTES = 30 * 10**9  # and resume by themselves above the reserve + 30 GB
+     - RESERVE_WARN_BYTES = 60 * 10**9  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
+227  + RESERVE_WARN_BYTES = (
+228  +     60 * 10**9
+229  + )  # below the reserve + 60 GB with no governor: ERROR once a day, with the days left
+230  | RESERVE_CHECK_EVERY_S = 60.0  # statvfs at most once a minute, and before every new day file
+--------------------------------------------------------------------------------
+265  |             self.complained = now
+     -             log.error("disk reserve: raw writes are still paused (since %s UTC); nothing is deleted",
+     -                       dt.datetime.fromtimestamp(self.paused_from / 1000, dt.UTC).strftime("%Y-%m-%d %H:%M:%S"))
+266  +             log.error(
+267  +                 "disk reserve: raw writes are still paused (since %s UTC); nothing is deleted",
+268  +                 dt.datetime.fromtimestamp(self.paused_from / 1000, dt.UTC).strftime(
+269  +                     "%Y-%m-%d %H:%M:%S"
+270  +                 ),
+271  +             )
+272  |         return not self.paused
+--------------------------------------------------------------------------------
+282  |         except OSError as exc:
+     -             log.warning("disk reserve: statvfs failed (%s: %s); writing on", type(exc).__name__, exc)
+283  +             log.warning(
+284  +                 "disk reserve: statvfs failed (%s: %s); writing on", type(exc).__name__, exc
+285  +             )
+286  |             return
+--------------------------------------------------------------------------------
+292  |             self.paused, self.paused_from, self.complained = True, self.wall(), now
+     -             log.error("disk reserve: %.1f GB free of %.1f GB, below the 10 %% reserve + %.0f GB; raw writes pause and "
+     -                       "resume by themselves above the reserve + %.0f GB; nothing is deleted", free / 1e9, total / 1e9,
+     -                       RESERVE_PAUSE_BYTES / 1e9, RESERVE_RESUME_BYTES / 1e9)
+293  +             log.error(
+294  +                 "disk reserve: %.1f GB free of %.1f GB, below the 10 %% reserve + %.0f GB; raw writes pause and "
+295  +                 "resume by themselves above the reserve + %.0f GB; nothing is deleted",
+296  +                 free / 1e9,
+297  +                 total / 1e9,
+298  +                 RESERVE_PAUSE_BYTES / 1e9,
+299  +                 RESERVE_RESUME_BYTES / 1e9,
+300  +             )
+301  |         elif self.paused and free > reserve + RESERVE_RESUME_BYTES:
+302  |             self._end(self.wall())
+303  |             log.info("disk reserve: %.1f GB free; raw writes resume", free / 1e9)
+     -         elif not self.paused and free < reserve + RESERVE_WARN_BYTES and (
+     -                 self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S):
+304  +         elif (
+305  +             not self.paused
+306  +             and free < reserve + RESERVE_WARN_BYTES
+307  +             and (self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S)
+308  +         ):
+309  |             self.warned = now
+310  |             first_at, first_free = self.first
+     -             rate = (first_free - free) / (now - first_at) if now - first_at >= 3600 else 0.0  # bytes a second
+311  +             rate = (
+312  +                 (first_free - free) / (now - first_at) if now - first_at >= 3600 else 0.0
+313  +             )  # bytes a second
+314  |             left = free - (reserve + RESERVE_PAUSE_BYTES)
+315  |             days = f"{left / rate / 86_400:.1f}" if rate > 0 else "an unknown number of"
+     -             log.error("disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; the storage governor is not "
+     -                       "built; raw recording pauses in about %s days", free / 1e9, RESERVE_WARN_BYTES / 1e9, days)
+316  +             log.error(
+317  +                 "disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; the storage governor is not "
+318  +                 "built; raw recording pauses in about %s days",
+319  +                 free / 1e9,
+320  +                 RESERVE_WARN_BYTES / 1e9,
+321  +                 days,
+322  +             )
+323  |
+324  |     def _end(self, to_ms: int) -> None:
+     -         row = {"reason": "disk_reserve", "from": self.paused_from, "to": to_ms, "dropped": dict(sorted(self.dropped.items()))}
+325  +         row = {
+326  +             "reason": "disk_reserve",
+327  +             "from": self.paused_from,
+328  +             "to": to_ms,
+329  +             "dropped": dict(sorted(self.dropped.items())),
+330  +         }
+331  |         self.paused = False
+--------------------------------------------------------------------------------
+340  |         except OSError as exc:
+     -             log.error("disk reserve: the row %s could not be written: %s: %s", row, type(exc).__name__, exc)
+341  +             log.error(
+342  +                 "disk reserve: the row %s could not be written: %s: %s",
+343  +                 row,
+344  +                 type(exc).__name__,
+345  +                 exc,
+346  +             )
+347  |
+--------------------------------------------------------------------------------
+375  |         day = utc_day(at_ms)
+     -         force, self.checked_day = day != self.checked_day, day  # statvfs before each new day file, once
+376  +         force, self.checked_day = (
+377  +             day != self.checked_day,
+378  +             day,
+379  +         )  # statvfs before each new day file, once
+380  |         if not GUARD.allow(force=force):
+--------------------------------------------------------------------------------
+388  |                 self.failed_at = now
+     -                 log.error("%s: a write failed (%s: %s); the row is dropped and the day file opened again",
+     -                           self.label, type(exc).__name__, exc)
+389  +                 log.error(
+390  +                     "%s: a write failed (%s: %s); the row is dropped and the day file opened again",
+391  +                     self.label,
+392  +                     type(exc).__name__,
+393  +                     exc,
+394  +                 )
+395  |             handle, self.handle, self.day = self.handle, None, ""
+--------------------------------------------------------------------------------
+421  |                 except OSError as exc:
+     -                     log.error("gzip of %s failed (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+422  +                     log.error(
+423  +                         "gzip of %s failed (%s: %s); the plain file is kept",
+424  +                         path,
+425  +                         type(exc).__name__,
+426  +                         exc,
+427  +                     )
+428  |                     path.with_name(path.name + ".gz.tmp").unlink(missing_ok=True)
+--------------------------------------------------------------------------------
+452  |     def compress_old(self) -> None:
+     -         worker = threading.Thread(target=self.compress_before, args=(self.day,), name=f"gzip {self.folder}")
+453  +         worker = threading.Thread(
+454  +             target=self.compress_before, args=(self.day,), name=f"gzip {self.folder}"
+455  +         )
+456  |         GZIP_WORKERS[:] = [w for w in GZIP_WORKERS if w.is_alive()]
+--------------------------------------------------------------------------------
+466  |                     except (OSError, EOFError, ValueError, zlib.error) as exc:
+     -                         log.error("gzip of %s failed (%s: %s); the plain file is kept", path, type(exc).__name__, exc)
+467  +                         log.error(
+468  +                             "gzip of %s failed (%s: %s); the plain file is kept",
+469  +                             path,
+470  +                             type(exc).__name__,
+471  +                             exc,
+472  +                         )
+473  |                         path.with_name(path.name + ".gz.tmp").unlink(missing_ok=True)
+--------------------------------------------------------------------------------
+483  |     """One combined dstream URL with <symbol>@forceOrder for every TRADING COIN-M contract."""
+     -     request = urllib.request.Request(f"{DAPI}/dapi/v1/exchangeInfo", headers={"User-Agent": USER_AGENT})
+484  +     request = urllib.request.Request(
+485  +         f"{DAPI}/dapi/v1/exchangeInfo", headers={"User-Agent": USER_AGENT}
+486  +     )
+487  |     with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
+488  |         body = json.loads(response.read())
+     -     symbols = sorted(s["symbol"].lower() for s in body.get("symbols", []) if s.get("contractStatus") == "TRADING")
+489  +     symbols = sorted(
+490  +         s["symbol"].lower() for s in body.get("symbols", []) if s.get("contractStatus") == "TRADING"
+491  +     )
+492  |     if not symbols:
+--------------------------------------------------------------------------------
+496  |
+     - async def record_stream(name: str, url_of, stop: asyncio.Event, subscribe=None, *, base: str = "liquidations",
+     -                         options: dict[str, object] | None = None, observe=None, files_class=DayFiles,
+     -                         stable_s: float | None = None, ready=None) -> None:
+497  + async def record_stream(
+498  +     name: str,
+499  +     url_of,
+500  +     stop: asyncio.Event,
+501  +     subscribe=None,
+502  +     *,
+503  +     base: str = "liquidations",
+504  +     options: dict[str, object] | None = None,
+505  +     observe=None,
+506  +     files_class=DayFiles,
+507  +     stable_s: float | None = None,
+508  +     ready=None,
+509  + ) -> None:
+510  |     """One WebSocket recorded as {"rt", "m"} rows in ROOT/<base>/<name>/ with its gap rows in ROOT/<base>/<name>-gaps/.
+--------------------------------------------------------------------------------
+536  |                 url = await asyncio.to_thread(url_of)
+     -                 async with websockets.connect(url, open_timeout=20, close_timeout=5, max_size=2**22, **(options or {})) as ws:
+537  +                 async with websockets.connect(
+538  +                     url, open_timeout=20, close_timeout=5, max_size=2**22, **(options or {})
+539  +                 ) as ws:
+540  |                     opened = now_ms()
+--------------------------------------------------------------------------------
+558  |                                 if start_gap is not None:
+     -                                     gaps.write(json.dumps({"from": start_gap, "to": received}), received)
+559  +                                     gaps.write(
+560  +                                         json.dumps({"from": start_gap, "to": received}), received
+561  +                                     )
+562  |                                     start_gap = None
+563  |                                 elif down_since is not None:
+     -                                     gaps.write(json.dumps({"from": down_since, "to": received}), received)
+564  +                                     gaps.write(
+565  +                                         json.dumps({"from": down_since, "to": received}), received
+566  +                                     )
+567  |                                     down_since = None
+--------------------------------------------------------------------------------
+576  |                             feeder.cancel()
+     -             except (OSError, ValueError, websockets.WebSocketException, asyncio.TimeoutError, json.JSONDecodeError) as exc:
+577  +             except (
+578  +                 OSError,
+579  +                 ValueError,
+580  +                 websockets.WebSocketException,
+581  +                 asyncio.TimeoutError,
+582  +                 json.JSONDecodeError,
+583  +             ) as exc:
+584  |                 log.warning("%s: %s: %s", label, type(exc).__name__, exc)
+--------------------------------------------------------------------------------
+673  |     def append(self, rows: list[dict[str, object]]) -> int:
+     -         fresh = sorted((r for r in rows if int(r.get("timestamp", 0)) > self.last), key=lambda r: int(r["timestamp"]))
+674  +         fresh = sorted(
+675  +             (r for r in rows if int(r.get("timestamp", 0)) > self.last),
+676  +             key=lambda r: int(r["timestamp"]),
+677  +         )
+678  |         if fresh and not GUARD.allow():
+--------------------------------------------------------------------------------
+697  |             end = min(start + PAGE * PERIOD_MS - 1, end_all)
+     -             params = {key: symbol, "period": PERIOD, "limit": str(PAGE), "startTime": str(start), "endTime": str(end)} | extra
+698  +             params = {
+699  +                 key: symbol,
+700  +                 "period": PERIOD,
+701  +                 "limit": str(PAGE),
+702  +                 "startTime": str(start),
+703  +                 "endTime": str(end),
+704  +             } | extra
+705  |             body = await fetch(pacer, path, params)
+706  |             if not isinstance(body, list):
+707  |                 break  # an error or a rate-limit pause: the next pass retries from mf.last
+708  |             added += mf.append([r for r in body if isinstance(r, dict)])
+     -             start = end + 1  # an empty window (no data yet, for example before a listing) is skipped
+709  +             start = (
+710  +                 end + 1
+711  +             )  # an empty window (no data yet, for example before a listing) is skipped
+712  |     return added
+--------------------------------------------------------------------------------
+728  |                 log.warning("statistics %s: %s: %s", symbol, type(exc).__name__, exc)
+     -         log.info("statistics pass: %d symbols, %d new rows, %.0f s", len(symbols), added, time.monotonic() - began)
+729  +         log.info(
+730  +             "statistics pass: %d symbols, %d new rows, %.0f s",
+731  +             len(symbols),
+732  +             added,
+733  +             time.monotonic() - began,
+734  +         )
+735  |         with contextlib.suppress(asyncio.TimeoutError):
+     -             await asyncio.wait_for(stop.wait(), timeout=max(60.0, REFRESH_S - (time.monotonic() - began)))
+736  +             await asyncio.wait_for(
+737  +                 stop.wait(), timeout=max(60.0, REFRESH_S - (time.monotonic() - began))
+738  +             )
+739  |
+--------------------------------------------------------------------------------
+788  |                 received = now_ms()
+     -                 files[venue].write(json.dumps({"rt": received, "rows": body}, separators=(",", ":")), received)
+789  +                 files[venue].write(
+790  +                     json.dumps({"rt": received, "rows": body}, separators=(",", ":")), received
+791  +                 )
+792  |         await wait_until(stop, began + BOOK_EVERY_S)
+--------------------------------------------------------------------------------
+801  |         info = await get_json(f"{FAPI}/fapi/v1/exchangeInfo")
+     -         symbols = sorted(s["symbol"] for s in info.get("symbols", []) if s.get("status") == "TRADING") if isinstance(info, dict) else []
+802  +         symbols = (
+803  +             sorted(s["symbol"] for s in info.get("symbols", []) if s.get("status") == "TRADING")
+804  +             if isinstance(info, dict)
+805  +             else []
+806  +         )
+807  |         gap = DEPTH_EVERY_S / max(len(symbols), 1)
+--------------------------------------------------------------------------------
+818  |                 received = now_ms()
+     -                 row = {"rt": received, "s": symbol, "E": body.get("E"), "T": body.get("T"), "b": body.get("bids"), "a": body.get("asks")}
+819  +                 row = {
+820  +                     "rt": received,
+821  +                     "s": symbol,
+822  +                     "E": body.get("E"),
+823  +                     "T": body.get("T"),
+824  +                     "b": body.get("bids"),
+825  +                     "a": body.get("asks"),
+826  +                 }
+827  |                 files.write(json.dumps(row, separators=(",", ":")), received)
+828  |                 taken += 1
+829  |             await wait_until(stop, began + (i + 1) * gap)
+     -         log.info("depth pass: %d of %d symbols, %.0f s", taken, len(symbols), time.monotonic() - began)
+830  +         log.info(
+831  +             "depth pass: %d of %d symbols, %.0f s", taken, len(symbols), time.monotonic() - began
+832  +         )
+833  |         if not symbols:
+--------------------------------------------------------------------------------
+848  |         try:
+849  +
+850  |             def read() -> str:
+     -                 req = urllib.request.Request("https://1.1.1.1/cdn-cgi/trace", headers={"User-Agent": USER_AGENT})
+851  +                 req = urllib.request.Request(
+852  +                     "https://1.1.1.1/cdn-cgi/trace", headers={"User-Agent": USER_AGENT}
+853  +                 )
+854  |                 with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:  # noqa: S310 - fixed https host
+855  |                     text = r.read().decode("ascii", "replace")
+     -                 return next((line[3:].strip() for line in text.splitlines() if line.startswith("ip=")), "")
+856  +                 return next(
+857  +                     (line[3:].strip() for line in text.splitlines() if line.startswith("ip=")), ""
+858  +                 )
+859  |
+--------------------------------------------------------------------------------
+864  |                     received = now_ms()
+     -                     files.write(json.dumps({"rt": received, "h": digest}, separators=(",", ":")), received)
+865  +                     files.write(
+866  +                         json.dumps({"rt": received, "h": digest}, separators=(",", ":")), received
+867  +                     )
+868  |                     if last:
+--------------------------------------------------------------------------------
+880  | KRAKEN_FLOOR = (  # the 13 Kraken-floor coins (PLAN 4.12 K5; BTC is XBT on Kraken)
+     -     "PF_XBTUSD", "PF_ETHUSD", "PF_ZECUSD", "PF_SOLUSD", "PF_XRPUSD", "PF_NEARUSD", "PF_HYPEUSD",
+     -     "PF_DOGEUSD", "PF_STRKUSD", "PF_LINKUSD", "PF_BNBUSD", "PF_TAOUSD", "PF_ADAUSD",
+881  +     "PF_XBTUSD",
+882  +     "PF_ETHUSD",
+883  +     "PF_ZECUSD",
+884  +     "PF_SOLUSD",
+885  +     "PF_XRPUSD",
+886  +     "PF_NEARUSD",
+887  +     "PF_HYPEUSD",
+888  +     "PF_DOGEUSD",
+889  +     "PF_STRKUSD",
+890  +     "PF_LINKUSD",
+891  +     "PF_BNBUSD",
+892  +     "PF_TAOUSD",
+893  +     "PF_ADAUSD",
+894  | )
+895  | KRAKEN_PING_S = 30.0  # a WebSocket protocol ping (Kraken wants one at least every 60 s)
+     - KRAKEN_STABLE_S = 30.0  # the reconnect backoff restarts at 1 s only after a connection that lasted this long
+     - KRAKEN_SUBSCRIBE_CHUNK = 200  # product ids per subscribe message (207 in one message measured on 2026-10-16)
+896  + KRAKEN_STABLE_S = (
+897  +     30.0  # the reconnect backoff restarts at 1 s only after a connection that lasted this long
+898  + )
+899  + KRAKEN_SUBSCRIBE_CHUNK = (
+900  +     200  # product ids per subscribe message (207 in one message measured on 2026-10-16)
+901  + )
+902  | KRAKEN_INSTRUMENTS_EVERY_S = 3600.0
+--------------------------------------------------------------------------------
+909  | KRAKEN_PAUSE_S = 600.0  # after a Cloudflare 429, 403 or 1015, or apiLimitExceeded (PLAN 4.8)
+     - KRAKEN_RETRY_AFTER_MAX_S = 3600.0  # a longer Retry-After is honoured up to an hour (never an endless pause)
+910  + KRAKEN_RETRY_AFTER_MAX_S = (
+911  +     3600.0  # a longer Retry-After is honoured up to an hour (never an endless pause)
+912  + )
+913  | KRAKEN_STATS_EVERY_S = 3600.0
+     - CLOUDFLARE_1015_RE = re.compile(r"(?<![0-9A-Za-z])1015(?![0-9A-Za-z])")  # "error code: 1015", not a Ray ID
+914  + CLOUDFLARE_1015_RE = re.compile(
+915  +     r"(?<![0-9A-Za-z])1015(?![0-9A-Za-z])"
+916  + )  # "error code: 1015", not a Ray ID
+917  |
+--------------------------------------------------------------------------------
+928  |     when it is JSON, else as at most 2,000 characters of text (Cloudflare's 1015 page is text)."""
+     -     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
+929  +     request = urllib.request.Request(
+930  +         url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+931  +     )
+932  |     try:
+--------------------------------------------------------------------------------
+950  |     try:
+     -         return min(max(0.0, float(value)), KRAKEN_RETRY_AFTER_MAX_S) if value else 0.0  # nan gives 0, inf the cap
+951  +         return (
+952  +             min(max(0.0, float(value)), KRAKEN_RETRY_AFTER_MAX_S) if value else 0.0
+953  +         )  # nan gives 0, inf the cap
+954  |     except ValueError:
+--------------------------------------------------------------------------------
+987  |             self.paused_until = time.monotonic() + pause
+     -             log.warning("kraken: HTTP %s on %s (%s); all Kraken REST paused %.0f s", status, path, str(body)[:200], pause)
+988  +             log.warning(
+989  +                 "kraken: HTTP %s on %s (%s); all Kraken REST paused %.0f s",
+990  +                 status,
+991  +                 path,
+992  +                 str(body)[:200],
+993  +                 pause,
+994  +             )
+995  |             return None
+--------------------------------------------------------------------------------
+1019 |     message, not at the {"event": "info"} frame that opens every connection, nor at a subscribed or alert event."""
+     -     return isinstance(message, dict) and "event" not in message and message.get("feed") in ("trade", "trade_snapshot")
+1020 +     return (
+1021 +         isinstance(message, dict)
+1022 +         and "event" not in message
+1023 +         and message.get("feed") in ("trade", "trade_snapshot")
+1024 +     )
+1025 |
+--------------------------------------------------------------------------------
+1056 |         if added or gone:
+     -             log.info("kraken: %d live PF_ perpetuals (%d new, %d gone)", len(fresh), len(added), len(gone))
+1057 +             log.info(
+1058 +                 "kraken: %d live PF_ perpetuals (%d new, %d gone)",
+1059 +                 len(fresh),
+1060 +                 len(added),
+1061 +                 len(gone),
+1062 +             )
+1063 |         self.symbols = fresh
+--------------------------------------------------------------------------------
+1070 |         with contextlib.suppress(AttributeError, TypeError):
+     -             log.info("kraken/trades: extensions %s", ws.response.headers.get("Sec-WebSocket-Extensions"))
+1071 +             log.info(
+1072 +                 "kraken/trades: extensions %s", ws.response.headers.get("Sec-WebSocket-Extensions")
+1073 +             )
+1074 |         try:
+1075 |             while True:
+     -                 changed = self.changed  # taken before the sends, so an update during them is not missed
+1076 +                 changed = (
+1077 +                     self.changed
+1078 +                 )  # taken before the sends, so an update during them is not missed
+1079 |                 fresh = sorted(self.symbols - sent)
+1080 |                 for i in range(0, len(fresh), KRAKEN_SUBSCRIBE_CHUNK):
+     -                     chunk = fresh[i:i + KRAKEN_SUBSCRIBE_CHUNK]
+     -                     await ws.send(json.dumps({"event": "subscribe", "feed": "trade", "product_ids": chunk}))
+1081 +                     chunk = fresh[i : i + KRAKEN_SUBSCRIBE_CHUNK]
+1082 +                     await ws.send(
+1083 +                         json.dumps({"event": "subscribe", "feed": "trade", "product_ids": chunk})
+1084 +                     )
+1085 |                     sent.update(chunk)
+1086 |                 if fresh:
+     -                     log.info("kraken/trades: subscribed %d products (%d on this connection)", len(fresh), len(sent))
+1087 +                     log.info(
+1088 +                         "kraken/trades: subscribed %d products (%d on this connection)",
+1089 +                         len(fresh),
+1090 +                         len(sent),
+1091 +                     )
+1092 |                 gone = sorted(sent - self.symbols)
+1093 |                 for i in range(0, len(gone), KRAKEN_SUBSCRIBE_CHUNK):
+     -                     chunk = gone[i:i + KRAKEN_SUBSCRIBE_CHUNK]
+     -                     await ws.send(json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk}))
+1094 +                     chunk = gone[i : i + KRAKEN_SUBSCRIBE_CHUNK]
+1095 +                     await ws.send(
+1096 +                         json.dumps({"event": "unsubscribe", "feed": "trade", "product_ids": chunk})
+1097 +                     )
+1098 |                     sent.difference_update(chunk)
+1099 |                 if gone:
+     -                     log.info("kraken/trades: unsubscribed %d products (%d on this connection)", len(gone), len(sent))
+1100 +                     log.info(
+1101 +                         "kraken/trades: unsubscribed %d products (%d on this connection)",
+1102 +                         len(gone),
+1103 +                         len(sent),
+1104 +                     )
+1105 |                 await changed.wait()
+--------------------------------------------------------------------------------
+1118 |                 self.seen(message.get("product_id"), [trade_time(message)])
+     -             elif "event" not in message and message.get("feed") == "trade_snapshot" and isinstance(message.get("trades"), list):
+1119 +             elif (
+1120 +                 "event" not in message
+1121 +                 and message.get("feed") == "trade_snapshot"
+1122 +                 and isinstance(message.get("trades"), list)
+1123 +             ):
+1124 |                 for trade in message["trades"]:
+1125 |                     self.count(trade, "snapshot:")
+     -                 gaps = self.snapshot_gap(message.get("product_id"), [trade_time(t) for t in message["trades"]])
+1126 +                 gaps = self.snapshot_gap(
+1127 +                     message.get("product_id"), [trade_time(t) for t in message["trades"]]
+1128 +                 )
+1129 |         now = time.monotonic()
+1130 |         if now - self.window >= KRAKEN_STATS_EVERY_S:
+     -             log.info("kraken/trades: last %.0f min: %d messages, %.1f MB, trade types %s",
+     -                      (now - self.window) / 60, self.messages, self.size / 1e6, dict(sorted(self.counts.items())))
+1131 +             log.info(
+1132 +                 "kraken/trades: last %.0f min: %d messages, %.1f MB, trade types %s",
+1133 +                 (now - self.window) / 60,
+1134 +                 self.messages,
+1135 +                 self.size / 1e6,
+1136 +                 dict(sorted(self.counts.items())),
+1137 +             )
+1138 |             self.window, self.messages, self.size = now, 0, 0
+--------------------------------------------------------------------------------
+1149 |             gaps = [{"product": product, "from": last, "to": min(known)}]
+     -             log.info("kraken/trades: %s trade_snapshot starts %d ms after its last recorded trade (a gap row)",
+     -                      product, min(known) - last)
+1150 +             log.info(
+1151 +                 "kraken/trades: %s trade_snapshot starts %d ms after its last recorded trade (a gap row)",
+1152 +                 product,
+1153 +                 min(known) - last,
+1154 +             )
+1155 |         self.seen(product, known)
+--------------------------------------------------------------------------------
+1169 |             self.seen_types.add(kind)
+     -             log.info("kraken/trades: trade type %r first seen (%s%s)", kind, where, trade.get("product_id"))
+     -
+     -
+     - async def poll_kraken_instruments(stop: asyncio.Event, rest: KrakenRest, trades: KrakenTrades) -> None:
+1170 +             log.info(
+1171 +                 "kraken/trades: trade type %r first seen (%s%s)",
+1172 +                 kind,
+1173 +                 where,
+1174 +                 trade.get("product_id"),
+1175 +             )
+1176 +
+1177 +
+1178 + async def poll_kraken_instruments(
+1179 +     stop: asyncio.Event, rest: KrakenRest, trades: KrakenTrades
+1180 + ) -> None:
+1181 |     """The live PF_ list for the trade feed, from /instruments every hour (every minute until one read works)."""
+--------------------------------------------------------------------------------
+1202 |             if isinstance(rows, list):
+     -                 usdt = next((t.get("indexPrice") for t in rows if isinstance(t, dict) and t.get("symbol") == "PF_USDTUSD"), None)
+1203 +                 usdt = next(
+1204 +                     (
+1205 +                         t.get("indexPrice")
+1206 +                         for t in rows
+1207 +                         if isinstance(t, dict) and t.get("symbol") == "PF_USDTUSD"
+1208 +                     ),
+1209 +                     None,
+1210 +                 )
+1211 |                 received = now_ms()
+--------------------------------------------------------------------------------
+1231 |             if isinstance(entries, list):
+     -                 state = {e["tradeable"]: e for e in entries if isinstance(e, dict) and isinstance(e.get("tradeable"), str)}
+1232 +                 state = {
+1233 +                     e["tradeable"]: e
+1234 +                     for e in entries
+1235 +                     if isinstance(e, dict) and isinstance(e.get("tradeable"), str)
+1236 +                 }
+1237 |                 received = now_ms()
+--------------------------------------------------------------------------------
+1255 |
+     - def top_levels(levels: object, best_is_highest: bool, depth: int = KRAKEN_DEPTH_LEVELS) -> list[list[float]]:
+1256 + def top_levels(
+1257 +     levels: object, best_is_highest: bool, depth: int = KRAKEN_DEPTH_LEVELS
+1258 + ) -> list[list[float]]:
+1259 |     """The best `depth` [price, size] levels, best first. Kraken's REST book lists both sides in rising price
+--------------------------------------------------------------------------------
+1265 |         for lv in levels
+     -         if isinstance(lv, list) and len(lv) >= 2 and isinstance(lv[0], (int, float)) and not isinstance(lv[0], bool)
+1266 +         if isinstance(lv, list)
+1267 +         and len(lv) >= 2
+1268 +         and isinstance(lv[0], (int, float))
+1269 +         and not isinstance(lv[0], bool)
+1270 |     ]
+--------------------------------------------------------------------------------
+1289 |                     received = now_ms()
+     -                     row = {"rt": received, "s": symbol, "st": body.get("serverTime"),
+     -                            "b": top_levels(book.get("bids"), True), "a": top_levels(book.get("asks"), False)}
+1290 +                     row = {
+1291 +                         "rt": received,
+1292 +                         "s": symbol,
+1293 +                         "st": body.get("serverTime"),
+1294 +                         "b": top_levels(book.get("bids"), True),
+1295 +                         "a": top_levels(book.get("asks"), False),
+1296 +                     }
+1297 |                     files.write(json.dumps(row, separators=(",", ":")), received)
+1298 |                     taken += 1
+1299 |                 await wait_until(stop, began + (i + 1) * gap)
+     -             log.info("kraken depth pass: %d of %d symbols, %.0f s", taken, len(KRAKEN_FLOOR), time.monotonic() - began)
+1300 +             log.info(
+1301 +                 "kraken depth pass: %d of %d symbols, %.0f s",
+1302 +                 taken,
+1303 +                 len(KRAKEN_FLOOR),
+1304 +                 time.monotonic() - began,
+1305 +             )
+1306 |     finally:
+--------------------------------------------------------------------------------
+1311 | FUNDING_EVERY_S = 300.0  # the grid: UTC multiples of 300 s
+     - FUNDING_SETTLE_OFFSETS_S = (-300, -120, 30, 120)  # the SL-C11 instants around each settlement time T
+1312 + FUNDING_SETTLE_OFFSETS_S = (
+1313 +     -300,
+1314 +     -120,
+1315 +     30,
+1316 +     120,
+1317 + )  # the SL-C11 instants around each settlement time T
+1318 | FUNDING_HORIZON_MS = 2 * 86_400_000  # settlement times further ahead are not scheduled yet
+--------------------------------------------------------------------------------
+1323 | }
+     - FUNDING_T_FIELD = {"bn": "nextFundingTime", "by": "nextFundingTime", "ok": "fundingTime"}  # OKX: the coming one
+1324 + FUNDING_T_FIELD = {
+1325 +     "bn": "nextFundingTime",
+1326 +     "by": "nextFundingTime",
+1327 +     "ok": "fundingTime",
+1328 + }  # OKX: the coming one
+1329 |
+--------------------------------------------------------------------------------
+1337 |         rows = result.get("list") if isinstance(result, dict) else None
+     -         return {"rt": received, "t": body.get("time"), "rows": rows} if isinstance(rows, list) else None
+1338 +         return (
+1339 +             {"rt": received, "t": body.get("time"), "rows": rows}
+1340 +             if isinstance(rows, list)
+1341 +             else None
+1342 +         )
+1343 |     data = body.get("data") if isinstance(body, dict) and body.get("code") == "0" else None
+--------------------------------------------------------------------------------
+1425 |     ROOT.mkdir(parents=True, exist_ok=True)
+     -     handler = logging.handlers.RotatingFileHandler(ROOT / "recorder.log", maxBytes=5_000_000, backupCount=3)
+1426 +     handler = logging.handlers.RotatingFileHandler(
+1427 +         ROOT / "recorder.log", maxBytes=5_000_000, backupCount=3
+1428 +     )
+1429 |     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+--------------------------------------------------------------------------------
+1469 |     tasks.append(asyncio.create_task(poll_kraken_instruments(stop, kraken_rest, kraken)))
+     -     tasks.append(asyncio.create_task(record_stream(
+     -         "trades", lambda: KRAKEN_WS, stop, kraken.subscribe, base="kraken",
+     -         options={"ping_interval": KRAKEN_PING_S}, observe=kraken.observe, files_class=BackgroundDayFiles,
+     -         stable_s=KRAKEN_STABLE_S, ready=kraken_ready,
+     -     )))
+1470 +     tasks.append(
+1471 +         asyncio.create_task(
+1472 +             record_stream(
+1473 +                 "trades",
+1474 +                 lambda: KRAKEN_WS,
+1475 +                 stop,
+1476 +                 kraken.subscribe,
+1477 +                 base="kraken",
+1478 +                 options={"ping_interval": KRAKEN_PING_S},
+1479 +                 observe=kraken.observe,
+1480 +                 files_class=BackgroundDayFiles,
+1481 +                 stable_s=KRAKEN_STABLE_S,
+1482 +                 ready=kraken_ready,
+1483 +             )
+1484 +         )
+1485 +     )
+1486 |     tasks.append(asyncio.create_task(poll_kraken_tickers(stop, kraken_rest)))
+--------------------------------------------------------------------------------
+1513 | WEBSOCKETS_VERSION = "17.2"
+     - USAGE = ("usage: tape_recorder.py              run the recorder (one instance: flock on /data/tape/.lock)\n"
+     -          "       tape_recorder.py --selftest   offline self-test: no network, no lock, nothing written under /data")
+1514 + USAGE = (
+1515 +     "usage: tape_recorder.py              run the recorder (one instance: flock on /data/tape/.lock)\n"
+1516 +     "       tape_recorder.py --selftest   offline self-test: no network, no lock, nothing written under /data"
+1517 + )
+1518 |
+--------------------------------------------------------------------------------
+1524 |     def __call__(self, path: str):
+     -         return type("St", (), {"f_frsize": 4096, "f_blocks": 10**12 // 4096, "f_bavail": self.free // 4096})()
+1525 +         return type(
+1526 +             "St", (), {"f_frsize": 4096, "f_blocks": 10**12 // 4096, "f_bavail": self.free // 4096}
+1527 +         )()
+1528 |
+--------------------------------------------------------------------------------
+1533 |     def __init__(self, clock: list, opened: int, messages: list, closed: int, stop=None) -> None:
+     -         self.clock, self.opened, self.messages, self.closed, self.stop, self.sent = clock, opened, messages, closed, stop, []
+1534 +         self.clock, self.opened, self.messages, self.closed, self.stop, self.sent = (
+1535 +             clock,
+1536 +             opened,
+1537 +             messages,
+1538 +             closed,
+1539 +             stop,
+1540 +             [],
+1541 +         )
+1542 |
+--------------------------------------------------------------------------------
+1585 |     network: list[str] = []
+     -     saved = (ROOT, GUARD, urllib.request.urlopen, websockets.connect, log.disabled, now_ms, asyncio.sleep)
+1586 +     saved = (
+1587 +         ROOT,
+1588 +         GUARD,
+1589 +         urllib.request.urlopen,
+1590 +         websockets.connect,
+1591 +         log.disabled,
+1592 +         now_ms,
+1593 +         asyncio.sleep,
+1594 +     )
+1595 |
+--------------------------------------------------------------------------------
+1619 |
+     -         check(f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
+     -               lambda: (getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
+     -                        f"found {getattr(websockets, '__version__', None)}"))
+     -         check("the streams: Binance liquidations on /market/ws/!forceOrder@arr, Kraken on ws/v1",
+     -               lambda: UM_LIQUIDATIONS == "wss://fstream.binance.com/market/ws/!forceOrder@arr"
+     -               and KRAKEN_WS == "wss://futures.kraken.com/ws/v1")
+1620 +         check(
+1621 +             f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
+1622 +             lambda: (
+1623 +                 getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
+1624 +                 f"found {getattr(websockets, '__version__', None)}",
+1625 +             ),
+1626 +         )
+1627 +         check(
+1628 +             "the streams: Binance liquidations on /market/ws/!forceOrder@arr, Kraken on ws/v1",
+1629 +             lambda: (
+1630 +                 UM_LIQUIDATIONS == "wss://fstream.binance.com/market/ws/!forceOrder@arr"
+1631 +                 and KRAKEN_WS == "wss://futures.kraken.com/ws/v1"
+1632 +             ),
+1633 +         )
+1634 |
+--------------------------------------------------------------------------------
+1641 |             ok = gzip_day(plain)
+     -             return ok and not plain.exists() and gzip.decompress((folder / "2026-10-14.jsonl.gz").read_bytes()) == body
+1642 +             return (
+1643 +                 ok
+1644 +                 and not plain.exists()
+1645 +                 and gzip.decompress((folder / "2026-10-14.jsonl.gz").read_bytes()) == body
+1646 +             )
+1647 |
+--------------------------------------------------------------------------------
+1673 |             marks = _read_rows(ROOT / "disk-reserve")
+     -             return ([r["rt"] for r in rows] == [1, 4] and len(marks) == 1 and marks[0]["reason"] == "disk_reserve"
+     -                     and marks[0]["dropped"] == {"liquidations/um": 2}, f"rows {rows} marks {marks}")
+1674 +             return (
+1675 +                 [r["rt"] for r in rows] == [1, 4]
+1676 +                 and len(marks) == 1
+1677 +                 and marks[0]["reason"] == "disk_reserve"
+1678 +                 and marks[0]["dropped"] == {"liquidations/um": 2},
+1679 +                 f"rows {rows} marks {marks}",
+1680 +             )
+1681 +
+1682 +         check(
+1683 +             "the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row",
+1684 +             reserve_check,
+1685 +         )
+1686 |
+     -         check("the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row", reserve_check)
+1687 |         def age_check():
+--------------------------------------------------------------------------------
+1693 |             names = sorted(p.name for p in folder.iterdir())
+     -             return len(names) == 40 and sum(n.endswith(".jsonl.gz") for n in names) == 39, str(names[:3])
+1694 +             return len(names) == 40 and sum(n.endswith(".jsonl.gz") for n in names) == 39, str(
+1695 +                 names[:3]
+1696 +             )
+1697 |
+1698 |         check("no file is deleted by age: 40 days written, 40 days kept", age_check)
+     -         check("the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not",
+     -               lambda: kraken_ready({"feed": "trade"}) and kraken_ready({"feed": "trade_snapshot"})
+     -               and not kraken_ready({"event": "info", "version": 1}) and not kraken_ready({"feed": "heartbeat"}))
+1699 +         check(
+1700 +             "the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not",
+1701 +             lambda: (
+1702 +                 kraken_ready({"feed": "trade"})
+1703 +                 and kraken_ready({"feed": "trade_snapshot"})
+1704 +                 and not kraken_ready({"event": "info", "version": 1})
+1705 +                 and not kraken_ready({"feed": "heartbeat"})
+1706 +             ),
+1707 +         )
+1708 |
+1709 |         def snapshot_check():
+1710 |             kraken = KrakenTrades()
+1711 |             kraken.observe({"feed": "trade", "product_id": "PF_XBTUSD", "time": 1000}, 1)
+     -             reach = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_XBTUSD",
+     -                                     "trades": [{"time": 1500}, {"time": 1000}]}, 1)
+     -             short = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_XBTUSD",
+     -                                     "trades": [{"time": 2500}, {"time": 2000}]}, 1)
+     -             new = kraken.observe({"feed": "trade_snapshot", "product_id": "PF_ETHUSD", "trades": [{"time": 9}]}, 1)
+     -             return reach is None and new is None and short == [{"product": "PF_XBTUSD", "from": 1500, "to": 2000}]
+     -
+     -         check("a per-product gap only when its trade_snapshot does not reach back to its last trade", snapshot_check)
+1712 +             reach = kraken.observe(
+1713 +                 {
+1714 +                     "feed": "trade_snapshot",
+1715 +                     "product_id": "PF_XBTUSD",
+1716 +                     "trades": [{"time": 1500}, {"time": 1000}],
+1717 +                 },
+1718 +                 1,
+1719 +             )
+1720 +             short = kraken.observe(
+1721 +                 {
+1722 +                     "feed": "trade_snapshot",
+1723 +                     "product_id": "PF_XBTUSD",
+1724 +                     "trades": [{"time": 2500}, {"time": 2000}],
+1725 +                 },
+1726 +                 1,
+1727 +             )
+1728 +             new = kraken.observe(
+1729 +                 {"feed": "trade_snapshot", "product_id": "PF_ETHUSD", "trades": [{"time": 9}]}, 1
+1730 +             )
+1731 +             return (
+1732 +                 reach is None
+1733 +                 and new is None
+1734 +                 and short == [{"product": "PF_XBTUSD", "from": 1500, "to": 2000}]
+1735 +             )
+1736 +
+1737 +         check(
+1738 +             "a per-product gap only when its trade_snapshot does not reach back to its last trade",
+1739 +             snapshot_check,
+1740 +         )
+1741 |
+--------------------------------------------------------------------------------
+1762 |             sent = asyncio.run(scenario())
+     -             return (sent == [("subscribe", ["PF_OLDUSD", "PF_XBTUSD"]), ("subscribe", ["PF_NEWUSD"]),
+     -                              ("unsubscribe", ["PF_OLDUSD"])], str(sent))
+     -
+     -         check("the hourly listing diff: subscribe new and unsubscribe gone products on the open socket", diff_check)
+1763 +             return (
+1764 +                 sent
+1765 +                 == [
+1766 +                     ("subscribe", ["PF_OLDUSD", "PF_XBTUSD"]),
+1767 +                     ("subscribe", ["PF_NEWUSD"]),
+1768 +                     ("unsubscribe", ["PF_OLDUSD"]),
+1769 +                 ],
+1770 +                 str(sent),
+1771 +             )
+1772 +
+1773 +         check(
+1774 +             "the hourly listing diff: subscribe new and unsubscribe gone products on the open socket",
+1775 +             diff_check,
+1776 +         )
+1777 |
+--------------------------------------------------------------------------------
+1781 |             clock = [t]
+     -             info, fill = {"event": "info", "version": 1}, {"feed": "trade", "product_id": "PF_XBTUSD", "time": t, "uid": "u"}
+1782 +             info, fill = (
+1783 +                 {"event": "info", "version": 1},
+1784 +                 {"feed": "trade", "product_id": "PF_XBTUSD", "time": t, "uid": "u"},
+1785 +             )
+1786 |
+1787 |             async def scenario():
+1788 |                 stop = asyncio.Event()
+     -                 sockets = iter([_SelftestSocket(clock, t + 1000, [(t + 1100, info), (t + 1200, fill)], t + 2000),
+     -                                 _SelftestSocket(clock, t + 9000, [(t + 9100, info), (t + 9200, fill)], t + 9500, stop)])
+1789 +                 sockets = iter(
+1790 +                     [
+1791 +                         _SelftestSocket(
+1792 +                             clock, t + 1000, [(t + 1100, info), (t + 1200, fill)], t + 2000
+1793 +                         ),
+1794 +                         _SelftestSocket(
+1795 +                             clock, t + 9000, [(t + 9100, info), (t + 9200, fill)], t + 9500, stop
+1796 +                         ),
+1797 +                     ]
+1798 +                 )
+1799 |                 kraken = KrakenTrades()
+--------------------------------------------------------------------------------
+1807 |                 try:
+     -                     await asyncio.wait_for(record_stream("trades", lambda: KRAKEN_WS, stop, kraken.subscribe,
+     -                                                          base="kraken", observe=kraken.observe,
+     -                                                          files_class=BackgroundDayFiles, ready=kraken_ready), 20)
+1808 +                     await asyncio.wait_for(
+1809 +                         record_stream(
+1810 +                             "trades",
+1811 +                             lambda: KRAKEN_WS,
+1812 +                             stop,
+1813 +                             kraken.subscribe,
+1814 +                             base="kraken",
+1815 +                             observe=kraken.observe,
+1816 +                             files_class=BackgroundDayFiles,
+1817 +                             ready=kraken_ready,
+1818 +                         ),
+1819 +                         20,
+1820 +                     )
+1821 |                 finally:
+--------------------------------------------------------------------------------
+1832 |             rows = _read_rows(ROOT / "kraken" / "trades")
+     -             return (gaps == [{"from": t, "to": t + 1200}, {"from": t + 2000, "to": t + 9200}] and len(rows) == 4,
+     -                     f"gaps {gaps} rows {len(rows)}")
+     -
+     -         check("the Kraken trade stream: every message kept, gaps close at the first trade", stream_check)
+1833 +             return (
+1834 +                 gaps == [{"from": t, "to": t + 1200}, {"from": t + 2000, "to": t + 9200}]
+1835 +                 and len(rows) == 4,
+1836 +                 f"gaps {gaps} rows {len(rows)}",
+1837 +             )
+1838 +
+1839 +         check(
+1840 +             "the Kraken trade stream: every message kept, gaps close at the first trade",
+1841 +             stream_check,
+1842 +         )
+1843 |
+--------------------------------------------------------------------------------
+1847 |             now = settle - 400_000
+     -             schedule.learn(settlement_times("by", [{"nextFundingTime": str(settle)}, {"nextFundingTime": ""}], now), now)
+1848 +             schedule.learn(
+1849 +                 settlement_times(
+1850 +                     "by", [{"nextFundingTime": str(settle)}, {"nextFundingTime": ""}], now
+1851 +                 ),
+1852 +                 now,
+1853 +             )
+1854 |             got = []
+--------------------------------------------------------------------------------
+1858 |                 now = slot
+     -             want = [(-300, [-300], True), (-120, [-120], False), (0, [], True), (30, [30], False),
+     -                     (120, [120], False), (300, [], True)]
+1859 +             want = [
+1860 +                 (-300, [-300], True),
+1861 +                 (-120, [-120], False),
+1862 +                 (0, [], True),
+1863 +                 (30, [30], False),
+1864 +                 (120, [120], False),
+1865 +                 (300, [], True),
+1866 +             ]
+1867 |             return got == want, str(got)
+1868 |
+     -         check("funding snapshots on UTC 300 s plus T - 300, T - 120, T + 30 and T + 120 s", schedule_check)
+     -         check("settlement times: Binance and Bybit nextFundingTime, OKX fundingTime",
+     -               lambda: settlement_times("bn", [{"nextFundingTime": 5000}], 0) == {5000}
+     -               and settlement_times("ok", [{"fundingTime": "7000", "nextFundingTime": "9000"}], 0) == {7000})
+1869 +         check(
+1870 +             "funding snapshots on UTC 300 s plus T - 300, T - 120, T + 30 and T + 120 s",
+1871 +             schedule_check,
+1872 +         )
+1873 +         check(
+1874 +             "settlement times: Binance and Bybit nextFundingTime, OKX fundingTime",
+1875 +             lambda: (
+1876 +                 settlement_times("bn", [{"nextFundingTime": 5000}], 0) == {5000}
+1877 +                 and settlement_times("ok", [{"fundingTime": "7000", "nextFundingTime": "9000"}], 0)
+1878 +                 == {7000}
+1879 +             ),
+1880 +         )
+1881 |
+--------------------------------------------------------------------------------
+1900 |
+     -         check("a Kraken 429 or Cloudflare 1015 stops all of the recorder's Kraken REST for 600 s", rest_check)
+     -         check("the live PF_ perpetuals: PF_<X>USD, tradeable, not expired",
+     -               lambda: live_perpetuals([{"symbol": "PF_XBTUSD"}, {"symbol": "PF_GONEUSD", "isExpired": True},
+     -                                        {"symbol": "PI_XBTUSD"}, {"symbol": "PF_HALTUSD", "tradeable": False}])
+     -               == {"PF_XBTUSD"})
+1901 +         check(
+1902 +             "a Kraken 429 or Cloudflare 1015 stops all of the recorder's Kraken REST for 600 s",
+1903 +             rest_check,
+1904 +         )
+1905 +         check(
+1906 +             "the live PF_ perpetuals: PF_<X>USD, tradeable, not expired",
+1907 +             lambda: (
+1908 +                 live_perpetuals(
+1909 +                     [
+1910 +                         {"symbol": "PF_XBTUSD"},
+1911 +                         {"symbol": "PF_GONEUSD", "isExpired": True},
+1912 +                         {"symbol": "PI_XBTUSD"},
+1913 +                         {"symbol": "PF_HALTUSD", "tradeable": False},
+1914 +                     ]
+1915 +                 )
+1916 +                 == {"PF_XBTUSD"}
+1917 +             ),
+1918 +         )
+1919 |         check("no network request was made", lambda: (not network, f"attempted: {network}"))
+--------------------------------------------------------------------------------
+1927 |     failed = sum(1 for _, ok, _ in results if not ok)
+     -     print(f"SELFTEST: {'PASS' if not failed else 'FAIL'} ({len(results) - failed} of {len(results)} checks passed;"
+     -           " no network was used)")
+1928 +     print(
+1929 +         f"SELFTEST: {'PASS' if not failed else 'FAIL'} ({len(results) - failed} of {len(results)} checks passed;"
+1930 +         " no network was used)"
+1931 +     )
+1932 |     return 0 if not failed else 1
+     |
+
+1 file would be reformatted

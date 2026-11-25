@@ -1,0 +1,23 @@
+deploy\router\tape_recorder.py:311: error: Right operand of "or" is never evaluated  [unreachable]
+deploy\router\tape_recorder.py:312: error: Incompatible types in assignment (expression has type "float", variable has type "None")  [assignment]
+deploy\router\tape_recorder.py:601: error: Need type annotation for "feeder"  [var-annotated]
+deploy\router\tape_recorder.py:601: error: Argument 1 to "create_task" has incompatible type "Awaitable[None]"; expected "Coroutine[Any, Any, Never]"  [arg-type]
+deploy\router\tape_recorder.py:601: error: Argument 1 has incompatible type "ClientConnection"; expected "Sender"  [arg-type]
+deploy\router\tape_recorder.py:601: note: Following member(s) of "ClientConnection" have conflicts:
+deploy\router\tape_recorder.py:601: note:     Expected:
+deploy\router\tape_recorder.py:601: note:         def send(self, text: str) -> Coroutine[Any, Any, None]
+deploy\router\tape_recorder.py:601: note:     Got:
+deploy\router\tape_recorder.py:601: note:         def send(self, message: str | bytes | bytearray | memoryview[int] | Iterable[str | bytes | bytearray | memoryview[int]] | AsyncIterable[str | bytes | bytearray | memoryview[int]], *, text: bool | None = ...) -> Coroutine[Any, Any, None]
+deploy\router\tape_recorder.py:1017: error: No overload variant of "get" of "dict" matches argument type "str"  [call-overload]
+deploy\router\tape_recorder.py:1017: note: Possible overload variants:
+deploy\router\tape_recorder.py:1017: note:     def get(self, Never, None = ..., /) -> None
+deploy\router\tape_recorder.py:1017: note:     def get(self, Never, Never, /) -> Never
+deploy\router\tape_recorder.py:1017: note:     def [_T] get(self, Never, _T, /) -> _T
+deploy\router\tape_recorder.py:1034: error: Argument 1 to "read_body" has incompatible type "HTTPError"; expected "BodyResponse"  [arg-type]
+deploy\router\tape_recorder.py:1034: note: Following member(s) of "HTTPError" have conflicts:
+deploy\router\tape_recorder.py:1034: note:     headers: expected "HeaderLookup | None", got "Message[str, str]"
+deploy\router\tape_recorder.py:1168: error: "Sender" has no attribute "response"  [attr-defined]
+deploy\router\tape_recorder.py:1434: error: Left operand of "and" is always true  [redundant-expr]
+deploy\router\tape_recorder.py:1917: error: Incompatible types in assignment (expression has type "def no_wait(_seconds: float, *_args: object) -> Coroutine[Any, Any, None]", variable has type overloaded function)  [assignment]
+deploy\router\tape_recorder.py:2010: error: Incompatible return value type (got "bool", expected "tuple[bool, str]")  [return-value]
+Found 11 errors in 1 file (checked 1 source file)

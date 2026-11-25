@@ -1,0 +1,12 @@
+line-too-long: Line too long (122 > 100)
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v4-disposition\retire_once.py:69:101
+   |
+67 |         + repr(raw.decode("utf-8"))
+68 |         + ")\n"
+69 |         + "raise SystemExit(modules['coordinator'].run(modules['probe'],modules['core'],modules['namespace'],expected))\n"
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+70 |     )
+71 |     compile(script, "fixed-p6-disposition-assembled", "exec")
+   |
+
+Found 1 error.

@@ -1,0 +1,117 @@
+{
+  "status": "STATIC_GREEN",
+  "AST_compile_only": 8,
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\reconstruct_public_records.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\reconstruct_public_records.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_disposition.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_mechanics.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\reconstruct_public_records.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\namespace_selfcheck.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ]
+    }
+  ],
+  "files": {
+    "retire_once.py": "fad6a7d6885db538fa89c380f6efd312ac43d21be1320e34c363310bbf61801b",
+    "native_disposition.py": "84c09974fe698b5ea1d064854b76977fd2937003c5f3e2e36ddc643e823f09f8",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd",
+    "namespace_selfcheck.py": "46748b248307c2c1ca94d232fefc46c3cd6b4580e7c87148d4a9693740c8c140",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "core_selfcheck.py": "b61999c1cf6b61b4f74f6b94e85a4de1c64d82385204384e2a2a53b79f95a556"
+  },
+  "assembled_program_sha256": "aaca8dd6fb6a50f1685abd653486c17f4c4efed53c764b57eade0b195a7fbf53",
+  "assembled_program_bytes": 92625,
+  "runtime_or_SSH": false,
+  "host_retention_delta_checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\retire_once.py"
+      ]
+    }
+  ],
+  "reuse_other6_unchanged_inputs": true
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "task": "BINANCE-OI-RETENTION-RECOVERY-20261125",
+  "claim_commit": "791e128ab9",
+  "terminal_observations": [
+    {"command": "sync", "exec_session": 29107, "exit": 1, "output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"},
+    {"command": "status", "exec_session": 51345, "exit": 1, "output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"},
+    {"command": "sync after pushed claim", "exec_session": 13645, "exit": 1, "output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)"}
+  ],
+  "readonly_lock_observation": {"pid": 464964, "machine": "win-naji", "image": "pythonw.exe", "purpose": "existing official sync_state.py watch"},
+  "lock_broken_or_deletion_override": false,
+  "claim_preceded_source_edits": true
+}

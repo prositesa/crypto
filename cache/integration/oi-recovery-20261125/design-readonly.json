@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "kind": "READONLY_DESIGN_AND_BASELINE_STATIC_MEASUREMENT_NOT_PRODUCT_TEST_OR_QUALIFICATION",
+  "baseline": {
+    "canonical_source": "C:/Users/NSDAA/CRYPTO/.cache/recorder/tape_recorder.py",
+    "snapshot": "baseline-tape_recorder.py",
+    "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "production_sha_previously_verified": true,
+    "diagnosis": "../public-data-final-20261125/oi-readonly-diagnosis.json"
+  },
+  "exact_implementation": {
+    "metrics": "METRICS94 OI=openInterestHist; taker=takerlongshortRatio; basis=basis, all5m",
+    "MetricFile568": "Read last4096bytes/last5JSON rows, append only timestamps greater than self.last, GUARD.allow before write, update self.last after append. Provider JSONL only, not CSV; current append has no explicit fsync.",
+    "poll_symbol597": "Existing last+1 has no retention floor; page500periods, explicit start/end, errorNone breaks metric without advancing durable last, identical rejected start retried hourly.",
+    "poll_statistics615": "Current TRADING PERPETUAL symbols, sorted sequential sweep, independent per-symbol error logging; max60s or hourly pacing; keep original semantics.",
+    "rate": "Pacer300requests/300s; global418/429 Retry-After pause; HTTP15s timeout; preserve.",
+    "reserve": "10percent+20GB pause/+30GB resume,60s sampling; before-new-unit forced sample, preserve old bytes and retry unchanged last on refusal.",
+    "durability_reuse": "Existing fsync_dir/gzip_day flush-fsync-rename-dirfsync pattern and DayFiles gap records exist. DayFiles.write returnsNone for both success and drop/error, so cannot establish mandatory successful gap custody without adapting its return contract; prefer bounded dedicated sidecar publication in existing producer.",
+    "recorded_error": "HTTP400 with exact stale start/end is stored in recorder.log. HTTPError response body is discarded, so exact provider error code is not known. OI and takerBTC/ETH stuckOct23 while same symbols basis/depth are current."
+  },
+  "recommended_paths": {
+    "producer": "deploy/router/tape_recorder.py",
+    "direct_tests": "tests/unit/scaffold/test_tape_statistics_recovery.py",
+    "manifest": "Existing tape_recorder entry src becomes repo/deploy/router/tape_recorder.py; same /data/recorder/tape_recorder.py destination/argv; metadata changes owned by Root.",
+    "restart": "Existing restart-recorder.sh restarts tape plus5xv and is broader than this fix. Root reload helper is designing one tape-only restart using actual lifetime .lock owner and physical closure. No second collector or migration."
+  },
+  "minimal_behavior": {
+    "affected_only": ["open_interest", "taker_ratio"],
+    "recovery": "At metric read capture one now. For existing affected cursor older than unchanged29day policy floor, request from that floor instead. Do not change basis or5m/hourly contract.",
+    "gap": "A separate durable sidecar must succeed before any records after the jump. Describe [last+1,recovery_floor) as unrecorded recovery-policy span; distinguish older-than-documented30day portion from conservative30-to29day margin, which is not proved irretrievable. Do not mix gap rows into provider JSONL or rewrite/delete old records.",
+    "failure": "Reserve or I/O refusal while publishing the gap must leave last and request admission unchanged; no silent page advance on this new failure. Keep existing unrelated append behavior unchanged.",
+    "coverage": "Empty provider pages are not coverage success; preserve fresh-row dedup and restart/reopen evidence. Full-history reconciliation remains separate.",
+    "controls": "Actual old stale-cursor oracle must fail once, repaired realHTTPpeer+filesystem/reopen control must pass, gapfsync/replace failure and reserve refusal must deny jump, basis/current-cursor/rate controls held. Linux only for runtime."
+  },
+  "static_and_tracking": {
+    "real_source_selected_by_Root": true,
+    "no_template_or_exemption": "A .py.in literal rename merely avoiding changed.py checks is not used.",
+    "pregate": "Every changed tracked.py, including deploy/, receives Ruff+format+strictMypy; deploy also selects architecture tests. CODE_ROOTS(src,tests,scripts,tools) excludes deploy by existing design; no clock architecture exemption change required.",
+    "baseline_readonly_measurement": {"ruff_findings":345,"format_exit":1,"mypy_errors":83,"ruff_elapsed_seconds":0.1303073,"mypy_elapsed_seconds":1.6915091},
+    "reports": ["legacy-ruff-diagnostic.json","legacy-format-diagnostic.txt","legacy-ruff-status.json","legacy-mypy-diagnostic.txt","legacy-mypy-status.json"],
+    "reconciliation": "Necessary annotations/format/style for actually promoted source, preserving runtime topology and existing real behavior; no skipflags, blanket suppression or broad legacy test migration.",
+    "cache": "Original cached producer remains immutable baseline; deployed authority moves to tracked source via ordinary commits. Do not force-add mirrored cache producer and create two sync/code owners."
+  },
+  "ownership_evidence": {
+    "saved_actual": "../public-market-20261124/production-public-654a-second.json existing_tape_lock",
+    "historical_pid_parent_group_session": [84,1,84,84],
+    "lifetime_lock": "/data/tape/.lock",
+    "expected_argv_from_start_contract": ["/data/recorder/venv/bin/python","-I","/data/recorder/tape_recorder.py"],
+    "fresh_before_deploy": "Root tape-only reload path must recheck actual current UID/argv/session/lifetimeFLOCK and physical completion; historical84 is not restart authority.",
+    "new_SSH_in_this_design_task": false
+  },
+  "timing_limit": "Chronological29day catchup requires at most about17pages per affected metric per continuously listed symbol, about19kGET for567symbols, roughly5h paced active time before overhead. This is a source request-count estimate, not a measured ETA. Preserve chronology and single writer."
+}

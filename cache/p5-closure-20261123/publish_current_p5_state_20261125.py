@@ -38,7 +38,7 @@ for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 
 assert code_head == verified_code_head
 assert not g.git(ROOT, 'diff', '--name-only', code_head, head, '--', '.', ':(exclude)docs/**')
 root_lines = (ROOT / 'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines(keepends=True)
-prefixes = ('- **P5-FUNCTIONAL-SUBMIT-ACTION-BUDGET-', '- **P5-VERIFIED-SOURCE-UNION-', '- **P5-PR216-CURRENT-MAIN-DOC-UNION-', '- **P5-SYSTEM-SOURCE-REUSE-CURRENT-', '- **Current P5 source:**', '| Phase5 full closure |', '| P5-FILL-PROTECTION-20261124 |', '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |', '| P5-JOURNAL-OWN-FULL-LATENCY-CACHE |', '| P5-NATIVE-INTAKE-CACHE-20261125 |')
+prefixes = ('- **P5-FUNCTIONAL-SUBMIT-ACTION-BUDGET-', '- **P5-VERIFIED-SOURCE-UNION-', '- **P5-PR216-CURRENT-MAIN-DOC-UNION-', '- **P5-SYSTEM-SOURCE-REUSE-CURRENT-', '- **P5-CAUSAL-QUERY-CHECKPOINT-PAIR-', '- **P5-OBSERVED-CAPTURE-REPAIR-', '- **Current P5 source:**', '| Phase5 full closure |', '| P5-FILL-PROTECTION-20261124 |', '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |', '| P5-JOURNAL-OWN-FULL-LATENCY-CACHE |', '| P5-NATIVE-INTAKE-CACHE-20261125 |')
 values = {}
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]

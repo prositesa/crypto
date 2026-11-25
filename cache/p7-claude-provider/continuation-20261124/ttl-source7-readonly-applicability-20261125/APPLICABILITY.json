@@ -1,0 +1,836 @@
+{
+  "scope": "Bounded READ ONLY source/Git/AST/review proof; no source edits, product imports/tests, main/PLAN/native/SSH/new review/sync",
+  "recorded_utc": "2026-11-25T06:25:03.599168+00:00",
+  "decision": "Original finite real900s TTL is a component DIAG candidate independent of known HYG/full qualifying B/A; no actual native result or live-gate pass is claimed",
+  "head": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "tree": "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313",
+  "CODE": "33136aab3f86001f19f55d2a451760b37acb85ef",
+  "CODE_to_HEAD_docs_only_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-6/report.md"
+  ],
+  "required_source73": [
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "cbd7e673418ec8f8ba5f6e3860e621eea7ebb3f0",
+      "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "bytes": 44009,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "50664d9bfdd840aa947c382c366efa3ab2382a86",
+      "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "bytes": 78305,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "32a1a320af26ed9c4034adc39dd4413546e9e870",
+      "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "bytes": 120055,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "deps/locks/safebox.lock",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+      "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "bytes": 2443,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "requirements-dev.lock",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+      "sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9",
+      "bytes": 13986,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "requirements.lock",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+      "sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+      "bytes": 8721,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "03814e7c275d4bc3f92824f9a0212fab428b4c95",
+      "sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "bytes": 533123,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "11cce8cd308dadafbe65237503e0eee1df1107fc",
+      "sha256": "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb",
+      "bytes": 228560,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "79c33febc3272dc89dfd73a1c9b50fd4b7697692",
+      "sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "bytes": 73109,
+      "mode_blob_held_from_CBB99": false
+    },
+    {
+      "path": "scripts/linux_trade_portal_data.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ede9cec09ded48bdd9a23be65ac691a5d305f7f3",
+      "sha256": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+      "bytes": 28358,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "372aea0426885f11ffddc8130b262805e4a6aab2",
+      "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "bytes": 37715,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "6a30eecdc2ec8d6eb51df426d0fe16395d32ef44",
+      "sha256": "b18adc27a7a17ccffb4c4adcc6b799dc10fa2cea3740483e58d0e704e75ce70b",
+      "bytes": 52345,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "3e80cd0fe2b9e3e276428075d9e1cb131efc65be",
+      "sha256": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+      "bytes": 32849,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_output.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "e40aa66112159c3803d7856256e89f5bf23f73fc",
+      "sha256": "60b8ae89fa5e6a2d1a0ad4d9e63e21423f259c60bcf7eb8afc85cdd83734884f",
+      "bytes": 15522,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "cd8ca9b0fef487a8dc8d965ecff6639efb4376b5",
+      "sha256": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+      "bytes": 19052,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/link.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "cffeb0e2b97c3065bd46a84d5415337beeedff91",
+      "sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106",
+      "bytes": 13192,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "b05670fd0186a4c397602cf9da35842429daf318",
+      "sha256": "55d8af52b34ba925cc1df7519a953cec0bfda27600089283c26f884ea7206815",
+      "bytes": 12652,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/startup.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b",
+      "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+      "bytes": 17933,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+      "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "bytes": 7470,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "94dad557949a769ccdb374aff8bd67cd8175b702",
+      "sha256": "2827a08195f2feb86a7d1aca91f1e71c486fd6182a7e193eab755d0e0d05ebee",
+      "bytes": 13583,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821",
+      "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+      "bytes": 75714,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/reply.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "66c0e0628d34019d7beeca87678d43ee118a4eb7",
+      "sha256": "fd27e45d6ae72adfc6958776aaad7237a9c12a3f6bfd6e293c5b7b546dd5221c",
+      "bytes": 15289,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "af7e315f25136eee21d856076fed6b014d4d2346",
+      "sha256": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+      "bytes": 37879,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "534c834053bc715971db255b88d743435eabb84a",
+      "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+      "bytes": 36929,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_execution.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "7a58f2675df5fc509aa9208c78161313be8a073a",
+      "sha256": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+      "bytes": 23629,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_protocol.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "69f3b4e33f2cf5c6b7e5269048b130be465d2a08",
+      "sha256": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "bytes": 23971,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "c749c3b570a718b0a25098635a75d174d769a78a",
+      "sha256": "9cc0fec05433f9af04eb3a085bf91b22d34486c02c191cb2acc116903d835bd0",
+      "bytes": 52691,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l01-paste-code-screen.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "bda30dd035ce2433f7007ec7a4f801b9a790a9df",
+      "sha256": "ac77ac5bf41b4f916dca26efe70165a4924a1275e918c9f4d91f801e3c7d5860",
+      "bytes": 945,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l02-look-alike-host.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "28e1cffe24511cb43ec99dbe99742067f0d304e0",
+      "sha256": "6c8c432de96491834d428ce90aeda4b3a8fc6e1dca8148758e609aa97c750b9b",
+      "bytes": 858,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l11-english-pw-prompt.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "a532e4c0590065260354fae452489fafc095bc81",
+      "sha256": "ce4c112cf1c332eca3a47c05b701316f2be0ad4439f1c12f4139e9799791f327",
+      "bytes": 686,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/login/l20-success-line.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "88d1b303e031e52383e9b2da937b2861cf4d71c2",
+      "sha256": "8db7f2b4416297e0d4bb2f216f425fdae6e6276c985a088813ca1c5b398c881a",
+      "bytes": 736,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "02938ac6071cbcca9bc48b29b68b23008daf2be5",
+      "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+      "bytes": 5885,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "412b665f3b3c8723caa43d2760e4862a4b8febab",
+      "sha256": "9f47efc020d6e8f37a76d6db1e9ec2ce83a3f20e5bb31f18d3c6f072ce2572cc",
+      "bytes": 8302,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "93d4459906337ec6e4f15d39d1a44f46e0d6f9c5",
+      "sha256": "661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82",
+      "bytes": 564,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "1474261243c212c5425c8705d6277856f9a7ebcb",
+      "sha256": "0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f",
+      "bytes": 5939,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "9ef602821617d3bde8a41ff9f08bf12bd9e336bb",
+      "sha256": "4e7c1fe72ea7d903d252466c33205a293479127f44d4e5239cbb9580a8bc17dd",
+      "bytes": 5906,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "4883391c598d95bf330c57709b5c38f84bd61128",
+      "sha256": "2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830",
+      "bytes": 5886,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "b0d399896059410502fafdb4563da5fd5ceb7def",
+      "sha256": "a8a6650b409345b8805034505a74c1763d90f67c7a59be3b658bd3526ed1c5e0",
+      "bytes": 4975,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s08-two-results.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ec6c594eca95758a4f6b7900463d46f4a3f1437a",
+      "sha256": "e857438e5a2572f10e15898f87e5770d390b8bbf377c80e5da0d78d7ecfd2080",
+      "bytes": 7765,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "a8f995f8d7e427d4adab6f0ede82318dc8b0e902",
+      "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec",
+      "bytes": 5949,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "a8dc92bd2964912ce23a972910265d3a938e8a67",
+      "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0",
+      "bytes": 4625,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ff0e8d2e829f1e03dac63b98e952253e094a3c89",
+      "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9",
+      "bytes": 1125,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "55b7f7e7d3b0e4a604427e3d607adcb5828b6883",
+      "sha256": "63b97e0b521543dd6244262c32bcaa0f7b664a9775b39f3a20c1ac3781eb4105",
+      "bytes": 5957,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "87d4fcbdc89cc094dd718fece657ee94e912a1d2",
+      "sha256": "7955ec4cae983b0831497fadf9dc1129328f8d02d6384e9fe6e3133b87f5c9e9",
+      "bytes": 2838,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "53443828971bd0630a9b4d0582bffb07fba9e646",
+      "sha256": "96b1c005befce505978d0fc4312d696973226c248c7f974c3cd5b8ccd2f970cd",
+      "bytes": 5905,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "a91a738f6f8832ed27a36d569327478a8adebd95",
+      "sha256": "836ed244fa8c13cd9d9cc763cd5f3d5681fb5b11518b799469b5d8276ece479e",
+      "bytes": 5937,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "f5f9ee09aff89ae5819033955bfcc46b8a6aca18",
+      "sha256": "a8eb093944a252048790478b95b4821b5a85f5e16e9b1c3f2e90ac4df7ed1705",
+      "bytes": 603,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "79c57ccd63df249e67f79bda40549d828b886efc",
+      "sha256": "2435aafb73faaf1af3a0b7c9cef5c83e2992b99344574c3b93ebfc99217a363f",
+      "bytes": 2964,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "3151e65754bafb1cbd7b6e2ad7ecb4978b61d5c8",
+      "sha256": "36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b",
+      "bytes": 2336,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "6485091924d96b5b39aa7556053af1d499759903",
+      "sha256": "84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085",
+      "bytes": 2339,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "186755194ed132de5f2b10851d843581d59cb788",
+      "sha256": "e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a",
+      "bytes": 2361,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "abc5a2736f72bb68783c10bbeb710a4e3ba06c65",
+      "sha256": "5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1",
+      "bytes": 2365,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "2abb421f9c8baf769121f833a1dfb3178a908ac9",
+      "sha256": "b5c2b5027f33e25fc42a8fca089713acef85eba333a91be5ecb8ede682f7bc0e",
+      "bytes": 722,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "24cbc0380d695f465bf0f34732565ee340d163a9",
+      "sha256": "96abb345a354169d26da0a1f41c0d25fcc001ff8f4d6a400f4079aa0976192a9",
+      "bytes": 593,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "82618c34cd49ee8d75e86f81f3f1ac1d38a8cf3f",
+      "sha256": "472f07115fed9f1a5aa950bc7e681c554f941abf8c7d530403611204104bfc00",
+      "bytes": 845,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "4fa15c460737dd04a28deb97a4ef7ab6a510b923",
+      "sha256": "3f7fecd1c0f716e231181d3372f85be0dc037c4c12f4ef46195c4e82eb0fcc0a",
+      "bytes": 1344,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "222d26d6e7f4a44c4a5c05daaa1f8fbb60f81e20",
+      "sha256": "bf2c20d23ede1542a90170d0b7b62097d1c03998c398d61838b93c1d5fd62596",
+      "bytes": 5837,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ec5fbaca8b83dcc26267987a90a0f077056080e7",
+      "sha256": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+      "bytes": 1002,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "1159db10f9a74e6fd15a5dc028d0b69859b6e8ab",
+      "sha256": "0a9f88d7abf5c756b220e0da378c651b7e8d3e797133f397aa358841ed3bc795",
+      "bytes": 13951,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/__init__.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "66bc9db8d4f445c8601e4be45b93b7891d0e9f71",
+      "sha256": "2832706e1af524f7414bfc8c9e155168c1932d0acf0d450421ee7143c3014340",
+      "bytes": 10975,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/behaviours.json",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "c4dd269d47b30fd844f4f53b1d75f3aae9357d76",
+      "sha256": "22b8b4f1b89a51e20eea83036e9e00ce11b9b8192428369361700cda272565da",
+      "bytes": 402,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_cli.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "8c424d84a44a67d89a3a4bd69a7fccb35ed9affa",
+      "sha256": "4e1ab69963fa353eac5a82541bdc27ef642a15f66c8f1e5ae38f31ab04e12d1c",
+      "bytes": 18595,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/fakecli/fake_signin.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "e154aaf5503a9b34524e671e14d07daca5b32971",
+      "sha256": "1853070f3901c7fd222e2bce52bbef41ddc71549505c7d105ad7f9ce950ab5b4",
+      "bytes": 5775,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/owned_fault_fixture.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "1bd17e649f140131477535f270b384ae73529228",
+      "sha256": "a717536eb8110b25093508dbcb301d1f4ee2041e6ac12d5a6c20473b9a8aad1c",
+      "bytes": 5514,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/brain/test_wire.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "c3487d3898aeeaf3efaaf9778aedbbcbfddf8fa1",
+      "sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "bytes": 37153,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_call_scenarios.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "b03d2985826fdd48eaed99b0010b8ee13066ccdb",
+      "sha256": "7ecd103b4b0a6c1f7009afb5eb7c0efac8b823dc4d9e049f14b5fd113172db3f",
+      "bytes": 5596,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_credential_audit.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "0025385ad7e525c3379e71101d3174c557e9ce96",
+      "sha256": "9a50d7b650e9123c6a3e8e4e360e2c695f58bee53b0396667053ae275575122a",
+      "bytes": 12067,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_process_controls.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "045c36f00b8ffc37ae8ab0cacb0b7d35e3070340",
+      "sha256": "65680aadedf68762d1d36eab67cb7eb10984ae02b16fff1012041239a0ed1795",
+      "bytes": 23358,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_security_controls.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "ff44655a7aae118ff57361c0fa6221ee3b71662e",
+      "sha256": "01ba2703262869015997fe65f50ec98c2fefb53f03147ba4ca66aca97fd14bbb",
+      "bytes": 9627,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "57b986b798e03e268a4d36b4cd7a8d1d53eba735",
+      "sha256": "794fbf6841ec887dc2a882a4d979cb6851b4b8183b5748b73b5e3876df80acee",
+      "bytes": 20128,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_special_process.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "4bb6249b48bff1f369e2dcc5acdd81b923dc2479",
+      "sha256": "676273ee75d49356749fbe6a6832c72225cff4641fc2519beefabeedecc97736",
+      "bytes": 15183,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/brain_special_status.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "eb7728dc278741ab4b6aef71e60d282a046d3ef9",
+      "sha256": "7559d33ffdf426f27167832855606ca6cb8b2a16044f2ba00f58fe60796ae012",
+      "bytes": 14186,
+      "mode_blob_held_from_CBB99": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "0f5f89a0741ea3d7bc2d0c974b3971095443df12",
+      "sha256": "e49923fa66b0b7c1c6753b9ed2a4d3fb68a796f6991fae7aeb346d37e25df490",
+      "bytes": 165704,
+      "mode_blob_held_from_CBB99": true
+    }
+  ],
+  "held_from_CBB99": 72,
+  "changed_required_input": [
+    "scripts/linux_trade_portal_control.py"
+  ],
+  "changed_d0f_covered_by": "SAME915 actual.source7 exact d0f + retained41584 fixed Graph pin and d237 native-only fcntl import. wheel_files AST exact from24aff; changed _launch is not called by B6 dependency capture.",
+  "wheel_table13": {
+    "annotated_types-0.8.0-py3-none-any.whl": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+    "iniconfig-2.3.0-py3-none-any.whl": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12",
+    "packaging-26.3-py3-none-any.whl": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+    "pluggy-1.6.0-py3-none-any.whl": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+    "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+    "pydantic-2.13.5-py3-none-any.whl": "346a034f080da3755d8e9cb5e00e8b07de1d39e4f6e2c87d8ab7cafa0b269a73",
+    "pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "5086029a57366b8cf81b130a43908738095c270c21a8d7f0e8bdfdb89718e2f3",
+    "pygments-2.21.0-py3-none-any.whl": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+    "pytest-9.1.1-py3-none-any.whl": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+    "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "typing_inspection-0.4.4-py3-none-any.whl": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+  },
+  "wheel_table13_held_24aff_CBB": true,
+  "root_table_gate_table_validator_table_and_lock_pins_agree": true,
+  "local_wheel_bytes_not_rehashed_by_this_audit": "Original _brain_composed_artifacts capture owns availability/bounded bytes/hash/wheel_files checks before native effects; no duplicate payload read here",
+  "AST_held": [
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "brain_signin_ttl_native_findings",
+      "AST_sha256": "37ecf9f293fb2197167a50b094489aff854d73b36c7f23e839abf8ae8482faf4",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "_b6_ttl_subject_refused",
+      "AST_sha256": "765fdaef984805cae87f61ec735094aeb63db40757c973012bbe2241e8321278",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "name": "_b6_signin_case_refused",
+      "AST_sha256": "5a94e8bb6a67b6d81ef7b774795a163c5d37f2b72f4e1ad8bba53c45291be03e",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "native_composed_case",
+      "AST_sha256": "c5953c38c3c68691cf99779c41748aeaaa8d39489acd30d8fa1b537d6570e598",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "_b6_start_worker",
+      "AST_sha256": "6d6ba3868aa8bc211058b223ac001bb77055f0836e28c7eba69fa7a8ddedc001",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "name": "_b6_signin_connection",
+      "AST_sha256": "6a8d566ef34d0acf1ae81eecb4a308626db1403908aac6a5451a72475e213baa",
+      "held_from_actual251_head": "24aff872867c54de2dac716a019acb1b28ce0272"
+    }
+  ],
+  "worker_signin_branch_AST_held": true,
+  "worker_signin_branch_AST_sha256": "1fbe10f61e50523cb6d43f67a1dc0347c6a5747e7b84a772b036d7d00b1e2e0b",
+  "worker_R8_delta_exclusion": "attestd DrainObservation only if isinstance(case,CorpusCase) and scenario==CONTROL_STDERR_10MIB, false for SignInCase/SIGNIN_TTL; runner SealedReadObservation is in non-signin else. Original signin body remains exact.",
+  "review_records": [
+    {
+      "kind": "SAME_current915",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source7-current-union-01a20b61\\v1\\independent-composition-review-33136.json",
+      "sha256": "91529f2474eb3269b1242ed55f3d2461205eb5bb19283aaaafb90d876b0e8bea",
+      "scope": "Only actual ordinary contextual adoption of already reviewed returned source2 R13 journal and returned source5 DefaultCA/Graph once-only device setup. Product bodies were not rereviewed; previous d128/41584 and host-importd237 remain the same integrated review, applied by exact held source inputs. This is not whole Root/Source17/P5/phase source or gate acceptance."
+    },
+    {
+      "kind": "original_TTL_actual31",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-ttl-actual-adoption-01a20b62\\independent-integrated-review-24aff.json",
+      "sha256": "31bd616dc92b6a01d88e10e93d98735d95d2dab63c6047ea03eed494b2fe9a2d",
+      "scope": "One independent actual-source review of returned R234/R5 SOURCE29 plus actual TTL8 extension (31 total paths), and exact ordinary-merge context applicability. This is not whole-phase source, gate, runtime, native, account or deployment acceptance."
+    },
+    {
+      "kind": "retained_R8_24e",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\primary-runtime-final-join-v1\\independent-integrated-review-cbb98980.json",
+      "sha256": "24e5621548b49881c1b32155124a025f823006da3140b685f0e03a7f93f6b54f",
+      "scope": "Actual R8 six-file/RSS adoption and contextual Root join, bounded two-file primary-error repair, and P5-authorized one-await Runtime delta on final ordinary merged cbb. Existing31 source review is reused by exact held inputs; no repeated31 body or second financial design review. This is not whole-head qualification or phase acceptance."
+    },
+    {
+      "kind": "default5_41584",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\independent-source-review.json",
+      "sha256": "41584d4a3cb944370315a9b5bcb824a72a95f1caa8375eeefd98cb6768b8356b",
+      "scope": "Actual five-path fixture/native-control setup repair on6107 over88c13. Covers fresh device initialization, real dropped Portal child, FD/child lifetime, DefaultCA restarts, later Graph existing-state open and fixture hash/finite entry consumers. No Source17/HYG/Journal/other native case or whole phase review."
+    },
+    {
+      "kind": "host_import_d237",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\independent-source-review.json",
+      "sha256": "d237295e5aa33ce9e69f9ea8bc7c0c42c04b07c6aca144dbabe573546b8c9401",
+      "scope": "Only exact two-hunk import relocation in scripts/linux_trade_portal_control.py on actual66488808 over e6da. Existing component/public/Source17/product reviews remain retained at their exact inputs; no repeated40-source or130-body review and no whole-source/gate/native acceptance."
+    }
+  ],
+  "original_x86_evidence": [
+    {
+      "kind": "actual_TTL251",
+      "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-TTL-DELTA-24AFF-20261125\\ROOT-ARCHIVE-INSPECTION.json",
+      "record_sha256": "f7d79d7e7801eb35ccc19d8abb00e20a7378cba0f250875043c4edb140792f3b",
+      "head": "24aff872867c54de2dac716a019acb1b28ce0272",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-TTL-DELTA-24AFF-20261125.zip",
+      "archive_sha256": "1214751d71dc11ed46dbc1f49348a886e145f6d3421667e424bcd00f60bc6cf1",
+      "scope": "Original record only; unchanged component inputs reused, not additive union/current qualifying receipt"
+    },
+    {
+      "kind": "actual_CBB99",
+      "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-R8-PRIMARY-CBB-B-20261125\\result.json",
+      "record_sha256": "d07b76fdb1fd2393aefc9cf8b9105706de5d25e3a65cf0575ab69b97124e2702",
+      "head": "cbb989809095b26db73045fee5e2ad928f3392a9",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P6-R8-PRIMARY-CBB-B-20261125.zip",
+      "archive_sha256": "c7f695e7ab12f38d63572182d2fa9b3cdc0f1852fb7790765af421dd6c7d9910",
+      "scope": "Original record only; unchanged component inputs reused, not additive union/current qualifying receipt"
+    }
+  ],
+  "specific_missing_x86_control_identified": null,
+  "not_current_qualifying_B_A": true,
+  "original_invocation_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py",
+    "<EXACT737_CLEAN_DETACHED_OWNED_FREEZE>",
+    "<FRESH_LABEL>",
+    "--diagnostic",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--target",
+    "test2",
+    "--root-control",
+    "brain-b6-signin-ttl",
+    "--label",
+    "<FRESH_LABEL>"
+  ],
+  "original_contract_locations": {
+    "receipt_diagnostic_branch": "run_with_receipt.py:193; command_leg160 refuses qualifying Root control",
+    "closedcase": "scripts/linux_gate.py:2575,2605,9033; Root5507",
+    "TTL_validator": "scripts/linux_gate.py:11146,11244",
+    "host_deadline": "scripts/linux_gate.py:8778 timeout root1200+ROUTER_MARGIN_S300=1500"
+  },
+  "held_deadlines": {
+    "TTL_ms": 900000,
+    "idle_ms": 600000,
+    "root_s": 1200,
+    "host_s": 1500,
+    "default_root_s": 180,
+    "functional_phase_ms": 30000,
+    "IMAGE_TERM_s": 5,
+    "relay_cleanup_s": 15
+  },
+  "Root_next_original_live_gates": [
+    "Exact clean detached737/source identity and fresh unused label; preserve source/run locks",
+    "Original test2 target/profile/Root/caps/prefix/UID/DataWindow/precondition read and recheck before effects",
+    "Original source73/full public pack/manifest/wheel13 capture/hash/census; no vendor payload/signin/paid activity",
+    "Contemporaneous router load/memory with real read clocks; one P7 job/test2 only",
+    "Original RootFence/process/pidfd/birth/FD/timer/role cleanup; exact TTL native validator, archive bytes, owned cleanup only when terminal/proven; any uncertainty retained"
+  ],
+  "not_gates": [
+    "formal P5/P6 phase CLOSED",
+    "known HYG whole pytest debt for this DIAG",
+    "Source0 new producer/certificate",
+    "R6b approved-vendor B/A adapter"
+  ],
+  "no_new_workflow_or_source0_producer": true
+}

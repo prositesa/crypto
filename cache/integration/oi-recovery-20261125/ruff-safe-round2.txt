@@ -1,0 +1,213 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.AsyncIterator` into a type-checking block
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:103:29
+    |
+101 | import zlib
+102 | from collections import Counter, deque
+103 | from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+    |                             ^^^^^^^^^^^^^
+104 | from email.message import Message
+105 | from pathlib import Path
+    |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:103:44
+    |
+101 | import zlib
+102 | from collections import Counter, deque
+103 | from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+    |                                            ^^^^^^^^
+104 | from email.message import Message
+105 | from pathlib import Path
+    |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Coroutine` into a type-checking block
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:103:54
+    |
+101 | import zlib
+102 | from collections import Counter, deque
+103 | from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+    |                                                      ^^^^^^^^^
+104 | from email.message import Message
+105 | from pathlib import Path
+    |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:103:65
+    |
+101 | import zlib
+102 | from collections import Counter, deque
+103 | from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+    |                                                                 ^^^^^^^^
+104 | from email.message import Message
+105 | from pathlib import Path
+    |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `email.message.Message` into a type-checking block
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:104:27
+    |
+102 | from collections import Counter, deque
+103 | from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
+104 | from email.message import Message
+    |                           ^^^^^^^
+105 | from pathlib import Path
+106 | from types import ModuleType, SimpleNamespace
+    |
+help: Move into type-checking block
+
+line-too-long: Line too long (113 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:370:101
+    |
+368 |             self.paused, self.paused_from, self.complained = True, self.wall(), now
+369 |             log.error(
+370 |                 "disk reserve: %.1f GB free of %.1f GB, below the 10 %% reserve + %.0f GB; raw writes pause and "
+    |                                                                                                     ^^^^^^^^^^^^^
+371 |                 "resume by themselves above the reserve + %.0f GB; nothing is deleted",
+372 |                 free / 1e9,
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:393:101
+    |
+391 |             days = f"{left / rate / 86_400:.1f}" if rate > 0 else "an unknown number of"
+392 |             log.error(
+393 |                 "disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; the storage governor is not "
+    |                                                                                                     ^^^^^^^^^
+394 |                 "built; raw recording pauses in about %s days",
+395 |                 free / 1e9,
+    |
+
+line-too-long: Line too long (107 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1130:101
+     |
+1128 | …         await asyncio.sleep(slot - now)
+1129 | …         if time.monotonic() < self.paused_until:  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock au…
+1130 | …             return None  # another poll's answer stopped Kraken REST while this one waited for its slot
+     |                                                                                                   ^^^^^^^
+1131 | …     try:
+1132 | …         status, body, headers = await asyncio.to_thread(http_get_json, KRAKEN_API + path)
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1315:101
+     |
+1313 |             gaps = [{"product": product, "from": last, "to": min(known)}]
+1314 |             log.info(
+1315 |                 "kraken/trades: %s trade_snapshot starts %d ms after its last recorded trade (a gap row)",
+     |                                                                                                     ^^^^^^
+1316 |                 product,
+1317 |                 min(known) - last,
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1491:101
+     |
+1489 | FUNDING_URLS = {
+1490 |     "bn": f"{FAPI}/fapi/v1/premiumIndex",  # weight 10, every USD-M contract
+1491 |     "by": "https://api.bybit.com/v5/market/tickers?category=linear",  # every linear contract, one page
+     |                                                                                                     ^^^
+1492 |     "ok": "https://www.okx.com/api/v5/public/funding-rate?instId=ANY",  # every SWAP
+1493 | }
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1697:101
+     |
+1696 | #
+1697 | # ---------------------------------------------------------------------------------------------------------------
+     |                                                                                                     ^^^^^^^^^^^^^
+1698 | # --selftest: offline checks of this file on built-in samples, for the router deploy's self-check
+1699 | # (kr PLAN LA-KR6/7)
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1701:101
+     |
+1699 | # (kr PLAN LA-KR6/7)
+1700 | #
+1701 | # ---------------------------------------------------------------------------------------------------------------
+     |                                                                                                     ^^^^^^^^^^^^^
+1702 |
+1703 | WEBSOCKETS_VERSION = "17.2"
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1705:101
+     |
+1703 | WEBSOCKETS_VERSION = "17.2"
+1704 | USAGE = (
+1705 |     "usage: tape_recorder.py              run the recorder (one instance: flock on /data/tape/.lock)\n"
+     |                                                                                                     ^^^
+1706 |     "       tape_recorder.py --help       show this usage without starting the recorder\n"
+1707 |     "       tape_recorder.py --selftest   offline self-test: no network, no lock, nothing written under /data"
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1707:101
+     |
+1705 |     "usage: tape_recorder.py              run the recorder (one instance: flock on /data/tape/.lock)\n"
+1706 |     "       tape_recorder.py --help       show this usage without starting the recorder\n"
+1707 |     "       tape_recorder.py --selftest   offline self-test: no network, no lock, nothing written under /data"
+     |                                                                                                     ^^^^^^^^^^
+1708 | )
+     |
+
+non-self-return-type: `__aenter__` methods in classes like `_SelftestSocket` usually return `self` at runtime
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1743:15
+     |
+1741 |         )
+1742 |
+1743 |     async def __aenter__(self) -> _SelftestSocket:
+     |               ^^^^^^^^^^
+1744 |         self.clock[0] = self.opened
+1745 |         return self
+     |
+help: Use `Self` as return type
+
+line-too-long: Line too long (103 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1886:101
+     |
+1885 |         check(
+1886 |             "the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row",
+     |                                                                                                     ^^^
+1887 |             reserve_check,
+1888 |         )
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1903:101
+     |
+1901 |         check("no file is deleted by age: 40 days written, 40 days kept", age_check)
+1902 |         check(
+1903 |             "the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not",
+     |                                                                                                     ^
+1904 |             lambda: (
+1905 |                 kraken_ready({"feed": "trade"})
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:1977:101
+     |
+1976 |         check(
+1977 |             "the hourly listing diff: subscribe new and unsubscribe gone products on the open socket",
+     |                                                                                                     ^^
+1978 |             diff_check,
+1979 |         )
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> C:/Users/NSDAA/CRYPTO/.cache/integration/oi-recovery-20261125/promoted-format-candidate.py:2136:101
+     |
+2134 |     failed = sum(1 for _, ok, _ in results if not ok)
+2135 |     print(  # noqa: T201 -- Standalone CLI usage and offline selftest result output.
+2136 |         f"SELFTEST: {'PASS' if not failed else 'FAIL'} ({len(results) - failed} of {len(results)} checks passed;"
+     |                                                                                                     ^^^^^^^^^^^^^
+2137 |         " no network was used)"
+2138 |     )
+     |
+
+Found 20 errors (1 fixed, 19 remaining).
+No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

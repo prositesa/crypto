@@ -1,0 +1,132 @@
+{
+ "status": "READONLY_DESIGN_NO_SOURCE_EDITS_TESTS_SSH_RESTART_OR_DEPLOY",
+ "owner": "history_archive_restart under Root recorder-health-20261125 / NAJI",
+ "decision": "Separate tracked tape-only reload helper; retain existing public two-mode supervisor reload unchanged",
+ "recommended_paths": {
+  "helper": "deploy/router/restart_tape_recorder.py",
+  "direct_controls": "tests/unit/deploy/test_tape_recorder_restart.py",
+  "producer": "Root decides tracked tape payload path; producer recovery remains disjoint"
+ },
+ "historical_owner_evidence": {
+  "path": ".cache\\integration\\public-market-20261124\\production-public-654a-second.json",
+  "sha256": "b1131802d68da8ac132bff1521f9122f9e1ca84d4602f41fb770cce5e3b7d9f2",
+  "observed_utc": "2026-11-24T14:03:33.874357+00:00",
+  "existing_tape_lock": {
+   "file": {
+    "size": 3,
+    "mtime_ns": 1795486649749464712,
+    "mode": "0o644",
+    "uid": 1000,
+    "device": 66304,
+    "inode": 46401242
+   },
+   "holders": [
+    {
+     "kind": "FLOCK",
+     "pid": 84,
+     "process": {
+      "pid": 84,
+      "name": "python",
+      "state": "S",
+      "ppid": 1,
+      "group": 84,
+      "session": 84
+     },
+     "children": []
+    }
+   ]
+  },
+  "not_current_target_pid": true
+ },
+ "contracts": {
+  "actual_lock": "/data/tape/.lock",
+  "expected_runtime_argv_tail": [
+   "-I",
+   "/data/recorder/tape_recorder.py"
+  ],
+  "standalone_session": "Observed PID84/PPID1/PGID84/SID84; original startup uses nohup setsid, not a public launcher supervisor",
+  "original_start": "/data/recorder/start-recorder.sh",
+  "original_broad_restart": "/data/recorder/restart-recorder.sh stops tape and five XV workers and must not be selected for this repair",
+  "shutdown": "SIGTERM handler sets stop, cancels tasks, awaits gather, joins gzip workers and closes guard; full process exit is required, not lock-free alone"
+ },
+ "minimal_cli": [
+  "/data/recorder/venv/bin/python",
+  "-I",
+  "/data/recorder/restart_tape_recorder.py",
+  "FRESH_TAPE_PID_REQUIRED"
+ ],
+ "algorithm": [
+  "Validate explicit numeric kernel-range PID and caller trader UID; take one tape-only restart request FLOCK, busy is a refusal before effects.",
+  "Open the target pidfd before reading identity. Require actual same UID, exact tape argv, dedicated session/group equal target PID, live pidfd and descriptor inode matching the real tape .lock with FLOCK WRITE. Read only that PID descriptors; no global census. Diagnostic FLOCK creator PID is not an ownership predicate.",
+  "Recheck actual target/session/lock and pidfd liveness, TERM only the bound old tape pidfd, and wait a bounded own 60-second physical-exit window. Timeout is failure without forced kill/new start; keep all data.",
+  "After proven old physical exit, run the existing original start-recorder.sh once in an owned bounded child session with private file captures; never invoke the broad restart script. Original healthy XV/public owners remain admitted by their existing flocks.",
+  "Require original tape-start success plus a fresh observed PID from the tape lock file, then bind that PID with a new pidfd and prove real UID/argv/session/application FLOCK. Kernel lock free or stale PID text is never success.",
+  "Return truthful old/new PID/physical-join/start outcome. Keep original official deployment tests/hash/copy/rollback/full sync; helper never copies or restores source files."
+ ],
+ "preservation": {
+  "signal_targets": "Only old tape pidfd; startup-command timeout cleanup can retire only the helper-created command session, never tape/XV/public sessions",
+  "persistent_data": "No truncation, deletion or rewriting data/lock contents by helper; existing recorder alone writes its admitted PID line",
+  "siblings": "Root fresh before/after snapshots and real Linux controls must prove all5 XV and all7 public worker PIDs stay unchanged",
+  "failure": "If old exit/start/ready proof fails, return nonzero and preserve partial outcome for official deploy. No fake success or custom source rollback. A post-retirement failed start can leave tape unavailable and must be explicit; other12 remain alive."
+ },
+ "deployment_metadata_recommendation": {
+  "new_helper_entry": "repo/deploy/router/restart_tape_recorder.py -> /data/recorder/restart_tape_recorder.py, after python -I helper --help, restart null",
+  "tape_entry": {
+   "name": "tape_recorder",
+   "src": "cache/recorder/tape_recorder.py",
+   "dst": "/data/recorder/tape_recorder.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/tape_recorder.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  "change_only_after_qualification": "Use tracked producer payload selected by Root; helper installed first; tape entry restart points to new helper with freshly observed PID, not restart-recorder.sh",
+  "selected_only": [
+   "restart_tape_recorder",
+   "tape_recorder"
+  ],
+  "production_selfcheck": "New helper --help is metadata-only. Root must reconcile existing tape --selftest manifest action with its explicit no-production-tests requirement; do not silently reuse it."
+ },
+ "real_linux_controls": [
+  "old bound tape process exits before original startup command is called; new actual tape owns same resource FLOCK in a new dedicated session",
+  "all5 XV and7 public peers keep original pidfds alive across successful tape-only reload",
+  "wrong or stale explicit PID, foreign real lock holder, missing/pre-lock/denied target refuse without signalling or starting anything",
+  "concurrent same-old-PID reload admits one actual operation, no duplicate data owner or false success",
+  "TERM timeout leaves old actual worker alive, no forced kill/new start; bounded original-start failure closes own command/captures and reports honest failure",
+  "new lock/PID/argv/session readiness is positively verified; lock-free alone cannot pass"
+ ],
+ "source_reads": [
+  {
+   "path": "deploy\\router\\start-recorder.sh",
+   "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+  },
+  {
+   "path": ".cache\\recorder\\restart-recorder.sh",
+   "sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee"
+  },
+  {
+   "path": "deploy\\router\\start-public-market.sh",
+   "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+  },
+  {
+   "path": ".cache\\recorder\\tape_recorder.py",
+   "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca"
+  }
+ ],
+ "remaining": "Root assigned new helper/test paths in claim791e128ab9; source work may start only after Root terminal-sync GO, which is now supplied; this packet itself is design only."
+}

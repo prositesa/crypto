@@ -1,0 +1,1131 @@
+[
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 37,
+      "row": 13
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 14
+          },
+          "location": {
+            "column": 1,
+            "row": 13
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from collections.abc import Callable\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 29,
+      "row": 13
+    },
+    "message": "Move standard library import `collections.abc.Callable` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 13,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 44
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 44
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 44,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 50
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert self.remove(self.plan()) == 2",
+          "end_location": {
+            "column": 54,
+            "row": 50
+          },
+          "location": {
+            "column": 9,
+            "row": 50
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 50
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 50,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 51
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 51
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 59
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ns.NamespaceRefusedError)",
+          "end_location": {
+            "column": 57,
+            "row": 59
+          },
+          "location": {
+            "column": 14,
+            "row": 59
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 59
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 59,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 24,
+      "row": 61
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert target.exists()",
+          "end_location": {
+            "column": 41,
+            "row": 61
+          },
+          "location": {
+            "column": 9,
+            "row": 61
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 61
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 61,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 24,
+      "row": 62
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert (self.base / \"uncertainty.json\").exists()",
+          "end_location": {
+            "column": 67,
+            "row": 62
+          },
+          "location": {
+            "column": 9,
+            "row": 62
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 62
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 62,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 68
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ns.NamespaceRefusedError)",
+          "end_location": {
+            "column": 57,
+            "row": 68
+          },
+          "location": {
+            "column": 14,
+            "row": 68
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 68
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 68,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 24,
+      "row": 70
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert target.exists()",
+          "end_location": {
+            "column": 41,
+            "row": 70
+          },
+          "location": {
+            "column": 9,
+            "row": 70
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 70
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 77
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert outside.read_bytes() == b\"must remain\"",
+          "end_location": {
+            "column": 63,
+            "row": 77
+          },
+          "location": {
+            "column": 9,
+            "row": 77
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 77
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 77,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 78
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert not (self.base / \"link\").exists()",
+          "end_location": {
+            "column": 56,
+            "row": 78
+          },
+          "location": {
+            "column": 9,
+            "row": 78
+          }
+        }
+      ],
+      "message": "Replace `assertFalse(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 78
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertFalse`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 78,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 82
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ns.NamespaceRefusedError)",
+          "end_location": {
+            "column": 57,
+            "row": 82
+          },
+          "location": {
+            "column": 14,
+            "row": 82
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 82
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 82,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 91
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ns.NamespaceRefusedError)",
+          "end_location": {
+            "column": 57,
+            "row": 91
+          },
+          "location": {
+            "column": 14,
+            "row": 91
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 91
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 91,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 93
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert leaf.read_bytes() == b\"replacement\"",
+          "end_location": {
+            "column": 60,
+            "row": 93
+          },
+          "location": {
+            "column": 9,
+            "row": 93
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 93
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 105
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 105
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 105,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 110
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ns.NamespaceRefusedError)",
+          "end_location": {
+            "column": 57,
+            "row": 110
+          },
+          "location": {
+            "column": 14,
+            "row": 110
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 110
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 110,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 112
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert (parent / \"leaf\").read_bytes() == b\"replacement\"",
+          "end_location": {
+            "column": 73,
+            "row": 112
+          },
+          "location": {
+            "column": 9,
+            "row": 112
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 112
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 112,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 25,
+      "row": 113
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert (self.root / \"moved-parent/leaf\").read_bytes() == b\"old\"",
+          "end_location": {
+            "column": 81,
+            "row": 113
+          },
+          "location": {
+            "column": 9,
+            "row": 113
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 113
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 113,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 24,
+      "row": 114
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert (self.base / \"uncertainty.json\").exists()",
+          "end_location": {
+            "column": 67,
+            "row": 114
+          },
+          "location": {
+            "column": 9,
+            "row": 114
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 114
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 114,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 28,
+      "row": 122
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert select.select([timer], [], [], 30)[0]",
+          "end_location": {
+            "column": 67,
+            "row": 122
+          },
+          "location": {
+            "column": 13,
+            "row": 122
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 13,
+      "row": 122
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 35,
+      "row": 128
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(TimeoutError)",
+          "end_location": {
+            "column": 49,
+            "row": 128
+          },
+          "location": {
+            "column": 18,
+            "row": 128
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 18,
+      "row": 128
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 128,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 28,
+      "row": 130
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert (self.base / \"keep\").exists()",
+          "end_location": {
+            "column": 59,
+            "row": 130
+          },
+          "location": {
+            "column": 13,
+            "row": 130
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 13,
+      "row": 130
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 130,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 31,
+      "row": 140
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(ValueError)",
+          "end_location": {
+            "column": 43,
+            "row": 140
+          },
+          "location": {
+            "column": 14,
+            "row": 140
+          }
+        },
+        {
+          "content": "value",
+          "end_location": {
+            "column": 39,
+            "row": 142
+          },
+          "location": {
+            "column": 30,
+            "row": 142
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 14,
+      "row": 140
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 140,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 22,
+      "row": 142
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert caught.exception is primary",
+          "end_location": {
+            "column": 49,
+            "row": 142
+          },
+          "location": {
+            "column": 9,
+            "row": 142
+          }
+        }
+      ],
+      "message": "Replace `assertIs(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 142
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertIs`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 142,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 30,
+      "row": 143
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert isinstance(primary.__cause__, BaseExceptionGroup)",
+          "end_location": {
+            "column": 69,
+            "row": 143
+          },
+          "location": {
+            "column": 9,
+            "row": 143
+          }
+        }
+      ],
+      "message": "Replace `assertIsInstance(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 143
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertIsInstance`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 143,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 24,
+      "row": 145
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert any(error is prior for error in primary.__cause__.exceptions)",
+          "end_location": {
+            "column": 87,
+            "row": 145
+          },
+          "location": {
+            "column": 9,
+            "row": 145
+          }
+        }
+      ],
+      "message": "Replace `assertTrue(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 9,
+      "row": 145
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertTrue`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 145,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT027",
+    "end_location": {
+      "column": 35,
+      "row": 147
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import pytest\n",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 15
+          }
+        },
+        {
+          "content": "pytest.raises(OSError)",
+          "end_location": {
+            "column": 44,
+            "row": 147
+          },
+          "location": {
+            "column": 18,
+            "row": 147
+          }
+        },
+        {
+          "content": "value",
+          "end_location": {
+            "column": 46,
+            "row": 149
+          },
+          "location": {
+            "column": 37,
+            "row": 149
+          }
+        }
+      ],
+      "message": "Replace `assertRaises` with `pytest.raises`"
+    },
+    "location": {
+      "column": 18,
+      "row": 147
+    },
+    "message": "Use `pytest.raises` instead of unittest-style `assertRaises`",
+    "name": "pytest-unittest-raises-assertion",
+    "noqa_row": 147,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-raises-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT009",
+    "end_location": {
+      "column": 29,
+      "row": 149
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/namespace_selfcheck.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "assert closed.exception.errno == errno.EBADF",
+          "end_location": {
+            "column": 66,
+            "row": 149
+          },
+          "location": {
+            "column": 13,
+            "row": 149
+          }
+        }
+      ],
+      "message": "Replace `assertEqual(...)` with `assert ...`"
+    },
+    "location": {
+      "column": 13,
+      "row": 149
+    },
+    "message": "Use a regular `assert` instead of unittest-style `assertEqual`",
+    "name": "pytest-unittest-assertion",
+    "noqa_row": 149,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-unittest-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PTH208",
+    "end_location": {
+      "column": 50,
+      "row": 183
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/native_disposition.py",
+    "fix": {
+      "applicability": "displayonly",
+      "edits": [
+        {
+          "content": "import pathlib\n",
+          "end_location": {
+            "column": 1,
+            "row": 14
+          },
+          "location": {
+            "column": 1,
+            "row": 14
+          }
+        },
+        {
+          "content": "pathlib.Path(\"/proc\").iterdir()",
+          "end_location": {
+            "column": 59,
+            "row": 183
+          },
+          "location": {
+            "column": 40,
+            "row": 183
+          }
+        }
+      ],
+      "message": "Replace with `Path(...).iterdir()`"
+    },
+    "location": {
+      "column": 40,
+      "row": 183
+    },
+    "message": "Use `pathlib.Path.iterdir()` instead.",
+    "name": "os-listdir",
+    "noqa_row": 183,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-listdir"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 123,
+      "row": 69
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v4-disposition/retire_once.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 69
+    },
+    "message": "Line too long (122 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 69,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

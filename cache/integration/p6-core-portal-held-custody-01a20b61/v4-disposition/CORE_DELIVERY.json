@@ -1,0 +1,58 @@
+{
+  "status": "REVISED_CACHE_CORE_FINAL_FOR_COMBINED_LINUX_AND_SAME_REVIEW",
+  "files": {
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "core_selfcheck.py": "b61999c1cf6b61b4f74f6b94e85a4de1c64d82385204384e2a2a53b79f95a556"
+  },
+  "static_report": "CORE_STATIC.json",
+  "static_report_sha256": "de06bb048b01066504084eb8b1d019250f1a9791d360bb120143c112160b1ed4",
+  "static": "AST2/Ruff2/format2/normal_strict_Mypy2_GREEN",
+  "api": "FixedResources(held_parents, initial_public_facts, *, guard, active)",
+  "held_parent_keys_exact": [
+    "/",
+    "/run",
+    "/data"
+  ],
+  "methods": [
+    "preflight",
+    "recheck_legacy_entries",
+    "retire_prefix",
+    "restore_data",
+    "verify_final",
+    "close"
+  ],
+  "parent_fd_ownership": "Core duplicates caller descriptors and closes only its own duplicates once. close(primary) returns None on clean closure; secondary close errors preserve the primary and its existing cause while attempting every independent owned FD.",
+  "effects_scope": "Only exact five born prefixes. No uncertainty marker or namespace staging/deletion by this core.",
+  "traversal": "Metadata-only original retirement contracts: no-follow directory opens, no cross-device children, allowed real UIDs, regular/socket single-link leaves, complete preflight, FD/named identity before deletion, fsync. No descendant chown or chmod.",
+  "source_reuse": "Original canonical JSON, public stat record and exact six-field entry row ASTs match failed-source linux_trade_portal_data.py. Original payload-hashing _OwnedPrefix._walk/remove is not used.",
+  "data_restore": "Same held DATA inode only, after five absent and legacy count/hash/xattr names rechecked. Fixed adapter requires original1000:1000/0750 and initial measured0:0/0755. Exact fchmod/fchown only; no ctime massage, payload access or legacy traversal.",
+  "guard_boundary": "Required full guard at native phase/prefix boundaries; required cheap active(timer/held-FD checks) in Prefix construction/check, per-entry preflight, ancestor capture/recheck, retire loops, legacy inventory and DATA restoration. No full global census per file.",
+  "native_requirements_owned_by_coordinator": "Existing lock, actual fresh Root/DAC/CHOWN/FOWNER, same boot/namespaces, original dead PID/birth, actor/group/session absence, source/archive and exact original records. No added capabilities or fake successful CLEAN census.",
+  "mechanics": {
+    "declared": 19,
+    "runtime": "UNRUN; same courier owns ONE combined original frozen Linux run",
+    "native_authority_or_Root_profile_called": false,
+    "scope": "Real own-UID temp filesystem/FD controls including nested regular/socket retirement, sibling preservation, symlink/hardlink/FIFO/foreign UID/birth replacement/changed-plan refusals, legacy metadata-only preservation, same-FD restoration/partial failure and primary/prior-cause close behavior.",
+    "device_control_limit": "Wrong-recorded-device refusal is tested; no actual descendant cross-mount execution is claimed.",
+    "original_16_names_and_every_original_assert_call_AST_held": true,
+    "added": [
+      "test_actual_timer_expiring_in_per_entry_preflight_prevents_mutation",
+      "test_parent_renamed_after_fd_open_refuses_directory_rmdir",
+      "test_parent_renamed_after_fd_open_refuses_file_unlink"
+    ]
+  },
+  "tracked_source_edits_or_SSH_or_native_effects": false,
+  "underlying_previous_native_cleanup_cause": "UNKNOWN",
+  "writer": "REVISED FINAL RETURNED TO COURIER; no further core/test edits until an actual Linux failure or SAME review finding",
+  "ancestor_revision": "ParentLease keeps every ancestor FD and parent/name/child identity until each actual unlink/rmdir boundary. Rechecking all edges after the cheap active callback refuses a renamed ancestor; no removal follows its old FD outside the held path.",
+  "native_active_contract": "Coordinator supplies native timer+caller-held Root/run/DATA FD checks, without calling core methods recursively. It admits only the legitimate restoration transition 0:0/0755 -> 0:0/0750 -> original1000:1000/0750; final identity/legacy/metadata verification remains strict. Low-level ordinary mechanics defaults confer no native authority; FixedResources and Prefix require active explicitly.",
+  "initial_core_preserved": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\initial-core-delivery",
+    "files": {
+      "native_prefix_retirement.py": "adf93f58a4650ce2ad239542b57d061da94839d031ffe72472932e980c844a5b",
+      "core_selfcheck.py": "b0a72ee001f3292c2ae70ef0e39f86f89b2451090db48b14ed66ebb4c253354a",
+      "CORE_DELIVERY.json": "8decb362a689cc0669ae1d5d9146187f87d1ff70cacf005a58d25a9f233cf8e9",
+      "CORE_STATIC.json": "0697432ad00dfec6fee6a34f3297275d1a164db7693b034d25ee4706b37dff1f"
+    }
+  }
+}

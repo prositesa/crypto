@@ -1,0 +1,26 @@
+or_stays_visible_without_reset (p6_disposition_core_selfcheck.CoreMechanics.test_partial_restore_error_stays_visible_without_reset) ... ok
+test_real_uid_not_in_allowed_set_refuses (p6_disposition_core_selfcheck.CoreMechanics.test_real_uid_not_in_allowed_set_refuses) ... ok
+test_same_fd_data_restore_preserves_legacy_payloads_and_inode (p6_disposition_core_selfcheck.CoreMechanics.test_same_fd_data_restore_preserves_legacy_payloads_and_inode) ... ok
+test_second_hardlink_refuses_before_removal (p6_disposition_core_selfcheck.CoreMechanics.test_second_hardlink_refuses_before_removal) ... ok
+test_symlink_refuses_without_following_or_deleting_any_entry (p6_disposition_core_selfcheck.CoreMechanics.test_symlink_refuses_without_following_or_deleting_any_entry) ... ok
+test_wrong_recorded_device_refuses_before_opening_tree (p6_disposition_core_selfcheck.CoreMechanics.test_wrong_recorded_device_refuses_before_opening_tree) ... ok
+test_expired_actual_timer_blocks_without_mutation (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_expired_actual_timer_blocks_without_mutation) ... ok
+test_fd_retirement_preserves_first_and_prior_cause (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_fd_retirement_preserves_first_and_prior_cause) ... ok
+test_fifo_kind_refused (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_fifo_kind_refused) ... ok
+test_owned_tree_removed_marker_retained (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_owned_tree_removed_marker_retained) ... ok
+test_parent_replacement_at_actual_effect_boundary (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_parent_replacement_at_actual_effect_boundary) ... ok
+test_real_hardlink_refused_without_deletion (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_real_hardlink_refused_without_deletion) ... ok
+test_replaced_leaf_refuses_preflight (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_replaced_leaf_refuses_preflight) ... ok
+test_symlink_is_unlinked_never_followed (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_symlink_is_unlinked_never_followed) ... ok
+test_unknown_new_entry_blocks_before_any_delete (p6_disposition_namespace_selfcheck.NamespaceMechanics.test_unknown_new_entry_blocks_before_any_delete) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.168s
+
+OK
+{"scope": "ACTUAL_OWN_UID_FILESYSTEM_MECHANICS_NOT_NATIVE_AUTHORITY", "actual_uid": 1000, "tests": 28, "failed": 0, "errors": 0, "product_imports_or_Root_profile_or_SSH": false}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T06:35:17.200037+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61756, "steps": {"snapshot": {"exit": 0, "seconds": 81.4, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "run": {"exit": 0, "seconds": 0.8, "tail": ""}}}
+GREEN DIAG-P6-DISPOSITION-CORE-NS-6648-X86-20261125: run
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 66488808e DIAG-P6-DISPOSITION-CORE-NS-6648-X86-20261125
+{"label": "DIAG-P6-DISPOSITION-CORE-NS-6648-X86-20261125", "exit": 0, "identity": "PROVEN_CLEAN_AND_UNCHANGED", "workflow_only": true}

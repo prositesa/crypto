@@ -70,7 +70,7 @@ from trader.marketdata.subscriptions import ConnectionKey
 from trader.sys.service.server import CoreServer
 from trader_dash import app as portal_app
 from trader_dash import server as portal_server
-from trader_dash.devices import create_portal_devices
+from trader_dash.devices import open_portal_devices
 from trader_dash.http_market_stream import PATH as STREAM_PATH
 from trader_domain import health_wire as hw
 from trader_domain import portal_pairing_wire as pw
@@ -589,7 +589,7 @@ async def portal_role() -> dict[str, object]:
     control = await Channel.inherited(CONTROL_FD)
     portal: Portal | None = None
     try:
-        custody = create_portal_devices(SystemClock())
+        custody = open_portal_devices(SystemClock())
         custody.close()
         TLS_DIRECTORY.mkdir(mode=0o700)  # noqa: ASYNC240 -- Fresh fixed test directory only.
         material = make_server_certificate(

@@ -1,0 +1,14 @@
+{
+  "format": "p7.r13.custody-metadata-erratum.v1",
+  "original_parent_sha256": "4651a2d4fb95c454f0cfe7cb1a8197b7604d4b17f6196ef98000d7c38816919a",
+  "corrected_field": "explicit_test_adoption_release",
+  "correction": "Remove unsupported after-packet-publication chronology. The Root release is established by the concrete committed HANDOFF entry and authorized P6 message; the frozen writer packet retains its earlier Root-P7-until-release wording. No ordering against packet publication is needed for custody.",
+  "authority_commit": "045c4951e26a63b7762338b9b7c5d178c772be92",
+  "authority_path": "docs/HANDOFF.md",
+  "exact_entry_sha256": "8737dd7ed2d5c2827116eda25e6e3e7c695715263d41724a512fb4d41d1b1b78",
+  "explicit_exclusive_owner_of_both_paths_for_contextual_adoption": "P6",
+  "new_test_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+  "original_raw_parent_and_packet_preserved": true,
+  "archive_source_runtime_review_or_qualification_changed": false,
+  "guard": "Read the actual pinned authority entry and derive custody; do not invent publication-relative chronology."
+}

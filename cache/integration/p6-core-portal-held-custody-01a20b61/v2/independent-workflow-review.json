@@ -1,0 +1,172 @@
+{
+  "schema": "bounded_cache_workflow_review_v1",
+  "recorded_at_utc": "2026-11-25T05:30:24.480674+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_INTEGRATED_REVIEW_HELD_CUSTODY_READONLY_V2_BOUNDED_WORKFLOW",
+  "status": "V2_READONLY_WORKFLOW_OPEN_THREE_BOUNDED_GROUPS_NO_EXECUTION_GRANT",
+  "scope": "Read-only source/FD/PID/timing/error/archive/privacy audit of the three exact CACHE V2 workflow/control files plus frozen original namespace view and public allowlist. No actual product source, disposition or phase source-acceptance record.",
+  "workflow_source_closed0": false,
+  "remote_observation_executed_by_reviewer": false,
+  "pinned_files": {
+    "capture_once.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\capture_once.py",
+      "sha256": "b5f59d0a5c113831cd5e1198fad39305713eb9b71ad039b5a96aab7cdbbe80db",
+      "bytes": 7701
+    },
+    "native_readonly_probe.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\native_readonly_probe.py",
+      "sha256": "439925eef7e7ff130c10e74795a850f99a3ec93da58ee8eddc1653c6494847aa",
+      "bytes": 21638
+    },
+    "selfcheck.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\selfcheck.py",
+      "sha256": "46bf8e07081ca0bcf5dd44f6a9085fca5e47ce694dbda447ba4cebf92aefffda",
+      "bytes": 6584
+    },
+    "original_namespace_source.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\original_namespace_source.txt",
+      "sha256": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+      "bytes": 6385
+    }
+  },
+  "allowlist": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\PUBLIC-ALLOWLIST.json",
+    "sha256": "faa8ee6d7b4e079bc69876978b05ca3bbd1b97ed475fc062d5228a379a0856b9",
+    "bytes": 3204
+  },
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\MANIFEST.json",
+    "sha256": "add12e38f653f821e331344a5542560580068187c1c321406da108a3c8719448",
+    "bytes": 822
+  },
+  "fixed_observation": {
+    "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "target": "test/172.31.0.3/trader-test",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "dev": 19,
+    "ino": 23074372,
+    "purpose": "READ_ONLY_PUBLIC_CUSTODY_FACTS_NOT_DISPOSITION"
+  },
+  "findings": [
+    {
+      "id": "CUSTODY-V2-P2-TIMING",
+      "priority": "P2",
+      "status": "OPEN",
+      "paths_and_lines": [
+        {
+          "path": "native_readonly_probe.py",
+          "lines": [
+            559,
+            567,
+            583,
+            584
+          ]
+        },
+        {
+          "path": "selfcheck.py",
+          "lines": [
+            140,
+            142
+          ]
+        }
+      ],
+      "actual_source_defect": "The native capture checks its two-second timer before evaluating the final return dictionary, then performs data-parent metadata and runner-lock reads with no fresh timer check before publication. Expiration during those last reads can produce a successful observation outside the declared read horizon. The pinned selfcheck also waits on child.stdout.readline with no functional readiness bound; Popen/communication bounds do not bound that earlier blocking wait.",
+      "minimal_correction": "Materialize the remaining fixed metadata reads and retain the existing original timer, then fresh-check it immediately before returning/publishing the observation; do not renew it. Replace readiness readline with bounded functional select/read of the fixed READY frame, retaining actual owned-child cleanup/primary behavior.",
+      "evidence_limits": "Source-proven; no Root/native capture or readiness-timeout causal was run by reviewer. Existing Linux9 healthy mechanism result does not exercise final-read expiration or stalled readiness."
+    },
+    {
+      "id": "CUSTODY-V2-P2-PID-ASSOCIATION",
+      "priority": "P2",
+      "status": "OPEN",
+      "paths_and_lines": [
+        {
+          "path": "native_readonly_probe.py",
+          "lines": [
+            389,
+            390,
+            393,
+            394,
+            395,
+            398,
+            410,
+            415
+          ]
+        }
+      ],
+      "actual_source_defect": "pidfd_open precedes a separate /proc/PID directory open. If the first lifetime terminates/reaps and that numeric PID is reused before the proc open, the handle may refer to the old lifetime while stable proc stat/status refer to the new one. The code still emits OBSERVED credentials with that handle terminal flag. It also performs no final stat/birth recheck after status read. These fields are not currently bound into one demonstrated lifetime, so they must not be presented as associated current custody facts.",
+      "minimal_correction": "Bracket the proc sample/status with actual fresh pidfd terminal observations and a final stat/birth comparison using the held proc directory. If terminal/change prevents association, report that explicit unobserved/terminal-handle state rather than OBSERVED mixed-lifetime fields. No signal, wait/reap, new process authority or numeric-PID cleanup is needed.",
+      "evidence_limits": "Source race analysis; no forced PID reuse/native action by reviewer. Existing live-child/reaped-absence positives do not exercise this interleaving."
+    },
+    {
+      "id": "CUSTODY-V2-P2-ERROR-CAUSE",
+      "priority": "P2",
+      "status": "OPEN",
+      "paths_and_lines": [
+        {
+          "path": "capture_once.py",
+          "lines": [
+            149,
+            151,
+            152
+          ]
+        },
+        {
+          "path": "native_readonly_probe.py",
+          "lines": [
+            91,
+            92,
+            93,
+            94
+          ]
+        }
+      ],
+      "actual_source_defect": "Both secondary aggregators raise the exact initiating exception from a newly built group but omit its pre-existing __cause__. On an initiating exception already carrying a real network/namespace/read cause, a later recording/close/archive failure replaces that explicit causal chain. The first exception object survives, but its existing reason is lost.",
+      "minimal_correction": "Include the original explicit cause in the secondary aggregation before assigning a new cause, preserving the same primary identity and all independent descriptor/evidence attempts. Leave the byte-held original namespace producer unchanged.",
+      "evidence_limits": "Source-proven aggregation behavior. Existing mechanism test has a primary with no pre-existing cause, so its PASS does not close this case."
+    }
+  ],
+  "finding_batch_complete_for_these_inputs": true,
+  "separate_preparation_binding_open": {
+    "actual_assembled_native_program_sha256": "00a442263d9dcfd805f1265532e9331010b27cf0950c56e3036cd82c20d22d24",
+    "manifest_native_program_sha256": "c48e145447ac099cddd44175dd467967e884415f421b4d4626d1ca60bcb68c13",
+    "manifest_current_source_filepins_stale": true,
+    "meaning": "V2 manifest remains earlier preparation metadata (probe2887/capture9fbb); execute safely refuses the actual current assembled00a4 program before SSH. Final V3 publication must bind its actual bytes. This is a preparation dependency, not a fourth source protection defect or demand for a new certificate."
+  },
+  "safe_scope_confirmed": [
+    "Fixed target/source/run/dev/inode and no caller path/command/UID/retire API. Original RouterLink/check_target/source_clock/source identity/archive helpers are reused.",
+    "Remote source contains no signal/kill/wait/flock or filesystem mutation. Numeric process stat/status, namespace/boot metadata, fixed-prefix lstat and allowlisted public record contents only; no payload/wheel/Bootstrap/private CA/key/Vault/backend/env/cmdline contents or recursive namespace/data walk.",
+    "Nested bootstrap namespace and data-reader projections validate finite producer shapes and print only required numeric/state fields; unknown payloads are refused/unobserved rather than echoed. No new private-content finding was identified.",
+    "Record reads use bounded nonblocking nofollow regular files with correct owner/mode/nlink, same held/named identity and exact public field set; selected original fields only. Local stdout/raw archive remains explicitly observation evidence, not run_receipted/native test/qualification.",
+    "Independent final Clock/identity/record/archive attempts exist; the cause-retention issue above is the bounded correction needed. Archive/source identity failure does not authorize deletion or disposition; there is no cleanup code."
+  ],
+  "actual_existing_controls": {
+    "record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\CONTROL-RESULT.json",
+      "sha256": "1a3f04c16eb09b64c6335880ee8e21c996f747a1ff73d549949349468f09be73",
+      "bytes": 1675
+    },
+    "status": "ACTUAL_LINUX_WORKFLOW_MECHANICS_9_PASS_NOT_NATIVE_CENSUS",
+    "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tested_selfcheck_sha256": "46bf8e07081ca0bcf5dd44f6a9085fca5e47ce694dbda447ba4cebf92aefffda",
+    "tested_probe_sha256": "439925eef7e7ff130c10e74795a850f99a3ec93da58ee8eddc1653c6494847aa",
+    "actual_uid": 1000,
+    "archive_sha256": "a970bc8e7b0039283600d9a5c91f09a89f02128aaca2b2139b51ce879e749054",
+    "reviewer_archive_check": "Hash matched; eight unique members and CRC verified. The report identifies actual live/reaped own PID and hostile file/FD/nested-schema controls, receipt PROVEN_CLEAN_AND_UNCHANGED; original owned freeze removed.",
+    "source_precision": "Actual46bf file still has readline142. A later verbal assertion that this tested hash used bounded select/read was contradicted by the actual pinned file and must not be credited; existing9PASS is a healthy baseline only.",
+    "no_control_replay_by_reviewer": true,
+    "pending": "V3 bounded corrections and affected mechanism controls belong to execution owner; no additional remote read is authorized by this OPEN record."
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\STATIC.json",
+    "sha256": "462f76002fb6ba676d7c6e5c606f5080fce18d3ce0f78ff8091b13f9e54f0530",
+    "bytes": 2575
+  },
+  "limits": {
+    "same_sole_review_continuation": true,
+    "product_source_or_source0_phase_gate_created": false,
+    "approval_or_execute_granted": false,
+    "reviewer_product_import_tests_Windows_runtime_Docker_SSH_native_or_source_edits": false,
+    "Root_read_authorization": "Root reserved --execute pending final corrected workflow read; this record grants nothing.",
+    "sync": "No parallel sync by reviewer; Root includes evidence in next normal finish."
+  }
+}

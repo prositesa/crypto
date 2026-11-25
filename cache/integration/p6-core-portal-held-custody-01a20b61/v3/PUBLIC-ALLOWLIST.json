@@ -1,0 +1,109 @@
+{
+  "scope": "FIXED_PUBLIC_READ_ONLY_NO_EFFECTS",
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test/172.31.0.3/trader-test",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "dev": 19,
+  "ino": 23074372,
+  "path_root": "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "permitted_file_contents": {
+    "bootstrap-owner.json": [
+      "format",
+      "run",
+      "dev",
+      "ino",
+      "pid",
+      "pgid",
+      "session",
+      "start_ticks",
+      "boot_id",
+      "namespaces"
+    ],
+    "owner.json": [
+      "run",
+      "pid",
+      "pgid",
+      "leader_start"
+    ],
+    "uncertainty.json": [
+      "format",
+      "run"
+    ],
+    "trade-portal-prefix-{0..3}.json": [
+      "path",
+      "identity"
+    ],
+    "native-default-prefix-{0..10}.json": [
+      "path",
+      "identity"
+    ],
+    "trade-portal-data-before.json": [
+      "stat",
+      "disposition",
+      "xattr_names",
+      "entry_count",
+      "entry_metadata_sha256",
+      "reader_witness"
+    ],
+    "/data/test-runs/.runner.lock": [
+      "run",
+      "pid",
+      "pgid",
+      "leader_start"
+    ],
+    "/proc/<numericPID>/stat": [
+      "pid",
+      "ppid",
+      "pgid",
+      "session",
+      "start_ticks"
+    ],
+    "/proc/<numericPID>/status": [
+      "Uid",
+      "Gid",
+      "Groups"
+    ],
+    "/proc/sys/kernel/random/boot_id": [
+      "public boot UUID"
+    ],
+    "original_namespace_source.txt": "Exact original _ROOT_NATIVE_NAMESPACE_SOURCE6K; native namespace metadata only"
+  },
+  "metadata_only": [
+    "/data parent stat",
+    "15fixedprefix stat/no symlink following",
+    "uncertainty/result/namespace-census existence/stat only (uncertainty public format/run may be read)"
+  ],
+  "fixed_prefix_paths": [
+    "/data/portal",
+    "/data/root-control",
+    "/data/sb",
+    "/opt/bootstrap",
+    "/opt/sbox-bootstrap",
+    "/opt/wheels",
+    "/run/sbox-local",
+    "/run/trader-attest",
+    "/run/trader-core",
+    "/run/trader-image-control",
+    "/run/trader-portal",
+    "/run/trader-sbox",
+    "/run/trader-trade-portal-control",
+    "/run/trader-trade-portal-control/default-ca",
+    "/usr/local/lib/trader-vps"
+  ],
+  "never_read": [
+    "private CA/key/Vault/user bootstrap config",
+    "snapshot/payload tar/wheel contents",
+    "arbitrary backend stdout/stderr/env/cmdline",
+    "shared/data file contents",
+    "recursive namespace or shared/data walk"
+  ],
+  "never_effects": [
+    "signal/kill/wait/flock",
+    "write/chmod/chown/unlink/rmdir/rename",
+    "uncertainty clearing/success-census creation",
+    "Root or phase acceptance"
+  ],
+  "workflow_helpers": "Original RouterLink.default(test)/check_target/source_clock; receipt.ident/unchanged/write_json and q.archive_logs. Observation record explicitly NOT run_receipted, NOT native test.",
+  "remote_read_budget": "Original-clean-derived2s native timer, existing15s SSH bound; no production/subject deadline changed",
+  "state": "SOURCE_PREPARATION_ONLY_NOT_REVIEWED_NOT_EXECUTED"
+}

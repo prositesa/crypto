@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "assembled-worker", line 1
+    import importlib.util,os;from pathlib import Path;p=Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3\\selfcheck.py');s=importlib.util.spec_from_file_location('ready_subject',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r,w=os.pipe();f=os.fdopen(r,'rb',buffering=0);exec("try:
+                                                                                                                                                                                                                                                                                                                                                  ^
+SyntaxError: unterminated string literal (detected at line 1)

@@ -1,0 +1,173 @@
+{
+  "format": "p7.r13-leased-journal-append-complete-delivery.v1",
+  "clean_pushed_head": "c3c43eee859fdcf32f86c764468cdbc0bb43624c",
+  "actual_source_reviewed_tested_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "base": "e6da23e7697c4a26d212c474536696e50880c976",
+  "branch": "codex/p7-journal-append-r13-01a20b62",
+  "candidate_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-journal-append-r13-01a20b62",
+  "source2": {
+    "production_path": "src/trader/agent/brain/journal.py",
+    "before_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "after_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+    "only_change": "_append entry = JournalEntry.seal(self.tip, record), retaining original body/write/fsync/publication",
+    "new_test_path": "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+    "new_test_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+    "actual_full_index_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2.full-index.patch",
+    "apply_inverse_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2_APPLY_INVERSE_PROOF.json"
+  },
+  "lease_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\P6_LEASE_INPUT_PROOF.json",
+    "sha256": "3ff360f2615a3e55cc98edfe103d084f1844c7f7077bd74e51537d4064f5eeb1"
+  },
+  "source_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\RETURN_SOURCE2_OUTSIDE_SCOPE_GUARD.json",
+    "sha256": "8cf8fe58e27115b3676e3811069d0674d5891f2e1c5174e2e67b39db8d59f3e9"
+  },
+  "actual_static2": "AST/Ruff/format/normal strict Mypy GREEN; no Windows product imports/tests",
+  "original_full_bounded_PG": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\PREGATE_BB06_BASE_E6DA\\RESULT.json",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\PREGATE_BB06_BASE_E6DA\\STDOUT.txt",
+    "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\PREGATE_BB06_BASE_E6DA\\STDERR.txt",
+    "complete_Mypy_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\PREGATE_BB06_BASE_E6DA\\MYPY_COMPLETE",
+    "exit": 0,
+    "literal_selected_B": [
+      "tests/architecture",
+      "tests/hardening",
+      "tests/integration/brain/test_core_runner_loopback.py",
+      "tests/unit/brain/test_account_context_cleanup.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_account_properties.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_budget.py",
+      "tests/unit/brain/test_canary_budget_availability.py",
+      "tests/unit/brain/test_canary_context_current.py",
+      "tests/unit/brain/test_canary_schedule_history.py",
+      "tests/unit/brain/test_canary_verdict_journal.py",
+      "tests/unit/brain/test_canary_verdict_runtime.py",
+      "tests/unit/brain/test_cycle.py",
+      "tests/unit/brain/test_cycle_repair.py",
+      "tests/unit/brain/test_health.py",
+      "tests/unit/brain/test_invocation_runtime.py",
+      "tests/unit/brain/test_journal.py",
+      "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "tests/unit/brain/test_link_server.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/brain/test_pack_store.py",
+      "tests/unit/brain/test_pool_runtime.py",
+      "tests/unit/brain/test_provider_book.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_runtime.py",
+      "tests/unit/dash/test_core.py",
+      "tests/unit/service"
+    ],
+    "literal_required_A": [
+      "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+    ],
+    "B_count": 31,
+    "A_count": 1,
+    "runtime_B31": "UNRUN knownHYG8 overlap, no waiver"
+  },
+  "actual_controlled_pair_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\CONTROLLED_AFTER_MUTANT_PROOF.json",
+    "sha256": "25eb2cb6d7e2a6af12c2b1671a5532b7f32db5955a9103c90be5883a7619a649",
+    "after_calls": 1,
+    "counterfactual_calls": 3,
+    "same_actual_image_ID_and_tag": [
+      "\"sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce\" \"trader-linux-test:fdb408989ec3\""
+    ],
+    "timing_gain": "NOT_MEASURED"
+  },
+  "actual_jobs": [
+    {
+      "role": "after",
+      "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125\\result.json",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.zip",
+      "archive_sha256": "0c0ca92f7f01478b97638831517b01d3277d349df6731059be40184a9d68e9c5",
+      "cleanup_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\AFTER_ARCHIVE_CLEANUP_PROOF.json",
+      "outcomes": {
+        "passed": 2
+      },
+      "verdict": "GREEN"
+    },
+    {
+      "role": "mutant",
+      "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\mutant\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125\\result.json",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.json",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.zip",
+      "archive_sha256": "fc7fe6d97eb01d7c07c4191b95c90ffa672b7704a9431b2d4cdd20e47aa62fec",
+      "cleanup_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\MUTANT_ARCHIVE_CLEANUP_PROOF.json",
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "verdict": "EXPECTED_COST_RED_ONLY_FINAL3_EQ1"
+    }
+  ],
+  "mutant": {
+    "role": "NEVER-MERGE only",
+    "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+    "one_line_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\MUTANT_ONE_LINE.full-index.patch",
+    "source_guard": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\MUTANT_SOURCE_GUARD.json",
+    "owned_attached_worktree_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\MUTANT_OWNED_SOURCE_CLEANUP_TERMINAL.json",
+    "cleanup": "complete nonforce after bounded CRC+byte preservation of four owned Ruff-cache files; initial refusal retained",
+    "remote_commit_retained": true
+  },
+  "same_integrated_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\independent-source-review.json",
+    "sha256": "d128d0bf986941529546e552175d86e443a6c9ef14f5d4e18e2a5de251622c6e",
+    "status": "ACTUAL_BB06_JOURNAL_APPEND_R13_SCOPED_SOURCE_CLOSED0",
+    "findings": [],
+    "scope": "Only actual BrainJournal._append assignment simplification and new direct R13 two-test module on bb06 over e6da. Review includes all four real append callers, public normalization, internal DayAnchor and both checkpoint forms, actual codec/recovery/resource contracts. No Source17/DefaultCA/nativecase or whole-source review in this extension.",
+    "not_whole_source_phase_default_or_native_approval": true
+  },
+  "Root_owned_qualification_A": {
+    "root_owned_original_qualification": true,
+    "label": "QUAL-P7-JOURNAL-BB06D5B-A-20261125",
+    "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+    "base": "e6da23e7697c4a26d212c474536696e50880c976",
+    "leg": "A",
+    "literal_required": [
+      "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+    ],
+    "status": "GREEN",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true,
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P7-JOURNAL-BB06D5B-A-20261125\\result.json",
+    "result_sha256": "063464a18e492c41f3bd0209253f1651d0af9a94fca2336caf1f40f728b9c736",
+    "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P7-JOURNAL-BB06D5B-A-20261125\\source.json",
+    "source_sha256": "44644d2350922372447d31eea3b169a098b7cd34ab18393aebcc1a86576252ab",
+    "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-JOURNAL-BB06D5B-A-20261125.json",
+    "receipt_sha256": "2245d8579835728e89a8cce0a2de5e322c260e224c475ff362ede748c53cb01a",
+    "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-JOURNAL-BB06D5B-A-20261125.zip",
+    "official_archive_sha256": "ab151cd7585d644d1fc5711d1427b1175aeb0e75366f7ac931085f2a127a0851",
+    "parent_reported_actual_outcomes": {
+      "passed": 2
+    },
+    "runtime_executed_by_this_writer": false,
+    "root_parent_archive_verification": "Root separately inspects, do not duplicate/reschedule job",
+    "B31": "UNRUN knownHYG8 overlap, no waiver or whole approval from independent A"
+  },
+  "Root_parent_completed_cases_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ROOT_COMPLETED_CASES_PARENT_INSPECTION.json",
+    "sha256": "d13b710a330c005df4db7c8570861ec4376ce0f45dfe7523fd5843149a1d1837"
+  },
+  "immutable_after_metadata_erratum": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\AFTER_METADATA_ERRATUM.json",
+  "explicit_custody": {
+    "src/trader/agent/brain/journal.py": "RETURN EXCLUSIVELY P6; no active writer remains",
+    "tests/unit/brain/test_journal_own_seal_cost_r13.py": "Root P7 ONLY until frozen ordinary adoption release"
+  },
+  "remaining_obligations": [
+    "B31 current qualifying acceptance with real knownHYG8 issue handled by Root; no manual narrowing or waiver",
+    "ordinary integration/release/final train/native/phase acceptance remain Root owners work",
+    "about3s property target not established or timed by this call-cost proof"
+  ],
+  "source_role": "ordinary reviewed candidate after current qualification, not NEVER-MERGE; raw descriptive copied field fixed only by explicit erratum",
+  "finish_sync": "ONE normal attempt after delivery commit; separate SYNC_FINISH sidecar follows without replay"
+}

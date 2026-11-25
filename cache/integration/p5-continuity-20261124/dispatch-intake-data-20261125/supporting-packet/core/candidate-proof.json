@@ -1,0 +1,74 @@
+{
+  "status": "CACHE_ONLY_NOT_SOURCE_QUALIFICATION",
+  "pin": "92fe26c4712fddadec53fa39c6fccc98709b3ce5",
+  "artifacts": {
+    "src/trader/store/repos/paper_risk.py": {
+      "original_sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+      "candidate_sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+      "whole_original_ast_inverse": true,
+      "calls": 5
+    },
+    "src/trader/store/repos/paper_protection.py": {
+      "original_sha256": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+      "candidate_sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+      "whole_original_ast_inverse": true,
+      "calls": 2
+    }
+  },
+  "patch_sha256": "4d2b6f4690c9cfad567e95626ea9de6d7914bd9dc6ff2c1ee782a27edfa80e1d",
+  "inverse_sha256": "e454d433f2382f4ad7dfe5b62bbc9fcec99f990c89884b9436c4ad9a17baf2c2",
+  "exactly_seven_sites": [
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "function": "_native_primary_observed_origin",
+      "line": 516,
+      "original_argument": "value.dispatch_json.encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Attribute(value=Name(id='value', ctx=Load()), attr='dispatch_json', ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "function": "closed_bindings",
+      "line": 212,
+      "original_argument": "raw",
+      "argument_ast": "Name(id='raw', ctx=Load())"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "function": "order_bindings",
+      "line": 234,
+      "original_argument": "self.dispatch_json.encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Attribute(value=Name(id='self', ctx=Load()), attr='dispatch_json', ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "function": "evidence_bindings",
+      "line": 253,
+      "original_argument": "self.dispatch_json.encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Attribute(value=Name(id='self', ctx=Load()), attr='dispatch_json', ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "function": "origin_bindings",
+      "line": 270,
+      "original_argument": "self.dispatch_json.encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Attribute(value=Name(id='self', ctx=Load()), attr='dispatch_json', ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "function": "_protection_observation_at",
+      "line": 333,
+      "original_argument": "observed[\"dispatch_json\"].encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Subscript(value=Name(id='observed', ctx=Load()), slice=Constant(value='dispatch_json'), ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "function": "_protection_origin_at",
+      "line": 395,
+      "original_argument": "prior.dispatch_json.encode(\"ascii\")",
+      "argument_ast": "Call(func=Attribute(value=Attribute(value=Name(id='prior', ctx=Load()), attr='dispatch_json', ctx=Load()), attr='encode', ctx=Load()), args=[Constant(value='ascii')])"
+    }
+  ],
+  "all_original_arguments_and_outer_ast_held": true,
+  "setting_model_93cc_unchanged": true,
+  "public_DispatchRecord_API_unchanged": true
+}

@@ -1,0 +1,86 @@
+{
+  "status": "EXPLICIT_SOURCE5_RETURN_TO_ROOT_P6",
+  "head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+  "tree": "0702c22f6984465f613e8be07074e090f4f5e839",
+  "code": "6107d2b44b93f00ba6de5645ad563479ef91a545",
+  "tested_A_head": "9c518ad47b6450bfe63f4a8f226721d839126caf",
+  "base": "88c13a262897d2cba4c6f705a97110a28882fa45",
+  "branch": "codex/p6-default-ca-device-setup-01a20b61",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-device-setup-01a20b61",
+  "source5": [
+    {
+      "after_sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+      "before_sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+      "new": false,
+      "path": "tests/unit/service/default_ca_native_controls.py"
+    },
+    {
+      "after_sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+      "before_sha256": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+      "new": false,
+      "path": "tests/unit/service/trade_portal_native_controls.py"
+    },
+    {
+      "after_sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+      "before_sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "new": false,
+      "path": "scripts/native_default_ca.py"
+    },
+    {
+      "after_sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "before_sha256": "55847bb45d7cee0fa50a9f073d007a3f87928dd068ab1bd4102df544f6bbe7e2",
+      "new": false,
+      "path": "scripts/linux_trade_portal_control.py"
+    },
+    {
+      "after_sha256": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff",
+      "before_sha256": null,
+      "new": true,
+      "path": "tests/unit/service/test_default_ca_device_setup.py"
+    }
+  ],
+  "source_guard_sha256": "1b3d06e6a3552c42c9582c57dc085324a0e5abb986522a5db6c50f107b3f02fb",
+  "actual_static_sha256": "90db9282d5f6080b69896f65c837d2f3f426d763f56a36cd4a342237c985dfe0",
+  "same_scoped_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\independent-source-review.json",
+  "same_scoped_review_sha256": "41584d4a3cb944370315a9b5bcb824a72a95f1caa8375eeefd98cb6768b8356b",
+  "archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125.zip",
+      "sha256": "1cd47e498c3f61d054d1d0f49644f1e766f53399f4583a1d47f8042f2ec35cfe",
+      "unique_CRC_members": 12
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-DEFAULT-DEVICE-6107-B-20261125.zip",
+      "sha256": "73dc39b3d6662f4aeec1b707d55c397b025df0ef2e65201b3e387940e72f475c",
+      "unique_CRC_members": 6
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P6-DEFAULT-DEVICE-6107-20261125.zip",
+      "sha256": "b47dbf8be7bccbd3a83d440c400451ed081f84497450ffaf92983b9a3817e35e",
+      "unique_CRC_members": 7
+    }
+  ],
+  "ordinary_DIAG_B": {
+    "passed": 6,
+    "seconds": 1.8,
+    "qualifying": false
+  },
+  "original_required_A1": {
+    "passed": 1,
+    "seconds": 2.0,
+    "selected_paths": [
+      "tests/unit/service/test_default_ca_device_setup.py"
+    ],
+    "qualifier_label": "QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125",
+    "receipt_state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_freeze_removed": true,
+    "owned_containers": []
+  },
+  "source_and_outside5docs3_held": true,
+  "actual_prior_native_child_cause": "UNKNOWN",
+  "native_target_test_and_original_failed_input_held": true,
+  "native_or_whole_B_or_phase_acceptance": false,
+  "source_custody": "RETURNED_EXCLUSIVELY_ROOT_P6; no active source/runtime writer",
+  "finish_sync": "DEFERRED_TO_ALREADY_RUNNING_ROOT_202364_NO_DUPLICATE"
+}

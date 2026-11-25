@@ -1,0 +1,131 @@
+{
+  "status": "FROZEN_CACHE_NOT_SOURCE_QUALIFICATION",
+  "pin": "92fe26c4712fddadec53fa39c6fccc98709b3ce5",
+  "targets": [
+    "src/trader/store/repos/paper_risk.py",
+    "src/trader/store/repos/paper_protection.py"
+  ],
+  "risk_candidate_sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+  "protection_candidate_sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+  "patch_sha256": "4d2b6f4690c9cfad567e95626ea9de6d7914bd9dc6ff2c1ee782a27edfa80e1d",
+  "inverse_sha256": "e454d433f2382f4ad7dfe5b62bbc9fcec99f990c89884b9436c4ad9a17baf2c2",
+  "static": "AST2/Ruff stdin2/format2/strict shadow mypy2 GREEN; fresh canonical cache removed. Whole source AST inverse; original arguments/public API/setting decoder held. No author product imports/tests/runtime.",
+  "files": {
+    "paper_risk.original.py": {
+      "sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+      "bytes": 171633
+    },
+    "paper_risk.candidate.py": {
+      "sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+      "bytes": 171936
+    },
+    "paper_protection.original.py": {
+      "sha256": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+      "bytes": 77635
+    },
+    "paper_protection.candidate.py": {
+      "sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+      "bytes": 77643
+    },
+    "dispatch-json.patch": {
+      "sha256": "4d2b6f4690c9cfad567e95626ea9de6d7914bd9dc6ff2c1ee782a27edfa80e1d",
+      "bytes": 4642
+    },
+    "dispatch-json.inverse.patch": {
+      "sha256": "e454d433f2382f4ad7dfe5b62bbc9fcec99f990c89884b9436c4ad9a17baf2c2",
+      "bytes": 4642
+    },
+    "candidate-proof.json": {
+      "sha256": "f486ca335d45a75f75230dc586359e6e77d4061ef53e3e982233836c4ba18ac4",
+      "bytes": 3719
+    },
+    "caller-purity-proof.json": {
+      "sha256": "253413143963f2f654ef5fff6d3392e9a4a7275794b66414e17cf1ad1895d3d1",
+      "bytes": 8221
+    },
+    "build_candidate.py": {
+      "sha256": "c330fbbdda4bcbf1cb57a5369490ad53cbf3a9e18152bbfc8284063986461008",
+      "bytes": 6516
+    },
+    "static_prepare.py": {
+      "sha256": "2929da1dc19480f6cba24627c6e906d2a1fd4ba1675c75ecc646fde02d786f8e",
+      "bytes": 2826
+    },
+    "freeze_packet.py": {
+      "sha256": "203735c23456724a113af7c33c308e986a7a271c38b38c4a11e4c9c890a74cb1",
+      "bytes": 10213
+    },
+    "contracts/src/trader/store/repos/paper.py": {
+      "sha256": "f01b7c7b29d003750f07ed773ce653f77e6f29fef674dfa6b1c032a3ba532a2d",
+      "bytes": 214923
+    },
+    "contracts/src/trader_domain/exec_ids.py": {
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "bytes": 6076
+    },
+    "contracts/src/trader_domain/exec_journal.py": {
+      "sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "bytes": 38158
+    },
+    "contracts/src/trader_domain/financial_job_scope.py": {
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+      "bytes": 4473
+    },
+    "contracts/src/trader_domain/guard_wire.py": {
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "bytes": 31940
+    },
+    "contracts/src/trader_domain/venue_models.py": {
+      "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+      "bytes": 26618
+    },
+    "contracts/src/trader_domain/venues.py": {
+      "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+      "bytes": 18772
+    },
+    "static-cache-01/mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/mypy.stdout.txt": {
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "bytes": 44
+    },
+    "static-cache-01/paper_protection.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_protection.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_protection.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_protection.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "static-cache-01/paper_risk.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_risk.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_risk.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/paper_risk.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "static-cache-01/results.json": {
+      "sha256": "f02a81e7475cc980548436c84c671e8b8c1dc5e6034075ab1b72b2739418e768",
+      "bytes": 1820
+    }
+  }
+}

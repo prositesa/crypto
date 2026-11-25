@@ -1,0 +1,14 @@
+{
+  "status": "CORRECTED_FALSE_BOUNDED_READINESS_CLAIM",
+  "actual_V2_selfcheck_sha256": "46bf8e07081ca0bcf5dd44f6a9085fca5e47ce694dbda447ba4cebf92aefffda",
+  "actual_tested_payload_pin": "46bf8e07081ca0bcf5dd44f6a9085fca5e47ce694dbda447ba4cebf92aefffda",
+  "same_wire_bytes": true,
+  "actual_readiness": "unbounded child.stdout.readline in original V2",
+  "previous_claim": "Incorrectly said V2selfcheck46bf had boundedselect/os.read",
+  "cause": "Text replacement targeted pre-format one-line expression; actual Ruff-formatted multiline expression was unchanged. No exact-anchor assertion or subsequent source read was made before the claim.",
+  "raw_V2_controls": "a970bc8e7b0039283600d9a5c91f09a89f02128aaca2b2139b51ce879e749054",
+  "scope_of_9PASS": "Functional existing mechanism outcomes only; not evidence that waiting for missing READY was bounded",
+  "V2_bytes_edited": false,
+  "correction": "V3 exact-anchor bounded select/read plus missingREADY causal control; verify actual source and wire pins before claims",
+  "Root_contradiction_preserved": true
+}

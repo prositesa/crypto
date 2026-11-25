@@ -1,0 +1,16 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+Traceback (most recent call last):
+  File "/src/.cache/p6-custody-workflow/selfcheck.py", line 261, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/src/.cache/p6-custody-workflow/selfcheck.py", line 236, in main
+    assert bounded.returncode == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T05:36:09.136256+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61316, "steps": {"snapshot": {"exit": 0, "seconds": 85.2, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "run": {"exit": 1, "seconds": 0.6, "tail": ""}}}
+  - step run failed with exit 1
+RED DIAG-P6-CUSTODY-V3-MECHANICS-E694-X86-20261125: run: 1 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 66488808e DIAG-P6-CUSTODY-V3-MECHANICS-E694-X86-20261125
+{"label": "DIAG-P6-CUSTODY-V3-MECHANICS-E694-X86-20261125", "exit": 1, "identity": "PROVEN_CLEAN_AND_UNCHANGED", "workflow_only": true}

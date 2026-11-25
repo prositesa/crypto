@@ -1,0 +1,138 @@
+{
+  "schema": "scoped_actual_composition_review_v1",
+  "recorded_at_utc": "2026-11-25T05:35:57.498689+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_ONE_INTEGRATED_REVIEW_SOURCE7_ORDINARY_COMPOSITION_ONLY",
+  "status": "ACTUAL_33136_SOURCE7_SCOPED_COMPOSITION_CLOSED0",
+  "actual_scoped_composition_source_closed0": true,
+  "findings": [],
+  "open_composition_findings_in_stated_scope": 0,
+  "scope": "Only actual ordinary contextual adoption of already reviewed returned source2 R13 journal and returned source5 DefaultCA/Graph once-only device setup. Product bodies were not rereviewed; previous d128/41584 and host-importd237 remain the same integrated review, applied by exact held source inputs. This is not whole Root/Source17/P5/phase source or gate acceptance.",
+  "actual": {
+    "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+    "tree": "292de71536c85f332f1b88c7d5e15da266fb5fc1",
+    "prior": "75f70492a4fe21768fa00b2080537e80cb7cf160",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-phase-join-01a20b61",
+    "live_head_at_read": "33136aab3f86001f19f55d2a451760b37acb85ef",
+    "tracked_status_at_read": [],
+    "source7": [
+      {
+        "path": "src/trader/agent/brain/journal.py",
+        "mode": "100644",
+        "git_blob": "83ec0e0a8c0e8b35244e76489a49ba269cf691af",
+        "sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+        "exact_returned_head": "9e82826834b51e2047c2906cc4f005a622164a22",
+        "exact_reviewed_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb"
+      },
+      {
+        "path": "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+        "mode": "100644",
+        "git_blob": "9964ae0cc8abb1b807e5e1206999beb8254bbf23",
+        "sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+        "exact_returned_head": "9e82826834b51e2047c2906cc4f005a622164a22",
+        "exact_reviewed_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb"
+      },
+      {
+        "path": "scripts/linux_trade_portal_control.py",
+        "mode": "100644",
+        "git_blob": "79c33febc3272dc89dfd73a1c9b50fd4b7697692",
+        "sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+        "exact_returned_head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+        "exact_reviewed_head": "6107d2b44b93f00ba6de5645ad563479ef91a545"
+      },
+      {
+        "path": "scripts/native_default_ca.py",
+        "mode": "100644",
+        "git_blob": "fcbfcb2337947fe14ab372526583c4396069f555",
+        "sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+        "exact_returned_head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+        "exact_reviewed_head": "6107d2b44b93f00ba6de5645ad563479ef91a545"
+      },
+      {
+        "path": "tests/unit/service/default_ca_native_controls.py",
+        "mode": "100644",
+        "git_blob": "4358751b18bfe491d7e72e25b62d02cb30d0f154",
+        "sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+        "exact_returned_head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+        "exact_reviewed_head": "6107d2b44b93f00ba6de5645ad563479ef91a545"
+      },
+      {
+        "path": "tests/unit/service/test_default_ca_device_setup.py",
+        "mode": "100644",
+        "git_blob": "b9f49c341a223426cd944c35d75b77ce207a2889",
+        "sha256": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff",
+        "exact_returned_head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+        "exact_reviewed_head": "6107d2b44b93f00ba6de5645ad563479ef91a545"
+      },
+      {
+        "path": "tests/unit/service/trade_portal_native_controls.py",
+        "mode": "100644",
+        "git_blob": "05263b3d0627be04c8a73ae4f2c5e4eb42b16cb7",
+        "sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+        "exact_returned_head": "d3fa8cfa3091b17767307da220dee688cfebeec3",
+        "exact_reviewed_head": "6107d2b44b93f00ba6de5645ad563479ef91a545"
+      }
+    ]
+  },
+  "delivery": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-source7-current-union-01a20b61\\v1\\SOURCE7-DELIVERY.json",
+    "sha256": "0f6000111973277a09dad897136385d8d57232386f040ecd2b9e5f7e8cd67c38",
+    "bytes": 820
+  },
+  "actual_ordinary_edges": {
+    "journal_join": {
+      "head": "0e46903c60098f3a0abc1a9d20f495361dc527f0",
+      "parents": [
+        "75f70492a4fe21768fa00b2080537e80cb7cf160",
+        "9e82826834b51e2047c2906cc4f005a622164a22"
+      ]
+    },
+    "default_join": {
+      "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+      "parents": [
+        "0e46903c60098f3a0abc1a9d20f495361dc527f0",
+        "d3fa8cfa3091b17767307da220dee688cfebeec3"
+      ]
+    },
+    "both_returned_commits_verified_ancestors": true,
+    "source2_return": "9e828 includes originalbb06 code unchanged; code/history successors do not create a second body review.",
+    "source5_return": "d3fa8 includes original6107 source5 unchanged."
+  },
+  "independent_context_matching": {
+    "outside_source7_non_doc_Git_object_and_mode_count": 2818,
+    "outside_source7_non_doc_mismatches": [],
+    "prior_75f_product_equals66488808": "Actual Git diff66488808→75f contains docs only; host-import component foundation is exact.",
+    "host_import_embedded": "Current linux_trade_portal_control d0f27 matches reviewed6107 and preserves original66488808 helper55847 after inverse of the sole Graph FIXTURE_SHA update. Native-only real fcntl import and full launch/FD cleanup body remain intact.",
+    "DefaultCA_initializer_and_consumers": "Current five files are byte/mode-identical to41584-reviewed6107: fixed portal-init, real UID/GID1002/group1004/NNP/cap0, incoming=None/no key pipe/CSR/private7 transfer, original Kernel child/pidfd join and outer retirement; once-only before issuer, all Default restarts/later Graph open existing durable state with no reset/fallback. Actual fixture pin matches Graph70af.",
+    "R13_journal": "Current journal0bf7 and new testc37 are byte/mode-identical to d128-reviewedbb06. Public normalization/detachment and internal DayAnchor/CheckpointV1/V2 four-callers, canonical codec/line bounds/external recovery, strategy failure, partial writes/fsync/publication/flock/FD/Clock contracts inherit unchanged.",
+    "interaction": "The two returned source sets are disjoint. Source2 changes no API/import/Clock/custody dependency used by the Source5 initializer; Source5 adds no journal record/constructor/write/recovery operation. All shared dependencies and remaining code/test inputs are exact prior75f, so no new cross-component source drift was found.",
+    "Image_and_private_source": "Source17/Kernel/IMAGE/MANIFEST/product device implementations and P5/private/financial paths are inside the2818 held set. No new whole-body review or future modified-input approval is inferred."
+  },
+  "retained_review_records": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\independent-source-review.json",
+      "sha256": "d128d0bf986941529546e552175d86e443a6c9ef14f5d4e18e2a5de251622c6e",
+      "bytes": 10315
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\independent-source-review.json",
+      "sha256": "41584d4a3cb944370315a9b5bcb824a72a95f1caa8375eeefd98cb6768b8356b",
+      "bytes": 11804
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\independent-source-review.json",
+      "sha256": "d237295e5aa33ce9e69f9ea8bc7c0c42c04b07c6aca144dbabe573546b8c9401",
+      "bytes": 6576
+    }
+  ],
+  "runtime_and_workflow_limits": {
+    "reviewer_tests_imports_runtime_Docker_SSH_native_or_source_edit": false,
+    "new_or_replayed_runtime_result": false,
+    "receiving_pregate": "Root reported sole full bounded preGate331/base75f session14195 underway. No terminal outcome or selected full B/A pass is claimed here; actual receipt remains separate.",
+    "prior_component_controls": "Existing journal/default mechanism DIAG and qualifying A/mutant evidence retain exact original source/input/receipt scope. No component result is promoted to whole current qualification by this composition record.",
+    "prior_native_failure": "Earlier native child root cause remains UNKNOWN; correcting source setup ordering does not retrospectively identify it. Current native/default/IMAGE/production budget/whole phase release duties remain open.",
+    "V3_custody_workflow": "Separate CACHE read-only V2 OPEN3 artifact2af1909 remains open; no V3 bytes or execute permission are covered by this source7 composition.",
+    "whole_Source0_qualifying_B_A_native_phase_deploy_granted": false,
+    "sync": "No concurrent sync launched by reviewer; parent normal finish includes artifact."
+  }
+}

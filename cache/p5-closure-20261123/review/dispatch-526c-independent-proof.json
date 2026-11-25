@@ -1,0 +1,66 @@
+{
+  "head": "526c0c6748faaeadd15f01533ee0355ecf78a90c",
+  "base": "92fe26c4712fddadec53fa39c6fccc98709b3ce5",
+  "reviewer_executed_product_or_tests": false,
+  "paths": {
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "40439b77e14b0132149905ebd0e638499c35e600f4bbd1a1b450200590da0c0c",
+      "base_sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+      "whole_module_ast_inverse_exact": true,
+      "original_argument_call_sites": [
+        {
+          "line": 222,
+          "argument": "raw"
+        },
+        {
+          "line": 244,
+          "argument": "self.dispatch_json.encode('ascii')"
+        },
+        {
+          "line": 263,
+          "argument": "self.dispatch_json.encode('ascii')"
+        },
+        {
+          "line": 280,
+          "argument": "self.dispatch_json.encode('ascii')"
+        },
+        {
+          "line": 526,
+          "argument": "value.dispatch_json.encode('ascii')"
+        }
+      ]
+    },
+    "src/trader/store/repos/paper_protection.py": {
+      "sha256": "59dcf8b07e41ab6acbd4e196f325c2bca4997ce1609e9ebfa01feaecbf9240b5",
+      "base_sha256": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+      "whole_module_ast_inverse_exact": true,
+      "original_argument_call_sites": [
+        {
+          "line": 334,
+          "argument": "observed['dispatch_json'].encode('ascii')"
+        },
+        {
+          "line": 396,
+          "argument": "prior.dispatch_json.encode('ascii')"
+        }
+      ]
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "sha256": "f3ea05fd7605817abfe2fee2db1295b0cf0db0fc91fd390df36adaf7ffd1c999",
+      "base_sha256": "39374ac563b8f1d2bcfd43153f43d04045f6ae1a17fcf35aec75ba926d84be4c",
+      "whole_module_ast_inverse_exact": true,
+      "removed_imports": [
+        "json",
+        "trader.risk.engine:PreviewPacket",
+        "trader.risk.memory_store:AdmissionStamp",
+        "trader_domain.risk_inputs:GlobalQuality",
+        "trader_domain.risk_inputs:SymbolQuality",
+        "trader_domain.risk_intent:TradeIntent"
+      ],
+      "original_with_unwrapped": 1,
+      "lazy_assertion_messages_removed": 1
+    }
+  },
+  "only_three_code_paths": true,
+  "status": "SOURCE_AST_AND_HASH_PROOF_ONLY_NO_RUNTIME"
+}

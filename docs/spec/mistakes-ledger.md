@@ -2712,3 +2712,8 @@ The late-main integration helper checked only src/tests/scripts and described tw
 ### P5-PHYSICAL-AUDIT-CORRUPTION-IS-NOT-A-WRITER-PRIVILEGE-20261125
 
 The real Writer authorizer correctly refused the new audit binding test UPDATE before the intended read_events assertion. Read the existing test_audit_abort contract: damage actual stored bytes through a separate raw SQLite test handle, close it deterministically, then require the original product reader to reject the changed binding. Never weaken the authorizer or change the expected integrity error to accept fixture setup refusal. Only the audit_body branch changes; ten actual new Store passes remain held.
+
+
+### DIAGNOSTIC-COMMIT-NEEDS-OWN-HANDOFF-20261125
+
+The shared checked commit correctly refused a new test-only observer commit that omitted its current HANDOFF evidence. No commit/run occurred. Add the actual isolated scope and unchanged-product/oracle facts in the same commit; never bypass the guard or infer runtime from static preparation.

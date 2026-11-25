@@ -1,3 +1,5 @@
+- 2026-11-25 | SI9 library-list fixture drift | Actual A14 archive629a: one expected-set failure, five current IMAGE libraries omitted. Add explicit names only; whole-byte inverse and other assertion ASTs held. Existing exact-set regression remains the guard; no product change or assertion weakening.
+
 # Mistakes ledger: what went wrong, what it cost, what now prevents it
 
 ## 2026-11-25 - Preserve lightweight diagnostic truth without rerunning for paperwork

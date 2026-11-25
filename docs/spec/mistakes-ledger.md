@@ -2417,3 +2417,8 @@ After the real-peer repair all four controls passed the old STALE boundary but t
 ### 2026-11-25 — Continue an authorized action after an actual synchronization lock refusal
 
 The user required an operational response to LOCK_HELD: say what is waiting and keep trying automatically while independent work continues, rather than treating a lock refusal as the end of the authorized task. The bounded continuation helper invokes the same official normal sync, saves each original result, retries only its actual lock-only refusal, and finishes at success or a distinct failure requiring analysis. It never breaks the lock or changes deletion guards. This is a current-task continuation, not another permanent scheduler; original action prerequisites remain binding.
+
+
+### 2026-11-25 — Detach parsed values with ordinary mutable fields
+
+The default-head protection origin reads and strictly parses its observation event, then scans the same included row again within the owned job. Reuse only exact supplied bytes, preserving the original strict full parser and every real outside check. PaperRiskEvent is frozen but its declared empty effects dict and fields-set are mutable: use the existing detached helper with model_copy(deep=True) on every scoped return, not a shared model. Preserve ordinary cls/Self full decoding for subclasses without authentication/refusal or donor tests. One source-proven duplicate does not mean19identical inputs or a measured speedup.

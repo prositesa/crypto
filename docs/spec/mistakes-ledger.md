@@ -2712,3 +2712,8 @@ The late-main integration helper checked only src/tests/scripts and described tw
 ### P5-PHYSICAL-AUDIT-CORRUPTION-IS-NOT-A-WRITER-PRIVILEGE-20261125
 
 The real Writer authorizer correctly refused the new audit binding test UPDATE before the intended read_events assertion. Read the existing test_audit_abort contract: damage actual stored bytes through a separate raw SQLite test handle, close it deterministically, then require the original product reader to reject the changed binding. Never weaken the authorizer or change the expected integrity error to accept fixture setup refusal. Only the audit_body branch changes; ten actual new Store passes remain held.
+
+
+### P5-E19-REAL-PROCESS-WITNESS-AND-HONEST-COVERAGE-20261125
+
+An in-process SimulatedCrash or Store-only child is not original E19 real child-Core/venue acceptance. New original fixtures keep actual parent FakeBinance/TLS/request-log outside both killed/restarted child processes, real pidfd SIGKILL, FULL/native Risk/DbJournal/OMS and physical same-file identities with no duplicate/false-not-sent oracles. Separate default PAPER scenarios assert physical concurrency/terminal/containment, not renamed unit-test calls. Five crash boundaries and isolated20/200 same-file pairs do not close missing CP4/4s/repair/filled Guard/protect-first/full campaign/switch/golden/shared-DB200/power-clock obligations; all remain explicit OPEN and no skip/xfail erases known S9 failure. New runtime is required before any credit.

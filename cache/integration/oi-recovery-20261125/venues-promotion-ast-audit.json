@@ -1,0 +1,499 @@
+{
+  "scope": "metadata-only source AST audit, not runtime acceptance",
+  "baseline_sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+  "promoted_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+  "compared_original_definitions": 174,
+  "new_definitions": [
+    "StatVFS",
+    "StatVFS.f_bavail",
+    "StatVFS.f_blocks",
+    "StatVFS.f_frsize"
+  ],
+  "constant_extractions": {
+    "BYBIT_FUNDING_PAGE": 200,
+    "BYBIT_KLINE_FIELDS": 7,
+    "HTTP_NOT_FOUND": 404,
+    "HTTP_OK": 200,
+    "HTTP_SERVER_ERROR": 500,
+    "HTTP_TOO_MANY_REQUESTS": 429,
+    "KEY_PARTS": 4,
+    "KRAKEN_FUNDING_CACHE": 2,
+    "MAX_TIMESTAMP_DIGITS": 15,
+    "MD5_BYTES": 16,
+    "MONTHS_PER_YEAR": 12,
+    "OHLC_FIELDS": 4,
+    "OKX_OI_FIELDS": 4,
+    "PARENT_CACHE_MAX": 100000,
+    "PROGRESS_EVERY_S": 120
+  },
+  "normalizations": [
+    "type annotations/casts and documentation; future annotations change introspection representation only, not used by this downloader",
+    "same-value named numeric constants",
+    "named arguments preserving existing positional ABI",
+    "Path.open/replace aliases with explicitUTF8 for ASCII PID locks",
+    "original zip truncation explicitstrictFalse",
+    "MD5 provider checksum usedforsecurityFalse; digest unchanged",
+    "private nonescaping loop-variable names",
+    "self-check HTTPSConnection module-namespace assignment",
+    "unused self-check **kwargs deletion",
+    "equivalent numeric cap comparison",
+    "tempfile standard-library import moved from selftest to module for lint"
+  ],
+  "remaining_definition_differences": {
+    "okx_funding_patch": {
+      "diff": "--- legacy\n\n+++ promoted\n\n@@ -236,7 +236,7 @@\n\n                 func=Name(id='len', ctx=Load()),\n                 args=[\n                   Name(id='ordered', ctx=Load())]),\n-              Constant(value=10)]),\n+              Constant(value=5)]),\n           body=[\n             Assign(\n               targets=[\n@@ -265,7 +265,7 @@\n\n                           upper=BinOp(\n                             left=Name(id='i', ctx=Load()),\n                             op=Add(),\n-                            right=Constant(value=10))),\n+                            right=Constant(value=5))),\n                         ctx=Load())]),\n                   Constant(value='monthly'),\n                   Name(id='begin', ctx=Load()),"
+    }
+  },
+  "remaining_module_diff": "--- legacy-module\n\n+++ promoted-module\n\n@@ -12235,7 +12235,7 @@\n\n                     func=Name(id='len', ctx=Load()),\n                     args=[\n                       Name(id='ordered', ctx=Load())]),\n-                  Constant(value=10)]),\n+                  Constant(value=5)]),\n               body=[\n                 Assign(\n                   targets=[\n@@ -12264,7 +12264,7 @@\n\n                               upper=BinOp(\n                                 left=Name(id='i', ctx=Load()),\n                                 op=Add(),\n-                                right=Constant(value=10))),\n+                                right=Constant(value=5))),\n                             ctx=Load())]),\n                       Constant(value='monthly'),\n                       Name(id='begin', ctx=Load()),",
+  "precise_suppressions": [
+    {
+      "line": 1,
+      "codes": "INP001",
+      "reason": "Standalone router payload, deployed without a package.",
+      "definition": "<module>",
+      "source": "# ruff: noqa: INP001 -- Standalone router payload, deployed without a package."
+    },
+    {
+      "line": 325,
+      "codes": "N818",
+      "reason": "Keep the deployed public exception ABI.",
+      "definition": "NoData",
+      "source": "class NoData(Exception):  # noqa: N818 -- Keep the deployed public exception ABI."
+    },
+    {
+      "line": 332,
+      "codes": "N818",
+      "reason": "Keep the deployed public exception ABI.",
+      "definition": "Blocked",
+      "source": "class Blocked(Exception):  # noqa: N818 -- Keep the deployed public exception ABI."
+    },
+    {
+      "line": 342,
+      "codes": "N818",
+      "reason": "Keep the deployed public exception ABI.",
+      "definition": "HttpStatus",
+      "source": "class HttpStatus(Exception):  # noqa: N818 -- Keep the deployed public exception ABI."
+    },
+    {
+      "line": 355,
+      "codes": "TID251",
+      "reason": "Standalone archive scheduling clock; no trading clock authority.",
+      "definition": "Clock.now",
+      "source": "return time.time()  # noqa: TID251 -- Standalone archive scheduling clock; no trading clock authority."
+    },
+    {
+      "line": 358,
+      "codes": "TID251",
+      "reason": "Standalone archive scheduling clock; no trading clock authority.",
+      "definition": "Clock.mono",
+      "source": "return time.monotonic()  # noqa: TID251 -- Standalone archive scheduling clock; no trading clock authority."
+    },
+    {
+      "line": 362,
+      "codes": "TID251",
+      "reason": "Standalone archive scheduling clock; no trading clock authority.",
+      "definition": "Clock.sleep",
+      "source": "time.sleep(seconds)  # noqa: TID251 -- Standalone archive scheduling clock; no trading clock authority."
+    },
+    {
+      "line": 526,
+      "codes": "C901, PLR0912",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "ReserveGuard.ok",
+      "source": "def ok(self) -> bool:  # noqa: C901, PLR0912 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 628,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "ReserveGuard.ok",
+      "source": "log.error(\"reserve guard: gap row not written: %s\", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 638,
+      "codes": "FBT001, FBT002",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "safe_path",
+      "source": "def safe_path(key: object, quiet: bool = False) -> Path | None:  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 795,
+      "codes": "C901, PLR0912",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "transport",
+      "source": "def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 838,
+      "codes": "TRY300",
+      "reason": "Preserve the original retry/exception scope.",
+      "definition": "transport",
+      "source": "return resp.status, got, body  # noqa: TRY300 -- Preserve the original retry/exception scope."
+    },
+    {
+      "line": 1015,
+      "codes": "FBT001, FBT002",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "Ctx.count",
+      "source": "def count(self, venue: str, nbytes: int = 0, request: bool = True) -> None:  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 1044,
+      "codes": "S311",
+      "reason": "Nonsecurity retry jitter; no secret or identifier.",
+      "definition": "backoff",
+      "source": "CLOCK.sleep(min(600.0, base * 2**attempt) * random.uniform(1.0, 1.25))  # noqa: S311 -- Nonsecurity retry jitter; no secret or identifier."
+    },
+    {
+      "line": 1141,
+      "codes": "FBT001",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "unit_key",
+      "source": "def unit_key(ds: RestDs, symbol: str, ms: int, monthly: bool) -> str:  # noqa: FBT001 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 1293,
+      "codes": "C901, PLR0911, PLR0912",
+      "reason": "Keep the original atomic archive/recovery boundary. Keep original per-outcome early returns before external effects.",
+      "definition": "rest_unit",
+      "source": "def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict[str, Any]) -> str:  # noqa: C901, PLR0911, PLR0912 -- Keep the original atomic archive/recovery boundary. Keep original per-outcome early returns before external effects."
+    },
+    {
+      "line": 1604,
+      "codes": "TRY300",
+      "reason": "Preserve the original retry/exception scope.",
+      "definition": "bybit_probe",
+      "source": "return first  # noqa: TRY300 -- Preserve the original retry/exception scope."
+    },
+    {
+      "line": 1610,
+      "codes": "C901",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "bybit_universe",
+      "source": "def bybit_universe(ctx: Ctx) -> dict[str, Any]:  # noqa: C901 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 1795,
+      "codes": "FBT001",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "okx_parse_listing",
+      "source": "def okx_parse_listing(data: dict[str, Any], dataset: str, monthly: bool) -> list[dict[str, Any]]:  # noqa: FBT001 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 1961,
+      "codes": "PLR0911",
+      "reason": "Keep original per-outcome early returns before external effects.",
+      "definition": "archive_unit",
+      "source": "def archive_unit(  # noqa: PLR0911 -- Keep original per-outcome early returns before external effects."
+    },
+    {
+      "line": 1966,
+      "codes": "FBT001, FBT002",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "archive_unit",
+      "source": "force: bool = False,  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 2296,
+      "codes": "C901, PLR0912, PLR0915",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "okx_run",
+      "source": "def okx_run(ctx: Ctx, mode: str) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 2438,
+      "codes": "PERF401",
+      "reason": "Keep original sequential external-error parsing.",
+      "definition": "kraken_error",
+      "source": "parts.append(f\"{e.get('code')}: {e.get('message')}\" if isinstance(e, dict) else str(e))  # noqa: PERF401 -- Keep original sequential external-error parsing."
+    },
+    {
+      "line": 2487,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "kraken_cap_rps",
+      "source": "log.error(\"kraken: kraken_rps_cap not written (%s); the next run is not capped\", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 2498,
+      "codes": "C901, PLR0915",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "kraken_get",
+      "source": "def kraken_get(  # noqa: C901, PLR0915 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 2503,
+      "codes": "FBT001, FBT002",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "kraken_get",
+      "source": "exact: bool = False,  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 2628,
+      "codes": "FBT001",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "kraken_candles",
+      "source": "def kraken_candles(tick: str, with_volume: bool) -> Callable[[Ctx, str, int, int], list[str]]:  # noqa: FBT001 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 2648,
+      "codes": "FBT001",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "kraken_analytics",
+      "source": "ohlc: bool,  # noqa: FBT001 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 2819,
+      "codes": "FBT001",
+      "reason": "Preserve the deployed positional flag ABI.",
+      "definition": "kraken_instruments",
+      "source": "def kraken_instruments(ctx: Ctx, expired: bool) -> list[Any]:  # noqa: FBT001 -- Preserve the deployed positional flag ABI."
+    },
+    {
+      "line": 2880,
+      "codes": "C901, PLR0912, PLR0915",
+      "reason": "Keep the original atomic archive/recovery boundary.",
+      "definition": "kraken_universe",
+      "source": "def kraken_universe(ctx: Ctx) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- Keep the original atomic archive/recovery boundary."
+    },
+    {
+      "line": 3126,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "run_venue",
+      "source": "log.error(\"%s: the venue refuses requests (%s); stopped until the next run\", venue, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 3129,
+      "codes": "TRY401",
+      "reason": "Preserve the deployed exception log fields.",
+      "definition": "run_venue",
+      "source": "log.exception(\"%s %s failed: %s: %s\", venue, mode, type(exc).__name__, exc)  # noqa: TRY401 -- Preserve the deployed exception log fields."
+    },
+    {
+      "line": 3138,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "run_venue",
+      "source": "print(line)  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3203,
+      "codes": "BLE001",
+      "reason": "Keep the original daily-loop recovery boundary.",
+      "definition": "loop",
+      "source": "except Exception as exc:  # The loop must survive a failed night.  # noqa: BLE001 -- Keep the original daily-loop recovery boundary."
+    },
+    {
+      "line": 3204,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "loop",
+      "source": "log.error(\"sync failed: %s: %s\", type(exc).__name__, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 3244,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "main",
+      "source": "log.error(\"another venues loop runs; exiting\")  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 3245,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "main",
+      "source": "print(\"another venues loop runs (it holds .venues-loop.lock)\")  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3256,
+      "codes": "TRY400",
+      "reason": "Preserve the deployed single-line error log contract.",
+      "definition": "main",
+      "source": "log.error(  # noqa: TRY400 -- Preserve the deployed single-line error log contract."
+    },
+    {
+      "line": 3259,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "main",
+      "source": "print(  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3266,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "main",
+      "source": "print(  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3317,
+      "codes": "ARG002",
+      "reason": "Keep the original transport callback ABI.",
+      "definition": "_SelftestNet.__call__",
+      "source": "method: str,  # noqa: ARG002 -- Keep the original transport callback ABI."
+    },
+    {
+      "line": 3319,
+      "codes": "ARG002",
+      "reason": "Keep the original transport callback ABI.",
+      "definition": "_SelftestNet.__call__",
+      "source": "headers: dict[str, Any],  # noqa: ARG002 -- Keep the original transport callback ABI."
+    },
+    {
+      "line": 3320,
+      "codes": "ARG002",
+      "reason": "Keep the original transport callback ABI.",
+      "definition": "_SelftestNet.__call__",
+      "source": "timeout: float,  # noqa: ARG002 -- Keep the original transport callback ABI."
+    },
+    {
+      "line": 3321,
+      "codes": "ARG002",
+      "reason": "Keep the original transport callback ABI.",
+      "definition": "_SelftestNet.__call__",
+      "source": "sink: Callable[[bytes], None] | None = None,  # noqa: ARG002 -- Keep the original transport callback ABI."
+    },
+    {
+      "line": 3341,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_plenty",
+      "source": "def _plenty(path: Path) -> StatVFS:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3348,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_constants",
+      "source": "def _st_constants(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3355,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_constants",
+      "source": "and KRAKEN_STOP_AFTER == 2  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3356,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_constants",
+      "source": "and KRAKEN_BAN_S == 600.0  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3380,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_safe_path",
+      "source": "def _st_safe_path(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3394,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_command_line",
+      "source": "def _st_command_line(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3413,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_shapes",
+      "source": "def _st_shapes(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3528,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_units",
+      "source": "_need(len(net.urls) == 2, \"more_candles not followed\")  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3569,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_strike",
+      "source": "_need(len(net.urls) == 2, f\"{len(net.urls)} requests for two refusals\")  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3585,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_cap_written",
+      "source": "_need(state.get(\"liq1m_from\") == 1_791_331_200_000, \"the state's other keys lost\")  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3592,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_later_run",
+      "source": "def _st_later_run(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3600,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_later_run",
+      "source": "Ctx().kraken.pacer.gap == 0.5,  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3610,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_pid",
+      "source": "def _st_pid(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3666,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_reserve.disk",
+      "source": "def disk(path: Path) -> StatVFS:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3714,
+      "codes": "ARG001",
+      "reason": "Uniform embedded self-check callback ABI.",
+      "definition": "_st_unit_file",
+      "source": "def _st_unit_file(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI."
+    },
+    {
+      "line": 3733,
+      "codes": "PLR2004",
+      "reason": "Independent literal self-check contract.",
+      "definition": "_st_unit_file",
+      "source": "_need((ledger.get(row[\"key\"]) or {}).get(\"rows\") == 3, \"unit not recorded\")  # noqa: PLR2004 -- Independent literal self-check contract."
+    },
+    {
+      "line": 3837,
+      "codes": "BLE001",
+      "reason": "a broken check is a FAIL line, never a crash",
+      "definition": "selftest",
+      "source": "except (Exception, SystemExit) as exc:  # noqa: BLE001 - a broken check is a FAIL line, never a crash"
+    },
+    {
+      "line": 3855,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "selftest",
+      "source": "print(f\"{'PASS' if ok else 'FAIL'}  {name}\")  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3857,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "selftest",
+      "source": "print(f\"      {detail}\")  # noqa: T201 -- Standalone CLI/self-check output."
+    },
+    {
+      "line": 3862,
+      "codes": "T201",
+      "reason": "Standalone CLI/self-check output.",
+      "definition": "selftest",
+      "source": "print(  # noqa: T201 -- Standalone CLI/self-check output."
+    }
+  ],
+  "runtime_qualification": "pending official Linux, unchanged functional oracles"
+}

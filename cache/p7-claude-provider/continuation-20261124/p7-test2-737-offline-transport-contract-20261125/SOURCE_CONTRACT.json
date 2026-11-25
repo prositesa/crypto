@@ -1,0 +1,134 @@
+{
+  "format": "p7.test2.737.offline-transport-contract.v1",
+  "created_utc": "2026-11-25T08:15:24.149364+00:00",
+  "source_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+  "gate_git_object_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+  "gate_path": "scripts/linux_gate.py",
+  "selected_functions_same_AST_as_canonical": [
+    "ssh_argv",
+    "remote_command",
+    "target_command",
+    "target_answer_problems",
+    "_router_process",
+    "RouterLink",
+    "check_target"
+  ],
+  "source737_anchors": {
+    "ssh_argv": {
+      "start": 3908,
+      "end": 3913
+    },
+    "remote_command": {
+      "start": 3925,
+      "end": 3928
+    },
+    "target_command": {
+      "start": 3931,
+      "end": 3938
+    },
+    "target_answer_problems": {
+      "start": 3941,
+      "end": 3953
+    },
+    "_router_process": {
+      "start": 5931,
+      "end": 5975
+    },
+    "RouterLink": {
+      "start": 5979,
+      "end": 6005
+    },
+    "check_target": {
+      "start": 6101,
+      "end": 6111
+    }
+  },
+  "capture": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-ttl-held-custody-20261125\\capture_once.py",
+    "sha256": "5d2522c25fee7ebf3f22bf3c09327ea35d869788935ae36574f98f306230f5da",
+    "native_probe_sha256": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+    "actual_sequential_call_order": [
+      {
+        "receiver": "gate",
+        "call": "check_target",
+        "line": 137
+      },
+      {
+        "receiver": "link",
+        "call": "remote",
+        "line": 138
+      }
+    ],
+    "first_call": "original check_target via RouterLink.remote(target_command), subprocess.run branch, returns None after validating marker",
+    "second_call": "RouterLink.remote(exec original fixed Python public observer), Popen/log branch",
+    "timing": "source clock brackets both calls, not per-check remote PID lifetime"
+  },
+  "transport_protocol": {
+    "target_reply_fields": [
+      "marker",
+      "hostname",
+      "login uid",
+      "protected paths present"
+    ],
+    "target_reply_has_remote_pid_ppid_sid_start": false,
+    "RouterLink_remote_return": [
+      "exit code",
+      "stdout/stderr text"
+    ],
+    "router_process_exports_remote_session_or_pid": false,
+    "target_check_local_process_id_exported": false,
+    "two_local_OpenSSH_invocations": true,
+    "two_distinct_TCP_or_server_sessions_proven": false,
+    "multiplexing_effective_options": "NOT READ; not forced by source SSH_OPTIONS, unnecessary to establish missing numeric association",
+    "specific_sshd_monitor_or_session_process_classes": "NOT ASSOCIATED by these source/protocol records"
+  },
+  "source_requested_command_classes": [
+    "local OpenSSH client invocation",
+    "first remote command uses shell syntax and uname/id substitutions",
+    "second remote command requests exec of fixed Python observer"
+  ],
+  "P7_facts_from_Root_not_new_target_read": {
+    "unknown": [
+      {
+        "pid": 6394,
+        "ppid": 69,
+        "sid": 6394,
+        "start_ticks": 32675876
+      },
+      {
+        "pid": 6396,
+        "ppid": 6394,
+        "sid": 6394,
+        "start_ticks": 32675885
+      }
+    ],
+    "observer": {
+      "pid": 6403,
+      "start_ticks": 32675900,
+      "ancestry_pids": [
+        6402,
+        6400,
+        69,
+        1
+      ]
+    },
+    "association": "UNKNOWN; common ancestor69/session shape/order does not bind unknown rows to first check"
+  },
+  "minimal_next_fact": {
+    "preferred_if_available": "existing authorized fresh guard proves the exact (pid,start_ticks) tuples naturally exited; no ownership inference or new probe by this audit",
+    "if_same_birth_unknown_still_live": "an actual numeric witness emitted from the first check itself: self(pid,ppid,pgid,sid,start_ticks) and its rechecked numeric ancestry, containing exact6394/32675876 and6396/32675885 if they really belong to that execution",
+    "witness_limit": "if those exact tuples are not the check self/ancestors, no association; this is case DATA, never a blanket Root/SSH exemption or cleanup permission",
+    "historic_limit": "without an existing same-check witness, a later different check cannot retroactively prove ownership of these old numeric rows"
+  },
+  "P6_case": "separate facts; no5645 row or birth copied into P7",
+  "scope_guards": {
+    "router_network": false,
+    "ssh_G": false,
+    "SSH_docs_needed_or_used": false,
+    "signals": false,
+    "source_edits": false,
+    "private_proc_argv_env_exe_fdtarget_reads": false,
+    "whitelist_exemption_new_GateCLI_controller_harness": false,
+    "P7_target": "HELD"
+  }
+}

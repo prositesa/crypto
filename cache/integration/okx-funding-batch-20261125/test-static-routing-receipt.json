@@ -1,0 +1,51 @@
+{
+  "schema": "okx-funding-test-routing-static-v1",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125",
+  "inputs": [
+    {
+      "path": "deploy/router/venues.py",
+      "bytes": 146564,
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0"
+    },
+    {
+      "path": "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "bytes": 15351,
+      "sha256": "e8da9b3cd65d35f1a46133df66c4812c3f285830ff436cbba410df6af8ca2172"
+    }
+  ],
+  "measured_failure": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-OKX-FUNDING-DB7782-X86/diagnostic.stdout.txt",
+    "sha256": "bc407f033c9d3780b0b1ee579b58be88e300c349419f3fae325ea68f10169930",
+    "cause": "stdlib HTTPSConnection two-argument super resolved globally patched HTTPSConnection factory; connection failed before API request"
+  },
+  "change": "Only venues.http.client namespace copied from original stdlib attributes with local HTTPSConnection factory override. Global stdlib module and all functional oracles unchanged.",
+  "checks": [
+    {
+      "tool": "ruff",
+      "version": "0.16.10",
+      "command": "check --no-cache deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "b2df8e",
+      "stdout": "All checks passed!"
+    },
+    {
+      "tool": "ruff",
+      "version": "0.16.10",
+      "command": "format --check --no-cache deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "ff0a55",
+      "stdout": "2 files already formatted"
+    },
+    {
+      "tool": "mypy",
+      "version": "2.4.0",
+      "command": "--no-incremental --cache-dir C:/Users/NSDAA/CRYPTO/.cache/integration/okx-funding-batch-20261125/mypy-tests deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "63d2f8",
+      "stdout": "Success: no issues found in 2 source files"
+    }
+  ],
+  "product_tests_run": false,
+  "linux_qualification": "NOT_RUN_BY_THIS_AGENT",
+  "commit_created": false
+}

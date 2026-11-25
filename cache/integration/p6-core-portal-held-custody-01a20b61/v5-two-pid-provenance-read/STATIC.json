@@ -1,0 +1,52 @@
+{
+  "status": "STATIC_GREEN",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\capture_once.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\capture_once.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v5-two-pid-provenance-read\\capture_once.py"
+      ]
+    }
+  ],
+  "files": {
+    "native_readonly_probe.py": "96e21169cfb1418945243c0a53e3b3b56c677833d8cda97ca67e643d6d1d96d8",
+    "capture_once.py": "109fa5080a02771c133d6a884db0f99ac12d813495c7ba31e332181773498f8f"
+  },
+  "runtime_PLAN_or_SSH": false
+}

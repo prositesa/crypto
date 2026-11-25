@@ -1,0 +1,45 @@
+{
+  "status": "READ_ONLY_TWO_FIXED_PID_PROVENANCE_STATIC2_LINUX_PRIMITIVE1_GREEN_SAME_REVIEW_AND_ROOT_ONE_READ_PENDING",
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test",
+  "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "dev": 19,
+  "ino": 23074372,
+  "label": "READ-P6-TWO-PID-PROVENANCE-E694-20261125",
+  "native_program_sha256": "f89d1ca87d582cae4f8b7e5585eb58afda921c3d3ec466866dd56ad9481fcbff",
+  "native_program_bytes": 41982,
+  "original_transport_chars": 13991,
+  "files": {
+    "native_readonly_probe.py": "96e21169cfb1418945243c0a53e3b3b56c677833d8cda97ca67e643d6d1d96d8",
+    "capture_once.py": "109fa5080a02771c133d6a884db0f99ac12d813495c7ba31e332181773498f8f",
+    "socket_selfcheck.py": "4da70e85a9869c8933b878cb84ffc4e9944ffa294f0cfd08cffd3db663eb949e"
+  },
+  "failed_result_sha256": "58b790ec63eff95840bdbae0188377d89a0213ccd47203eb90fda9b3bbec9e2e",
+  "fixed_process_scope": [
+    {
+      "pid": 5645,
+      "expected_birth": 32703047,
+      "mismatch": "Noexe/socketreadifdifferentbirth"
+    },
+    {
+      "pid": 69,
+      "fresh_birth": "Observednotassumedprior1952192"
+    }
+  ],
+  "new_fact_fields": "Exe link andhelddev/ino/type; sameobserver+targetnetns; stableFDsocketinodes +tcp/tcp6 local22/22022/state only; noownership/admission",
+  "privacy": "TwofixedPIDs exe_link mayrevealbinaryfilesystemlocation only. Noexecontent/argv/env/cwd/privateFDtargets/key/log/socketpayload orpeeraddress read/output. FD O_PATH+fstat(typefirst), neverreadlinkANYFD; /proc/netaddressesdiscarded.",
+  "flock_state": "UNOBSERVED_NOT_TAKEN",
+  "original2s_profile_boot_namespace_source_Clock_archive_kept": true,
+  "source_delta_sha256": "8c370da8cb48fe15f22f479b3ff80b6cac5a2114c0aaa5eca2a5e2d12a44b4ed",
+  "static_sha256": "234396e74190ac1e79b1906abd0d71d2d6df6e8afb493b3a2146965a4bb87d13",
+  "socket_control_static_sha256": "93595fec739831983a4d63bd3c6ac9b0091a3881b44147c1c799bde64f344bc6",
+  "control_result_sha256": "4f2f86ff2031627b3675496c7018b35cc250d3227dde9249bb133bf110c28048",
+  "control_archive_sha256": "deb67e9dc21a108286353e051e1781ec4a7353dd7448f55edf19f60c932f8400",
+  "control_scope": "ONEgenuineownUIDforeignchildSocket/O_PATH/inetassociation, notnativeRoot/ownership/phase",
+  "original13_pidfd_FD_archive_reused": "2dfc5d1d6f6b67ac04aff74446827a7d32bc3218ec508b7cf0269913e70eda0c",
+  "no13_28_7_2_replay": true,
+  "on_denied_changed_missing_or_unstable": "UNKNOWNoractualrefusalpreserved; neverinferzero/owned/infra",
+  "remote_or_effect_executed": false,
+  "Root_ONE_read_grant_pending": true,
+  "cleanup_kill_capschange_RouterOS_or_native_granted": false
+}

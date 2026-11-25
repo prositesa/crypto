@@ -1,0 +1,61 @@
+{
+  "label": "DIAG-P5-HD-cf152a-B",
+  "head": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+    "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "started_utc": "2026-11-25T08:42:18.228718+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 342044,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 80.6,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 31.3,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+            "kind": "failed",
+            "fingerprint": "85fb103f09dc32391774afcb00cf197ac10f47fb6ea06975aab43c551478c092",
+            "lines": [
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+              "E   PAPER_PRIMARY_DELIVERY_QUERY_RETIREMENT: NativePaperFinancialUnavailableError",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+              "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...da61e0a6a084b0190ace\"}'}, input_type=dict]",
+              "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

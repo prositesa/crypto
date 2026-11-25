@@ -1,0 +1,68 @@
+{
+  "head": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "base": "76bcee2c7f081e849f8bc66247e1505c9fa92fee",
+  "only_three_source_paths_tests_scripts_held": true,
+  "no_product_imports_tests_or_runtime": true,
+  "paths": {
+    "src/trader/store/repos/paper.py": {
+      "sha256": "231641be2d87b3b7de9e5361edb36c79736b6fa26cc0f1009cd9ef3a7c99980b",
+      "base_sha256": "7ad64958ce7546375c267d21f01145fd6cfea853162d46ec8ac2bae28725985b",
+      "changed_or_added_defs": [
+        "PaperRepository",
+        "PaperRepository.__init__",
+        "PaperRepository._consume",
+        "PaperRepository._index_protection_history",
+        "PaperRepository._protection_history_at",
+        "PaperRepository._reset"
+      ]
+    },
+    "src/trader/store/repos/paper_protection.py": {
+      "sha256": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+      "base_sha256": "3f5430e985ff200364d168b57d06c4409927548d014a5829d2f9eefaf24c1f95",
+      "changed_or_added_defs": [
+        "_ProtectionHistory",
+        "_fold_protection_history",
+        "_protection_origin_at"
+      ]
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "b3ac8464ab71b6ac94d4293b9556af885bcbc7d5f11ad42cff18f47f98545158",
+      "base_sha256": "d7cfd90efe7fc57c68f8f8874ba2035baa37b0c0b94137c75012a31f8fde951a",
+      "changed_or_added_defs": [
+        "NativePaperFinancialSource",
+        "NativePaperFinancialSource._join_primary_query_lifecycle",
+        "NativePaperFinancialSource._observe_reception",
+        "NativePaperFinancialSource._primary_admit_s9",
+        "NativePaperFinancialSource._primary_delivery_query_stage",
+        "NativePaperFinancialSource._primary_lifecycle",
+        "NativePaperFinancialSource._quiesce_primary_stage",
+        "NativePaperFinancialSource._require_primary_read_loan",
+        "NativePaperFinancialSource._verify_protected_primary_delivery",
+        "NativePaperFinancialSource.close",
+        "NativePaperFinancialSource.finish_primary_stage",
+        "NativePaperFinancialSource.primary_read_loan",
+        "NativePaperFinancialSource.primary_stage_active",
+        "_RuntimeBinding",
+        "_primary_query_busy",
+        "_primary_query_lifecycles"
+      ]
+    }
+  },
+  "original_full_scan_and_all_remaining_origin_predicates_AST_held": true,
+  "original_startup_opener_query_producer_and_retirement_methods_AST_held": [
+    "open_primary_stage",
+    "_open_primary_stage_owned",
+    "verify_primary_stage_key",
+    "_read_primary_key_owned",
+    "_write_primary_key_owned",
+    "_finish_primary_key_owned",
+    "_primary_key_current",
+    "_primary_key_boot",
+    "primary_observation_capture",
+    "_complete_primary_observed",
+    "_run_market",
+    "_run_economic"
+  ],
+  "original_S9_admission_terminal_transfer_tail_AST_held": true,
+  "status": "IMMUTABLE_SOURCE_AST_HASH_INSPECTION_ONLY"
+}

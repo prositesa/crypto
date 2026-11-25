@@ -1,0 +1,110 @@
+[
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 6,
+      "row": 247
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\n        \"https://static\\\\.okx\\\\.com/cdn/okex/traderecords/(?:candlesticks|sw\"\n        \"aprates)/(?:daily|monthly)/\\\\d{6,8}/([A-Za-z0-9._-]+)(?:\\\\?v=\\\\d{1,6\"\n        \"})?\"\n    ",
+          "end_location": {
+            "column": 6,
+            "row": 247
+          },
+          "location": {
+            "column": 5,
+            "row": 243
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 5,
+      "row": 243
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 243,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 25,
+      "row": 3205
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 3205
+    },
+    "message": "Do not catch blind exception: `Exception`",
+    "name": "blind-except",
+    "noqa_row": 3205,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 42,
+      "row": 3602
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 3602
+    },
+    "message": "Magic value used in comparison, consider replacing `0.5` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 3602,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 88,
+      "row": 3603
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 132,
+            "row": 3603
+          },
+          "location": {
+            "column": 71,
+            "row": 3603
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 73,
+      "row": 3603
+    },
+    "message": "Unused `noqa` directive (unused: `PLR2004`)",
+    "name": "unused-noqa",
+    "noqa_row": 3603,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  }
+]

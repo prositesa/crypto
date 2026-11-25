@@ -1,0 +1,47 @@
+banned-api: `datetime.datetime.now` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\prepare_packet.py:83:19
+   |
+81 |         )
+82 |     ):
+83 |         started = datetime.now(UTC).isoformat()
+   |                   ^^^^^^^^^^^^
+84 |         result = subprocess.run(argv, cwd=C, capture_output=True, check=False, timeout=60)
+85 |         ended = datetime.now(UTC).isoformat()
+   |
+
+banned-api: `datetime.datetime.now` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\prepare_packet.py:85:17
+   |
+83 |         started = datetime.now(UTC).isoformat()
+84 |         result = subprocess.run(argv, cwd=C, capture_output=True, check=False, timeout=60)
+85 |         ended = datetime.now(UTC).isoformat()
+   |                 ^^^^^^^^^^^^
+86 |         log = output / f"check-{index + 1}.txt"
+87 |         log.write_bytes(result.stdout + b"\nSTDERR\n" + result.stderr)
+   |
+
+banned-api: `datetime.datetime.now` is banned: Read the host clock only in trader_domain.clock; take a Clock instead.
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\prepare_packet.py:160:29
+    |
+158 |         {
+159 |             "format": "p7.fixed-failed-ttl-staging-disposition.preparation.v1",
+160 |             "recorded_utc": datetime.now(UTC).isoformat(),
+    |                             ^^^^^^^^^^^^
+161 |             "source_head": host.HEAD,
+162 |             "source": str(host.SOURCE),
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-ttl-disposition-20261125\prepare_packet.py:178:101
+    |
+176 |             "fresh_root_and_kernel_guard_after_namespace_entries_retained": True,
+177 |             "postdelete_kernel_guard_timing_on_native": "UNRUN_NO_NETWORK_OR_EFFECT_PERMISSION",
+178 |             "current_DATA_hash_and_unknown_ROOT_natural_exit": "MUST_BE_FRESH_AT_EFFECT_NOT_INFERRED",
+    |                                                                                                     ^^
+179 |             "prefix_or_DATA_effects": False,
+180 |             "real_effect_executed": False,
+    |
+
+Found 4 errors.
+
+STDERR

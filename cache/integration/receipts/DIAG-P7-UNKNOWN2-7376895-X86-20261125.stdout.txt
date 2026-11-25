@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+test_literal_both_fixed_unknown_pids_explicitly_absent (__main__.PreviousUnknownControls.test_literal_both_fixed_unknown_pids_explicitly_absent) ... ok
+test_literal_either_fixed_unknown_present_refuses_numeric_facts (__main__.PreviousUnknownControls.test_literal_either_fixed_unknown_present_refuses_numeric_facts) ... {"scope": "OWN_TEMP_FD_EFFECTS_AND_LITERAL_ROOT_PROJECTION_NOT_NATIVE_DISPOSITION", "actual_uid": 1000, "literal_Root_rows_are_not_OS_capture": true, "incident_target_or_capture_or_native_open_called": false}
+ok
+test_literal_either_fixed_unknown_unobserved_remains_hold (__main__.PreviousUnknownControls.test_literal_either_fixed_unknown_unobserved_remains_hold) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T08:34:07.805686+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62096, "steps": {"snapshot": {"exit": 0, "seconds": 99.6, "tail": "{\"files\": 2890, \"directories\": 213, \"skipped\": 0}", "files": 2890, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "run": {"exit": 0, "seconds": 0.4, "tail": ""}}}
+GREEN DIAG-P7-UNKNOWN2-7376895-X86-20261125: run

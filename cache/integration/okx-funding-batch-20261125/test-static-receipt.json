@@ -1,0 +1,45 @@
+{
+  "schema": "okx-funding-test-static-v1",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125",
+  "inputs": [
+    {
+      "path": "deploy/router/venues.py",
+      "bytes": 146564,
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0"
+    },
+    {
+      "path": "tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "bytes": 15077,
+      "sha256": "98db160994425785b903850e99d34be6317105e5d3e1455a92d094ca3707aa7a"
+    }
+  ],
+  "checks": [
+    {
+      "tool": "ruff",
+      "version": "0.16.10",
+      "command": "check --no-cache deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "5924b1",
+      "stdout": "All checks passed!"
+    },
+    {
+      "tool": "ruff",
+      "version": "0.16.10",
+      "command": "format --check --no-cache deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "0977ed",
+      "stdout": "2 files already formatted"
+    },
+    {
+      "tool": "mypy",
+      "version": "2.4.0",
+      "command": "--no-incremental --cache-dir C:/Users/NSDAA/CRYPTO/.cache/integration/okx-funding-batch-20261125/mypy-tests deploy/router/venues.py tests/unit/scaffold/test_venues_okx_funding_patch.py",
+      "exit_code": 0,
+      "observed_chunk": "2ba699",
+      "stdout": "Success: no issues found in 2 source files"
+    }
+  ],
+  "product_tests_run": false,
+  "linux_qualification": "NOT_RUN_BY_THIS_AGENT",
+  "commit_created": false
+}

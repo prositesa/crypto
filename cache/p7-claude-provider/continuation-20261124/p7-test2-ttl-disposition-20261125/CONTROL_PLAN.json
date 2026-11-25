@@ -1,40 +1,51 @@
 {
-  "status": "PREPARED_UNRUN_LINUX_ONLY",
-  "scope": "Own TemporaryDirectory/real FDs/timer effects plus literal numeric Root projection controls; no native/profile/incident effects",
-  "files_written_by_helper": [
-    "disposition_selfcheck.py",
-    "CONTROL_PLAN.json"
-  ],
-  "unchanged_namespace_input": "P6 v4-r3 namespace_mechanics.py ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
-  "expected_controls": {
-    "real_FS_FD_timer": 4,
-    "literal_Root_projection_not_OS_positive": 5
-  },
-  "interfaces": {
-    "process_projection": "processes, ancestry_before, ancestry_after, unobserved -> pre_case list; DispositionRefusedError.facts closed pid/start_ticks/ppid/pgid/session/uid/reason/state",
-    "namespace": "capture/remove_entries on ownuid+gid+helddirectory; actual timeout callback",
-    "native_capture_or_disposition_constructor": "NEVER called"
-  },
-  "ownership": "Helper writes only these two files; parent owns source and original Linux execution/static/review workflow",
-  "not_executed": [
-    "Linux controls",
-    "native or Root capture",
-    "SSH/network",
-    "real incident disposition"
-  ],
-  "no_source_sharedtool_main_sync_review": true,
-  "source_sha256": "2fc53e24d36e3c27c3b4b112d001e7703d5b5202f1e7991fb9946447e4cb54c7",
-  "AST_Ruff_format": "GREEN",
-  "first_static_issue": "Ruff T201 on metadata print; corrected to sys.stdout.write/flush without waiver",
-  "test_methods": [
-    "test_actual_expired_timer_refuses_before_any_delete",
-    "test_actual_own_tree_removed_but_marker_retained",
-    "test_literal_original_case_group_or_actor_is_never_exempt",
-    "test_literal_pre_case_root_means_only_pre_case_not_infrastructure",
-    "test_literal_same_pid_changed_birth_is_not_observer_exemption",
-    "test_literal_unknown_new_root_refuses_with_closed_numeric_facts",
-    "test_literal_unstable_or_unknown_ancestry_remains_hold",
-    "test_real_parent_swap_at_effect_boundary_preserves_both_trees",
-    "test_real_replaced_leaf_refuses_before_any_delete"
-  ]
+ "status": "ORIGINAL9_GREEN_REUSED_BY_AST_CHANGED_UNKNOWN3_ACTUAL_GREEN",
+ "scope": "Own TemporaryDirectory/real FDs/timer effects plus literal numeric Root projection controls; no native/profile/incident effects",
+ "files_written_by_helper": [
+  "disposition_selfcheck.py",
+  "CONTROL_PLAN.json"
+ ],
+ "unchanged_namespace_input": "P6 v4-r3 namespace_mechanics.py ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+ "expected_controls": {
+  "real_FS_FD_timer": 4,
+  "literal_Root_projection_not_OS_positive": 5,
+  "literal_fixed_unknown_pairs_not_OS_positive": 3
+ },
+ "interfaces": {
+  "process_projection": "processes, ancestry_before, ancestry_after, unobserved -> pre_case list; DispositionRefusedError.facts closed pid/start_ticks/ppid/pgid/session/uid/reason/state",
+  "namespace": "capture/remove_entries on ownuid+gid+helddirectory; actual timeout callback",
+  "native_capture_or_disposition_constructor": "NEVER called"
+ },
+ "ownership": "SOLE CACHE writer p7_finish_disposition; Root owns SAME review/effects/coordination",
+ "not_executed": [
+  "native or Root capture",
+  "SSH/network",
+  "real incident disposition",
+  "native kernel_guard timing after2s deadline"
+ ],
+ "no_source_sharedtool_main_sync_review": true,
+ "source_sha256": "47cda0db628ba6b81425757b151f76510909e824b16159931382547817dd55e5",
+ "AST_Ruff_format": "GREEN",
+ "first_static_issue": "Ruff T201 on metadata print; corrected to sys.stdout.write/flush without waiver",
+ "test_methods": [
+  "test_actual_expired_timer_refuses_before_any_delete",
+  "test_actual_own_tree_removed_but_marker_retained",
+  "test_literal_original_case_group_or_actor_is_never_exempt",
+  "test_literal_pre_case_root_means_only_pre_case_not_infrastructure",
+  "test_literal_same_pid_changed_birth_is_not_observer_exemption",
+  "test_literal_unknown_new_root_refuses_with_closed_numeric_facts",
+  "test_literal_unstable_or_unknown_ancestry_remains_hold",
+  "test_real_parent_swap_at_effect_boundary_preserves_both_trees",
+  "test_real_replaced_leaf_refuses_before_any_delete"
+ ],
+ "original9_source_sha256": "98bc73944eb8755c436db337ed66d054cbb20d1e5a106fe17d06cb69a75572c2",
+ "changed_control_option": "--unknown-root-only",
+ "new_control_methods": [
+  "test_literal_both_fixed_unknown_pids_explicitly_absent",
+  "test_literal_either_fixed_unknown_present_refuses_numeric_facts",
+  "test_literal_either_fixed_unknown_unobserved_remains_hold"
+ ],
+ "Linux9_reuse_proof": "LINUX9_APPLICABILITY.json",
+ "new_source_core": "7583f127394bc6edd204e903a9720acf3233d9242c044b80ca8b59249c71ba07",
+ "changed_control_result_sha256": "60b38e4ad61d54a9fe3b11ff1b340b61b3095a076254d3509bc52dcf535cc50a"
 }

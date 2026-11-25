@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-HD-cf152a-NEW4",
+  "head": "cf152a666254f2d51489c06dfbedaf1c640097a9",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T08:42:18.519802+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 337780,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 80.3,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 107.6,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

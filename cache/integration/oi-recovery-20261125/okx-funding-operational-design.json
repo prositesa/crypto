@@ -1,0 +1,89 @@
+{
+  "scope": "READONLY operational design, no execution/restart/deploy performed",
+  "sources": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\venues.py",
+      "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\restart-venues.sh",
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\venues\\start-venues.sh",
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac"
+    }
+  ],
+  "actual_deployed_source_matches_cache": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+  "loop_behavior": "sync() executes in the same long-lived loop process; no child/reimport; replacing source alone does not update loaded function",
+  "writer_boundary": "main fetch/sync takes .venues.lock before run_venues; venue threads t.join before normal return; ThreadPoolExecutor context exits before run_rest ledger compaction/return; loop unlocks .venues.lock only after sync returns",
+  "signal_behavior": "No signal handler or subprocess creation in venues.py. Existing restart sends SIGTERM (default process termination includes all native threads), then polls lifetime locks. It does not prove pidfd physical join; do not label lock-free evidence as physical join. Exceptional thread-start/join interruption is not protected by a separate bounded session join in legacy code.",
+  "original_restart_behavior": "Resolves both actual .venues.lock and .venues-loop.lock, scans /proc fd holders and checks script argv, sendsTERM, waits up to30s default for both locks free, starts originalstart-venues; verifies newloop PIDline/openFD within10s default; old-file group rollback on start failure. No author change recommended absent an actual activation failure.",
+  "fresh_before_effects": "Observe only exact2knownlockfiles and their PIDlines/actualUID/argv/session/FDinode+FLOCK; do not reuse historical86/88 or infer absence/refusal as free. Root official tool owns deployment/restart after all4GREEN and exactmergedsource.",
+  "immediate_original_cli": {
+    "argv": [
+      "timeout",
+      "-k",
+      "2",
+      "1800",
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "fetch",
+      "okx"
+    ],
+    "meaning": "Existing targeted fetch uses latest verified manifests plus monthly funding gaplisting; same .venues.lock prevents overlap with daily loop. No new command/API/wrapper needed.",
+    "deadline": "Proposed explicit30min TERM then2sKILL bound, not measured completion guarantee. DefaultSIGTERM preserves old committed atomic files; incomplete temp/part may remain for original retry. Exit124 or missing finished line means repair pending, not success.",
+    "internal_budget": "SYNC_BUDGET_S20h applies only mode sync; fetch has no internal time budget. fetch does preserve per-callHTTP30stimeouts, retries/backoff, rate pacing, reserve guard, immutable-file/ledger recovery.",
+    "first_observed_cost": "Previous failed patch reached first50025 about64s after syncstart; this is not a full-repair duration or measured bandwidth estimate."
+  },
+  "configured_schedule": "16:00UTC daily, current three complete markers prevent automatic initialfetch; restart starts freshloop, not immediatefetch",
+  "existing_manifest": {
+    "source": "cache/venues/venues.py",
+    "destination": "/data/archive/venues.py",
+    "test": [
+      "{python}",
+      "-I",
+      "../sync-router/docker_unittest.py"
+    ],
+    "test_cwd": "cache/venues",
+    "after": [
+      "/data/recorder/venv/bin/python",
+      "-I",
+      "/data/archive/venues.py",
+      "--selftest"
+    ],
+    "restart": [
+      "sh",
+      "/data/archive/restart-venues.sh"
+    ],
+    "candidate_followups": "Root must update source binding and actualtestscope; old cachetest asserts[10,2]. Existing after selftest is an embeddedproductcheck, while production-test ban applies; prefer metadata-only syntax/byte check through official after argv and run selftest in official Linuxqualification, with exact workflow review. Current CLI has no metadata-only --help0 mode."
+  },
+  "excerpts": {
+    "run_rest": {
+      "line": 1019,
+      "text": "def run_rest(ctx: Ctx, ds: RestDs, rows: list[dict], workers: int) -> dict[str, int]:\n    ledger = Ledger(ds.venue, ds.name)\n    counts: dict[str, int] = {}\n    began = last_note = CLOCK.mono()\n    try:\n        with ThreadPoolExecutor(max(1, workers)) as pool:\n            for i, result in enumerate(pool.map(lambda r: rest_unit(ctx, ds, ledger, r), rows), 1):\n                tally(counts, result)\n                if i == len(rows) or CLOCK.mono() - last_note > 120:\n                    last_note = CLOCK.mono()\n                    log.info(\"%s %s: %d/%d files %s, %d requests, %.0f s\", ds.venue, ds.name, i, len(rows), counts, ctx.requests.get(ds.venue, 0), last_note - began)\n    finally:\n        if ds.daily_units:\n            drop_sealed_dailies(ledger)\n        ledger.compact()\n    if counts.get(\"blocked\"):\n        raise Blocked(f\"{ds.venue} {ds.name}: {counts['blocked']} files not fetched\")\n    return counts"
+    },
+    "run_venue": {
+      "line": 2234,
+      "text": "def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:\n    \"\"\"One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure (then\n    manifests/<venue>.complete is written). Errors are logged, never raised: the other venues go on. A sync\n    takes no new file after SYNC_BUDGET_S; a list or fetch has no budget.\"\"\"\n    began = CLOCK.mono()\n    if mode == \"sync\":\n        with ctx.lock:\n            ctx.deadlines[venue] = began + SYNC_BUDGET_S\n    try:\n        counts = VENUE_RUNS[venue](ctx, mode)\n    except Blocked as exc:\n        log.error(\"%s: the venue refuses requests (%s); stopped until the next run\", venue, exc)\n        return False\n    except Exception as exc:  # noqa: BLE001 - one venue's failure must not stop the other or the loop\n        log.exception(\"%s %s failed: %s: %s\", venue, mode, type(exc).__name__, exc)\n        return False\n    if mode == \"list\":\n        for name, summary in counts.items():\n            line = f\"{venue} {name}: {json.dumps(summary, sort_keys=True) if summary else 'no summary'}\"\n            log.info(line)\n            print(line)\n        return True\n    bad = {name: {k: v for k, v in c.items() if k not in GOOD} for name, c in counts.items()}\n    bad = {name: c for name, c in bad.items() if c}\n    log.info(\n        \"%s %s finished in %.0f s: %s; %d requests, %.2f GB\", venue, mode, CLOCK.mono() - began, counts,\n        ctx.requests.get(venue, 0), ctx.bytes.get(venue, 0) / 1e9,\n    )\n    if bad:\n        log.warning(\"%s %s: not complete: %s (tried again next run)\", venue, mode, bad)\n        return False\n    if not complete_mark(venue).exists():\n        write_atomic(complete_mark(venue), f\"{utc_now()} {json.dumps(counts, sort_keys=True)}\\n\".encode())\n        log.info(\"%s: complete (%s)\", venue, complete_mark(venue).name)\n    return True"
+    },
+    "run_venues": {
+      "line": 2271,
+      "text": "def run_venues(venues: list[str], mode: str) -> dict[str, bool]:\n    \"\"\"The venues side by side (one thread each, one shared byte cap).\"\"\"\n    ctx = Ctx()\n    results: dict[str, bool] = {}\n    threads = [threading.Thread(target=lambda v=v: results.__setitem__(v, run_venue(ctx, v, mode)), name=f\"venue-{v}\") for v in venues]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return results"
+    },
+    "loop": {
+      "line": 2297,
+      "text": "def loop(work_lock) -> None:\n    while True:\n        now = CLOCK.now()\n        CLOCK.sleep(next_sync(now) - now)\n        fcntl.flock(work_lock, fcntl.LOCK_EX)  # waits while a fetch holds it\n        try:\n            write_pid(work_lock)\n            sync()\n        except Exception as exc:  # noqa: BLE001 - the loop must survive a failed night\n            log.error(\"sync failed: %s: %s\", type(exc).__name__, exc)\n        finally:\n            fcntl.flock(work_lock, fcntl.LOCK_UN)"
+    },
+    "parse_args": {
+      "line": 2314,
+      "text": "def parse_args(argv: list[str]) -> tuple[str, list[str]]:\n    if not argv:\n        raise SystemExit(USAGE)\n    cmd, rest = argv[0], argv[1:]\n    if cmd in (\"sync\", \"loop\") and not rest:\n        return cmd, []\n    if cmd == \"list\" and len(rest) == 1 and rest[0] in VENUES:\n        return cmd, rest\n    if cmd == \"fetch\" and rest and all(v in VENUES for v in rest):\n        return cmd, list(dict.fromkeys(rest))\n    raise SystemExit(USAGE)"
+    },
+    "main": {
+      "line": 2327,
+      "text": "def main(argv: list[str] | None = None) -> int:\n    argv = sys.argv[1:] if argv is None else argv\n    if argv == [\"--selftest\"]:\n        return selftest()\n    cmd, venues = parse_args(argv)\n    ROOT.mkdir(parents=True, exist_ok=True)\n    handler = logging.FileHandler(ROOT / \"venues.log\")\n    handler.setFormatter(logging.Formatter(\"%(asctime)s %(levelname)s %(threadName)s %(message)s\"))\n    log.addHandler(handler)\n    log.setLevel(logging.INFO)\n    try:\n        if cmd == \"loop\":\n            with open(ROOT / \".venues-loop.lock\", \"a\") as single:\n                try:\n                    fcntl.flock(single, fcntl.LOCK_EX | fcntl.LOCK_NB)\n                except BlockingIOError:\n                    log.error(\"another venues loop runs; exiting\")\n                    print(\"another venues loop runs (it holds .venues-loop.lock)\")\n                    return 0\n                write_pid(single)\n                log.info(\"loop started: sync every day at %02d:%02d UTC\", *SYNC_AT_UTC)\n                with open(ROOT / \".venues.lock\", \"a\") as work:\n                    loop(work)\n            return 0\n        with open(ROOT / \".venues.lock\", \"a\") as lock:\n            try:\n                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)\n            except BlockingIOError:\n                log.error(\"another venues process runs (it holds .venues.lock); %s not started\", cmd)\n                print(f\"another venues process runs (it holds {ROOT / '.venues.lock'}); {cmd} not started\")\n                return 0\n            write_pid(lock)\n            results = sync() if cmd == \"sync\" else run_venues(venues, cmd)\n        print(\" \".join(f\"{v}: {'complete' if ok else 'NOT complete (see venues.log)'}\" for v, ok in results.items()))\n        return 0 if all(results.values()) else 1\n    finally:\n        log.removeHandler(handler)\n        handler.close()"
+    }
+  },
+  "author_effects": false
+}

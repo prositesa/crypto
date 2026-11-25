@@ -1,0 +1,35 @@
+{
+  "base": "76bcee2c7f081e849f8bc66247e1505c9fa92fee",
+  "before": "e522216fb5e0542a422b4f9b6838d255d57de25a",
+  "paths": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "base_sha256": "7ad64958ce7546375c267d21f01145fd6cfea853162d46ec8ac2bae28725985b",
+      "sha256": "231641be2d87b3b7de9e5361edb36c79736b6fa26cc0f1009cd9ef3a7c99980b"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "base_sha256": "3f5430e985ff200364d168b57d06c4409927548d014a5829d2f9eefaf24c1f95",
+      "sha256": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "base_sha256": "d7cfd90efe7fc57c68f8f8874ba2035baa37b0c0b94137c75012a31f8fde951a",
+      "sha256": "b3ac8464ab71b6ac94d4293b9556af885bcbc7d5f11ad42cff18f47f98545158"
+    }
+  ],
+  "clean": true,
+  "source_ACK": [
+    "P5-REPLAYED-PROTECTION-HISTORY-LOOKUP-20261125",
+    "P5-ACTIVE-PAPER-DELIVERY-QUERY-20261125"
+  ],
+  "author_packets": {
+    "core": "655327946d500b0884ae16ef6feeb1ebd287fc24fb87c95ffc99635977a07b1b",
+    "source": "b05a31429e5bd0ff4c83eb63df107d28e66ba6c2291b4d6bb612ddf83b03718e"
+  },
+  "tests_changed": false,
+  "independent_review": "OPEN_REQUIRED",
+  "runtime": false,
+  "Root_direct_review": "Actual three-file diffs reviewed, sparse historical state with original full fallback, private actual operational QUERY and separate real lifecycle custody/retirement, no new startup/S9 grant, whole raw debt census before cursor ACK; full independent/genuine runtime pending",
+  "head": "cf152a666254f2d51489c06dfbedaf1c640097a9"
+}

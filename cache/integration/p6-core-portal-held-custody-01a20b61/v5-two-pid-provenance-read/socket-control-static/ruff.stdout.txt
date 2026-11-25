@@ -1,0 +1,83 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PT027`)
+ --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:5:1
+  |
+3 | from __future__ import annotations
+4 |
+5 | # ruff: noqa: INP001, PT009, PT027, T201 -- Standalone stdlib unittest and explicit public scope record.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | import importlib.util
+7 | import json
+  |
+help: Remove unused `noqa` directive
+  |
+4 |
+  - # ruff: noqa: INP001, PT009, PT027, T201 -- Standalone stdlib unittest and explicit public scope record.
+5 + # ruff: noqa: INP001, PT009, T201 -- Standalone stdlib unittest and explicit public scope record.
+6 | import importlib.util
+  |
+
+complex-structure: `retire_child_and_fds` is too complex (15 > 12)
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:51:5
+   |
+51 | def retire_child_and_fds(
+   |     ^^^^^^^^^^^^^^^^^^^^
+52 |     process: subprocess.Popen[bytes] | None, timer: int, primary: BaseException | None
+53 | ) -> None:
+   |
+
+too-many-branches: Too many branches (14 > 12)
+  --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:51:5
+   |
+51 | def retire_child_and_fds(
+   |     ^^^^^^^^^^^^^^^^^^^^
+52 |     process: subprocess.Popen[bytes] | None, timer: int, primary: BaseException | None
+53 | ) -> None:
+   |
+
+subprocess-without-shell-equals-true: `subprocess` call: check for execution of untrusted input
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:105:23
+    |
+103 |             timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_NONBLOCK | os.TFD_CLOEXEC)
+104 |             os.timerfd_settime_ns(timer, initial=FUNCTIONAL_WAIT_NS, interval=0)
+105 |             process = subprocess.Popen(
+    |                       ^^^^^^^^^^^^^^^^
+106 |                 [sys.executable, "-I", "-B", "-c", CHILD_SOURCE],
+107 |                 stdin=subprocess.PIPE,
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:132:26
+    |
+130 |             self.assertEqual(report["process"]["start_ticks"], before["start_ticks"])
+131 |             self.assertEqual(report["process"]["uid"], [os.getuid()] * 4)
+132 |             executable = os.stat(sys.executable)
+    |                          ^^^^^^^
+133 |             self.assertEqual(report["executable"]["dev"], executable.st_dev)
+134 |             self.assertEqual(report["executable"]["ino"], executable.st_ino)
+    |
+help: Replace with `Path(...).stat()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `22022` with a constant variable
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:143:42
+    |
+141 |                 for row in network["socket_associations"]
+142 |                 if row["protocol"] == "tcp"
+143 |                 and row["local_port"] == 22022
+    |                                          ^^^^^
+144 |                 and row["state"] == "0A"
+145 |                 and row["inode"] == listener_inode
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> .cache\integration\p6-core-portal-held-custody-01a20b61\v5-two-pid-provenance-read\socket_selfcheck.py:159:101
+    |
+157 |             {
+158 |                 "actual_uid": os.getuid(),
+159 |                 "scope": "One own-UID child LISTEN22022/socket O_PATH/executable metadata primitive",
+    |                                                                                                     ^
+160 |                 "external_connection_or_native_profile_or_product_or_payload_read": False,
+161 |             }
+    |
+
+Found 7 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -6,10 +6,10 @@
  "target": "test3",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\binance-oi-recovery-20261125\\CRYPTO",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-OI-E379C2-NATIVE-B-R2",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "GREEN",
+ "leg_launched": true,
  "owner_pid": 672000,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-OI-E379C2-NATIVE-B-R2\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-OI-E379C2-NATIVE-B-R2.json",
  "before": {
   "utc": "2026-11-25T08:07:19Z",
   "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
@@ -28,5 +28,16 @@
  "scope_platform": "native",
  "x86_only_mutation_policy": [
   "tests/hardening/h3/test_tripwire_mutations.py"
- ]
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-25T08:35:11Z",
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "tree": "7aac1c7fc17fbcd7106fa9711f537b3d94771d52",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2525,
+  "tracked_index_sha256": "a17cfe16280ae72f005c71229455d2c35ae90128a3d8ba818e19051308508a1c"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

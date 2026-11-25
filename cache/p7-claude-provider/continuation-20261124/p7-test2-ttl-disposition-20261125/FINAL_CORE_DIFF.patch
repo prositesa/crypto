@@ -1,0 +1,40 @@
+--- native_disposition.LINUX9-1fc33314.py
++++ native_disposition.FINAL-7583f127.py
+@@ -18,6 +18,7 @@
+ HEAD = "73768959738008a3ae79e310128c6d67f3198fbf"
+ DEV, INO = 27, 36966953
+ OWNER_PID, OWNER_BIRTH = 6380, 32238773
++PREVIOUS_UNKNOWN_ROOTS = ((6394, 32675876), (6396, 32675885))
+ ACTOR_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
+ PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
+ DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+@@ -113,6 +114,17 @@
+     return pre_case
+ 
+ 
++def previous_unknown_projection(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
++    """Only explicit absence of each fixed PID; no changed-birth/transport whitelist."""
++    require(len(rows) == len(PREVIOUS_UNKNOWN_ROOTS), "FIXED_UNKNOWN_ROOT_COUNT")
++    result = []
++    for (pid, previous_birth), row in zip(PREVIOUS_UNKNOWN_ROOTS, rows, strict=True):
++        if row != {"pid": pid, "state": "ABSENT_AT_READ"}:
++            raise DispositionRefusedError("PREVIOUS_UNKNOWN_ROOT_NOT_ABSENT", row)
++        result.append({"pid": pid, "previous_birth": previous_birth, "state": "ABSENT_AT_READ"})
++    return result
++
++
+ class FixedDisposition:
+     """The one incident namespace, same named flock, and no /data/prefix mutations."""
+ 
+@@ -284,6 +296,11 @@
+         owner = self.probe.proc_record(OWNER_PID)
+         if owner != {"pid": OWNER_PID, "state": "ABSENT_AT_READ"}:
+             raise DispositionRefusedError("OWNER_UNRESOLVED", owner)
++        previous_unknown = []
++        for pid, _previous_birth in PREVIOUS_UNKNOWN_ROOTS:
++            self.fast()
++            previous_unknown.append(self.probe.proc_record(pid))
++        emit("PREVIOUS_UNKNOWN_ROOTS_AT_READ", rows=previous_unknown_projection(previous_unknown))
+         ancestry_before = self.probe.observed_ancestor_chain(os.getpid(), self.timer)
+         names = [int(n) for n in os.listdir("/proc") if n.isdecimal() and int(n) >= 1]  # noqa: PTH208 -- Transient public proc names, no private reads.
+         require(len(names) <= self.probe.PROCESS_LIMIT, "PROCESS_LIMIT")

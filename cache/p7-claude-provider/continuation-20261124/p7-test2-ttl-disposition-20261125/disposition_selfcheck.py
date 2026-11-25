@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+
 # ruff: noqa: INP001, PT009, PT027 -- Stdlib unittest controls over own files and explicit unit DATA.
 import copy
 import importlib.util
@@ -168,7 +170,7 @@ class RootProjectionControls(unittest.TestCase):
         pre_case = unit_sample(100, self.coordinator.OWNER_BIRTH - 1)
         result = self.project([pre_case, self.observer])
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["classification"], "PRE_CASE_ROOT_PROCESS")
+        self.assertEqual(result[0]["classification"], "PRE_CASE_ROOT_PROCESS_NOT_INFRASTRUCTURE")
         self.assertEqual(result[0]["process"], pre_case)
         self.assertNotIn("infrastructure", result[0])
 
@@ -219,9 +221,56 @@ class RootProjectionControls(unittest.TestCase):
             self.project([sample])
 
 
+class PreviousUnknownControls(unittest.TestCase):
+    coordinator: ModuleType
+
+    def absent(self) -> list[dict[str, Any]]:
+        return [
+            {"pid": pid, "state": "ABSENT_AT_READ"}
+            for pid, _birth in self.coordinator.PREVIOUS_UNKNOWN_ROOTS
+        ]
+
+    def test_literal_both_fixed_unknown_pids_explicitly_absent(self) -> None:
+        rows = self.absent()
+        result = self.coordinator.previous_unknown_projection(rows)
+        self.assertEqual([row["pid"] for row in result], [6394, 6396])
+        self.assertEqual([row["previous_birth"] for row in result], [32675876, 32675885])
+        self.assertTrue(all(row["state"] == "ABSENT_AT_READ" for row in result))
+
+    def test_literal_either_fixed_unknown_present_refuses_numeric_facts(self) -> None:
+        for index, (pid, birth) in enumerate(self.coordinator.PREVIOUS_UNKNOWN_ROOTS):
+            with self.subTest(pid=pid):
+                rows = self.absent()
+                rows[index] = unit_sample(pid, birth)
+                with self.assertRaises(self.coordinator.DispositionRefusedError) as caught:
+                    self.coordinator.previous_unknown_projection(rows)
+                self.assertEqual(caught.exception.facts["pid"], pid)
+                self.assertEqual(caught.exception.facts["start_ticks"], birth)
+                self.assertEqual(caught.exception.facts["uid"], [0, 0, 0, 0])
+                self.assertEqual(
+                    caught.exception.facts["reason"], "PREVIOUS_UNKNOWN_ROOT_NOT_ABSENT"
+                )
+
+    def test_literal_either_fixed_unknown_unobserved_remains_hold(self) -> None:
+        for index, (pid, _birth) in enumerate(self.coordinator.PREVIOUS_UNKNOWN_ROOTS):
+            with self.subTest(pid=pid):
+                rows = self.absent()
+                rows[index] = {"pid": pid, "state": "UNOBSERVED_CHANGED"}
+                with self.assertRaises(self.coordinator.DispositionRefusedError) as caught:
+                    self.coordinator.previous_unknown_projection(rows)
+                self.assertEqual(caught.exception.facts["pid"], pid)
+                self.assertEqual(caught.exception.facts["start_ticks"], "UNKNOWN")
+                self.assertEqual(
+                    caught.exception.facts["reason"], "PREVIOUS_UNKNOWN_ROOT_NOT_ABSENT"
+                )
+
+
 def main() -> int:
     if sys.platform != "linux":
         raise RuntimeError("Linux workflow controls only")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--unknown-root-only", action="store_true")
+    args = parser.parse_args()
     area = Path(__file__).resolve().parent
     NamespaceControls.mechanics = load(
         area / "namespace_mechanics.py", "p7_owned_namespace_control"
@@ -229,6 +278,7 @@ def main() -> int:
     RootProjectionControls.coordinator = load(
         area / "native_disposition.py", "p7_literal_projection_control"
     )
+    PreviousUnknownControls.coordinator = RootProjectionControls.coordinator
     sys.stdout.write(
         json.dumps(
             {
@@ -241,11 +291,13 @@ def main() -> int:
         + "\n"
     )
     sys.stdout.flush()
+    classes = (
+        (PreviousUnknownControls,)
+        if args.unknown_root_only
+        else (NamespaceControls, RootProjectionControls, PreviousUnknownControls)
+    )
     suite = unittest.TestSuite(
-        (
-            unittest.defaultTestLoader.loadTestsFromTestCase(NamespaceControls),
-            unittest.defaultTestLoader.loadTestsFromTestCase(RootProjectionControls),
-        )
+        unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in classes
     )
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 

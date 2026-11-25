@@ -518,3 +518,5 @@ The original Gate marks fixed privileged component cases as component-only, pyte
 
 
 P6-PRECHECK-NUMERIC-EVIDENCE-20261125: A refusal before destructive cleanup must retain the bounded numeric PID/birth/relations that caused it, before raising the unchanged safety predicate. Preserve primary failure if evidence output fails. A precheck-only observation must have no execute/resource/marker path; recording an unknown process grants no ownership or cleanup permission.
+- Provider runtime request bounds (2026-11-25): a provider may enforce a smaller batch than its current public documentation. Preserve the observed error and doc discrepancy, use the smaller compatible batch, and prove all-family coverage through the remainder with a real transport/verified-file/reopen control. A daily pass completion does not erase a separately logged repair failure.
+

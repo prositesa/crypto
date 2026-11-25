@@ -220,7 +220,11 @@ def peer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Peer]:
             cleanup.callback(connection.close)
             return connection
 
-        monkeypatch.setattr(http.client, "HTTPSConnection", connect)
+        # HTTPSConnection.__init__ resolves its own class through the stdlib's globals.
+        # Keep that module intact and route only this producer's connection lookup.
+        client = SimpleNamespace(**vars(http.client))
+        client.HTTPSConnection = connect
+        monkeypatch.setattr(venues, "http", SimpleNamespace(client=client))
         monkeypatch.setattr(venues, "ROOT", root)
         monkeypatch.setattr(venues, "CLOCK", clock)
         monkeypatch.setattr(
@@ -309,8 +313,11 @@ def assert_funding_files(peer: Peer) -> None:
     finally:
         ledger.close()
     checkpoint = venues.load_json(venues.mfile("okx", "funding-patch", ".json"))
-    assert checkpoint[MONTH]["families"] == 12
-    assert checkpoint[MONTH]["files"] == 12
+    assert isinstance(checkpoint, dict)
+    month = checkpoint[MONTH]
+    assert isinstance(month, dict)
+    assert month["families"] == 12
+    assert month["files"] == 12
     assert not list(peer.root.rglob("*.part"))
     assert not list(peer.root.rglob("*.tmp"))
     assert peer.lock_observations

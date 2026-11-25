@@ -1,0 +1,80 @@
+{
+  "observed_utc": "2026-11-25T08:31:36.696225+00:00",
+  "scope": "Windows metadata/static only; no import, producttests, SSH orruntime",
+  "source_before": {
+    "deploy\\router\\venues.py": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+    "tests\\unit\\scaffold\\test_venues_okx_funding_patch.py": "98db160994425785b903850e99d34be6317105e5d3e1455a92d094ca3707aa7a"
+  },
+  "source_after": {
+    "deploy\\router\\venues.py": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+    "tests\\unit\\scaffold\\test_venues_okx_funding_patch.py": "98db160994425785b903850e99d34be6317105e5d3e1455a92d094ca3707aa7a"
+  },
+  "held": true,
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\tests\\unit\\scaffold\\test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\tests\\unit\\scaffold\\test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\mypy-venues-promotion",
+        "--show-traceback",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\deploy\\router\\venues.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-funding-batch-20261125\\tests\\unit\\scaffold\\test_venues_okx_funding_patch.py"
+      ],
+      "code": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    },
+    "diffcheck": {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "metadata_compile": [
+    "deploy\\router\\venues.py",
+    "tests\\unit\\scaffold\\test_venues_okx_funding_patch.py"
+  ],
+  "ast_audit": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\venues-promotion-ast-audit.json",
+    "sha256": "c7410eac9f95a4963667febe750ad68d23d35a6d5101f1707b6e2aec0012c539"
+  },
+  "operational_design": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\okx-funding-operational-design.json",
+    "sha256": "5112ba1eb95c38e81f090cad5b5d6931601fe2a7d3ca0c3837423dfe4c62f164"
+  },
+  "custody": "RETURNED toRoot; no author sourcewrite afterthis receipt",
+  "qualifying_runtime": "pendingRoot officialLinuxgates"
+}

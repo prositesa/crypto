@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "scope": "One own-UID child socket/O_PATH/executable metadata primitive", "external_connection_or_native_profile_or_product_or_payload_read": false}
+test_real_child_socket_and_executable_metadata (__main__.OwnSocketMetadataControl.test_real_child_socket_and_executable_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.089s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T08:33:45.725799+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62240, "steps": {"snapshot": {"exit": 0, "seconds": 104.6, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 0.4, "tail": ""}}}
+GREEN DIAG-P6-E694-TWO-PID-SOCKET-6648-X86-20261125: run

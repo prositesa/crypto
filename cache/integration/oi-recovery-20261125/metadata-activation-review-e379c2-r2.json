@@ -1,0 +1,118 @@
+{
+  "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+  "status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "findings": [],
+  "recorded_utc": "2026-11-25T08:44:16.410798+00:00",
+  "reviewer": "/root/fullspeed_integrated_review",
+  "scope": "Same integrated OI metadata review; one qualification-result pointer changes from preserved original nativeB RED to its identical-source/full-scope official retry GREEN. No source or functional workflow change.",
+  "reused_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-activation-review-e379c2.json",
+    "sha256": "019138b53ae92137915f598a332299b00bf8c7a17b7c5e32e765aca33655b4ac",
+    "unchanged": true
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\review-e379c2.json",
+    "sha256": "2e1fd9399eac373e4e20f54c37e89dfb2f1ac32bdd31841ba77f5b087e73b477",
+    "unchanged": true
+  },
+  "postproof_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-postproof-review-e379c2.json",
+    "sha256": "0e18292a875e5effad0cc5a95acee42603990a85fe9a91429d12790da797dbcd",
+    "unchanged": true
+  },
+  "rebind_inputs": {
+    "script": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\rebind_oi_native_retry.py",
+      "sha256": "7631b186768f1c1fd8c47dbaec17700cd72d3c99662ec68831aa4319d0de6076"
+    },
+    "audit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\native-retry-metadata-rebind.json",
+      "sha256": "9f90eae10083307215cfb93866347ae7ea44621fce1395bf579b8699b1f7d8f8"
+    },
+    "pending_release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\qualified-release.pending.json",
+      "sha256": "79e3cd916f549a3252b9576f6b3793b7e314fb11f63def109d12799dd33fe129"
+    },
+    "proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\metadata-candidate-proof.json",
+      "sha256": "d82817b6626ad50b67ac01451f631714d5e84a1612a0d0514c319d74ec690d82"
+    }
+  },
+  "preserved_before_rebind": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\prepared-e379c2-before-native-retry",
+    "pending_sha256": "084aa412dcd5b7979bd490c87d2af0bf96c402b3bd4bf0a610089bd7b7c22b3d",
+    "proof_sha256": "3058f283c6d5e56a5ee3f7ce347808a1e744c314bb9237d5a106ce52ab98ac99",
+    "metadata_review_sha256": "019138b53ae92137915f598a332299b00bf8c7a17b7c5e32e765aca33655b4ac",
+    "original_RED_result": {
+      "path": ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-B/result.json",
+      "sha256": "3496c0a1db4b5cc470f7c6390fb0a019ed6e17363e866ad0ea655058eefab1eb",
+      "archive_sha256": "417a44bd20c0838f53cf085073cfffd053fd12661794528f81d246cd6a9491ce",
+      "status": "RED"
+    },
+    "original_failure_remains_unjudged_and_is_not_relabeled": true
+  },
+  "verified_delta": {
+    "only_pending_change": {
+      "from": ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-B/result.json",
+      "to": ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-B-R2/result.json"
+    },
+    "only_proof_change": "pending_release_sha256",
+    "retry_target": "test3",
+    "retry_leg": "B",
+    "required_scope": [
+      "tests/architecture",
+      "tests/unit/deploy/test_tape_recorder_restart.py",
+      "tests/unit/scaffold/test_tape_statistics_recovery.py"
+    ],
+    "head_tree_clean_identity_and_full_scope_match_original": true,
+    "retry_archive_sha256": "2182a38fa6f1f2c8114e9d0c4ff9b1ba558d009d26b3c9e5f3e695edd9db1ba0",
+    "retry_archive_crc_verified": true,
+    "official_summary": {
+      "head": "e379c2d07905d1d5e20f5fb135d6d48e434e78cc",
+      "verdict": "GREEN",
+      "exit": 0,
+      "seconds": 1543.7,
+      "outcomes": {
+        "passed": 1430
+      }
+    },
+    "other_three_qualification_references_held": true,
+    "all11_payloads_head_review_guard_manifest_and_active_four_workflow_bytes_held": true,
+    "all_four_result_records_now_GREEN": [
+      {
+        "path": ".cache/integration/qualifications/QUAL-OI-E379C2-X86-A/result.json",
+        "sha256": "7fbb5aef37187ce39e5ec046f907d47032d305c5577cded3c8aed210636f64ea",
+        "target": "x86",
+        "leg": "A",
+        "archive_sha256": "9b92f90986af208d5245e20806478329456d9f7fd00a8c62403208230224b1c1"
+      },
+      {
+        "path": ".cache/integration/qualifications/QUAL-OI-E379C2-X86-B/result.json",
+        "sha256": "67b800c2b461204152cfd1ba5942d36c9937228e22dbf9f2baf281ec9df9c35b",
+        "target": "x86",
+        "leg": "B",
+        "archive_sha256": "99417060326d0871fb5654b8254d8813138bd220356ada1c69661c2f8686f361"
+      },
+      {
+        "path": ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-A/result.json",
+        "sha256": "db5988e75f858148caa0b8b1de3cc80627946832c32e8b34f2eb1cbac83bf89b",
+        "target": "test3",
+        "leg": "A",
+        "archive_sha256": "f2331daac1d2901baa26a43111c9d1cba289d49cc8b59f2c1095b5f065a8bbd5"
+      },
+      {
+        "path": ".cache/integration/qualifications/QUAL-OI-E379C2-NATIVE-B-R2/result.json",
+        "sha256": "0612c4819695d7ac5479ab193df7a523011f370c9c20b8678a6cf60480ad02d2",
+        "target": "test3",
+        "leg": "B",
+        "archive_sha256": "2182a38fa6f1f2c8114e9d0c4ff9b1ba558d009d26b3c9e5f3e695edd9db1ba0"
+      }
+    ]
+  },
+  "acceptance_limits": [
+    "Receipt/archive inspection only; reviewer did not run or retry a gate, product tests, preparer, activation, SSH or deployment.",
+    "Successful identical retry does not establish a CPython crash root cause and does not erase the original RED.",
+    "This closes the metadata pointer rebind. Ordinary merged-source validation, fresh actual runtime packet, unchanged guarded official activation/deployment and actual postdeployment verification remain required.",
+    "Historic source, metadata and postproof review artifacts were preserved."
+  ]
+}

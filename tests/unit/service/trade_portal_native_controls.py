@@ -681,7 +681,31 @@ async def _page(client: httpx.AsyncClient) -> tuple[str, ...]:
             assert revision is not None
             params.update(after=after, revision=str(revision))
         response = await client.get("/api/v1/market/symbols", params=params)
-        assert response.status_code == 200
+        try:
+            assert response.status_code == 200
+        except AssertionError as primary:
+            try:
+                code = {
+                    b'{"code":"PORTAL_REQUEST_REFUSED"}': "PORTAL_REQUEST_REFUSED",
+                    b'{"code":"MARKET_PAGE_CHANGED"}': "MARKET_PAGE_CHANGED",
+                }.get(response.content, "UNRECORDED")
+                sys.stderr.write(
+                    "NATIVE_MARKET_PAGE_REFUSAL "
+                    + json.dumps(
+                        {"http_status": response.status_code, "public_error_code": code},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                    + "\n"
+                )
+                sys.stderr.flush()
+            except BaseException as diagnostic:  # noqa: BLE001 -- Preserve the actual failed-status assertion.
+                previous = primary.__cause__
+                raise primary from BaseExceptionGroup(
+                    "public market-page diagnostic failed",
+                    ([previous] if previous else []) + [diagnostic],
+                )
+            raise
         assert response.headers["cache-control"] == "no-store"
         page = hw.TradeUniverseReply.model_validate_json(response.content).page
         if revision is None:

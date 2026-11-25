@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
 
 CASE = "core-trade-portal"
 FORMAT = "linux-gate.root-control.core-trade-portal.v1"
@@ -1296,6 +1297,24 @@ AUXILIARY_RESULTS = {
 }
 
 
+def _auxiliary_modules() -> tuple[ModuleType, ModuleType]:
+    """Exactly two protected captured files, independent of cached public tests packages."""
+    work = Path(__file__).absolute().parent.parent
+    modules = []
+    for name, relative in (
+        ("_closed_trade_portal_scaffold", "tests/unit/scaffold/test_linux_trade_portal_control.py"),
+        ("_closed_trade_portal_inherited_tls", "tests/unit/dash/test_server_inherited_tls.py"),
+    ):
+        specification = importlib.util.spec_from_file_location(name, work / relative)
+        if specification is None or specification.loader is None:
+            raise RuntimeError("TRADE_PORTAL_FIXED_AUXILIARY_UNAVAILABLE")
+        module = importlib.util.module_from_spec(specification)
+        sys.modules[specification.name] = module
+        specification.loader.exec_module(module)
+        modules.append(module)
+    return modules[0], modules[1]
+
+
 def _root_auxiliary_controls(custody: Any, data: Any, work: Path) -> dict[str, object]:  # noqa: ANN401 -- Fixed protected original Root resources, never a caller program/path API.
     """The same fixed native case: four actual directory controls plus reviewed FD7 program."""
     require(sys.platform == "linux" and os.uname().machine == "aarch64")
@@ -1308,8 +1327,8 @@ def _root_auxiliary_controls(custody: Any, data: Any, work: Path) -> dict[str, o
         # Root may read its protected captured source; UID1002 children receive only
         # the already declared public export paths inside the reviewed fixed SCRIPT.
         sys.path[:0] = [str(work), str(PUBLIC_PREFIX / "packages"), str(work / "src")]
-        windows = importlib.import_module("tests.unit.scaffold.test_linux_trade_portal_control")
-        tls = importlib.import_module("tests.unit.dash.test_server_inherited_tls")
+        windows, tls = _auxiliary_modules()
+        custody._role_active(3)  # noqa: SLF001 -- Fixed source loading cannot stale the original effect frontier.
         directories = home / "data-window"
         inherited = home / "inherited-tls"
         directories.mkdir(mode=0o700)
@@ -1446,6 +1465,11 @@ def run() -> dict[str, Any]:  # noqa: PLR0912, PLR0915, C901 -- One protected na
             default_layout.create(source, artifacts, base)
             default_report = default_layout.run()
             require(_default_module().valid_report(default_report))
+            print(
+                "VALIDATED_PUBLIC_DEFAULT_REPORT " + canonical(default_report).decode("ascii"),
+                flush=True,
+            )
+            custody._role_active(3)  # noqa: SLF001 -- Fresh original deadline after the bounded public log write.
             custody._role_uid_preabsence(frozenset({1010}))  # noqa: SLF001 -- All actual issuer children retired before Graph starts.
         finally:
             sys.path[:] = saved_path

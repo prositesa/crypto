@@ -1,8 +1,16 @@
 # Phase 6 evidence and remaining acceptance
 
-Status: OPEN. Owner: Codex01a20b61 / win-naji. Current code33136aab3f86001f19f55d2a451760b37acb85ef includes the current public-main update, host-import correction, reviewed once-only device setup and bounded Brain journal entry reuse. Independent diagnostic work continues before formal P5 closure; whole qualification, native/default/PAPER acceptance and release/deployment remain open.
+Status: OPEN. Owner: Codex01a20b61 / win-naji. Current code1c6ce335f957223713717f71166d114ab99835e5 adds the returned bounded B6 failure diagnostics to the public-main, host-import, once-only device setup and Brain journal repairs. Independent work continues before formal P5 closure; whole qualification, native/default/PAPER acceptance and release/deployment remain open.
 
-## Current independent execution — 2026-11-25
+## Current source and measured native blocker — 2026-11-25
+
+Returned source3 is ordinarily joined at1c6, with documentation returne919. Its three exact source hashes and all other non-doc objects/modes match P7 return5db. SAME scoped source review6485 and returned-head association739f retain zero findings. The original current full bounded pre-gate passes0/Mypy3/fence0, selecting B12/A4; archiveea07 has seven unique CRC/byte-verified members including the complete Mypy report. These runtime legs have not run. The two existing actual Linux causal cases pass at unchanged sourcef61, archiveae4; they are reused without another run. Native attester failure and gather branches remain unexercised, and diagnostics do not establish the cause of the failed P7 native case. Delivery76284 and Root inspection7412 retain the exact source association.
+
+The original P6 native6648 namespace remains held. One reviewed guarded disposition attempted its first precheck and refused `ROOT_PROCESS_SINCE_CASE_UNRESOLVED` before resource effects, archiveb16. A separate reviewed precheck-only entry then executed once at07:50:32–34 UTC, retaining the same original guard and calling only open/guard/close. It again refused, now recording actual Root PID5645, birth32703047, PPID69, PGID/session5645, UID/GID0 and a nonterminal pidfd. The earlier case owner birth is31614909. This numeric observation does not establish process ownership or infrastructure status. No cleanup, data restoration, signal or native retry occurred. Archivee2fc and result770e preserve the actual six-member evidence; post-call marker/prefix/DATA metadata was not separately observed. The next step is bounded process-provenance diagnosis, followed by a new decision based on actual facts.
+
+Current-source Core/Portal courier binding is prepared independently in CACHE; no native run starts while this target is held. HYG owner work, whole required B/A, the actual PAPER/durable/restart/recovery path, effective phase exits and final release/deployment remain open. The official sync continuation retries temporary live locks without breaking them; sync is not deployment or phase acceptance.
+
+## Retained seven-path independent execution — 2026-11-25
 
 The current seven-path ordinary union preserves all2818 outside non-doc objects/modes. SAME composition review91529f24 has no open findings and reuses the exact source2/source5 reviews d128/41584. Its original full bounded pre-gate passes0/Mypy7/fence0, selecting B32/A2; archive24e6bade includes the complete Mypy stdout/stderr/source record. Those whole current runtime legs have not run. Required whole-current scope will be selected by the original tool on the final train; baseline180/141 is historical and cannot stand in for that selection.
 

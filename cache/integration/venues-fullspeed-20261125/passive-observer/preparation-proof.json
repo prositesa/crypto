@@ -1,0 +1,73 @@
+{
+  "kind": "PASSIVE_DATA_ONLY_OBSERVER_PREPARED_NOT_EXECUTED",
+  "status": "PREPARE_ONLY_NO_SSH_PRODUCT_IMPORT_TEST_PROVIDER_OR_SYNC",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\passive-observer\\passive_observation.py",
+      "bytes": 10033,
+      "sha256": "919b9ef9b21ba3ac5e9f364f0e4b1074d21b6744236baf3c92a83d3c7028f96f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\passive-observer\\passive_driver.py",
+      "bytes": 697,
+      "sha256": "1e73bb9a7b4724e508923054be7fa427b9659d77b7a02841d1cf147d570641a3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\passive-observer\\capture_passive.py",
+      "bytes": 10600,
+      "sha256": "6563e5853f5e53fc8294b6b0cbfc16cea5315a55524be14ac1af15e56181fa17"
+    }
+  ],
+  "scope": "DATA_ONLY_NOT_ADMISSION; observed_owner_slots0; cannot replace separately reviewed owner packet",
+  "reused_original_function": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\oi_runtime_observation.py",
+    "function": "read_tail",
+    "byte_equal": true,
+    "AST_equal": true,
+    "sha256": "978fab9718d186aa61ed3c031890eff82820b76b86579fa3650a90af809516ba"
+  },
+  "original_capture_call_AST_held": {
+    "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-capture.py",
+    "expression": "subprocess.run(command,input=source,capture_output=True,timeout=60)",
+    "equal": true
+  },
+  "compile_3files": 0,
+  "fixedN": 10033,
+  "fixedSHA_and_POSIX_shlex_roundtrip": true,
+  "inert_RX_arithmetic_checks": {
+    "20s_20MB": 8.0,
+    "19s": "NO_RATE",
+    "reset": "NO_RATE",
+    "product_execution": false
+  },
+  "paths_from_original_MetricFile_constructor": {
+    "source_commit": "28abeadf",
+    "six_metrics": "/data/tape/futures_data/{open_interest,taker_ratio,basis}/{BTCUSDT,ETHUSDT}.jsonl",
+    "four_gaps": "/data/tape/futures_data/recovery_gaps/{open_interest,taker_ratio}-{BTCUSDT,ETHUSDT}.jsonl"
+  },
+  "read_caps": {
+    "each_metric_tail": 8192,
+    "each_metric_prefix": 4096,
+    "each_gap_whole_only_if_small": 65536,
+    "each_source": 262144,
+    "each_log_tail": 32768,
+    "route": 8192,
+    "counter": 32,
+    "boot_id": 64,
+    "whole_history_ledger_or_directory_scan": false
+  },
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "invocation": {
+    "prepare": "C:/Python314/python.exe -I capture_passive.py before-r1",
+    "capture_after_review_only": "C:/Python314/python.exe -I capture_passive.py before-r1 --capture",
+    "natural_RX_second_after_at_least20s": "C:/Python314/python.exe -I capture_passive.py rx-r2 --capture --previous captures/rx-r1.json --previous-status captures/rx-r1-ssh-status.json"
+  },
+  "no_capture_or_remote_execution": true,
+  "source_checks": "Exact expected e181/adf41/6e6 diskSHA only; mismatches remain visible before deploy, no loaded-source/owner admission claim.",
+  "RX_scope": "Natural aggregate namespace RX includes unrelated traffic+SSH, not downloader-only or achieved line-capacity benchmark.",
+  "missing_optional_ledger": "Deliberately not read; bounded venues.log/out supply progress, no wholefunding manifest or ledger parse."
+}

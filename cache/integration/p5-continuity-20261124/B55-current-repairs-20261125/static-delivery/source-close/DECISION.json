@@ -1,0 +1,17 @@
+{
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "decision_name": "D-P5-CONFIG-CLOSE-CURRENT-READ-20261125",
+  "root_claim": "dd25e747bda79b6d0b6f7a310347d611254a093d",
+  "path": "src/trader/risk/paper_config.py",
+  "extension_packet_sha256": "f54a91648e58a018b6016821b2efafd5a5b7a82b906c70395426c240cc9073f0",
+  "decision": {
+    "owner": "p5_static_closure_current",
+    "path": "src/trader/risk/paper_config.py",
+    "scope": "CACHE only: _read_risk_selection final _fee_current must consume actual fresh repository._capture_root() after copies, not the old captured root",
+    "constraints": "Real close/retirement must refuse, harmless financial/clock/content successors stay allowed. No Root pointer equality, registry/provenance fence, or model/risk validation weakening.",
+    "before_sha256": "757d663f5ed28915052b2fdbf4cd7d62b725c23a89c0f72855dba12a26b82254"
+  },
+  "old": "if not self._fee_current(root, active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source closed during read\")",
+  "new": "if not self._fee_current(self._repository._capture_root(), active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source closed during read\")",
+  "scope": "CACHE one hunk only; Root owns tracked adoption/runtime"
+}

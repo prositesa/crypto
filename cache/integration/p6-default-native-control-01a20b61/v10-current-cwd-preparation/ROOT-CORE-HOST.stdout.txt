@@ -1,0 +1,46 @@
+~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_gate.py", line 9330, in _root_role_case
+    report = cast("dict[str, Any]", _trade_portal_control_module().run())
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_trade_portal_control.py", line 1497, in run
+    window_report = _retire_graph(
+        custody,
+    ...<11 lines>...
+        default_layout=default_layout,
+    )
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_trade_portal_control.py", line 1270, in _retire_graph
+    raise primary from BaseExceptionGroup("retirement", errors)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_trade_portal_control.py", line 1447, in run
+    default_report = default_layout.run()
+  File "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7/source/work/scripts/linux_default_ca_control.py", line 148, in run
+    return self.control.run_controls(self.custody)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 824, in run_controls
+    first_leaf = _ready_handshake(ca, first_pid)
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 293, in _ready_handshake
+    result = _handshake(ca, portal, budget=budget)
+  File "/run/trader-trade-portal-control/source/tests/unit/service/default_ca_native_controls.py", line 262, in _handshake
+    channel = context.wrap_socket(plain, server_hostname=SERVER_NAME)
+  File "/usr/local/lib/python3.14/ssl.py", line 469, in wrap_socket
+    return self.sslsocket_class._create(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sock=sock,
+        ^^^^^^^^^^
+    ...<5 lines>...
+        session=session
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/ssl.py", line 1087, in _create
+    self.do_handshake()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/ssl.py", line 1383, in do_handshake
+    self._sslobj.do_handshake()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1082)
+TRADE_PORTAL_RETIREMENT_UNCONFIRMED
+ControlError
+ROOT_ROLE_CLEANUP_UNCONFIRMED
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 12ff07ffc DIAG-P6-CORE-PORTAL-12FF-TEST-20261125

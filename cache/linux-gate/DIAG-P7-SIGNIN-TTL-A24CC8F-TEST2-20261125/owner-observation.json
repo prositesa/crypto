@@ -1,0 +1,27 @@
+{
+  "label": "DIAG-P7-SIGNIN-TTL-A24CC8F-TEST2-20261125",
+  "head": "a24cc8f3db8def1c113cc9bd988cc8fd99e5b1e0",
+  "creation": {
+    "dev": 27,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 36966953,
+    "run": "DIAG-P7-SIGNIN-TTL-A24CC8F-TEST2-20261125--role-dab7bf7a3373d58277332fdbaa9c3fa0"
+  },
+  "receipt": "TERMINAL3 PROVEN_CLEAN_AND_UNCHANGED",
+  "outer_shell_exit": 1,
+  "verdict": "INFRA",
+  "qualification": "UNQUALIFIED",
+  "primary": "fixture4070 final attester wait did not return required0; actual status/internal cause UNRECORDED/UNKNOWN",
+  "wait_argument3_contract": "Read actual custody._wait; do not assume three seconds",
+  "secondary": "Original single cleanup=_timer(2), retire_fresh_prefix recursion raises SBOX_ROLE_DEADLINE_EXPIRED; window.restore after failed loop not reached in that try",
+  "current_DATA_prefix_namespace_state": "UNKNOWN/HELD until current-only guarded observation; no old773/280 facts transfer",
+  "remote_case_log_interval_utc": [
+    "2026-11-25T14:40:49.0865511Z",
+    "2026-11-25T14:56:05.8102065Z"
+  ],
+  "elapsed_wait_not_a_TTL_assertion_or_phase_pass": true,
+  "original_cwd_failure_not_repeated_in_public_log": true,
+  "namespace_cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+  "frozen_retained_no_retry_no_extra_targetquery": true,
+  "fresh_case_only_despite_inode_reuse": true
+}

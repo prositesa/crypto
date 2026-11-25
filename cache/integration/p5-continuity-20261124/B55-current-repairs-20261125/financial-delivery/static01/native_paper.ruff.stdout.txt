@@ -1,0 +1,45 @@
+private-member-access: Private member accessed: `_capture`
+    --> src\trader\risk\native_paper.py:3664:29
+     |
+3662 |                     _finish_native_paper_entry(work._capture.entry)  # noqa: SLF001
+3663 |                 del self._works[work]
+3664 |             elif isinstance(work._capture.journal, _NativePaperQueryInput):
+     |                             ^^^^^^^^^^^^^
+3665 |                 # The original Writer records ROLLED_BACK only after its transaction exits.
+3666 |                 # This method runs after Runtime joins the actual retained publisher pool.
+     |
+
+private-member-access: Private member accessed: `_capture`
+    --> src\trader\risk\native_paper.py:3667:28
+     |
+3665 |                 # The original Writer records ROLLED_BACK only after its transaction exits.
+3666 |                 # This method runs after Runtime joins the actual retained publisher pool.
+3667 |                 captured = work._capture.journal
+     |                            ^^^^^^^^^^^^^
+3668 |                 cell = self._query_dispositions.get(captured.lease)
+3669 |                 if cell is None:
+     |
+
+private-member-access: Private member accessed: `_retire`
+    --> src\trader\risk\native_paper.py:3679:21
+     |
+3677 |                     )
+3678 |                 if rolled_back:
+3679 |                     work._capture.backend._retire(work, None)
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3680 |                     _finish_native_paper_journal(captured)
+3681 |                     del self._works[work]
+     |
+
+private-member-access: Private member accessed: `_capture`
+    --> src\trader\risk\native_paper.py:3679:21
+     |
+3677 |                     )
+3678 |                 if rolled_back:
+3679 |                     work._capture.backend._retire(work, None)
+     |                     ^^^^^^^^^^^^^
+3680 |                     _finish_native_paper_journal(captured)
+3681 |                     del self._works[work]
+     |
+
+Found 4 errors.

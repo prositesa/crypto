@@ -1,0 +1,348 @@
+{
+  "lane": "financial",
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "measured_source": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "original_full_B_outcomes": {
+    "failed": 55,
+    "passed": 4247
+  },
+  "original_archive_sha256": "970619e3cc3421a7957c51ad248e174adb8e0c673fa60180fb810caa23ec81b2",
+  "original_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-REPAIRS-9c614f-B.stdout.txt",
+  "cases": [
+    {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "0627989d2a29be0abb5b6a42197c3669fd397274e19e93184355124f38c0673b",
+      "lines": [
+        "E   assert 1 == 0",
+        "E    +  where 1 = _PostFullSourceObservation(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, clock=<trader.sys.service.p",
+        "E    +  and   0 = _PostFullSourceObservation(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, clock=<trader.sys.service.p",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "kind": "failed",
+      "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "kind": "failed",
+      "fingerprint": "f440b8ca669bc34684f7c211419b4245f27578d50041d558b921a06d818d4169",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   tests.unit.service.test_native_paper_query_lifecycle._AbortActualQueryError: in_body"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "kind": "failed",
+      "fingerprint": "36163c1224a5b21b1d40bb7dad664718779f2881588b48dfbd66a04d3677b6a0",
+      "lines": [
+        "E   AssertionError: assert 'READY' == 'HELD'",
+        "E",
+        "E     - HELD",
+        "E     + READY"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts",
+      "kind": "failed",
+      "fingerprint": "3841dc9b3855098ffe3b1405756eb7326616a80fae3cc39a50471c53249f713d",
+      "lines": [
+        "E   assert _Root(head='fa6b65e43a7389e9cd5ae9e868f879abaef965dd99af1fc275bc5590556817e9', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=4, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), reference_",
+        "E    +  where _Root(head='fa6b65e43a7389e9cd5ae9e868f879abaef965dd99af1fc275bc5590556817e9', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=4, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=True, status=<StateStatus.RESTORED: 'RESTORED'>, ledger=NavLedger(equity=Decimal('10000'), referen",
+        "E    +    where _capture_root = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>._capture_root",
+        "E    +      where <trader.risk.native_paper.NativePaperRiskRepository object at 0x?> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "kind": "failed",
+      "fingerprint": "b85b7f6b5d46bedf1f5bc9514de302bfef8e95b7f8ba821a2e10b4ebf529086b",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = _primary_physical_reaped()",
+        "E    +    where _primary_physical_reaped = <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>._primary_physical_reaped",
+        "E    +      where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource objec",
+        "E    +        where InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, clock=<trader.sys.service.paper_clock.NativePaperClockBun"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+      "kind": "failed",
+      "fingerprint": "9c3cb13e108d9e02329a052935550135f90849d19a7401b7dcff4a8165b7b179",
+      "lines": [
+        "E   StopIteration",
+        "E   RuntimeError: async generator raised StopIteration"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "eabe481ce1a2573e72becc4ce5dce6e4bd22331927429a70b33bbbdd15d76512",
+      "lines": [
+        "E   AssertionError: assert (AuditHead(database_name='paper.db', sequence=17, row_hash='80e78bd4903c17779ff03896079a803c9b478ee6d270028d8421a17e68b62971'), ((1, 'PAPER_TRANSITION_V1', '8e4233a29c84304ce51325f9f96b546774a5ef431f1a9699735f0f7c6ae61114', 2), (2, 'PAPER_FINANCIAL_V1', 'b214404a1092f39b4235284f44acad02c474d7ebdc632cbf89179555bb944e3e', 3), (3, 'PAPER_RISK_PUBLICATION_V2', '2f6eea25abbd0",
+        "E",
+        "E     At index 0 diff: AuditHead(database_name='paper.db', sequence=17, row_hash='80e78bd4903c17779ff03896079a803c9b478ee6d270028d8421a17e68b62971') != AuditHead(database_name='paper.db', sequence=16, row_hash='0e9669ddb6f9bbdff4231d5e188c0910d88a5236cdf081d9b527358b9164bc46')",
+        "E",
+        "E     Full diff:",
+        "E       (",
+        "E           AuditHead(",
+        "E               database_name='paper.db',",
+        "E     -         sequence=16,",
+        "E     ?                   ^",
+        "E     +         sequence=17,",
+        "E     ?                   ^",
+        "E     -         row_hash='0e9669ddb6f9bbdff4231d5e188c0910d88a5236cdf081d9b527358b9164bc46',",
+        "E     +         row_hash='80e78bd4903c17779ff03896079a803c9b478ee6d270028d8421a17e68b62971',",
+        "E           ),",
+        "E           (",
+        "E               (",
+        "E                   1,",
+        "E                   'PAPER_TRANSITION_V1',",
+        "E                   '8e4233a29c84304ce51325f9f96b546774a5ef431f1a9699735f0f7c6ae61114',",
+        "E                   2,",
+        "E               ),",
+        "E               (",
+        "E                   2,",
+        "E                   'PAPER_FINANCIAL_V1',",
+        "E                   'b214404a1092f39b4235284f44acad02c474d7ebdc632cbf89179555bb944e3e',",
+        "E                   3,",
+        "E               ),",
+        "E               (",
+        "E                   3,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '2f6eea25abbd06d55c307ce26f80775f23e4d515d6c118e4581785c85f64ac68',",
+        "E                   4,",
+        "E               ),",
+        "E               (",
+        "E                   4,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   'cd90981245920e4e03704f21bb048d275483a20af4ccd1cada38891bca3c45c6',",
+        "E                   7,",
+        "E               ),",
+        "E               (",
+        "E                   5,",
+        "E                   'PAPER_CONFIGURATION_ACTIVATION_V1',",
+        "E                   '4ea106788b3f4d7239a1506a5d8defacb7c9d18f5a7f84dffe7b65b63d6f5433',",
+        "E                   8,",
+        "E               ),",
+        "E               (",
+        "E                   6,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '51e8b5a4ab1ffd71f0963e7a4342f2a5a1c2057f68e5c81911b682d817614579',",
+        "E                   10,",
+        "E               ),",
+        "E               (",
+        "E                   7,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '679a0499cc1a31fd1d3fe7dff90775da9a9cd3e8f2d0fefa85c1f66d7b93ff07',",
+        "E                   11,",
+        "E               ),",
+        "E               (",
+        "E                   8,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   'd51f3a834bb1bee13d3099291e0228eb855e8419efa278abd58d812b9064e958',",
+        "E                   12,",
+        "E               ),",
+        "E               (",
+        "E                   9,",
+        "E                   'PAPER_TRANSITION_V1',",
+        "E                   '32d137d31bd76d93bfe140f60c47e898159afdb0cd287f7ae106ddf565a8fa0c',",
+        "E                   13,",
+        "E               ),",
+        "E               (",
+        "E                   10,",
+        "E                   'PAPER_FINANCIAL_V1',",
+        "E                   '40bb50318f28767231afb52bf27bb06f5404d02078c96745abd155c992923bc1',",
+        "E                   14,",
+        "E               ),",
+        "E               (",
+        "E                   11,",
+        "E                   'PAPER_RISK_PUBLICATION_V2',",
+        "E                   '517f22181fcecf4d9a36b51e3603350f156a8cf7ee73d847ae89997998e6f9f8',"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "2a34c895b430ac3f1b85a03159ea3451ab5c0ac75d6662e44f98540cb35aa72a",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+        "  |     asyncio.run(_exercise_genuine_system_source_error(initial_inputs, monkeypatch))",
+        "  |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return runner.run(main)",
+        "  |            ~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return self._loop.run_until_complete(task)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "  |     return future.result()",
+        "  |            ~~~~~~~~~~~~~^^",
+        "  |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _exercise_genuine_system_source_error",
+        "  |     raise BaseExceptionGroup(",
+        "  |         \"SYSTEM source-error control body then cleanup\", [body_error, cleanup]",
+        "  |     ) from None",
+        "  | ExceptionGroup: SYSTEM source-error control body then cleanup (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in _controlled_manual_chain",
+        "    |     yield _ControlledManualChain(",
+        "    |     ...<10 lines>...",
+        "    |     )",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _actual_setting_chain",
+        "    |     yield _ActualSettingChain(original, records, engine, coordinator)",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _exercise_genuine_system_source_error",
+        "    |     await _assert_failed_full_retirement(observed, caught.value)",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _assert_failed_full_retirement",
+        "    |     assert observed.accounted == observed.retired == 1",
+        "    | AssertionError: assert 1 == 0",
+        "    |  +  where 1 = _PostFullSourceObservation(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, clock=<trader.sys.service",
+        "    |  +  and   0 = _PostFullSourceObservation(case=InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object at 0x?>, clock=<trader.sys.service",
+        "    +---------------- 2 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/service/test_native_paper_initial_state.py\", line N, in actual_initial_case",
+        "    |     yield case",
+        "    |   File \"/work/tests/unit/service/test_native_paper_read_data.py\", line N, in _active_case",
+        "    |     yield _Active(case, snapshot, configured)",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _exercise_genuine_system_source_error",
+        "    |     _actual_setting_chain(active, initial_inputs) as actual,",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "    |     await self.gen.athrow(value)",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _actual_setting_chain",
+        "    |     async with actor_cases._controlled_manual_chain(",
+        "    |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+        "    |         active, initial, observe_cost=observe_cost, observe_pages=observe_pages",
+        "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |     ) as original:",
+        "    |     ^",
+        "    |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "    |     await self.gen.athrow(value)",
+        "    |   File \"/work/tests/unit/service/test_native_paper_order_records.py\", line N, in _controlled_manual_chain",
+        "    |     admission.close()",
+        "    |     ~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in close",
+        "    |     original_close(admission)",
+        "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in close",
+        "    |     _owner(self)",
+        "    |     ~~~~~~^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in _owner",
+        "    |     owner = _venue_handoff_owner(admission)",
+        "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in _venue_handoff_owner",
+        "    |     if owner.runtime.require_started_repository() is not owner.repository:",
+        "    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository",
+        "    |     self.require_current_metadata()",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_current_metadata",
+        "    |     raise RuntimeError(\"PAPER_RUNTIME_LIFETIME_CHANGED\")",
+        "    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "    |",
+        "    | During handling of the above exception, another exception occurred:",
+        "    |",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/service/test_native_paper_system_journal.py\", line N, in _exercise_genuine_system_source_error",
+        "    |     read_cases._active_case(initial_inputs, monkeypatch) as active,",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "36163c1224a5b21b1d40bb7dad664718779f2881588b48dfbd66a04d3677b6a0",
+      "lines": [
+        "E   AssertionError: assert 'READY' == 'HELD'",
+        "E",
+        "E     - HELD",
+        "E     + READY"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+      "kind": "failed",
+      "fingerprint": "63bb697372290a144e2b80db1eecf60e5b534d589f2e5334b1a73012be0284e9",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   tests.unit.store.test_paper_primary_effect_completion_v2_full._OriginalFullAbortError"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+      "kind": "failed",
+      "fingerprint": "63bb697372290a144e2b80db1eecf60e5b534d589f2e5334b1a73012be0284e9",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   tests.unit.store.test_paper_primary_effect_completion_v2_full._OriginalFullAbortError"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/store/test_paper_primary_effect_index.py::test_genuine_primary_prefix_hides_later_synthetic_completions_and_rejects_them_after_restore",
+      "kind": "failed",
+      "fingerprint": "f860b28405165e3f4cd491a18cc91581d3aadfe836450fcb22e27e19111601cb",
+      "lines": [
+        "E   trader.store.audit_db.AuditIntegrityError: PAPER_PRIMARY_CURRENT_EFFECT_PUBLICATION_REQUIRED"
+      ],
+      "raw_failure_character_spans": []
+    }
+  ],
+  "leased_test_paths": [
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+  ],
+  "before_sha256": {
+    "tests/unit/service/test_native_paper_primary_observed.py": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+    "tests/unit/service/test_native_paper_query_lifecycle.py": "ed9a3bf4a6de4a1cfdc1f376b4521698a4645e1192141fa7d7b30b2049d843a9",
+    "tests/unit/service/test_native_paper_system_journal.py": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "aa0b1188244f27f1b486df1f3be026ecf69270214b0f1ce690e482733802a93b",
+    "tests/unit/store/test_paper_primary_effect_index.py": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77"
+  },
+  "scope": "CACHE_AUTHOR_ONLY_NO_RUNTIME_OR_PRODUCT_SOURCE_LEASE",
+  "already_fixed_ids": [
+    "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+    "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "qualification_scope": "Root tool chooses affected tests/importers; these file sets are repair ownership only, never handpicked gate scope"
+}

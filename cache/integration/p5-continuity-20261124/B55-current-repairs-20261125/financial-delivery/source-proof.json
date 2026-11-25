@@ -1,0 +1,127 @@
+{
+  "status": "CACHE_NATIVE_ROLLBACK_SOURCE_AND_FIVE_TEST_CONTRACT_PACKET_NO_RUNTIME",
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "test_claim": "33cf9d9ae213dad110bcb3e427b0c3c603f7d95b",
+  "source_claim": "dd25e747bda79b6d0b6f7a310347d611254a093d",
+  "named_source_design": "D-P5-QUERY-ROLLBACK-RETIRE-20261125",
+  "original_failures": "Actual9c fullB4247PASS55FAIL/3383.44s archive970619e3cc3421a7957c51ad248e174adb8e0c673fa60180fb810caa23ec81b2; this lane14 cases remain failed until Root changed-source runtime. A3 successes/archivec323 reused separately.",
+  "inverse": "Every changed file's inverse restores exact original002 bytes. Native whole-module AST exact after removing only the added last failed-QUERY elif; all prior receipt/result branches/imports/fields/configuration retirement loops unchanged. Test module ASTs exact after restoring only listed helper/test definitions; all argument/return ASTs preserved. Primary-observed and index files byte-identical.",
+  "rollback_source": {
+    "actual_failure": "Writer catches original body error, transaction rolls back, then records ENTERED+ROLLED_BACK and body_error. No normal result or committed receipt exists. Existing retirement processed receipts/results only, so actual Work remained and PFS conservatively classified UNKNOWN despite a joined physical rollback.",
+    "join": "Only production caller is NativePaperRuntime._retire: await original RetainedJob.quiesce, await reap, actual executor.shutdown(wait=True), then actual _job.physical_reaped gates call. The original retained Backend.publish calls Store owner.call synchronously; its real Writer callback/transaction context returns or raises before that retained operation returns. PFS._finish_primary_key_owned also awaits original Store Writer _economic_barrier before _retire_primary_failure. No exception class/future.done/documentation alone supplies physical proof; no new timer/poll/state witness.",
+    "marker": "Existing _QueryDisposition is keyed by actual Source query lease; cell.work must be the exact still-retained Work. Original Writer writes markers only after transaction context has exited with inactive transaction and original body_error. New branch locks that actual cell and requires markers exactly ENTERED,ROLLED_BACK plus body_error non-None. No new DTO identity/origin seal or registry is added.",
+    "no_store_debt": "_publish_native_primary_query rollback raises before all post-FULL issuance: _native_commits, _native_machine_commits and _native_journal_sources are populated only after the transaction completes; _native_returns/normal physical_result require normal Backend/Store return. Its only in-FULL completion delivery is always removed in the original finally, with original journal._query_full overlay also finally removed. Existing SQL transaction rollback removes all physical audit/outbox/completion writes, and original trust fingerprint/full-replay rules remain. There is no successful Store return/commit/source loan to retire for this path.",
+    "minimal_action": "Finish the original captured QUERY via existing _finish_native_paper_journal and remove only this completed actual repository._works entry. Leave its original disposition/error available for PFS original NotSent classification and actual key resource close/release. Never insert a result/receipt, mark successful commit, clear source lifecycle errors or call Store success-retirement without a return.",
+    "retained_unknown": "Receipt and physical_result are None by prior branches. COMMITTED/RECEIPT/body-error absent/no markers/different Work/non-QUERY failures do not enter this exact rollback branch and remain debt. All original FULL/CAS/currentness/money/budget/error/receipt checks stay unchanged.",
+    "v1": "Frozen-v1 2ba1/static01 preserved: the proposed successful-return backend._retire(work,None) was source-rejected before runtime because it requires a real _native_returns entry. Frozen-v2 preserved with unnecessary DATA identity removed before final. No runtime failure or saving is fabricated from these preparation variants."
+  },
+  "test_assertion_delta": {
+    "test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay": {
+      "removed": [
+        "assert terminal.state == 'HELD'"
+      ],
+      "added": [
+        "assert terminal.census_fresh",
+        "assert terminal.reasons == ()",
+        "assert terminal.remaining == ()",
+        "assert terminal.state == 'READY'"
+      ]
+    },
+    "test_genuine_final_census_preserves_unknown_reservation_math_and_actual_debts": {
+      "removed": [
+        "assert case.owner._capture_root() is root",
+        "assert root.books[RiskBook.PAPER].ledger is ledger"
+      ],
+      "added": [
+        "assert current.head == root.head",
+        "assert current.books == root.books",
+        "assert current.receipts == root.receipts",
+        "assert current.contexts == root.contexts",
+        "assert current.records == root.records",
+        "assert current.books[RiskBook.PAPER].ledger == ledger"
+      ]
+    },
+    "test_genuine_query_private_registry_keeps_debt_until_original_physical_reap": {
+      "removed": [
+        "assert query.case.runtime._primary_physical_reaped()",
+        "assert (await query.receiver.finish()).state == 'HELD'"
+      ],
+      "added": [
+        "assert not query.case.runtime._job.pending",
+        "assert not query.case.runtime._job.uncollected",
+        "assert not query.case.runtime._closed",
+        "assert terminal.census_fresh",
+        "assert terminal.reasons == ()",
+        "assert terminal.remaining == ()",
+        "assert terminal.state == 'READY'"
+      ]
+    },
+    "_actual_setting_chain": {
+      "removed": [],
+      "added": [
+        "assert case.runtime._failure is failure",
+        "assert case.runtime._closed",
+        "assert case.runtime._retired",
+        "assert case.runtime._job.physical_reaped"
+      ]
+    },
+    "_original_recovery_timing": {
+      "removed": [],
+      "added": []
+    },
+    "_assert_failed_full_retirement": {
+      "removed": [],
+      "added": []
+    },
+    "_exercise_genuine_system_source_error": {
+      "removed": [
+        "assert (expected_cleanup, actual.original.cycle.phases[-1]) == (1, 'COMPLETED')",
+        "assert observed is not None",
+        "assert expected_cleanup == 0",
+        "assert actual.original.active.case.close_error is observed.error",
+        "assert actual.original.active.case.runtime._failure is observed.error",
+        "assert type(refused.value) is RuntimeError",
+        "assert refused.value.args == ('PAPER_RUNTIME_LIFETIME_CHANGED',)"
+      ],
+      "added": [
+        "assert actual.original.cycle.phases[-1] == 'COMPLETED'"
+      ]
+    },
+    "test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history": {
+      "removed": [],
+      "added": [
+        "assert active.case.runtime._job.physical_reaped"
+      ]
+    },
+    "test_actual_query_v2_same_full_visibility_rollback_and_retirement": {
+      "removed": [
+        "assert terminal.state == 'HELD'"
+      ],
+      "added": [
+        "assert terminal.census_fresh",
+        "assert terminal.reasons == ()",
+        "assert terminal.remaining == ()",
+        "assert terminal.state == 'READY'"
+      ]
+    }
+  },
+  "test_contracts": {
+    "post_full": "_assert_failed_full_retirement now awaits existing actual Runtime.close and checks same original error FIRST, before observing full-retirement counters/maps. Original physical FULL/machine/source/digest/error/fingerprint assertions unchanged. close_error assigned only after actual original close raises that exact failure.",
+    "lifetime": "_actual_setting_chain retains own instance-only forwarding close patch through actor teardown. Original admission.close called once; only exact case.close_error is runtime._failure plus actual closed/retired/physical_reaped allows asserting its existing LIFETIME_CHANGED refusal. Other paths forward unchanged. No fake _closed/retired flags, no body exception swallowing. The old SYSTEM-only class-wide duplicate/count spy is removed; original scenario/exception custody and COMPLETED cycle remain.",
+    "recovery_clock": "Nonexistent registry time.max_uncertainty_ms caused actual StopIteration. Use case.clock.service.policy.max_uncertainty_ms exactly as existing _registered_timing; preserve all registered other timing fields. UNKNOWN operating recovery graph/venues={} and refusal behavior untouched.",
+    "same_sqlite": "Capture the original physical audit/outbox/order/fill census only after the genuine setting fixture quiesces/closes its Runtime, before original Store/SQLite close. Preserve exact same-file reopen/financial/root/machine/audit/outbox comparison and original intervening-commit negative; no tolerance/new expected values or inference about the extra audit action.",
+    "ready": "Real successful ACK QUERY completes eligible original VERIFY/FREEZE debts; READY is asserted with fresh census/no reasons/no remaining, instead of stale HELD. Original actual Query/FULL/completion/audit/pending/duplicate/mixed-version/cold-reopen checks remain.",
+    "root": "Final census compares actual head/books/receipts/contexts/records/ledger financial DATA by value; Clock/market-only Root replacement is allowed. Original local UNKNOWN reservation math is never published, actual physical census/debts/final HELD assertions retained.",
+    "successful_query_reap": "The actual query disposition/work is consumed while Runtime remains usable. Assert retained job not pending/uncollected and Runtime not closed, plus actual released cell and fresh READY terminal; do not demand whole Runtime._retired on successful live operation. Original during-physical-work release refusal unchanged.",
+    "rollback_cases": "Original NotSent/body-error/ROLLED_BACK/unchanged physical census/debt/real resource close assertions remain, so the product branch must fix the real bug; no tests relabel UNKNOWN as success or clear Work/loans."
+  },
+  "index_dependency": {
+    "manifest_path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-default-contract-repairs-20261125/dependency-v1/manifest.json",
+    "owner": "p5_default_contract_repairs/Root",
+    "candidate_sha256": "430d07b5a6e70eb2ca8b0b195e2af0190e687c61c39a21c648d6181431723524",
+    "manifest_sha256": "28d7843db52c37d935b457272e20c09b78b179e15e8c88d5d776472792507950",
+    "contract": "Unleased receiver helper retained a pre-replay publication while four budget-cut helpers each _current->_sync rebound the current DATA. Default reacquires actual current and proves whole publication DATA equality before original completion. Root adopts once; this packet keeps all original index bytes/oracles and adds no workaround/synthetic duplicate fixture."
+  },
+  "static": "Final source static03 GREEN1; unchanged five tests static02 GREEN5 reused (static02 initial total6). AST/Ruff --no-cache via stdin/format/strict mypy, exact read-only current shadows, owned fresh canonical caches removed. Static01 measured4 private-access+1 long-case lint failures/mypy0 preserved; no runtime/tests/gates/imports by author.",
+  "pending": "Root coherent contextual adoption incl Default430 and other disjoint source work; same integrated source review for native branch, official full affected scope/x86/owned native acceptance. No saving, phase, UNKNOWN suppression, or5s/6s change claim."
+}

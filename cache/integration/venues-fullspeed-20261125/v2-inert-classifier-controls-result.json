@@ -1,0 +1,93 @@
+{
+  "kind": "INERT_SYNC_PATH_CLASSIFICATION_ACTUAL_CONTROLS",
+  "observed_utc": "2026-11-25T15:00:36.834888+00:00",
+  "canonical_head": "d21e4f6217547cbd3df3cfad84451b0a6a581240",
+  "old_classifier_actual_delta": false,
+  "cases": [
+    {
+      "case": "actual_current_main_documentation_delta",
+      "paths": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/evidence/phase-5/report.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "expected": true,
+      "observed": true
+    },
+    {
+      "case": "actual_qualified_code_delta",
+      "paths": [
+        "deploy/router/tape_recorder.py",
+        "deploy/router/venues.py",
+        "docs/HANDOFF.md",
+        "docs/spec/lessons.md",
+        "docs/spec/mistakes-ledger.md",
+        "tests/unit/scaffold/test_tape_statistics_focus.py",
+        "tests/unit/scaffold/test_venues_fullspeed.py"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "tracked_config",
+      "paths": [
+        "pyproject.toml"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "pinned_data",
+      "paths": [
+        ".cache/integration/public-market-20261124/pinned-market-symbols.json"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "deployment_configuration",
+      "paths": [
+        ".cache/sync-router/manifest.json"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "non_exact_root_document:agents.md",
+      "paths": [
+        "agents.md"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "non_exact_root_document:nested/AGENTS.md",
+      "paths": [
+        "nested/AGENTS.md"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "non_exact_root_document:AGENTS.md.bak",
+      "paths": [
+        "AGENTS.md.bak"
+      ],
+      "expected": false,
+      "observed": false
+    },
+    {
+      "case": "non_exact_root_document:docs-extra/AGENTS.md",
+      "paths": [
+        "docs-extra/AGENTS.md"
+      ],
+      "expected": false,
+      "observed": false
+    }
+  ],
+  "all_expectations_met": true,
+  "scope": "path predicate only; no full-validator negative or product/runtime/gate/effect credit",
+  "product_tests_or_provider_calls": false,
+  "active_writes": false
+}

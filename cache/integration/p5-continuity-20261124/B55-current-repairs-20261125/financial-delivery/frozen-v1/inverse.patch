@@ -1,0 +1,342 @@
+--- a/tests/unit/service/test_native_paper_query_lifecycle.py
++++ b/tests/unit/service/test_native_paper_query_lifecycle.py
+@@ -538,10 +538,7 @@
+             assert all(budgets)
+             assert not query.case.owner._works
+             terminal = await query.receiver.finish()
+-            assert terminal.census_fresh
+-            assert terminal.reasons == ()
+-            assert terminal.remaining == ()
+-            assert terminal.state == "READY"
++            assert terminal.state == "HELD"
+ 
+     asyncio.run(scenario())
+ 
+@@ -593,13 +590,8 @@
+             )
+             assert debts
+             assert unknown_keys == ()
+-            current = case.owner._capture_root()
+-            assert current.head == root.head
+-            assert current.books == root.books
+-            assert current.receipts == root.receipts
+-            assert current.contexts == root.contexts
+-            assert current.records == root.records
+-            assert current.books[RiskBook.PAPER].ledger == ledger
++            assert case.owner._capture_root() is root
++            assert root.books[RiskBook.PAPER].ledger is ledger
+             assert await physical_census(case) == before
+             assert (await query.receiver.finish()).state == "HELD"
+ 
+@@ -663,15 +655,8 @@
+                 await query.receiver.verify(query.key)
+             assert len(observed) == 1
+             assert not query.case.owner._works
+-            # This successful work is consumed; the reusable Runtime itself remains live.
+-            assert not query.case.runtime._job.pending
+-            assert not query.case.runtime._job.uncollected
+-            assert not query.case.runtime._closed
+-            terminal = await query.receiver.finish()
+-            assert terminal.census_fresh
+-            assert terminal.reasons == ()
+-            assert terminal.remaining == ()
+-            assert terminal.state == "READY"
++            assert query.case.runtime._primary_physical_reaped()
++            assert (await query.receiver.finish()).state == "HELD"
+             assert observed[0] not in registry
+ 
+     asyncio.run(scenario())
+--- a/tests/unit/service/test_native_paper_system_journal.py
++++ b/tests/unit/service/test_native_paper_system_journal.py
+@@ -375,64 +375,48 @@
+     observe_cost: bool = True,
+     observe_pages: bool = False,
+ ) -> AsyncIterator[_ActualSettingChain]:
+-    with pytest.MonkeyPatch.context() as lifetime:
+-        async with actor_cases._controlled_manual_chain(
+-            active, initial, observe_cost=observe_cost, observe_pages=observe_pages
+-        ) as original:
+-            case = active.case
+-            original_close = original.admission.close
+-
+-            def close() -> None:
+-                failure = case.close_error
+-                if failure is None:
+-                    original_close()
+-                    return
+-                assert case.runtime._failure is failure
+-                assert case.runtime._closed
+-                assert case.runtime._retired
+-                assert case.runtime._job.physical_reaped
+-                with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$"):
+-                    original_close()
+-
+-            lifetime.setattr(original.admission, "close", close)
+-            records = NativePaperOrderRecords(case.runtime, original.admission)
+-            unavailable = actor_cases._NoVenueAcknowledgement()
+-            planning = original.plans._owned()
+-            engine = ExecEngine(
+-                clock=case.paper.owner.clock,
+-                journal=records,
+-                writes=planning.venue,
+-                rows=WRITE_TABLE,
+-                admission=original.admission,
+-                plans=original.plans,
+-                uncertainty=actor_cases._ActualUncertainty(case.clock),
+-                orders=records,
+-                oms=unavailable,
+-                outcomes=unavailable,
+-                occupancy=actor_cases._ActualPaperOccupancy(records),
+-                intake=original.intake,
+-                timing=actor_cases._registered_timing(active),
+-                boot_id=read_boot_id(),
+-                settlement=records,
+-                system=records.system_ledger(),
++    async with actor_cases._controlled_manual_chain(
++        active, initial, observe_cost=observe_cost, observe_pages=observe_pages
++    ) as original:
++        case = active.case
++        records = NativePaperOrderRecords(case.runtime, original.admission)
++        unavailable = actor_cases._NoVenueAcknowledgement()
++        planning = original.plans._owned()
++        engine = ExecEngine(
++            clock=case.paper.owner.clock,
++            journal=records,
++            writes=planning.venue,
++            rows=WRITE_TABLE,
++            admission=original.admission,
++            plans=original.plans,
++            uncertainty=actor_cases._ActualUncertainty(case.clock),
++            orders=records,
++            oms=unavailable,
++            outcomes=unavailable,
++            occupancy=actor_cases._ActualPaperOccupancy(records),
++            intake=original.intake,
++            timing=actor_cases._registered_timing(active),
++            boot_id=read_boot_id(),
++            settlement=records,
++            system=records.system_ledger(),
++        )
++        engine.bind_order_machine(records)
++        records.bind_engine(engine)
++        prices = NativePaperContractPrices(planning.market, clock_bundle=case.clock)
++        try:
++            coordinator = NativePaperSettings(
++                runtime=case.runtime, records=records, plans=original.plans
+             )
+-            engine.bind_order_machine(records)
+-            records.bind_engine(engine)
+-            prices = NativePaperContractPrices(planning.market, clock_bundle=case.clock)
+             try:
+-                coordinator = NativePaperSettings(
+-                    runtime=case.runtime, records=records, plans=original.plans
+-                )
++                case.financial.bind_entry(records, original.plans, prices)
++                yield _ActualSettingChain(original, records, engine, coordinator)
++            finally:
+                 try:
+-                    case.financial.bind_entry(records, original.plans, prices)
+-                    yield _ActualSettingChain(original, records, engine, coordinator)
++                    await case.financial.quiesce_economic()
+                 finally:
+-                    try:
+-                        await case.financial.quiesce_economic()
+-                    finally:
+-                        coordinator.close()
+-            finally:
+-                prices.close()
++                    coordinator.close()
++        finally:
++            prices.close()
+ 
+ 
+ @asynccontextmanager
+@@ -898,7 +882,7 @@
+         recv_window_write_ms=number("exec.recv_window_write_ms"),
+         acceptance_margin_ms=number("exec.acceptance_margin_ms"),
+         gate_write_timeout_ms=number("exec.gate.write_timeout_ms"),
+-        max_clock_uncertainty_ms=case.clock.service.policy.max_uncertainty_ms,
++        max_clock_uncertainty_ms=number("time.max_uncertainty_ms"),
+     )
+ 
+ 
+@@ -1302,15 +1286,13 @@
+             _assert_actual_setting_history(
+                 await _original_case_events(active.case), key, result.leverage
+             )
+-            retained = (
++            return (
+                 saved,
+                 encode_financial(history.financial),
+                 encode_paper_root(active.case.owner._capture_root()),
+                 active.case.owner.machine_snapshot(),
++                await initial_cases.physical_census(active.case),
+             )
+-        # Original fixture teardown has completed before the original Writer/SQLite closes.
+-        assert active.case.runtime._job.physical_reaped
+-        return (*retained, await initial_cases.physical_census(active.case))
+ 
+     saved, financial, root, machine, physical = asyncio.run(commit_setting())
+     with _same_actual_sqlite_store(initial_inputs) as restored_inputs:
+@@ -1562,10 +1544,6 @@
+     case = observed.case
+     assert caught is observed.error
+     assert observed.work is not None
+-    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
+-        await case.runtime.close()
+-    assert closed.value is caught
+-    case.close_error = caught
+     assert observed.accounted == observed.retired == 1
+     assert case.runtime._failure is caught
+     assert case.runtime._job.physical_reaped
+@@ -1577,6 +1555,10 @@
+     assert case.owner._closed
+     # Read the unchanged physical files through their SAME original Writer.
+     assert await case.paper.owner.run(case.paper._fingerprint) == observed.fingerprint
++    with pytest.raises(type(caught), match="^" + re.escape(str(caught)) + "$") as closed:
++        await case.runtime.close()
++    assert closed.value is caught
++    case.close_error = caught
+ 
+ 
+ def _functional_system_source_error_inputs(initial_inputs: InitialInputs) -> InitialInputs:
+@@ -1609,46 +1591,66 @@
+ ) -> None:
+     body_error, active = None, None
+     observed: _PostFullSourceObservation | None = None
+-    body_complete = False
++    body_complete, expected_cleanup, original_close = False, 0, NativePaperEntryAdmission.close
++
++    def close(admission: NativePaperEntryAdmission) -> None:
++        nonlocal expected_cleanup
++        if admission is actual.original.admission and body_complete:
++            assert observed is not None
++            assert expected_cleanup == 0
++            assert actual.original.active.case.close_error is observed.error
++            assert actual.original.active.case.runtime._failure is observed.error
++            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$") as refused:
++                original_close(admission)
++            assert type(refused.value) is RuntimeError
++            assert refused.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
++            expected_cleanup += 1
++        else:
++            original_close(admission)
+ 
+     try:
+-        async with (
+-            read_cases._active_case(initial_inputs, monkeypatch) as active,
+-            _actual_setting_chain(active, initial_inputs) as actual,
+-        ):
+-            try:
+-                original = actual.original
+-                deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
+-                intake = await original.intake.evaluate(
+-                    original.intent,
+-                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+-                )
+-                assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
+-                assert intake.answer.approval is not None, intake.answer.verdict
+-                intake.answer.approval.verify()
+-                with _fail_actual_post_full_source(active.case, "system") as observed:
+-                    with pytest.raises(_PostFullSourceError) as caught:
+-                        await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+-                    await _assert_failed_full_retirement(observed, caught.value)
+-                key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+-                machine = active.case.owner.machine_snapshot()
+-                assert dict(machine.dispatch_states)[key] == "CREATED"
+-                assert key not in dict(machine.orders)
+-                events = await actor_cases._actual_paper_risk_events(active)
+-                assert _actual_setting_phases(events) == ("TX1",)
+-                assert machine.publication_id == events[-1][0]
+-            except BaseException as primary:
+-                body_error = primary
+-                raise
+-            else:
+-                body_complete = True
+-        assert actual.original.cycle.phases[-1] == "COMPLETED"
++        with monkeypatch.context() as patch:
++            async with (
++                read_cases._active_case(initial_inputs, monkeypatch) as active,
++                _actual_setting_chain(active, initial_inputs) as actual,
++            ):
++                patch.setattr(NativePaperEntryAdmission, "close", close)
++                try:
++                    original = actual.original
++                    deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS
++                    intake = await original.intake.evaluate(
++                        original.intent,
++                        actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
++                    )
++                    assert intake.answer is not None, ("BEFORE_SYSTEM_P4", intake.refusal)
++                    assert intake.answer.approval is not None, intake.answer.verdict
++                    intake.answer.approval.verify()
++                    with _fail_actual_post_full_source(active.case, "system") as observed:
++                        with pytest.raises(_PostFullSourceError) as caught:
++                            await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
++                        await _assert_failed_full_retirement(observed, caught.value)
++                    key = DispatchKey(
++                        original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0
++                    )
++                    machine = active.case.owner.machine_snapshot()
++                    assert dict(machine.dispatch_states)[key] == "CREATED"
++                    assert key not in dict(machine.orders)
++                    events = await actor_cases._actual_paper_risk_events(active)
++                    assert _actual_setting_phases(events) == ("TX1",)
++                    assert machine.publication_id == events[-1][0]
++                except BaseException as primary:
++                    body_error = primary
++                    raise
++                else:
++                    body_complete = True
++        assert (expected_cleanup, actual.original.cycle.phases[-1]) == (1, "COMPLETED")
+     except BaseException as cleanup:
+         cleanup.add_note(
+             "SYSTEM-SOURCE-ERROR-CONTROL "
+             + repr(
+                 {
+                     "body_complete": body_complete,
++                    "expected_admission_cleanup": expected_cleanup,
+                     "body_error_type": None if body_error is None else type(body_error).__name__,
+                     "injected_work": observed is not None and observed.work is not None,
+                     "accounted": None if observed is None else observed.accounted,
+--- a/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
++++ b/tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+@@ -324,10 +324,7 @@
+             )
+             assert await physical_census(case) == physical
+             terminal = await query.receiver.finish()
+-            assert terminal.census_fresh
+-            assert terminal.reasons == ()
+-            assert terminal.remaining == ()
+-            assert terminal.state == "READY"  # Original QUERY completed every eligible ACK debt.
++            assert terminal.state == "HELD"  # Actual working UNKNOWN reservation stays held.
+             history = await case.paper.native_flat_history()
+             assert len(history.latest) == 1
+             assert history.latest[0] is not None
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -3661,24 +3661,6 @@
+ 
+                     _finish_native_paper_entry(work._capture.entry)  # noqa: SLF001
+                 del self._works[work]
+-            elif isinstance(work._capture.journal, _NativePaperQueryInput):
+-                # The original Writer records ROLLED_BACK only after its transaction exits.
+-                # This method runs after Runtime joins the actual retained publisher pool.
+-                captured = work._capture.journal
+-                cell = self._query_dispositions.get(captured.lease)
+-                if cell is None:
+-                    continue
+-                with cell.lock:
+-                    rolled_back = (
+-                        cell.work is work
+-                        and cell.captured is captured
+-                        and cell.markers == ("ENTERED", "ROLLED_BACK")
+-                        and cell.body_error is not None
+-                    )
+-                if rolled_back:
+-                    work._capture.backend._retire(work, None)
+-                    _finish_native_paper_journal(captured)
+-                    del self._works[work]
+ 
+         for configured in self._paper_configurations.values():
+             if type(configured) is NativePaperConfigurationOwner:

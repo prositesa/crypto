@@ -1,0 +1,114 @@
+{
+  "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "base": "62abd01b8104471fefcca1ac868e94a366d389b4",
+  "status": "CLOSED0_OPERATIONS_CONTROL_V2_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T14:58:59.166952+00:00",
+  "review_identity": "Same sole integrated independent reviewer; narrow D1 documentation classifier/code-path delta over f55 operations v1 closure. No source or functional review replay.",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\activate_continuity_metadata.py",
+      "sha256": "9da17b6f837e2c6d8907c76214fb97b3d24966c514b55835a0eb59191bc92102",
+      "bytes": 17885
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\actual-AGENTS-only.patch",
+      "sha256": "6883f95007582e85755cdf1b1790b05d12a2c5b2aad79732c992c54d56a902da",
+      "bytes": 3522
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\actual-main-doc-inventory.json",
+      "sha256": "2b2f0c255ebdd03f2d8b36a5e7e96d9ee8aade01e247ce39c54bc915e741df0f",
+      "bytes": 7846
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\candidate-guard-only-CONFIG-and-AGENTS.patch",
+      "sha256": "13cda3b6e21235a7f6528c3fd64c00f5e2546bf0f29d298052bac745ed2b6d5d",
+      "bytes": 1723
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\inert-doc-predicate-controls.json",
+      "sha256": "c9988977dde2bc02ad22fe16d61f979012bb24ec0315003bed84707eeb1579b6",
+      "bytes": 7508
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\prepare_continuity_metadata.py",
+      "sha256": "c5fb3db891d67b2730eca7ec76ec9eff9617aaf990e95227cbf94f15d976bf67",
+      "bytes": 22190
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\public_release_receipts.candidate.preview.py",
+      "sha256": "9851847d24e9fd65716d6b6e6bfc39259be303f207c1a06ee4793bccadb13320",
+      "bytes": 6285
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\v2-predicate-identity-proof.json",
+      "sha256": "b5eca6febe10db897e28cf99c0db604cdfe4e287ddfde999e6777465ed014e10",
+      "bytes": 4928
+    }
+  ],
+  "preserved_v1": {
+    "operations_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-operations-code-review.json",
+    "operations_review_sha256": "f55ecc991554cef7ca755da33b1a5195ff96b270307a2dbfc312ef9d35e04f52",
+    "actual_refusal_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\documentation-classification-refusal.json",
+    "actual_refusal_sha256": "dbba35c935756ee0d8705aa8aec2a98048fe7036244c452ed1210d61287b0278",
+    "stderr_sha256": "53f595ce291f9b6871c0711e474a1b929c1ce8dd3b88bf1d43ae5a34f36a795e",
+    "actual_refusal": "RuntimeError: code changed after qualification",
+    "metadata_v1_observed_empty": true,
+    "active_guard87b_and_manifest58a_held": true
+  },
+  "source_C0": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-review.json",
+    "sha256": "8e96ebb6d2b17e281bbb37d783a76677f8c26d405432807be64b18bd7c6a5aa0",
+    "untouched": true
+  },
+  "actual_documentation_delta": {
+    "qualified_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+    "main_snapshot": "d21e4f6217547cbd3df3cfad84451b0a6a581240",
+    "actual_Git_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-5/report.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all4_source_test_Git_blob_bytes_independently_held": true,
+    "root_AGENTS_patch_sha256": "6883f95007582e85755cdf1b1790b05d12a2c5b2aad79732c992c54d56a902da",
+    "root_AGENTS_change": "Adds operational instruction to use followup_task for new work on an existing helper; send_message remains FYI. No runtime code/config/data or product acceptance condition changes.",
+    "reader_fact": "Relevant source/scripts/tests search found no product or architecture reader of root AGENTS content; the sync hook reminder references its name. This is operational documentation classification."
+  },
+  "independent_delta_verification": [
+    "Preparer source_custody now permits only exact root AGENTS.md or the preexisting docs/ prefix. No basename glob, case-insensitive match, nested AGENTS exception or generic documentation function exemption is added.",
+    "make_guard_candidate requires the unique original CONFIG assignment and unique exact original main documentation require predicate. Text replacement is accepted only if complete module AST equals a deep copy with just CONFIG right constant and that predicate changed.",
+    "Independently verified full preview candidate AST differs from active87b only in those2 nodes. Exact text inverse restoring CONFIG and old predicate recreates all original guard bytes, SHA87b441af6ebd1d10871da2e8418c1a9669d2426fe9fd57f7dce6fb78b184ea17.",
+    "Preparer custody and candidate guard use the same per-path AGENTS.md-or-docs predicate. Every other guard/main call and all other function ASTs remain unchanged: branch/clean/ancestry/actual4 receipts/archiveCRC/sourceC0/12 hashes/code-data-config rejection remain.",
+    "Activator adds exact candidate-byte comparison against prepare.make_guard_candidate(original,current relativeCONFIG) at3 boundaries: pre-lock validation, under-lock recheck and immediately before promotion. No generic main/function AST exclusion is used.",
+    "All other existing preparer/activator helper functions are AST-identical to reviewed v1. Normal shared lock, owner14/source14 capture/12 worker preservation, fresh PID substitution, original restarters/one dispatcher, deadlines, backups and actual-code/exception handling remain held."
+  ],
+  "versioned_installation_contract": {
+    "safe_layout": "Install BOTH exact v2 files adjacent in a versioned workflow directory, preserving filenames prepare_continuity_metadata.py and activate_continuity_metadata.py.",
+    "sibling_resolution": "Activator uses Path(__file__).with_name(preparer filename) and verifies its SHA from prepared proof. Preparer records its actual __file__ binding. Versioned sibling placement therefore imports v2 rather than old v1.",
+    "WF_constant": "CANON/_wf/recorder-health-20261125 remains only the pinned legacy owner-capture/template dependency root; it does not select the sibling preparer.",
+    "no_mixed_pair": "Copying only activator beside an old v1 preparer is not the reviewed layout and hash/method checks refuse. Copy the pair byte-identically before actual data preparation.",
+    "baseline_schema": "Unchanged owner_payload --known-runtime derives known roles through the original OI postpacket schema. A fresh owner-only packet is separate state context, not a drop-in schema replacement. The actual under-lock owner14 read still supplies fresh current tape/venues identities."
+  },
+  "inert_control_plan_review": {
+    "plan_sha256": "c9988977dde2bc02ad22fe16d61f979012bb24ec0315003bed84707eeb1579b6",
+    "status": "PLAN_REVIEWED_NOT_EXECUTED_NO_PASS_CLAIM",
+    "meaningful_cases": [
+      "Use actual qualified6baca-to-d21 changed paths: old predicate refuses AGENTS, v2 permits documentation classification only; this is not full guard GREEN.",
+      "Use actual62abd-base-to-d21 Git delta containing real source/test changes: v2 must refuse.",
+      "Real tracked pyproject.toml-backed classifier input, known payload data path and deployment manifest input must refuse; these cases are explicitly hypothetical changed-path classifier inputs, not fabricated Git/qualification success.",
+      "Exact-name controls reject agents.md, nested/AGENTS.md, AGENTS.md.bak and docs-extra/AGENTS.md.",
+      "Full candidate evidence validation later uses actual4 GREEN/sourceC0/ordinary merge/current cleanmain, retaining real receipts/archives/CRC; no fake qualification, product pytest/runtime/native/SSH/deploy/sync or active metadata write is part of the controls."
+    ],
+    "scope": "Plan is narrow local Git/path/validator metadata work and preserves original v1 refusal. No observed control outcomes or candidate/full guard success are asserted by this code review."
+  },
+  "limits_and_next_data_check": [
+    "This closes only v2 operations CODE/classifier/control-plan delta. Actual inert control results, actual prepared candidate/current original pins/generated owner bindings and later activation/postproof remain pending SAME data checks. It is not an execution grant or candidate-data C0.",
+    "Existing4 product GREEN evidence is reused because actual source/test bytes are held. No product rerun/native job or acceptance/deadline/source-root/own-code origin waiver is justified solely by root-document classification.",
+    "Actual d21 snapshot inventory does not replace future current-head/clean/ancestor/hash checks after normal main coordination. Non-fast-forward rejection requires ordinary preserving Git resolution; this review permits no force push/reset/stash/unowned edits.",
+    "Original active87b guard and58a manifest remain unchanged at review. Preview guard is inactive; only approved classifier plus concrete CONFIG may differ in a future actual candidate, with every remaining guard body preserved.",
+    "Reviewer performed local source/diff/AST/Git-object/hash/metadata inspection only and wrote this authorized d4ff operations report after verifying canonical v1 f55 preservation. Source8e remains untouched; no helper/control/guard main, product test, SSH/provider request, sync, active write or external thread message was executed.",
+    "No current freshness/byte-rate benchmark/full-history/all-feed/global sync/old-PID physical join/whole-phase claim is made. Existing real outcomes/failed124s/provider gaps and unresolved obligations remain historical and visible."
+  ]
+}

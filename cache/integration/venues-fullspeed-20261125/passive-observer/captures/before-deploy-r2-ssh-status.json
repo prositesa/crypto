@@ -1,0 +1,71 @@
+{
+  "kind": "CONTINUITY_PASSIVE_DATA_ONLY_NOT_ADMISSION",
+  "scope": "DATA_ONLY_NOT_ADMISSION",
+  "label": "before-deploy-r2",
+  "admission_kind_eligible": false,
+  "observed_owner_slots": 0,
+  "branch": "SSH_RETURNED",
+  "capture_attempted": true,
+  "ssh_return_code": 0,
+  "effective_exit": 0,
+  "valid_packet": true,
+  "elapsed_seconds": 29.44878389989026,
+  "observer_sha256": "919b9ef9b21ba3ac5e9f364f0e4b1074d21b6744236baf3c92a83d3c7028f96f",
+  "stdin_exact_bytes_N": 10033,
+  "driver_sha256": "1e73bb9a7b4724e508923054be7fa427b9659d77b7a02841d1cf147d570641a3",
+  "caller_sha256": "6563e5853f5e53fc8294b6b0cbfc16cea5315a55524be14ac1af15e56181fa17",
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -c 'import hashlib,json,sys\nN = 10033\nEXPECTED_SHA256 = '\"'\"'919b9ef9b21ba3ac5e9f364f0e4b1074d21b6744236baf3c92a83d3c7028f96f'\"'\"'\nprint(json.dumps({'\"'\"'passive_frame'\"'\"':'\"'\"'PYTHON_BEGIN'\"'\"'}),file=sys.stderr,flush=True)\nsource=sys.stdin.buffer.read(N)\nactual=hashlib.sha256(source).hexdigest()\nprint(json.dumps({'\"'\"'passive_frame'\"'\"':'\"'\"'STDIN_N'\"'\"','\"'\"'N'\"'\"':len(source),'\"'\"'sha256'\"'\"':actual}),file=sys.stderr,flush=True)\nextra=sys.stdin.buffer.read(1)\nprint(json.dumps({'\"'\"'passive_frame'\"'\"':'\"'\"'STDIN_EOF'\"'\"','\"'\"'eof'\"'\"':extra==b'\"'\"''\"'\"'}),file=sys.stderr,flush=True)\nif len(source)!=N or actual!=EXPECTED_SHA256 or extra:\n    raise SystemExit('\"'\"'passive exactstdin/N/SHA/EOF refused'\"'\"')\nexec(compile(source,'\"'\"'<passive-data-readonly>'\"'\"','\"'\"'exec'\"'\"'),{'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'})\n'"
+  ],
+  "provider_requests": false,
+  "remote_mutation_or_product_test": false,
+  "previous_binding": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\passive-observer\\captures\\before-deploy-r1.json",
+    "sha256": "285c165cce76d46c335df316882dcdfc77a7df3401f1fb36dc60faa1f881e0d7",
+    "status_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\passive-observer\\captures\\before-deploy-r1-ssh-status.json",
+    "status_sha256": "7213b9c38f3f192c5f2de5f9886ee41147b102b6ef5f3c08d346b6cf5d4bd149"
+  },
+  "stdout_bytes": 59503,
+  "stdout_sha256": "8e798f9766650b1f85dedf4d7ad0456369a3befe959e4eec5c602940700fdd07",
+  "stderr_bytes": 197,
+  "stderr_sha256": "1f07ad9b504c514dcfe9c71f6b0710614522b4b997d3c645b440fd61bec398b6",
+  "framing": [
+    {
+      "passive_frame": "PYTHON_BEGIN"
+    },
+    {
+      "passive_frame": "STDIN_N",
+      "N": 10033,
+      "sha256": "919b9ef9b21ba3ac5e9f364f0e4b1074d21b6744236baf3c92a83d3c7028f96f"
+    },
+    {
+      "passive_frame": "STDIN_EOF",
+      "eof": true
+    }
+  ],
+  "output_sha256": "0cf24cbe0f002a7b3fb247f660d0c8e0f70a0bbe1c45739d06a33f03797e9533",
+  "rx_comparison": {
+    "status": "AGGREGATE_NAMESPACE_RX_RATE_OBSERVED",
+    "interface": "veth-vps",
+    "delta_rx_bytes": 8917303619,
+    "minimum_seconds": 1156.011089355,
+    "maximum_seconds": 1156.011350273,
+    "aggregate_mbit_per_second_midpoint": 61.71084478183371,
+    "aggregate_mbit_per_second_lower": 61.710837817598374,
+    "aggregate_mbit_per_second_upper": 61.710851746070624,
+    "wall_delta_seconds": 1156.01121458,
+    "scope": "Natural aggregate production namespace interface RX, including unrelated traffic and SSH; not download-only speed or achieved line capacity."
+  },
+  "status": "VALID_DATA_PACKET_NOT_ADMISSION"
+}

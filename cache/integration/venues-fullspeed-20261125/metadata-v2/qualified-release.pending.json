@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "status": "PREPARED_ONLY_UNRUN_ALL4_ACTUAL_GREEN_AND_MERGED",
+  "qualified_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "merged_commit": "28abeadf079ad837502bf88778b857dbbbb611da",
+  "qualifications": [
+    ".cache/integration/qualifications/QUAL-CONTINUITY-6BACA-X86-A-20261125/result.json",
+    ".cache/integration/qualifications/QUAL-CONTINUITY-6BACA-X86-B-20261125/result.json",
+    ".cache/integration/qualifications/QUAL-CONTINUITY-6BACA-NATIVE-A-20261125/result.json",
+    ".cache/integration/qualifications/QUAL-CONTINUITY-6BACA-NATIVE-B-20261125/result.json"
+  ],
+  "review": {
+    "path": ".cache/integration/venues-fullspeed-20261125/independent-review-final-6baca.json",
+    "sha256": "8e96ebb6d2b17e281bbb37d783a76677f8c26d405432807be64b18bd7c6a5aa0"
+  },
+  "files": [
+    {
+      "path": "scripts/public_market_recorder.py",
+      "sha256": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba"
+    },
+    {
+      "path": "scripts/public_market_history.py",
+      "sha256": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af"
+    },
+    {
+      "path": "scripts/public_market_reconcile.py",
+      "sha256": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d"
+    },
+    {
+      "path": "scripts/public_deribit_recorder.py",
+      "sha256": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca"
+    },
+    {
+      "path": "scripts/public_liquidation_recorder.py",
+      "sha256": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63"
+    },
+    {
+      "path": "deploy/router/start-public-market.sh",
+      "sha256": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc"
+    },
+    {
+      "path": "deploy/router/start-recorder.sh",
+      "sha256": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+      "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+    },
+    {
+      "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+      "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    },
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "sha256": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19"
+    },
+    {
+      "path": "deploy/router/restart_tape_recorder.py",
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434"
+    },
+    {
+      "path": "deploy/router/venues.py",
+      "sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db"
+    }
+  ]
+}

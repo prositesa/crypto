@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125",
+ "tested_head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+ "tested_files": {
+  "src/trader_safebox/vault/tls_ca.py": "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4",
+  "src/trader_safebox/gate/portal.py": "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0",
+  "deploy/router/portal_tls.py": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+  "src/trader_safebox/data/MANIFEST.toml": "551c906337d19bc4342cb21b1cd22dbed0a3ddcdbe4cb301ad595760fc2ccd58"
+ },
+ "scope": "SEMANTIC_MUTANT_NEVER_MERGE_DIAGNOSTIC_NO_TARGET_OR_NATIVE",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py::test_production_ca_portal_reply_and_default_strict_ssl"
+ ],
+ "before": {
+  "utc": "2026-11-25T15:17:10Z",
+  "head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+  "tree": "fb09a94f78669abbff5b880cf140d61575610b7a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "b742a259bee7ee7f204105e0244b3d804b3b0dc128cccc55ac2d3cf27d27b453"
+ }
+}

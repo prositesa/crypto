@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125",
+ "label": "DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py::test_production_ca_portal_reply_and_default_strict_ssl"
+ ],
+ "before": {
+  "utc": "2026-11-25T15:17:12Z",
+  "head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+  "tree": "fb09a94f78669abbff5b880cf140d61575610b7a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "b742a259bee7ee7f204105e0244b3d804b3b0dc128cccc55ac2d3cf27d27b453"
+ },
+ "after": {
+  "utc": "2026-11-25T15:18:57Z",
+  "head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+  "tree": "fb09a94f78669abbff5b880cf140d61575610b7a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "b742a259bee7ee7f204105e0244b3d804b3b0dc128cccc55ac2d3cf27d27b453"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 252468
+}

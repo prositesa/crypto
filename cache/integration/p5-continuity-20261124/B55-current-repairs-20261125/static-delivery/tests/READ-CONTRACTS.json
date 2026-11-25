@@ -1,0 +1,166 @@
+{
+  "src/trader/risk/paper_config.py": {
+    "file_sha256": "757d663f5ed28915052b2fdbf4cd7d62b725c23a89c0f72855dba12a26b82254",
+    "git_blob": "b944604a96140fc9fb6255e9763d5c1ae77204ab",
+    "functions": [
+      {
+        "name": "_fee_current",
+        "line": 793,
+        "end_line": 823,
+        "sha256": "a4330378bfa159d5d6ae80835a5b9204a7308b735ea633eb4183917a1bd59e82",
+        "source": "    def _fee_current(self, root: _Root, active: _ConfigActive, slots: tuple[()]) -> bool:\n        \"\"\"Require this owner's ACTIVE registration and unchanged genesis association.\"\"\"\n        del slots\n        binding = self._binding\n        if (\n            type(root) is not self._shells.root\n            or type(active) is not _ConfigActive\n            or self._repository._paper_configurations.get(self._book) is not self\n            or (type(binding) is not _NativeBinding)\n            or (type(self._load) is not _NativePaperConfigLoad)\n            or (binding.load is not self._load)\n        ):\n            return False\n        current = root.books.get(self._book)\n        if current is None or type(current.virtual) is not self._shells.virtual_class:\n            return False\n        virtual = current.virtual\n        association = active.prepared_association\n        if (\n            type(association) is not _PreparedAssociation\n            or type(association.virtual) is not self._shells.virtual_class\n        ):\n            return False\n        return (\n            _state(virtual) is active\n            and active.registration is self._load is binding.load\n            and (association.registration is self._load)\n            and (association.binding is binding)\n            and (binding.genesis is virtual.receipt)\n            and (association.virtual.receipt is virtual.receipt)\n        )\n"
+      },
+      {
+        "name": "_read_risk_selection",
+        "line": 996,
+        "end_line": 1017,
+        "sha256": "2bec34d77f1ac3fe53eb86f4491f257ad4447f0574d427baa9b03389c5fdc246",
+        "source": "    def _read_risk_selection(self) -> PaperRiskSelection:\n        from trader.risk.virtual_account import _OwnedVirtual\n\n        root = self._repository._capture_root()\n        current = root.books.get(self._book)\n        if current is None or not isinstance(current.virtual, _OwnedVirtual):\n            raise PaperConfigurationUnavailable(\"owned risk source book is absent\")\n        active = _state(current.virtual)\n        if not isinstance(active, _ConfigActive) or not self._fee_current(root, active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source is not active\")\n        binding = self._binding\n        if binding is None:\n            raise PaperConfigurationUnavailable(\"owned risk source registration is absent\")\n        result = _copy_retained_paper_risk_selection(active.activation.payload.risk_selection)\n        original = _copy_retained_paper_risk_selection(binding.risk_selection)\n        if result.book is not self._book or not same_paper_risk_selection(result, original):\n            raise PaperConfigurationUnavailable(\n                \"owned risk selection differs from registered model\"\n            )\n        if not self._fee_current(root, active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source closed during read\")\n        return result\n"
+      },
+      {
+        "name": "risk_selection",
+        "line": 1019,
+        "end_line": 1023,
+        "sha256": "ff89b207067f5d93844ecb4e0752e5cc8425a49210cf71b4d17ba674fc81198e",
+        "source": "    def risk_selection(self) -> PaperRiskSelection | None:\n        try:\n            return self._read_risk_selection()\n        except (AttributeError, KeyError, TypeError, ValueError, PaperConfigurationUnavailable):\n            return None\n"
+      },
+      {
+        "name": "close",
+        "line": 1052,
+        "end_line": 1076,
+        "sha256": "3c6a3f11580808c4a215fb1153c468e581cfa66d819a64b34346e153e5c83fc3",
+        "source": "    def close(self, reason: PaperConfigCloseReason) -> PaperConfigView:\n        if type(reason) is not PaperConfigCloseReason:\n            raise TypeError(\"paper configuration close requires its fixed native reason\")\n        repository = self._repository\n        with repository._publication:\n            latest = repository._root\n            if not self._registered_in(latest):\n                raise PaperConfigurationUnavailable(\n                    \"paper configuration close requires native registration\"\n                )\n            virtual = cast(\"_OwnedVirtual\", latest.books[self._book].virtual)\n            state = _state(virtual)\n            if type(state) is not _ConfigClosed:\n                registration = cast(\"_NativePaperConfigLoad\", state.registration)\n                closed = _ConfigClosed(\n                    registration,\n                    _active(state),\n                    PaperConfigClosure(\n                        book=self._book, reason=reason, coordinate=_coordinate(latest, self._book)\n                    ),\n                )\n                repository._root = _install_state(\n                    self._shells, latest, self._book, closed, _slots(latest)\n                )\n        return self.capture()\n"
+      },
+      {
+        "name": "close",
+        "line": 1790,
+        "end_line": 1795,
+        "sha256": "7789ee92abfa4f4c0f1c1580553502af96d98b1e9e6b8189106df4618545c3c0",
+        "source": "    def close(self) -> None:\n        self._closed = True\n        self._observations.clear()\n        if self._repository._configuration is self._epoch:\n            self._epoch = object()\n            self._repository._configuration = self._epoch\n"
+      }
+    ]
+  },
+  "src/trader_domain/paper_config.py": {
+    "file_sha256": "36c53b26c0da127fb50ecb160392dc5c478c990330996ab709620b932bd982a7",
+    "git_blob": "3570bf94ab60293279eb0c58eb9640ad89825817",
+    "functions": [
+      {
+        "name": "copy_paper_risk_selection",
+        "line": 1403,
+        "end_line": 1451,
+        "sha256": "192866db33d48fed13f53310f8150704b630fb1574778a0688f18b03e4c6e01d",
+        "source": "def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelection:\n    \"\"\"Detach strict configured values using held factories; establish no loader custody.\"\"\"\n    raw = _storage(original, PaperRiskSelection)\n    book = _book(raw[\"book\"])\n    if _text(raw[\"source_kind\"]) != \"PAPER_CONFIGURED_MODEL\":\n        raise ValueError(\"paper risk selection retains configured-model basis only\")\n    limits = cast(\"RiskLimitSet\", raw[\"configured_limits\"])\n    method = cast(\"RiskMethod\", raw[\"method\"])\n    limit_values, status = _risk_limit_values(limits)\n    method_values = _risk_method_values(method)\n    detached_limits = _LIMIT_FROM_VALUES(limit_values, status=status)\n    detached_method = _METHOD_FROM_VALUES(method_values)\n    if not _same_risk_native(limits, detached_limits) or not _same_risk_native(\n        method, detached_method\n    ):\n        raise ValueError(\n            \"paper risk typed reconstruction must preserve every represented native leaf\"\n        )\n    controls = copy_paper_risk_controls(cast(\"PaperRiskControls\", raw[\"controls\"]))\n    origins = tuple(\n        copy_paper_risk_key_origin(cast(\"PaperRiskKeyOrigin\", item))\n        for item in _tuple(raw[\"origins\"])\n    )\n    if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:\n        raise ValueError(\"paper risk origins require the complete exact declared key order\")\n    values = {**limit_values, **method_values, **_risk_control_values(controls)}\n    for origin in origins:\n        if origin.source == \"REGISTRY_DEFAULT\" and not _risk_default_matches(\n            values[origin.key], origin.default_value\n        ):\n            raise ValueError(\"paper risk default selection must match its declared origin value\")\n    row_limits = any(\n        origin.source == \"CONFIG_ROW\" for origin in origins if origin.key in LIMIT_KEYS\n    )\n    expected_status = LimitSetStatus.USER_SET if row_limits else LimitSetStatus.REGISTRY_DEFAULT\n    if status is not expected_status:\n        raise ValueError(\"configured limit status must retain its declared local row provenance\")\n    default_values = {origin.key: origin.default_value for origin in origins}\n    _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)\n    _METHOD_FROM_VALUES(default_values)\n    _risk_controls_from_values(default_values)\n    return PaperRiskSelection(\n        book=book,\n        source_kind=\"PAPER_CONFIGURED_MODEL\",\n        configured_limits=detached_limits,\n        method=detached_method,\n        controls=controls,\n        origins=origins,\n    )\n"
+      },
+      {
+        "name": "same_paper_risk_selection",
+        "line": 1454,
+        "end_line": 1456,
+        "sha256": "f7ffbd88c49aadfad71e89209db69118fa661661ce426bcd0516a04b9bcf8a55",
+        "source": "def same_paper_risk_selection(left: PaperRiskSelection, right: PaperRiskSelection) -> bool:\n    \"\"\"Compare validated exact native representations OFFLOCK, never BaseModel equality.\"\"\"\n    return _same_risk_native(copy_paper_risk_selection(left), copy_paper_risk_selection(right))\n"
+      },
+      {
+        "name": "_make_retained_paper_risk_copier",
+        "line": 1642,
+        "end_line": 1680,
+        "sha256": "bb248a422f59cb2cdc7ffcd4cf98a547213d07f375e6470e77b9bb7b36d99faa",
+        "source": "def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRiskSelection]:\n    clone_model = _clone_retained_risk_model\n    storage, book, text, native_tuple = _storage, _book, _text, _tuple\n    copy_controls, copy_origin = copy_paper_risk_controls, copy_paper_risk_key_origin\n    selection_kind, keys, cast_native = PaperRiskSelection, PAPER_RISK_KEYS, cast\n    limit_kind, method_kind = RiskLimitSet, RiskMethod\n\n    def copy_retained(original: PaperRiskSelection) -> PaperRiskSelection:\n        \"\"\"Detach OWNED validated historical evidence; grant no authority or revalidation.\n\n        Only the actual owner may rely on this precondition. No current model\n        factory, registry, source or validator is read; public copies validate.\n        \"\"\"\n        raw = storage(original, selection_kind)\n        selected_book = book(raw[\"book\"])\n        if text(raw[\"source_kind\"]) != \"PAPER_CONFIGURED_MODEL\":\n            raise ValueError(\"retained risk selection keeps configured-model basis\")\n        if (\n            type(raw[\"configured_limits\"]) is not limit_kind\n            or type(raw[\"method\"]) is not method_kind\n        ):\n            raise TypeError(\"retained risk selection requires its exact model roles\")\n        controls = copy_controls(cast_native(\"PaperRiskControls\", raw[\"controls\"]))\n        origins = tuple(\n            copy_origin(cast_native(\"PaperRiskKeyOrigin\", item))\n            for item in native_tuple(raw[\"origins\"])\n        )\n        if tuple(origin.key for origin in origins) != keys:\n            raise ValueError(\"retained risk selection keeps complete original key order\")\n        return selection_kind(\n            book=selected_book,\n            source_kind=\"PAPER_CONFIGURED_MODEL\",\n            configured_limits=cast_native(\"RiskLimitSet\", clone_model(raw[\"configured_limits\"])),\n            method=cast_native(\"RiskMethod\", clone_model(raw[\"method\"])),\n            controls=controls,\n            origins=origins,\n        )\n\n    return copy_retained\n"
+      }
+    ]
+  },
+  "src/trader/store/repos/paper_risk.py": {
+    "file_sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63",
+    "git_blob": "2e4e3a7f4f8970a9c8b2bf382074dd19b0f0da3f",
+    "functions": [
+      {
+        "name": "_paper_risk_event_from_bytes_full",
+        "line": 433,
+        "end_line": 438,
+        "sha256": "4708be8f4eaef1cb0aa06c8047fc663caa30a2ae9482c03faf05684fd0150c6e",
+        "source": "def _paper_risk_event_from_bytes_full[T: PaperRiskEvent](cls: type[T], data: bytes) -> T:\n    value = cls.model_validate_json(data, strict=True)\n    # The strict boundary already ran every semantic check; retain its exact canonical form.\n    if canonical_bytes(value.model_dump(mode=\"json\")) != data:\n        raise ValueError(\"PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED\")\n    return value\n"
+      },
+      {
+        "name": "to_bytes",
+        "line": 131,
+        "end_line": 132,
+        "sha256": "44e1ba5b3e2b35ceeb5eb56f03f3c1c779416234caf004072680f56a7a302801",
+        "source": "    def to_bytes(self) -> bytes:\n        return canonical_bytes(self.model_dump())\n"
+      },
+      {
+        "name": "from_bytes",
+        "line": 135,
+        "end_line": 139,
+        "sha256": "fae207445115aded533ca0da4255a613a971a4e30022de3d5766072123c3bd3c",
+        "source": "    @classmethod\n    def from_bytes(cls, raw: bytes) -> \"PaperConfigurationEvent\":\n        value = cls.model_validate_json(raw, strict=True)\n        if value.to_bytes() != raw:\n            raise ValueError(\"PAPER_CONFIGURATION_CANONICAL_BYTES_REQUIRED\")\n        return value\n"
+      },
+      {
+        "name": "closed_bindings",
+        "line": 195,
+        "end_line": 227,
+        "sha256": "7c7082eac637882675ff946e7c2d6aae06411aba767a233802fb2fbfb124b221",
+        "source": "    @model_validator(mode=\"after\")\n    def closed_bindings(self) -> Self:\n        genesis = self.operation == \"GENESIS\"\n        if genesis != (self.parent_publication_id is None):\n            raise ValueError(\"PAPER_RISK_PARENT_BINDING_REQUIRED\")\n        if genesis != (self.risk_codec == \"ROOT\"):\n            raise ValueError(\"PAPER_RISK_GENESIS_CODEC_REQUIRED\")\n        if self.risk_codec == \"UNCHANGED\":\n            if (\n                self.risk_json is not None\n                or self.risk_payload_sha256 is not None\n                or self.risk_audit_sequences\n            ):\n                raise ValueError(\"PAPER_RISK_UNCHANGED_CANNOT_CARRY_MUTATION\")\n        elif (\n            self.risk_json is None\n            or sha256(_canonical_text(self.risk_json)).hexdigest() != self.risk_payload_sha256\n        ):\n            raise ValueError(\"PAPER_RISK_PAYLOAD_HASH_CHANGED\")\n        if tuple(sorted(set(self.risk_audit_sequences))) != self.risk_audit_sequences:\n            raise ValueError(\"PAPER_RISK_RECORD_SEQUENCE_CHANGED\")\n        if self.dispatch_json is None:\n            if self.dispatch_previous_sha256 is not None:\n                raise ValueError(\"PAPER_RISK_DISPATCH_PREDECESSOR_WITHOUT_RECORD\")\n            if self.operation == \"ENTRY\":\n                raise ValueError(\"PAPER_RISK_ENTRY_RECORD_REQUIRED\")\n        else:\n            raw = _canonical_text(self.dispatch_json)\n            record = _dispatch_record_from_json(raw)\n            if record.scope.book is not RiskBook.PAPER or canonical_bytes(record.body()) != raw:\n                raise ValueError(\"PAPER_RISK_ORIGINAL_PAPER_DISPATCH_REQUIRED\")\n            if genesis:\n                raise ValueError(\"PAPER_RISK_GENESIS_CANNOT_DISPATCH\")\n        return self\n"
+      },
+      {
+        "name": "to_bytes",
+        "line": 410,
+        "end_line": 411,
+        "sha256": "8ffafef99bb14a986351282350984ec8860b15e0e50447c83349aedb13479918",
+        "source": "    def to_bytes(self) -> bytes:\n        return canonical_bytes(self.model_dump(mode=\"json\"))\n"
+      },
+      {
+        "name": "from_bytes",
+        "line": 414,
+        "end_line": 430,
+        "sha256": "abc022d34f9eadbce2254ecd78f80e9f829bfa6abffe6389b39eba7f3c3ea055",
+        "source": "    @classmethod\n    def from_bytes(cls, data: bytes) -> Self:\n        # Preserve normal subclass decoding; the cache is for this base DATA codec only.\n        if cls is not PaperRiskEvent:\n            return _paper_risk_event_from_bytes_full(cls, data)\n\n        def parse(kind: type[Self] = cls) -> Self:\n            return _paper_risk_event_from_bytes_full(kind, data)\n\n        def detach(value: Self) -> Self:\n            return value.model_copy(deep=True)\n\n        return once_by_bytes_detached(\n            \"paper_risk.PaperRiskEvent.from_bytes\",\n            data,\n            parse,\n            detach,\n        )\n"
+      },
+      {
+        "name": "to_bytes",
+        "line": 1125,
+        "end_line": 1131,
+        "sha256": "f8f3c35eecb4224adc914a6088b24f6383285923eb185c1c5cd41b38b24dddfd",
+        "source": "    def to_bytes(self) -> bytes:\n        if type(self) is not PaperPrimaryEffectCompletion:\n            raise TypeError(\"PAPER_PRIMARY_EFFECT_EXACT_COMPLETION_REQUIRED\")\n        checked = PaperPrimaryEffectCompletion.model_validate_json(\n            self.model_dump_json(), strict=True\n        )\n        return canonical_bytes(checked.model_dump(mode=\"json\"))\n"
+      },
+      {
+        "name": "from_bytes",
+        "line": 1134,
+        "end_line": 1138,
+        "sha256": "4ef89b03d01e6a5d60a6ac0bfe12ecae76b7da2cd5386b159f995e329dcfdbbf",
+        "source": "    @classmethod\n    def from_bytes(cls, raw: bytes) -> \"PaperPrimaryEffectCompletion\":\n        value = cls.model_validate_json(raw, strict=True)\n        if value.to_bytes() != raw:\n            raise ValueError(\"PAPER_PRIMARY_EFFECT_COMPLETION_CANONICAL_BYTES_REQUIRED\")\n        return value\n"
+      },
+      {
+        "name": "to_bytes",
+        "line": 1526,
+        "end_line": 1532,
+        "sha256": "77cdad350d9544ddf01f8acbc3f38b890f991a5f40e0df64a87eee0df3fbeaec",
+        "source": "    def to_bytes(self) -> bytes:\n        if type(self) is not PaperPrimaryEffectCompletionV2:\n            raise TypeError(\"PAPER_PRIMARY_EFFECT_EXACT_COMPLETION_V2_REQUIRED\")\n        checked = PaperPrimaryEffectCompletionV2.model_validate_json(\n            self.model_dump_json(), strict=True\n        )\n        return canonical_bytes(checked.model_dump(mode=\"json\"))\n"
+      },
+      {
+        "name": "from_bytes",
+        "line": 1535,
+        "end_line": 1541,
+        "sha256": "7918bde785689c10eb40f77b8cd60b88b4e17ff93bc439b94ae3d4b4d761357b",
+        "source": "    @classmethod\n    def from_bytes(cls, raw: bytes) -> \"PaperPrimaryEffectCompletionV2\":\n        if type(raw) is not bytes:\n            raise TypeError(\"PAPER_PRIMARY_EFFECT_COMPLETION_V2_BYTES_REQUIRED\")\n        value = cls.model_validate_json(raw, strict=True)\n        if value.to_bytes() != raw:\n            raise ValueError(\"PAPER_PRIMARY_EFFECT_COMPLETION_V2_CANONICAL_BYTES_REQUIRED\")\n        return value\n"
+      }
+    ]
+  },
+  "src/trader/admin/ctl/market_source.py": {
+    "file_sha256": "29dd08d8529293a5317da882c2cba365e2ed852fdd6e734fa2e56f62fa4b7c72",
+    "git_blob": "20f27b753a8637c7698f4e5602e47f02ef52320b",
+    "functions": [
+      {
+        "name": "_legacy_configuration",
+        "line": 1327,
+        "end_line": 1358,
+        "sha256": "9162bdddc36c6bfb76a024ec22af68ed369ff29f23b3cbbc3d860f77ce8f994d",
+        "source": "def _legacy_configuration(\n    repository: \"NativeRiskRepository\", root: \"_Root\", book: RiskBook\n) -> tuple[RiskMethod, Settings]:\n    \"\"\"The owner must belong to this repository, this book and the root's active registration.\"\"\"\n    virtual = root.books[book].virtual\n    if type(virtual) is not _OwnedVirtual or type(virtual.config) is not _ConfigActive:\n        raise NativeStageAUnavailable(\"Stage A requires the actual active book configuration\")\n    registration = virtual.config.registration\n    registry = repository._paper_configurations  # noqa: SLF001 - actual fixed native registry\n    owner = registry.get(book)\n    if type(owner) is not PaperConfigurationOwner:\n        raise NativeStageAUnavailable(\"Stage A configured owner is unavailable\")\n    if (\n        owner._repository is not repository  # noqa: SLF001 - owner association\n        or owner._book is not book  # noqa: SLF001 - owner association\n        or owner._load is not registration  # noqa: SLF001 - owner association\n    ):\n        raise NativeStageAUnavailable(\"Stage A configuration belongs to another source\")\n    try:\n        selected = owner.risk_selection()\n    except PaperConfigurationUnavailable as exc:\n        raise NativeStageAUnavailable(\"Stage A configured risk reader is unavailable\") from exc\n    if repository._paper_configurations is not registry:  # noqa: SLF001 - actual index\n        raise NativeStageAUnavailable(\"Stage A configuration changed during reading\")\n    if type(selected) is not PaperRiskSelection or selected.book is not book:\n        raise NativeStageAUnavailable(\"native configured risk source is unavailable\")\n    # A successful owner read validated this exact registration. The owner already detached\n    # its exact validated originals; no loader/validator or RiskMethod factory runs here.\n    settings = registration.loader_result\n    if type(settings) is not Settings:\n        raise NativeStageAUnavailable(\"native configured values are absent\")\n    return selected.method, settings\n"
+      },
+      {
+        "name": "_configuration",
+        "line": 1361,
+        "end_line": 1381,
+        "sha256": "03a5b1bf943690e7a3fa57541d98c5345ec4f54f412384711ede77ccadf22b96",
+        "source": "def _configuration(\n    repository: \"NativeRiskRepository\",\n    root: \"_Root\",\n    book: RiskBook,\n    expected_method: RiskMethod | None,\n    live: \"NativeConfigurationOwner | None\" = None,\n) -> tuple[RiskMethod, Settings]:\n    \"\"\"The book's configured method and Settings, through its actual configuration owner.\n\n    LIVE and native PAPER dispatch to their owners. With an expected method (the final read),\n    the method must be unchanged in its exact representation.\n    \"\"\"\n    if book is RiskBook.LIVE and type(repository) is DurableRiskRepository:\n        method, settings = _live_configuration(repository, root, book, live)\n    elif book is RiskBook.PAPER and type(repository) is NativePaperRiskRepository:\n        method, settings = _native_paper_configuration(repository, root, book)\n    else:\n        method, settings = _legacy_configuration(repository, root, book)\n    if expected_method is not None and not _same_risk_native(method, expected_method):\n        raise NativeStageAUnavailable(f\"native {book.value} method changed during Stage A\")\n    return method, settings\n"
+      }
+    ]
+  }
+}

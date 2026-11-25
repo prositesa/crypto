@@ -1,0 +1,167 @@
+{
+  "kind": "ACTUAL_MAIN_DOCUMENT_DELTA_AND_FOUR_GIT_BLOB_INVENTORY",
+  "observed_local_utc": "2026-11-25T14:51:45.234111+00:00",
+  "qualified_head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+  "actual_main_head": "d21e4f6217547cbd3df3cfad84451b0a6a581240",
+  "actual_branch": "main",
+  "actual_tracked_porcelain": "",
+  "actual_changed_paths_from_qualified": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "only_docs_and_exact_root_AGENTS": true,
+  "original_docs_prefix_only_would_refuse_actual_AGENTS": true,
+  "four_real_git_blobs": [
+    {
+      "path": "deploy/router/venues.py",
+      "qualified_git_blob": "e481dbcfab81990c705d9a8759d0f80a30d3c86a",
+      "main_git_blob": "e481dbcfab81990c705d9a8759d0f80a30d3c86a",
+      "bytes": 147212,
+      "sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+      "qualified_MAIN_and_working_bytes_identical": true
+    },
+    {
+      "path": "deploy/router/tape_recorder.py",
+      "qualified_git_blob": "fd7843eeb48a81262e45de62d996b9ebfec7bf64",
+      "main_git_blob": "fd7843eeb48a81262e45de62d996b9ebfec7bf64",
+      "bytes": 95222,
+      "sha256": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19",
+      "qualified_MAIN_and_working_bytes_identical": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_venues_fullspeed.py",
+      "qualified_git_blob": "68f1b1566f21ef46c1ec7af941ef7bab7b9c9086",
+      "main_git_blob": "68f1b1566f21ef46c1ec7af941ef7bab7b9c9086",
+      "bytes": 12668,
+      "sha256": "8a81dadeb9b1668807a94e944d5dad8f1bd1010c9a037657b848fad4e09cac24",
+      "qualified_MAIN_and_working_bytes_identical": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_tape_statistics_focus.py",
+      "qualified_git_blob": "65c6c4f0345b6bdaedc8a99244a386889d3fe7f7",
+      "main_git_blob": "65c6c4f0345b6bdaedc8a99244a386889d3fe7f7",
+      "bytes": 12620,
+      "sha256": "96a034cf581a34e63d7531d841f3c062acc0684926b86c44693729949b94c0db",
+      "qualified_MAIN_and_working_bytes_identical": true
+    }
+  ],
+  "AGENTS_actual_patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\integration\\recorder-health-refresh-20261125\\operations-return\\v2\\actual-AGENTS-only.patch",
+    "bytes": 3522,
+    "sha256": "6883f95007582e85755cdf1b1790b05d12a2c5b2aad79732c992c54d56a902da"
+  },
+  "source_C0": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-review-final-6baca.json",
+    "bytes": 11562,
+    "sha256": "8e96ebb6d2b17e281bbb37d783a76677f8c26d405432807be64b18bd7c6a5aa0"
+  },
+  "original_v1_ops_C0": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\independent-operations-code-review.json",
+    "bytes": 11189,
+    "sha256": "f55ecc991554cef7ca755da33b1a5195ff96b270307a2dbfc312ef9d35e04f52"
+  },
+  "original_v1_refusal_stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\prepare-v1.stdout.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "original_v1_refusal_stderr": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\venues-fullspeed-20261125\\prepare-v1.stderr.txt",
+    "bytes": 957,
+    "sha256": "53f595ce291f9b6871c0711e474a1b929c1ce8dd3b88bf1d43ae5a34f36a795e"
+  },
+  "actual_unchanged_four_qualification_evidence": [
+    {
+      "label": "QUAL-CONTINUITY-6BACA-X86-A-20261125",
+      "actual_status": "GREEN",
+      "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-X86-A-20261125\\result.json",
+        "bytes": 1712,
+        "sha256": "29f8338c03a1acb505558c77442c1234875ca63fcb02c6eaf971e296f1e503b3"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-CONTINUITY-6BACA-X86-A-20261125.json",
+        "bytes": 1534,
+        "sha256": "f7035b30b455798891345ce77eadcbde3c9961b61ac7036d45651c07e1546414"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-CONTINUITY-6BACA-X86-A-20261125.zip",
+        "bytes": 7099,
+        "sha256": "0e9c574147bf482de9e867f5a6f2641e93c3bc7478a187477da84c2ee2188e07"
+      },
+      "original_archive_CRC_verified": true,
+      "worktree_removed_recorded": true
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-X86-B-20261125",
+      "actual_status": "GREEN",
+      "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-X86-B-20261125\\result.json",
+        "bytes": 1852,
+        "sha256": "e1743e07ca912a4a006f26e54ffde38908850f909cd8ddf02f1dc03885845014"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-CONTINUITY-6BACA-X86-B-20261125.json",
+        "bytes": 1817,
+        "sha256": "7b54a5df19e2e7a0c245805f2e3634e6de1d05d3d0fefce8ca4a19cda27f6ce0"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-CONTINUITY-6BACA-X86-B-20261125.zip",
+        "bytes": 7475,
+        "sha256": "09134d4e0065db82f4cbc69e017291202e221ee43f60fed98e7795f42db95560"
+      },
+      "original_archive_CRC_verified": true,
+      "worktree_removed_recorded": true
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-NATIVE-A-20261125",
+      "actual_status": "GREEN",
+      "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-NATIVE-A-20261125\\result.json",
+        "bytes": 1782,
+        "sha256": "f0cd91e0f31822ee68588a1f9808627a972f7eba15b6192dd3425bbf8ac73967"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-CONTINUITY-6BACA-NATIVE-A-20261125.json",
+        "bytes": 1805,
+        "sha256": "1bf7575a8cef8ec6ac54901f57d026a96d6b10f3d0241591cbdf49ab3316b299"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-CONTINUITY-6BACA-NATIVE-A-20261125.zip",
+        "bytes": 9598,
+        "sha256": "85fc7020d7451e8b92d5dc1576e3ebc14ed818fbe2e7f955f964b5021f573dcc"
+      },
+      "original_archive_CRC_verified": true,
+      "worktree_removed_recorded": true
+    },
+    {
+      "label": "QUAL-CONTINUITY-6BACA-NATIVE-B-20261125",
+      "actual_status": "GREEN",
+      "head": "6baca9d381f7fab84c01155a2812d312f51a47c0",
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125\\result.json",
+        "bytes": 1922,
+        "sha256": "c770ad0790df59b6082e76c51c987afa32497614b216d84ddf643ddb4d06ec69"
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125.json",
+        "bytes": 2090,
+        "sha256": "bc9845c40dbb9d7360899114f1d6b09db21663155ac8a0b816100a540dd0f82d"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-CONTINUITY-6BACA-NATIVE-B-20261125.zip",
+        "bytes": 11690,
+        "sha256": "7e6f87d29e56ab9517089b5bd7a65196fe782ae0beff721d5023bf6d065b1d56"
+      },
+      "original_archive_CRC_verified": true,
+      "worktree_removed_recorded": true
+    }
+  ],
+  "checks_were_local_Git_file_ZIP_metadata_only": true,
+  "no_guard_main_helper_deploy_product_or_native_execution": true
+}

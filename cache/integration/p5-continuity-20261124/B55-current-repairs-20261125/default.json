@@ -1,0 +1,285 @@
+{
+  "lane": "default",
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "measured_source": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "original_full_B_outcomes": {
+    "failed": 55,
+    "passed": 4247
+  },
+  "original_archive_sha256": "970619e3cc3421a7957c51ad248e174adb8e0c673fa60180fb810caa23ec81b2",
+  "original_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-REPAIRS-9c614f-B.stdout.txt",
+  "cases": [
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "fingerprint": "33276f190c3092e9bc1daea2ed63eaedea204e6da0452044dfac75fa83216b00",
+      "lines": [
+        "E   AssertionError: assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED",
+        "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.EXCHANGE_INCONSISTENT: 'NTC.EXCHANGE_INCONSISTENT'>, <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADED'>, <"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "kind": "failed",
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "lines": [
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ],
+      "raw_failure_character_spans": [
+        [
+          751060,
+          753472
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+      "kind": "failed",
+      "fingerprint": "964a7da70d75445d81e6ac5cfc4d436aad156a16dbc4f5ec776f4350a3b8e153",
+      "lines": [
+        "E   RuntimeError: actual detached original MARKET failure"
+      ],
+      "raw_failure_character_spans": [
+        [
+          753472,
+          758847
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "failed",
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "lines": [
+        "E   Failed: DID NOT RAISE CancelledError"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "fingerprint": "5d751d53aea94c0911e867f8f46ab048d8a864d1d5ecfc24f0a15d696f5e93f3",
+      "lines": [
+        "E   Failed: DID NOT RAISE CancelledError"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "fingerprint": "933c8da8586e07bea67c83e5f97cbf9c47cb8fad82580a8b9c35dba29f6554d7",
+      "lines": [
+        "E   trader.sys.service.paper_plans.NativePaperPlanUnavailableError: PAPER_SETTINGS_ACTUAL_LATEST_P4_REQUIRED"
+      ],
+      "raw_failure_character_spans": [
+        [
+          758847,
+          762530
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_economic_currentness.py::test_actual_primary_dispatch_restriction_judges_the_current_root_by_content",
+      "kind": "failed",
+      "fingerprint": "f85f075fc57f8ef0251cdeeb2732b08b1ef47631ee4e7ce8ca75cd4721ac8b44",
+      "lines": [
+        "E   AssertionError: assert None in frozenset({'QUALITY_UNAVAILABLE', 'SYMBOL_QUALITY_UNAVAILABLE', 'SYMBOL_GATE_CLOSED', 'GLOBAL_NO_TRADE', 'LISTING_CLOSED', 'QUALITY_INVALIDATED', 'QUALITY_AGED'})",
+        "E    +  where None = <function test_actual_primary_dispatch_restriction_judges_the_current_root_by_content.<locals>.scenario.<locals>.restriction at 0x?>()"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_pending_collection",
+      "kind": "failed",
+      "fingerprint": "b6831bcb7561c9f7213c6defc301de1168c3ad0c92dea27f252ef0ed8b809731",
+      "lines": [
+        "E   assert <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> is None",
+        "E    +  where <trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?> = <trader.sys.service.paper_service.NativePaperService object at 0x?>._runtime"
+      ],
+      "raw_failure_character_spans": [
+        [
+          762530,
+          763636
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "25e9b1f7d13f8e5299099c2d0de5bd88c8090cf5437f191fac7199acccda5222",
+      "lines": [
+        "E   trader.risk.memory_store.InvalidCommit: native PAPER complete machine checkpoint unavailable"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "71be91495d568695e402e57043630c6ad995e212feb26d120e61f2bb03e587b1",
+      "lines": [
+        "E   AssertionError: assert NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b00256dd0281c9f65b8a8a253969d70be8c6c72d6b7729254389407', dispatches=(), orders=(), dispatch_states=()) is NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b0",
+        "E    +  where NativePaperMachineSnapshot(publication_id='64711c71d9d76a29113b6974abbef67a13ec82f10524c38dfb218b4fc192542f', risk_digest='6223ce241b00256dd0281c9f65b8a8a253969d70be8c6c72d6b7729254389407', dispatches=(), orders=(), dispatch_states=()) = machine_snapshot()",
+        "E    +    where machine_snapshot = <trader.risk.native_paper.NativePaperRiskRepository object at 0x?>.machine_snapshot",
+        "E    +      where <trader.risk.native_paper.NativePaperRiskRepository object at 0x?> = InitialCase(runtime=<trader.sys.service.paper_runtime.NativePaperRuntime object at 0x?>, owner=<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, paper=<trader.store.repos.paper.PaperRepository object at 0x?>, financial=<trader.sys.service.paper_financial_source.NativePaperFinancialSource object"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_startup_selector_rejects_incomplete_census_and_post_selection_race_without_fallback[missing_risk]",
+      "kind": "failed",
+      "fingerprint": "8a4787adb1f2aea0692cab326fad71e37dffd8e13fa223091c682fc05770879d",
+      "lines": [
+        "E   AssertionError:",
+        "E   - PAPER_NATIVE_RESTORE_COMPLETE_PAIR_REQUIRED",
+        "E   + PAPER_NATIVE_FLAT_ORIGINAL_CURRENT_READ_REQUIRED"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "fingerprint": "c70be66a5593d5df85de620c4dce44112677ff8bba60e1e184d65a133a5e2d5d",
+      "lines": [
+        "E   AssertionError: (<ExecStatus.REFUSED: 'REFUSED'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>)",
+        "E   assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+        "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>).status",
+        "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+      "kind": "failed",
+      "fingerprint": "806399b3e09d9f7aa9ca2e8ff7351ba7ebff23d5d39e82a0db758a2ebfb53cb0",
+      "lines": [
+        "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+        "E   assert None is not None",
+        "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+        "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_read_data.py::test_actual_issued_read_still_refuses_each_changed_financial_component",
+      "kind": "failed",
+      "fingerprint": "a9636196b5b6199b711d1a854b0e660c04435ce376b40ca6d865fd4902f51175",
+      "lines": [
+        "E   AssertionError: Regex pattern did not match.",
+        "E     Expected regex: 'immutable work capture changed'",
+        "E     Actual message: 'owned Clock original controller owner required'"
+      ],
+      "raw_failure_character_spans": [
+        [
+          19391303,
+          19475824
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "be8b5ac770c49dbcaea6d9f204b62384879c4d3d0d19ceb812a95b828ab72a13",
+      "lines": [
+        "E   KeyError: '_transport'"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_book_with_only_a_committed_undispatched_reservation_is_observed_flat",
+      "kind": "failed",
+      "fingerprint": "9467a334e992398522cd98ee35d72d62b4dd0979e036aae7bd07148cb2cd377d",
+      "lines": [
+        "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_never_dispatched_reservation_that_expired_is_still_observed_flat",
+      "kind": "failed",
+      "fingerprint": "9467a334e992398522cd98ee35d72d62b4dd0979e036aae7bd07148cb2cd377d",
+      "lines": [
+        "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+      ],
+      "raw_failure_character_spans": [
+        [
+          19475824,
+          19476440
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_observe_reserved_not_sent.py::test_a_dispatched_reservation_is_still_refused_by_the_flat_path",
+      "kind": "failed",
+      "fingerprint": "9467a334e992398522cd98ee35d72d62b4dd0979e036aae7bd07148cb2cd377d",
+      "lines": [
+        "E   AttributeError: 'object' object has no attribute '_check_unexposed_market_source'"
+      ],
+      "raw_failure_character_spans": [
+        [
+          19476440,
+          19479085
+        ]
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+      "kind": "failed",
+      "fingerprint": "18063ef697e5191d011b170fb231f90ed75a2d1f90367e0d437dc4b0400d08f4",
+      "lines": [
+        "E   trader.store.repos.base.RepositoryError: PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED"
+      ],
+      "raw_failure_character_spans": []
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+      "kind": "failed",
+      "fingerprint": "548af1cb1e4282240645ce2676c44fd5087f7e9599ed7cf39305121b328de86b",
+      "lines": [
+        "E   asyncio.exceptions.CancelledError",
+        "E   TimeoutError",
+        "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"
+      ],
+      "raw_failure_character_spans": [
+        [
+          19479085,
+          19616637
+        ]
+      ]
+    }
+  ],
+  "leased_test_paths": [
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_economic_currentness.py",
+    "tests/unit/service/test_native_paper_inputs.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_operating_recovery.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_read_data.py",
+    "tests/unit/service/test_native_paper_service.py",
+    "tests/unit/service/test_observe_reserved_not_sent.py",
+    "tests/unit/service/test_paper_runtime.py"
+  ],
+  "before_sha256": {
+    "tests/unit/service/test_default_paper_execution.py": "0b8364ce88e01aefb801cc16d0fe7612a5e665a6e6b299a386aeff9d320b8d7c",
+    "tests/unit/service/test_default_paper_full_path.py": "4bbb839e36a443516ca95c7f2f9acae3ccb91d54f0aff466ff54dc3421a938ba",
+    "tests/unit/service/test_native_paper_economic_currentness.py": "1be6e1d3b836cbc99775e592c794de65c1e2f7c3c2cbb3b3564cce34d11b8461",
+    "tests/unit/service/test_native_paper_inputs.py": "e8215c504c7a2036fcd0d94f7c0831b74d6eed8a7e84136a6594d995ba2b0f85",
+    "tests/unit/service/test_native_paper_market_refresh.py": "f3ea05fd7605817abfe2fee2db1295b0cf0db0fc91fd390df36adaf7ffd1c999",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "074f89a98b1b7b35ba1e936d98d4b4a0418600e513b1e77b5ed05b44dad75989",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+    "tests/unit/service/test_native_paper_read_data.py": "4d96095dd9751c49d3ae8fdee9e9d12f726a060b146b71aa7576e4b2bd7267d1",
+    "tests/unit/service/test_native_paper_service.py": "fec15c8ac60d40081ed2402d856fdff32e22522a98ac5dbe82cf1220669d77b1",
+    "tests/unit/service/test_observe_reserved_not_sent.py": "183677d1ee2f80aca6db0f301244e252a97e3fba53c35055b51c902672d5cf82",
+    "tests/unit/service/test_paper_runtime.py": "b389cf8c1265a248df4d36dd8a57a0dc70011d1df8531096c43014bd5a390ee1"
+  },
+  "scope": "CACHE_AUTHOR_ONLY_NO_RUNTIME_OR_PRODUCT_SOURCE_LEASE",
+  "already_fixed_ids": [
+    "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+    "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+  ],
+  "qualification_scope": "Root tool chooses affected tests/importers; these file sets are repair ownership only, never handpicked gate scope"
+}

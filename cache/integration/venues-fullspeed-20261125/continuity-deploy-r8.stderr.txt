@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\recorder-health-20261125\continuity-v2\activate_continuity_metadata.py", line 463, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\_wf\recorder-health-20261125\continuity-v2\activate_continuity_metadata.py", line 312, in main
+    prepare.source_custody(args.merged_commit)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\_wf\recorder-health-20261125\continuity-v2\prepare_continuity_metadata.py", line 83, in source_custody
+    require(
+    ~~~~~~~^
+        not git("status", "--porcelain", "--untracked-files=no"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "canonical tracked changes: preserve other ownership; no stash/reset/source replacement",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\NSDAA\CRYPTO\_wf\recorder-health-20261125\continuity-v2\prepare_continuity_metadata.py", line 47, in require
+    raise RuntimeError(message)
+RuntimeError: canonical tracked changes: preserve other ownership; no stash/reset/source replacement

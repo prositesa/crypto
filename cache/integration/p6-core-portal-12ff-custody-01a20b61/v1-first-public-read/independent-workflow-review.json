@@ -1,0 +1,75 @@
+{
+  "format": "independent.bounded.workflow.review.v1",
+  "status": "OPEN_NEW12FF_PUBLIC_READ_COMPOSITION_DEADLINE_FINDING1",
+  "reviewer": "/root/p6_integrated_review",
+  "utc": "2026-11-25T15:22:14.352620+00:00",
+  "scope": "Complete actual new12ff fixed public read/SAMEcheck composition changed-source/context batch only; all reused standalone probe mechanics held. No target action.",
+  "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v1-first-public-read\\MANIFEST.json",
+  "manifest_sha256": "aa8541f241ac6437d1a3761226985392c724b7f8082920f12511958cf0f576db",
+  "source_pins": {
+    "native_readonly_probe.py": "bb10dd1cdbd02eab8c6589b9786fd0cf9c79957c778a92502f4fb9d222b29f93",
+    "native_witness.py": "40401323a274f1536687b27dea1e00307a2bb9b896ed1735b7374c2fa1ee6025",
+    "native_binding.py": "7ab8c2113522ad10b2c448533754705d16062ed8a9a788621abf7b6882ad01ab",
+    "capture_once.py": "ea33f21e1ca6b906043f556111bdf2d37f77b84116929ee59b731774d8396de6",
+    "original_namespace_source.txt": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+    "BINDINGS.json": "485e2ef2a3c9e57672940536bedfc788fdf3ad7a8b65489b6a0b6cede7671fa6"
+  },
+  "source_case": {
+    "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "dev": 19,
+    "ino": 23074372,
+    "new_creation_sha256": "c971adb8dabc40747d32fc6252edcc4c573b471e61317aa04d7db95e726e3c09",
+    "new_incident_archive_sha256": "29120ac02c8a517f6319ef26fbac1eb6294322b1bb6cf88928dd7842b18f85e5",
+    "creation_sourceguard_summary_archive_pins_CRC_checked": true,
+    "inode_reuse_does_not_import_old_e694_PID_DATA_legacy_owner_progress_or_grant": true,
+    "current_facts": "UNKNOWN_UNTIL_SEPARATELY_AUTHORIZED_READ"
+  },
+  "reused_contracts": {
+    "all18_probe_functions_and_whole_AST_only_RUN_HEAD_delta_verified": true,
+    "actualW_generic6_functions_AST_exact179c": [
+      "require",
+      "verifier_row_matches",
+      "verifier_rows_for_context",
+      "admitted_verifier_rows",
+      "verifier_chain_snapshot",
+      "present_verifier_rows"
+    ],
+    "originalPID1_held_process_bridge_retained": true,
+    "Tool5327_689d_actualoriginalAPI_and_real_chain_context_separate_fromIncident12ff": true,
+    "source_static4": "ACTUAL_GREEN31f6",
+    "newruntime": "UNRUN",
+    "old13_archive2dfc": "REUSE_ONLY_UNCHANGED_MECHANICS_NOT_CURRENT_CASE_FACTS"
+  },
+  "findings": [
+    {
+      "id": "P6-12FF-READ-CARRIED-DEADLINE-01",
+      "priority": "P2",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v1-first-public-read\\native_binding.py",
+      "line": 61,
+      "other_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v1-first-public-read\\native_readonly_probe.py",
+      "other_lines": [
+        493,
+        507,
+        508
+      ],
+      "source_fact": "Composition arms a2s timer at binding line49 before boot/ns and complete W-chain prechecks. It then calls unchanged probe.capture at line61, which arms a NEW local2s timer at probe507-508 and checks only that timer. The composed parent deadline is not carried into those actual metadata reads.",
+      "consequence": "If boot/W prechecks consume most of the composed2s horizon, inner capture can continue after that horizon under a renewed2s allowance. Only after it returns does outeractive refuse. Late rejection avoids a successful late facts record but does not stop post-expiry reads or preserve the fixed whole-observation2s contract. This is new composition behavior; the standalone probe original2s remains sound in isolation.",
+      "bounded_correction": "Carry the actual parent timer/deadline through the metadata capture checks without a new reset/extension, retaining original probe standalone behavior, all guards, FD ownership/independent retirement and primary/cause semantics. No productClock/source-origin gate or Root allowance.",
+      "evidence": "SOURCE_PROVEN_NOT_NATIVE_MEASURED",
+      "next_evidence": "Only corrected bounded composition delta/static and a concrete actual Linux expiry/no-late-read control if needed by owner; do not fake Root profile or rerun unchanged13 merely for a getter."
+    }
+  ],
+  "other_complete_batch_checks": [
+    "Host single admitted originalcheck_target(process_witness=True) then one fixedread targettest; original120/15 and actualwirelimit held",
+    "Original source_before/after and independent Tool identity; actual new source/creation/summary/archive pinned",
+    "Fixed closed public schema/RootUID/machine/source/run/devino and same boot/ns/fullW chain beforeafter with pidfds; no arbitrary Root exemption or ownership classification",
+    "Real resource FD lifetime/independent closes/primary with priorcause/evidence/archive errors retained",
+    "No signals/flockacquire/namespacewalk payload/privateworkerlog/readlinktarget/delete/restore/markerrecovery or newphasegate",
+    "Null assembled payload hash before build, nonnull onlyafter successful actualassembly; originaltransport/rootprofile retained"
+  ],
+  "findings_batch_complete": true,
+  "closed0": false,
+  "no_RuntimeEffectGrant": true,
+  "no_reviewer_target_test_product_import_network_sourceedit_or_sync": true
+}

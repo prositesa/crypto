@@ -1,0 +1,54 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-ca-aki-mutant-never-merge-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\mutant-ruff-cache",
+      "src/trader_safebox/gate/portal.py",
+      "deploy/router/portal_tls.py",
+      "tests/unit/deploy/test_default_ca_key_identifiers.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-ca-aki-mutant-never-merge-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\mutant-format-cache",
+      "src/trader_safebox/gate/portal.py",
+      "deploy/router/portal_tls.py",
+      "tests/unit/deploy/test_default_ca_key_identifiers.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-ca-aki-mutant-never-merge-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\mutant-mypy-cache",
+      "src/trader_safebox/gate/portal.py",
+      "deploy/router/portal_tls.py",
+      "tests/unit/deploy/test_default_ca_key_identifiers.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

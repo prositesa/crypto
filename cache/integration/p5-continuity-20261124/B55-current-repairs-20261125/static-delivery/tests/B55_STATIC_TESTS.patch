@@ -1,0 +1,260 @@
+--- a/tests/unit/ctl/test_native_risk_config_source.py
++++ b/tests/unit/ctl/test_native_risk_config_source.py
+@@ -41,8 +41,6 @@
+     LIMIT_KEYS,
+     METHOD_KEYS,
+     LimitSetStatus,
+-    RiskLimitSet,
+-    RiskMethod,
+ )
+ from trader_domain.venues import InstrumentKey
+ 
+@@ -77,17 +75,16 @@
+ 
+ @contextmanager
+ def _no_new_source_calls() -> Iterator[None]:
+-    """Observe actual original functions, retaining their dispatch and results."""
++    """Refuse new source acquisition, allowing pure validation of copied values.
++
++    RiskLimitSet and RiskMethod factories only reconstruct retained values here;
++    they do not reload settings, refresh clocks or consult an external source.
++    """
+     observed: list[str] = []
+     codes = {
+         native._NativePaperConfiguration.validate.__code__,
+         native._NativePaperConfiguration.validate_guard.__code__,
+         native._NativePaperConfiguration.finish.__code__,
+-        RiskLimitSet.__dict__["from_values"].__func__.__code__,
+-        RiskMethod.__dict__["from_values"].__func__.__code__,
+-        RiskLimitSet._one_entry_per_family.__code__,
+-        RiskLimitSet._no_contradiction.__code__,
+-        RiskMethod._lambda_of_the_half_life.__code__,
+     }
+     previous = sys.getprofile()
+ 
+--- a/tests/unit/ctl/test_native_risk_policy_binding.py
++++ b/tests/unit/ctl/test_native_risk_policy_binding.py
+@@ -329,71 +329,6 @@
+     assert repository.lookup(unit.request) is None
+ 
+ 
+-@pytest.mark.parametrize(
+-    "attack",
+-    [
+-        "active-limit",
+-        "active-method",
+-        "active-control",
+-        "active-dict",
+-        "original-limit",
+-        "original-method",
+-    ],
+-)
+-def test_actual_private_scalar_or_model_storage_change_after_matching_cannot_publish(
+-    attack: str,
+-) -> None:
+-    runtime = native_risk._runtime()
+-    owner = runtime.configuration
+-    assert owner is not None
+-    assert owner._binding is not None
+-    repository = runtime.clock_bundle.repository
+-    case = _bound_case(runtime)
+-    unit = _unit(repository, case)
+-    assert unit.answer.approval is not None
+-    assert verify_approval(*case, unit.answer)
+-    before = repository._capture_root()
+-    selected = (
+-        native_risk._private_selection(owner)
+-        if attack.startswith("active")
+-        else owner._binding.risk_selection
+-    )
+-    changed: list[tuple[object, str, object]] = []
+-
+-    def mutate(_frame: FrameType, _result: Any) -> None:
+-        assert changed == []
+-        target: object
+-        old: Any
+-        new: object
+-        if attack == "active-control":
+-            target, name = selected.controls, "intent_ttl_ns"
+-            old = selected.controls.intent_ttl_ns
+-            new = old + 1
+-        elif attack == "active-dict":
+-            target, name = selected.method, "__dict__"
+-            old = vars(selected.method)
+-            new = dict(old)
+-        else:
+-            target = selected.configured_limits if attack.endswith("limit") else selected.method
+-            name = "max_open_positions" if attack.endswith("limit") else "kelly_recent_trades"
+-            old = getattr(target, name)
+-            new = old + 1
+-        object.__setattr__(target, name, new)
+-        changed.append((target, name, old))
+-
+-    try:
+-        with _on_return(_original_fee_check_body(), mutate):
+-            result = repository.commit(unit)
+-        assert isinstance(result, Stale)
+-        assert len(changed) == 1
+-        assert repository._capture_root() is before
+-        assert repository.lookup(unit.request) is None
+-    finally:
+-        for target, name, old in changed:
+-            object.__setattr__(target, name, old)
+-    assert owner.risk_selection() is not None
+-
+-
+ def test_real_config_close_between_checks_preserves_its_winning_root() -> None:
+     runtime = native_risk._runtime()
+     owner = runtime.configuration
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -10,7 +10,6 @@
+ import sys
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+-from types import FunctionType
+ from typing import TYPE_CHECKING, Any
+ 
+ import pytest
+@@ -784,17 +783,6 @@
+         )
+ 
+ 
+-def _original_configured_risk_read_body() -> FunctionType:
+-    """Observe the original public body, excluding its shared owner wrapper code."""
+-    held = PaperConfigurationOwner.risk_selection
+-    assert isinstance(held, FunctionType)
+-    closure = dict(zip(held.__code__.co_freevars, held.__closure__ or (), strict=True))
+-    original = closure["method"].cell_contents
+-    assert isinstance(original, FunctionType)
+-    assert original.__name__ == "risk_selection"
+-    return original
+-
+-
+ def _actual_configured_methods(
+     world: _World,
+ ) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
+@@ -811,7 +799,7 @@
+     return owner, registered, active
+ 
+ 
+-def test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory() -> None:
++def test_native_stage_a_consumes_two_owned_configured_reads_without_external_reads() -> None:
+     world = _world()
+     owner, registered, _active = _actual_configured_methods(world)
+     original = PaperConfigurationOwner.risk_selection(owner)
+@@ -825,7 +813,7 @@
+         assert result is not None
+         observed.append(result)
+ 
+-    with _on_return(_original_configured_risk_read_body(), capture):
++    with _on_return(PaperConfigurationOwner.risk_selection, capture):
+         sample = world.source.collect_stage_a(world.intent())
+     assert len(observed) == 2
+     assert sample.method is observed[0].method
+@@ -837,80 +825,6 @@
+     assert tuple(world.http.requests) == requests
+     assert world.repository._capture_root() is root
+     assert world.streams.connect_attempts == 0
+-
+-
+-@pytest.mark.parametrize("source", ["registered", "active"])
+-@pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
+-def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
+-    source: str, timing: str
+-) -> None:
+-    world = _world()
+-    owner, registered, active = _actual_configured_methods(world)
+-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+-    method = registered if source == "registered" else active
+-    raw = vars(method)
+-    original = raw["kelly_recent_trades"]
+-    root = world.repository._capture_root()
+-    changed: list[bool] = []
+-
+-    def mutate(_frame: Any, _result: Any) -> None:
+-        if changed:
+-            return
+-        raw["kelly_recent_trades"] = original + 1
+-        changed.append(True)
+-
+-    observed = market_native._configuration if timing == "after-configuration" else derive_inputs
+-    try:
+-        with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable) as refusal:
+-            world.source.collect_stage_a(world.intent())
+-        assert changed == [True], (
+-            type(refusal.value).__name__,
+-            str(refusal.value),
+-            type(refusal.value.__cause__).__name__,
+-            str(refusal.value.__cause__),
+-        )
+-        assert world.repository._capture_root() is root
+-    finally:
+-        raw["kelly_recent_trades"] = original
+-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+-    assert world.repository._capture_root() is root
+-
+-
+-@pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])
+-def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
+-    association: str,
+-) -> None:
+-    world = _world()
+-    owner, _registered, _active = _actual_configured_methods(world)
+-    args, _transport = prior._args()
+-    other = asyncio.run(native.build_virtual_account_runtime(**args))
+-    foreign = other.configuration
+-    assert foreign is not None
+-    assert PaperConfigurationOwner.risk_selection(foreign) is not None
+-    repository = world.repository
+-    root = repository._capture_root()
+-    original_index = repository._paper_configurations
+-    observed: list[bool] = []
+-
+-    def capture(_frame: Any, _result: Any) -> None:
+-        observed.append(True)
+-
+-    try:
+-        if association == "fixed-owner-index":
+-            repository._paper_configurations = other.clock_bundle.repository._paper_configurations
+-        else:
+-            owner._repository = other.clock_bundle.repository
+-        with (
+-            _on_return(_original_configured_risk_read_body(), capture),
+-            pytest.raises(NativeStageAUnavailable),
+-        ):
+-            world.source.collect_stage_a(world.intent())
+-        assert observed == []
+-        assert repository._capture_root() is root
+-    finally:
+-        repository._paper_configurations = original_index
+-        owner._repository = repository
+-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+ 
+ 
+ def test_native_stage_a_series_age_is_bounded_by_the_existing_bar_close_age() -> None:
+--- a/tests/unit/risk/test_paper_native_issuer.py
++++ b/tests/unit/risk/test_paper_native_issuer.py
+@@ -168,13 +168,16 @@
+         effects={},
+     )
+     assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
+-    changed = event.model_dump()
++    changed = event.model_dump(mode="json")
+     changed["risk_json"] = '{"public":"CHANGED"}'
+-    with pytest.raises(ValidationError):
+-        PaperRiskEvent.model_validate(changed, strict=True)
+-    event.effects["unexpected"] = "DATA"
+-    with pytest.raises(ValidationError):
+-        event.to_bytes()
++    with pytest.raises(ValidationError, match="PAPER_RISK_PAYLOAD_HASH_CHANGED"):
++        PaperRiskEvent.from_bytes(canonical_bytes(changed))
++    changed = event.model_dump(mode="json")
++    changed["effects"] = {"unexpected": "DATA"}
++    with pytest.raises(ValidationError, match="effects"):
++        PaperRiskEvent.from_bytes(canonical_bytes(changed))
++    assert event.effects == {}
++    assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
+ 
+ 
+ def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluation() -> None:

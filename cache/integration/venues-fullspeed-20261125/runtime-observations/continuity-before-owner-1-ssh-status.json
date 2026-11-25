@@ -1,0 +1,34 @@
+{
+  "capture_attempted": true,
+  "capture_executed": true,
+  "code": 0,
+  "remote_mutation_or_product_test": false,
+  "provider_requests": false,
+  "label": "continuity-before-owner-1",
+  "observer_sha256": "cc69b3d7f7857bed26e34e279fd12deefd4d24a37a8e6c17f15f911dedceb9d0",
+  "template_sha256": "b8228ad81e340a8955b16f017e6de3d5a96d1b08c40beccfe212babb4e2f7dff",
+  "input_bindings": {
+    "oi_postpacket": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "oi_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-ssh-status.json",
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    }
+  },
+  "known_worker_slots": 13,
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -"
+  ],
+  "valid_packet": true,
+  "output_sha256": "a90dddd5820809f340a1ee39ee79b5de37514de855138acf2bb9e694d0c3eea0",
+  "observed_ms": 1795618450908,
+  "status": "CAPTURED"
+}

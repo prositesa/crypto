@@ -1,0 +1,87 @@
+{
+  "state": "SOURCE_RETURNED_DIAGNOSTIC_EVIDENCE_PENDING_SAME_SOURCE_REVIEW",
+  "actual_head": "68426bded78028d6167c8abcbbd81a9d0971f33a",
+  "tree": "26c9216dcba5219d348729c768112d49dd8813a3",
+  "CODE": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+  "branch": "codex/p6-default-ca-identifiers-01a20b61",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-identifiers-01a20b61",
+  "source5": {
+    "src/trader_safebox/vault/tls_ca.py": "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4",
+    "src/trader_safebox/gate/portal.py": "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10",
+    "deploy/router/portal_tls.py": "862351ed8aa8e810bad8088cf79d4101eeda2a7a70f619be653871a785e4cac1",
+    "tests/unit/deploy/test_default_ca_key_identifiers.py": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+    "src/trader_safebox/data/MANIFEST.toml": "4a36c6d094c387c439a46086831847c3ed427244d70dfe99c961e3c1dbebe787"
+  },
+  "references": {
+    "SOURCE-GUARD.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\SOURCE-GUARD.json",
+      "sha256": "1842245401124af7daec3b8b2bfe30584dc69e80756cd1e365af7a050520f66b"
+    },
+    "BEFORE-AFTER.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\BEFORE-AFTER.json",
+      "sha256": "2a5dbb6d34178a19e73c6bdb3c623bdcf47e4e1e3df3b9cc1962c5044ffda979"
+    },
+    "STATIC.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\STATIC.json",
+      "sha256": "a71073cb4040ff7fdb85c3d2b630953391d06a93afdc8dbd361d4803b643a888"
+    },
+    "AST-DELTA.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\AST-DELTA.json",
+      "sha256": "b38bfb408d03cdeb198ac988af1d3beb9de4f7ab5534e1f6c469aeb0e251939b"
+    },
+    "PREGATE-ARCHIVE.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\PREGATE-ARCHIVE.json",
+      "sha256": "b2635d324d8b8baf1b6415572312c538e4ea0cab08765d4dd700a5fe737dc87d"
+    },
+    "LINUX-INSPECTION.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\LINUX-INSPECTION.json",
+      "sha256": "d40e3fb8b9a04fc7a16d210b2703ecbd75315abb98bf8ef76c628a3a673b49fc"
+    },
+    "MUTANT-INSPECTION.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\MUTANT-INSPECTION.json",
+      "sha256": "2d812938dbf16dfeda7401764805c272835729cb0451c0dff71c54e3f879741f"
+    },
+    "MUTATION-CONTEXT.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\MUTATION-CONTEXT.json",
+      "sha256": "d4d5651614f53141ada2541732d335c9ec9cda0c5b9594aaa95fd68f450f0b27"
+    },
+    "TLS-SOURCE5.full-index.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\TLS-SOURCE5.full-index.patch",
+      "sha256": "0829747e6aa7661ace1d4e5db99ec42fa141dcf4988a3e1b75b783360b9048ca"
+    },
+    "NEVER-MERGE-AKI.full-index.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\NEVER-MERGE-AKI.full-index.patch",
+      "sha256": "347943aa4735160d80fe7a374d8f6f8d579d424ab0e9939669adad7fd7fa32a9"
+    }
+  },
+  "actual_Linux": {
+    "pass": 4,
+    "test_seconds": 1.61,
+    "archive_sha256": "dca235ea61dca3ad13c8b0bf7d4ff645b08fc5de9c458c6d7e0058cd3ad9c723",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_cleanup": true
+  },
+  "actual_mutant": {
+    "NEVER_MERGE": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+    "failed": 1,
+    "passed": 0,
+    "test_seconds": 0.57,
+    "cause": "ssl.SSLCertVerificationError Missing Authority Key Identifier after production validate_reply",
+    "archive_sha256": "5c283106eb831b324091017dca6ca9e4c9624a13c70ec8c2ed21de1b01e5818f",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_cleanup": true,
+    "raw_zero_pass_floor_preserved": true
+  },
+  "PG": {
+    "exit": 0,
+    "B_paths": 8,
+    "required_A_paths": 1,
+    "wholeB": "KNOWN_HYG_HOLD_UNRUN",
+    "required_A": "OPEN_FOR_JOINED_CURRENT_HEAD",
+    "no_DIAG_promotion": true
+  },
+  "installed_artifacts": "NEW_PACKAGE_INPUTS_REQUIRE_ORIGINAL_BUILD_AND_CURRENT_NATIVE_BINDING_NOT_OLD_WHEEL_REUSE",
+  "native_effects": 0,
+  "secondary_newcase_custody": "ROOT_EXECUTOR_OWNED_SEPARATE",
+  "finish_sync": "PENDING_COORDINATION"
+}

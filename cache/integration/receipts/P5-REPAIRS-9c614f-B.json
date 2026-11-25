@@ -96,7 +96,15 @@
   "tracked_files": 2707,
   "tracked_index_sha256": "2ecb25d4281671954ec8f7662489e52cb5fbf40981694e84d20b3ea2d0fd5c1c"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T14:55:24Z",
+  "head": "9c614fce2f3dd4319f690b6e49d44a4327081050",
+  "tree": "1f82e7f4fbb4bb0fa4975f32f457021d57cbcd39",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2707,
+  "tracked_index_sha256": "2ecb25d4281671954ec8f7662489e52cb5fbf40981694e84d20b3ea2d0fd5c1c"
+ },
  "scope": {
   "base": "133d45fe0875ecf1bbc0aec685bcd00c6223d156",
   "delta": true,
@@ -183,10 +191,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-REPAIRS-9c614f-B: pytest-B: 56 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 678596
 }

@@ -1,0 +1,619 @@
+{
+  "status": "IMMUTABLE_CACHE_SOURCE_TEST_PACKET_STATIC_GREEN_NO_RUNTIME",
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "test_claim": "33cf9d9ae213dad110bcb3e427b0c3c603f7d95b",
+  "source_claim": "dd25e747bda79b6d0b6f7a310347d611254a093d",
+  "changed_paths": [
+    "tests/unit/service/test_native_paper_query_lifecycle.py",
+    "tests/unit/service/test_native_paper_system_journal.py",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "src/trader/risk/native_paper.py"
+  ],
+  "held_test_paths": [
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/store/test_paper_primary_effect_index.py"
+  ],
+  "candidate_hashes": [
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "original_sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "candidate_sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "original_sha256": "ed9a3bf4a6de4a1cfdc1f376b4521698a4645e1192141fa7d7b30b2049d843a9",
+      "candidate_sha256": "3b6356e0b9082964fb54ec6628b7e77ce20e7bdbd762bcf80c21b644081f0e60",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "original_sha256": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+      "candidate_sha256": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "original_sha256": "aa0b1188244f27f1b486df1f3be026ecf69270214b0f1ce690e482733802a93b",
+      "candidate_sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6",
+      "changed": true
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_index.py",
+      "original_sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "candidate_sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "changed": false
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "original_sha256": "9826071e6c8e74196b96cbd5b08cd8d0d288aa426a4b4107f5a07329a4055380",
+      "candidate_sha256": "b8bdacd42bfe14e9ae874ddb6da9939b316522b49ba8f8c21d087759e736807c",
+      "changed": true
+    }
+  ],
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\build_candidate.py": {
+      "sha256": "d14e837da54eccd898ab72df1d0d47de35e2e317147b9c4352b655173b182060",
+      "bytes": 13225
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\candidate.patch": {
+      "sha256": "faaa80d3fe24ef67b8456a5ba8bc1364d1896520952c405b5d65b56085123c4e",
+      "bytes": 17390
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\admin\\ctl\\paper_clock_binding.py": {
+      "sha256": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606",
+      "bytes": 2560
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\risk\\paper_config.py": {
+      "sha256": "757d663f5ed28915052b2fdbf4cd7d62b725c23a89c0f72855dba12a26b82254",
+      "bytes": 85700
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\risk\\paper_protection.py": {
+      "sha256": "d926525745bdf963a8cda38d27f86fbf84595b1dd8aadd8161320376382a4101",
+      "bytes": 6106
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\store\\repos\\paper.py": {
+      "sha256": "2de72da70ddf66c95768b98d2b2c3758a5638a53f4b9aba8ccaebf705d6f1465",
+      "bytes": 219350
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\store\\repos\\paper_protection.py": {
+      "sha256": "2fef599a3d82499431b98e652a621146107c025d90b9435048f7b44d581eddf9",
+      "bytes": 83387
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\store\\repos\\paper_risk.py": {
+      "sha256": "a23c21f2e273442a7f638edb256dd5bbe03a52929dd2a3ef3dec5e1dd57aea63",
+      "bytes": 171711
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\sys\\service\\paper_clock.py": {
+      "sha256": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+      "bytes": 19058
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\sys\\service\\paper_financial_source.py": {
+      "sha256": "d149ccc8e488d2c6760a57c69e5d4e0c4754571a81ff862a29b92b77596557d4",
+      "bytes": 307962
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader\\sys\\service\\paper_protection_source.py": {
+      "sha256": "9bc29c5180fa068ba80d69a1d586c4505fa432d546a56097f20ee6515f53eedf",
+      "bytes": 67370
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader_domain\\exec_journal.py": {
+      "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a",
+      "bytes": 38267
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\src\\trader_domain\\paper_protection.py": {
+      "sha256": "c0386856e5ce8c50dd70c25edeadf5f539a5d2932968235122715ef6b0fae7e0",
+      "bytes": 10817
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\architecture\\rules\\exec_static.py": {
+      "sha256": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+      "bytes": 25747
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\architecture\\rules\\scope.py": {
+      "sha256": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9",
+      "bytes": 85703
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\architecture\\test_exec_static.py": {
+      "sha256": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+      "bytes": 38638
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\architecture\\test_tripwires.py": {
+      "sha256": "eff57d4732042898f74245003c275f49b0062b35c38561f7adba768d4641ac98",
+      "bytes": 165048
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\architecture\\test_venue_static.py": {
+      "sha256": "248c63bbdb60080bd3ac9e776b203b84820580f66881d943b65c6b47bf4e0848",
+      "bytes": 72154
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\deploy\\test_tape_recorder_restart.py": {
+      "sha256": "694ce4ab1c3519a25f973da306f188713522b0fa733b508076c35dba8d2d363e",
+      "bytes": 14869
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\execution\\test_liquidation_metadata.py": {
+      "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d",
+      "bytes": 14655
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_public_liquidation_recorder.py": {
+      "sha256": "2f491f555c5d807db6a4b288f3f3273bbe1058a13de59b869bcfab4ad21540ff",
+      "bytes": 49697
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_public_market_history.py": {
+      "sha256": "a7aa7c0f5f918088dd5b760fd5dc62e7f588c76909c010b79a36b6b229c17518",
+      "bytes": 71003
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_public_market_reconcile.py": {
+      "sha256": "402310e6c60bcf10eab5fce44878e6a433cf541b062435df14c6268240175b8e",
+      "bytes": 21441
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_public_market_startup.py": {
+      "sha256": "f2cf89c5ad0294f8fa921a885b34a721d943dc27dcde4cc9289149b22c7b2c81",
+      "bytes": 51371
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_tape_statistics_recovery.py": {
+      "sha256": "3090d06b73ad167078412532bbf5c62bc42df8388c17536943fdb4e2aaa0e4aa",
+      "bytes": 17571
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\scaffold\\test_venues_okx_funding_patch.py": {
+      "sha256": "d9d5c2ca0765a86ff3a7012b399ed2c6b8a098db33b5b00dc3e03ea492b78762",
+      "bytes": 15649
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_fill_protection.py": {
+      "sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+      "bytes": 6294
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_market_clock.py": {
+      "sha256": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1",
+      "bytes": 12741
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_market_delivery.py": {
+      "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd",
+      "bytes": 71038
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_market_refresh.py": {
+      "sha256": "f3ea05fd7605817abfe2fee2db1295b0cf0db0fc91fd390df36adaf7ffd1c999",
+      "bytes": 70369
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_primary_observed.py": {
+      "sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "bytes": 41461
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_query_lifecycle.py": {
+      "sha256": "ed9a3bf4a6de4a1cfdc1f376b4521698a4645e1192141fa7d7b30b2049d843a9",
+      "bytes": 43872
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_receiver_reads.py": {
+      "sha256": "548b5dbd58508e399b64827c498c18110e12b59a52ecf58a60d8d9fc50c246be",
+      "bytes": 35203
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\service\\test_native_paper_system_journal.py": {
+      "sha256": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+      "bytes": 74149
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\store\\test_paper_primary_effect_completion_v2_full.py": {
+      "sha256": "aa0b1188244f27f1b486df1f3be026ecf69270214b0f1ce690e482733802a93b",
+      "bytes": 20611
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\store\\test_primary_observed_source_after_own_full.py": {
+      "sha256": "aee4aefa9a6a96fe4c5552bceff223b2b89e57d970a8d4ac76246f4e5d8ed449",
+      "bytes": 28732
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\contracts\\tests\\unit\\store\\test_publish_validates_once.py": {
+      "sha256": "75a6ad4d17df593b4cbaaa2584c6cd46b2d7da58517d455fadfbc4ada747018f",
+      "bytes": 2928
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\freeze_packet.py": {
+      "sha256": "9bfd1c29e14c6b931bb8b64374e3496cf89a766a99d6bce25f57fe809ea672f1",
+      "bytes": 17218
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\candidate.patch": {
+      "sha256": "c4e6a0d5ac5697299d8a91f7155200fc185e11ffac3d090069ea68f755974576",
+      "bytes": 16670
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\initial-hashes.json": {
+      "sha256": "188aa80598fea0a9a2b348f37f8cd0c31f22afb2033ed3270b193591e3dac0dd",
+      "bytes": 2183
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\inverse.patch": {
+      "sha256": "79883c097c3ea4c7b53d78be0a8920965c9251d27e82acdd5ed37a48811bec63",
+      "bytes": 16644
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\native_paper.candidate.py": {
+      "sha256": "2ba1c9030c08f769fe9dfc790d42dc104977d6b0953cd42b52607fb71e88c50c",
+      "bytes": 212836
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\test_native_paper_primary_observed.candidate.py": {
+      "sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "bytes": 41461
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\test_native_paper_query_lifecycle.candidate.py": {
+      "sha256": "3b6356e0b9082964fb54ec6628b7e77ce20e7bdbd762bcf80c21b644081f0e60",
+      "bytes": 44594
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\test_native_paper_system_journal.candidate.py": {
+      "sha256": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+      "bytes": 73959
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\test_paper_primary_effect_completion_v2_full.candidate.py": {
+      "sha256": "573d4ea48cf958b69e5059fae05aac0a3923b7d888020e2f67576e2ed95bb8b6",
+      "bytes": 20742
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v1\\test_paper_primary_effect_index.candidate.py": {
+      "sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "bytes": 23628
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v2\\candidate.patch": {
+      "sha256": "0621f5cb7ebe16083da494f772811b1848939f59737040e07c00b8352be18dc2",
+      "bytes": 17445
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v2\\initial-hashes.json": {
+      "sha256": "6d2edc9f94135f845ec861eed229e47a29b341d36ccf1e071740982d40700d7c",
+      "bytes": 2183
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v2\\inverse.patch": {
+      "sha256": "500556bbfe172f5cc1962cd586b3121049ef46c52d97eb9f4da87fd6a350083a",
+      "bytes": 17419
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\frozen-v2\\native_paper.candidate.py": {
+      "sha256": "ab464c449f7d81a1ea5986ac4d47411071097ba46a0ef1b7b7486743c8dbd900",
+      "bytes": 213082
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\initial-hashes.json": {
+      "sha256": "2ca6e92da00f7dd3f7aef9e4b2ff728ccb26f1b380175b34145fe557c893e286",
+      "bytes": 2176
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\inverse.patch": {
+      "sha256": "f98ef24fe928c27d33f710558a0f9b0fe7bd6a157c7da3f4bd2e08a9ac729339",
+      "bytes": 17364
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\lesson.txt": {
+      "sha256": "9bc19e67b86d99cff94a657623257158a4bb8d92d8e10ccf577ae4235159140f",
+      "bytes": 611
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\native_paper.candidate.py": {
+      "sha256": "b8bdacd42bfe14e9ae874ddb6da9939b316522b49ba8f8c21d087759e736807c",
+      "bytes": 213028
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\native_paper.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\native_paper.original.py": {
+      "sha256": "9826071e6c8e74196b96cbd5b08cd8d0d288aa426a4b4107f5a07329a4055380",
+      "bytes": 211890
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\native_paper.producer-references.txt": {
+      "sha256": "97369f5bee3be10a75c125452c20e4b287127374a3633a280616566889e83b94",
+      "bytes": 437
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\paper.producer-references.txt": {
+      "sha256": "516c0e1a6d30c79307dd12d3cbd035980f0d3ac078a6d5663bbc73089b7101b9",
+      "bytes": 853
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\source-contracts.json": {
+      "sha256": "fc6c4f2af409b2110f8e1ac850a522ca239732226e2c7781225512f4d262ae06",
+      "bytes": 63470
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\source-proof.json": {
+      "sha256": "cf99bd8eaee7f33bd3fd1f65f56fe94fd14cc327f70dab14f0c86ca32fd0892d",
+      "bytes": 11526
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\mypy.stdout.txt": {
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "bytes": 44
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\native_paper.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\native_paper.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\native_paper.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\native_paper.ruff.stdout.txt": {
+      "sha256": "0d940d06bef23d55d1aaac8d88cce9fe720b4e53533717502bbb282ee219a531",
+      "bytes": 1986
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\results.json": {
+      "sha256": "67a31e33a00a7aad62b7255391987edbbd121b66c4ccdf0375e6be9143769a10",
+      "bytes": 22408
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_primary_observed.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_primary_observed.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_primary_observed.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_primary_observed.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_query_lifecycle.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_query_lifecycle.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_query_lifecycle.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_query_lifecycle.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_system_journal.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_system_journal.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_system_journal.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_native_paper_system_journal.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_completion_v2_full.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_completion_v2_full.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_completion_v2_full.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_completion_v2_full.ruff.stdout.txt": {
+      "sha256": "c000518cc34b0a096f215f7ddf9a3c67b6bbcb02d71db29345ab8b0ebf6de273",
+      "bytes": 493
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_index.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_index.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_index.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static01\\test_paper_primary_effect_index.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\mypy.stdout.txt": {
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "bytes": 44
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\native_paper.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\native_paper.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\native_paper.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\native_paper.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\results.json": {
+      "sha256": "ee1d7f582871dbd3f97ee67442ab38090721d51d031bda3cbeecfb556ea0c176",
+      "bytes": 22408
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_primary_observed.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_primary_observed.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_primary_observed.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_primary_observed.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_query_lifecycle.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_query_lifecycle.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_query_lifecycle.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_query_lifecycle.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_system_journal.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_system_journal.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_system_journal.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_native_paper_system_journal.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_completion_v2_full.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_completion_v2_full.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_completion_v2_full.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_completion_v2_full.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_index.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_index.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_index.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static02\\test_paper_primary_effect_index.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\mypy.stdout.txt": {
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "bytes": 43
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\native_paper.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\native_paper.format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\native_paper.ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\native_paper.ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static03\\results.json": {
+      "sha256": "cad16e1135d16703aec51a16fc7ba7aa93c9886901410c3c3b98a73abbdf1663",
+      "bytes": 20853
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\static_prepare.py": {
+      "sha256": "5c4d6e7756b008c92dbe8fc145042007662eb97d6a39e18931351afd62c83d16",
+      "bytes": 4039
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_primary_observed.candidate.py": {
+      "sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "bytes": 41461
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_primary_observed.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_primary_observed.original.py": {
+      "sha256": "affd6980024fe7c6883f955633ca894affe41019bcc5adfa929f9a83ecf74098",
+      "bytes": 41461
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_query_lifecycle.candidate.py": {
+      "sha256": "3b6356e0b9082964fb54ec6628b7e77ce20e7bdbd762bcf80c21b644081f0e60",
+      "bytes": 44594
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_query_lifecycle.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_query_lifecycle.original.py": {
+      "sha256": "ed9a3bf4a6de4a1cfdc1f376b4521698a4645e1192141fa7d7b30b2049d843a9",
+      "bytes": 43872
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_system_journal.candidate.py": {
+      "sha256": "01b399861d234db4317beb1150c0d3a11084650808b3171b17b0aee41e6edccc",
+      "bytes": 73959
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_system_journal.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_native_paper_system_journal.original.py": {
+      "sha256": "de858be225e01d6d835496ff37e53d16b0f904a1e7f823360a7d24bc97b5ff66",
+      "bytes": 74149
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_completion_v2_full.candidate.py": {
+      "sha256": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6",
+      "bytes": 20844
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_completion_v2_full.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_completion_v2_full.original.py": {
+      "sha256": "aa0b1188244f27f1b486df1f3be026ecf69270214b0f1ce690e482733802a93b",
+      "bytes": 20611
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_index.candidate.py": {
+      "sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "bytes": 23628
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_index.format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\runtime-retirement-test-20261125\\.cache\\B55-financial-tests-20261125\\test_paper_primary_effect_index.original.py": {
+      "sha256": "fbb92587b900e48a89eebe63e6cb0202da6f1f2b48bc3545b240b8d32cfe8e77",
+      "bytes": 23628
+    }
+  },
+  "patch_sha256": "faaa80d3fe24ef67b8456a5ba8bc1364d1896520952c405b5d65b56085123c4e",
+  "inverse_sha256": "f98ef24fe928c27d33f710558a0f9b0fe7bd6a157c7da3f4bd2e08a9ac729339",
+  "proof_sha256": "cf99bd8eaee7f33bd3fd1f65f56fe94fd14cc327f70dab14f0c86ca32fd0892d",
+  "dependency": {
+    "manifest_path": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-default-contract-repairs-20261125/dependency-v1/manifest.json",
+    "owner": "p5_default_contract_repairs/Root",
+    "candidate_sha256": "430d07b5a6e70eb2ca8b0b195e2af0190e687c61c39a21c648d6181431723524",
+    "manifest_sha256": "28d7843db52c37d935b457272e20c09b78b179e15e8c88d5d776472792507950",
+    "contract": "Unleased receiver helper retained a pre-replay publication while four budget-cut helpers each _current->_sync rebound the current DATA. Default reacquires actual current and proves whole publication DATA equality before original completion. Root adopts once; this packet keeps all original index bytes/oracles and adds no workaround/synthetic duplicate fixture."
+  },
+  "pending": "Root coherent contextual adoption incl Default430 and other disjoint source work; same integrated source review for native branch, official full affected scope/x86/owned native acceptance. No saving, phase, UNKNOWN suppression, or5s/6s change claim."
+}

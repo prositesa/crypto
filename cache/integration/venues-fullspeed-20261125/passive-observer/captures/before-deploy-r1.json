@@ -1,0 +1,1053 @@
+{
+  "kind": "CONTINUITY_PASSIVE_DATA_ONLY_NOT_ADMISSION",
+  "scope": "DATA_ONLY_NOT_ADMISSION",
+  "admission_kind_eligible": false,
+  "observed_owner_slots": 0,
+  "read_begin": {
+    "wall_ns": 1795619078422709364,
+    "monotonic_ns": 353076928934485
+  },
+  "metrics": {
+    "BTCUSDT": {
+      "open_interest": {
+        "size": 3260118,
+        "mtime_ms": 1795617536502,
+        "path": "/data/tape/futures_data/open_interest/BTCUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/open_interest/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531845,
+          "size": 3260118,
+          "mtime_ns": 1795617536502699413,
+          "mtime_ms": 1795617536502
+        },
+        "after": {
+          "path": "/data/tape/futures_data/open_interest/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531845,
+          "size": 3260118,
+          "mtime_ns": 1795617536502699413,
+          "mtime_ms": 1795617536502
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078423732702,
+          "monotonic_ns": 353076929944597
+        },
+        "read_end": {
+          "wall_ns": 1795619078428922994,
+          "monotonic_ns": 353076935134942
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8160,
+        "tail_sha256": "0ef2b5bab5cebd46d2bb7efe0f8e6701e38e09a5a21d45285a34fbd402e307a6",
+        "tail_offset": 3251958,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795617000000,
+        "latest_utc": "2026-11-25T14:30:00+00:00",
+        "tail_rows": [
+          {
+            "symbol": "BTCUSDT",
+            "sumOpenInterest": "99455.15500000",
+            "sumOpenInterestValue": "5807872286.26478200",
+            "CMCCirculatingSupply": "20116959.00000000",
+            "timestamp": 1795616700000
+          },
+          {
+            "symbol": "BTCUSDT",
+            "sumOpenInterest": "99450.75300000",
+            "sumOpenInterestValue": "5785615387.67472500",
+            "CMCCirculatingSupply": "20116959.00000000",
+            "timestamp": 1795617000000
+          }
+        ],
+        "latest_json_row": {
+          "symbol": "BTCUSDT",
+          "sumOpenInterest": "99450.75300000",
+          "sumOpenInterestValue": "5785615387.67472500",
+          "CMCCirculatingSupply": "20116959.00000000",
+          "timestamp": 1795617000000
+        },
+        "prefix4096_sha256": "5f412146e1e89c52652f6e66de9be59a39ec21e0f5b41458a75d8f7169ce4a88",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/open_interest/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531845,
+            "size": 3260118,
+            "mtime_ns": 1795617536502699413,
+            "mtime_ms": 1795617536502
+          },
+          "after": {
+            "path": "/data/tape/futures_data/open_interest/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531845,
+            "size": 3260118,
+            "mtime_ns": 1795617536502699413,
+            "mtime_ms": 1795617536502
+          },
+          "read_begin": {
+            "wall_ns": 1795619078429662455,
+            "monotonic_ns": 353076935874363
+          },
+          "read_end": {
+            "wall_ns": 1795619078437149835,
+            "monotonic_ns": 353076943362129
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "5f412146e1e89c52652f6e66de9be59a39ec21e0f5b41458a75d8f7169ce4a88",
+          "whole_file_read": false
+        }
+      },
+      "taker_ratio": {
+        "size": 1759009,
+        "mtime_ms": 1795617536882,
+        "path": "/data/tape/futures_data/taker_ratio/BTCUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/taker_ratio/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531846,
+          "size": 1759009,
+          "mtime_ns": 1795617536882696373,
+          "mtime_ms": 1795617536882
+        },
+        "after": {
+          "path": "/data/tape/futures_data/taker_ratio/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531846,
+          "size": 1759009,
+          "mtime_ns": 1795617536882696373,
+          "mtime_ms": 1795617536882
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078437359020,
+          "monotonic_ns": 353076943570954
+        },
+        "read_end": {
+          "wall_ns": 1795619078437918682,
+          "monotonic_ns": 353076944130537
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8101,
+        "tail_sha256": "4449a7c329f15753e50a3d28f827783f41d02df0585e7fe520ebe386791ae106",
+        "tail_offset": 1750908,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795616700000,
+        "latest_utc": "2026-11-25T14:25:00+00:00",
+        "tail_rows": [
+          {
+            "buySellRatio": "1.7637",
+            "sellVol": "294.9530",
+            "buyVol": "520.2180",
+            "timestamp": 1795616400000
+          },
+          {
+            "buySellRatio": "0.6692",
+            "sellVol": "528.5790",
+            "buyVol": "353.7220",
+            "timestamp": 1795616700000
+          }
+        ],
+        "latest_json_row": {
+          "buySellRatio": "0.6692",
+          "sellVol": "528.5790",
+          "buyVol": "353.7220",
+          "timestamp": 1795616700000
+        },
+        "prefix4096_sha256": "1c2ca0fe086424b7f69acd579bac813484ca3b856bc077205858816df3f2f942",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/taker_ratio/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531846,
+            "size": 1759009,
+            "mtime_ns": 1795617536882696373,
+            "mtime_ms": 1795617536882
+          },
+          "after": {
+            "path": "/data/tape/futures_data/taker_ratio/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531846,
+            "size": 1759009,
+            "mtime_ns": 1795617536882696373,
+            "mtime_ms": 1795617536882
+          },
+          "read_begin": {
+            "wall_ns": 1795619078439061513,
+            "monotonic_ns": 353076945273434
+          },
+          "read_end": {
+            "wall_ns": 1795619078439526882,
+            "monotonic_ns": 353076945738684
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "1c2ca0fe086424b7f69acd579bac813484ca3b856bc077205858816df3f2f942",
+          "whole_file_read": false
+        }
+      },
+      "basis": {
+        "size": 3985977,
+        "mtime_ms": 1795617537262,
+        "path": "/data/tape/futures_data/basis/BTCUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/basis/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531847,
+          "size": 3985977,
+          "mtime_ns": 1795617537262693332,
+          "mtime_ms": 1795617537262
+        },
+        "after": {
+          "path": "/data/tape/futures_data/basis/BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46531847,
+          "size": 3985977,
+          "mtime_ns": 1795617537262693332,
+          "mtime_ms": 1795617537262
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078439721174,
+          "monotonic_ns": 353076945933082
+        },
+        "read_end": {
+          "wall_ns": 1795619078440159264,
+          "monotonic_ns": 353076946371185
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8118,
+        "tail_sha256": "73b7f76a2aaa993e6ffd6155433aff67372e5fb2ebc2bc2702d4d2c7e2b183f4",
+        "tail_offset": 3977859,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795617000000,
+        "latest_utc": "2026-11-25T14:30:00+00:00",
+        "tail_rows": [
+          {
+            "indexPrice": "58412.68500000",
+            "contractType": "PERPETUAL",
+            "basisRate": "-0.0006",
+            "futuresPrice": "58376.10",
+            "annualizedBasisRate": "",
+            "basis": "-36.58500000",
+            "pair": "BTCUSDT",
+            "timestamp": 1795616700000
+          },
+          {
+            "indexPrice": "58197.07891304",
+            "contractType": "PERPETUAL",
+            "basisRate": "-0.0007",
+            "futuresPrice": "58156.60",
+            "annualizedBasisRate": "",
+            "basis": "-40.47891304",
+            "pair": "BTCUSDT",
+            "timestamp": 1795617000000
+          }
+        ],
+        "latest_json_row": {
+          "indexPrice": "58197.07891304",
+          "contractType": "PERPETUAL",
+          "basisRate": "-0.0007",
+          "futuresPrice": "58156.60",
+          "annualizedBasisRate": "",
+          "basis": "-40.47891304",
+          "pair": "BTCUSDT",
+          "timestamp": 1795617000000
+        },
+        "prefix4096_sha256": "7f22795b8cf128b368356a6edaf12e81b9d99a25e637f7886508773cbdb89d7b",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/basis/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531847,
+            "size": 3985977,
+            "mtime_ns": 1795617537262693332,
+            "mtime_ms": 1795617537262
+          },
+          "after": {
+            "path": "/data/tape/futures_data/basis/BTCUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46531847,
+            "size": 3985977,
+            "mtime_ns": 1795617537262693332,
+            "mtime_ms": 1795617537262
+          },
+          "read_begin": {
+            "wall_ns": 1795619078440836659,
+            "monotonic_ns": 353076947048593
+          },
+          "read_end": {
+            "wall_ns": 1795619078441291135,
+            "monotonic_ns": 353076947503110
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "7f22795b8cf128b368356a6edaf12e81b9d99a25e637f7886508773cbdb89d7b",
+          "whole_file_read": false
+        }
+      }
+    },
+    "ETHUSDT": {
+      "open_interest": {
+        "size": 3289487,
+        "mtime_ms": 1795617537652,
+        "path": "/data/tape/futures_data/open_interest/ETHUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/open_interest/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532091,
+          "size": 3289487,
+          "mtime_ns": 1795617537652690212,
+          "mtime_ms": 1795617537652
+        },
+        "after": {
+          "path": "/data/tape/futures_data/open_interest/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532091,
+          "size": 3289487,
+          "mtime_ns": 1795617537652690212,
+          "mtime_ms": 1795617537652
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078442563538,
+          "monotonic_ns": 353076948775433
+        },
+        "read_end": {
+          "wall_ns": 1795619078443025361,
+          "monotonic_ns": 353076949237522
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8131,
+        "tail_sha256": "35957311c67ed110db05a9109f3ded8d43bfc77514f10069ab302b37eee8f871",
+        "tail_offset": 3281356,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795617000000,
+        "latest_utc": "2026-11-25T14:30:00+00:00",
+        "tail_rows": [
+          {
+            "symbol": "ETHUSDT",
+            "sumOpenInterest": "2424713.73400000",
+            "sumOpenInterestValue": "3974900289.08514450",
+            "CMCCirculatingSupply": "122247779.95336115",
+            "timestamp": 1795616700000
+          },
+          {
+            "symbol": "ETHUSDT",
+            "sumOpenInterest": "2424658.32100000",
+            "sumOpenInterestValue": "3961870231.71703530",
+            "CMCCirculatingSupply": "122247779.95336115",
+            "timestamp": 1795617000000
+          }
+        ],
+        "latest_json_row": {
+          "symbol": "ETHUSDT",
+          "sumOpenInterest": "2424658.32100000",
+          "sumOpenInterestValue": "3961870231.71703530",
+          "CMCCirculatingSupply": "122247779.95336115",
+          "timestamp": 1795617000000
+        },
+        "prefix4096_sha256": "b49bf45b36c8f9361a608246d4dbe79b4d5a038f8a8c66645ce55d7e5fc11b52",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/open_interest/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532091,
+            "size": 3289487,
+            "mtime_ns": 1795617537652690212,
+            "mtime_ms": 1795617537652
+          },
+          "after": {
+            "path": "/data/tape/futures_data/open_interest/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532091,
+            "size": 3289487,
+            "mtime_ns": 1795617537652690212,
+            "mtime_ms": 1795617537652
+          },
+          "read_begin": {
+            "wall_ns": 1795619078443697502,
+            "monotonic_ns": 353076949909370
+          },
+          "read_end": {
+            "wall_ns": 1795619078444252311,
+            "monotonic_ns": 353076950464366
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "b49bf45b36c8f9361a608246d4dbe79b4d5a038f8a8c66645ce55d7e5fc11b52",
+          "whole_file_read": false
+        }
+      },
+      "taker_ratio": {
+        "size": 1809559,
+        "mtime_ms": 1795617538052,
+        "path": "/data/tape/futures_data/taker_ratio/ETHUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/taker_ratio/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532092,
+          "size": 1809559,
+          "mtime_ns": 1795617538052687011,
+          "mtime_ms": 1795617538052
+        },
+        "after": {
+          "path": "/data/tape/futures_data/taker_ratio/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532092,
+          "size": 1809559,
+          "mtime_ns": 1795617538052687011,
+          "mtime_ms": 1795617538052
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078444413217,
+          "monotonic_ns": 353076950625178
+        },
+        "read_end": {
+          "wall_ns": 1795619078444889653,
+          "monotonic_ns": 353076951101574
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8113,
+        "tail_sha256": "68e03966fd2cc598ee78f1a98842e51949d3db8649453ac94065a3a0e1ec735d",
+        "tail_offset": 1801446,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795616700000,
+        "latest_utc": "2026-11-25T14:25:00+00:00",
+        "tail_rows": [
+          {
+            "buySellRatio": "1.8657",
+            "sellVol": "4308.8780",
+            "buyVol": "8039.0920",
+            "timestamp": 1795616400000
+          },
+          {
+            "buySellRatio": "1.1644",
+            "sellVol": "6427.5410",
+            "buyVol": "7483.9570",
+            "timestamp": 1795616700000
+          }
+        ],
+        "latest_json_row": {
+          "buySellRatio": "1.1644",
+          "sellVol": "6427.5410",
+          "buyVol": "7483.9570",
+          "timestamp": 1795616700000
+        },
+        "prefix4096_sha256": "994369396c751dbc29608692e905b136083f0e7588a66612df451de9ef473d9a",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/taker_ratio/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532092,
+            "size": 1809559,
+            "mtime_ns": 1795617538052687011,
+            "mtime_ms": 1795617538052
+          },
+          "after": {
+            "path": "/data/tape/futures_data/taker_ratio/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532092,
+            "size": 1809559,
+            "mtime_ns": 1795617538052687011,
+            "mtime_ms": 1795617538052
+          },
+          "read_begin": {
+            "wall_ns": 1795619078445988591,
+            "monotonic_ns": 353076952200459
+          },
+          "read_end": {
+            "wall_ns": 1795619078447330087,
+            "monotonic_ns": 353076953542408
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "994369396c751dbc29608692e905b136083f0e7588a66612df451de9ef473d9a",
+          "whole_file_read": false
+        }
+      },
+      "basis": {
+        "size": 3923181,
+        "mtime_ms": 1795617538422,
+        "path": "/data/tape/futures_data/basis/ETHUSDT.jsonl",
+        "before": {
+          "path": "/data/tape/futures_data/basis/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532093,
+          "size": 3923181,
+          "mtime_ns": 1795617538422684050,
+          "mtime_ms": 1795617538422
+        },
+        "after": {
+          "path": "/data/tape/futures_data/basis/ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 46532093,
+          "size": 3923181,
+          "mtime_ns": 1795617538422684050,
+          "mtime_ms": 1795617538422
+        },
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "read_begin": {
+          "wall_ns": 1795619078447542085,
+          "monotonic_ns": 353076953753980
+        },
+        "read_end": {
+          "wall_ns": 1795619078448031441,
+          "monotonic_ns": 353076954243242
+        },
+        "tail_limit": 8192,
+        "tail_bytes": 8190,
+        "tail_sha256": "88e532e054ea369dd14d3671e95306abe40698a4e6e6e8478b2c57391e8c0ece",
+        "tail_offset": 3914991,
+        "tail_ends_in_newline": true,
+        "latest_ms": 1795617000000,
+        "latest_utc": "2026-11-25T14:30:00+00:00",
+        "tail_rows": [
+          {
+            "indexPrice": "1639.68209302",
+            "contractType": "PERPETUAL",
+            "basisRate": "-0.0005",
+            "futuresPrice": "1638.82",
+            "annualizedBasisRate": "",
+            "basis": "-0.86209302",
+            "pair": "ETHUSDT",
+            "timestamp": 1795616700000
+          },
+          {
+            "indexPrice": "1634.62325581",
+            "contractType": "PERPETUAL",
+            "basisRate": "-0.0006",
+            "futuresPrice": "1633.59",
+            "annualizedBasisRate": "",
+            "basis": "-1.03325581",
+            "pair": "ETHUSDT",
+            "timestamp": 1795617000000
+          }
+        ],
+        "latest_json_row": {
+          "indexPrice": "1634.62325581",
+          "contractType": "PERPETUAL",
+          "basisRate": "-0.0006",
+          "futuresPrice": "1633.59",
+          "annualizedBasisRate": "",
+          "basis": "-1.03325581",
+          "pair": "ETHUSDT",
+          "timestamp": 1795617000000
+        },
+        "prefix4096_sha256": "df655669bfc6ee6d56c6d0267f22d39d878bc6fc4114b29bc033cf8bef6fd8f3",
+        "prefix": {
+          "before": {
+            "path": "/data/tape/futures_data/basis/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532093,
+            "size": 3923181,
+            "mtime_ns": 1795617538422684050,
+            "mtime_ms": 1795617538422
+          },
+          "after": {
+            "path": "/data/tape/futures_data/basis/ETHUSDT.jsonl",
+            "dev": 66304,
+            "inode": 46532093,
+            "size": 3923181,
+            "mtime_ns": 1795617538422684050,
+            "mtime_ms": 1795617538422
+          },
+          "read_begin": {
+            "wall_ns": 1795619078448718915,
+            "monotonic_ns": 353076954930770
+          },
+          "read_end": {
+            "wall_ns": 1795619078449256111,
+            "monotonic_ns": 353076955468166
+          },
+          "bytes_read": 4096,
+          "limit": 4096,
+          "same_inode_at_recheck": true,
+          "stable_size_mtime_at_recheck": true,
+          "sha256": "df655669bfc6ee6d56c6d0267f22d39d878bc6fc4114b29bc033cf8bef6fd8f3",
+          "whole_file_read": false
+        }
+      }
+    }
+  },
+  "recovery_gaps": {
+    "BTCUSDT": {
+      "open_interest": {
+        "before": {
+          "path": "/data/tape/futures_data/recovery_gaps/open_interest-BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197336,
+          "size": 319,
+          "mtime_ns": 1795597638271764184,
+          "mtime_ms": 1795597638271
+        },
+        "after": {
+          "path": "/data/tape/futures_data/recovery_gaps/open_interest-BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197336,
+          "size": 319,
+          "mtime_ns": 1795597638271764184,
+          "mtime_ms": 1795597638271
+        },
+        "read_begin": {
+          "wall_ns": 1795619078441449600,
+          "monotonic_ns": 353076947661495
+        },
+        "read_end": {
+          "wall_ns": 1795619078442027889,
+          "monotonic_ns": 353076948239770
+        },
+        "bytes_read": 319,
+        "limit": 65536,
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "sha256": "5770cd6ba5175c6d7df12672dee86ef0730ba5f7694d574de716df2c89873f0e",
+        "whole_file_read": true,
+        "full_sha256": "5770cd6ba5175c6d7df12672dee86ef0730ba5f7694d574de716df2c89873f0e",
+        "latest_bounded_rows": [
+          {
+            "kind": "retention_recovery",
+            "reason": "backfill_policy_window",
+            "metric": "open_interest",
+            "symbol": "BTCUSDT",
+            "from_ms": 1792762800001,
+            "to_ms": 1793092038279,
+            "interval": "[from_ms,to_ms)",
+            "observed_at_ms": 1795597638279,
+            "recovery_days": 29,
+            "documented_window_start_ms": 1793005638279,
+            "entire_interval_proven_unavailable": false
+          }
+        ],
+        "complete_small_file_hash": true
+      },
+      "taker_ratio": {
+        "before": {
+          "path": "/data/tape/futures_data/recovery_gaps/taker_ratio-BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197337,
+          "size": 317,
+          "mtime_ns": 1795597646421698972,
+          "mtime_ms": 1795597646421
+        },
+        "after": {
+          "path": "/data/tape/futures_data/recovery_gaps/taker_ratio-BTCUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197337,
+          "size": 317,
+          "mtime_ns": 1795597646421698972,
+          "mtime_ms": 1795597646421
+        },
+        "read_begin": {
+          "wall_ns": 1795619078442124728,
+          "monotonic_ns": 353076948336596
+        },
+        "read_end": {
+          "wall_ns": 1795619078442481739,
+          "monotonic_ns": 353076948693593
+        },
+        "bytes_read": 317,
+        "limit": 65536,
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "sha256": "4e109bc03890b78dbadfc8efac38a176834a65e7fe16d1101218bcbafded9b43",
+        "whole_file_read": true,
+        "full_sha256": "4e109bc03890b78dbadfc8efac38a176834a65e7fe16d1101218bcbafded9b43",
+        "latest_bounded_rows": [
+          {
+            "kind": "retention_recovery",
+            "reason": "backfill_policy_window",
+            "metric": "taker_ratio",
+            "symbol": "BTCUSDT",
+            "from_ms": 1792762500001,
+            "to_ms": 1793092046426,
+            "interval": "[from_ms,to_ms)",
+            "observed_at_ms": 1795597646426,
+            "recovery_days": 29,
+            "documented_window_start_ms": 1793005646426,
+            "entire_interval_proven_unavailable": false
+          }
+        ],
+        "complete_small_file_hash": true
+      }
+    },
+    "ETHUSDT": {
+      "open_interest": {
+        "before": {
+          "path": "/data/tape/futures_data/recovery_gaps/open_interest-ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197338,
+          "size": 319,
+          "mtime_ns": 1795597653971638561,
+          "mtime_ms": 1795597653971
+        },
+        "after": {
+          "path": "/data/tape/futures_data/recovery_gaps/open_interest-ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197338,
+          "size": 319,
+          "mtime_ns": 1795597653971638561,
+          "mtime_ms": 1795597653971
+        },
+        "read_begin": {
+          "wall_ns": 1795619078449415457,
+          "monotonic_ns": 353076955627365
+        },
+        "read_end": {
+          "wall_ns": 1795619078449832520,
+          "monotonic_ns": 353076956044415
+        },
+        "bytes_read": 319,
+        "limit": 65536,
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "sha256": "edb07bf08e294e23a312f7a9aad10c92b086cb5771542dfaab385f8876c14102",
+        "whole_file_read": true,
+        "full_sha256": "edb07bf08e294e23a312f7a9aad10c92b086cb5771542dfaab385f8876c14102",
+        "latest_bounded_rows": [
+          {
+            "kind": "retention_recovery",
+            "reason": "backfill_policy_window",
+            "metric": "open_interest",
+            "symbol": "ETHUSDT",
+            "from_ms": 1792763100001,
+            "to_ms": 1793092053982,
+            "interval": "[from_ms,to_ms)",
+            "observed_at_ms": 1795597653982,
+            "recovery_days": 29,
+            "documented_window_start_ms": 1793005653982,
+            "entire_interval_proven_unavailable": false
+          }
+        ],
+        "complete_small_file_hash": true
+      },
+      "taker_ratio": {
+        "before": {
+          "path": "/data/tape/futures_data/recovery_gaps/taker_ratio-ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197339,
+          "size": 317,
+          "mtime_ns": 1795597662981566467,
+          "mtime_ms": 1795597662981
+        },
+        "after": {
+          "path": "/data/tape/futures_data/recovery_gaps/taker_ratio-ETHUSDT.jsonl",
+          "dev": 66304,
+          "inode": 58197339,
+          "size": 317,
+          "mtime_ns": 1795597662981566467,
+          "mtime_ms": 1795597662981
+        },
+        "read_begin": {
+          "wall_ns": 1795619078449925999,
+          "monotonic_ns": 353076956137920
+        },
+        "read_end": {
+          "wall_ns": 1795619078450310409,
+          "monotonic_ns": 353076956522264
+        },
+        "bytes_read": 317,
+        "limit": 65536,
+        "same_inode_at_recheck": true,
+        "stable_size_mtime_at_recheck": true,
+        "sha256": "f62c18baf9fca1744c978fe18e0d755ea67291f651c9fdab923ba8a07269285a",
+        "whole_file_read": true,
+        "full_sha256": "f62c18baf9fca1744c978fe18e0d755ea67291f651c9fdab923ba8a07269285a",
+        "latest_bounded_rows": [
+          {
+            "kind": "retention_recovery",
+            "reason": "backfill_policy_window",
+            "metric": "taker_ratio",
+            "symbol": "ETHUSDT",
+            "from_ms": 1792762800001,
+            "to_ms": 1793092062984,
+            "interval": "[from_ms,to_ms)",
+            "observed_at_ms": 1795597662984,
+            "recovery_days": 29,
+            "documented_window_start_ms": 1793005662984,
+            "entire_interval_proven_unavailable": false
+          }
+        ],
+        "complete_small_file_hash": true
+      }
+    }
+  },
+  "sources": {
+    "/data/archive/venues.py": {
+      "before": {
+        "path": "/data/archive/venues.py",
+        "dev": 66304,
+        "inode": 46662514,
+        "size": 146564,
+        "mtime_ns": 1795607978889103175,
+        "mtime_ms": 1795607978889
+      },
+      "after": {
+        "path": "/data/archive/venues.py",
+        "dev": 66304,
+        "inode": 46662514,
+        "size": 146564,
+        "mtime_ns": 1795607978889103175,
+        "mtime_ms": 1795607978889
+      },
+      "read_begin": {
+        "wall_ns": 1795619078450388102,
+        "monotonic_ns": 353076956599943
+      },
+      "read_end": {
+        "wall_ns": 1795619078450579527,
+        "monotonic_ns": 353076956791382
+      },
+      "bytes_read": 146564,
+      "limit": 262144,
+      "same_inode_at_recheck": true,
+      "stable_size_mtime_at_recheck": true,
+      "sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "whole_file_read": true,
+      "expected_sha256": "e18120cbbd70f4496358d869434ef21599e038164e8dd7920261f0dcb59a42db",
+      "full_sha256": "956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0",
+      "matches_expected": false,
+      "meaning": "Disk bytes only; no loaded-code or owner admission claim."
+    },
+    "/data/recorder/tape_recorder.py": {
+      "before": {
+        "path": "/data/recorder/tape_recorder.py",
+        "dev": 66304,
+        "inode": 46413252,
+        "size": 93650,
+        "mtime_ns": 1795597625071869804,
+        "mtime_ms": 1795597625071
+      },
+      "after": {
+        "path": "/data/recorder/tape_recorder.py",
+        "dev": 66304,
+        "inode": 46413252,
+        "size": 93650,
+        "mtime_ns": 1795597625071869804,
+        "mtime_ms": 1795597625071
+      },
+      "read_begin": {
+        "wall_ns": 1795619078450766966,
+        "monotonic_ns": 353076956978794
+      },
+      "read_end": {
+        "wall_ns": 1795619078451236789,
+        "monotonic_ns": 353076957448617
+      },
+      "bytes_read": 93650,
+      "limit": 262144,
+      "same_inode_at_recheck": true,
+      "stable_size_mtime_at_recheck": true,
+      "sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "whole_file_read": true,
+      "expected_sha256": "adf41be3bb3fe04dd5ef62be016dac3b02af225d5746eb0ee5ef563c6de95e19",
+      "full_sha256": "047530bbe3e5764120ac1c31f3d379ffed1cf2f40c8ce1d779c80d43e9d5fc65",
+      "matches_expected": false,
+      "meaning": "Disk bytes only; no loaded-code or owner admission claim."
+    },
+    "/data/recorder/restart_tape_recorder.py": {
+      "before": {
+        "path": "/data/recorder/restart_tape_recorder.py",
+        "dev": 66304,
+        "inode": 46413250,
+        "size": 9708,
+        "mtime_ns": 1795597617761928295,
+        "mtime_ms": 1795597617761
+      },
+      "after": {
+        "path": "/data/recorder/restart_tape_recorder.py",
+        "dev": 66304,
+        "inode": 46413250,
+        "size": 9708,
+        "mtime_ns": 1795597617761928295,
+        "mtime_ms": 1795597617761
+      },
+      "read_begin": {
+        "wall_ns": 1795619078451365894,
+        "monotonic_ns": 353076957577776
+      },
+      "read_end": {
+        "wall_ns": 1795619078451654865,
+        "monotonic_ns": 353076957866693
+      },
+      "bytes_read": 9708,
+      "limit": 262144,
+      "same_inode_at_recheck": true,
+      "stable_size_mtime_at_recheck": true,
+      "sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "whole_file_read": true,
+      "expected_sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "full_sha256": "6e6cd76abae781222dbb9e011f61652b1bd0f9a916573bbff8ab9044dbd85434",
+      "matches_expected": true,
+      "meaning": "Disk bytes only; no loaded-code or owner admission claim."
+    }
+  },
+  "venues_logs": {
+    "venues.log": {
+      "size": 2347411,
+      "mtime_ms": 1795610605528,
+      "path": "/data/archive/venues.log",
+      "before": {
+        "path": "/data/archive/venues.log",
+        "dev": 66304,
+        "inode": 46662465,
+        "size": 2347411,
+        "mtime_ns": 1795610605528109981,
+        "mtime_ms": 1795610605528
+      },
+      "after": {
+        "path": "/data/archive/venues.log",
+        "dev": 66304,
+        "inode": 46662465,
+        "size": 2347411,
+        "mtime_ns": 1795610605528109981,
+        "mtime_ms": 1795610605528
+      },
+      "same_inode_at_recheck": true,
+      "stable_size_mtime_at_recheck": true,
+      "read_begin": {
+        "wall_ns": 1795619078451701878,
+        "monotonic_ns": 353076957913746
+      },
+      "read_end": {
+        "wall_ns": 1795619078453119894,
+        "monotonic_ns": 353076959331762
+      },
+      "tail_limit": 32768,
+      "tail_bytes": 32723,
+      "tail_sha256": "6d23162ba644c746268a3d6faf74d97134880db92a8d10c06cd06e1d02c85ff1",
+      "tail_offset": 2314688,
+      "tail_ends_in_newline": true,
+      "text": "2026-11-24 20:39:11,629 INFO venue-kraken kraken klines_1m: 5218/5694 files {'skip': 4893, 'sealed': 77, 'ok': 248}, 16694 requests, 369 s\n2026-11-24 20:39:34,451 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_VELOUSD/PF_VELOUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:39:34,487 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_XCNUSD/PF_XCNUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:39:34,507 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_YGGUSD/PF_YGGUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:39:44,632 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_ZBTUSD/PF_ZBTUSD-1m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:40:07,448 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_ZEREBROUSD/PF_ZEREBROUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:07,464 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_ZETAUSD/PF_ZETAUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:07,479 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_ZILUSD/PF_ZILUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:07,495 INFO ThreadPoolExecutor-14_0 kraken/klines_1m/PF_ZRXUSD/PF_ZRXUSD-1m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:07,495 INFO venue-kraken kraken klines_1m: 5694/5694 files {'skip': 5315, 'sealed': 85, 'ok': 294}, 16750 requests, 425 s\n2026-11-24 20:40:18,813 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_1INCHUSD/PF_1INCHUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:40:41,768 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_2ZUSD/PF_2ZUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:41,785 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_AEVOUSD/PF_AEVOUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:40:51,819 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_AGLDUSD/PF_AGLDUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:41:14,799 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_AIXBTUSD/PF_AIXBTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,808 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_AKTUSD/PF_AKTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,817 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ALCHUSD/PF_ALCHUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,834 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ALTUSD/PF_ALTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,847 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ANKRUSD/PF_ANKRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,861 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_API3USD/PF_API3USD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,873 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ARKMUSD/PF_ARKMUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,890 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ARUSD/PF_ARUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,900 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ASTRUSD/PF_ASTRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,909 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ATHUSD/PF_ATHUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,918 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_AUCTIONUSD/PF_AUCTIONUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,948 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BANANAUSD/PF_BANANAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:14,961 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BANDUSD/PF_BANDUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:24,814 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BBUSD/PF_BBUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:41:47,784 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BELUSD/PF_BELUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,792 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BERAUSD/PF_BERAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,802 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BIGTIMEUSD/PF_BIGTIMEUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,817 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_BLURUSD/PF_BLURUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,840 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CELOUSD/PF_CELOUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,849 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CELRUSD/PF_CELRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,858 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CETUSUSD/PF_CETUSUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,866 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CGPTUSD/PF_CGPTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,882 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CKBUSD/PF_CKBUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,900 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_COWUSD/PF_COWUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,912 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_CYBERUSD/PF_CYBERUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,923 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_DEEPUSD/PF_DEEPUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,933 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_DEGENUSD/PF_DEGENUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,949 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_DOGSUSD/PF_DOGSUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,970 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_DYMUSD/PF_DYMUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:47,983 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ENJUSD/PF_ENJUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,020 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_FLUXUSD/PF_FLUXUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,061 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_GMTUSD/PF_GMTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,073 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_GMXUSD/PF_GMXUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,081 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_GRIFFAINUSD/PF_GRIFFAINUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,103 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_HFTUSD/PF_HFTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,120 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_HMSTRUSD/PF_HMSTRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,145 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_INITUSD/PF_INITUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,157 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_IOTAUSD/PF_IOTAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:48,165 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_IOUSD/PF_IOUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:41:57,806 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_KAVAUSD/PF_KAVAUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:42:09,775 INFO venue-kraken kraken oi_5m: 2644/5475 files {'skip': 2519, 'sealed': 44, 'ok': 81}, 16871 requests, 120 s\n2026-11-24 20:42:15,790 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_KSMUSD/PF_KSMUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:15,800 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_LAYERUSD/PF_LAYERUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:25,808 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_LQTYUSD/PF_LQTYUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:42:48,799 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_LSKUSD/PF_LSKUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,827 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_METISUSD/PF_METISUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,840 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_MINAUSD/PF_MINAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,846 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_MIRAUSD/PF_MIRAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,878 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_NEOUSD/PF_NEOUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,886 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_NMRUSD/PF_NMRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:48,901 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_OGNUSD/PF_OGNUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:42:58,811 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ONTUSD/PF_ONTUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:43:21,771 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ORCAUSD/PF_ORCAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:43:31,813 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_PEOPLEUSD/PF_PEOPLEUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:44:04,807 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_PIXELUSD/PF_PIXELUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:44:09,911 INFO venue-kraken kraken oi_5m: 3767/5475 files {'skip': 3548, 'sealed': 58, 'ok': 161}, 16991 requests, 240 s\n2026-11-24 20:44:37,806 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_PNUTUSD/PF_PNUTUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:45:00,786 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_POWRUSD/PF_POWRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,796 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_PROMPTUSD/PF_PROMPTUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,814 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_RAREUSD/PF_RAREUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,836 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_REZUSD/PF_REZUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,850 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_RLCUSD/PF_RLCUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,878 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_SKLUSD/PF_SKLUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:00,900 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_SPELLUSD/PF_SPELLUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:10,802 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_SSVUSD/PF_SSVUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:45:33,776 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_STEEMUSD/PF_STEEMUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:33,788 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_STGUSD/PF_STGUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:33,811 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_SUSD/PF_SUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:33,820 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_SWARMSUSD/PF_SWARMSUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:33,847 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_THETAUSD/PF_THETAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:33,859 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_TNSRUSD/PF_TNSRUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:45:43,808 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_TREADUSD/PF_TREADUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:46:06,792 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_TUSD/PF_TUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:46:06,804 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_UMAUSD/PF_UMAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:46:16,809 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_USUALUSD/PF_USUALUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:46:16,810 INFO venue-kraken kraken oi_5m: 5008/5475 files {'skip': 4683, 'sealed': 77, 'ok': 248}, 17118 requests, 367 s\n2026-11-24 20:46:39,775 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_VELOUSD/PF_VELOUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:46:39,806 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_XCNUSD/PF_XCNUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:46:39,822 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_YGGUSD/PF_YGGUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:46:49,804 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ZBTUSD/PF_ZBTUSD-oi-5m-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:47:12,776 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ZEREBROUSD/PF_ZEREBROUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:12,787 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ZETAUSD/PF_ZETAUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:12,799 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ZILUSD/PF_ZILUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:12,812 INFO ThreadPoolExecutor-15_0 kraken/oi_5m/PF_ZRXUSD/PF_ZRXUSD-oi-5m-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:12,812 INFO venue-kraken kraken oi_5m: 5475/5475 files {'skip': 5096, 'sealed': 85, 'ok': 294}, 17174 requests, 423 s\n2026-11-24 20:47:24,034 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_1INCHUSD/PF_1INCHUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:47:47,024 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_2ZUSD/PF_2ZUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:47,040 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_AEVOUSD/PF_AEVOUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:47:57,021 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_AGLDUSD/PF_AGLDUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:48:20,039 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_AIXBTUSD/PF_AIXBTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,046 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_AKTUSD/PF_AKTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,052 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ALCHUSD/PF_ALCHUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,065 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ALTUSD/PF_ALTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,076 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ANKRUSD/PF_ANKRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,087 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_API3USD/PF_API3USD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,097 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ARKMUSD/PF_ARKMUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,110 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ARUSD/PF_ARUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,117 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ASTRUSD/PF_ASTRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,124 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ATHUSD/PF_ATHUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,131 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_AUCTIONUSD/PF_AUCTIONUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,158 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BANANAUSD/PF_BANANAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:20,169 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BANDUSD/PF_BANDUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:30,021 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BBUSD/PF_BBUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:48:53,037 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BELUSD/PF_BELUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,044 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BERAUSD/PF_BERAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,052 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BIGTIMEUSD/PF_BIGTIMEUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,066 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_BLURUSD/PF_BLURUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,089 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CELOUSD/PF_CELOUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,097 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CELRUSD/PF_CELRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,105 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CETUSUSD/PF_CETUSUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,112 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CGPTUSD/PF_CGPTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,126 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CKBUSD/PF_CKBUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,144 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_COWUSD/PF_COWUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,153 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_CYBERUSD/PF_CYBERUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,162 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_DEEPUSD/PF_DEEPUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,174 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_DEGENUSD/PF_DEGENUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,189 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_DOGSUSD/PF_DOGSUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,209 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_DYMUSD/PF_DYMUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,223 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ENJUSD/PF_ENJUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,260 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_FLUXUSD/PF_FLUXUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,297 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_GMTUSD/PF_GMTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,306 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_GMXUSD/PF_GMXUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,313 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_GRIFFAINUSD/PF_GRIFFAINUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,330 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_HFTUSD/PF_HFTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,344 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_HMSTRUSD/PF_HMSTRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,364 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_INITUSD/PF_INITUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,374 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_IOTAUSD/PF_IOTAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:48:53,380 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_IOUSD/PF_IOUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:03,030 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_KAVAUSD/PF_KAVAUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:49:15,030 INFO venue-kraken kraken liqvol_1h: 2759/5694 files {'skip': 2634, 'sealed': 44, 'ok': 81}, 17295 requests, 120 s\n2026-11-24 20:49:21,042 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_KSMUSD/PF_KSMUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:21,050 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_LAYERUSD/PF_LAYERUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:31,027 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_LQTYUSD/PF_LQTYUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:49:54,032 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_LSKUSD/PF_LSKUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,063 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_METISUSD/PF_METISUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,075 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_MINAUSD/PF_MINAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,081 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_MIRAUSD/PF_MIRAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,113 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_NEOUSD/PF_NEOUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,121 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_NMRUSD/PF_NMRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:49:54,138 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_OGNUSD/PF_OGNUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:50:04,025 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ONTUSD/PF_ONTUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:50:27,025 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ORCAUSD/PF_ORCAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:50:37,019 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_PEOPLEUSD/PF_PEOPLEUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:51:10,020 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_PIXELUSD/PF_PIXELUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:51:16,024 INFO venue-kraken kraken liqvol_1h: 3953/5694 files {'skip': 3733, 'sealed': 58, 'ok': 162}, 17416 requests, 241 s\n2026-11-24 20:51:43,036 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_PNUTUSD/PF_PNUTUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:52:06,029 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_POWRUSD/PF_POWRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,038 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_PROMPTUSD/PF_PROMPTUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,053 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_RAREUSD/PF_RAREUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,073 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_REZUSD/PF_REZUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,084 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_RLCUSD/PF_RLCUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,111 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_SKLUSD/PF_SKLUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:06,130 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_SPELLUSD/PF_SPELLUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:16,031 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_SSVUSD/PF_SSVUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:52:39,045 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_STEEMUSD/PF_STEEMUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:39,055 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_STGUSD/PF_STGUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:39,076 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_SUSD/PF_SUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:39,083 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_SWARMSUSD/PF_SWARMSUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:39,110 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_THETAUSD/PF_THETAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:39,120 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_TNSRUSD/PF_TNSRUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:52:49,020 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_TREADUSD/PF_TREADUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:53:12,044 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_TUSD/PF_TUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:53:12,054 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_UMAUSD/PF_UMAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:53:22,022 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_USUALUSD/PF_USUALUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:53:22,022 INFO venue-kraken kraken liqvol_1h: 5218/5694 files {'skip': 4893, 'sealed': 77, 'ok': 248}, 17542 requests, 367 s\n2026-11-24 20:53:45,031 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_VELOUSD/PF_VELOUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:53:45,061 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_XCNUSD/PF_XCNUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:53:45,076 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_YGGUSD/PF_YGGUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:53:55,023 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ZBTUSD/PF_ZBTUSD-liqvol-1h-2026-10.csv.gz: sealed from 21 daily files (21 deleted)\n2026-11-24 20:54:18,039 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ZEREBROUSD/PF_ZEREBROUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:54:18,047 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ZETAUSD/PF_ZETAUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:54:18,058 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ZILUSD/PF_ZILUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:54:18,068 INFO ThreadPoolExecutor-16_0 kraken/liqvol_1h/PF_ZRXUSD/PF_ZRXUSD-liqvol-1h-2026-10.csv.gz: sealed from 1 daily files (1 deleted)\n2026-11-24 20:54:18,068 INFO venue-kraken kraken liqvol_1h: 5694/5694 files {'skip': 5315, 'sealed': 85, 'ok': 294}, 17598 requests, 423 s\n2026-11-24 20:54:28,782 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_1INCHUSD/PF_1INCHUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:55:01,788 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_AGLDUSD/PF_AGLDUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:55:34,783 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_BBUSD/PF_BBUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:56:07,777 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_KAVAUSD/PF_KAVAUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:56:19,726 INFO venue-kraken kraken liqvol_1m: 85/307 files {'sealed': 4, 'ok': 81}, 17719 requests, 120 s\n2026-11-24 20:56:35,797 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_LQTYUSD/PF_LQTYUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:57:08,784 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_ONTUSD/PF_ONTUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:57:41,788 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_PEOPLEUSD/PF_PEOPLEUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:58:14,791 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_PIXELUSD/PF_PIXELUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:58:20,734 INFO venue-kraken kraken liqvol_1m: 170/307 files {'sealed': 8, 'ok': 162}, 17840 requests, 241 s\n2026-11-24 20:58:47,779 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_PNUTUSD/PF_PNUTUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:59:20,783 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_SSVUSD/PF_SSVUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 20:59:53,780 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_TREADUSD/PF_TREADUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 21:00:26,784 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_USUALUSD/PF_USUALUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 21:00:26,786 INFO venue-kraken kraken liqvol_1m: 260/307 files {'sealed': 12, 'ok': 248}, 17966 requests, 367 s\n2026-11-24 21:00:59,776 INFO ThreadPoolExecutor-17_0 kraken/liqvol_1m/PF_ZBTUSD/PF_ZBTUSD-liqvol-1m-2026-10.csv.gz: sealed from 4 daily files (4 deleted)\n2026-11-24 21:01:22,717 INFO venue-kraken kraken liqvol_1m: 307/307 files {'sealed': 13, 'ok': 294}, 18022 requests, 423 s\n2026-11-24 21:01:24,356 INFO venue-kraken kraken sync finished in 18084 s: {'funding_1h': {'skip': 8259, 'ok': 503, 'sealed': 90}, 'klines_1m': {'skip': 13983, 'ok': 444, 'sealed': 85}, 'oi_5m': {'skip': 13321, 'ok': 444, 'sealed': 85}, 'liqvol_1h': {'skip': 10677, 'ok': 392, 'sealed': 85}, 'liqvol_1m': {'skip': 3815, 'ok': 2118, 'sealed': 84}, 'mark_1m': {'skip': 1938, 'sealed': 46, 'ok': 1374}, 'index_1m': {'skip': 2024, 'sealed': 48, 'ok': 1420}}; 18022 requests, 0.42 GB\n2026-11-25 11:59:42,639 INFO MainThread loop started: sync every day at 16:00 UTC\n2026-11-25 12:33:09,466 INFO venue-okx okx candles_1m: 1896/1896 files {'skip': 1896}, 0.00 GB so far, 2 s\n2026-11-25 12:34:53,938 INFO venue-okx okx funding patch 2021-10: 112 families, 0 monthly files\n2026-11-25 12:36:03,180 INFO venue-okx okx funding patch 2021-11: 120 families, 0 monthly files\n2026-11-25 12:37:39,052 INFO venue-okx okx funding patch 2021-12: 124 families, 0 monthly files\n2026-11-25 12:38:50,289 INFO venue-okx okx funding patch 2022-01: 124 families, 118 monthly files\n2026-11-25 12:40:05,655 INFO venue-okx okx funding: 1906/1906 files {'ok': 118, 'skip': 1788}, 0.00 GB so far, 75 s\n2026-11-25 12:40:15,925 INFO venue-okx okx open_interest_1d: 7363/7363 files {'skip': 7363}, 215 requests, 2 s\n2026-11-25 12:42:17,349 INFO venue-okx okx open_interest_1h: 10732/14113 files {'skip': 10326, 'ok': 406}, 621 requests, 120 s\n2026-11-25 12:43:03,154 INFO venue-okx okx open_interest_1h: 14113/14113 files {'skip': 13578, 'ok': 535}, 750 requests, 166 s\n2026-11-25 12:43:25,539 INFO venue-okx okx fetch finished in 760 s: {'candles_1m': {'skip': 1896}, 'funding': {'ok': 118, 'skip': 1788}, 'open_interest_1d': {'skip': 7363}, 'open_interest_1h': {'skip': 13578, 'ok': 535}}; 750 requests, 0.00 GB\n",
+      "scope": "Last32KiB only; offset/hash is a point sample, not a whole log or ledger."
+    },
+    "venues.out": {
+      "size": 283,
+      "mtime_ms": 1795527598560,
+      "path": "/data/archive/venues.out",
+      "before": {
+        "path": "/data/archive/venues.out",
+        "dev": 66304,
+        "inode": 46662462,
+        "size": 283,
+        "mtime_ns": 1795527598560811864,
+        "mtime_ms": 1795527598560
+      },
+      "after": {
+        "path": "/data/archive/venues.out",
+        "dev": 66304,
+        "inode": 46662462,
+        "size": 283,
+        "mtime_ns": 1795527598560811864,
+        "mtime_ms": 1795527598560
+      },
+      "same_inode_at_recheck": true,
+      "stable_size_mtime_at_recheck": true,
+      "read_begin": {
+        "wall_ns": 1795619078453194840,
+        "monotonic_ns": 353076959406668
+      },
+      "read_end": {
+        "wall_ns": 1795619078453329852,
+        "monotonic_ns": 353076959541733
+      },
+      "tail_limit": 32768,
+      "tail_bytes": 283,
+      "tail_sha256": "9166751455827bf33044c4da809fb56d35dce76e6e6f1e80a369c341683b7af0",
+      "tail_offset": 0,
+      "tail_ends_in_newline": true,
+      "text": "bybit: NOT complete (see venues.log) kraken: complete\nanother venues process runs (it holds /data/archive/.venues.lock); fetch not started\nanother venues loop runs (it holds .venues-loop.lock)\nbybit: NOT complete (see venues.log)\nbybit: NOT complete (see venues.log)\nbybit: complete\n",
+      "scope": "Last32KiB only; offset/hash is a point sample, not a whole log or ledger."
+    }
+  },
+  "reserve": [
+    {
+      "path": "/data/tape",
+      "read_begin": {
+        "wall_ns": 1795619078453351238,
+        "monotonic_ns": 353076959563040
+      },
+      "read_end": {
+        "wall_ns": 1795619078453398571,
+        "monotonic_ns": 353076959610533
+      },
+      "total_bytes": 983351140352,
+      "available_unprivileged_bytes": 578328854528,
+      "pause_below_bytes": 118335114035.20001,
+      "resume_above_bytes": 128335114035.20001,
+      "meaning": "Observed free space; guard state is not observed or changed."
+    },
+    {
+      "path": "/data/archive",
+      "read_begin": {
+        "wall_ns": 1795619078453407705,
+        "monotonic_ns": 353076959619373
+      },
+      "read_end": {
+        "wall_ns": 1795619078453441038,
+        "monotonic_ns": 353076959652919
+      },
+      "total_bytes": 983351140352,
+      "available_unprivileged_bytes": 578328854528,
+      "pause_below_bytes": 118335114035.20001,
+      "resume_above_bytes": 128335114035.20001,
+      "meaning": "Observed free space; guard state is not observed or changed."
+    }
+  ],
+  "rx": {
+    "interface": "veth-vps",
+    "path": "/sys/class/net/veth-vps/statistics/rx_bytes",
+    "rx_bytes": 344284641935,
+    "counter_read_begin": {
+      "wall_ns": 1795619078423422278,
+      "monotonic_ns": 353076929634506
+    },
+    "counter_read_end": {
+      "wall_ns": 1795619078423558317,
+      "monotonic_ns": 353076929770238
+    },
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "route_sha256": "2921bb43c11c529c90030073a5f29cf2a3346b8361ef0c2c02f6b09353cde0a6",
+    "route_bytes": 384,
+    "default_route_metric": 0,
+    "default_route_flags": "0003",
+    "scope": "Aggregate production network namespace interface RX, including unrelated traffic and this SSH; not download-only throughput."
+  },
+  "not_observed": [
+    "processes/locks/owners",
+    "private positions",
+    "whole history or ledgers",
+    "provider availability",
+    "all-file preservation",
+    "loaded runtime source"
+  ],
+  "limits": [
+    "Only six exact metric tails/prefixes and four bounded gap files; no directory or process census.",
+    "Metric timestamp semantics retained raw; no current-time freshness/instantaneous-position/whole-history verdict.",
+    "RX requires a separate same-boot/interface sample at least20s later; no traffic generated by this reader.",
+    "Source mismatch is observable disk metadata, not owner admission or a deployment success verdict."
+  ],
+  "read_end": {
+    "wall_ns": 1795619078453448944,
+    "monotonic_ns": 353076959660599
+  }
+}

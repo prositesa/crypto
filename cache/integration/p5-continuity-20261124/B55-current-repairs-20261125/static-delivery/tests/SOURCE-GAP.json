@@ -1,0 +1,17 @@
+{
+  "case": "tests/unit/ctl/test_native_risk_config_source.py::test_actual_root_winner_during_original_copy_is_retained_without_read_publication[sticky-close]",
+  "baseline": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "original_result": "RED in actual full B, unchanged by test proposal",
+  "source_path": "src/trader/risk/paper_config.py",
+  "source_function": "PaperConfigurationOwner._read_risk_selection",
+  "measured_report": "actual full B reports selected PaperRiskSelection where the sticky-close branch requires None",
+  "cause": "root is captured once at line1000; after copy-return observer performs actual owner.close(RETIRED), final line1016 _fee_current(root, active, ()) checks captured pre-close root. _fee_current reads no fresh repository root.",
+  "smallest_root_owned_proposal": {
+    "old": "if not self._fee_current(root, active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source closed during read\")",
+    "new": "if not self._fee_current(self._repository._capture_root(), active, ()):\n            raise PaperConfigurationUnavailable(\"owned risk source closed during read\")"
+  },
+  "required_behavior": "actual sticky closure refuses the read; unrelated clock/financial Root movement preserves selected configured values and winning Root; no whole-Root identity condition",
+  "test_refusal_assertion_byte_exact": true,
+  "source_changes_by_child": false,
+  "authority": "Root source owner decides and integrates; CACHE test proposal does not close this case"
+}

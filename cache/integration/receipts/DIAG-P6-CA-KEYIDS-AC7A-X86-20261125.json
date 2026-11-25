@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CA-KEYIDS-AC7A-X86-20261125",
+ "label": "DIAG-P6-CA-KEYIDS-AC7A-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CA-KEYIDS-AC7A-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T15:12:35Z",
+  "head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+  "tree": "0ffe312d4b498067dc4fcc4b99b8cf2add056872",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "f6b77e7c355085496a86f9ccf706133ebe40c8f541c07fe2be6739ec0b4df73d"
+ },
+ "after": {
+  "utc": "2026-11-25T15:14:19Z",
+  "head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+  "tree": "0ffe312d4b498067dc4fcc4b99b8cf2add056872",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "f6b77e7c355085496a86f9ccf706133ebe40c8f541c07fe2be6739ec0b4df73d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CA-KEYIDS-AC7A-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 363120
+}

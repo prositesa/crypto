@@ -1,0 +1,360 @@
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+index ff548a4b86e069ff37a418e1149b9c50edbd8172..868c724e9ecac2e32af7daf78bd5db421dd6251d 100644
+--- a/deploy/router/portal_tls.py
++++ b/deploy/router/portal_tls.py
+@@ -288,6 +288,12 @@ def validate_reply(
+                 True,
+             ),
+             (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
++            (
++                x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(
++                    ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value
++                ),
++                False,
++            ),
+         )
+         if tuple((row.value, row.critical) for row in leaf.extensions) != expected:
+             raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external extension refusal.
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index c749c3b570a718b0a25098635a75d174d769a78a..7298cace69559cc8b9828135af3458b67e3d0316 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1240,7 +1240,7 @@ sha256 = "24776bb94714205c04855c3f07f0dd504b8753c7ec6c8ff79a0a0a793877b9ed"
+ [[file]]
+ path = "src/trader_safebox/gate/portal.py"
+ kind = "FILE"
+-sha256 = "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0"
++sha256 = "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10"
+ 
+ 
+ [[file]]
+@@ -2072,7 +2072,7 @@ sha256 = "aa91f6f06b016937478018d0b2c7c5b79b234549c0c6e49d0edf9e8e1fd764b9"
+ [[file]]
+ path = "src/trader_safebox/vault/tls_ca.py"
+ kind = "FILE"
+-sha256 = "751bb4818b554964a0f019abde7193bfb34336be86f437ee14c6e003b2d77e47"
++sha256 = "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4"
+ 
+ [[file]]
+ path = "src/trader_safebox/vault/tls_owner.py"
+diff --git a/src/trader_safebox/gate/portal.py b/src/trader_safebox/gate/portal.py
+index 7804d233d2635df23a6471a3b007782bb1f4a811..b6486ae23659ff163415faf7ab2fad85532973c3 100644
+--- a/src/trader_safebox/gate/portal.py
++++ b/src/trader_safebox/gate/portal.py
+@@ -126,6 +126,9 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
+             critical=True,
+         )
+         .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
++        .add_extension(
++            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.key.public_key()), critical=False
++        )
+         .sign(ca.key, hashes.SHA256())
+     )
+     der = certificate.public_bytes(serialization.Encoding.DER)
+diff --git a/src/trader_safebox/vault/tls_ca.py b/src/trader_safebox/vault/tls_ca.py
+index f332abbee5ac69f429233f049ddbd1c637f9e767..276186090957cbc2bfc60adb5661d52ed150c402 100644
+--- a/src/trader_safebox/vault/tls_ca.py
++++ b/src/trader_safebox/vault/tls_ca.py
+@@ -191,7 +191,7 @@ def _usage(*, ca: bool) -> x509.KeyUsage:
+     )
+ 
+ 
+-def _ca_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
++def _ca_profile(public: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.ExtensionType, bool], ...]:
+     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
+ 
+     return (
+@@ -204,10 +204,11 @@ def _ca_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
+             ),
+             True,
+         ),
++        (x509.SubjectKeyIdentifier.from_public_key(public), False),
+     )
+ 
+ 
+-def _leaf_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
++def _leaf_profile(issuer: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.ExtensionType, bool], ...]:
+     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
+     from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 -- Explicit operation boundary.
+ 
+@@ -216,6 +217,7 @@ def _leaf_profile() -> tuple[tuple[x509.ExtensionType, bool], ...]:
+         (x509.BasicConstraints(ca=False, path_length=None), True),
+         (_usage(ca=False), True),
+         (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
++        (x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer), False),
+     )
+ 
+ 
+@@ -247,7 +249,7 @@ def _certificate(
+         .not_valid_before(before)
+         .not_valid_after(after)
+     )
+-    for extension, critical in _ca_profile() if ca else _leaf_profile():
++    for extension, critical in _ca_profile(public) if ca else _leaf_profile(key.public_key()):
+         builder = builder.add_extension(extension, critical=critical)
+     return builder.sign(key, hashes.SHA256())
+ 
+@@ -427,8 +429,8 @@ def _verify_public(
+             or not isinstance(leaf.signature_hash_algorithm, hashes.SHA256)
+         ):
+             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every invalid public profile has one fixed refusal.
+-        _profile(ca, _ca_profile())
+-        _profile(leaf, _leaf_profile())
++        _profile(ca, _ca_profile(ca_public))
++        _profile(leaf, _leaf_profile(ca_public))
+         ca_public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
+         ca_public.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
+     except Exception:  # noqa: BLE001 -- Never render certificates, a CSR or backend details.
+@@ -549,7 +551,7 @@ def validate_public_ca(ca_pem: str, now_ns: int) -> CaCertificateInfo:
+             or not ca.not_valid_before_utc <= now < ca.not_valid_after_utc
+         ):
+             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Same fixed existing SI9 public CA policy.
+-        _profile(ca, _ca_profile())
++        _profile(ca, _ca_profile(public))
+         public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
+         digest = hashlib.sha256(ca.public_bytes(Encoding.DER)).hexdigest()
+     except Exception:  # noqa: BLE001 -- No foreign public input/backend details escape.
+diff --git a/tests/unit/deploy/test_default_ca_key_identifiers.py b/tests/unit/deploy/test_default_ca_key_identifiers.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0126bfcb804e7a1c50fa58a5dfc5220e11851ef8
+--- /dev/null
++++ b/tests/unit/deploy/test_default_ca_key_identifiers.py
+@@ -0,0 +1,238 @@
++"""Linux strict TLS over owned sockets, using the real isolated FileVault issuer.
++
++All generated keys belong to this test dataset. No native role or installed
++profile is represented by this ordinary process.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: INP001 -- Existing deployment test namespace.
++import hashlib
++import os
++import select
++import socket
++import ssl
++import sys
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++from cryptography import x509
++from cryptography.hazmat.primitives import hashes, serialization
++from cryptography.hazmat.primitives.asymmetric import ec
++from cryptography.x509.oid import NameOID
++from deploy.router import portal_tls
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.safebox.test_tls_initialization import Store, image, make_store, request
++
++from trader_safebox.vault.clock import SystemClock
++from trader_safebox.vault.tls_ca import CA_PRIVATE_ENTRY, TlsCa, TlsCaError, validate_public_ca
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_safebox.gate.portal import Leaf
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real Linux vault/socket IO")
++NS_PER_SECOND = 1_000_000_000
++WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++HOST = "172.31.0.2"
++
++
++@dataclass(frozen=True)
++class Material:
++    clock: SystemClock
++    store: Store
++    key: ec.EllipticCurvePrivateKey
++    csr: str
++    ca_pem: str
++    leaf: Leaf
++    sbweb_pem: str
++
++
++@pytest.fixture
++def material(tmp_path: Path) -> Material:
++    clock = SystemClock()
++    store = make_store(tmp_path / "vault", clock)
++    key = ec.generate_private_key(ec.SECP256R1())
++    csr = (
++        x509.CertificateSigningRequestBuilder()
++        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "ignored.example")]))
++        .sign(key, hashes.SHA256())
++        .public_bytes(serialization.Encoding.PEM)
++        .decode("ascii")
++    )
++    owner = TlsCa(store.vault, clock)
++    initialized = owner.initialize(request(csr))
++    before, generation = image(store), store.vault.generation()
++    leaf = owner.issue_portal_leaf(csr, clock.now_utc_ns())
++    assert image(store) == before
++    assert store.vault.generation() == generation
++    return Material(clock, store, key, csr, initialized.ca_pem, leaf, initialized.certificate_pem)
++
++
++def _reply(material: Material, pem: str) -> dict[str, str]:
++    ca = x509.load_pem_x509_certificate(material.ca_pem.encode("ascii"))
++    leaf = x509.load_pem_x509_certificate(pem.encode("ascii"))
++    return {
++        "leaf_pem": pem,
++        "sha256": hashlib.sha256(leaf.public_bytes(serialization.Encoding.DER)).hexdigest(),
++        "ca_pem": material.ca_pem,
++        "ca_sha256": hashlib.sha256(ca.public_bytes(serialization.Encoding.DER)).hexdigest(),
++    }
++
++
++def _key_file(path: Path, key: ec.EllipticCurvePrivateKey) -> None:
++    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
++    with os.fdopen(descriptor, "wb") as stream:
++        stream.write(
++            key.private_bytes(
++                serialization.Encoding.PEM,
++                serialization.PrivateFormat.PKCS8,
++                serialization.NoEncryption(),
++            )
++        )
++
++
++def _handshake(tmp_path: Path, material: Material, pem: str) -> None:
++    certificate, private = tmp_path / "leaf.pem", tmp_path / "key.pem"
++    certificate.write_text(pem, encoding="ascii")
++    _key_file(private, material.key)
++    server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++    server_context.load_cert_chain(certificate, private)
++    client_context = ssl.create_default_context(cadata=material.ca_pem)
++    assert client_context.verify_flags & ssl.VERIFY_X509_STRICT
++    caller, peer = socket.socketpair()
++    with caller, peer:
++        caller.settimeout(0.0)
++        peer.settimeout(0.0)
++        with (
++            client_context.wrap_socket(
++                caller, server_hostname=HOST, do_handshake_on_connect=False
++            ) as client,
++            server_context.wrap_socket(
++                peer, server_side=True, do_handshake_on_connect=False
++            ) as server,
++        ):
++            unfinished = {client, server}
++            deadline = material.clock.monotonic_ns() + WAIT_NS
++            while unfinished:
++                readers, writers = [], []
++                for connection in tuple(unfinished):
++                    try:
++                        connection.do_handshake()
++                    except ssl.SSLWantReadError:
++                        readers.append(connection)
++                    except ssl.SSLWantWriteError:
++                        writers.append(connection)
++                    else:
++                        unfinished.remove(connection)
++                if unfinished:
++                    remaining = deadline - material.clock.monotonic_ns()
++                    if remaining <= 0 or not any(
++                        select.select(readers, writers, (), remaining / NS_PER_SECOND)
++                    ):
++                        raise TimeoutError("owned TLS handshake functional wait")
++            assert client.getpeercert(binary_form=True) == x509.load_pem_x509_certificate(
++                pem.encode("ascii")
++            ).public_bytes(serialization.Encoding.DER)
++
++
++def test_production_ca_portal_reply_and_default_strict_ssl(
++    tmp_path: Path, material: Material
++) -> None:
++    reply = _reply(material, material.leaf.pem)
++    assert (
++        portal_tls.validate_reply(
++            reply, material.csr, ca_pem=material.ca_pem, now_ns=material.clock.now_utc_ns()
++        ).sha256
++        == material.leaf.sha256
++    )
++    _handshake(tmp_path, material, material.leaf.pem)
++    ca = x509.load_pem_x509_certificate(material.ca_pem.encode("ascii"))
++    ski = ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier)
++    assert not ski.critical
++    assert ski.value == x509.SubjectKeyIdentifier.from_public_key(ca.public_key())
++    for pem in (material.sbweb_pem, material.leaf.pem):
++        leaf = x509.load_pem_x509_certificate(pem.encode("ascii"))
++        aki = leaf.extensions.get_extension_for_class(x509.AuthorityKeyIdentifier)
++        assert not aki.critical
++        assert aki.value == x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(
++            ski.value
++        )
++
++
++def _foreign_aki(material: Material, *, missing: bool) -> str:
++    leaf = x509.load_pem_x509_certificate(material.leaf.pem.encode("ascii"))
++    builder = (
++        x509.CertificateBuilder()
++        .subject_name(leaf.subject)
++        .issuer_name(leaf.issuer)
++        .public_key(material.key.public_key())
++        .serial_number(leaf.serial_number)
++        .not_valid_before(leaf.not_valid_before_utc)
++        .not_valid_after(leaf.not_valid_after_utc)
++    )
++    for extension in leaf.extensions:
++        if not isinstance(extension.value, x509.AuthorityKeyIdentifier):
++            builder = builder.add_extension(extension.value, critical=extension.critical)
++    if not missing:
++        other = ec.generate_private_key(ec.SECP256R1())
++        builder = builder.add_extension(
++            x509.AuthorityKeyIdentifier.from_issuer_public_key(other.public_key()), critical=False
++        )
++    # This private key is from this test's own synthetic FileVault, never native DATA.
++    with material.store.vault.fetch(CA_PRIVATE_ENTRY) as secret, secret.view() as value:
++        signing_key = serialization.load_der_private_key(value, password=None)
++    assert isinstance(signing_key, ec.EllipticCurvePrivateKey)
++    return (
++        builder.sign(signing_key, hashes.SHA256())
++        .public_bytes(serialization.Encoding.PEM)
++        .decode("ascii")
++    )
++
++
++@pytest.mark.parametrize("missing", [True, False])
++def test_foreign_missing_or_incorrect_aki_refuses_strict_ssl_and_reply(
++    tmp_path: Path, material: Material, *, missing: bool
++) -> None:
++    pem = _foreign_aki(material, missing=missing)
++    leaf = x509.load_pem_x509_certificate(pem.encode("ascii"))
++    ca = x509.load_pem_x509_certificate(material.ca_pem.encode("ascii"))
++    leaf.verify_directly_issued_by(ca)
++    with pytest.raises(portal_tls.PortalTlsError, match="PORTAL_TLS_PUBLIC_REPLY"):
++        portal_tls.validate_reply(
++            _reply(material, pem),
++            material.csr,
++            ca_pem=material.ca_pem,
++            now_ns=material.clock.now_utc_ns(),
++        )
++    with pytest.raises(ssl.SSLCertVerificationError):
++        _handshake(tmp_path, material, pem)
++
++
++def test_foreign_ca_missing_ski_refuses_without_vault_repair(material: Material) -> None:
++    ca = x509.load_pem_x509_certificate(material.ca_pem.encode("ascii"))
++    builder = (
++        x509.CertificateBuilder()
++        .subject_name(ca.subject)
++        .issuer_name(ca.issuer)
++        .public_key(ca.public_key())
++        .serial_number(ca.serial_number)
++        .not_valid_before(ca.not_valid_before_utc)
++        .not_valid_after(ca.not_valid_after_utc)
++    )
++    for extension in ca.extensions:
++        if not isinstance(extension.value, x509.SubjectKeyIdentifier):
++            builder = builder.add_extension(extension.value, critical=extension.critical)
++    with material.store.vault.fetch(CA_PRIVATE_ENTRY) as secret, secret.view() as value:
++        key = serialization.load_der_private_key(value, password=None)
++    assert isinstance(key, ec.EllipticCurvePrivateKey)
++    pem = (
++        builder.sign(key, hashes.SHA256()).public_bytes(serialization.Encoding.PEM).decode("ascii")
++    )
++    before, generation = image(material.store), material.store.vault.generation()
++    with pytest.raises(TlsCaError, match="TLS_CA_REFUSED"):
++        validate_public_ca(pem, material.clock.now_utc_ns())
++    assert image(material.store) == before
++    assert material.store.vault.generation() == generation

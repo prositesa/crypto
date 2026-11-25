@@ -1,0 +1,34 @@
+{
+  "actual_head": "2e105f24dfbb0b24d89eabaedc16c2729f860237",
+  "scope": "NEVER_MERGE_SEMANTIC_DIAGNOSTIC",
+  "actual_outcomes": {
+    "failed": 1
+  },
+  "failure": {
+    "id": "tests/unit/deploy/test_default_ca_key_identifiers.py::test_production_ca_portal_reply_and_default_strict_ssl",
+    "kind": "failed",
+    "fingerprint": "55ffda6e73694c27f65f61fea586524cf6246caad743db7af045f8c55b417ebc",
+    "lines": [
+      "E   ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1082)"
+    ]
+  },
+  "real_SSL_failure_after_production_reply_validation": true,
+  "raw_pass_floor_zero_preserved": true,
+  "oracle_unchanged_sha256": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+  "test_seconds": 0.57,
+  "Gate_test_step_seconds": 1.9,
+  "archive_sha256": "5c283106eb831b324091017dca6ca9e4c9624a13c70ec8c2ed21de1b01e5818f",
+  "CRC_unique_members": 8,
+  "archived_member_sha256": {
+    "workflow/COMMAND.json": "d3dfec24096dd7caf52087117a5f96ad3794cfaa745ba717315f1b80f6befe88",
+    "workflow/RESULT.json": "34e4fbfd8437a0b324890725cdcee08936ba2f06c4d245dff4ea5acfacd6f748",
+    "linux-gate/receipt.json": "d9b3a8c2cbef3ff73257b3a49dea7645f99b99938564b4de61757cfdf2649360",
+    "linux-gate/run-0001/pytest-B.log": "9a999a90fc975b42580e317ee3df66a158509703cafd40b18c31bca8cbe0ed6c",
+    "linux-gate/run-0001/summary.json": "38bef699ee0a1521637b1da796359a22627c3baa299ae773431d2b80f343a233",
+    "receipts/DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125.json": "d9b3a8c2cbef3ff73257b3a49dea7645f99b99938564b4de61757cfdf2649360",
+    "receipts/DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipts/DIAG-P6-CA-MISSING-AKI-MUTANT-2E10-X86-20261125.stdout.txt": "39b2dee951585589090ceced5bfbdfe6618a552afcdf51663bccaff70de28a1b"
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "owned_frozen_removed": true
+}

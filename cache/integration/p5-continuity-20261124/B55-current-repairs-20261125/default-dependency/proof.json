@@ -1,0 +1,12 @@
+{
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "before_sha256": "4281fa54f55a9a5a1260c7e08b4c1959c5d2da5bf793a9095d0c09103d348f7a",
+  "candidate_sha256": "430d07b5a6e70eb2ca8b0b195e2af0190e687c61c39a21c648d6181431723524",
+  "changed_function": "_synthetic_rollback_then_completion",
+  "all_original_assertions_held": true,
+  "all_outside_function_AST_held": true,
+  "contract": "Four budget-cut helpers each call _current -> paper._sync and may materialize a fresh decoded publication. Existing APIs require actual current journal publication; retrieve it after replay and assert whole audited contents equal, without modifying publication/guard/debt data. All rollback/commit/order/count/idempotence/conflict assertions retained.",
+  "runtime": false,
+  "phase_acceptance": false
+}

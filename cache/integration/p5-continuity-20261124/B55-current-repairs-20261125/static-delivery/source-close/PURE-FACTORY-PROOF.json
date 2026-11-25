@@ -1,0 +1,131 @@
+{
+  "baseline": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "scope": "static current-source causal explanation; actual20 observations are original full-B evidence, no new runtime",
+  "observed_extra_sequence": [
+    "from_values",
+    "_one_entry_per_family",
+    "_no_contradiction",
+    "from_values",
+    "_lambda_of_the_half_life",
+    "from_values",
+    "_one_entry_per_family",
+    "_no_contradiction",
+    "from_values",
+    "_lambda_of_the_half_life",
+    "from_values",
+    "_one_entry_per_family",
+    "_no_contradiction",
+    "from_values",
+    "_lambda_of_the_half_life",
+    "from_values",
+    "_one_entry_per_family",
+    "_no_contradiction",
+    "from_values",
+    "_lambda_of_the_half_life"
+  ],
+  "call_chain": "_read_risk_selection -> same_paper_risk_selection(result, original) -> copy_paper_risk_selection(left) +copy_paper_risk_selection(right). Each copy builds selected limits/method and declared-default limits/method; 2copies \u00d72sets \u00d75 observed calls =20.",
+  "factory_contract": "RiskLimitSet.from_values reads its input Mapping, checks keys and model fields, then validates family uniqueness and numeric contradictions. RiskMethod.from_values reads its input Mapping, checks keys/half-life and computes the decay factor using Decimal arithmetic. They perform local validation of already retained values; no configuration loader, native source validate/guard/finish, clock, transport or source publication occurs in those factories.",
+  "real_source_oracles_retained_byte_exact_bodies": [
+    "native._NativePaperConfiguration.validate",
+    "native._NativePaperConfiguration.validate_guard",
+    "native._NativePaperConfiguration.finish",
+    "prior._no_new_loader_or_clock_reads"
+  ],
+  "candidate_spy_sha256": "98d108366f8557283ddd0f31608cb42e2361ad9e50f3f94f6f88af73d46e2d96",
+  "candidate_spy_source": "def _no_new_source_calls() -> Iterator[None]:\n    \"\"\"Refuse new source acquisition, allowing pure validation of copied values.\n\n    RiskLimitSet and RiskMethod factories only reconstruct retained values here;\n    they do not reload settings, refresh clocks or consult an external source.\n    \"\"\"\n    observed: list[str] = []\n    codes = {\n        native._NativePaperConfiguration.validate.__code__,\n        native._NativePaperConfiguration.validate_guard.__code__,\n        native._NativePaperConfiguration.finish.__code__,\n    }\n    previous = sys.getprofile()\n\n    def observe(frame: FrameType, event: ProfileEvent, argument: Any) -> None:\n        if event == \"call\" and frame.f_code in codes:\n            observed.append(frame.f_code.co_name)\n        if previous is not None:\n            previous(frame, event, argument)\n\n    sys.setprofile(observe)\n    try:\n        with prior._no_new_loader_or_clock_reads():\n            yield\n    finally:\n        sys.setprofile(previous)\n        assert observed == []",
+  "risk_factory_source": {
+    "file_sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "functions": {
+      "family_key": {
+        "line": 256,
+        "end_line": 258,
+        "sha256": "5747b5dabd1055aaf8833c67879a8a1428e8b4bae94794ce453130a19631a8f3",
+        "source": "def family_key(family: ContractFamily, limit: str) -> str:\n    \"\"\"``risk.limits.family.<family>.<limit>``, the family in lower case (``tradifi_perpetual``).\"\"\"\n    return f\"{FAMILY_PREFIX}{family.value.lower()}.{limit}\"\n"
+      },
+      "_exact": {
+        "line": 605,
+        "end_line": 613,
+        "sha256": "9caa3c7ad06b8a566c993dd3160d46e79c1d5776f5652da84f9f79402226e87d",
+        "source": "def _exact(value: object) -> Fraction | None:\n    \"\"\"A number as an exact fraction: an int (never a bool) or a finite Decimal, else None.\"\"\"\n    if isinstance(value, bool):\n        return None\n    if isinstance(value, int):\n        return Fraction(value)\n    if isinstance(value, Decimal) and value.is_finite():\n        return Fraction(value)\n    return None\n"
+      },
+      "ordering_contradictions": {
+        "line": 616,
+        "end_line": 638,
+        "sha256": "aa8824026f69798936abbe74c4241edf1cafd77c9c2f45a3ae96516c6ae97380",
+        "source": "def ordering_contradictions(\n    values: Mapping[str, object], orderings: tuple[LimitOrdering, ...]\n) -> tuple[LimitContradiction, ...]:\n    \"\"\"The orderings that ``values`` (key name -> value) break, in the order given.\n\n    An ordering is judged only when both its keys hold a number (an int or a finite Decimal): a\n    registry without a key does not trip an unrelated rule, and a limit set, which holds every\n    key, judges every rule. The comparison is exact: a limit is never rounded into consistency.\n    \"\"\"\n    found: list[LimitContradiction] = []\n    for ordering in orderings:\n        smaller = _exact(values.get(ordering.smaller))\n        larger = _exact(values.get(ordering.larger))\n        if smaller is not None and larger is not None and smaller > larger:\n            found.append(\n                LimitContradiction(\n                    ordering.rule,\n                    ordering.smaller,\n                    f\"rule {ordering.rule} of the hard limits: {ordering.smaller} must not exceed \"\n                    f\"{ordering.larger}\",\n                )\n            )\n    return tuple(found)\n"
+      },
+      "limit_contradictions": {
+        "line": 641,
+        "end_line": 662,
+        "sha256": "16a55aa4eda518d0b75a11e4159bbb2a1a5cdef35b67939b916fc4e910a31449",
+        "source": "def limit_contradictions(values: Mapping[str, object]) -> tuple[LimitContradiction, ...]:\n    \"\"\"Rules 1 to 9 of task R1 that ``values`` (key name -> value) break.\n\n    Rule 8: ``max_gross_exposure_fraction`` <= ``max_leverage`` x ``max_margin_fraction`` (a\n    larger gross cap could never be used: the margin it needs would exceed the budget). Each rule\n    is judged only when all the keys it reads hold numbers.\n    \"\"\"\n    found = ordering_contradictions(values, HARD_LIMIT_ORDERINGS)\n    gross = _exact(values.get(_GROSS))\n    leverage = _exact(values.get(_LEVERAGE))\n    margin = _exact(values.get(_MARGIN))\n    if gross is None or leverage is None or margin is None or gross <= leverage * margin:\n        return found\n    return (\n        *found,\n        LimitContradiction(\n            MARGIN_RULE,\n            _GROSS,\n            f\"rule {MARGIN_RULE} of the hard limits: {_GROSS} must not exceed {_LEVERAGE} times \"\n            f\"{_MARGIN}\",\n        ),\n    )\n"
+      },
+      "ewma_lambda_for": {
+        "line": 878,
+        "end_line": 885,
+        "sha256": "0541853fa6acc92040c456ebb9fedfd4f7d9df35cc47940513db7e6a0bcce262",
+        "source": "def ewma_lambda_for(half_life_bars: int) -> float:\n    \"\"\"The EWMA decay factor of a half-life, ``0.5 ** (1 / half_life_bars)``.\n\n    Computed once in decimal arithmetic with an explicit 34-digit context (the same bits on every\n    platform: the decimal library uses integer arithmetic) and stored as the nearest float.\n    \"\"\"\n    exponent = _LAMBDA_CONTEXT.divide(_ONE, Decimal(half_life_bars))\n    return float(_LAMBDA_CONTEXT.power(_HALF, exponent))\n"
+      },
+      "_one_entry_per_family": {
+        "line": 342,
+        "end_line": 345,
+        "sha256": "3291261611ab26114e32bd7941d8d2b17093a9ddf5a4a1603e1bf304c93e039a",
+        "source": "    @model_validator(mode=\"after\")\n    def _one_entry_per_family(self) -> Self:\n        if tuple(entry.family for entry in self.families) != LIMIT_FAMILIES:\n            raise ValueError(\"families holds one entry per family, in ContractFamily order\")\n        return self\n"
+      },
+      "_no_contradiction": {
+        "line": 348,
+        "end_line": 355,
+        "sha256": "83bdc2f022af0c588f441f1df525abfe35e2ac87c150d93224b905cac6b3b0bd",
+        "source": "    @model_validator(mode=\"after\")\n    def _no_contradiction(self) -> Self:\n        \"\"\"Rules 1 to 9 of task R1 hold in every set, however it was built (``from_values``,\n        ``from_record`` or ``model_validate``): a contradictory set never exists (finding F1 of\n        the chunk A review; plan H1, \"a contradictory limits file\").\"\"\"\n        found = limit_contradictions(self.to_values())\n        if found:\n            raise ValueError(\"; \".join(item.message for item in found))\n        return self\n"
+      },
+      "RiskLimitSet.from_values": {
+        "line": 358,
+        "end_line": 383,
+        "sha256": "401f06db8ccc84bfdb19e50699b54c1ed0666be7033b006e7167f93fe0ca3c65",
+        "source": "    @classmethod\n    def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:\n        \"\"\"Build the set from registry values (key name -> value); other namespaces are ignored,\n        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14) and the\n        ``SETTLEMENT_LIMIT_KEYS`` (``settlement.SettlementLimits`` reads them, Kraken task KR1).\n\n        Raises:\n            ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range\n                (the message names the keys). Nothing is defaulted.\n        \"\"\"\n        missing = [key for key in LIMIT_KEYS if key not in values]\n        unknown = sorted(\n            key for key in values if key.startswith(LIMIT_PREFIX) and key not in _KNOWN_KEYS\n        )\n        if missing or unknown:\n            raise ValueError(\n                \"hard limits missing: \" + \", \".join(missing) + \"; unknown: \" + \", \".join(unknown)\n            )\n        scalars = {name: values[LIMIT_PREFIX + name] for name in SCALAR_LIMIT_FIELDS}\n        families = [\n            {\n                \"family\": family,\n                **{name: values[family_key(family, name)] for name in FAMILY_LIMIT_NAMES},\n            }\n            for family in LIMIT_FAMILIES\n        ]\n        return cls.model_validate({**scalars, \"families\": families, \"status\": status})\n"
+      },
+      "to_values": {
+        "line": 396,
+        "end_line": 408,
+        "sha256": "ecf86baf13a5f2b89cc0b1551a5d6757957fc1be7066c3c7dafda45a0c36beb5",
+        "source": "    def to_values(self) -> dict[str, object]:\n        \"\"\"Every value under its key name (the inverse of ``from_values``).\"\"\"\n        values: dict[str, object] = {\n            LIMIT_PREFIX + name: getattr(self, name) for name in SCALAR_LIMIT_FIELDS\n        }\n        for entry in self.families:\n            values.update(\n                {\n                    family_key(entry.family, name): getattr(entry, name)\n                    for name in FAMILY_LIMIT_NAMES\n                }\n            )\n        return values\n"
+      },
+      "_lambda_of_the_half_life": {
+        "line": 949,
+        "end_line": 952,
+        "sha256": "cac06994fb81df0be393f3a9ca6c694d88dc3980e822b4c4ba2cbe2bea6b1613",
+        "source": "    @model_validator(mode=\"after\")\n    def _lambda_of_the_half_life(self) -> Self:\n        if self.ewma_lambda != ewma_lambda_for(self.vol_half_life_bars):\n            raise ValueError(\"ewma_lambda is not the factor of vol_half_life_bars\")\n        return self\n"
+      },
+      "RiskMethod.from_values": {
+        "line": 955,
+        "end_line": 982,
+        "sha256": "4d0e0217203bcd08cb8fee84ff7e9f2a5dfd7cbd1bd59b9b5c59e6e6fb167176",
+        "source": "    @classmethod\n    def from_values(cls, values: Mapping[str, object]) -> Self:\n        \"\"\"Build the constants from registry values (key name -> value); the\n        ``SETTLEMENT_METHOD_KEYS`` (``risk.inv.settlement.*``, read by\n        ``settlement.SettlementLimits``, Kraken task KR1) are left alone.\n\n        Raises:\n            ValueError: a ``risk.inv.*`` key is missing or unknown, or a value is out of range.\n        \"\"\"\n        missing = [key for key in METHOD_KEYS if key not in values]\n        unknown = sorted(\n            key\n            for key in values\n            if key.startswith(METHOD_PREFIX)\n            and key not in METHOD_KEYS\n            and key not in SETTLEMENT_METHOD_KEYS\n        )\n        if missing or unknown:\n            raise ValueError(\n                \"method constants missing: \"\n                + \", \".join(missing)\n                + \"; unknown: \"\n                + \", \".join(unknown)\n            )\n        fields = {field: values[key] for key, field in METHOD_KEYS.items()}\n        half_life = fields[\"vol_half_life_bars\"]\n        if not isinstance(half_life, int) or isinstance(half_life, bool) or half_life < 1:\n            raise ValueError(\"risk.inv.vol_half_life_bars is an integer of at least 1\")\n        return cls.model_validate({**fields, \"ewma_lambda\": ewma_lambda_for(half_life)})\n"
+      }
+    }
+  },
+  "selection_copy_source": {
+    "file_sha256": "36c53b26c0da127fb50ecb160392dc5c478c990330996ab709620b932bd982a7",
+    "functions": {
+      "copy_paper_risk_selection": {
+        "line": 1403,
+        "end_line": 1451,
+        "sha256": "192866db33d48fed13f53310f8150704b630fb1574778a0688f18b03e4c6e01d",
+        "source": "def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelection:\n    \"\"\"Detach strict configured values using held factories; establish no loader custody.\"\"\"\n    raw = _storage(original, PaperRiskSelection)\n    book = _book(raw[\"book\"])\n    if _text(raw[\"source_kind\"]) != \"PAPER_CONFIGURED_MODEL\":\n        raise ValueError(\"paper risk selection retains configured-model basis only\")\n    limits = cast(\"RiskLimitSet\", raw[\"configured_limits\"])\n    method = cast(\"RiskMethod\", raw[\"method\"])\n    limit_values, status = _risk_limit_values(limits)\n    method_values = _risk_method_values(method)\n    detached_limits = _LIMIT_FROM_VALUES(limit_values, status=status)\n    detached_method = _METHOD_FROM_VALUES(method_values)\n    if not _same_risk_native(limits, detached_limits) or not _same_risk_native(\n        method, detached_method\n    ):\n        raise ValueError(\n            \"paper risk typed reconstruction must preserve every represented native leaf\"\n        )\n    controls = copy_paper_risk_controls(cast(\"PaperRiskControls\", raw[\"controls\"]))\n    origins = tuple(\n        copy_paper_risk_key_origin(cast(\"PaperRiskKeyOrigin\", item))\n        for item in _tuple(raw[\"origins\"])\n    )\n    if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:\n        raise ValueError(\"paper risk origins require the complete exact declared key order\")\n    values = {**limit_values, **method_values, **_risk_control_values(controls)}\n    for origin in origins:\n        if origin.source == \"REGISTRY_DEFAULT\" and not _risk_default_matches(\n            values[origin.key], origin.default_value\n        ):\n            raise ValueError(\"paper risk default selection must match its declared origin value\")\n    row_limits = any(\n        origin.source == \"CONFIG_ROW\" for origin in origins if origin.key in LIMIT_KEYS\n    )\n    expected_status = LimitSetStatus.USER_SET if row_limits else LimitSetStatus.REGISTRY_DEFAULT\n    if status is not expected_status:\n        raise ValueError(\"configured limit status must retain its declared local row provenance\")\n    default_values = {origin.key: origin.default_value for origin in origins}\n    _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)\n    _METHOD_FROM_VALUES(default_values)\n    _risk_controls_from_values(default_values)\n    return PaperRiskSelection(\n        book=book,\n        source_kind=\"PAPER_CONFIGURED_MODEL\",\n        configured_limits=detached_limits,\n        method=detached_method,\n        controls=controls,\n        origins=origins,\n    )\n"
+      },
+      "same_paper_risk_selection": {
+        "line": 1454,
+        "end_line": 1456,
+        "sha256": "f7ffbd88c49aadfad71e89209db69118fa661661ce426bcd0516a04b9bcf8a55",
+        "source": "def same_paper_risk_selection(left: PaperRiskSelection, right: PaperRiskSelection) -> bool:\n    \"\"\"Compare validated exact native representations OFFLOCK, never BaseModel equality.\"\"\"\n    return _same_risk_native(copy_paper_risk_selection(left), copy_paper_risk_selection(right))\n"
+      }
+    },
+    "held_factories": [
+      "_LIMIT_FROM_VALUES: Final = RiskLimitSet.from_values",
+      "_METHOD_FROM_VALUES: Final = RiskMethod.from_values"
+    ]
+  },
+  "no_product_validation_loosened": true,
+  "main_packet_manifest_sha256": "adb07688e426d19d2de0faa59ec84a441e4ad386071040be1b085a3ae8ddda5f",
+  "main_packet_unchanged": true
+}

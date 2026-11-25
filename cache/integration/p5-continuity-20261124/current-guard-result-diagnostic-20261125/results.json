@@ -1,0 +1,74 @@
+{
+  "head": "efb316f8d943361fc5e43023284d6c997e7eff30",
+  "label": "DIAG-P5-CURRENT-GUARD-efb316-NB",
+  "outcomes": {
+    "failed": 1
+  },
+  "pytest_seconds": 97.6,
+  "runner_seconds": 101.9,
+  "archive_sha256": "e5874c4206ccdbef71044576f8574bb90aad82df0a76080a7775ffbbc257b0cd",
+  "owned_cleanup": true,
+  "load_samples": 21,
+  "payload": {
+    "exception_messages_or_values": false,
+    "overhead": "NOT_ISOLATED",
+    "rows": [
+      {
+        "depth": 0,
+        "frames": [
+          [
+            "test_native_paper_fill_protection.py",
+            70,
+            "captured_guard"
+          ],
+          [
+            "guard.py",
+            323,
+            "_run"
+          ],
+          [
+            "protection.py",
+            740,
+            "protect"
+          ],
+          [
+            "protection.py",
+            761,
+            "_protect"
+          ],
+          [
+            "protection.py",
+            805,
+            "_place_stop"
+          ],
+          [
+            "protection.py",
+            871,
+            "_place_stop_once"
+          ],
+          [
+            "paper_protection.py",
+            133,
+            "submit_system"
+          ],
+          [
+            "paper_protection_source.py",
+            1164,
+            "finish_dispatch"
+          ],
+          [
+            "paper_protection_source.py",
+            261,
+            "_stage_current"
+          ]
+        ],
+        "kind": "fault",
+        "type": "InvalidCommit"
+      }
+    ],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+  },
+  "observed_fault": "Guard sees InvalidCommit from finish_dispatch -> _stage_current line261; exact unchanged source there is PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+  "not_observed": "Original SystemReport before finish_dispatch and any earlier economic operation failure are not recorded by this outer observer; no first-underlying-cause claim",
+  "phase_acceptance": false
+}

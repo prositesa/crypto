@@ -1,0 +1,72 @@
+{
+  "status": "AST4_TOML_RUFF4_FORMAT4_NORMAL_STRICT_MYPY4_GREEN",
+  "files": {
+    "src/trader_safebox/vault/tls_ca.py": "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4",
+    "src/trader_safebox/gate/portal.py": "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10",
+    "deploy/router/portal_tls.py": "862351ed8aa8e810bad8088cf79d4101eeda2a7a70f619be653871a785e4cac1",
+    "tests/unit/deploy/test_default_ca_key_identifiers.py": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+    "src/trader_safebox/data/MANIFEST.toml": "4a36c6d094c387c439a46086831847c3ed427244d70dfe99c961e3c1dbebe787"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-identifiers-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\ruff-cache",
+        "src/trader_safebox/vault/tls_ca.py",
+        "src/trader_safebox/gate/portal.py",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_default_ca_key_identifiers.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-identifiers-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\format-cache",
+        "src/trader_safebox/vault/tls_ca.py",
+        "src/trader_safebox/gate/portal.py",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_default_ca_key_identifiers.py"
+      ],
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-default-ca-identifiers-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-key-identifiers-01a20b61\\v1\\mypy-cache",
+        "src/trader_safebox/vault/tls_ca.py",
+        "src/trader_safebox/gate/portal.py",
+        "deploy/router/portal_tls.py",
+        "tests/unit/deploy/test_default_ca_key_identifiers.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  ],
+  "manifest_exactly_two_FILE_sha_rows": [
+    "src/trader_safebox/gate/portal.py",
+    "src/trader_safebox/vault/tls_ca.py"
+  ],
+  "runtime_on_Windows": false
+}

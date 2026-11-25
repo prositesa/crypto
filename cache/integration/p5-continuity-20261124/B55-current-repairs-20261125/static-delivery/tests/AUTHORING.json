@@ -1,0 +1,79 @@
+{
+  "base": "002cfda5658c7ac4b1623a4158235f1e00ee79d3",
+  "packet_sha256": "344374ece202d20ff3dc4e699a492437a7be29e22ffa7cac13d4f9ab7277a5e5",
+  "paths": [
+    "tests/unit/ctl/test_native_risk_config_source.py",
+    "tests/unit/ctl/test_native_risk_policy_binding.py",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/risk/test_paper_native_issuer.py"
+  ],
+  "scope": "CACHE_ONLY_NO_RUNTIME_OR_PRODUCT_SOURCE",
+  "changes": {
+    "tests/unit/ctl/test_native_risk_config_source.py": {
+      "before_sha256": "eee3d00ef6bc23466505e1b5e46fb2afab296a3d71d69d719a8b73605e5482f9",
+      "removed_functions": [],
+      "changed_scopes": [
+        "imports",
+        "_no_new_source_calls"
+      ],
+      "candidate_sha256": "8a20e4c31ad6e75652582af9af7061d05811ff55677c9af3ea5d1f9d58c39cb7"
+    },
+    "tests/unit/ctl/test_native_risk_policy_binding.py": {
+      "before_sha256": "57e19d7356c63189c5d225a4722a9dacccc284376fb3dc5a7d9524e818bbb431",
+      "removed_functions": [
+        {
+          "name": "test_actual_private_scalar_or_model_storage_change_after_matching_cannot_publish",
+          "reason": "SIMPLIFY-SELF-TAMPER-FENCES-20261119: six direct private scalar/model-dict substitutions",
+          "cases": 6,
+          "removed_sha256": "814c96869af405c222906c23440a92cfe0ec8e16319905efdd879c439136f66d"
+        }
+      ],
+      "changed_scopes": [
+        "test_actual_private_scalar_or_model_storage_change_after_matching_cannot_publish"
+      ],
+      "candidate_sha256": "6e06c191f88cf4e405a30d0ec20209f04140a1129f4a0c77fd38aed35b96608c"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "before_sha256": "63a5dfcc31cb0b8490a3ebe37fdcdff72ea95a642f338714df5b32310dd0222a",
+      "removed_functions": [
+        {
+          "name": "_original_configured_risk_read_body",
+          "reason": "cancelled closure provenance helper",
+          "cases": 0,
+          "removed_sha256": "6f305560b566e4fe4a438f5f287437d1ec2bed4e303b146fe5cd680dd8ff7472"
+        },
+        {
+          "name": "test_native_stage_a_rechecks_private_configured_source_after_heavy_work",
+          "reason": "SIMPLIFY-SELF-TAMPER-FENCES-20261119: direct private model/index/repository substitution",
+          "cases": 4,
+          "removed_sha256": "6321c1aec489fb884b267c6a7c529e30afee5085865a6a919ea6dae12d6d52c2"
+        },
+        {
+          "name": "test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read",
+          "reason": "SIMPLIFY-SELF-TAMPER-FENCES-20261119: direct private model/index/repository substitution",
+          "cases": 2,
+          "removed_sha256": "9b7b415be153b1662dea8a345445509718c128dbc0ea3dbdcf4d50880bd5e175"
+        }
+      ],
+      "renamed_tests": {
+        "test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory": "test_native_stage_a_consumes_two_owned_configured_reads_without_external_reads"
+      },
+      "changed_scopes": [
+        "imports",
+        "_original_configured_risk_read_body",
+        "test_native_stage_a_rechecks_private_configured_source_after_heavy_work",
+        "test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read",
+        "test_native_stage_a_consumes_two_owned_configured_reads_without_external_reads"
+      ],
+      "candidate_sha256": "4b6810ea45dd7e5584e7026c05a500d7fb5ac43f3b7149a3cdd87dd76c592c41"
+    },
+    "tests/unit/risk/test_paper_native_issuer.py": {
+      "before_sha256": "1ec5015bba74ba7f8a5556b2aa39b0291e5c959056c8ba084435db5de1171af8",
+      "removed_functions": [],
+      "changed_scopes": [
+        "test_combined_event_rejects_unknown_effects_and_changed_risk_bytes"
+      ],
+      "candidate_sha256": "25f08f4aca8360530f83aebba20d2606c405fc77a21cf636b927e61ede5aac74"
+    }
+  }
+}

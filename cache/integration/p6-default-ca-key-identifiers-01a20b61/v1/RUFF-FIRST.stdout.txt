@@ -1,0 +1,66 @@
+typing-only-first-party-import: Move application import `trader_safebox.gate.portal.Leaf` into a type-checking block
+  --> tests\unit\deploy\test_default_ca_key_identifiers.py:28:40
+   |
+26 | from tests.unit.safebox.test_tls_initialization import Store, image, make_store, request
+27 |
+28 | from trader_safebox.gate.portal import Leaf
+   |                                        ^^^^
+29 | from trader_safebox.vault.clock import SystemClock
+30 | from trader_safebox.vault.tls_ca import CA_PRIVATE_ENTRY, TlsCa, TlsCaError, validate_public_ca
+   |
+help: Move into type-checking block
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\deploy\test_default_ca_key_identifiers.py:106:28
+    |
+104 |     caller, peer = socket.socketpair()
+105 |     with caller, peer:
+106 |         caller.setblocking(False)
+    |                            ^^^^^
+107 |         peer.setblocking(False)
+108 |         with (
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\deploy\test_default_ca_key_identifiers.py:107:26
+    |
+105 |     with caller, peer:
+106 |         caller.setblocking(False)
+107 |         peer.setblocking(False)
+    |                          ^^^^^
+108 |         with (
+109 |             client_context.wrap_socket(
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_default_ca_key_identifiers.py:156:101
+    |
+154 |         aki = leaf.extensions.get_extension_for_class(x509.AuthorityKeyIdentifier)
+155 |         assert not aki.critical
+156 |         assert aki.value == x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(ski.value)
+    |                                                                                                     ^
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\deploy\test_default_ca_key_identifiers.py:182:101
+    |
+180 |         signing_key = serialization.load_der_private_key(value, password=None)
+181 |     assert isinstance(signing_key, ec.EllipticCurvePrivateKey)
+182 |     return builder.sign(signing_key, hashes.SHA256()).public_bytes(serialization.Encoding.PEM).decode(
+    |                                                                                                     ^^
+183 |         "ascii"
+184 |     )
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_default_ca_key_identifiers.py:221:101
+    |
+219 |         key = serialization.load_der_private_key(value, password=None)
+220 |     assert isinstance(key, ec.EllipticCurvePrivateKey)
+221 |     pem = builder.sign(key, hashes.SHA256()).public_bytes(serialization.Encoding.PEM).decode("ascii")
+    |                                                                                                     ^
+222 |     before, generation = image(material.store), material.store.vault.generation()
+223 |     with pytest.raises(TlsCaError, match="TLS_CA_REFUSED"):
+    |
+
+Found 6 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

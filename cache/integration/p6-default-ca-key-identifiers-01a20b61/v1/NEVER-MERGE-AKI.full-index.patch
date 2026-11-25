@@ -1,0 +1,44 @@
+diff --git a/deploy/router/portal_tls.py b/deploy/router/portal_tls.py
+index 868c724e9ecac2e32af7daf78bd5db421dd6251d..ff548a4b86e069ff37a418e1149b9c50edbd8172 100644
+--- a/deploy/router/portal_tls.py
++++ b/deploy/router/portal_tls.py
+@@ -288,12 +288,6 @@ def validate_reply(
+                 True,
+             ),
+             (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
+-            (
+-                x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(
+-                    ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value
+-                ),
+-                False,
+-            ),
+         )
+         if tuple((row.value, row.critical) for row in leaf.extensions) != expected:
+             raise PortalTlsError("PORTAL_TLS_PUBLIC_REPLY")  # noqa: TRY301 -- Fixed external extension refusal.
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 7298cace69559cc8b9828135af3458b67e3d0316..a3f04d0110713047e1ea7c32ee5dddb83f83f8c2 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1240,7 +1240,7 @@ sha256 = "24776bb94714205c04855c3f07f0dd504b8753c7ec6c8ff79a0a0a793877b9ed"
+ [[file]]
+ path = "src/trader_safebox/gate/portal.py"
+ kind = "FILE"
+-sha256 = "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10"
++sha256 = "563fba29232bfbfd7a3a88f4869d1f494c5d4326f4850d9df2261c8d19d5ddf0"
+ 
+ 
+ [[file]]
+diff --git a/src/trader_safebox/gate/portal.py b/src/trader_safebox/gate/portal.py
+index b6486ae23659ff163415faf7ab2fad85532973c3..7804d233d2635df23a6471a3b007782bb1f4a811 100644
+--- a/src/trader_safebox/gate/portal.py
++++ b/src/trader_safebox/gate/portal.py
+@@ -126,9 +126,6 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
+             critical=True,
+         )
+         .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+-        .add_extension(
+-            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.key.public_key()), critical=False
+-        )
+         .sign(ca.key, hashes.SHA256())
+     )
+     der = certificate.public_bytes(serialization.Encoding.DER)

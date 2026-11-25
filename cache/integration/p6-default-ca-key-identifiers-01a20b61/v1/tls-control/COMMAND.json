@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-P6-CA-KEYIDS-AC7A-X86-20261125",
+ "tested_head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+ "tested_files": {
+  "src/trader_safebox/vault/tls_ca.py": "27df347c1e783520b814961991e74a42bbea706c5bb3bf7c7c5f05a56da3f2e4",
+  "src/trader_safebox/gate/portal.py": "03af5992f07acca0586529a109caddde93b148c6277be9cec5c83667831bef10",
+  "deploy/router/portal_tls.py": "862351ed8aa8e810bad8088cf79d4101eeda2a7a70f619be653871a785e4cac1",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py": "64809f4aaeb90181482cc6b74c124053af1f847c8fe8a2bc350afecc4c189f86",
+  "src/trader_safebox/data/MANIFEST.toml": "4a36c6d094c387c439a46086831847c3ed427244d70dfe99c961e3c1dbebe787"
+ },
+ "scope": "PRODUCT_TLS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_NATIVE",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CA-KEYIDS-AC7A-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_default_ca_key_identifiers.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T15:12:34Z",
+  "head": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+  "tree": "0ffe312d4b498067dc4fcc4b99b8cf2add056872",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2893,
+  "tracked_index_sha256": "f6b77e7c355085496a86f9ccf706133ebe40c8f541c07fe2be6739ec0b4df73d"
+ }
+}

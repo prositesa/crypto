@@ -1,0 +1,20 @@
+--- active-87b-original
++++ INACTIVE-v2-candidate
+@@ -13,7 +13,7 @@
+ import zipfile
+ 
+ CANON = Path('C:/Users/NSDAA/CRYPTO')
+-CONFIG = CANON / '.cache/integration/okx-funding-batch-20261125/qualified-release.json'
++CONFIG = CANON / '.cache/integration/venues-fullspeed-20261125/qualified-release.json'
+ EXPECTED = {('x86', 'A'), ('x86', 'B'), ('native', 'A'), ('native', 'B')}
+ PAYLOAD = {'.cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json', '.cache/integration/public-market-20261124/pinned-market-symbols.json', 'deploy/router/restart_tape_recorder.py', 'deploy/router/start-public-market.sh', 'deploy/router/start-recorder.sh', 'deploy/router/tape_recorder.py', 'deploy/router/venues.py', 'scripts/public_deribit_recorder.py', 'scripts/public_liquidation_recorder.py', 'scripts/public_market_history.py', 'scripts/public_market_reconcile.py', 'scripts/public_market_recorder.py'}
+ 
+@@ -77,7 +77,7 @@
+     git('merge-base', '--is-ancestor', head, 'HEAD')
+     git('merge-base', '--is-ancestor', config['merged_commit'], 'HEAD')
+     changed = git('diff', '--name-only', head, 'HEAD').splitlines()
+-    require(all(name.startswith('docs/') for name in changed), 'code changed after qualification; new qualification needed')
++    require(all(name == 'AGENTS.md' or name.startswith('docs/') for name in changed), 'code changed after qualification; new qualification needed')
+     require(not git('status', '--porcelain', '--untracked-files=no'), 'canonical source has tracked changes')
+     legs = [qualification(relative, head) for relative in config['qualifications']]
+     require(len(legs) == 4 and set(legs) == EXPECTED, 'all x86/native A/B qualifications are required')

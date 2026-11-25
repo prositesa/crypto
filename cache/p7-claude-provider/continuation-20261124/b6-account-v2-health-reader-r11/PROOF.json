@@ -1,0 +1,23 @@
+{
+  "format": "p7.v2.health-reader.expectation-only.cache.v1",
+  "path": "tests/unit/brain/test_admin_accounts.py",
+  "source_head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "owner_head_at_read": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+  "before_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+  "after_sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+  "health_source_sha256": "ceeeb610cfaa5e41c1783ac40a77aaf633db3af720ec3e081b3a505dbe5aaa84",
+  "owner_before_exact": true,
+  "changed_assertions": 1,
+  "total_assertions": 209,
+  "all_other_assertion_AST_held": true,
+  "actual_health_AST": {
+    "admin_record_constructors": [],
+    "ACCOUNT_ACTIVATE_references": 0,
+    "append_calls": []
+  },
+  "change": "Add the existing read-only health.py consumer to V2 reference census only.",
+  "protection": "All sole-writer/constructor/runtime-forbidden guards remain exact.",
+  "static": "AST/Ruff/format GREEN; only one string literal changes; actual check after lease.",
+  "first_actual_failure": "Qualifying B19:501PASS1FAIL; archive4306e398 retained.",
+  "source_lease_runtime_or_phase_grant": false
+}

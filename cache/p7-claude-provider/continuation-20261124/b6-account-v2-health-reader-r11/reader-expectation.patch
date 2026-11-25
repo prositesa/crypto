@@ -1,0 +1,10 @@
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -630,6 +630,7 @@
+     assert version2 == {
+         "trader_domain/brain_records.py",
+         "trader/agent/brain/accounts.py",
++        "trader/agent/brain/health.py",
+         "trader/sys/service/brain_account_context.py",
+         "trader/sys/service/brain_account_operation.py",
+         service,

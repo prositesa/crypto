@@ -1,0 +1,127 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_liquidation_recorder.py::test_observed_okx_margin_empty_currency_reaches_durable_gzip tests/unit/scaffold/test_public_liquidation_recorder.py::test_observed_okx_margin_nonstring_currency_is_rejected
+F.....                                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_observed_okx_margin_empty_currency_reaches_durable_gzip _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_observed_okx_margin_empty0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f03da5c50f0>
+
+    def test_observed_okx_margin_empty_currency_reaches_durable_gzip(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Exact text frame retained from the real production public feed, not the decoder.
+        assert hashlib.sha256(OBSERVED_OKX_MARGIN_RAW).hexdigest() == (
+            "cdb5d380f9c564bda776e74f07bde1a107bcb8756a8ae4b01a66ba51a6029455"
+        )
+        frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
+        room(monkeypatch)
+        spec = liquidation.Subscription("okx", "all")
+    
+        async def exercise() -> None:
+            classified = asyncio.Event()
+            buffer = liquidation.Buffer(shared.Journal(tmp_path))
+    
+            async def emit(area: str, row: dict[str, Any]) -> None:
+                await buffer.emit(area, row)
+                if row["kind"] in ("liquidations", "invalid_frame"):
+                    classified.set()
+    
+            async def peer(ws: ServerConnection) -> None:
+                await acknowledge(ws, "okx")
+                await ws.send(OBSERVED_OKX_MARGIN_RAW.decode("utf-8"))
+                await ws.wait_closed()
+    
+            async with (
+                websockets.serve(peer, "127.0.0.1", 0) as server,
+                connector(server)(spec) as socket,
+            ):
+                task = asyncio.create_task(
+                    liquidation.session(
+                        spec,
+                        socket,
+                        emit,
+                        liquidation.Clock(lambda: 1795572041634, shared.monotonic_s),
+                    )
+                )
+                try:
+                    await asyncio.wait_for(classified.wait(), WAIT_S)
+                    await buffer.flush()
+                finally:
+                    await cancel(task)
+            stored = rows(tmp_path)
+            invalid = [row for row in stored if row["kind"] == "invalid_frame"]
+            assert not invalid, invalid
+            valid = [row for row in stored if row["kind"] == "liquidations"]
+            assert len(valid) == 1
+            assert valid[0]["data"] == frame
+            assert valid[0]["source_timestamps_ms"] == [1795572039158]
+            assert valid[0]["ts"] == 1795572041634
+            assert valid[0]["complete_market_coverage"] is False
+            detail = valid[0]["data"]["data"][0]["details"][0]
+            assert detail["ccy"] == ""
+            assert detail["sz"] == "1.071"
+            assert detail["bkPx"] == "0"
+    
+>       asyncio.run(exercise())
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:410: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        classified = asyncio.Event()
+        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+    
+        async def emit(area: str, row: dict[str, Any]) -> None:
+            await buffer.emit(area, row)
+            if row["kind"] in ("liquidations", "invalid_frame"):
+                classified.set()
+    
+        async def peer(ws: ServerConnection) -> None:
+            await acknowledge(ws, "okx")
+            await ws.send(OBSERVED_OKX_MARGIN_RAW.decode("utf-8"))
+            await ws.wait_closed()
+    
+        async with (
+            websockets.serve(peer, "127.0.0.1", 0) as server,
+            connector(server)(spec) as socket,
+        ):
+            task = asyncio.create_task(
+                liquidation.session(
+                    spec,
+                    socket,
+                    emit,
+                    liquidation.Clock(lambda: 1795572041634, shared.monotonic_s),
+                )
+            )
+            try:
+                await asyncio.wait_for(classified.wait(), WAIT_S)
+                await buffer.flush()
+            finally:
+                await cancel(task)
+        stored = rows(tmp_path)
+        invalid = [row for row in stored if row["kind"] == "invalid_frame"]
+>       assert not invalid, invalid
+E       AssertionError: [{'category': 'all', 'complete_market_coverage': False, 'data': {'raw_text': '{"arg":{"channel":"liquidation-orders","instType":"MARGIN"},"data":[{"details":[{"bkLoss":"0","bkPx":"0","ccy":"","posSide":"net","side":"sell","sz":"1.071","ts":"1795572039158"}],"instFamily":"EIGEN-USDT","instId":"EIGEN-USDT","instType":"MARGIN","uly":"EIGEN-USDT"}]}'}, 'error': 'OKX margin liquidation currency required', ...}]
+E       assert not [{'category': 'all', 'complete_market_coverage': False, 'data': {'raw_text': '{"arg":{"channel":"liquidation-orders","instType":"MARGIN"},"data":[{"details":[{"bkLoss":"0","bkPx":"0","ccy":"","posSide":"net","side":"sell","sz":"1.071","ts":"1795572039158"}],"instFamily":"EIGEN-USDT","instId":"EIGEN-USDT","instType":"MARGIN","uly":"EIGEN-USDT"}]}'}, 'error': 'OKX margin liquidation currency required', 'kind': 'invalid_frame', 'observed_gap': True, 'ts': 1795572041634, 'venue': 'okx'}]
+
+tests/unit/scaffold/test_public_liquidation_recorder.py:398: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_liquidation_recorder.py::test_observed_okx_margin_empty_currency_reaches_durable_gzip
+1 failed, 5 passed in 0.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T02:11:19.621788+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68168, "steps": {"snapshot": {"exit": 0, "seconds": 72.5, "tail": "{\"files\": 2522, \"directories\": 205, \"skipped\": 0}", "files": 2522, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_liquidation_recorder.py::test_observed_okx_margin_empty_currency_reaches_durable_gzip", "kind": "failed", "fingerprint": "44ee222aef9ac0ea491aa8af103b72bd16a433d030977060b582dccba45ec50d", "lines": ["E       AssertionError: [{'category': 'all', 'complete_market_coverage': False, 'data': {'raw_text': '{\"arg\":{\"channel\":\"liquidation-orders\",\"instType\":\"MARGIN\"},\"data\":[{\"details\":[{\"bkLoss\":\"0\",\"bkPx\":\"0\",\"ccy\":\"\",\"posSide\":\"net\",\"side\":\"sell\",\"sz\":\"1.071\",\"ts\":\"1795572039158\"}],\"instFamily\":\"EIGEN-USDT\",\"instId\":\"EIGEN-USDT\",\"instType\":\"MARGIN\",\"uly\":\"EIGEN-USDT\"}]}'}, 'error': 'OKX margin liqu", "E       assert not [{'category': 'all', 'complete_market_coverage': False, 'data': {'raw_text': '{\"arg\":{\"channel\":\"liquidation-orders\",\"instType\":\"MARGIN\"},\"data\":[{\"details\":[{\"bkLoss\":\"0\",\"bkPx\":\"0\",\"ccy\":\"\",\"posSide\":\"net\",\"side\":\"sell\",\"sz\":\"1.071\",\"ts\":\"1795572039158\"}],\"instFamily\":\"EIGEN-USDT\",\"instId\":\"EIGEN-USDT\",\"instType\":\"MARGIN\",\"uly\":\"EIGEN-USDT\"}]}'}, 'error': 'OKX margin liquidati"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_public_liquidation_recorder.py::test_observed_okx_margin_empty_currency_reaches_durable_gzip
+RED DIAG-OKX-MARGIN-OLD-B: pytest-B: 2 finding(s)

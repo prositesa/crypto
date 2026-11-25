@@ -1,0 +1,42 @@
+{
+  "format": "p7.account-v2-reader.expectation-cache.v1",
+  "source": [
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "before_sha256": "39bca51ddddf92ce49127973f065c80daae000cc5e8ec33640814d7e5271d542",
+      "after_sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f"
+    }
+  ],
+  "change": "One expected read-only health.py reference; all208 other assertions exact, sole writer and runtime guards untouched.",
+  "actual_failure_archive": "4306e398e8c723b897d163bbba3a4809a1abc69717db0caa546975aa5303c1c9",
+  "current_P6_context": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2; before byte-exact",
+  "static": "AST/Ruff/format GREEN; no product execution on Windows",
+  "source_lease_or_runtime": "NOT_GRANTED",
+  "artifacts": [
+    {
+      "path": "source/tests/unit/brain/test_admin_accounts.py",
+      "sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+      "bytes": 62530
+    },
+    {
+      "path": "reader-expectation.patch",
+      "sha256": "c2a06d7c829b56a54693e1506401aef292b763a75d99ac392453b513a32acb06",
+      "bytes": 407
+    },
+    {
+      "path": "PROOF.json",
+      "sha256": "bac2d4cd14047841d721441890db57000e18fd5931256033d21f34bf8aa1d042",
+      "bytes": 1193
+    },
+    {
+      "path": "STATIC_CHECK.json",
+      "sha256": "92936ed5a6c7a21cc12db8b8e188ca151a85f45da0d36ec802381738e15f20d3",
+      "bytes": 263
+    },
+    {
+      "path": "STATIC_FORMAT.json",
+      "sha256": "d1f303501cfec9fc635fe5c44e2266623b6b98aec834ee2b736a29a44f5d94e9",
+      "bytes": 260
+    }
+  ]
+}

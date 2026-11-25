@@ -1,0 +1,3430 @@
+{
+  "format": "p6.p5.docs4.conflict-resolution.v1",
+  "recorded_utc": "2026-11-25T02:06:46.488951+00:00",
+  "status": "CACHE_IMPLEMENTATION_COMPLETE_UNADOPTED",
+  "root_head": "dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+  "p5_head": "a8363197b0413a85308f29fd3a2d3c550752affa",
+  "scope": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/evidence/phase-5/report.md"
+  ],
+  "no_actual_WT_source_ref_index_or_docs_writes": true,
+  "only_own_cache_writes": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\doc-resolution-v1",
+  "source_module_guard_or_owner11_proposals_edited": false,
+  "new_authored_acceptance_or_result_lines": 0,
+  "product_tests_runtime_native_or_source0": false,
+  "parent_will_author_current_claim_result_after_actual_merge": true,
+  "documents": {
+    "docs/HANDOFF.md": {
+      "bytes": 500996,
+      "sha256": "da0c7d0b83a21524c2cd1d69ad29ad64877a1d48ad2e174d68f88a5fd1bf52a1",
+      "git_blob_oid": "a1f4c3856a877ec65a3e017a908f788a320a9a6d",
+      "lines": 910,
+      "proof": {
+        "method": "ordinary raw conflict-hunk union; exact equal line runs emitted once; unmatched Root run then P5 run; nonconflicting raw bytes unchanged",
+        "nonconflicting_segments": [
+          {
+            "raw_lines_0based_halfopen": [
+              0,
+              96
+            ],
+            "raw_bytes_halfopen": [
+              0,
+              57403
+            ],
+            "candidate_bytes_halfopen": [
+              0,
+              57403
+            ],
+            "sha256": "902ed0f09c01094f57fae078c642419d32ebac90e8f3d0fac01b0fc910a5530a",
+            "bytes": 57403,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              115,
+              484
+            ],
+            "raw_bytes_halfopen": [
+              65503,
+              288148
+            ],
+            "candidate_bytes_halfopen": [
+              65395,
+              288040
+            ],
+            "sha256": "6b213470436cbe83591a41fc8508ce4220e2fd3a042115f194d3fc5ee19305e7",
+            "bytes": 222645,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              489,
+              495
+            ],
+            "raw_bytes_halfopen": [
+              290131,
+              292649
+            ],
+            "candidate_bytes_halfopen": [
+              289917,
+              292435
+            ],
+            "sha256": "38938f9807015598d52d1b3bce976db5b51ecb27bc5726f0c3de168b7a6d23bd",
+            "bytes": 2518,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              502,
+              921
+            ],
+            "raw_bytes_halfopen": [
+              297463,
+              501316
+            ],
+            "candidate_bytes_halfopen": [
+              297143,
+              500996
+            ],
+            "sha256": "bf1b70d9c8438a853d4e88c331f0f0af42dd581bc8e39ccaad20a690b271323a",
+            "bytes": 203853,
+            "byte_exact_retained": true
+          }
+        ],
+        "conflicts": [
+          {
+            "index": 1,
+            "raw_lines_0based_halfopen": [
+              96,
+              115
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 5,
+              "bytes": 5117,
+              "sha256": "f33b6c532db588922f11e2b22566892cc8c1d4804c79a0bf3aff05ea2add2de2",
+              "positions_in_union_0based": [
+                0,
+                2,
+                3,
+                5,
+                6
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 11,
+              "bytes": 2877,
+              "sha256": "1aa5c05636badaba8cad6071d70d56b08c1e46005ee30378b100c6e31dcd3688",
+              "positions_in_union_0based": [
+                1,
+                2,
+                4,
+                5,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              57403,
+              65395
+            ],
+            "candidate_lines": 14,
+            "candidate_bytes": 7992,
+            "candidate_sha256": "4457d5cd67af47fdd6093ef7e5a9254deefde93956d295518b58dfe3add25843",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  1,
+                  2
+                ],
+                "p5_lines": [
+                  1,
+                  2
+                ],
+                "union_lines": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  2,
+                  3
+                ],
+                "p5_lines": [
+                  2,
+                  3
+                ],
+                "union_lines": [
+                  3,
+                  5
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  3,
+                  4
+                ],
+                "p5_lines": [
+                  3,
+                  4
+                ],
+                "union_lines": [
+                  5,
+                  6
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  4,
+                  5
+                ],
+                "p5_lines": [
+                  4,
+                  11
+                ],
+                "union_lines": [
+                  6,
+                  14
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 2,
+            "raw_lines_0based_halfopen": [
+              484,
+              489
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 1,
+              "bytes": 501,
+              "sha256": "d2b5eb09bc6638fbc3ef7d417d1c34575193304b9372cc8ad45703792915f169",
+              "positions_in_union_0based": [
+                0
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 1,
+              "bytes": 1376,
+              "sha256": "61f8915ee27a1c548b72c082ca3052272d40df01409aa8968a99abd4e7072116",
+              "positions_in_union_0based": [
+                1
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              288040,
+              289917
+            ],
+            "candidate_lines": 2,
+            "candidate_bytes": 1877,
+            "candidate_sha256": "1b282077a7a9dc4088332f2f3e442d18be5d206afa4e8d469f9b85025fd8994e",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 3,
+            "raw_lines_0based_halfopen": [
+              495,
+              502
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 1,
+              "bytes": 539,
+              "sha256": "52e6d96791bd2748393430cda7b903e99b34e914b5ecb9d1cc1221ef3d6156aa",
+              "positions_in_union_0based": [
+                0
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 3,
+              "bytes": 4169,
+              "sha256": "88ba06834c342ee37bf0ba7aef1de42b240bfe1d533e82c47c40a32b6d81353b",
+              "positions_in_union_0based": [
+                1,
+                2,
+                3
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              292435,
+              297143
+            ],
+            "candidate_lines": 4,
+            "candidate_bytes": 4708,
+            "candidate_sha256": "ef63d98f1212d9de872805bf581d6643b39f648ce30e9c86dc0beb475a5a6e33",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  3
+                ],
+                "union_lines": [
+                  0,
+                  4
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          }
+        ],
+        "nonconflicting_raw_segments_all_byte_exact": true,
+        "every_root_and_p5_conflict_line_retained_in_side_order": true,
+        "authored_document_lines": 0,
+        "remaining_conflict_markers": 0,
+        "all_candidate_lines_present_verbatim_in_immutable_Root_or_P5": true,
+        "repeated_nonblank_source_lines": [
+          {
+            "line_sha256": "ab3bd618c1b90833eb3dffd36bbcc0fc25fe258d3891c445546cdcd677b293de",
+            "preview": "- **P6-EXPLICIT-BOUNDED-B6-SEVEN-SOURCE-RELEASE-TO-P7-20261124:** Root Codex01a20b61/session01a20b61-2815-7c51-a5d5-1665b95fbec3/win-naji ex",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          }
+        ],
+        "distinct_same_key_status_history_preserved_not_normalized": true
+      }
+    },
+    "docs/spec/lessons.md": {
+      "bytes": 98933,
+      "sha256": "edf49b786a7d66c70e25ca0d2a128d567fd89005d2d3ee3c8537477b540005ae",
+      "git_blob_oid": "5bb4bc85f6134a7a59121f9e411ff61b5512b095",
+      "lines": 577,
+      "proof": {
+        "method": "ordinary raw conflict-hunk union; exact equal line runs emitted once; unmatched Root run then P5 run; nonconflicting raw bytes unchanged",
+        "nonconflicting_segments": [
+          {
+            "raw_lines_0based_halfopen": [
+              0,
+              536
+            ],
+            "raw_bytes_halfopen": [
+              0,
+              87404
+            ],
+            "candidate_bytes_halfopen": [
+              0,
+              87404
+            ],
+            "sha256": "b9292747975825eebd39d7c80df305ce6ed5ee534cc3042bd5966deee4ccbeeb",
+            "bytes": 87404,
+            "byte_exact_retained": true
+          }
+        ],
+        "conflicts": [
+          {
+            "index": 1,
+            "raw_lines_0based_halfopen": [
+              536,
+              585
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 39,
+              "bytes": 10694,
+              "sha256": "deeed0d61b86948fbc415d6df1d3cc9be057ebf31418c56cc4801acfbd08a0c5",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 7,
+              "bytes": 1936,
+              "sha256": "ae49eb79aa45a14dd0e7380320d6a6ad9cf04db9b204ce978bbbf1ff4ab53bee",
+              "positions_in_union_0based": [
+                1,
+                3,
+                4,
+                19,
+                20,
+                21,
+                22
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              87404,
+              98933
+            ],
+            "candidate_lines": 41,
+            "candidate_bytes": 11529,
+            "candidate_sha256": "c451b8955ea73d7e1294b644a6a2428b81e4db586c9a2cd8334385e2a620653a",
+            "alignment": [
+              {
+                "operation": "delete",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  0
+                ],
+                "union_lines": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  1,
+                  2
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  2,
+                  3
+                ],
+                "p5_lines": [
+                  1,
+                  2
+                ],
+                "union_lines": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  3,
+                  4
+                ],
+                "p5_lines": [
+                  2,
+                  3
+                ],
+                "union_lines": [
+                  4,
+                  5
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  4,
+                  18
+                ],
+                "p5_lines": [
+                  3,
+                  4
+                ],
+                "union_lines": [
+                  5,
+                  20
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  18,
+                  21
+                ],
+                "p5_lines": [
+                  4,
+                  7
+                ],
+                "union_lines": [
+                  20,
+                  23
+                ]
+              },
+              {
+                "operation": "delete",
+                "root_lines": [
+                  21,
+                  39
+                ],
+                "p5_lines": [
+                  7,
+                  7
+                ],
+                "union_lines": [
+                  23,
+                  41
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          }
+        ],
+        "nonconflicting_raw_segments_all_byte_exact": true,
+        "every_root_and_p5_conflict_line_retained_in_side_order": true,
+        "authored_document_lines": 0,
+        "remaining_conflict_markers": 0,
+        "all_candidate_lines_present_verbatim_in_immutable_Root_or_P5": true,
+        "repeated_nonblank_source_lines": [],
+        "distinct_same_key_status_history_preserved_not_normalized": false
+      }
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "bytes": 874564,
+      "sha256": "73206541ad0f38314fee37bea2a0109892f0a478aca2f0472d79936f627c161c",
+      "git_blob_oid": "f75b044c6f49a16a2fb87e59596c66aafc24f7a2",
+      "lines": 3504,
+      "proof": {
+        "method": "ordinary raw conflict-hunk union; exact equal line runs emitted once; unmatched Root run then P5 run; nonconflicting raw bytes unchanged",
+        "nonconflicting_segments": [
+          {
+            "raw_lines_0based_halfopen": [
+              0,
+              142
+            ],
+            "raw_bytes_halfopen": [
+              0,
+              36764
+            ],
+            "candidate_bytes_halfopen": [
+              0,
+              36764
+            ],
+            "sha256": "f93c15b47671374669b649216695878fb9022b5609ec1dd7b262247532ff883d",
+            "bytes": 36764,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              168,
+              1138
+            ],
+            "raw_bytes_halfopen": [
+              54989,
+              274328
+            ],
+            "candidate_bytes_halfopen": [
+              54883,
+              274222
+            ],
+            "sha256": "e8977a2ddf856b9e2448e5d6cc56b04b31b844c229801f5d6cb3b50af3a9a948",
+            "bytes": 219339,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              1410,
+              2391
+            ],
+            "raw_bytes_halfopen": [
+              349661,
+              554658
+            ],
+            "candidate_bytes_halfopen": [
+              349449,
+              554446
+            ],
+            "sha256": "2b26af35e66879ec107fe4879addae4c6984b18ee4f231f82279ca570f86e3f9",
+            "bytes": 204997,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              2412,
+              2455
+            ],
+            "raw_bytes_halfopen": [
+              558607,
+              568728
+            ],
+            "candidate_bytes_halfopen": [
+              558288,
+              568409
+            ],
+            "sha256": "b26978f210d9e1a08c3f9faafb6e8b6f88236a9c77354b93124e8d8aa17391fa",
+            "bytes": 10121,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              2496,
+              2511
+            ],
+            "raw_bytes_halfopen": [
+              579381,
+              583184
+            ],
+            "candidate_bytes_halfopen": [
+              578956,
+              582759
+            ],
+            "sha256": "39523abd737f6d4c0488ef58e9dba4bf1d874c985e659e08458f52fa3ec7f703",
+            "bytes": 3803,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              2772,
+              2789
+            ],
+            "raw_bytes_halfopen": [
+              653594,
+              658878
+            ],
+            "candidate_bytes_halfopen": [
+              653063,
+              658347
+            ],
+            "sha256": "d9255b06d1459f76a2b857970bb7fd99048edadaf4e6a3306fa07cc6114c4c22",
+            "bytes": 5284,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              2795,
+              2800
+            ],
+            "raw_bytes_halfopen": [
+              659165,
+              660464
+            ],
+            "candidate_bytes_halfopen": [
+              658528,
+              659827
+            ],
+            "sha256": "f26ae4ebbf5a82958f5790af0ebfe5dbe77b74bbb2f8d1484c8921cf850815ac",
+            "bytes": 1299,
+            "byte_exact_retained": true
+          },
+          {
+            "raw_lines_0based_halfopen": [
+              2934,
+              3366
+            ],
+            "raw_bytes_halfopen": [
+              693266,
+              838144
+            ],
+            "candidate_bytes_halfopen": [
+              692523,
+              837401
+            ],
+            "sha256": "358abd739c3146cd4cc38277e41b9c4aecb49e2be3904d003427696e8f6934a3",
+            "bytes": 144878,
+            "byte_exact_retained": true
+          }
+        ],
+        "conflicts": [
+          {
+            "index": 1,
+            "raw_lines_0based_halfopen": [
+              142,
+              168
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 14,
+              "bytes": 9149,
+              "sha256": "68f6a83d58407b9a7630502d6374ef72eb4de13530fc4ae0f3cdeed5d6ad1600",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 9,
+              "bytes": 8970,
+              "sha256": "c679115f67ef7733a4548e1fd84588fc4131d0518e62ac94760e5928347dec6b",
+              "positions_in_union_0based": [
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              36764,
+              54883
+            ],
+            "candidate_lines": 23,
+            "candidate_bytes": 18119,
+            "candidate_sha256": "3a9a9c93ff3aa95395c2991ec5315b266fe206f8b873e470e9c23f75f287a1bf",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  14
+                ],
+                "p5_lines": [
+                  0,
+                  9
+                ],
+                "union_lines": [
+                  0,
+                  23
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 2,
+            "raw_lines_0based_halfopen": [
+              1138,
+              1410
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 0,
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "positions_in_union_0based": [],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 269,
+              "bytes": 75227,
+              "sha256": "72fc9fb87b96b0285652ec2b01d3b60ed851fddd1b78f2f175f7bf5faf0ca450",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119,
+                120,
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128,
+                129,
+                130,
+                131,
+                132,
+                133,
+                134,
+                135,
+                136,
+                137,
+                138,
+                139,
+                140,
+                141,
+                142,
+                143,
+                144,
+                145,
+                146,
+                147,
+                148,
+                149,
+                150,
+                151,
+                152,
+                153,
+                154,
+                155,
+                156,
+                157,
+                158,
+                159,
+                160,
+                161,
+                162,
+                163,
+                164,
+                165,
+                166,
+                167,
+                168,
+                169,
+                170,
+                171,
+                172,
+                173,
+                174,
+                175,
+                176,
+                177,
+                178,
+                179,
+                180,
+                181,
+                182,
+                183,
+                184,
+                185,
+                186,
+                187,
+                188,
+                189,
+                190,
+                191,
+                192,
+                193,
+                194,
+                195,
+                196,
+                197,
+                198,
+                199,
+                200,
+                201,
+                202,
+                203,
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                211,
+                212,
+                213,
+                214,
+                215,
+                216,
+                217,
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                228,
+                229,
+                230,
+                231,
+                232,
+                233,
+                234,
+                235,
+                236,
+                237,
+                238,
+                239,
+                240,
+                241,
+                242,
+                243,
+                244,
+                245,
+                246,
+                247,
+                248,
+                249,
+                250,
+                251,
+                252,
+                253,
+                254,
+                255,
+                256,
+                257,
+                258,
+                259,
+                260,
+                261,
+                262,
+                263,
+                264,
+                265,
+                266,
+                267,
+                268
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              274222,
+              349449
+            ],
+            "candidate_lines": 269,
+            "candidate_bytes": 75227,
+            "candidate_sha256": "72fc9fb87b96b0285652ec2b01d3b60ed851fddd1b78f2f175f7bf5faf0ca450",
+            "alignment": [
+              {
+                "operation": "insert",
+                "root_lines": [
+                  0,
+                  0
+                ],
+                "p5_lines": [
+                  0,
+                  269
+                ],
+                "union_lines": [
+                  0,
+                  269
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 3,
+            "raw_lines_0based_halfopen": [
+              2391,
+              2412
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 17,
+              "bytes": 3842,
+              "sha256": "945ca7b217eefade4af0f12e23f717604b15e11cd295a1d299a6acea50c9a59d",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 1,
+              "bytes": 1,
+              "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+              "positions_in_union_0based": [
+                0
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              554446,
+              558288
+            ],
+            "candidate_lines": 17,
+            "candidate_bytes": 3842,
+            "candidate_sha256": "945ca7b217eefade4af0f12e23f717604b15e11cd295a1d299a6acea50c9a59d",
+            "alignment": [
+              {
+                "operation": "equal",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "operation": "delete",
+                "root_lines": [
+                  1,
+                  17
+                ],
+                "p5_lines": [
+                  1,
+                  1
+                ],
+                "union_lines": [
+                  1,
+                  17
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 4,
+            "raw_lines_0based_halfopen": [
+              2455,
+              2496
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 38,
+              "bytes": 10547,
+              "sha256": "f120fb1340bc19854fe56adfede02246ad0b2f8b2c317d62d01dd44bd7c43530",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 0,
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "positions_in_union_0based": [],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              568409,
+              578956
+            ],
+            "candidate_lines": 38,
+            "candidate_bytes": 10547,
+            "candidate_sha256": "f120fb1340bc19854fe56adfede02246ad0b2f8b2c317d62d01dd44bd7c43530",
+            "alignment": [
+              {
+                "operation": "delete",
+                "root_lines": [
+                  0,
+                  38
+                ],
+                "p5_lines": [
+                  0,
+                  0
+                ],
+                "union_lines": [
+                  0,
+                  38
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 5,
+            "raw_lines_0based_halfopen": [
+              2511,
+              2772
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 257,
+              "bytes": 69299,
+              "sha256": "356074f08218847d7c59b6fb4a92701a2824eede8a9dcf9708bd3410829bd601",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119,
+                120,
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128,
+                129,
+                130,
+                131,
+                132,
+                133,
+                134,
+                135,
+                136,
+                137,
+                138,
+                139,
+                140,
+                141,
+                142,
+                143,
+                144,
+                145,
+                146,
+                147,
+                148,
+                149,
+                150,
+                151,
+                152,
+                153,
+                154,
+                155,
+                156,
+                157,
+                158,
+                159,
+                160,
+                161,
+                162,
+                163,
+                164,
+                165,
+                166,
+                167,
+                168,
+                169,
+                170,
+                171,
+                172,
+                173,
+                174,
+                175,
+                176,
+                177,
+                178,
+                179,
+                180,
+                181,
+                182,
+                183,
+                184,
+                185,
+                186,
+                187,
+                188,
+                189,
+                190,
+                191,
+                192,
+                193,
+                194,
+                195,
+                196,
+                197,
+                198,
+                199,
+                200,
+                201,
+                202,
+                203,
+                204,
+                205,
+                206,
+                207,
+                208,
+                209,
+                210,
+                211,
+                212,
+                213,
+                214,
+                215,
+                216,
+                217,
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                228,
+                229,
+                230,
+                231,
+                232,
+                233,
+                234,
+                235,
+                236,
+                237,
+                238,
+                239,
+                240,
+                241,
+                242,
+                243,
+                244,
+                245,
+                246,
+                247,
+                248,
+                249,
+                250,
+                251,
+                252,
+                253,
+                254,
+                255,
+                256
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 1,
+              "bytes": 1005,
+              "sha256": "193d6a8afab1b1d1ad3d49ef52b6e89db734a6ae22a8c5ce9342cbe5b4d7d80f",
+              "positions_in_union_0based": [
+                257
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              582759,
+              653063
+            ],
+            "candidate_lines": 258,
+            "candidate_bytes": 70304,
+            "candidate_sha256": "a419ebcd7f478bea28ad000f8c0732e286183cf838a700448477eeefcd81c4ce",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  257
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  258
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 6,
+            "raw_lines_0based_halfopen": [
+              2789,
+              2795
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 2,
+              "bytes": 103,
+              "sha256": "670cef37b2633cf1294e11c62f3eb82f7ae947f984a4b5af652a36a01ee9019f",
+              "positions_in_union_0based": [
+                0,
+                1
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 1,
+              "bytes": 78,
+              "sha256": "289682422242affd0123ffd1abcd4710a8e183713aeaa8ad6522df8ac9ae1e4a",
+              "positions_in_union_0based": [
+                2
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              658347,
+              658528
+            ],
+            "candidate_lines": 3,
+            "candidate_bytes": 181,
+            "candidate_sha256": "05ea64a5bf7523e36751e23884f87d105cff1aa42bf7942707d07d4cf3ac253c",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  2
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 7,
+            "raw_lines_0based_halfopen": [
+              2800,
+              2934
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 130,
+              "bytes": 31884,
+              "sha256": "31d489d999af2aef748c4093c70d4deb1f093b874108763a729334a596c7da7f",
+              "positions_in_union_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119,
+                120,
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128,
+                129
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 1,
+              "bytes": 812,
+              "sha256": "2525995b9712d6ca6856ea177023ae8630b2724bd6bd297f419f717fcb685d4b",
+              "positions_in_union_0based": [
+                130
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              659827,
+              692523
+            ],
+            "candidate_lines": 131,
+            "candidate_bytes": 32696,
+            "candidate_sha256": "430adf3ab0c252a67a43c1c24b8ec8c2f8262a1985b237097d06ae0c116f1c64",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  130
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  131
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          },
+          {
+            "index": 8,
+            "raw_lines_0based_halfopen": [
+              3366,
+              3543
+            ],
+            "raw_markers": [
+              "<<<<<<< dae78cd9de2721fbb19f8254dccdc2fd3ca72bf2",
+              "=======",
+              ">>>>>>> a8363197b0413a85308f29fd3a2d3c550752affa"
+            ],
+            "root": {
+              "lines": 46,
+              "bytes": 7854,
+              "sha256": "d208639a345e43a4ee654dd517edb22e2f5890c2b41fc37b54b91fec57b7b7f7",
+              "positions_in_union_0based": [
+                0,
+                2,
+                3,
+                5,
+                6,
+                7,
+                8,
+                10,
+                11,
+                12,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                28,
+                29,
+                30,
+                32,
+                33,
+                35,
+                37,
+                41,
+                43,
+                44,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                57,
+                58,
+                59
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "p5": {
+              "lines": 128,
+              "bytes": 29323,
+              "sha256": "9f59146c072c985e87456e404dc6a4795739143f95cdb36ceceb802399df77a6",
+              "positions_in_union_0based": [
+                1,
+                2,
+                4,
+                5,
+                9,
+                10,
+                11,
+                13,
+                14,
+                27,
+                28,
+                29,
+                31,
+                32,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                42,
+                43,
+                45,
+                46,
+                56,
+                57,
+                58,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119,
+                120,
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128,
+                129,
+                130,
+                131,
+                132,
+                133,
+                134,
+                135,
+                136,
+                137,
+                138,
+                139,
+                140,
+                141,
+                142,
+                143,
+                144,
+                145,
+                146,
+                147,
+                148,
+                149,
+                150,
+                151,
+                152,
+                153,
+                154,
+                155,
+                156,
+                157,
+                158,
+                159
+              ],
+              "ordered_subsequence_retained": true
+            },
+            "candidate_bytes_halfopen": [
+              837401,
+              874564
+            ],
+            "candidate_lines": 160,
+            "candidate_bytes": 37163,
+            "candidate_sha256": "95b5a0e8fb2ba377ed44c2293cd47455029cb21d8229b9a153459869913c3d7e",
+            "alignment": [
+              {
+                "operation": "replace",
+                "root_lines": [
+                  0,
+                  1
+                ],
+                "p5_lines": [
+                  0,
+                  1
+                ],
+                "union_lines": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  1,
+                  2
+                ],
+                "p5_lines": [
+                  1,
+                  2
+                ],
+                "union_lines": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  2,
+                  3
+                ],
+                "p5_lines": [
+                  2,
+                  3
+                ],
+                "union_lines": [
+                  3,
+                  5
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  3,
+                  4
+                ],
+                "p5_lines": [
+                  3,
+                  4
+                ],
+                "union_lines": [
+                  5,
+                  6
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  4,
+                  7
+                ],
+                "p5_lines": [
+                  4,
+                  5
+                ],
+                "union_lines": [
+                  6,
+                  10
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  7,
+                  9
+                ],
+                "p5_lines": [
+                  5,
+                  7
+                ],
+                "union_lines": [
+                  10,
+                  12
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  9,
+                  10
+                ],
+                "p5_lines": [
+                  7,
+                  8
+                ],
+                "union_lines": [
+                  12,
+                  14
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  10,
+                  11
+                ],
+                "p5_lines": [
+                  8,
+                  9
+                ],
+                "union_lines": [
+                  14,
+                  15
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  11,
+                  23
+                ],
+                "p5_lines": [
+                  9,
+                  10
+                ],
+                "union_lines": [
+                  15,
+                  28
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  23,
+                  25
+                ],
+                "p5_lines": [
+                  10,
+                  12
+                ],
+                "union_lines": [
+                  28,
+                  30
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  25,
+                  26
+                ],
+                "p5_lines": [
+                  12,
+                  13
+                ],
+                "union_lines": [
+                  30,
+                  32
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  26,
+                  27
+                ],
+                "p5_lines": [
+                  13,
+                  14
+                ],
+                "union_lines": [
+                  32,
+                  33
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  27,
+                  28
+                ],
+                "p5_lines": [
+                  14,
+                  19
+                ],
+                "union_lines": [
+                  33,
+                  39
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  28,
+                  30
+                ],
+                "p5_lines": [
+                  19,
+                  21
+                ],
+                "union_lines": [
+                  39,
+                  41
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  30,
+                  31
+                ],
+                "p5_lines": [
+                  21,
+                  22
+                ],
+                "union_lines": [
+                  41,
+                  43
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  31,
+                  32
+                ],
+                "p5_lines": [
+                  22,
+                  23
+                ],
+                "union_lines": [
+                  43,
+                  44
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  32,
+                  33
+                ],
+                "p5_lines": [
+                  23,
+                  24
+                ],
+                "union_lines": [
+                  44,
+                  46
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  33,
+                  34
+                ],
+                "p5_lines": [
+                  24,
+                  25
+                ],
+                "union_lines": [
+                  46,
+                  47
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  34,
+                  43
+                ],
+                "p5_lines": [
+                  25,
+                  26
+                ],
+                "union_lines": [
+                  47,
+                  57
+                ]
+              },
+              {
+                "operation": "equal",
+                "root_lines": [
+                  43,
+                  45
+                ],
+                "p5_lines": [
+                  26,
+                  28
+                ],
+                "union_lines": [
+                  57,
+                  59
+                ]
+              },
+              {
+                "operation": "replace",
+                "root_lines": [
+                  45,
+                  46
+                ],
+                "p5_lines": [
+                  28,
+                  128
+                ],
+                "union_lines": [
+                  59,
+                  160
+                ]
+              }
+            ],
+            "new_nonblank_exact_line_duplicates": [],
+            "all_lines_from_side_chunks": true
+          }
+        ],
+        "nonconflicting_raw_segments_all_byte_exact": true,
+        "every_root_and_p5_conflict_line_retained_in_side_order": true,
+        "authored_document_lines": 0,
+        "remaining_conflict_markers": 0,
+        "all_candidate_lines_present_verbatim_in_immutable_Root_or_P5": true,
+        "repeated_nonblank_source_lines": [
+          {
+            "line_sha256": "8bb95b5a8048eb5baad6b46386e2678ffa311e7ee34cff015f3b881ee6412fcf",
+            "preview": "| Date | Who | Mistake | Cost | Cause | Prevention now | Source |",
+            "candidate_count": 25,
+            "root_count": 25,
+            "p5_count": 25,
+            "raw_merge_count": 25,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "e94a66273d82b724e87d79481d39522a3b86dc9f470dda81b3a1dd3f30822096",
+            "preview": "|---|---|---|---|---|---|---|",
+            "candidate_count": 25,
+            "root_count": 25,
+            "p5_count": 25,
+            "raw_merge_count": 25,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "49ee00f8f9590a758dd7e01379f4034ea86fb491664904b0d7c16f81aecf75cd",
+            "preview": "| 2026-11-10 | Codex/Root | Proposed Store-issued EOF read metadata from marketdata before checking AR-D-08-MD | UID preflight refused befor",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "d06a7ab4264ac710482e13a0f6ff72226801ea9fb7e7736484cd5633496bf99d",
+            "preview": "| 2026-11-09 | Codex/Root | Native-result recorder used a normal Win32 path for a known deep cache, then an undefined local name while repai",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "94ff0bae15171a2779bd7ef594e1132c81e65ac45dd00c8ac5851466743c355c",
+            "preview": "| 2026-11-09 | Codex/Root | HOST cost probe used system Python without project dependencies, then imported a World fixture whose transitive ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "5b0db1c21bdea3a63b6d77419e311f66a16785ccd4aba52ca9093ffacd4af3f2",
+            "preview": "| 2026-11-09 | Codex/Root | A target-port prep assertion assumed three literal purpose occurrences; actual source has four, and the first pr",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "e35613fbf5bdd1a9251da2a107369823e2af49d3aab7a2a1c24da386687a9486",
+            "preview": "| 2026-10-09 | Claude | test_hypothesis.py limited a nested pytest run with `subprocess.run(timeout=...)` | On 2026-11-07 both TRAIN5R2 legs",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "3ea0bb3ed0f813bf3c98bf362ffbdc1a9b4bb6798b68993d87efd0f9ce0096ac",
+            "preview": "| 2026-10-23 | Claude | R11 mutation processes outlived their shells and ran in the same copies as the resumed run | Results after 13:59 con",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "09465dd8689914862d31c5a3c70e97c19254a6cd1c318d51515cea3f8638da76",
+            "preview": "| 2026-10-26 | Codex/Root | Used the reserved pytest name `request` in parametrize | Collection error; the uncollected tests had to be rerun",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "a68f006df98a614b7a8fe9471fe60970e683800769d2b6641e6af470c3f05458",
+            "preview": "| 2026-10-27 | Codex/Root | Started a focused native run with a misspelled selector | Wasted run | Selector not checked against the frozen A",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "5bef6b04f66ff4958965b4343afceb0e1c281e01778d12fcfcd52514c485e37e",
+            "preview": "| 2026-10-30 | Codex/Root, Kimi | PR20 foundation was never checked against whole-tree rules (exec.* keys not registered, binance_read scope",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "0083bcfc0405f0dc800802931627b6cfc244e1a4b0c640055a677e8cc952a746",
+            "preview": "| 2026-10-30 | Claude, Codex/Root | Full-gate legs ran on a busy laptop with time limits shorter than the suite (PR20 at 86% at 7200 s; TRAI",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "ad2b7463474d8037d4f3b03dd317b0a80ce4a658afd2ad15c78aca593b33ca71",
+            "preview": "| 2026-11-05 | Codex/Root | Plain-string (not raw) regex in `pytest.raises(match=...)` | Ruff RUF043 turned TRAIN5R-dc3e7f6ee RED | No ruff ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "8fd0d82a6438266c0aedcd6cd7f95d426f96b9bb7426b4759f75ba307acd8ffa",
+            "preview": "| 2026-11-06 | Codex/Root | 1 s real-clock fill deadline in a functional test where the deadline was not what the test checked | TRAIN5R leg",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "963fa41ac25c901e8b68c2e7c219d0f8cc9c2aa9e4b2e60eb6ee3f1454122797",
+            "preview": "| 2026-11-06 | Codex/Root | The DB_WRITE_FAILED class was left undiagnosed by its owner: functional tests used the product's 500 ms writer w",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "7f913910bed45d62b46fcd5ebf8137db7988d1f05bbe14bc30947067c4f35b18",
+            "preview": "| 2026-11-06 | Codex/Root | PRs put the 500 ms writer wait back into functional tests after the repair | Findings in the train 5/6 reviews; ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "11f0cf1167853457508bf717d4c84fcbcff55a3550af32ea4f7e4bc84ec55c7c",
+            "preview": "| 2026-11-06 | Codex/Root | Moved or split product code without running tests/hardening | Hardening mutants and H5 anchors broke; repairs 81",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "fb18c5555c9384cd5f998ac75042ff34dceee0d27162e6642acf248ad64f9073",
+            "preview": "| 2026-11-06 | Claude | SI8 change broke older pins (approve/static without `__init__.py`, the single-writer rule, a third pin) | TRAIN2-972",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "eeebf871296cf531e8ab208c7e844bf450c19da6a5f0c5d44f377ccd237c178b",
+            "preview": "| 2026-11-07 | Claude | Picked the train's focused legs by hand; tests/unit/paper was left out although PR141 changed the Store audit path |",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "fe2b7c446e2df660e83a216c78fa54a558f6160c0d5315c150f45a350ff5293a",
+            "preview": "| 2026-11-07 | Claude | Changed the safe-box file test_web_pins_leaf.py without updating its MANIFEST.toml row | TRAIN6E-f8bc009c9 RED (5031",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "8e50ef795664381875a15934dc84c85222682d81fc530e07662347ba0e7a07d8",
+            "preview": "| 2026-11-09 | Claude | Hostile git controls for the image-census producer set one row to the literal 'ok' instead of running diff-index 0/1",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f52cd9e8c4ea17c616831e119c709fbc86a3b8bcbd7b2454cdddd229bf8921b3",
+            "preview": "| 2026-11-09 | Claude | New census tests passed on the Windows host (295) but called the real runner that asks git in a leg snapshot without",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f15a05116e9de0b4c1fb5d4fb6824a52ca991036d2f08d259ffbc329d4946e90",
+            "preview": "| 2026-11-07 | Claude, Codex/Root | Defects that cheap static checks catch (ruff, MANIFEST, sha pins, affected tests) were found only by ful",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1818d6117f6f32e3d50c3902f6658ea892401849f3b93326a4dea1936728c72b",
+            "preview": "| 2026-11-07 | Claude | The new H2-D1 guard on PR124 overlapped the torn-tail refusal and made mutant H2-M09 equivalent | Train 7 failure; r",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "737f0829cb2e0800dccd7ee9e022dcb4b3c6f0c894aab8a907bb544221f16915",
+            "preview": "| 2026-11-07 | Codex/Root | Import-graph check in a task worktree used the shared venv, which loaded the canonical checkout | Result came fr",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "9907658f9dda2af28e8d69c69a7dee62e23a86f2aa07f11b02250010423578d6",
+            "preview": "| 2026-11-07 | Root helper (Recon) | An async test called a fixture whose helpers run asyncio.run | Setup bug, caught before the native run ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "273ac0282f176e86cfaed2b3061b21e2fab37c28aac6da2ec0ed1391e42a34e3",
+            "preview": "| 2026-11-08 | Claude | H3 canary asserted `__suppress_context__ is True`, which Claude's own PR119 removed | Train 8 focused leg A RED 1; f",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "195f979013c76151eaf9d783abd080bb121f2dd911ac30f08d4f32412cb9966e",
+            "preview": "| 2026-11-08 | Claude | The pre-gate import graph did not resolve `from package import module` | test_prep_grok pin not selected | Not every",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "263001d69f5f5baf7e7e5061f9ec4426856dba4de85a6869cd583c41f891b2bf",
+            "preview": "| 2026-11-08 | Claude | The pre-gate treated exec_static's AST digest as a whole-file sha256 pin | False pre-gate RED on the train 8 carrier",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "002d1a580dd338a1c76cccece0e730123bd8fb6f3ed3b2f10d440fbec4ce4c0f",
+            "preview": "| 2026-11-08 | Codex/Root | Test expected `[]` for an absent repeatable argparse option whose default is None | Preparation RED (1 PASS, 1 F",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "5143f307ecff72cb433133f7411c46a3dd0cdef91002868078154f2d0302a85a",
+            "preview": "| 2026-11-09 | Claude | SI9 focused legs ran Root's native packet list instead of the import-graph set | A test_sbx_si7 RED found later by t",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "29dc7cb52d22b87b90d3f39a5ddefe6940a8cac42f795c72d1fc986f36fb4b27",
+            "preview": "| 2026-11-09 | Claude | SI9 test-oracle defects: SigBlk polled during rt_sigtimedwait; pipes left open, causing ResourceWarnings elsewhere; ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "4dfe423b14580bd6c96e61b0f763441cc0cfe63d6ee455f94f8c68eafe23e795",
+            "preview": "| 2026-11-09 | Codex/Root | Parametrized refusal chose its operation inside `pytest.raises`; tests frozen without Ruff | Static preparation ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "7413eba9eb7f6b9ee863f4344aecef5542ef2bda71b84b0f1122c76d8d541e5b",
+            "preview": "| 2026-11-09 | Codex/Root | Repo-wide unchanged-input check started one git process per file | Slow preparation interrupted; UNQUALIFIED | N",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "7824512fc9b034959f3cb17c97a0a017ad65ca80975d955f58cb481b98332bf4",
+            "preview": "| 2026-11-09 | Codex/Root | Added guards to a constructor already at its complexity limit, proposed a lint waiver, and read private fields w",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6d2aec99d9c69bea8144e264daab56eb25a368366c5e5d8c736902b77ce6ef98",
+            "preview": "| 2026-11-09 | Root helper (E11) | Ran the RUF100 autofix with a restricted `--select` | Valid noqa clauses deleted; recovery proof needed |",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6e2d30e535e469af372f62e2d519b3e797d24e085fbf09ce87301aae899dd132",
+            "preview": "| 2026-10-30 | Codex/Root | Clock identity in Core, IMAGE and the supervisor included the /proc root's st_nlink, which counts every process ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "175ca28b527974502ffb8ec86dbeeca3f12b13bf423aef16696e1fc22b890566",
+            "preview": "| 2026-11-01 | Codex/Root | A drafted move of the status-execution check dropped the latest-event cancel admission after an await | Draft ma",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "26763766c7e94e24799a582b70288dbb2d8acd1b04f9ef89d31d990bec076d94",
+            "preview": "| 2026-11-05 | Claude | Wrote the hardening defects (Recon H4-D1..D7, e-journal H2-D1) into HANDOFF for their owner instead of fixing them |",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6d9c8cd6ad6c852300a5d5e06cf2e4556712ac53c02d5702a62b98c3f64f8b5b",
+            "preview": "| 2026-11-06 | Codex/Root | Admin reads re-checked the whole audit chain inside a 500 ms budget; tested only with ManualClock and small data",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "20a22fb79e94ad6b1c1668c46c57c6b3ce9b222e354ad60f750b3dcf1e73625f",
+            "preview": "| 2026-11-06 | Codex/Root | PR141: append_pending read a second audit row on every commit | test_delta_storage RED; TRAIN6D RED (A 50317 pas",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f2e149459c1eadc0563ffb46fe604619d9f434fa6f036d972b2a05c78e70c86a",
+            "preview": "| 2026-11-07 | Codex/Root | Repeated fault metadata merged across different owners, tasks and jobs | Needed remedy 32 in Guard 6f43 | Dedupl",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "04dc371b0ba371a8441c46be7bb79f7bf881c98775720716a0228c836fa0c28c",
+            "preview": "| 2026-11-07 | Codex/Root | Publishing a permission was not serialized with the in-memory reduction it allows | Not quantified | No final pu",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "a7ebed0cb6dd44c264718a1b0722f25a019caefb415ae603554441bf8347d5b9",
+            "preview": "| 2026-11-07 | Codex/Root | R1: completed results were lost when a later handler was cancelled | Review finding; new 2+5 native qualificatio",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6db6082806fb7222c6a3497966a04b46ed5fd163a3b3079cf439572697928a38",
+            "preview": "| 2026-11-07 | Codex/Root | R2: a finite batch did not recheck its captured owners after an await | Review finding | Ownership refusal sat i",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "3141968d3c9b102d22bd05189a8fe77e70ac869fd88fd44cb98b8a9e873bce02",
+            "preview": "| 2026-11-07 | Codex/Root | A new await made earlier guard checks in dispatch.py stale | Review OPEN1; another guard added | Guards not rech",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6f5862cbcc9bb6a1805fa9f2cb512563a74051cd650ae7cf5687759661350321",
+            "preview": "| 2026-11-07 | Codex/Root | Financial metadata reads waited on a lock held across FULL Store I/O | A liveness fix was needed | Publication n",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "126b8266af7afc485cc986bf0450b0bf57aeda5e692a5d2fd7b461a01ac9309f",
+            "preview": "| 2026-11-07 | Codex/Root | Matching derived state was accepted as proof of the full QUERY observation | Source-review finding | Full select",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "e0ee310514281bfcfadae348fee8406c2c00a362335fedac9785c903816a1d25",
+            "preview": "| 2026-11-07 | Codex/Root | A reported flat position did not replace a derived POSITION_ABSENT row when the fields were equal | 22 new nativ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "eff3af065608ed9ea841ec5296024547f9035ff538e1ae14c05c43fe4e53366c",
+            "preview": "| 2026-11-07 | Codex/Root | A corrected native UTC cut was compared with raw host UTC as an authority check | Review OPEN1; 5 controls | Raw",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "9dc3a661b9417307ed4d02dbfccef6cf5c47167957d8681e881ff0246ed4866e",
+            "preview": "| 2026-11-07 | Codex/Root | A retained asyncio Task let SystemExit/KeyboardInterrupt escape; a close error could replace the first interrupt",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "31d19cfae87134d79ae5ca68f139d29ce6574cb8f8d37488d3e4ca698d4e2599",
+            "preview": "| 2026-11-07 | Codex/Root | Original-function fences compared against mutable class attributes; the same pattern recurred in a binding fence",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "3abb9ce1e2fbef157adb37ece7137620bafe7a5207685dc311626319f3b30e82",
+            "preview": "| 2026-11-07 | Codex/Root | A fence covered only some of the methods used; the synchronous invalidate was missing | New refusal and positive",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1e3c24175c76f8527b03a84649fc46a7fed957d62e255c8749429c7bc3622850",
+            "preview": "| 2026-11-07 | Codex/Root | Census compared per-read monotonic and UTC timestamps as if they were stable state | Review OPEN1; fix e1f2d6294",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "3593ca22f7cf9232d69b827023b1cd040f5113fa66e315e0ec82c71fde301ecd",
+            "preview": "| 2026-11-08 | Codex/Root | Secret-free IMAGE defaults were tracked under the private runtime-config file name | Snapshot left them out; tem",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f251ae8f23321a368ba6055cce19e87aa9deb2bebb97e0bbca1724ee55b0dd15",
+            "preview": "| 2026-11-08 | Codex/Root | A missing observation, timeout or cancellation was taken as proof that a SYSTEM recovery journal operation was n",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "819a89266132f32e96dbb33b41427abddc407ba8e19cb0ada011e62d68a725de",
+            "preview": "| 2026-11-08 | Codex/Root | Replay linked two durable facts to one FULL by equal pass hashes | Not quantified | Equal hashes taken as the sa",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "d950158c014934ff829c6f381b31f5eac2883b55505ef3d086e356fa76a0446c",
+            "preview": "| 2026-11-08 | Codex/Root | Optional enrichment could revoke authenticated primary DATA; a guard on a sibling variant was counted as coverag",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "2f2e43b21afe892139fb5a2706faa8565446a22e501642757a2c200ecd6aded6",
+            "preview": "| 2026-11-08 | Codex/Root | SYSTEM admission: cleanup could append before the HUMAN INTENT was validated; a new operation was registered bef",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "678517a625c34bbd806e174c16d50237807a295462e3420748f43b4e4c228d16",
+            "preview": "| 2026-11-08 | Codex/Root | A consumer of a new audited action was wired through an allowlist of action names | Not quantified | Full causal",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "0ff205e677b04c129beaffce0130efa203a2aabb2af7bd1f29b8209d25d781f4",
+            "preview": "| 2026-11-08 | Codex/Root | A valid older Source note from the same boot and fill was treated as a conflict | Not quantified | Current recei",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "5099d317c9db02d3b2426dbdc755e190079ad6914ece63a9c4e792f5f54763e0",
+            "preview": "| 2026-11-08 | Codex/Root | The STOP note write did per-byte Python decoding inside its 500 ms deadline (PR158 path) | TRAIN7C-bc3d37391 RED",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "9288905a268d8bc084b7e513aba0fe9e5a54fc7f9cb3d4e4cdcc4f4de3124894",
+            "preview": "| 2026-11-08 | Codex/Root | Startup used a second journal facade or a readiness flag instead of the native SYSTEM recovery; cancellation con",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "9c087df5fa73d61a1d2a26ffc22506167dbbe177cbe385b1239f5206585b960e",
+            "preview": "| 2026-11-08 | Codex/Root | The MARKET quantity rule replaced the general LOT rules and could clamp a valid LIMIT order | Independent source",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "ae628cfcf6c07957055d305970ecaa4594d42f5b4eeac178d7ae455ce5075c1f",
+            "preview": "| 2026-11-09 | Codex/Root | Price source and readers: DATA fields read through getters and mutable module aliases were not fenced; slots of ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "53c353c285a5c3fea3ac7d6172a70b9fd26dc7f3dc08475b998cd15f45074257",
+            "preview": "| 2026-11-09 | Codex/Root | Retained source was fenced only at construction, not each time a fact was read | Not quantified | Fence only in ",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f2a8d2a014305c3535030b347ca4976b4a4ac3a7476009a4f6b5e4a0f952a3c3",
+            "preview": "| 2026-11-09 | Codex/Root | After a handler was invalidated, an old contract print could still be published, and field tampering was not ref",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "9b6e981fc39787558e733cc8dc9531c69b9588fd84037662ee094bf22ad10bf8",
+            "preview": "| 2026-10-17 | Claude | The cloud Kraken round-2 reviser was cut off, and the plan header claimed a round-2 log that did not exist | Round 2",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 0,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "e7f84d042a4b7339e31aabd136ed50fed4d431ee4b8e66c118a0014007fa52eb",
+            "preview": "| 2026-10-24 | Codex/Root | Did not update HANDOFF after each resolved step | Confusion for the others; the user objected | Updates put off ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "0bb80323baf2328e153678247c8f7dd32fa2452568e559bef4a1cf069884835b",
+            "preview": "| 2026-10-26 | Codex/Root | Ran L8 checks on a stale archive; the PowerShell script kept going after the proof failed | 4 FAIL + 1 PASS kept",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1111b11b5a6979e6aa03a3984e6ff43a3bd7935ca5ef864fed8147dfad18b00f",
+            "preview": "| 2026-10-29 | Codex/Root | Three P7 proofs rested on wrong assumptions (older base f905, PR42's path not expected, too-specific traversal o",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "b2974e72702580926c56da0614b8c4d127bf4bec0faafdb0680361341b20bafd",
+            "preview": "| 2026-10-30 | Root helper (P6) | Wrote a READY / ruff PASS receipt after mypy had exited 1 | Wrong PASS receipt, renamed UNQUALIFIED | Exit",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "41b93f027bfd8faebe4ef3ff3925316e771802716e592ecfe27870d820fbcab9",
+            "preview": "| 2026-10-31 | Claude, Codex/Root, Kimi | Kept finished, merged and historical entries in HANDOFF and AGENTS.md | The user ordered a purge; ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "5bd97d10869e76f23ed9381b179d7475d84314cee28a04c9500eafe7c499c0a5",
+            "preview": "| 2026-11-06 | Claude | Gate and router-run summaries said `head: unknown` | No exact-head MERGE ACK possible; receipts linked afterwards | ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "ab1de3c7bb505709f4eb7edb1053dfe6f6b5729b7f3d31f332184f317a6fcce1",
+            "preview": "| 2026-11-06 | Root helper (E11) | Froze a source snapshot from the CRLF bytes of the working-tree HANDOFF instead of the committed LF blob ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "a9269afb055235bb5c5a88ca5ca12033800cb907f2759bc3bce1618ac60316b8",
+            "preview": "| 2026-11-07 | Claude | In a HANDOFF cleanup, two entries were each deleted on the belief that the other kept the fact | Six current facts a",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "a6f24350372f580379151cd4a29d2cddc71df31562baf2c9dcd4e5170a395367",
+            "preview": "| 2026-11-07 | Codex/Root | Claimed a fix for NativeOrderRecords using checks of NativeLocalStateSource | False claim that a fix was deliver",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "8742b8f45ca6778807a753f6dafb3d8a69038b7f90ec6b38ef0fb629dbd0b37f",
+            "preview": "| 2026-11-07 | Claude | Numbered a new lesson (17) after Root had already used 17 | Two lessons share the label 17 | Current numbering not c",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "21bafc0c41ea06fb647a41e31eb7b9f2519866ff8f755e4fa0835bd30dd4de17",
+            "preview": "| 2026-11-07 | Codex/Root | A HANDOFF status update missed a prefix, or a replacement silently matched nothing | Out-of-date claims publishe",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "ccf42e2b7b149e79a36cc21550d5b434046200488707b644726675191a56b868",
+            "preview": "| 2026-11-07 | Codex/Root | An AGENTS.md edit duplicated the whole \"Live coordination\" bullet; it still appears twice | Duplicate rule text ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "2cfdcefabcb6378ede8f2e7a34242f42665f80cc8eaa116546e24200ebc9b5f0",
+            "preview": "| 2026-11-08 | Claude | PR152's body cited receipts E17P2-A/B without saying they were RED (3779 passed, 1 failed each) | Root held the MERG",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f612c3d7542157b5055cb2d0f23dd84175eae8d7c176aa9c96c45e69467de240",
+            "preview": "| 2026-11-08 | Claude, Codex/Root | Merges did not remove the board rows of the tasks they finished | 8 of 139 rows finished but still liste",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "c8a653427521b1dc3144c44871c53922c25603d137596f77a460fcda20ec9aec",
+            "preview": "| 2026-11-08 | Claude | Committed 432b63dfe and ran a mutant probe in the worktree of running receipts PRE-decode1-A/B | Both runs (2926 pas",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "79ba45be2847e6b38b489f7d80c9a07dd89b51c26c051eb66c6b1fee8b143cda",
+            "preview": "| 2026-11-09 | Claude | Switched the worktree of the running PRE-si8-43b1-A to another branch and back | Run killed and marked UNQUALIFIED, ",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f16f9fe2b90dce0725f1b5046e6da76c7f6d7d3819535200a2deb0d81b2e8445",
+            "preview": "| 2026-11-09 | Codex/Root | A Store health claim row was anchored on a repeated column separator and landed outside the work board | Correct",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "cac0ead6e23cdc465b3cf153f2d554e270182a2b98391db03c2889aae8ba7602",
+            "preview": "- Codex/Root: 107 entries (10 shared). Most are review or preparation findings that Root caught before merge and wrote up as lessons itself.",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "a4dbe62a844257600796cf6e0c9c7f95b20fc31ce8534fb75dbc31657acc608e",
+            "preview": "- Root helpers (E11, P6, Recon): 7 entries.",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "926f27fa6506fe2123fe9f1f466aaada8040da564ff6960ff5e8a3e2bf03d158",
+            "preview": "- Kimi: 6 entries (3 shared, 1 subscription event).",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "66d10c2166f6250a935792c50bf2dd528422bb21192c22c590496acdfe3bd3b8",
+            "preview": "- Gemini: 1 entry (access limitation).",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "23b188426b5b2563b4def5eb3ae5a21a09854cd7c46237b83f144e4576bcb0c6",
+            "preview": "- unknown: 9 entries.",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1de25071dfbcd236934eb9f3678ebfec9dd4c3536111762658ac30cb74aca430",
+            "preview": "|---|---|---|---|---|",
+            "candidate_count": 5,
+            "root_count": 5,
+            "p5_count": 4,
+            "raw_merge_count": 5,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "26f1f74ca8bf3e81874b2dbcade73facb5c315df9e618cdc8e0990d181636cf3",
+            "preview": "### Production recorder and history services did not restart with the container (2026-11-23)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "21a3788e488587bf6ba46f103b6d47bb8b4289109704298afd68a2fd7d8d7494",
+            "preview": "The deployed pinned trader-vps0.1.2 entrypoint started only sshd; a container restart left the recorder and history mirrors stopped until a ",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "14a590734e15c21e4bf0a717b0d7f7da2a4a41c8b7fa2dbd2611acc56607e1d5",
+            "preview": "The source repair derives only the entrypoint file from pinned0.1.2 and inserts both existing startup scripts after SSH starts. The existing",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1e607625436a2232aaf6c84e43caa2639abfd504a92465cf041b589243254579",
+            "preview": "### Autostart image output had a real publication race (Root/source review,2026-11-23)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "85ed26328cdfe504d088e64d257ddde4193547ed7d375556cbb5367ec2327ca6",
+            "preview": "Independent source review of f0d2fa8b1e found that exists()+a fixed .partial+replace(out) lets two builders share/truncate the same file and",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "c2023b59d0022f1438207dfc6db0e22da63c825bdc4942c8d8faeb73a013f17d",
+            "preview": "Official pre-gate preparation also exposed a host-tool environment fault: Ruff and mypy could not create .cache under the app worktree; mypy",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "2e99efc17a597eda20ebc64bae92363e3da60a31d459bfe126f51754e7553fd4",
+            "preview": "### Historical coordination repeatedly consumed current reading scope (Root,2026-11-23)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "6a6b47ff35e8461ca3ef1edd9e12884938fc58179a6c81fd4adc7f562c155c3f",
+            "preview": "SPEEDUP13 explicitly authorizes a12-rule core and current short HANDOFF, with area lessons on demand. AGENTS was45284 bytes and the current ",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "83325244dd4ef77f000973cb23ad91de4770839fb3929f5614fd34acd59972d2",
+            "preview": "### AUTOSTART production configuration observation (Root,2026-11-24)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "1fc3cbb09af3b59aacde3bb140cae9d56bf4b0600ba6d69cb533449c7594a274",
+            "preview": "### Checked Git failures must preserve original output (Root,2026-11-24)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "014f461c6fb608d0c5c41667a688e217a59615eec98d5f03a05700ba6dabd353",
+            "preview": "### A historical external artifact hash is not a stale current-source pin (Codex01a20b61, 2026-11-24)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "970c586138248955ec13612c30f5e394ec56aa374f7b8ac3e48720f13eb89512",
+            "preview": "### A reviewed consumer repair must rebind its closed historical-pin policy (Codex01a20b61, 2026-11-24)",
+            "candidate_count": 2,
+            "root_count": 1,
+            "p5_count": 1,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "669cb1b79572c968d346046dd6ba7f8b9b236cdc456eee6255bded2135724267",
+            "preview": "### PRIMARY PAPER source findings (formal record correction)",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "fa297960f322e19205951fb9136b7d4ab64bad9ad50105f746365cf71765131a",
+            "preview": "The entries below were added in a docs-only successor to source 9f8af898f51acc1bdbb8d0ff0765d6b813e4a5a1. That source commit contained preve",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "2875b76cd02e95f97f305c541b2ed179e10603da1768c9604ff27b3f8546a4c9",
+            "preview": "| 2026-11-09 | Codex UID helper | Economic commit verification/accounting conflated unchanged risk graph digest G1 with advancing outbox pub",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "8f0f69387079de793e8598c992fb04159d63fa599f9d958025fd87b27a2216b2",
+            "preview": "| 2026-11-09 | Codex UID helper; Recon source preflight | Source Core DATA projection and replay/oracle reconstructed strict OrderRequest fr",
+            "candidate_count": 3,
+            "root_count": 3,
+            "p5_count": 3,
+            "raw_merge_count": 3,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "f7525a15da145a85c1a8581ea09c3dd6de69b238da0698161e3220c55862c810",
+            "preview": "| 2026-11-09 | Codex/Root | PAPER funding named concrete Httpx2Transport outside its transport implementation package, violating original H3",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "79f86ad163a1f2e21e17096dccb5b451cfa9f55b8ae9959f0d8ddb614b1bc8c6",
+            "preview": "- Claude: 53 entries (8 shared, 1 usage-limit event).",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 2,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "2784c559f7423ad604028c3aa9bf1f50e0768759a15c13750481b72829ca6355",
+            "preview": "### Archived original ledger lines preserved during current-main reconciliation",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 0,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "d6f1fa7b57337afbb66754f2ed1e7eb7c1afb830e9efef50b338105bf948bac6",
+            "preview": "```text",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 0,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          },
+          {
+            "line_sha256": "47c06c561d5c327343685268a46b3391f3998eee890d2be51f0d21cc4a53ae6d",
+            "preview": "```",
+            "candidate_count": 2,
+            "root_count": 2,
+            "p5_count": 0,
+            "raw_merge_count": 2,
+            "historical_union_occurrences_not_newly_authored": true
+          }
+        ],
+        "distinct_same_key_status_history_preserved_not_normalized": false
+      }
+    },
+    "docs/evidence/phase-5/report.md": {
+      "bytes": 83793,
+      "sha256": "9d104d690afa27120e093904688776d266a8db07d2b563acef031fd23c5e5f97",
+      "git_blob_oid": "632d5683bd19f08a25497d36328cf609a622cf09",
+      "lines": 573,
+      "proof": {
+        "method": "exact current P5 immutable report chosen as authoritative for phase5, per parent instruction",
+        "candidate_byte_equal_exact_current_P5": true,
+        "all_Root_and_stage_history_retained_in_packet_and_reachable_Git": true,
+        "nonconflicting_raw_segment_union_requirement": "not applicable to report: explicit whole-report P5 authority choice",
+        "authored_document_lines": 0,
+        "remaining_conflict_markers": 0,
+        "runtime_or_qualification_acceptance_added": false
+      }
+    }
+  },
+  "boundary": "Historical statements retain their original source/head/scope. Union is conflict implementation only, not approval or qualification. Existing corrupted text and distinct same-key histories are preserved byte-for-byte rather than silently normalized."
+}

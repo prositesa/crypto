@@ -1,0 +1,12 @@
+plan: repo/scripts/public_liquidation_recorder.py -> trader@172.31.0.2:/data/recorder/public_liquidation_recorder.py (0644)
+plan: repo/deploy/router/start-public-market.sh -> trader@172.31.0.2:/data/recorder/start-public-market.sh (0755)
+plan: repo/scripts/public_market_history.py -> trader@172.31.0.2:/data/recorder/public_market_history.py (0644)
+public_liquidation_recorder: deployed to /data/recorder/public_liquidation_recorder.py
+start_public_market: deployed to /data/recorder/start-public-market.sh
+public_market_history: deployed to /data/recorder/public_market_history.py
+sync win-naji: main at 5a45ee28
+code: integrated nothing; pushed nothing; wip 3; backup 134
+state: up 167, down 0, conflicts 0, skipped 52314
+router: reachable, drift 5 files
+skipped: 33446 excluded suffix, 9663 possible secret (private key), 7748 possible secret (secret assignment), 914 excluded directory, 475 secret name, 29 extracted archive copy, 15 unsafe name, 10 too large, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key), 1 ChangedWhileReadingError
+refused 143190 local deletions (more than 100); run sync --allow-deletions to propagate them

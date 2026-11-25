@@ -1,0 +1,56 @@
+{
+  "qualifying_result": "RED_PRESERVED",
+  "head": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "base": "8f9a7780b2d09bc7bad648e8a878ffe777fed10e",
+  "scope_paths": [
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_admin_account_rules.py",
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/brain/test_cycle_runtime.py",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+    "tests/unit/dash/test_core.py",
+    "tests/unit/service/test_brain_account_production.py",
+    "tests/unit/service/test_brain_account_status.py",
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py",
+    "tests/unit/service/test_brain_current_status.py",
+    "tests/unit/service/test_brain_installation_refresh.py",
+    "tests/unit/service/test_brain_portal_view.py",
+    "tests/unit/service/test_server.py",
+    "tests/unit/service/test_server_admin.py"
+  ],
+  "archive_sha256": "4306e398e8c723b897d163bbba3a4809a1abc69717db0caa546975aa5303c1c9",
+  "archive_CRC_unique_members": 12,
+  "original_receipt_bytes_identity_and_freeze_absence": true,
+  "outcomes": {
+    "failed": 1,
+    "passed": 501
+  },
+  "failure": {
+    "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+    "kind": "failed",
+    "fingerprint": "10a3f92d4da2e7839beb1c296e7a2da8ad107e59b27280e2170549f99f95044a",
+    "lines": [
+      "E   AssertionError: assert {'trader_domain/brain_records.py', 'trader/sys/service/brain_account_context.py', 'trader/agent/brain/accounts.py', 'trader/agent/brain/health.py', 'trader/sys/service/brain_account_operation.py', 'trader/sys/service/brain_admin.py'} == {'trader_domain/brain_records.py', 'trader/sys/service/brain_account_context.py', 'trader/agent/brain/accounts.py', 'trader/sys/service/",
+      "E",
+      "E     Extra items in the left set:",
+      "E     'trader/agent/brain/health.py'",
+      "E",
+      "E     Full diff:",
+      "E       {",
+      "E           'trader/agent/brain/accounts.py',",
+      "E     +     'trader/agent/brain/health.py',",
+      "E           'trader/sys/service/brain_account_context.py',",
+      "E           'trader/sys/service/brain_account_operation.py',",
+      "E           'trader/sys/service/brain_admin.py',",
+      "E           'trader_domain/brain_records.py',",
+      "E       }"
+    ]
+  },
+  "pytest_step_seconds": 258.3,
+  "next": "R11 one-reader expected-set repair CACHE only, owner permission required; no native or knownbad repeat"
+}

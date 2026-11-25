@@ -1,0 +1,23 @@
+{
+  "mode": "read-only contract triage; no source changes, product tests, restart or deployment",
+  "deployed_source_sha256": "5be9ab3e41f434c5e4db5e6a137683e984b17dc37441ee97a42bc971a11699ab",
+  "observed_artifact": "okx-margin-observed.json",
+  "observed_artifact_sha256": "8dafe3c2bdb98723ffea4b4594be41e4db049f0e7020057a35598126bcdf1153",
+  "observed_market_timestamp_ms": 1795572039158,
+  "observed_receive_timestamp_ms": 1795572041634,
+  "observed_instrument": "EIGEN-USDT",
+  "observed_product": "MARGIN",
+  "observed_currency": "",
+  "observed_size": "1.071",
+  "primary_contract_url": "https://www.okx.com/docs-v5/en/#public-data-websocket-liquidation-orders-channel",
+  "primary_contract_facts": [
+    "ccy is typed String and described as liquidation currency applicable to MARGIN",
+    "the liquidation response table does not state a non-empty requirement for ccy",
+    "sz is base-currency quantity for MARGIN; bkPx is applicable only to FUTURES/SWAP",
+    "published liquidation feed is not all OKX liquidations and source times need not be ordered"
+  ],
+  "source_predicate": "MARGIN rejects ccy unless isinstance(ccy,str) and bool(ccy)",
+  "conclusion": "Actual public event has documented String ccy type with unavailable empty metadata. The documented contract supplies no non-empty guarantee; source added a stronger constraint. Empty ccy alone does not establish malformed liquidation data.",
+  "narrow_recommendation": "Keep ccy as published, including empty String, and keep String-type validation plus positive MARGIN size, valid timestamp and every other external-field control. Do not invent currency from instrument text. Require actual observed-shape causal regression and normal review/qualification before any repair deployment.",
+  "scope_limit": "No claim that every malformed or missing currency field is valid; only the observed empty String conflicts with the extra non-empty predicate. No product or production mutation performed."
+}

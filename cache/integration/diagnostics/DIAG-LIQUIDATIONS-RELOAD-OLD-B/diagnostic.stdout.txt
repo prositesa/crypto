@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes tests/unit/scaffold/test_public_market_startup.py::test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x73d0371ed2b0>
+
+    def test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        workers.start()
+        original = workers.ready()
+        collector = next(row for row in original if row["mode"] == "liquidations")
+        old_worker = os.pidfd_open(collector["pid"])
+        try:
+            result = workers.restart("liquidations")
+>           assert result.returncode == 0, result.stderr
+E           AssertionError: public-market startup: restart supports only archive with its worker PID
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'liquidations', '94'], returncode=1, stdout='', stderr='public-market startup: restart supports only archive with its worker PID\n').returncode
+
+tests/unit/scaffold/test_public_market_startup.py:691: AssertionError
+_ test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x73d036ebf4d0>
+
+    def test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        workers.foreground("liquidations")
+        original = workers.ready(frozenset({"liquidations"}))[0]
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            requests = [
+                executor.submit(workers.restart, "liquidations", original["pid"]) for _ in range(2)
+            ]
+            results = [request.result(timeout=WAIT_S) for request in requests]
+        assert all(result.returncode in {0, 1} for result in results), [
+            (result.stdout, result.stderr) for result in results
+        ]
+>       assert any(result.returncode == 0 and "worker retired" in result.stdout for result in results)
+E       assert False
+E        +  where False = any(<generator object test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor.<locals>.<genexpr> at 0x73d038527ed0>)
+
+tests/unit/scaffold/test_public_market_startup.py:732: AssertionError
+_ test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock _
+
+workers = <tests.unit.scaffold.test_public_market_startup.Workers object at 0x73d036dd0190>
+
+    def test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock(
+        workers: Workers,
+    ) -> None:
+        workers.install()
+        lock = workers.data / "tape/public-market/.liquidations.lock"
+        lock.parent.mkdir(parents=True)
+        with foreign_history_holder(lock) as (foreign, foreign_fd):
+            assert foreign.stdout is not None
+            assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+            assert foreign.stdout.readline() == "held\n"
+            workers.foreground("liquidations")
+            workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
+            result = workers.restart("liquidations", foreign.pid)
+            assert result.returncode == 1
+>           assert "refused" in result.stderr
+E           AssertionError: assert 'refused' in 'public-market startup: restart supports only archive with its worker PID\n'
+E            +  where 'public-market startup: restart supports only archive with its worker PID\n' = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'liquidations', '144'], returncode=1, stdout='', stderr='public-market startup: restart supports only archive with its worker PID\n').stderr
+
+tests/unit/scaffold/test_public_market_startup.py:879: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor
+FAILED tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock
+3 failed in 0.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T02:10:38.546042+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67796, "steps": {"snapshot": {"exit": 0, "seconds": 71.9, "tail": "{\"files\": 2522, \"directories\": 205, \"skipped\": 0}", "files": 2522, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes", "kind": "failed", "fingerprint": "c88bd0b083016f3338071088cf4816f033712846cdd313247e56738b749604f8", "lines": ["E           AssertionError: public-market startup: restart supports only archive with its worker PID", "E", "E           assert 1 == 0", "E            +  where 1 = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'liquidations', '94'], returncode=1, stdout='', stderr='public-market startup: restart supports only archive with its worker PID\\n').returncode"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor", "kind": "failed", "fingerprint": "2d67e163cbd8cc383a40e7b6ea42b9c0db65622cd1edc54a1389b0c427d78282", "lines": ["E       assert False", "E        +  where False = any(<generator object test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock", "kind": "failed", "fingerprint": "deb514ff6bc2eec13a4a63d344eb0ac07d2ab1526717c5f7159650aee6083390", "lines": ["E           AssertionError: assert 'refused' in 'public-market startup: restart supports only archive with its worker PID\\n'", "E            +  where 'public-market startup: restart supports only archive with its worker PID\\n' = CompletedProcess(args=['/bin/sh', '/work/deploy/router/start-public-market.sh', 'restart', 'liquidations', '144'], returncode=1, stdout='', stderr='public-market startup: restart supports only archive with its worker PID\\n').stderr"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_concurrent_liquidations_restarts_keep_one_collector_under_original_supervisor
+  - failed: tests/unit/scaffold/test_public_market_startup.py::test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock
+RED DIAG-LIQUIDATIONS-RELOAD-OLD-B: pytest-B: 5 finding(s)

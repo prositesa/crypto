@@ -2,7 +2,8 @@
 
 The loopback exchange peer supplies synthetic market DATA. P4, records/engine,
 Source, kernel boot, NativeWork, Writer transaction, markers and debt are the
-original producers. Observation changes no original callable or registry.
+original producers. Delivery holds delegate original operations; no native DATA
+or registry is seeded.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import inspect
 import sys
 import textwrap
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from threading import Event
 from types import CodeType
 from typing import TYPE_CHECKING, cast
@@ -21,6 +22,9 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from pydantic import TypeAdapter
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service import native_paper_market_peer as market_peer
+from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
@@ -32,10 +36,11 @@ from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
 from trader.store.repos.paper import PaperRepository
 from trader.sys.service import paper_financial_source as source_module
+from trader.sys.service import paper_protection_source as defining_reads
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_machine import OrderRecord, OrderState
+from trader_domain.exec_machine import EffectKind, OrderRecord, OrderState
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import (
     ReservationEvent,
@@ -51,9 +56,14 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from trader.execution.engine import ExecEngine
+    from trader.store import connection
     from trader_domain.clock import Clock
+    from trader_domain.paper_ports import PaperSaved
+    from trader_domain.venue_models import VenueOrder, VenueResult
+    from trader_domain.venues import InstrumentKey
 
 initial_inputs = system_cases.initial_inputs
+crossing_peer = market_peer.crossing_peer
 __all__ = ["initial_inputs"]
 
 
@@ -639,3 +649,322 @@ def test_genuine_query_private_registry_keeps_debt_until_original_physical_reap(
 def test_financial_wire_literals_are_independently_pinned() -> None:
     """Keep financial fixture and verdict oracles independent of subject constants."""
     assert RiskBook.PAPER.value == "PAPER"
+
+
+@pytest.fixture
+def delivery_inputs(initial_inputs: InitialInputs) -> InitialInputs:
+    # Original audited gate inputs are prepared OFF LOOP; the protection cap stays unchanged.
+    return system_cases._functional_system_source_error_inputs(initial_inputs)
+
+
+@dataclass
+class _DeliveryGate:
+    entered: asyncio.Event = field(default_factory=asyncio.Event)
+    release: asyncio.Event = field(default_factory=asyncio.Event)
+    joining: asyncio.Event = field(default_factory=asyncio.Event)
+    life: source_module._PrimaryLifecycle | None = None
+    loan: source_module._PrimaryReadLoan | None = None
+    arguments: tuple[source_module._PrimaryCompletion, DispatchKey, str] | None = None
+
+    async def hold(
+        self,
+        life: source_module._PrimaryLifecycle,
+        loan: source_module._PrimaryReadLoan | None = None,
+    ) -> None:
+        self.life, self.loan = life, loan
+        self.entered.set()
+        await self.release.wait()
+
+
+@contextmanager
+def _hold_delivery(
+    actual: system_cases._ActualSettingChain, monkeypatch: pytest.MonkeyPatch, point: str
+) -> Iterator[_DeliveryGate]:
+    source = actual.original.active.case.financial
+    _origin, binding = source_module._economic_bound(source)
+    startup, s9 = binding.primary, binding.s9_started
+    gate = _DeliveryGate()
+    factory, bridge = (
+        source._primary_delivery_query_stage,
+        source._verify_protected_primary_delivery,
+    )
+    opener, join = source._open_primary_stage_owned, source._join_primary_query_lifecycle
+    read = defining_reads.ProtectionReads.order_by_client_id
+
+    def opened(
+        completed: source_module._PrimaryCompletion,
+    ) -> tuple[source_module._PrimaryLifecycle, source_module._RuntimeBinding]:
+        life, actual_binding = factory(completed)
+        assert actual_binding.primary is startup
+        assert actual_binding.s9_started is s9
+        with pytest.raises(
+            source_module.NativePaperFinancialUnavailableError,
+            match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
+        ):
+            source._primary_admit_s9()
+        assert actual_binding.s9_started is s9
+        return life, actual_binding
+
+    async def observed(
+        completed: source_module._PrimaryCompletion, key: DispatchKey, publication: str
+    ) -> None:
+        gate.arguments = completed, key, publication
+        await bridge(completed, key, publication)
+
+    async def held_open(
+        life: source_module._PrimaryLifecycle, ready: asyncio.Event
+    ) -> source_module._EconomicOutcome:
+        if point == "opener" and binding.delivery_primary is life:
+            await gate.hold(life)
+        return await opener(life, ready)
+
+    async def held_read(
+        reads: defining_reads.ProtectionReads,
+        key: InstrumentKey,
+        client_id: str,
+        *,
+        deadline_ns: int,
+    ) -> VenueResult[VenueOrder]:
+        scope = reads._binding
+        if (
+            point == "read"
+            and isinstance(scope, defining_reads._ReceiverQuery)
+            and scope.source is source
+        ):
+            loan, held = source._require_primary_read_loan(scope.loan)
+            if binding.delivery_primary is held.lifecycle:
+                await gate.hold(held.lifecycle, loan)
+        return await read(reads, key, client_id, deadline_ns=deadline_ns)
+
+    async def joined(life: source_module._PrimaryLifecycle) -> None:
+        if life is gate.life:
+            gate.joining.set()
+        await join(life)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(source, "_primary_delivery_query_stage", opened)
+        patch.setattr(source, "_verify_protected_primary_delivery", observed)
+        patch.setattr(source, "_open_primary_stage_owned", held_open)
+        patch.setattr(source, "_join_primary_query_lifecycle", joined)
+        patch.setattr(defining_reads.ProtectionReads, "order_by_client_id", held_read)
+        try:
+            yield gate
+        finally:
+            gate.release.set()
+
+
+@dataclass
+class _RunningDelivery:
+    actual: system_cases._ActualSettingChain
+    gate: _DeliveryGate
+    task: asyncio.Task[PaperSaved]
+    binding: source_module._RuntimeBinding
+    startup: source_module._PrimaryLifecycle | None
+    s9: source_module.PaperPrimaryStageTerminal | None
+    cursor: tuple[int, int] | None
+
+    async def finish(self) -> PaperSaved | BaseException:
+        self.gate.release.set()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            result = await asyncio.gather(asyncio.shield(self.task), return_exceptions=True)
+        return result[0]
+
+
+async def _delivery_cursor(actual: system_cases._ActualSettingChain) -> tuple[int, int] | None:
+    case = actual.original.active.case
+    scope = actual.original.plans._owned().venue.scope
+    return await case.paper.owner.run(lambda _writer: case.paper.cursor(scope))
+
+
+async def _delivery_debts(
+    actual: system_cases._ActualSettingChain,
+) -> tuple[native_paper.PaperPrimaryEffectDebt, ...]:
+    case = actual.original.active.case
+    deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+    def read(
+        writer: connection.WriterConnection,
+    ) -> tuple[native_paper.PaperPrimaryEffectDebt, ...]:
+        journal, current = case.paper._risk, case.paper._risk_publication
+        assert journal is not None
+        assert current is not None
+        with writer.read_budget(case.paper._primary_read_check(writer, deadline)):
+            return journal.primary_effects_pending(writer, current)
+
+    return await case.paper.owner.run(read)
+
+
+@asynccontextmanager
+async def _running_delivery(
+    inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    peer: market_peer._CrossingPeer,
+    point: str,
+) -> AsyncIterator[_RunningDelivery]:
+    async with market_cases._actual_primary(inputs, monkeypatch, observe_cost=False) as actual:
+        case = actual.original.active.case
+        await market_peer._cross_for_next_market(actual, peer)
+        case.runtime.require_native_protection()
+        _origin, binding = source_module._economic_bound(case.financial)
+        startup, s9, cursor = binding.primary, binding.s9_started, await _delivery_cursor(actual)
+        with _hold_delivery(actual, monkeypatch, point) as gate:
+            task = asyncio.create_task(
+                case.financial.refresh_market(
+                    case.runtime, deadline_ns=market_cases._deadline(actual)
+                )
+            )
+            running = _RunningDelivery(actual, gate, task, binding, startup, s9, cursor)
+            try:
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await gate.entered.wait()
+                yield running
+            finally:
+                await running.finish()
+
+
+def _assert_delivery_reaped(life: source_module._PrimaryLifecycle) -> None:
+    assert not life.tasks
+    assert all(key.loan is None and key.capture is None for key in life.keys.values())
+    assert all(not key.resources_started or key.resources_closed for key in life.keys.values())
+
+
+async def _delivery_ready_case(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, peer: market_peer._CrossingPeer
+) -> None:
+    async with _running_delivery(inputs, monkeypatch, peer, "opener") as run:
+        life = run.gate.life
+        assert life is not None
+        assert run.binding.delivery_primary is life
+        assert not life.revoked
+        result = await run.finish()
+        assert not isinstance(result, BaseException), result
+        assert life.state == "READY"
+        _assert_delivery_reaped(life)
+        _origin, binding = source_module._economic_bound(run.actual.original.active.case.financial)
+        assert binding.delivery_primary is None
+        assert binding.primary is run.startup
+        assert binding.s9_started is run.s9
+
+
+def test_active_delivery_ready_retires_without_supplying_startup_or_s9(
+    delivery_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    asyncio.run(_delivery_ready_case(delivery_inputs, monkeypatch, crossing_peer))
+
+
+async def _delivery_busy_case(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, peer: market_peer._CrossingPeer
+) -> None:
+    async with _running_delivery(inputs, monkeypatch, peer, "read") as run:
+        source = run.actual.original.active.case.financial
+        life, loan, args = run.gate.life, run.gate.loan, run.gate.arguments
+        assert life is not None
+        assert loan is not None
+        assert args is not None
+        receiver = source_module.NativePaperPrimaryReceiver(run.actual.original.active.case.runtime)
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            with pytest.raises(
+                source_module.NativePaperFinancialUnavailableError,
+                match=r"^PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED$",
+            ):
+                await receiver.open(deadline_ns=market_cases._deadline(run.actual))
+            with pytest.raises(
+                source_module.NativePaperFinancialUnavailableError,
+                match=r"^PAPER_PRIMARY_RETAINED_DELIVERY_TASK_REQUIRED$",
+            ):
+                await source._verify_protected_primary_delivery(*args)
+        assert not life.revoked
+        assert not run.gate.joining.is_set()
+        assert not run.task.done()
+        assert any(key.loan is loan for key in life.keys.values())
+        assert run.binding.delivery_primary is life
+        assert run.binding.primary is run.startup
+        assert run.binding.s9_started is run.s9
+        result = await run.finish()
+        assert not isinstance(result, BaseException), result
+        _assert_delivery_reaped(life)
+
+
+def test_busy_delivery_admission_preserves_the_other_actual_read_loan(
+    delivery_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    asyncio.run(_delivery_busy_case(delivery_inputs, monkeypatch, crossing_peer))
+
+
+async def _delivery_cancel_case(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, peer: market_peer._CrossingPeer
+) -> None:
+    async with _running_delivery(inputs, monkeypatch, peer, "opener") as run:
+        life = run.gate.life
+        assert life is not None
+        life.caller.cancel()
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await run.gate.joining.wait()
+        assert not life.caller.done()
+        assert not run.task.done()
+        assert run.binding.delivery_primary is life
+        result = await run.finish()
+        assert isinstance(result, asyncio.CancelledError)
+        assert life.state == "FAULTED"
+        assert life.revoked
+        _assert_delivery_reaped(life)
+        assert run.binding.delivery_primary is life
+        assert await _delivery_cursor(run.actual) == run.cursor
+        debts = await _delivery_debts(run.actual)
+        assert any(
+            effect.kind is EffectKind.PROTECT_FILL for debt in debts for effect in debt.effects
+        )
+
+
+def test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt(
+    delivery_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    asyncio.run(_delivery_cancel_case(delivery_inputs, monkeypatch, crossing_peer))
+
+
+async def _delivery_close_case(
+    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, peer: market_peer._CrossingPeer
+) -> None:
+    async with _running_delivery(inputs, monkeypatch, peer, "read") as run:
+        source = run.actual.original.active.case.financial
+        life, loan = run.gate.life, run.gate.loan
+        assert life is not None
+        assert loan is not None
+        source.close()
+        quiesce = asyncio.create_task(source.quiesce_economic())
+        try:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await run.gate.joining.wait()
+            assert not quiesce.done()
+            assert not run.task.done()
+            assert any(key.loan is loan for key in life.keys.values())
+            assert life.revoked
+            result = await run.finish()
+            assert isinstance(result, source_module.NativePaperFinancialUnavailableError), result
+            assert result.args == ("PAPER_FINANCIAL_SOURCE_CLOSED",)
+        finally:
+            run.gate.release.set()
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await asyncio.shield(quiesce)
+        assert life.state == "FAULTED"
+        _assert_delivery_reaped(life)
+        assert run.binding.delivery_primary is life
+        assert await _delivery_cursor(run.actual) == run.cursor
+        debts = await _delivery_debts(run.actual)
+        assert any(
+            effect.kind is EffectKind.PROTECT_FILL for debt in debts for effect in debt.effects
+        )
+
+
+def test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt(
+    delivery_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    asyncio.run(_delivery_close_case(delivery_inputs, monkeypatch, crossing_peer))

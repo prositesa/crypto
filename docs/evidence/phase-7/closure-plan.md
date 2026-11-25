@@ -109,8 +109,10 @@ tool-selected delta; an unchanged input does not receive another historical proo
    the same2 properties passed34.14s (account26.99s, runner0.19s); original
    validation/journal/fsync/examples/coverage remain. Delivery03b2/parent1b448
    bind the clean result and cleanup. The approximately3s target remains unmet;
-   random traces/load are not controlled. The causal cost pair is NEVER-MERGE;
-   durable bootstrap reuse is still CACHE-only. Real900s
+   random traces/load are not controlled. The NEVER-MERGE causal pair is done:
+   fixed2PASS and exact cost mutant2 intended count3vs1 failures after close,
+   delivery71a9/parent e588; official RED stays preserved and owned temporary
+   worktrees are removed. Durable bootstrap reuse is still CACHE-only. Real900s
    TTL source proposalb5f10085/parent4775133f was explicitly released and
    contextually adopted at actual24aff872 from5f after claim/sync. Actual
    static30/TOML is GREEN, delta8/other23 held, deliveryac06/ZIP8b9e/parentae4c

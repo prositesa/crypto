@@ -120,8 +120,15 @@ The unprofiled Linux diagnostic passed2 in34.14s: account call26.99s, runner
 call0.19s and account setup0.11s. Archive `b08df813`, delivery `03b2abd3`, ZIP
 `716f85a0`/27 members and parent `1b448568` verify the result, source and owned
 cleanup. The old54.10s baseline remains; random traces and load are not controlled,
-and about3s remains NOT MET. A separate NEVER-MERGE causal cost control/mutant
-is running; no kill is yet claimed. Durable bootstrap reuse is a CACHE proposal
+and about3s remains NOT MET. The separate NEVER-MERGE causal control passed2
+on `c6129b6a`; its exact one-line repeated-construction mutant `9b62a846` failed
+both cases only at the post-cleanup count assertion,3 versus1. All preceding
+accepted-write, strict-value, journal and close assertions passed; the fixed
+control also proves factory restoration. Delivery `71a9e44d`, ZIP `d123d706`/55
+members and parent `e588e25b` verify the original archives `425a5713`/`54feacf3`.
+The mutant's official RED/pass-floor findings remain RED. Both temporary
+NEVER-MERGE worktrees are removed; source refs and all evidence remain.
+Durable bootstrap reuse is a CACHE proposal
 and has no shared-fixture lease or later runtime evidence.
 
 Current independent runtime evidence on exact

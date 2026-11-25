@@ -2499,3 +2499,8 @@ A cost-instrumented native fill reached its5s horizon while the same product pas
 ### 2026-11-25 — Retire completed diagnostic cost hooks from acceptance cases
 
 The temporary native protection collector wrapped clocks, retained jobs, Writer/replay/decoder calls, monitors and report buffers while judging the original5s subject. Its measured overhead was explicitly NOT_ISOLATED. Preserve the entire old file/patches/raw results, then return acceptance to the original actual path: keep two simple original-forwarding plan/submit hooks only for the existing normal-stop/no-emergency and exact durable-wire assertions. Retain all four functional helper/test definitions and fixture aliases byte-for-byte, real pre-await committed-machine/origin DATA, original arguments/results/errors and all product/5s controls. The official frozen pre-gate and original real x86/native cases, rather than a new mirror test or guessed timer adjustment, validate this cleanup.
+
+
+### 2026-11-25 — Derive reported durations instead of entering remembered values
+
+The bare native status recorded98.04s without reading pytest's own line. The preserved actual stdout says1failed in97.88s; the official runner step is separately102.3s. Correct the status and retain its prior commit plus a source-hash-bound erratum. The receipt workflow now writes terminal-timing.json directly from the exact bounded pytest summary line and original step metadata, otherwise UNKNOWN_NOT_INFERRED; the extractor derives observation counts from canonical list lengths. Status generation uses these observed values rather than extrapolating another run's timing or a filtered span list. Original receipt/result/source identity and all outcomes remain unchanged.

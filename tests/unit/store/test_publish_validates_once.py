@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.store import test_e4_paper as cases
-from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent, PaperRiskRepository
+from trader.store.repos.paper_risk import PaperRiskEvent, PaperRiskRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 
 if TYPE_CHECKING:
@@ -65,7 +65,7 @@ def test_publish_pending_validates_the_given_event_once(
         raw = text.encode("ascii")
         assert raw == expected
         assert digest == sha256(raw).hexdigest()
-        assert kind == PAPER_RISK_EVENT_KIND
+        assert kind == "PAPER_RISK_PUBLICATION_V2"
         assert writer.query(
             "SELECT action,payload_json FROM audit_log WHERE seq=?", (audit_sequence,)
         ) == [("PAPER_RISK_PUBLICATION", text)]

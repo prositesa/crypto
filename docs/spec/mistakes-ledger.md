@@ -2509,3 +2509,8 @@ The bare native status recorded98.04s without reading pytest's own line. The pre
 ### 2026-11-25 — Reuse the exact validation result instead of decoding it again
 
 Actual native JOURNAL publication cost.359105s/.334153CPU included a source-proven repeated strict parse: to_bytes already validates self JSON, then canonicalizes that checked model; publish_pending immediately parsed the same canonical bytes again. A shared private encoder returns both those original bytes and their original checked DATA model. Public codec output/strict validation and every later actual DB/CAS/current/economic/graph/audit/risk/read-budget/FULL/recovery check remain. No unvalidated construction, global cache, tolerance or authority reuse. The old AST test misleadingly called two validations once and demanded both; replace it with genuine original sameWriter rollback/commit/restore/audit/outbox/canonical/invalid-input behavior, with validation counts only supplementary after those checks. Scoped method cost is not isolated savings; current-source native acceptance remains required.
+
+
+### 2026-11-25 — Pin the actual wire oracle independently of its subject
+
+The genuine publisher regression compared its durable kind with PAPER_RISK_EVENT_KIND imported from the implementation. A wrong simultaneous subject change could satisfy that oracle. The existing automated pre-gate correctly refused it before runtime (archive4d2a876a). Read the actual declared protocol value and pin PAPER_RISK_PUBLICATION_V2 literally in the behavioral test; retain all real audit/outbox/rollback/recovery/strict-input checks and supplementary validation counts. Product code is unchanged. Use the shared self-oracle guard on the changed frozen tree, not a mirror of implementation constants.

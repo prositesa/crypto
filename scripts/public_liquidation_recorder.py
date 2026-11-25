@@ -587,6 +587,17 @@ async def stream(
         backoff = min(MAX_BACKOFF_S, backoff * 2)
 
 
+async def retire_subscriptions(tasks: list[asyncio.Task[None]]) -> None:
+    outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+    failures = [
+        outcome
+        for outcome in outcomes
+        if isinstance(outcome, BaseException) and not isinstance(outcome, asyncio.CancelledError)
+    ]
+    if failures:
+        raise BaseExceptionGroup("retiring liquidation connections failed", failures)
+
+
 async def bybit(category: str, http: GET, connect: Connect, emit: Emit, clock: Clock) -> None:
     catalogue_spec = Subscription("bybit", category)
     active: dict[Subscription, asyncio.Task[None]] = {}
@@ -614,9 +625,8 @@ async def bybit(category: str, http: GET, connect: Connect, emit: Emit, clock: C
                 retired = [active.pop(spec) for spec in list(active) if spec not in current]
                 for task in retired:
                     task.cancel()
-                for task in retired:
-                    with contextlib.suppress(asyncio.CancelledError):
-                        await task
+                if retired:
+                    await joined(retire_subscriptions(retired))
                 for spec in subscriptions:
                     if spec not in active:
                         active[spec] = group.create_task(stream(spec, connect, emit, clock))

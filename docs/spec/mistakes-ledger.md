@@ -2422,3 +2422,8 @@ The user required an operational response to LOCK_HELD: say what is waiting and 
 ### 2026-11-25 — Detach parsed values with ordinary mutable fields
 
 The default-head protection origin reads and strictly parses its observation event, then scans the same included row again within the owned job. Reuse only exact supplied bytes, preserving the original strict full parser and every real outside check. PaperRiskEvent is frozen but its declared empty effects dict and fields-set are mutable: use the existing detached helper with model_copy(deep=True) on every scoped return, not a shared model. Preserve ordinary cls/Self full decoding for subclasses without authentication/refusal or donor tests. One source-proven duplicate does not mean19identical inputs or a measured speedup.
+
+
+### 2026-11-25 — Put pure-data reuse at the real protection Writer boundary
+
+The checkpoint physical-read failures traversed repeated pure financial decoding without the existing job scope: observation/origin had it, four protection Writer callbacks did not. Add only the existing pure-data scope at each actual synchronous callback; preserve budget entry first and every original check, SQL operation, FULL/parent/currentness and deadline. Census/recheck already run under outer scopes, so adding a nested fresh frame there would discard reusable work. Verify actual callers and normalize away only the added scopes to prove the former complete AST unchanged; no authority cache, global nesting redesign or deadline increase.

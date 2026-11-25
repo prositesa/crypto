@@ -155,6 +155,7 @@ from trader_domain.exec_machine import (
     OrderRecord,
     PendingOp,
 )
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -2720,7 +2721,10 @@ class PaperRepository:
         self._verify_native_owner()
         if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
             raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
-        with writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if not isinstance(origin, paper_protection.PaperProtectionOrigin):
                 raise RepositoryConflictError("PAPER_PROTECTION_ORIGIN_REQUIRED")
@@ -2733,7 +2737,10 @@ class PaperRepository:
         data = source.check_protection_delivery(captured, writer)
         if not isinstance(data, paper_protection.ProtectionCheckpointDeliveryData):
             raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_DATA_REQUIRED")
-        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if source.check_protection_delivery(captured, writer) != data:
                 raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
@@ -2744,7 +2751,10 @@ class PaperRepository:
     ) -> str | None:
         source = paper_protection._checkpoint_source(self)
         data = source.check_protection_delivery(captured, writer)
-        with writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, data.deadline_ns)),
+            financial_job_scope(),
+        ):
             self._sync(writer, self._financial_scopes)
             if source.check_protection_delivery(captured, writer) != data:
                 raise RepositoryConflictError("PAPER_PROTECTION_DELIVERY_CHANGED")
@@ -2765,7 +2775,8 @@ class PaperRepository:
     def _publish_native_protection_checkpoint(
         self, writer: WriterConnection, captured: object
     ) -> str:
-        return paper_protection.publish_checkpoint(self, writer, captured)
+        with financial_job_scope():
+            return paper_protection.publish_checkpoint(self, writer, captured)
 
     def _read_native_protection_census(
         self, writer: WriterConnection, *, deadline_ns: int

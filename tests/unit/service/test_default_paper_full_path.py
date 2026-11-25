@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
@@ -148,17 +149,21 @@ async def _default_runtime(
     initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[tuple[ProductionExecutionBootstrap, MarketRuntime]]:
     rig, streams, settings, store = initial
-    owner = ProductionExecutionBootstrap(settings, store)
-    context = owner.runtime(rig.clock)
-    with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
-        public = await context.__aenter__()
-        try:
-            await public.hub.start()
-            yield owner, public
-        finally:
-            await context.__aexit__(None, None, None)
-    assert owner.workers_retired
-    assert owner.disposal_ready
+    async with healthy_external_brain(
+        settings.bootstrap.data_path(), settings, monkeypatch
+    ) as ai_health:
+        owner = ProductionExecutionBootstrap(settings, store)
+        owner.bind_ai_health(ai_health)
+        context = owner.runtime(rig.clock)
+        with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
+            public = await context.__aenter__()
+            try:
+                await public.hub.start()
+                yield owner, public
+            finally:
+                await context.__aexit__(None, None, None)
+        assert owner.workers_retired
+        assert owner.disposal_ready
 
 
 @contextmanager

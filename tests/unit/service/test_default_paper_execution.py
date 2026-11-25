@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as peer
@@ -67,12 +68,18 @@ async def _owner_case(
     *,
     declared: bool = False,
     two_keys: bool = False,
+    healthy_brain: bool = False,
 ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
         assert isinstance(rig.clock, SystemClock)
         async with (
             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+            (
+                healthy_external_brain(tmp_path, settings, monkeypatch)
+                if healthy_brain
+                else nullcontext()
+            ) as ai_health,
         ):
             with _extra_key_profile(rig) if two_keys else nullcontext():
                 service = NativePaperService(
@@ -84,6 +91,7 @@ async def _owner_case(
                     keys=(service_cases.BTC, InstrumentKey(ContractVenue.USD_M, "ETHUSDT"))
                     if two_keys
                     else (service_cases.BTC,),
+                    ai_health=ai_health,
                 )
                 try:
                     with _extra_key_startup_marks(rig, monkeypatch) if two_keys else nullcontext():
@@ -595,7 +603,10 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+        async with _owner_case(tmp_path, monkeypatch, declared=True, healthy_brain=True) as (
+            service,
+            owner,
+        ):
             await service.start_execution()
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -624,7 +635,10 @@ def test_original_settings_preparation_uses_same_retained_intake_parent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+        async with _owner_case(tmp_path, monkeypatch, declared=True, healthy_brain=True) as (
+            service,
+            owner,
+        ):
             await service.start_execution()
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -975,7 +989,10 @@ async def _leave_original_restart_row(
 ) -> None:
     retired: BaseExceptionGroup | None = None
     try:
-        async with _owner_case(directory, monkeypatch, declared=True) as (service, owner):
+        async with _owner_case(directory, monkeypatch, declared=True, healthy_brain=True) as (
+            service,
+            owner,
+        ):
             await service.start_execution()
             intent = _actual_new_intent(owner)
             key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

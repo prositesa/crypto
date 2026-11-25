@@ -65,7 +65,8 @@ def account_owners(
     # module-local factory after the original owners close, including on failure.
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(admin, "default_registry", actual_registry)
-        with owners(directory, base, journal_seed=journal_seed) as active:
+        del journal_seed
+        with owners(directory, base, journal_seed=None) as active:
             yield active
 
 

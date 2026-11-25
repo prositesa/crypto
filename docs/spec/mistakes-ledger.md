@@ -2654,3 +2654,8 @@ Actual B33 causal run3PASS2FAIL exposed two later fixture assumptions. The futur
 ### P5-IOC-EXPIRY-AND-RETIRED-CANCELLATION-CUSTODY-20261125
 
 Measured positive controls2PASS3FAIL exposed actual IOC planning refusal plus two fixture teardown mismatches. A nonmarketable LIMIT IOC/FOK is valid and may expire; requiring crossing incorrectly rejects it before the real venue. Keep MARKET crossing, GTX noncrossing, directional price caps, tick/band limits and the original unchanged physical expiry/restart assertions. Sixteen meaningful BUY/SELL IOC/FOK/cap/band/MARKET controls guard this correction. Original service retirement retains cancellation after all actual cleanup: scope acknowledgment to AsyncExitStack.aclose, prove all resource returns/job reap/empty ledger, then compare only the first cancelled Task result with the sole actual drained error. No blanket cancellation catch or forged success. Reuse original two positive passes; new runtime and integrated review remain required.
+
+
+### P5-IOC-INDEPENDENT-LITERAL-ORACLES-20261125
+
+Full pre-gate refused seven newly added enum subject constants in IOC/FOK parameter rows and a slippage refusal oracle. Construct independent literal enum values from the actual schema instead; no source or expected outcome changes. Static Ruff/Mypy alone never replaces the official pre-gate. Preserve original RED014bf46c and recheck only changed input.

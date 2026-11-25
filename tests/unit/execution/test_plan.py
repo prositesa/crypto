@@ -868,7 +868,7 @@ def test_financial_wire_literals_are_independently_pinned() -> None:
 
 
 @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+@pytest.mark.parametrize("tif", [TimeInForce("IOC"), TimeInForce("FOK")])
 def test_immediate_limit_keeps_non_crossing_price_for_real_venue_expiry(
     side: Side, tif: TimeInForce
 ) -> None:
@@ -897,7 +897,7 @@ def test_immediate_limit_keeps_non_crossing_price_for_real_venue_expiry(
 
 
 @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+@pytest.mark.parametrize("tif", [TimeInForce("IOC"), TimeInForce("FOK")])
 def test_non_crossing_immediate_limit_keeps_directional_slippage_cap(
     side: Side, tif: TimeInForce
 ) -> None:
@@ -922,7 +922,7 @@ def test_non_crossing_immediate_limit_keeps_directional_slippage_cap(
 
 
 @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
-@pytest.mark.parametrize("tif", [TimeInForce.IOC, TimeInForce.FOK])
+@pytest.mark.parametrize("tif", [TimeInForce("IOC"), TimeInForce("FOK")])
 def test_non_crossing_immediate_limit_outside_actual_venue_band_is_refused(
     side: Side, tif: TimeInForce
 ) -> None:
@@ -936,7 +936,9 @@ def test_non_crossing_immediate_limit_outside_actual_venue_band_is_refused(
         best_opposite=native.entry_price + direction * spec.tick,
         liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
     )
-    assert plan.plan_dispatch(native, spec, inputs) == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    assert plan.plan_dispatch(native, spec, inputs) == plan.Refusal(
+        RiskCode("NTC.EXCESSIVE_SLIPPAGE")
+    )
 
 
 @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])

@@ -2337,3 +2337,12 @@ The984f x86 watchdog retained Runtime._retire→Protection.close and a pending p
 ### 2026-11-25 — Static readiness of a causal control is not its old-product RED
 
 Exact TEST-FIRST328696/d9db86dd passes actual current strict static and full official frozenPG (B1/Aempty/archive0dc3a7dc); all product Runtime/Store/observer code remains old984f. These checks cannot establish the hidden retirement cycle or count as the physical-join repair. Root must run the bounded actual old-product control, retain its original failure/error/real cleanup evidence, then separately authorize Runtime69eceb85. Failure cleanup must release gates and cancel only the actual child borrowed by this caller after the test already failed; unexpected siblings and incomplete joins remain debt. Original GitHub claim push500 was preserved and only that exact verified push retried successfully before source work.
+
+
+### 2026-11-25 — Join the physical publisher before delivering an error; join children after they can unwind
+
+Actual OLD328696 control RED1/44.27s (archiveb713b173) stored its original Writer error and reaped publisher but reached full Protection.close with one pending child/error not delivered/retirement not done. The terminal error observer waited for full Runtime retirement, while that retirement joined its own protection caller. Reuse the single existing RetainedJob.reap owner for physical join before raising the original error; keep full child/loan/Source lifetime and actual retired/debt accounting in original outer retirement. No new owner/flag, cancellation-to-pass or deadline lift. The test is the causal guard; Store/performance changes remain separate.
+
+### 2026-11-25 — Match an exception group using the locked pytest message contract
+
+The same old RED's real cleanup exposed a second mask: str(BaseExceptionGroup) appends the subexception count, while locked pytest9.1.1 _check_match uses stringify_exception(include_subexception_msg=False), which selects group.message. Expected cleanup regex now chooses only group.message for BaseExceptionGroup, retaining ordinary str(error), pytest.raises(type(error)), caught.value is error and original teardown. Wheel37a86b45 source and original mask are retained, not suppressed; no repeat of the already-proved old cycle is needed.

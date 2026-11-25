@@ -2348,3 +2348,7 @@ AUTO-RETRY-APPROVED-OPERATIONS-20261125. The user supplied the intended status a
 When an already-authorized operation is blocked only by a temporary synchronization lock, report that actual blocker, retry through the original official tool automatically, and continue independent authorized work in parallel. A status question or a temporary lock is not a stop request or a reason to ask again for routine permission. Preserve the live owner and lock; no force, lock deletion or credential/RouterOS change is inferred. A different substantive failure must be inspected rather than blindly retried.
 
 This is an operational continuation instruction, not a new deployment target, an early Phase6 acceptance, or a waiver of exact-source GREEN gates and user-only acts. The current implementation runs a bounded series of original one-shot sync attempts with recorded results and backoff; its live state belongs in HANDOFF and the retry evidence directory.
+
+## SYNC-LOCK-AUTO-CONTINUE-20261125 (2026-11-25)
+
+قرار المستخدم: عندما يتوقف إجراء معتمد بسبب قفل مزامنة أخرى، يوضح كوديكس أن الإجراء ينتظر القفل، ثم يواصل المراقبة وإعادة المحاولة تلقائيًا مع متابعة الأعمال المستقلة بالتوازي، من دون إنهاء المهمة عند رفض القفل أو طلب تكرار الإذن. تبقى شروط اعتماد الإجراء الأصلية كما هي. يُستخدم الإجراء الرسمي نفسه، ولا يُكسر القفل أو تُتجاوز ضوابط الحذف.

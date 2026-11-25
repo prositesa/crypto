@@ -1,0 +1,263 @@
+{
+  "status": "ACTUAL_ONE_READ_COMPLETED_PUBLIC_CUSTODY_FACTS_NO_DISPOSITION",
+  "label": "READ-P6-CORE-PORTAL-E694-20261125",
+  "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "target": "test",
+  "native_program_sha256": "4aa526ad620e74ab4617f7e8351c0215553f0f85b8c9a5ac941469a0a03d4ebd",
+  "public_facts_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\observation\\public-facts.json",
+  "public_facts_sha256": "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035",
+  "observation_record_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\observation\\observation-record.json",
+  "observation_record_sha256": "c27a5046ff2c652361202b9d6793601b4010bd20f2dec5e7e05c93423d851dfb",
+  "read_started_utc": "2026-11-25T05:50:23.056181+00:00",
+  "read_ended_utc": "2026-11-25T05:50:23.467152+00:00",
+  "source_held": true,
+  "original_bootstrap_pid": 5511,
+  "original_bootstrap_start_ticks": 31614909,
+  "original_pgid": 5511,
+  "original_session": 5511,
+  "owner_record": {
+    "leader_start": 31614909,
+    "pgid": 5511,
+    "pid": 5511,
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+  },
+  "original_pid_at_read": {
+    "pid": 5511,
+    "state": "ABSENT_AT_READ"
+  },
+  "actor_group_session_processes_at_read": [],
+  "unobserved_processes_at_read": [],
+  "uncertainty": {
+    "public": {
+      "format": "linux-gate.role-uncertainty.v1",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+    },
+    "sha256": "5e248540b93dc59e824944e96f6d45a9b7a98213188cb4f4434c7f0b8af06941",
+    "stat": [
+      19,
+      23074513,
+      33060,
+      0,
+      0,
+      1,
+      129,
+      1795582156045518054,
+      1795582156045518054
+    ],
+    "state": "READ"
+  },
+  "staging": {
+    "dev": 19,
+    "ino": 23074372,
+    "stat": [
+      19,
+      23074372,
+      16832,
+      0,
+      0,
+      5,
+      4096,
+      1795582159425491009,
+      1795582159425491009
+    ]
+  },
+  "namespace_boot": {
+    "current_boot": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "bootstrap_boot": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "current_namespace": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface": {
+        "paths": [
+          "ns/time",
+          "ns/time_for_children",
+          "timens_offsets"
+        ],
+        "state": "LSTAT_ABSENT"
+      }
+    },
+    "bootstrap_projected_namespace": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface_state_only": "LSTAT_ABSENT"
+    }
+  },
+  "present_fixed_prefixes": {
+    "/data/portal": {
+      "stat": [
+        66304,
+        22550796,
+        16832,
+        1002,
+        1002,
+        2,
+        4096,
+        1795582157835503732,
+        1795582157835503732
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "/data/sb": {
+      "stat": [
+        66304,
+        23994380,
+        16832,
+        0,
+        0,
+        5,
+        4096,
+        1795582159225492610,
+        1795582236044877935
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "/run/trader-core": {
+      "stat": [
+        19,
+        22550794,
+        16872,
+        1001,
+        1004,
+        2,
+        4096,
+        1795582157835503732,
+        1795582157835503732
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "/run/trader-portal": {
+      "stat": [
+        19,
+        22550795,
+        16872,
+        1002,
+        1004,
+        2,
+        4096,
+        1795582233074901700,
+        1795582233074901700
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "/run/trader-trade-portal-control": {
+      "stat": [
+        19,
+        22550793,
+        16877,
+        0,
+        0,
+        4,
+        4096,
+        1795582236034878015,
+        1795582236034878015
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    }
+  },
+  "data_parent_current": {
+    "stat": [
+      66304,
+      22549396,
+      16877,
+      0,
+      0,
+      8,
+      4096,
+      1795582236034878015,
+      1795582236034878015
+    ],
+    "state": "PRESENT",
+    "symlink": false
+  },
+  "data_parent_original_before": {
+    "ctime_ns": 1795511246369220140,
+    "dev": 66304,
+    "gid": 1000,
+    "ino": 22549396,
+    "mode": 16872,
+    "uid": 1000
+  },
+  "runner_lock": {
+    "public": {
+      "leader_start": 31614909,
+      "pgid": 5511,
+      "pid": 5511,
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc"
+    },
+    "record_run_is_incident": true,
+    "sha256": "315cc85353e1509ec5331fe2126954ee87129e816ef03c938dab9481215e1de7",
+    "stat": [
+      66304,
+      23728252,
+      33152,
+      1000,
+      1000,
+      1,
+      141,
+      1795582155865519495,
+      1795582155865519495
+    ],
+    "state": "READ"
+  },
+  "missing_or_unsafe_public_records": {},
+  "original_marker_metadata": {
+    "namespace-census.json": {
+      "state": "ABSENT"
+    },
+    "result.json": {
+      "state": "ABSENT"
+    },
+    "uncertainty.json": {
+      "stat": [
+        19,
+        23074513,
+        33060,
+        0,
+        0,
+        1,
+        129,
+        1795582156045518054,
+        1795582156045518054
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    }
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\READ-P6-CORE-PORTAL-E694-20261125.zip",
+  "archive_sha256": "fa2644921396b0e022dfbf8b6e38b103a8eb4b156443ad68ce47382d912d4266",
+  "CRC_unique_members_all_bytes": 7,
+  "exactly_one_capture_invocation": true,
+  "no_retry_or_probe_or_cleanup_or_native": true,
+  "next": "Parent reads raw facts before any disposition. Target/staging/failedfrozen remain HELD; observed absence is at-read not future authority."
+}

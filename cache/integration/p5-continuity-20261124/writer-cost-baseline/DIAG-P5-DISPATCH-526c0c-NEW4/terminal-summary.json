@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-DISPATCH-526c0c-NEW4",
+  "head": "526c0c6748faaeadd15f01533ee0355ecf78a90c",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T05:41:21.553094+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 337420,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 78.7,
+      "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}",
+      "files": 2700,
+      "directories": 205,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 111.3,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 4
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

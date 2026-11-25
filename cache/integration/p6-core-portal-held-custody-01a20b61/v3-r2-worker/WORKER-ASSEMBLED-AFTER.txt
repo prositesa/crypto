@@ -1,0 +1,14 @@
+import importlib.util,os
+from pathlib import Path
+p=Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v3-r2-worker\\selfcheck.py')
+s=importlib.util.spec_from_file_location('ready_subject',p)
+m=importlib.util.module_from_spec(s)
+s.loader.exec_module(m)
+r,w=os.pipe()
+f=os.fdopen(r,'rb',buffering=0)
+try:
+ m.read_ready(f)
+except TimeoutError:
+ print('BOUNDED_TIMEOUT',flush=True)
+else:
+ raise AssertionError('missing READY accepted')

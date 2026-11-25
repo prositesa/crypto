@@ -1,0 +1,141 @@
+--- a/tests/unit/service/default_ca_native_controls.py
++++ b/tests/unit/service/default_ca_native_controls.py
+@@ -298,6 +298,17 @@
+         else:
+             budget.remaining()
+             return result
++
++
++def portal_init_role() -> int:
++    """One fresh native1002 initialization before the first original TLS watch."""
++    from trader_dash.devices import create_portal_devices  # noqa: PLC0415 -- Only the actual1002 initializer opens fresh device custody.
++    from trader_domain.clock import SystemClock  # noqa: PLC0415 -- Original native device-clock producer.
++
++    _native_leaf_profile()
++    with create_portal_devices(SystemClock()):
++        pass
++    return 0
+ 
+ 
+ def portal_role() -> int:
+@@ -676,6 +687,16 @@
+             close_all((partial(os.close, incoming),), sys.exception())
+ 
+ 
++def _initialize_portal_devices() -> None:
++    """Use the original portal drop/child owner, with no incoming key or TLS FD."""
++    command = kernel.ServiceSpec(
++        "portal", (str(PYTHON), "-I", "-B", str(ENTRY), "--portal-init"), Path("/"), (1004,)
++    ).command()
++    initializer = OwnedChild(kernel._fork_exec(command, Path("/"), ENV, None, track_pidfd=True))
++    # Original PIDFD wait/retirement; outer RoleChildren retains uncertainty.
++    initializer.join()
++
++
+ def prepare_fixed_data() -> None:
+     """Fresh case-owned descendants only; outer original prefixes already held."""
+     from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- Only admitted Root fixture initializes test SSH key.
+@@ -780,6 +801,10 @@
+     try:
+         for name in HELD_PATHS:
+             metadata.append(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC))  # noqa: PERF401 -- Retain each FD before a later open can refuse.
++        # The custom finite Supervisor bypasses IMAGE.run_services and its
++        # _portal_device_inputs. Initialize through the same native factory once;
++        # TLS restarts and the later Graph open this retained custody unchanged.
++        _initialize_portal_devices()
+         issuer = _launch("issuer", keys, tuple(metadata))
+         children.append(issuer)
+         deadline = kernel.NativeClock.mono_ns() + WAIT_NS
+--- a/tests/unit/service/trade_portal_native_controls.py
++++ b/tests/unit/service/trade_portal_native_controls.py
+@@ -70,7 +70,7 @@
+ from trader.sys.service.server import CoreServer
+ from trader_dash import app as portal_app
+ from trader_dash import server as portal_server
+-from trader_dash.devices import create_portal_devices
++from trader_dash.devices import open_portal_devices
+ from trader_dash.http_market_stream import PATH as STREAM_PATH
+ from trader_domain import health_wire as hw
+ from trader_domain import portal_pairing_wire as pw
+@@ -589,7 +589,7 @@
+     control = await Channel.inherited(CONTROL_FD)
+     portal: Portal | None = None
+     try:
+-        custody = create_portal_devices(SystemClock())
++        custody = open_portal_devices(SystemClock())
+         custody.close()
+         TLS_DIRECTORY.mkdir(mode=0o700)  # noqa: ASYNC240 -- Fresh fixed test directory only.
+         material = make_server_certificate(
+--- a/scripts/native_default_ca.py
++++ b/scripts/native_default_ca.py
+@@ -24,6 +24,10 @@
+         from tests.unit.service.default_ca_native_controls import owner_role  # noqa: PLC0415 -- Same fixed Root role; actual owned issuer is paused by its parent.
+ 
+         return owner_role(cancel_inflight=True)
++    if tuple(sys.argv[1:]) == ("--portal-init",):
++        from tests.unit.service.default_ca_native_controls import portal_init_role  # noqa: PLC0415 -- Fixed once-only native1002 initialization.
++
++        return portal_init_role()
+     if tuple(sys.argv[1:]) == ("--portal",):
+         from tests.unit.service.default_ca_native_controls import portal_role  # noqa: PLC0415 -- Fixed native1002 child.
+ 
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -34,7 +34,7 @@
+ FIXTURE = "tests/unit/service/trade_portal_native_controls.py"
+ SOURCE16_FIXTURE = "tests/unit/dash/test_server_inherited_tls.py"
+ SOURCE16_FIXTURE_SHA256 = "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b"
+-FIXTURE_SHA256 = "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c"
++FIXTURE_SHA256 = "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92"
+ REPORT_FD = 4
+ GO_FD = 8
+ TIMER_FD = 3
+--- /dev/null
++++ b/tests/unit/service/test_default_ca_device_setup.py
+@@ -0,0 +1,46 @@
++"""Ordinary Linux durable setup sequence; no native UID or TLS acceptance."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++import pytest
++
++from trader_dash.devices import CustodyHeldError, DeviceCustody
++from trader_domain.clock import SystemClock
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++def test_fresh_default_then_restart_and_graph_open_same_durable_custody(tmp_path: Path) -> None:
++    root = tmp_path / "ordinary-device-custody"
++    root.mkdir(mode=0o700)
++    root.chmod(0o700)
++    clock = SystemClock()
++    # Previous stage ordering tried existing-state open before any initializer.
++    with pytest.raises(CustodyHeldError):
++        DeviceCustody.open_owned(root, clock)
++    assert list(root.iterdir()) == []
++    # The once-only original constructor persists real state and retires its FDs.
++    with DeviceCustody.create_owned(root, clock) as initialized:
++        issued = initialized.issue_pairing()
++        credentials = initialized.pair(issued.code)
++        expected = initialized.records()
++        revision = initialized.revision()
++    state = root / "devices.json"
++    before = state.read_bytes()
++    identity = state.stat().st_dev, state.stat().st_ino
++    # Both later consumers open the retained state; neither reinitializes it.
++    for _stage in ("default-restart", "graph"):
++        with DeviceCustody.open_owned(root, clock) as restored:
++            assert restored.records() == expected
++            assert restored.revision() == revision
++            assert restored.lookup(credentials.token) == expected[0]
++            assert restored.check_csrf(credentials.token, credentials.csrf)
++        assert state.read_bytes() == before
++        assert (state.stat().st_dev, state.stat().st_ino) == identity
++    with pytest.raises(CustodyHeldError):
++        DeviceCustody.create_owned(root, clock)
++    assert state.read_bytes() == before
++    assert (state.stat().st_dev, state.stat().st_ino) == identity

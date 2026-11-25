@@ -1,0 +1,57 @@
+{
+  "status": "STATIC_GREEN",
+  "AST_compile_only": 3,
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\selfcheck.py"
+      ]
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\selfcheck.py"
+      ]
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\capture_once.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\native_readonly_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v2\\selfcheck.py"
+      ]
+    }
+  ],
+  "files": {
+    "capture_once.py": "b5f59d0a5c113831cd5e1198fad39305713eb9b71ad039b5a96aab7cdbbe80db",
+    "native_readonly_probe.py": "439925eef7e7ff130c10e74795a850f99a3ec93da58ee8eddc1653c6494847aa",
+    "selfcheck.py": "46bf8e07081ca0bcf5dd44f6a9085fca5e47ce694dbda447ba4cebf92aefffda"
+  },
+  "runtime_or_SSH": false
+}

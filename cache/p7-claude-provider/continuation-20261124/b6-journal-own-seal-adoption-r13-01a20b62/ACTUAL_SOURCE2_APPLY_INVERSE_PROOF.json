@@ -1,0 +1,118 @@
+{
+  "base": "e6da23e7697c4a26d212c474536696e50880c976",
+  "source_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "patch_sha256": "8adf0aed43a42ebd866e4f7edc8a6c43110ca0f5283cb10aecad140e923cf45e",
+  "source_payload_byte_equal": true,
+  "whole_index_inverse_byte_equal": true,
+  "actual_worktree_index_untouched": true,
+  "retained_owned_proof_index": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\actual-apply-proof.index",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "read-tree",
+        "e6da23e7697c4a26d212c474536696e50880c976"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_sha256": "796472bbdb1a467fa488cdc723af4ce1b79ad3b673806481600a40f6ea401593",
+      "stdout_bytes": 263919,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":src/trader/agent/brain/journal.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "stdout_bytes": 16538,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        ":tests/unit/brain/test_journal_own_seal_cost_r13.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+      "stdout_bytes": 3930,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE2.full-index.patch"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "ls-files",
+        "--stage"
+      ],
+      "exit": 0,
+      "stdout_sha256": "796472bbdb1a467fa488cdc723af4ce1b79ad3b673806481600a40f6ea401593",
+      "stdout_bytes": 263919,
+      "stderr": ""
+    }
+  ]
+}

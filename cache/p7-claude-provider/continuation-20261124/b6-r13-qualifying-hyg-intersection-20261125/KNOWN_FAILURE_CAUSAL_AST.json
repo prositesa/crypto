@@ -1,0 +1,82 @@
+{
+  "scope": "Static causal-node/rule comparison only; no scanner/product tests run and no new RED result claimed",
+  "actual_old_source": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+  "actual_current_source": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "original_failure_pointer": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\dispatch\\PROOF.json",
+  "original_failure_pointer_sha256": "94df4d1e4cd88b572d9a9bb93f2568601c659e8552a1617e5cb595474dd5b63a",
+  "original_actual_failure": [
+    {
+      "fingerprint": "b41b3128f87f3fa3c6d3c23085faa6346778d2cfa54a22c17c35cc85b10d2f76",
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader', 'src/trader/risk/native_paper.py:N [HYG-2] mutable global _SYSTEM_ACTOR_OPERATIONS', 'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level', 'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR', 'src/trader/sys/service/paper_clock.py:N [HYG-1] s",
+        "E",
+        "E     Left contains 7 more items, first extra item: 'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global _clock_kind, _clock_values, _clock_reader'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/admin/ctl/paper_clock_binding.py:N [HYG-3] global '",
+        "E     +     '_clock_kind, _clock_values, _clock_reader',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-2] mutable global '",
+        "E     +     '_SYSTEM_ACTOR_OPERATIONS',",
+        "E     +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E     +     'src/trader/risk/paper_protection.py:N [HYG-3] global _ACTOR',",
+        "E     +     'src/trader/sys/service/paper_clock.py:N [HYG-1] statement runs at '",
+        "E     +     'import',",
+        "E     +     'src/trader/sys/service/paper_financial_source.py:N [HYG-2] mutable '",
+        "E     +     'global _FUNDING',",
+        "E     +     'src/trader/sys/service/paper_protection_source.py:N [HYG-2] mutable '",
+        "E     +     'global _RECEIVER_QUERIES',",
+        "E     + ]"
+      ],
+      "module": "tests/architecture/test_tripwires.py"
+    }
+  ],
+  "rule_checks": {
+    "whole_hygiene_rule_AST_held_from_actual_RED4c": true,
+    "actual_HYG_test_function_AST_held": true,
+    "python_files_discovery_AST_held": true,
+    "scan_files_discovery_AST_held": true
+  },
+  "cause_rows": [
+    {
+      "path": "src/trader/admin/ctl/paper_clock_binding.py",
+      "old_causal_AST_count": 1,
+      "current_causal_AST_count": 1,
+      "exact_causal_AST_held": true
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "old_causal_AST_count": 2,
+      "current_causal_AST_count": 2,
+      "exact_causal_AST_held": true
+    },
+    {
+      "path": "src/trader/risk/paper_protection.py",
+      "old_causal_AST_count": 1,
+      "current_causal_AST_count": 1,
+      "exact_causal_AST_held": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_clock.py",
+      "old_causal_AST_count": 1,
+      "current_causal_AST_count": 1,
+      "exact_causal_AST_held": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "old_causal_AST_count": 1,
+      "current_causal_AST_count": 1,
+      "exact_causal_AST_held": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "old_causal_AST_count": 1,
+      "current_causal_AST_count": 1,
+      "exact_causal_AST_held": true
+    }
+  ],
+  "all_exact": true
+}

@@ -1,0 +1,37 @@
+{
+  "clean_pushed_head": "c3c43eee859fdcf32f86c764468cdbc0bb43624c",
+  "source2_reviewed_and_tested_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "base": "e6da23e7697c4a26d212c474536696e50880c976",
+  "all_tracked_delta": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/lessons.md",
+    "M\tdocs/spec/mistakes-ledger.md",
+    "M\tsrc/trader/agent/brain/journal.py",
+    "A\ttests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "post_test_commit_only_docs": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/lessons.md",
+    "M\tdocs/spec/mistakes-ledger.md"
+  ],
+  "only_code_paths": [
+    "src/trader/agent/brain/journal.py",
+    "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "sole_production_byte_change": "one private _append entry assignment; exact byte inverse reconstructs whole before6704 file",
+  "before_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+  "after_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+  "test_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+  "all_other_source_Domain_fixtures_IO_Clock_budgets_guards_byte_held": true,
+  "source2_review_and_test_inputs_held_on_return_head": true,
+  "journal_custody": "EXPLICIT RETURN EXCLUSIVELY P6; no writer remains",
+  "new_test_custody": "Root P7 only until ordinary adoption release",
+  "candidate_role": "ordinary candidate after same review and current qualification; not NEVER-MERGE",
+  "only_NEVER_MERGE_roles": [
+    "old proposal branch codex/p7-journal-ownseal-r13-01a20b62",
+    "counterfactual branch codex/p7-journal-append-r13-mutant-01a20b62"
+  ],
+  "candidate_worktree": "clean retained for owner qualification/integration",
+  "mutant_worktree": "owned archive/contained nonforce cleanup complete",
+  "Windows_product_execution": false
+}

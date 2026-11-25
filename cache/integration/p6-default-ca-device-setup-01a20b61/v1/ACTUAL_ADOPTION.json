@@ -1,0 +1,52 @@
+{
+  "claim_head": "ca41f70568343e8f102692dd41252a8903bdfe62",
+  "terminal_sync": {
+    "terminal": true,
+    "exit": 1,
+    "pid": 575332,
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "claim_head": "ca41f70568343e8f102692dd41252a8903bdfe62",
+    "stdout": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\n"
+  },
+  "paths": [
+    {
+      "after_sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+      "before_sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+      "new": false,
+      "path": "tests/unit/service/default_ca_native_controls.py"
+    },
+    {
+      "after_sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+      "before_sha256": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+      "new": false,
+      "path": "tests/unit/service/trade_portal_native_controls.py"
+    },
+    {
+      "after_sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+      "before_sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "new": false,
+      "path": "scripts/native_default_ca.py"
+    },
+    {
+      "after_sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "before_sha256": "55847bb45d7cee0fa50a9f073d007a3f87928dd068ab1bd4102df544f6bbe7e2",
+      "new": false,
+      "path": "scripts/linux_trade_portal_control.py"
+    },
+    {
+      "after_sha256": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff",
+      "before_sha256": null,
+      "new": true,
+      "path": "tests/unit/service/test_default_ca_device_setup.py"
+    }
+  ],
+  "tracked_edits": true,
+  "runtime": false,
+  "native_child_cause": "UNKNOWN",
+  "source_setup_defect": "PROVEN_BY_CALL_ORDER"
+}

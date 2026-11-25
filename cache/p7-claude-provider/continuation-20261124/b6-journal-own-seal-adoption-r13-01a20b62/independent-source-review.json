@@ -1,0 +1,140 @@
+{
+  "schema": "scoped_actual_source_review_v1",
+  "recorded_at_utc": "2026-11-25T05:08:03.222594+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_ONE_INTEGRATED_PHASE6_REVIEW_BOUNDED_P7_JOURNAL_APPEND_R13_EXTENSION",
+  "status": "ACTUAL_BB06_JOURNAL_APPEND_R13_SCOPED_SOURCE_CLOSED0",
+  "actual_source_closed0_in_stated_scope": true,
+  "findings": [],
+  "open_source_findings_in_stated_scope": 0,
+  "scope": "Only actual BrainJournal._append assignment simplification and new direct R13 two-test module on bb06 over e6da. Review includes all four real append callers, public normalization, internal DayAnchor and both checkpoint forms, actual codec/recovery/resource contracts. No Source17/DefaultCA/nativecase or whole-source review in this extension.",
+  "actual": {
+    "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+    "tree": "10d41511102fcbb08a305d46b8fd395d52cb836a",
+    "base": "e6da23e7697c4a26d212c474536696e50880c976",
+    "branch": "codex/p7-journal-append-r13-01a20b62",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p7-journal-append-r13-01a20b62",
+    "production_before_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+    "production_after": {
+      "path": "src/trader/agent/brain/journal.py",
+      "sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+      "git_blob": "83ec0e0a8c0e8b35244e76489a49ba269cf691af"
+    },
+    "new_direct_test": {
+      "path": "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+      "git_blob": "9964ae0cc8abb1b807e5e1206999beb8254bbf23"
+    }
+  },
+  "independent_delta_proof": {
+    "whole_production_byte_inverse_exact": true,
+    "only_production_AST_change": "BrainJournal._append first Assign.value: read_entry(JournalEntry.seal(self.tip,record).line()) becomes JournalEntry.seal(self.tip,record). All other production bytes and the final body serialization are held.",
+    "changed_source_paths": [
+      "src/trader/agent/brain/journal.py",
+      "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+    ],
+    "other_commit_paths": "docs/HANDOFF.md, docs/spec/lessons.md, docs/spec/mistakes-ledger.md only."
+  },
+  "actual_four_callers": [
+    {
+      "caller": "append",
+      "line": 201,
+      "input": "native returned from unchanged _native_record at96-108",
+      "reason": "Public record kind/version/exact native model validation plus canonical seal/read_entry normalization remains before day rollover or write. MAX_LINE_BYTES, native schema/strict canonical validation and caller-alias detachment stay at this boundary. Journal-owned boundary records/foreign day remain rejected."
+    },
+    {
+      "caller": "_day_for",
+      "line": 362,
+      "input": "New DayAnchorRecord validated constructor",
+      "reason": "Validated same Clock now/day, held fsynced previous tip and prior count; scalar integer and SHA fields only, no caller record/container alias or arbitrary serialized payload."
+    },
+    {
+      "caller": "_checkpoint modern",
+      "line": 376,
+      "input": "New CheckpointRecordV2 validated constructor with _kind_counts_v2",
+      "reason": "Version2 and sorted/unique matching aggregate validators remain; rows built as new immutable JournalKindCount from the actual bounded RecordKind counter. Same supplied state_digest is evaluated on exact accepted prefix before constructor/seal/write."
+    },
+    {
+      "caller": "_checkpoint legacy",
+      "line": 385,
+      "input": "New CheckpointRecord validated constructor with _kind_counts",
+      "reason": "Closed18 legacy kind set, strict native Enum, sorted/unique and aggregate validators remain. Same pure strategy output is validated as SHA256 before write; no bypass of failed/invalid strategy."
+    }
+  ],
+  "real_protections_read": {
+    "line_bounds": "Public _native_record still calls actual read_entry, whose512KiB line bound is unchanged. Recovery _read still requires newline and <=MAX_LINE_BYTES+1 and calls verify_chain/read_entry. Internal records have fixed scalar/hash fields plus at most24 Enum-kind count rows with Count<=MAX_INT64 and SHA64; they contain no unbounded caller payload requiring another own-row parse.",
+    "codec": "JournalEntry.seal still uses original chain/canonical_sha256; entry.line still uses original canonical_bytes. Domain record model/codec file byte-held. Frozen strict constructors and exact immutable fields preserve internal entry value; public normalization still creates detached record graph.",
+    "digest_legacy_modern": "_needs_modern_checkpoint routes legacy-only vs new-v1/existing-v2/mixed histories unchanged. Both constructors preserve counts/state rules; _check_checkpoint on reopen still checks actual prefix aggregates and same state_digest and correct version. Strategy exceptions/invalid result refuse before checkpoint write and latch owner.",
+    "durable_IO": "_held_file still verifies actual FD/named inode identity, private0600 regular nlink1 and exact size. Same O_APPEND/NOFOLLOW/held directory, complete short-write loop and invalid/partial-write refusal; _sync(fd) precedes size/entry/count publication and acknowledgement.",
+    "recovery": "Original held-dir restore validates all raw daily bytes, canonical hashes/links/day anchors, archived checkpoints, counts/state/version; fsyncs restored files and directory. Corruption/partial tail never repaired or truncated.",
+    "ownership_clock": "Original directory UID/mode/flock, FD opens/closes, closed/broken refusal, same Clock read/UTC native range/day progression remain byte-held. No new unsafe constructor, origin/authentication guard, codec, storage format or production deadline."
+  },
+  "held_support_inputs": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "git_blob": "7de48ec0fc219bcfba1f8dd4b5b12887b37d7572"
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "git_blob": "89e43ead6b016a2224b2a300ce1fbb1fb0d41082"
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "sha256": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "git_blob": "640b28d8b7e79e658a7927f04158c0575050d2f8"
+    },
+    {
+      "path": "tests/unit/brain/test_journal.py",
+      "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "git_blob": "f02e298f277c05ed7aa5ae4e8239b80756bff7da"
+    }
+  ],
+  "retained_meaningful_tests_read": [
+    "short actual writes complete before acknowledgement; partial write keeps unacknowledged tail and latches owner; zero write and fsync failure controls remain in held test_journal.py",
+    "failed state strategy does not append checkpoint bytes; invalid unsafe native caller record and foreign day do not write or break healthy owner",
+    "legacy-only/new-v1/existing-v2/mixed public checkpoint matrix reopens exact entry bytes and counts/state/tip",
+    "daily rollover with new-v1/mixed history checks both modern checkpoints and continuous anchor link; hash-valid altered aggregate/state/legacy-routing bytes remain refused and preserved on actual reopen"
+  ],
+  "new_tests_read": {
+    "cost_and_durability": "Observer forwards actual read_entry then counts; counter asserts only after real append, checkpoint, original chain verification, close/reopen, persisted equality/private0600 and closed-owner refusal. It does not replace IO, fsync, clock or ownership. One public boundary parse remains; no own-created row is parsed a second time.",
+    "external_negative": "Actual persisted field mutation without hash reseal is refused on reopen; all damaged bytes stay unchanged and actual directory flock can be acquired afterward.",
+    "execution_scope": "These ordinary Linux filesystem/cost controls are not evidence of Root/router/native-role or phase acceptance."
+  },
+  "existing_evidence": {
+    "source_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_ADOPTION_SOURCE_GUARD.json",
+      "sha256": "72f7a3396db995211273ded2963217805b78fc5f19e05cef022217f45e9dfbca",
+      "bytes": 1404
+    },
+    "source_context": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\ACTUAL_SOURCE_CONTEXT.json",
+      "sha256": "e447390e854eebc9da3fe3f802706d7d08eade0676e51da283158861a2b0b9f1",
+      "bytes": 896
+    },
+    "normal_strict_mypy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\STATIC_ACTUAL_NORMAL_STRICT_MYPY.json",
+      "sha256": "405a36d5df67afbbceb8bc5e7d52273e0cc03f5e0fb4ac7da771345d0d7e5fde",
+      "bytes": 639
+    },
+    "ruff_format": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\STATIC_ACTUAL_RUFF_FORMAT.json",
+      "sha256": "b7d12d76903e42a78c2dbb3dc4fd96ed54ab6735f3c0de5db57a9e788af5994f",
+      "bytes": 782
+    },
+    "bounded_pregate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\PREGATE_BB06_BASE_E6DA\\RESULT.json",
+      "sha256": "d37753e7b27135b603c0b6e4d5a07d9d7cbe89429496e9365841b85f0f4e4389",
+      "bytes": 2484
+    },
+    "pregate_scope": "Literal tool-selected B31/A1 with staticGREEN; this is not runtime31GREEN or qualification.",
+    "runtime_results": "Owner AFTER two cases and old-line causal are running/separately produced; this review does not invent or duplicate their outcome."
+  },
+  "limits": {
+    "reviewer_product_imports_Windows_tests_runtime_native_Docker_SSH_or_source_write": false,
+    "qualification_full_B_A_native_role_phase_default_deploy_grant": false,
+    "other_scoped_review_bodies_replayed": false,
+    "sync": "Original sync451500 reported active by Root; no duplicate concurrent attempt. Root notified before mandatory post-review normal sync; pending active-owner completion is not an artifact-read gate."
+  }
+}

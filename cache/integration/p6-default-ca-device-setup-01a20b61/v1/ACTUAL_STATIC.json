@@ -1,0 +1,81 @@
+{
+  "status": "GREEN",
+  "head_at_static": "ca41f70568343e8f102692dd41252a8903bdfe62",
+  "paths": {
+    "tests/unit/service/default_ca_native_controls.py": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+    "tests/unit/service/trade_portal_native_controls.py": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+    "scripts/native_default_ca.py": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+    "scripts/linux_trade_portal_control.py": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+    "tests/unit/service/test_default_ca_device_setup.py": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff"
+  },
+  "AST5": "GREEN",
+  "actual_paths": true,
+  "normal_config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+  "checks": [
+    {
+      "name": "ruff-real-path5",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/native_default_ca.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/service/test_default_ca_device_setup.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format-real-path5",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/native_default_ca.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/service/test_default_ca_device_setup.py"
+      ],
+      "exit": 0,
+      "stdout": "5 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "normal-strict-Mypy5",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-default-ca-setup-e6f78bpo",
+        "tests/unit/service/default_ca_native_controls.py",
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/native_default_ca.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/service/test_default_ca_device_setup.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 5 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_and_head_held": true,
+  "source_wiring": {
+    "old_initializer_calls": 0,
+    "new_initializer_calls": 1,
+    "new_initializer_precedes_both_issuer_births": true,
+    "all_old_default_defs_except_run_controls_AST_held": true,
+    "Graph_inverse_exact": true
+  },
+  "ordinary_lifecycle_test_is_not_native_causal_regression": "The new test may pass with old fixture too; it proves actual DeviceCustody semantics. The separate source-wiring proof is what establishes the missing setup correction. No native child cause promoted.",
+  "product_tests_runtime_native": false
+}

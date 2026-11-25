@@ -1,0 +1,156 @@
+{
+ "format": "p7.journal-own-seal-cost-counterfactual.v1",
+ "label": "DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-journal-append-r13-mutant-01a20b62",
+ "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+ "base": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+ "source_observed": {
+  "utc": "2026-11-25T05:08:42Z",
+  "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "tree": "3a7ed7909aa5cfd247674f5107e292d820d4cea8",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2888,
+  "tracked_index_sha256": "1a9c6ffc81a1aeb7168c8bf5514d17495ac8afb009d5036db458e59831a484d3"
+ },
+ "source_context_sha256": "d882904562e68d8e667558d644882aee7d221a8ddfd70c6c7c7e8ecc8c8733ab",
+ "workflow_pins_before": {
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+ },
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "One Root-authorized biting counterfactual restoring ONLY original private own-seal parser assignment in NEVER-MERGE variant derived from actual AFTER bb06. Exact same tests/current e6da Gate/constructors/IO/profile/environment; real parser still forwarded first. Expected cost assertion3==1 only after native durable/close/recovery, separate external-corruption case unchanged; no auth fence, performance threshold or qualification claim.",
+ "hypothesis_profile_override": false,
+ "never_merge": true,
+ "mutants_run": true,
+ "status": "DIAG_RED",
+ "leg_launched": true,
+ "worktree_removed": false,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T05:08:46Z",
+  "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "tree": "3a7ed7909aa5cfd247674f5107e292d820d4cea8",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2888,
+  "tracked_index_sha256": "1a9c6ffc81a1aeb7168c8bf5514d17495ac8afb009d5036db458e59831a484d3"
+ },
+ "receipted_wall_seconds": 109.94803719990887,
+ "original_pytest_exit": 1,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125\\.cache\\linux-gate\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+  "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "verdict": "RED",
+  "findings": [
+   "step pytest-B failed with exit 1",
+   "failed: tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required"
+  ],
+  "started_utc": "2026-11-25T05:08:52.467597+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 83856,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 95.3,
+    "tail": "{\"files\": 2889, \"directories\": 213, \"skipped\": 0}",
+    "files": 2889,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 1.8,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 2.1,
+    "tail": "",
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 1,
+      "passed": 1
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required",
+       "kind": "failed",
+       "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+       "lines": [
+        "E   assert 3 == 1"
+       ]
+      }
+     ],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+  "label": "DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+   "--",
+   "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T05:08:47Z",
+   "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+   "tree": "3a7ed7909aa5cfd247674f5107e292d820d4cea8",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2888,
+   "tracked_index_sha256": "1a9c6ffc81a1aeb7168c8bf5514d17495ac8afb009d5036db458e59831a484d3"
+  },
+  "after": {
+   "utc": "2026-11-25T05:10:33Z",
+   "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+   "tree": "3a7ed7909aa5cfd247674f5107e292d820d4cea8",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2888,
+   "tracked_index_sha256": "1a9c6ffc81a1aeb7168c8bf5514d17495ac8afb009d5036db458e59831a484d3"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 550096
+ },
+ "after": {
+  "utc": "2026-11-25T05:10:37Z",
+  "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "tree": "3a7ed7909aa5cfd247674f5107e292d820d4cea8",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2888,
+  "tracked_index_sha256": "1a9c6ffc81a1aeb7168c8bf5514d17495ac8afb009d5036db458e59831a484d3"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "workflow_pins_after": {
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+ }
+}

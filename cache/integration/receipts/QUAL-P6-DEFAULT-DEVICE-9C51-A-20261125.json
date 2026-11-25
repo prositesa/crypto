@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125",
+ "label": "QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125",
+  "--",
+  "tests/unit/service/test_default_ca_device_setup.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T05:23:03Z",
+  "head": "9c518ad47b6450bfe63f4a8f226721d839126caf",
+  "tree": "17dd8743cd5de6b3ee7f5fa9a53dd2e9b77898d4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2888,
+  "tracked_index_sha256": "aaa5130aafbbe83090e683fda8e3e2780d776a42547daefad9ffacc9ae9ef4b4"
+ },
+ "after": {
+  "utc": "2026-11-25T05:23:54Z",
+  "head": "9c518ad47b6450bfe63f4a8f226721d839126caf",
+  "tree": "17dd8743cd5de6b3ee7f5fa9a53dd2e9b77898d4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2888,
+  "tracked_index_sha256": "aaa5130aafbbe83090e683fda8e3e2780d776a42547daefad9ffacc9ae9ef4b4"
+ },
+ "scope": {
+  "base": "88c13a262897d2cba4c6f705a97110a28882fa45",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/service/test_default_ca_device_setup.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-DEFAULT-DEVICE-9C51-A-20261125: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 169756
+}

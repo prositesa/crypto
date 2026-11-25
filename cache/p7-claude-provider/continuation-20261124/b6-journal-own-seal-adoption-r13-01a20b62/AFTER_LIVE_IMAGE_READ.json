@@ -1,0 +1,22 @@
+{
+  "read_only_command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+    "--format",
+    "{{.ID}}"
+  ],
+  "exit": 0,
+  "label": "DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+  "live_image_rows": [
+    {
+      "container_id": "15270228cc82",
+      "exit": 0,
+      "image_metadata": "\"sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce\" \"trader-linux-test:fdb408989ec3\"",
+      "stderr": ""
+    }
+  ],
+  "empty_or_race_means_no_image_proof": false
+}

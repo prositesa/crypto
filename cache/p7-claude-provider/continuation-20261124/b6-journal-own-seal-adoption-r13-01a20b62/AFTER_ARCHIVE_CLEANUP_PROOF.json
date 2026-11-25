@@ -1,0 +1,85 @@
+{
+  "role": "after",
+  "label": "DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+  "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "source_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125\\result.json",
+  "source_result_sha256": "8d090241c3550a39592ac419b7eb33d0346a2327586d51b6c644676f1ea7e233",
+  "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.json",
+  "official_receipt_sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403",
+  "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.zip",
+  "official_archive_sha256": "0c0ca92f7f01478b97638831517b01d3277d349df6731059be40184a9d68e9c5",
+  "archive_CRC_valid": true,
+  "archive_member_count": 8,
+  "archive_source_and_receipt_byte_equal": true,
+  "archive_member_pins": [
+    {
+      "path": "workflow/launcher.py",
+      "bytes": 6337,
+      "sha256": "4765c52db6e4e581acf1a2c48bc158cc24c461876239259b4c543770bb84acd2"
+    },
+    {
+      "path": "workflow/source.json",
+      "bytes": 5312,
+      "sha256": "1b2590ccd4869a47d14c311a37eb46f078dc10f45e4efab4b942ed79df57289a"
+    },
+    {
+      "path": "linux-gate/receipt.json",
+      "bytes": 1258,
+      "sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403"
+    },
+    {
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 1060,
+      "sha256": "de3602883a7ce581aa04f2c259d5a3c9a9432b079ea01dfe971f77c1191052a2"
+    },
+    {
+      "path": "linux-gate/run-0001/summary.json",
+      "bytes": 800,
+      "sha256": "106fbfbe8f8a4d2014b7adf09156887c249b5e5fc8c9adc60a349b339ee8a717"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.json",
+      "bytes": 1258,
+      "sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.stdout.txt",
+      "bytes": 1118,
+      "sha256": "91ad3620ac52b12e2c23ec8c72798008d7584342e44ab0cada621628922984fe"
+    }
+  ],
+  "original_q_archive_each_source_byte_check": "original q.archive_logs successful return before original owned cleanup; CRC/source/receipt rechecked",
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "original_tool_exit": 0,
+  "pytest_outcomes": {
+    "passed": 2
+  },
+  "pytest_failures": [],
+  "pytest_seconds_metadata_only": 0.6,
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "read_entry_calls_first_append": 1,
+  "genuine_durable_close_recovery_and_external_corrupt_byte_behavior": "PASS; cost asserts last, no earlier unexpected failure",
+  "owned_frozen_absent": true,
+  "owned_container_absence_query": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "absent": true
+  },
+  "raw_never_merge_erratum": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\AFTER_METADATA_ERRATUM.json"
+}

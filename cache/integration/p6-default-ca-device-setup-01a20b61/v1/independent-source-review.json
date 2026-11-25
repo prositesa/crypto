@@ -1,0 +1,143 @@
+{
+  "schema": "scoped_actual_source_review_v1",
+  "recorded_at_utc": "2026-11-25T05:21:11.334652+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "review_identity": "SAME_ONE_INTEGRATED_PHASE6_REVIEW_DEFAULT_CA_ONCE_ONLY_DEVICE_SETUP_EXTENSION",
+  "status": "ACTUAL_6107_DEFAULT_CA_DEVICE_SETUP_SCOPED_SOURCE_CLOSED0",
+  "actual_source_closed0_in_stated_scope": true,
+  "findings": [],
+  "open_source_findings_in_stated_scope": 0,
+  "scope": "Actual five-path fixture/native-control setup repair on6107 over88c13. Covers fresh device initialization, real dropped Portal child, FD/child lifetime, DefaultCA restarts, later Graph existing-state open and fixture hash/finite entry consumers. No Source17/HYG/Journal/other native case or whole phase review.",
+  "actual": {
+    "head": "6107d2b44b93f00ba6de5645ad563479ef91a545",
+    "tree": "b6d273edd95ae0484c2665d1b091a7bea0797580",
+    "base": "88c13a262897d2cba4c6f705a97110a28882fa45",
+    "branch": "codex/p6-default-ca-device-setup-01a20b61",
+    "source5": [
+      {
+        "path": "tests/unit/service/default_ca_native_controls.py",
+        "sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+        "git_blob": "4358751b18bfe491d7e72e25b62d02cb30d0f154"
+      },
+      {
+        "path": "tests/unit/service/trade_portal_native_controls.py",
+        "sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+        "git_blob": "05263b3d0627be04c8a73ae4f2c5e4eb42b16cb7"
+      },
+      {
+        "path": "scripts/native_default_ca.py",
+        "sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+        "git_blob": "fcbfcb2337947fe14ab372526583c4396069f555"
+      },
+      {
+        "path": "scripts/linux_trade_portal_control.py",
+        "sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+        "git_blob": "79c33febc3272dc89dfd73a1c9b50fd4b7697692"
+      },
+      {
+        "path": "tests/unit/service/test_default_ca_device_setup.py",
+        "sha256": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff",
+        "git_blob": "b9f49c341a223426cd944c35d75b77ce207a2889"
+      }
+    ]
+  },
+  "first_source_boundary": {
+    "defect": "Fresh original-owned /data/portal is empty. The custom finite owner builds Supervisor directly, bypassing IMAGE.run_services/_portal_device_inputs; create_app lifespan opens existing devices before later Graph previously created them.",
+    "repair": "One fixed --portal-init invocation through original ServiceSpec portal wrapper and Kernel child owner before first issuer/Root watch. It invokes the original create_portal_devices factory once, closes it, and both DefaultCA restarts and later Graph use existing custody.",
+    "prior_native_child_cause": "UNKNOWN. Prior PortalTlsError PORTAL_TLS_DEADLINE/archive0a3339 is preserved; this source-proven ordering defect and ordinary setup test do not identify or retrospectively close the previous child root cause."
+  },
+  "new_native_boundary_read": {
+    "portal_init_role": "Calls unchanged _native_leaf_profile before original fixed-path create_portal_devices(SystemClock()) context. The UID/GID1002, groups[1004], NoNewPrivs1 and all five capability sets0 checks remain real OS checks.",
+    "command": "Original ServiceSpec(portal, fixed installed PYTHON -I -B ENTRY --portal-init, cwd/, groups1004).command emits original setpriv uid/gid1002, no-new-privs and zero bounding/inheritable/ambient caps plus original limits. No arbitrary path/argv/UID input or new Root controller.",
+    "FD_acquisition": "Original Kernel._fork_exec(...,incoming=None,track_pidfd=True) owns partial pipe/null/duplicate/fork/pidfd acquisition and rollback. No KeyPayload.pipe call, CSR, inherited private7 or metadata FD transfer is added for initialization. Existing child exec closes key3 and all unkept higher FDs; stdout/stderr stay original bounded child log pipe.",
+    "child_completion": "Returned original Child is immediately wrapped by unchanged OwnedChild and join waits on its actual pidfd with wait-only semantics, requiring exact child normal exit0 before issuer creation. It independently closes log/pidfd while preserving original primary through close_all. Timeout, nonzero/uncertain completion refuses instead of starting issuer.",
+    "outer_retirement": "Original _RoleChildren is enabled before DefaultLayout; its subreaper/actual proc identity census/owned child signals and original timer retirement remain around all initializer/issuer/watch/Graph work. Failed or nonterminal initialization still unwinds original metadata/key/DefaultLayout/prefix/child owners; it does not claim a live child dead or reset partial devices.",
+    "deadline": "Original outer RoleChildren/Root180 and existing OwnedChild WAIT bounds, Clock and cancellation/cleanup contracts are held. The initializer adds no timer renewal, borrowed production horizon or defaultbudget override."
+  },
+  "state_and_callers": {
+    "native_factory": "Existing DeviceCustody.create_owned uses fresh-lock mode, refuses prior lock/state/temp and atomically persists initial state through original writer. The context releases actual descriptors on success/failure. Existing open_owned loads exact state; absent/incomplete state remains a refusal.",
+    "once_only": "run_controls inserts _initialize_portal_devices exactly once after held metadata acquisition and before first issuer. Neither issuer reopen nor Root Portal restart calls it again. No unlink/reset/fallback or production initializer policy is changed.",
+    "Graph": "Only import/factory call changes from create_portal_devices to open_portal_devices. It closes the probe custody before Portal.start/app lifespan opens it. Whole Graph byte inverse matches base, and all assertions/other19 function-class ASTs remain held.",
+    "standalone_tracked_callers": "Git references show only scripts/linux_trade_portal_control._child calls fixture.run_role; portal branch routes to portal_role. The enclosing original run performs DefaultLayout.run before launching Graph children. No separate tracked caller implicitly relying on fresh Graph create was found; independently calling the private fixture now requires pre-existing custody, with no missing-state fallback.",
+    "partial_state": "Initializer failure does not retry create or treat missing/partial state as empty. Later open still refuses incomplete custody. Outer cleanup owns only the genuinely fresh fixed prefixes after child retirement; existing product state is not adopted or reset."
+  },
+  "direct_delta_checks": {
+    "default_control_AST": "28 prior top-level functions/classes held. Only run_controls insertion plus new portal_init_role and _initialize_portal_devices; existing OwnedChild/_launch/profile/TLS/clock/error helpers unchanged.",
+    "Graph_AST": "19 other top-level definitions held; portal_role differs only factory name, exact two-name whole-file inverse independently verified.",
+    "private_entry": "scripts/native_default_ca.py adds only exact argv tuple(--portal-init,) dispatch; old fixed modes/closed refusal remain. No key/CSR/FD argument is accepted.",
+    "hash_consumer": "linux_trade_portal_control changes only FIXTURE_SHA256 to actual new Graph70af1795; its imported local fcntl/native launch and all other code/guards remain held. All five final Git hashes match actual source guard.",
+    "product_unchanged_support": [
+      {
+        "path": "deploy/router/supervisor.py",
+        "sha256": "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65",
+        "git_blob": "771f81fc42d7ac563a9bdb023d8f396e35d8c4fe"
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+        "git_blob": "5cdef66bca4809002ab424a97a6d56074a5f6682"
+      },
+      {
+        "path": "deploy/router/portal_tls.py",
+        "sha256": "52d0bed394d6e7f300d49fe28299f8e3bedcbbd18406ce4bbf3b2a07929068d4",
+        "git_blob": "ff548a4b86e069ff37a418e1149b9c50edbd8172"
+      },
+      {
+        "path": "src/trader_dash/devices.py",
+        "sha256": "64b011f26552a696e542a4b5f6654e69fa3b06eddd43ab25c9750c8ddb578d86",
+        "git_blob": "609457014a51e99478af75b9a3794320b026d0d6"
+      },
+      {
+        "path": "src/trader_dash/_device_files.py",
+        "sha256": "1f782bd243154d3f13744b0996783778254295f95275d2f9b1733998983a0fb5",
+        "git_blob": "800cf8844da05c6e2f8395bced9f36909061da6c"
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+        "git_blob": "03814e7c275d4bc3f92824f9a0212fab428b4c95"
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "sha256": "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb",
+        "git_blob": "11cce8cd308dadafbe65237503e0eee1df1107fc"
+      },
+      {
+        "path": "scripts/linux_default_ca_control.py",
+        "sha256": "ff1ad9d32ad85504339611143b874a46b97fbd0f44c5b41c4d5b24b98a8bf482",
+        "git_blob": "bf46438b677ec0f61e0275d7f2def1d706e6e63c"
+      }
+    ],
+    "support_base_equality": "Each above support Git blob was independently equal between88c13 and6107. Production IMAGE initializer still needs actual release/cwd and retains existing partial-state protection; it was not weakened or invoked under a fabricated active release."
+  },
+  "ordinary_test_scope": {
+    "new_test": "test_fresh_default_then_restart_and_graph_open_same_durable_custody uses original DeviceCustody API and actual ordinary-UID private directory. It proves missing open refuses, one creation, records/revision/token+CSRF retained across later opens, inode/bytes retained, and duplicate create refuses.",
+    "not_proven": "This test does not emulate Root UID, setpriv/NNP/caps, native wiring, TLS readiness, prior child cause or native acceptance. Actual source wiring above is separate evidence; writer current Linux/native observations retain their own exact scope."
+  },
+  "evidence": {
+    "source_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\SOURCE_PACKET.json",
+      "sha256": "6b0313b7f069f238a520c6217f4e6d309c52cb34ac6cc73d1cea2256246e5694",
+      "bytes": 6193
+    },
+    "actual_source_guard": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\ACTUAL_SOURCE_GUARD.json",
+      "sha256": "1b3d06e6a3552c42c9582c57dc085324a0e5abb986522a5db6c50f107b3f02fb",
+      "bytes": 1594
+    },
+    "actual_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-ca-device-setup-01a20b61\\v1\\ACTUAL_STATIC.json",
+      "sha256": "90db9282d5f6080b69896f65c837d2f3f426d763f56a36cd4a342237c985dfe0",
+      "bytes": 3361
+    },
+    "static_scope": "Owner real-path AST/Ruff/format/normal strict Mypy5 GREEN90db with five final source hashes. Earlier CACHE packet custody/status fields remain historical preparation metadata; actual6107 Git/guard establishes adoption and source custody."
+  },
+  "limits": {
+    "reviewer_product_import_tests_Windows_runtime_Docker_SSH_native_or_source_write": false,
+    "runtime_DIAG_repeated": false,
+    "source17_or_other_unchanged_body_review_repeated": false,
+    "qualification_native_default_image_whole_phase_or_deploy_grant": false,
+    "full_bounded_pregate_and_affected_Linux": "Writer-owned underway/separate; no outcome invented by this record. Actual future native still must pass original guards and preserves any remaining first failure.",
+    "sync": "Parent includes artifacts in next normal finish; no concurrent sync launched under explicit coordination. No lock deletion, bypass or source acceptance inferred from sync."
+  }
+}

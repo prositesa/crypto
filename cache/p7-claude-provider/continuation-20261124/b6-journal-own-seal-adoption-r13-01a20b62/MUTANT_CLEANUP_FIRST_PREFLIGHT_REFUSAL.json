@@ -1,0 +1,37 @@
+{
+  "attempt": "owned cleanup preflight only",
+  "first_failure": "AssertionError before any worktree removal at clean/upstream/untracked/ignored predicate",
+  "no_delete_command_issued": true,
+  "read_only_diagnostic": {
+    "head": {
+      "exit": 0,
+      "stdout": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482\n",
+      "stderr": ""
+    },
+    "branch": {
+      "exit": 0,
+      "stdout": "codex/p7-journal-append-r13-mutant-01a20b62\n",
+      "stderr": ""
+    },
+    "upstream": {
+      "exit": 0,
+      "stdout": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482\n",
+      "stderr": ""
+    },
+    "status": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "untracked": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "ignored": {
+      "exit": 0,
+      "stdout": ".cache/ruff/.gitignore\n.cache/ruff/0.16.10/13166092703512676672\n.cache/ruff/0.16.10/14453584224155227550\n.cache/ruff/CACHEDIR.TAG\n",
+      "stderr": ""
+    }
+  }
+}

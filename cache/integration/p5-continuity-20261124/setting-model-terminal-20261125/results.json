@@ -1,0 +1,243 @@
+{
+  "head": "92fe26c4712fddadec53fa39c6fccc98709b3ce5",
+  "records": {
+    "NEW4": {
+      "label": "DIAG-P5-MODEL-92fe26-NEW4",
+      "exit": 0,
+      "archive_sha256": "aff1e94443a592c2071c84f09a09d082eac3d6872c5c663d1804be62f333f341",
+      "outcomes": {
+        "passed": 4
+      },
+      "runner_seconds": 117.7,
+      "failures": [],
+      "owned_frozen_removed": true
+    },
+    "B": {
+      "label": "DIAG-P5-MODEL-92fe26-B",
+      "exit": 1,
+      "archive_sha256": "f976560d762687d9bbb30696d6a719711cf1f65fa860970b20ade079333f12f9",
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 32.8,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "owned_frozen_removed": true,
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 15389012
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 477536234
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 4534548077
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 269372255
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 554764
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 5013072420
+        }
+      },
+      "errors": [
+        {
+          "kind": "place",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 146,
+              "name": "_admitted_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 127,
+              "name": "_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 859,
+              "name": "<lambda>",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 2779,
+              "name": "_publish_native_protection_checkpoint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1201,
+              "name": "publish_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 564,
+              "name": "check_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 374,
+              "name": "_protection_origin_at",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 101,
+              "name": "read_items",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        },
+        {
+          "kind": "guard_exception",
+          "type": "RepositoryConflictError",
+          "message": "PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED",
+          "trace": [
+            {
+              "line": 146,
+              "name": "_admitted_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 127,
+              "name": "_work",
+              "path": "/work/src/trader/store/writer_thread.py"
+            },
+            {
+              "line": 859,
+              "name": "<lambda>",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 2779,
+              "name": "_publish_native_protection_checkpoint",
+              "path": "/work/src/trader/store/repos/paper.py"
+            },
+            {
+              "line": 1201,
+              "name": "publish_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 564,
+              "name": "check_checkpoint",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 374,
+              "name": "_protection_origin_at",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 101,
+              "name": "read_items",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            },
+            {
+              "line": 574,
+              "name": "check_read_budget",
+              "path": "/work/src/trader/store/connection.py"
+            },
+            {
+              "line": 133,
+              "name": "check",
+              "path": "/work/src/trader/store/repos/paper_protection.py"
+            }
+          ]
+        }
+      ]
+    },
+    "NB": {
+      "label": "DIAG-P5-MODEL-92fe26-NB",
+      "exit": 1,
+      "archive_sha256": "bb7fd7aecc8ea9d7b79ac54432793cb40d51318aa74821147731f88eeb0cd4cd",
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 56.5,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a8c3f8c5363fcc78e9fabd39b5fba939a12a4d5d868a666439a54c02f3bf3456",
+          "lines": [
+            "E   AssertionError: assert None is not None",
+            "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+            "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+          ]
+        }
+      ],
+      "owned_frozen_removed": true,
+      "async_spans": {},
+      "errors": []
+    }
+  },
+  "native_load": {
+    "complete": false,
+    "successful_samples": 0,
+    "original_samples": [
+      {
+        "utc": "2026-11-25T05:07:34.107788+00:00",
+        "phase": "running_receipt",
+        "exit": null,
+        "status": "TIMEOUT_INCOMPLETE",
+        "error_type": "TimeoutExpired",
+        "timeout_s": 25,
+        "ssh_host": "trader@172.31.0.2",
+        "observation": "UNKNOWN_NO_COMPLETE_SSH_RESPONSE",
+        "retried": false,
+        "original_timeout_re_raised": true
+      }
+    ],
+    "attribution": "UNKNOWN",
+    "native_protection_reached": false
+  },
+  "native_protection_reached": false,
+  "all_current_runtime_receipts_terminal_archived_owned_cleanup": true,
+  "phase_acceptance": false
+}

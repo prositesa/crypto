@@ -1,0 +1,210 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 29,
+      "row": 21
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v2/capture_once.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\n# ruff: noqa: INP001, T201 -- Standalone CACHE observation CLI; stdout is explicit metadata.\nimport argparse\nimport base64\nimport hashlib\nimport importlib.util\nimport json\nimport shlex\nimport sys\nimport zlib\nfrom pathlib import Path\nfrom types import ModuleType\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 23
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 29,
+      "row": 21
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v2/capture_once.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 22
+          },
+          "location": {
+            "column": 1,
+            "row": 21
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING\n",
+          "end_location": {
+            "column": 1,
+            "row": 22
+          },
+          "location": {
+            "column": 1,
+            "row": 22
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from types import ModuleType\n",
+          "end_location": {
+            "column": 1,
+            "row": 22
+          },
+          "location": {
+            "column": 1,
+            "row": 22
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 19,
+      "row": 21
+    },
+    "message": "Move standard library import `types.ModuleType` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 21,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 38,
+      "row": 15
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v2/native_readonly_probe.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\n# ruff: noqa: INP001, T201 -- Standalone fixed native metadata program; only public JSON is printed.\nimport hashlib\nimport json\nimport os\nimport re\nimport select\nimport stat\nimport sys\nimport time\nfrom typing import TYPE_CHECKING, Any\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "PTH208",
+    "end_location": {
+      "column": 35,
+      "row": 434
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v2/native_readonly_probe.py",
+    "fix": {
+      "applicability": "displayonly",
+      "edits": [
+        {
+          "content": "import pathlib\n",
+          "end_location": {
+            "column": 1,
+            "row": 16
+          },
+          "location": {
+            "column": 1,
+            "row": 16
+          }
+        },
+        {
+          "content": "pathlib.Path(\"/proc\").iterdir()",
+          "end_location": {
+            "column": 44,
+            "row": 434
+          },
+          "location": {
+            "column": 25,
+            "row": 434
+          }
+        }
+      ],
+      "message": "Replace with `Path(...).iterdir()`"
+    },
+    "location": {
+      "column": 25,
+      "row": 434
+    },
+    "message": "Use `pathlib.Path.iterdir()` instead.",
+    "name": "os-listdir",
+    "noqa_row": 434,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-listdir"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 66,
+      "row": 435
+    },
+    "filename": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v2/native_readonly_probe.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 126,
+            "row": 435
+          },
+          "location": {
+            "column": 50,
+            "row": 435
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 52,
+      "row": 435
+    },
+    "message": "Unused `noqa` directive (unused: `PTH208`)",
+    "name": "unused-noqa",
+    "noqa_row": 435,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  }
+]

@@ -1,0 +1,103 @@
+{
+  "status": "RED",
+  "context": "CACHE bytes, real project config + logical filename on stdin; not real-path/qualifying evidence",
+  "earlier_absolute_shadow_path_check": "178 configuration-context errors; preserved as an invalid-context first attempt, no GREEN credit",
+  "Mypy_real_path_runtime_Linux_native": "UNRUN",
+  "rows": [
+    {
+      "path": "tests/unit/service/default_ca_native_controls.py",
+      "AST": "GREEN",
+      "sha256": "6352507af961613a4cd9c6aae61f62b678b2aecc3670e167dc8c4ffd6046b7bc",
+      "checks": [
+        {
+          "mode": "check",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "mode": "format",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/trade_portal_native_controls.py",
+      "AST": "GREEN",
+      "sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+      "checks": [
+        {
+          "mode": "check",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "mode": "format",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "scripts/native_default_ca.py",
+      "AST": "GREEN",
+      "sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+      "checks": [
+        {
+          "mode": "check",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "mode": "format",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "AST": "GREEN",
+      "sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "checks": [
+        {
+          "mode": "check",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "mode": "format",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_default_ca_device_setup.py",
+      "AST": "GREEN",
+      "sha256": "b8c9f6c982848ede50aab95fd9bb27c2856431ecfe7845a536ec538a2b06d2eb",
+      "checks": [
+        {
+          "mode": "check",
+          "exit": 1,
+          "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n --> tests\\unit\\service\\test_default_ca_device_setup.py:5:21\n  |\n3 | from __future__ import annotations\n4 |\n5 | from pathlib import Path\n  |                     ^^^^\n6 |\n7 | import pytest\n  |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+          "stderr": ""
+        },
+        {
+          "mode": "format",
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}

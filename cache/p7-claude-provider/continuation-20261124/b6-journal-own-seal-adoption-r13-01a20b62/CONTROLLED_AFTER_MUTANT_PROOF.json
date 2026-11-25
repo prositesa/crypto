@@ -1,0 +1,244 @@
+{
+  "format": "p7.r13-current-controlled-after-counterfactual.v1",
+  "after_head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "mutant_head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "shared_base": "e6da23e7697c4a26d212c474536696e50880c976",
+  "current_pair": "ONE genuine AFTER2PASS; ONE old-line mutant1PASS1FAIL only final cost3==1",
+  "actual_completed_parser_calls_per_first_append": {
+    "after": 1,
+    "counterfactual": 3
+  },
+  "only_product_change_between_pair": "one private entry assignment; all other tracked input except descriptive HF held by MUTANT_SOURCE_GUARD",
+  "test_sha256_both": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+  "same_actual_Docker_image_ID_and_tag": [
+    "\"sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce\" \"trader-linux-test:fdb408989ec3\""
+  ],
+  "same_python_machine": true,
+  "profile_override": false,
+  "IO_fsync_Clock_constructor_deadline_validation_override": false,
+  "historical_old_61eb": "historical code-equivalent count only; linux_gate changed, current after+mutant are the controlled pair; no third old run",
+  "literal_selected_B": [
+    "tests/architecture",
+    "tests/hardening",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/unit/brain/test_account_context_cleanup.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_admin_account_rules.py",
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/brain/test_budget.py",
+    "tests/unit/brain/test_canary_budget_availability.py",
+    "tests/unit/brain/test_canary_context_current.py",
+    "tests/unit/brain/test_canary_schedule_history.py",
+    "tests/unit/brain/test_canary_verdict_journal.py",
+    "tests/unit/brain/test_canary_verdict_runtime.py",
+    "tests/unit/brain/test_cycle.py",
+    "tests/unit/brain/test_cycle_repair.py",
+    "tests/unit/brain/test_health.py",
+    "tests/unit/brain/test_invocation_runtime.py",
+    "tests/unit/brain/test_journal.py",
+    "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+    "tests/unit/brain/test_link_server.py",
+    "tests/unit/brain/test_pack_builder.py",
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/brain/test_pool_runtime.py",
+    "tests/unit/brain/test_provider_book.py",
+    "tests/unit/brain/test_record_v2.py",
+    "tests/unit/brain/test_runtime.py",
+    "tests/unit/dash/test_core.py",
+    "tests/unit/service"
+  ],
+  "literal_required_A": [
+    "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "full_qualified_B31_run_by_this_writer": false,
+  "qualified_A": "Root-owned independent original job; not rerun by this writer; final parent evidence separate",
+  "timing_gain": "NOT_MEASURED; test elapsed values are only raw run metadata, no timing threshold or speed comparison",
+  "about3s_property_goal": "NOT_ESTABLISHED_BY_THIS_COST_PAIR",
+  "same_integrated_product_review": "P6 owns after explicit journal RETURN; no new reviewer",
+  "raw_after_never_merge_erratum": "AFTER_METADATA_ERRATUM.json; raw archive/result/receipt held",
+  "jobs": [
+    {
+      "role": "after",
+      "label": "DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+      "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+      "source_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125\\result.json",
+      "source_result_sha256": "8d090241c3550a39592ac419b7eb33d0346a2327586d51b6c644676f1ea7e233",
+      "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.json",
+      "official_receipt_sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403",
+      "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.zip",
+      "official_archive_sha256": "0c0ca92f7f01478b97638831517b01d3277d349df6731059be40184a9d68e9c5",
+      "archive_CRC_valid": true,
+      "archive_member_count": 8,
+      "archive_source_and_receipt_byte_equal": true,
+      "archive_member_pins": [
+        {
+          "path": "workflow/launcher.py",
+          "bytes": 6337,
+          "sha256": "4765c52db6e4e581acf1a2c48bc158cc24c461876239259b4c543770bb84acd2"
+        },
+        {
+          "path": "workflow/source.json",
+          "bytes": 5312,
+          "sha256": "1b2590ccd4869a47d14c311a37eb46f078dc10f45e4efab4b942ed79df57289a"
+        },
+        {
+          "path": "linux-gate/receipt.json",
+          "bytes": 1258,
+          "sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403"
+        },
+        {
+          "path": "linux-gate/run-0001/pytest-B.log",
+          "bytes": 1060,
+          "sha256": "de3602883a7ce581aa04f2c259d5a3c9a9432b079ea01dfe971f77c1191052a2"
+        },
+        {
+          "path": "linux-gate/run-0001/summary.json",
+          "bytes": 800,
+          "sha256": "106fbfbe8f8a4d2014b7adf09156887c249b5e5fc8c9adc60a349b339ee8a717"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.json",
+          "bytes": 1258,
+          "sha256": "b5611e67c3ed42f0b98b458313d4e808b698249b7668317ae9afa1c389b85403"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125.stdout.txt",
+          "bytes": 1118,
+          "sha256": "91ad3620ac52b12e2c23ec8c72798008d7584342e44ab0cada621628922984fe"
+        }
+      ],
+      "original_q_archive_each_source_byte_check": "original q.archive_logs successful return before original owned cleanup; CRC/source/receipt rechecked",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "original_tool_exit": 0,
+      "pytest_outcomes": {
+        "passed": 2
+      },
+      "pytest_failures": [],
+      "pytest_seconds_metadata_only": 0.6,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "read_entry_calls_first_append": 1,
+      "genuine_durable_close_recovery_and_external_corrupt_byte_behavior": "PASS; cost asserts last, no earlier unexpected failure",
+      "owned_frozen_absent": true,
+      "owned_container_absence_query": {
+        "command": [
+          "docker",
+          "ps",
+          "-a",
+          "--filter",
+          "label=trader.linux-gate.label=DIAG-P7-JOURNAL-REUSE-BB06D5B-B-20261125",
+          "--format",
+          "{{.ID}} {{.Names}}"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "absent": true
+      },
+      "raw_never_merge_erratum": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\AFTER_METADATA_ERRATUM.json"
+    },
+    {
+      "role": "mutant",
+      "label": "DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+      "head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+      "source_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\b6-journal-own-seal-adoption-r13-01a20b62\\mutant\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125\\result.json",
+      "source_result_sha256": "36488bf6cf8c17dbe45d7f1b1bce30f12276f57255977ca836826e0fd507cbe9",
+      "official_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.json",
+      "official_receipt_sha256": "7fea40f21c8d4fae8f8be640415968ed07704d614cfbacc834bfc37cdc8a04f5",
+      "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.zip",
+      "official_archive_sha256": "fc7fe6d97eb01d7c07c4191b95c90ffa672b7704a9431b2d4cdd20e47aa62fec",
+      "archive_CRC_valid": true,
+      "archive_member_count": 8,
+      "archive_source_and_receipt_byte_equal": true,
+      "archive_member_pins": [
+        {
+          "path": "workflow/launcher.py",
+          "bytes": 6476,
+          "sha256": "72fcf2f80af05cfb3bd81cf885e3f7f1de1972ec6062344e69d937f82b7ecba6"
+        },
+        {
+          "path": "workflow/source.json",
+          "bytes": 6005,
+          "sha256": "b88bc7d24cb5ac1a0d16ab04b424ebd63d269d5e1efaedaf9305f151f6f2efd2"
+        },
+        {
+          "path": "linux-gate/receipt.json",
+          "bytes": 1278,
+          "sha256": "7fea40f21c8d4fae8f8be640415968ed07704d614cfbacc834bfc37cdc8a04f5"
+        },
+        {
+          "path": "linux-gate/run-0001/pytest-B.log",
+          "bytes": 2196,
+          "sha256": "0fb4f0196bceaa845ad54a4dc4c7e53e453d7512e0a6c06c304fde6fc014a5bc"
+        },
+        {
+          "path": "linux-gate/run-0001/summary.json",
+          "bytes": 1330,
+          "sha256": "dc191f8fd6abf4f1d2672cc5d8dc74a2c611cdc3931f8ab4342ded36077d0ffb"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.json",
+          "bytes": 1278,
+          "sha256": "7fea40f21c8d4fae8f8be640415968ed07704d614cfbacc834bfc37cdc8a04f5"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "receipts/DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125.stdout.txt",
+          "bytes": 2443,
+          "sha256": "fda3b0a3be3bbbbb3a256bcde78f1f00dc5e175704e77f2938ec3bc6b66fc1ac"
+        }
+      ],
+      "original_q_archive_each_source_byte_check": "original q.archive_logs successful return before original owned cleanup; CRC/source/receipt rechecked",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "original_tool_exit": 1,
+      "pytest_outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "pytest_failures": [
+        {
+          "id": "tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required",
+          "kind": "failed",
+          "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+          "lines": [
+            "E   assert 3 == 1"
+          ]
+        }
+      ],
+      "pytest_seconds_metadata_only": 0.64,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "read_entry_calls_first_append": 3,
+      "genuine_durable_close_recovery_and_external_corrupt_byte_behavior": "PASS; cost asserts last, no earlier unexpected failure",
+      "owned_frozen_absent": true,
+      "owned_container_absence_query": {
+        "command": [
+          "docker",
+          "ps",
+          "-a",
+          "--filter",
+          "label=trader.linux-gate.label=DIAG-P7-JOURNAL-REPARSE-0A38C2E-B-20261125",
+          "--format",
+          "{{.ID}} {{.Names}}"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "absent": true
+      },
+      "raw_never_merge_erratum": null
+    }
+  ]
+}

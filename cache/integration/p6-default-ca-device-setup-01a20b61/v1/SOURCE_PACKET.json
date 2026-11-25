@@ -1,0 +1,118 @@
+{
+  "actual_native_failure": {
+    "archive": "0a3339a384809073fb0701f05dcbf48d8f9bf5f4b29801d7de8bc7d12f36aca4",
+    "child_root_cause": "UNKNOWN; no arbitrary backend logs were read",
+    "first": "PortalTlsError: PORTAL_TLS_DEADLINE"
+  },
+  "correction": [
+    "One fixed private --portal-init entry before the first issuer/owner invokes the same original create_portal_devices(SystemClock()) context manager as production IMAGE initialization.",
+    "Original ServiceSpec portal wrapper enforces actual UID/GID1002, group1004, NNP and zero capabilities; _native_leaf_profile checks them in the initializer.",
+    "Initializer uses original Kernel _fork_exec incoming=None, track_pidfd=True and existing OwnedChild.join; no KeyPayload.pipe, CSR, key or leaf FD enters it.",
+    "Initializer runs exactly once; both DefaultCA restart and later Graph open the retained custody. Graph import/call changes create to open; no state reset/unlink or missing-state fallback.",
+    "Existing original outer RoleChildren/180s/FD and prefix owners retain uncertain child custody and own reverse cleanup. No new controller, Root route or acceptance gate."
+  ],
+  "custody": {
+    "native_target": "test HELD; no SSH/runtime/test or cleanup executed",
+    "tracked_edits": false,
+    "writer_lease": "NOT_REQUESTED_YET; requires Root claim before adoption"
+  },
+  "defect_proof": [
+    "linux_trade_portal_control.run creates fresh empty /data/portal, then calls default_layout.run before the Graph role loop.",
+    "default_ca_native_controls.owner_role directly constructs kernel.Supervisor and calls bind_portal_tls/listen/serve; it bypasses IMAGE.run_services and its sole _portal_device_inputs call.",
+    "defaultCa.portal_role calls create_app; _Runtime.lifespan opens existing portal devices; no earlier selected path creates devices.lock/devices.json.",
+    "The existing production _portal_device_inputs initializes via create_portal_devices only inside IMAGE.run_services; it requires an actual active_release/cwd, unavailable to this staging-only case.",
+    "Current Graph portal_role creates custody only after the DefaultCA stage, which cannot reach listener startup with fresh absent device files."
+  ],
+  "history": [
+    "First stale-head preparation refused before output/source; Root moved docs-only79358 to88c13, verified exact2doc delta.",
+    "First absolute-shadow Ruff check used incorrect per-file context and showed178errors; no GREEN credit. Logical filename stdin fixed context; one new type-only import error corrected, final5checks GREEN.",
+    "Initial unused test key-pipe initializer design rejected by Root before adoption; final source uses incoming=None and old _launch AST is exact."
+  ],
+  "ordinary_control": {
+    "meaning": "Actual ordinary-UID original DeviceCustody API: absent existing open refuses, one initialization, two later open/close cycles preserve records/revision/CSRF/inode; duplicate create refuses without changing state",
+    "native_UID_authority_or_actual_failure_cause_claim": false,
+    "new": "test_fresh_default_then_restart_and_graph_open_same_durable_custody",
+    "reuse_existing": [
+      "tests/unit/dash/test_devices.py::test_restart_retains_device_csrf_and_consumed_original_code",
+      "tests/unit/dash/test_devices.py::test_restart_refuses_unsafe_or_incomplete_existing_custody_without_reinitializing"
+    ]
+  },
+  "patch_sha256": "e87f6c5d46e511f2745d1ad612180d43bc45bde9375dcc2bd14080c44aa28a80",
+  "rows": [
+    {
+      "after_sha256": "c903e076f79b0ca6184f3ce7cb63fc86fe6c636885bc5c32e48f4697e7acfd32",
+      "before_sha256": "d9f187fdeb91a9b66eeee56ff203597f51389d87fbf992f509265652f77b8f83",
+      "new": false,
+      "path": "tests/unit/service/default_ca_native_controls.py"
+    },
+    {
+      "after_sha256": "70af1795fed2b3c1589daeb11081b0a36be3e0d148d2275e2ff6578c73918e92",
+      "before_sha256": "e1404051c647ea78e55da6815c0434544b3003e67251c6bfaf9c068c68cdee6c",
+      "new": false,
+      "path": "tests/unit/service/trade_portal_native_controls.py"
+    },
+    {
+      "after_sha256": "dd2a66d3870d38fa18756047822521daf5fbcf2d4cd31cc01f0ca0d1a8ca0784",
+      "before_sha256": "745a53f942dcccf3b648b52a6045206501ed9d6e80af09701ecae7ee003d7e36",
+      "new": false,
+      "path": "scripts/native_default_ca.py"
+    },
+    {
+      "after_sha256": "d0f27ecf2801c81569ff7151037362bb0d1c3b8f5fa37a24be621949d914ae38",
+      "before_sha256": "55847bb45d7cee0fa50a9f073d007a3f87928dd068ab1bd4102df544f6bbe7e2",
+      "new": false,
+      "path": "scripts/linux_trade_portal_control.py"
+    },
+    {
+      "after_sha256": "5748e055af36ed6e1b00f68f27837662d78159b44cc0b8365cf43ecc918bcaff",
+      "before_sha256": null,
+      "new": true,
+      "path": "tests/unit/service/test_default_ca_device_setup.py"
+    }
+  ],
+  "source_base": "88c13a262897d2cba4c6f705a97110a28882fa45",
+  "source_guards": {
+    "Graph_all_assertions_held": true,
+    "Graph_whole_inverse_exact_after_two_name_replacements": true,
+    "IMAGE_product_device_implementation_and_all_deadlines_unchanged": true,
+    "OwnedChild__launch_clock_budgets_TLS_and_profile_AST_exact": true,
+    "all_old_default_functions_classes_except_run_controls_AST_exact": [
+      "NativeControlRefusedError",
+      "require",
+      "close_all",
+      "_profile_root",
+      "_native_leaf_profile",
+      "_write_new",
+      "_read_public",
+      "_clock",
+      "_budget",
+      "_sleep_tick",
+      "_public_ca",
+      "_ready_public_ca",
+      "_control",
+      "_running",
+      "_handshake",
+      "_ready_handshake",
+      "portal_role",
+      "_proc_bytes",
+      "_connected_worker",
+      "_save_cancel_report",
+      "_service_specs",
+      "owner_role",
+      "OwnedChild",
+      "_issuer_transition",
+      "_launch",
+      "prepare_fixed_data",
+      "_finish_reported_child",
+      "_cancel_owned_worker"
+    ]
+  },
+  "static": {
+    "AST5": "GREEN",
+    "Mypy_real_path_Linux_runtime": "UNRUN; required after adoption",
+    "Ruff_logical_filename_context5": "GREEN",
+    "format5": "GREEN",
+    "report_sha256": "302af48131da6444899459fa20fea46a682d855d4d41763007e6ec982d830e97"
+  },
+  "status": "SOURCE_PROVEN_SETUP_DEFECT_CACHE_CORRECTION_RUNTIME_UNRUN"
+}

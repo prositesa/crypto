@@ -1,0 +1,42 @@
+{
+  "format": "p7.r13.completed-cases.parent-inspection.v1",
+  "head": "bb06d5baadbdecaa69e264a61f4fdb14db1869fb",
+  "mutant_head": "0a38c2e84a6cb9d9fc137fe3dbd400a65c085482",
+  "archives": {
+    "AFTER": {
+      "sha256": "0c0ca92f7f01478b97638831517b01d3277d349df6731059be40184a9d68e9c5",
+      "unique_CRC_members": 8,
+      "outcomes": {
+        "passed": 2
+      }
+    },
+    "MUTANT": {
+      "sha256": "fc7fe6d97eb01d7c07c4191b95c90ffa672b7704a9431b2d4cdd20e47aa62fec",
+      "unique_CRC_members": 8,
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      }
+    },
+    "requiredA": {
+      "sha256": "ab151cd7585d644d1fc5711d1427b1175aeb0e75366f7ac931085f2a127a0851",
+      "unique_CRC_members": 12,
+      "outcomes": {
+        "passed": 2
+      }
+    }
+  },
+  "same_image_AFTERMUTANT": "\"sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce\" \"trader-linux-test:fdb408989ec3\"",
+  "only_one_assignment_mutated_test_and_other_source_held": true,
+  "mutant_only_cost_assertion3vs1_after_durable_recovery": true,
+  "same_source_review_sha256": "d128d0bf986941529546e552175d86e443a6c9ef14f5d4e18e2a5de251622c6e",
+  "review_closed0_for_source2_only": true,
+  "erratum_sha256": "aa049095a00bcfa0e183859906c8acb84dfb2796a1c99b63281e7e5369d99f27",
+  "raw_originals_held": true,
+  "literal_required_A": [
+    "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "known_HYG8_intersection_manifest_sha256": "82a519b17d51fc379fc4e7c159c80fc7739ae924fec97ad3084b7e9d1c73622e",
+  "B31_remains_UNRUN_known_affected_HYG8": true,
+  "gain_or_whole_qualification_or_native_or_phase_granted": false
+}

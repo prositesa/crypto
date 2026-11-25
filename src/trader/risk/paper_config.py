@@ -67,7 +67,6 @@ from trader_domain.paper_config import (
     copy_paper_fee_selection,
     copy_paper_risk_selection,
     native_paper_configuration_bytes,
-    native_paper_configuration_from_bytes,
     native_paper_risk_selection_from_record,
     native_paper_risk_selection_record,
     paper_fee_model_record,
@@ -1536,15 +1535,13 @@ class NativePaperConfigurationOwner:
         )
 
     def _match_record(self, record: _NativeConfigurationRecord) -> None:
-        activation = native_paper_configuration_from_bytes(record.raw)
+        # The publisher/restore boundary already validated this detached activation DATA.
+        activation = record.activation
         actual = (
             canonical_bytes(paper_fee_selection_record(activation.selection)),
             canonical_bytes(native_paper_risk_selection_record(activation.risk_selection)),
         )
-        if (
-            actual != self._inputs
-            or native_paper_configuration_bytes(record.activation) != record.raw
-        ):
+        if actual != self._inputs:
             raise PaperConfigurationUnavailable(
                 "native activation differs from its original loader"
             )

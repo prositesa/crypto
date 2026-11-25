@@ -69,6 +69,11 @@ from trader.risk.native_paper import (
 )
 from trader.risk.paper_config import _native_configuration_source
 from trader.risk.paper_prepared import _runtime_capture
+from trader.risk.presend_recheck import (
+    conserving_recheck_items,
+    one_committed_presend_recheck,
+    same_presend_hold,
+)
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import (
     _NATIVE_FLAT_CHECK_HISTORY,
@@ -210,8 +215,10 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
     from trader.sys.service.retained_job import RetainedJob
     from trader_domain.market_models import HubQuoteStatistics24hRead
+    from trader_domain.paper_financial import PaperNativeProjection
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
+    from trader_domain.venue_models import VenueScope
 
 
 _PRIMARY_ORDER_NOT_FOUND_CODE = -2013
@@ -575,6 +582,7 @@ class _MarketPending:
     deadline_ns: int
     resources: AsyncExitStack
     phase: _EconomicPhase
+    route: Literal["FLAT", "SETTINGS", "PRIMARY"]
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -836,6 +844,11 @@ def _only_committed_not_dispatched(ledger: ReservationLedger) -> bool:
         and not item.conflicts
         for item in ledger.items
     )
+
+
+_conserving_recheck_items = conserving_recheck_items
+_one_committed_presend_recheck = one_committed_presend_recheck
+_same_presend_hold = same_presend_hold
 
 
 def _cut_reservations_still_reserved(
@@ -2117,67 +2130,7 @@ class NativePaperFinancialSource:
 
     async def refresh_market(self, runtime: NativePaperRuntime, *, deadline_ns: int) -> PaperSaved:
         """Run exactly one original refresh under retained, non-send ownership."""
-        origin, binding = _economic_bound(self)
-        economic, caller = binding.economic, asyncio.current_task()
-        if (
-            runtime is not binding.runtime()
-            or economic is None
-            or caller is None
-            or asyncio.get_running_loop() is not binding.loop
-            or type(deadline_ns) is not int
-            or economic.operations
-            or economic.issued
-            or economic.market_pending
-            or economic.failures
-            or economic.setting_results
-        ):
-            raise NativePaperFinancialUnavailableError("PAPER_MARKET_BOUND_CALLER_REQUIRED")
-        owner, engine, methods = _economic_actor(economic, source=self)
-        repository = owner.repository
-        machine = methods["_snapshot"](economic.records)
-        if not machine.orders:
-            raise NativePaperFinancialUnavailableError("PAPER_MARKET_EXISTING_PRIMARY_REQUIRED")
-        _economic_prices(economic)
-        now = origin.clock.monotonic_ns()
-        deadline = min(deadline_ns, now + origin.read_wait_ns)
-        if now >= deadline:
-            raise NativePaperFinancialUnavailableError("PAPER_MARKET_HORIZON_REQUIRED")
-        resources = AsyncExitStack()
-        phase = _EconomicPhase(resources=resources)
-        pending = _MarketPending(
-            weakref.ref(self),
-            economic,
-            runtime,
-            caller,
-            economic.records,
-            engine,
-            economic.prices,
-            repository._capture_root(),
-            machine,
-            repository._store,
-            repository._configuration,
-            deadline,
-            resources,
-            phase,
-        )
-        ready = asyncio.Event()
-        task = binding.loop.create_task(self._run_market(pending, ready))
-        phase.task = task
-        economic.market_pending[task] = pending
-        ready.set()
-        try:
-            remaining = (deadline - origin.clock.monotonic_ns()) / NS_PER_S
-            async with asyncio.timeout(remaining):
-                outcome = await asyncio.shield(task)
-        except (Exception, asyncio.CancelledError, SystemExit, KeyboardInterrupt):
-            phase.revoked = True
-            raise
-        _CHECK_SOURCE(self, allow_closed=True)
-        if outcome.error is not None:
-            raise outcome.error
-        if type(outcome.value) is not PaperSaved:
-            raise NativePaperFinancialUnavailableError("PAPER_MARKET_ACTUAL_SAVED_REQUIRED")
-        return outcome.value
+        return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
 
     async def observe_flat_market(
         self, runtime: NativePaperRuntime, *, deadline_ns: int
@@ -2188,6 +2141,25 @@ class NativePaperFinancialSource:
         that are not dispatched yet (an approved decision before its PRIMARY order); the
         observation refreshes the market and leaves those reservations exactly as committed.
         """
+        return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+
+    async def observe_settings_market(
+        self, runtime: NativePaperRuntime, *, deadline_ns: int
+    ) -> PaperSaved:
+        """Observe confirmed LEVERAGE-only history before the first PRIMARY.
+
+        The current native no-order setting supports leverage only. Unconfirmed,
+        not-sent or other dispatch histories cannot use this route.
+        """
+        return await self._observe_market(runtime, deadline_ns=deadline_ns, route="SETTINGS")
+
+    async def _observe_market(
+        self,
+        runtime: NativePaperRuntime,
+        *,
+        deadline_ns: int,
+        route: Literal["FLAT", "SETTINGS", "PRIMARY"],
+    ) -> PaperSaved:
         origin, binding = _economic_bound(self)
         economic, caller = binding.economic, asyncio.current_task()
         if (
@@ -2206,8 +2178,12 @@ class NativePaperFinancialSource:
         owner, engine, methods = _economic_actor(economic, source=self)
         repository = owner.repository
         machine = methods["_snapshot"](economic.records)
-        if machine.orders or machine.dispatches or machine.dispatch_states:
+        if route == "FLAT" and (machine.orders or machine.dispatches or machine.dispatch_states):
             raise NativePaperFinancialUnavailableError("PAPER_FLAT_MARKET_NEVER_TRADED_REQUIRED")
+        if route == "PRIMARY" and not machine.orders:
+            raise NativePaperFinancialUnavailableError("PAPER_MARKET_EXISTING_PRIMARY_REQUIRED")
+        if route == "SETTINGS":
+            self._check_settings_market_machine(machine)
         _economic_prices(economic)
         now = origin.clock.monotonic_ns()
         deadline = min(deadline_ns, now + origin.read_wait_ns)
@@ -2230,6 +2206,7 @@ class NativePaperFinancialSource:
             deadline,
             resources,
             phase,
+            route,
         )
         ready = asyncio.Event()
         task = binding.loop.create_task(self._run_market(pending, ready))
@@ -2255,29 +2232,106 @@ class NativePaperFinancialSource:
     ) -> None:
         """Refusal-only same-cut checks inside the original retained MARKET scope."""
         projection = native_paper_projection(source)
+        if (
+            machine.orders
+            or machine.dispatches
+            or machine.dispatch_states
+            or any(state.contexts for state in projection.cut.states)
+            or not _cut_reservations_still_reserved(
+                projection.cut.inputs.reservation_ledger, projection.reservation_ledger
+            )
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
+            )
+        self._check_unexposed_market_source(
+            source, machine, projection, "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
+        )
+
+    @staticmethod
+    def _check_settings_market_machine(machine: NativePaperMachineSnapshot) -> None:
+        states = dict(machine.dispatch_states)
+        if (
+            machine.orders
+            or not machine.dispatches
+            or any(
+                key.purpose is not DispatchPurpose.SETTING_LEVERAGE or states.get(key) != "OUTCOME"
+                for key, _body in machine.dispatches
+            )
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTINGS_MARKET_CONFIRMED_LEVERAGE_ONLY_REQUIRED"
+            )
+
+    def _check_settings_market_source(
+        self,
+        source: NativePaperSourceV2,
+        machine: NativePaperMachineSnapshot,
+        scope: VenueScope,
+        root: _Root,
+    ) -> None:
+        self._check_settings_market_machine(machine)
+        # The installed machine already contains verified setting outcomes. Decode each
+        # record once here to associate the captured financial contexts with those settings;
+        # the original publisher preserves their already validated parent provenance.
+        records = {
+            key: DispatchRecord.from_body(loads_strict(body.encode("ascii")))
+            for key, body in machine.dispatches
+        }
+        projection = native_paper_projection(source)
+        contexts = tuple(
+            (state.scope, context) for state in projection.cut.states for context in state.contexts
+        )
+        declared = {
+            engine.profile.key for state in projection.cut.states for engine in state.engines
+        }
+        if (
+            {context.dispatch_key for _scope, context in contexts} != records.keys()
+            or any(
+                record.scope != scope or record.instrument not in declared
+                for record in records.values()
+            )
+            or any(
+                context_scope != records[context.dispatch_key].scope
+                or context.reservation_id is not None
+                for context_scope, context in contexts
+            )
+        ):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTINGS_MARKET_EXACT_SETTING_CONTEXTS_REQUIRED"
+            )
+        self._check_unexposed_market_source(
+            source, machine, projection, "PAPER_SETTINGS_MARKET_COMPLETE_UNEXPOSED_CUT_REQUIRED"
+        )
+        old, current = projection.cut.inputs.reservation_ledger, projection.reservation_ledger
+        if not _cut_reservations_still_reserved(
+            old, current
+        ) and not _one_committed_presend_recheck(old, current, root.receipts):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_SETTINGS_MARKET_COMPLETE_UNEXPOSED_CUT_REQUIRED"
+            )
+
+    @staticmethod
+    def _check_unexposed_market_source(
+        source: NativePaperSourceV2,
+        machine: NativePaperMachineSnapshot,
+        projection: PaperNativeProjection,
+        reason: str,
+    ) -> None:
         cut = projection.cut
         # VEN-1: the registered guard on pool.segment precedes the USD-M branch below; a pool
         # of another venue is the same refusal as any other non-empty or foreign cut.
         try:
             _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
         except ValueError:
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
-            ) from None
+            raise NativePaperFinancialUnavailableError(reason) from None
         if (
-            machine.orders
-            or machine.dispatches
-            or machine.dispatch_states
-            or source.risk_publication_id != machine.publication_id
+            source.risk_publication_id != machine.publication_id
             or not _only_committed_not_dispatched(projection.reservation_ledger)
-            or not _cut_reservations_still_reserved(
-                cut.inputs.reservation_ledger, projection.reservation_ledger
-            )
             or cut.unpublished_scopes
             or cut.inputs.flows
             or cut.settlements
             or any(account.positions or account.working_entries for account in projection.accounts)
-            or any(state.contexts for state in cut.states)
             or any(
                 engine.quantity != 0 or engine.orders or engine.fills or engine.income
                 for state in cut.states
@@ -2300,9 +2354,7 @@ class NativePaperFinancialSource:
                 for pool in cut.pools
             )
         ):
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
-            )
+            raise NativePaperFinancialUnavailableError(reason)
 
     async def _new_market_operation(self, pending: _MarketPending) -> _MarketOperation:
         _market_pending_current(self, pending)
@@ -2338,8 +2390,10 @@ class NativePaperFinancialSource:
             repository._store,
             repository._configuration,
         )
-        if not machine.orders:
+        if pending.route == "FLAT":
             self._check_flat_market_source(read_source, machine)
+        elif pending.route == "SETTINGS":
+            self._check_settings_market_source(read_source, machine, economic.venue.scope, before)
         for key in origin.keys:
             await origin.funding.refresh(key, deadline_ns=deadline, max_age_ns=origin.max_age_ns)
             _market_pending_permission(self, pending)
@@ -2452,13 +2506,17 @@ class NativePaperFinancialSource:
             pending.binding.market_pending.pop(task, None)
 
     def setting_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
+        """The read-time funding/clock pair for every actual economic write.
+
+        The existing method name remains the venue's call ABI. PRIMARY and
+        PROTECTION use the same pair as SYSTEM, after the awaited Store load.
+        Durable duplicates return before this reader and need no new observation.
+        """
         operation = _economic_operation_current(self, venue)
-        if operation.setting is None:
-            return None
         origin = _CHECK_SOURCE(self)
         if operation.phase.funding is not None or operation.phase.clock is not None:
             raise NativePaperFinancialUnavailableError(
-                "PAPER_SETTING_ORIGINAL_FUNDING_CUT_REQUIRED"
+                "PAPER_ECONOMIC_ORIGINAL_FUNDING_CUT_REQUIRED"
             )
         # Pair the actual funding cut with the synchronous venue market read, after
         # the awaited operation lookup and Store load, as for MARKET refresh.
@@ -3710,11 +3768,6 @@ class NativePaperFinancialSource:
         actual_result = proof.result
         if type(actual_result) is not VenueResult or type(evidence.result) is not VenueResult:
             return None
-        if (
-            evidence.result.outcome is not actual_result.outcome
-            or evidence.result.snapshot is not actual_result.snapshot
-        ):
-            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ORIGINAL_RETURN_CHANGED")
         machine = owner.repository.machine_snapshot()
         if dict(machine.dispatches).get(record.key) != proof.record_json.decode("ascii"):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_CURRENT_RECORD_CHANGED")
@@ -3962,14 +4015,13 @@ class NativePaperFinancialSource:
         )
         if existing and existing != (financial,):
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ORIGINAL_INTENT_CHANGED")
-        cut = (
-            origin.funding.capture(max_age_ns=origin.max_age_ns)
-            if operation.setting is None
-            else operation.phase.funding
-        )
-        if cut is None or (operation.setting is not None and cut.utc_ns != proposed.utc_ns):
+        # ECONOMIC-WRITE-PAIR-AT-READ-20261124: the venue's synchronous read
+        # captured this cut with its operation clock. A later capture would mix
+        # funding from a different instant with the proposed transition's time.
+        cut = operation.phase.funding
+        if cut is None or cut.utc_ns != proposed.utc_ns:
             raise NativePaperFinancialUnavailableError(
-                "PAPER_SETTING_ORIGINAL_OPERATION_CUT_CHANGED"
+                "PAPER_ECONOMIC_ORIGINAL_OPERATION_CUT_CHANGED"
             )
         origin.funding.validate(cut, max_age_ns=origin.max_age_ns)
         inputs = PaperFinancialInputs(

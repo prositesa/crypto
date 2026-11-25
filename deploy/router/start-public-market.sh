@@ -1,7 +1,8 @@
 #!/bin/sh
 # Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
-# No arguments requests all six independent supervisors and returns immediately.
+# No arguments requests all seven independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
+# "restart archive PID" retires only the owned history worker; its supervisor reloads it.
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
 umask 077
@@ -46,11 +47,94 @@ own_session() {
     [ "$3" = "$$" ] && [ "$4" = "$$" ] || fail 'run MODE requires an owned setsid session'
 }
 
+restart_archive() {
+    private_file "$RUN/archive.restart.lock"
+    "$PY" -I -c '
+import contextlib, fcntl, os, select, signal, stat, sys
+from pathlib import Path
+
+recorder, data, run, script = map(Path, sys.argv[1:5])
+raw_pid = sys.argv[5]
+launcher = run / "archive.launcher.lock"
+history = data / "archive/manifests/public-history/history.lock"
+
+def holds(pid, path):
+    target = path.stat()
+    if not stat.S_ISREG(target.st_mode):
+        raise RuntimeError("archive ownership lock is not a regular file")
+    for descriptor in (Path("/proc") / str(pid) / "fd").iterdir():
+        try:
+            opened = descriptor.stat()
+            if (opened.st_dev, opened.st_ino) != (target.st_dev, target.st_ino):
+                continue
+            info = (descriptor.parent.parent / "fdinfo" / descriptor.name).read_text(encoding="utf-8")
+            for line in info.splitlines():
+                fields = line.split()
+                # FLOCK belongs to the open description, including creator PID0.
+                if (len(fields) >= 6 and fields[0] == "lock:"
+                        and fields[2:5] == ["FLOCK", "ADVISORY", "WRITE"]):
+                    return True
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return False
+
+def command(pid):
+    return (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")[:-1]
+
+def alive(descriptor):
+    return not select.select([descriptor], [], [], 0)[0]
+
+def restart():
+    if not raw_pid.isascii() or not raw_pid.isdecimal() or len(raw_pid) > 10:
+        raise ValueError("a numeric archive worker PID is required")
+    worker = int(raw_pid)
+    if not 1 < worker < 2**31:
+        raise ValueError("archive worker PID is outside the kernel pid_t range")
+    with (run / "archive.restart.lock").open("a", encoding="utf-8") as request:
+        try:
+            fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("public-market archive restart already requested")
+            return
+        with contextlib.ExitStack() as bound:
+            worker_fd = os.pidfd_open(worker)
+            bound.callback(os.close, worker_fd)
+            process = Path("/proc") / str(worker)
+            fields = (process / "stat").read_text(encoding="utf-8").rsplit(") ", 1)[1].split()
+            parent = int(fields[1])
+            parent_fd = os.pidfd_open(parent)
+            bound.callback(os.close, parent_fd)
+            expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
+                        b"--root", os.fsencode(data / "archive"), b"--inventory",
+                        os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
+                        os.fsencode(recorder / "aggTrades-seed-plan.json")]
+            if (process.stat().st_uid != os.getuid()
+                    or (Path("/proc") / str(parent)).stat().st_uid != os.getuid()
+                    or command(worker)[1:] != expected
+                    or command(parent) != [b"/bin/sh", os.fsencode(script), b"run", b"archive"]
+                    or fields[1:4] != [str(parent)] * 3
+                    or os.getsid(parent) != parent or os.getpgid(parent) != parent
+                    or not holds(worker, history) or not holds(parent, launcher)
+                    or not alive(parent_fd) or not alive(worker_fd)):
+                raise RuntimeError("archive worker is outside the owned supervisor session or not ready")
+            signal.pidfd_send_signal(worker_fd, signal.SIGTERM)
+            if not select.select([worker_fd], [], [], 60)[0]:
+                raise RuntimeError("archive worker did not retire within60seconds; no forced kill")
+            print("public-market archive worker retired; supervisor reloads source")
+
+try:
+    restart()
+except (OSError, ValueError, RuntimeError) as error:
+    print("public-market archive restart refused: " + str(error), file=sys.stderr)
+    raise SystemExit(1) from None
+' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1"
+}
+
 case ${1:-start} in
     start)
         [ "$#" -le 1 ] || fail 'usage: start-public-market.sh [start | run MODE]'
         private_file "$RUN/startup.log"
-        for mode in live ratios history archive reconcile deribit; do
+        for mode in live ratios history archive reconcile deribit liquidations; do
             # Each launcher takes its own kernel flock before creating a worker.
             # Concurrent starts can request candidates; only one per mode admits.
             nohup setsid env --default-signal=INT,QUIT,TERM /bin/sh "$SELF" run "$mode" \
@@ -59,10 +143,15 @@ case ${1:-start} in
         done
         exit 0
         ;;
+    restart)
+        [ "$#" = 3 ] && [ "$2" = archive ] || fail 'restart supports only archive with its worker PID'
+        restart_archive "$3"
+        exit "$?"
+        ;;
     run)
         [ "$#" = 2 ] || fail 'run requires one closed-set mode'
         mode=$2
-        case $mode in live|ratios|history|archive|reconcile|deribit) ;; *) fail "unknown mode: $mode" ;; esac
+        case $mode in live|ratios|history|archive|reconcile|deribit|liquidations) ;; *) fail "unknown mode: $mode" ;; esac
         ;;
     *) fail 'usage: start-public-market.sh [start | run MODE]' ;;
 esac
@@ -101,6 +190,8 @@ launch_worker() {
             --output-root "$DATA/tape/public-market" --inventory "$INVENTORY"
     elif [ "$mode" = deribit ]; then
         exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
+    elif [ "$mode" = liquidations ]; then
+        exec "$PY" -I "$RECORDER/public_liquidation_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = archive ]; then
         exec "$PY" -I "$RECORDER/public_market_history.py" loop --root "$DATA/archive" \
             --inventory "$INVENTORY" --initial-plan "$RECORDER/aggTrades-seed-plan.json"

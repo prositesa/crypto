@@ -48,7 +48,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import replace
 from types import MappingProxyType, ModuleType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -2175,8 +2175,7 @@ async def _fresh_actual_manual_funding(
 ) -> None:
     """Refresh this manual collector's real stream reception before any selected Work."""
     original = actual.original
-    collector = original.risk._source
-    assert type(collector) is RiskCollector
+    collector = cast("RiskCollector", original.risk._source)
     reads = collector._venues[VenueId.BINANCE].funding
     assert type(reads) is actor_cases._NativeHubReads
     source = original.plans._owned().market

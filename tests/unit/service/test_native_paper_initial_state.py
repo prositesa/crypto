@@ -593,8 +593,13 @@ async def actual_initial_case(  # noqa: PLR0912, PLR0915 -- Keep original close-
                                     await runtime.close()
                                 else:
                                     error = case.close_error
+                                    message = (
+                                        error.message
+                                        if isinstance(error, BaseExceptionGroup)
+                                        else str(error)
+                                    )
                                     with pytest.raises(
-                                        type(error), match="^" + re.escape(str(error)) + "$"
+                                        type(error), match="^" + re.escape(message) + "$"
                                     ) as caught:
                                         await runtime.close()
                                     assert caught.value is error

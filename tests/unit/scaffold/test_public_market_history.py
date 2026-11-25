@@ -1051,6 +1051,108 @@ def test_explicit_download_rate_still_paces_and_negative_rate_refuses(
     assert waits == [len(body) / 100]
 
 
+def test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    rows = [_row(body, date=f"2023-0{month}") for month in range(1, 5)]
+    state = tmp_path / "manifests/public-history"
+    state.mkdir(parents=True)
+    for row in rows[:2]:
+        path = history.destination(tmp_path, row)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    peer = Peer(
+        small=[_checksum(body, row) for row in rows],
+        responses=[_response(body, row) for row in rows[2:]],
+    )
+    free_between_files: list[bool] = []
+    original_report = history.report
+
+    def report(path: Path, **fields: object) -> None:
+        with (tmp_path / ".lock").open("rb") as contender:
+            try:
+                fcntl.flock(contender, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                free_between_files.append(False)
+            else:
+                free_between_files.append(True)
+        original_report(path, **fields)
+
+    monkeypatch.setattr(history, "report", report)
+    complete = history.fetch_batch(
+        argparse.Namespace(command="loop", bytes_per_second=0),
+        peer,
+        tmp_path,
+        state,
+        rows,
+        "a" * 64,
+    )
+    assert {
+        "complete": complete,
+        "free_between_files": free_between_files,
+        "archives_present": [history.destination(tmp_path, row).exists() for row in rows],
+    } == {
+        "complete": True,
+        "free_between_files": [True, True, True, True],
+        "archives_present": [True, True, True, True],
+    }
+    assert all(history.destination(tmp_path, row).read_bytes() == body for row in rows)
+    assert history.read_json(state / "aggTrades-complete.json")["plan_sha256"] == "a" * 64
+    assert len(peer.requests) == 2
+
+
+def test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    rows = [_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65)]
+    state = tmp_path / "manifests/public-history"
+    state.mkdir(parents=True)
+    peer = Peer(
+        small=[_checksum(body, row) for row in rows],
+        responses=[_response(body, row) for row in rows],
+    )
+    args = argparse.Namespace(command="loop", bytes_per_second=0)
+    assert not history.fetch_batch(args, peer, tmp_path, state, rows, "b" * 64)
+    assert len(peer.requests) == 64
+    assert len(list(tmp_path.rglob("*.zip"))) == 64
+    assert not (state / "aggTrades-complete.json").exists()
+    assert history.fetch_batch(args, peer, tmp_path, state, rows, "b" * 64)
+    assert len(peer.requests) == 65
+    assert all(history.destination(tmp_path, row).read_bytes() == body for row in rows)
+
+
+def test_rechecking_existing_archives_does_not_consume_the_uncapped_download_batch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    rows = [_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65)]
+    state = tmp_path / "manifests/public-history"
+    state.mkdir(parents=True)
+    for row in rows[:32]:
+        path = history.destination(tmp_path, row)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    peer = Peer(
+        small=[_checksum(body, row) for row in rows],
+        responses=[_response(body, row) for row in rows[32:]],
+    )
+    assert history.fetch_batch(
+        argparse.Namespace(command="loop", bytes_per_second=0),
+        peer,
+        tmp_path,
+        state,
+        rows,
+        "c" * 64,
+    )
+    assert len(peer.requests) == 33
+    assert all(history.destination(tmp_path, row).read_bytes() == body for row in rows)
+
+
 def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:
     return history.canonical({"jsonrpc": "2.0", "result": {"data": rows, "continuation": cursor}})
 

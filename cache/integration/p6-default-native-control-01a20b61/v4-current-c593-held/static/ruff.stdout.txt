@@ -1,0 +1,87 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `ANN401`)
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:9:1
+   |
+ 7 | from __future__ import annotations
+ 8 |
+ 9 | # ruff: noqa: ANN401, INP001, SLF001 -- Existing original Gate and receipt are workflow modules.
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 | import hashlib
+11 | import json
+   |
+help: Remove unused `noqa` directive
+   |
+8  |
+   - # ruff: noqa: ANN401, INP001, SLF001 -- Existing original Gate and receipt are workflow modules.
+9  + # ruff: noqa: INP001, SLF001 -- Existing original Gate and receipt are workflow modules.
+10 | import hashlib
+   |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:12:29
+   |
+10 | import hashlib
+11 | import json
+12 | from collections.abc import Mapping
+   |                             ^^^^^^^
+13 | from pathlib import Path
+14 | from types import ModuleType
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:14:19
+   |
+12 | from collections.abc import Mapping
+13 | from pathlib import Path
+14 | from types import ModuleType
+   |                   ^^^^^^^^^^
+15 | from typing import Any, Protocol
+   |
+help: Move into type-checking block
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:56:9
+   |
+54 |     inputs = pack.get("role_inputs") if isinstance(pack, dict) else None
+55 |     if not isinstance(inputs, dict):
+56 |         raise RuntimeError("Missing original pack.role_inputs; retain the owned freeze")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 |     pins = {
+58 |         name: hashlib.sha256((frozen / "scripts" / name).read_bytes()).hexdigest() for name in PINS
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:99:101
+    |
+ 97 |             if primary is not None:
+ 98 |                 primary.add_note(
+ 99 |                     f"read-ended central Clock metadata unavailable: {type(error).__name__}: {error}"
+    |                                                                                                     ^
+100 |                 )
+101 |                 raise primary
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:101:17
+    |
+ 99 |                     f"read-ended central Clock metadata unavailable: {type(error).__name__}: {error}"
+100 |                 )
+101 |                 raise primary
+    |                 ^^^^^^^^^^^^^
+102 |             raise
+103 |     value = {
+    |
+
+line-too-long: Line too long (111 > 100)
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_courier.py:60:101
+   |
+58 |         "receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+59 |         "required_Root_bindings": [
+60 |             "actual current whole-source contextual review and exact-head full B/required A receipts/archives",
+   |                                                                                                     ^^^^^^^^^^^
+61 |             "current source closure, original payload pins and actual Git build-input proof",
+62 |             "original current Gate result codec and terminal/cleanup verifier",
+   |
+
+Found 7 errors.
+[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

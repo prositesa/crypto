@@ -24,7 +24,15 @@
   "tracked_files": 2521,
   "tracked_index_sha256": "cc406f7bed1b53a9df2c5db07cf1d4c6f16a2c8e5b0c77b258d46b16ca2ab082"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-25T02:50:51Z",
+  "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "tree": "a30be7299463e12d4cefc3c2fcda35a0c94a495f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2521,
+  "tracked_index_sha256": "cc406f7bed1b53a9df2c5db07cf1d4c6f16a2c8e5b0c77b258d46b16ca2ab082"
+ },
  "scope": {
   "base": "ccf08ed81bc201191ff03377b89ea63e86254cf2",
   "delta": true,
@@ -39,10 +47,12 @@
    "tests/hardening/h3/test_tripwire_mutations.py"
   ]
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-MARGIN-FCAC753-NATIVE-B: router pytest-B: strict checks passed; pytest-B {'passed': 1492}; .cache/linux-gate/QUAL-MARGIN-FCAC753-NATIVE-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 159280
 }

@@ -1,0 +1,92 @@
+{
+  "phase": "before",
+  "source_head": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "gate_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+  "target": "test2",
+  "host": "root@172.31.0.4",
+  "automatic_qualifier_sample": false,
+  "test_started": false,
+  "host_before": {
+    "utc_ns": 1795574846029801500,
+    "monotonic_ns": 1203168337742200
+  },
+  "transport_exit": 0,
+  "sample": {
+    "cgroup_memory_current": {
+      "after": {
+        "monotonic_ns": 308844660355826,
+        "utc_ns": 1795574846154143931
+      },
+      "before": {
+        "monotonic_ns": 308844660290480,
+        "utc_ns": 1795574846154078772
+      },
+      "state": "OBSERVED",
+      "value": "96829440"
+    },
+    "cgroup_memory_max": {
+      "after": {
+        "monotonic_ns": 308844660418745,
+        "utc_ns": 1795574846154206851
+      },
+      "before": {
+        "monotonic_ns": 308844660359173,
+        "utc_ns": 1795574846154147518
+      },
+      "state": "OBSERVED",
+      "value": "4294967296"
+    },
+    "cpu_count": {
+      "after": {
+        "monotonic_ns": 308844660099082,
+        "utc_ns": 1795574846153886747
+      },
+      "before": {
+        "monotonic_ns": 308844660031202,
+        "utc_ns": 1795574846153819228
+      },
+      "state": "OBSERVED",
+      "value": 16
+    },
+    "euid": 0,
+    "format": "p7.native-public-load-observation.v1",
+    "hostname": "trader-test2",
+    "loadavg": {
+      "after": {
+        "monotonic_ns": 308844660024682,
+        "utc_ns": 1795574846153812601
+      },
+      "before": {
+        "monotonic_ns": 308844659986336,
+        "utc_ns": 1795574846153765335
+      },
+      "state": "OBSERVED",
+      "value": [
+        3.7587890625,
+        3.9130859375,
+        3.28271484375
+      ]
+    },
+    "meminfo": {
+      "after": {
+        "monotonic_ns": 308844660286680,
+        "utc_ns": 1795574846154074785
+      },
+      "before": {
+        "monotonic_ns": 308844660102042,
+        "utc_ns": 1795574846153890374
+      },
+      "state": "OBSERVED",
+      "value": {
+        "MemAvailable_KiB": 13760000,
+        "MemTotal_KiB": 16409944
+      }
+    },
+    "scope": "point samples; loadavg and meminfo may describe the shared host; no peak claim"
+  },
+  "state": "OBSERVED_PUBLIC_POINT_SAMPLE",
+  "host_after": {
+    "utc_ns": 1795574846907190900,
+    "monotonic_ns": 1203169215131500
+  }
+}

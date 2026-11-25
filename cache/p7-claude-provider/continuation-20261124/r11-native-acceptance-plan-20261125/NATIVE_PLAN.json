@@ -1,0 +1,330 @@
+{
+  "format": "p7.r11.generic-native-acceptance.cache-plan.v1",
+  "recorded_utc": "2026-11-25T02:48:42.963765+00:00",
+  "status": "FROZEN_PREPARATION_ONLY_ROOT_DECIDES_EXECUTION",
+  "source": {
+    "CODE": "23d09bfdf777745afaf7e385b1282441641af979",
+    "current_clean_pushed_HEAD": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+    "tree": "53bd3921a1e5509ac8ba5e0cd69a5ac61ac7b009",
+    "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+    "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+    "545_vs_23d09_docs_only": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all_other_blobs_identical": true,
+    "gate_sha256": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+    "source_owner": "Root P7; shared production paths remain P6-owned; hold545 through samples/run"
+  },
+  "ready_facts": {
+    "official_x86_B12": {
+      "head": "23d09bfdf777745afaf7e385b1282441641af979",
+      "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+      "passed": 263,
+      "failed": 0,
+      "skips": 0,
+      "pytest_seconds": 153.7,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-ACCOUNT-READER-23D09-B-20261125.zip",
+      "archive_sha256": "83ca2b74bb929fc95f8a7be198bc26e334e2a49674be4317784be21ce38a147f",
+      "CRC_members": 12,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true
+    },
+    "official_native_selection": {
+      "original_API": "run_with_receipt.selected_scope",
+      "B_x86": [
+        "tests/unit/brain/test_account_context_cleanup.py",
+        "tests/unit/brain/test_account_properties.py",
+        "tests/unit/brain/test_admin_account_rules.py",
+        "tests/unit/brain/test_admin_accounts.py",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+        "tests/unit/dash/test_core.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_account_status.py",
+        "tests/unit/service/test_brain_account_status_transport.py",
+        "tests/unit/service/test_brain_context_startup_recovery.py",
+        "tests/unit/service/test_brain_installation_refresh.py",
+        "tests/unit/service/test_brain_portal_view.py"
+      ],
+      "B_native": [
+        "tests/unit/brain/test_account_context_cleanup.py",
+        "tests/unit/brain/test_account_properties.py",
+        "tests/unit/brain/test_admin_account_rules.py",
+        "tests/unit/brain/test_admin_accounts.py",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+        "tests/unit/dash/test_core.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_account_status.py",
+        "tests/unit/service/test_brain_account_status_transport.py",
+        "tests/unit/service/test_brain_context_startup_recovery.py",
+        "tests/unit/service/test_brain_installation_refresh.py",
+        "tests/unit/service/test_brain_portal_view.py"
+      ],
+      "A_native": [],
+      "x86_only_policy": [
+        "tests/hardening/h3/test_tripwire_mutations.py"
+      ],
+      "no_exclusion_applies_to_B12": true,
+      "broad_parent_refusal_not_triggered": true,
+      "native_launched": false
+    },
+    "test_only_R11_no_new_review": true,
+    "source_layer_no_known_native_pytest_refusal": true,
+    "label_unused_at_preparation": "QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125"
+  },
+  "command": {
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account-properties-01a20b62",
+      "QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125",
+      "--leg",
+      "B",
+      "--target",
+      "test2",
+      "--base",
+      "18f92bba19c5e41ef5e85a999b8754b4837258db"
+    ],
+    "root_control": null,
+    "selectors": null,
+    "router_reason_flag": null,
+    "A_command_needed": false,
+    "reason_recorded_here_not_rejected_CLI_flag": "Native aarch64/real UID broker and /data ext4 NVMe durability, independent copy/chmod/recovery behavior and real wall timing under router load; x86 coverage does not measure this hardware. ManualClock test DATA stays unchanged."
+  },
+  "remaining_fresh_checks": [
+    "Root execution decision and continued sole source hold at545",
+    "official check_target: trader-test2/root login/protected product paths absent",
+    "router_inner: root-owned scratch, correct target, own flock available (busy75 waits test2 only)",
+    "native venv locks/interpreter/build/install and strict reports (not presumed warm/ready)",
+    "fresh aggregate router load/memory samples before/during/after via original RouterLink; no peak claim"
+  ],
+  "load_capture": {
+    "automatic_in_qualifier_or_generic_gate": false,
+    "helper": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\r11-native-acceptance-plan-20261125\\capture_load.py",
+    "helper_sha256": "536361ea843e59cc2759ca8fbe101c77c88c8f7d9978a4537f464b2e8f019551",
+    "API": "exact545 gate RouterLink.default('test2') → check_target → remote(fixed public Python; original WindowsOpenSSH)",
+    "commands": {
+      "before": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\r11-native-acceptance-plan-20261125\\capture_load.py",
+        "before"
+      ],
+      "during_optional": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\r11-native-acceptance-plan-20261125\\capture_load.py",
+        "during"
+      ],
+      "after_even_RED": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\r11-native-acceptance-plan-20261125\\capture_load.py",
+        "after"
+      ]
+    },
+    "outside_packet_output": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-account-545a8-native-load-20261125/{phase}.json",
+    "read_surfaces": [
+      "os.getloadavg()",
+      "os.cpu_count()",
+      "/proc/meminfo: MemTotal/MemAvailable only",
+      "/sys/fs/cgroup/memory.current",
+      "/sys/fs/cgroup/memory.max"
+    ],
+    "clocks": "actual UTC+monotonic before/after each remote fact; actual host UTC+monotonic transport bracket",
+    "failures": "UNSAMPLED/error; never substitute0",
+    "scope": "point observations; host-shared load/meminfo may include other jobs; no peak/isolated-job resource claim",
+    "not_executed_by_preparer": true
+  },
+  "deadlines": {
+    "pytest_seconds": 21600,
+    "venv_build_seconds": 2400,
+    "remote_pytest_job_seconds": 24000,
+    "host_wait_seconds": 24300,
+    "remote_timeout_KILL_grace_seconds": 60,
+    "router_clean_TERM_grace_seconds": 10,
+    "transfer_seconds": 600,
+    "quick_API_default_seconds": 120,
+    "UID_broker_seconds": 21630,
+    "no_override": true
+  },
+  "cleanup_and_receipt": [
+    "one native job on test2 only; up to3 total via distinct phase targets; never borrow test/test3 on busy",
+    "snapshot/venv/tree/install/pytest reports all required; native skip allowset empty",
+    "actual native result must complete with router.removed true plus terminal/proven clean unchanged receipt",
+    "qualify archives byte-verified logs before its exact owned frozen worktree cleanup; uncertain state preserves work/locks",
+    "preserve cached venv/shared paths/foreign children; no manual lock break or former policy-rejected deletion retry",
+    "archive/link independent load samples with exact qualification archive hash; sampler does not alter receipt or grant readiness"
+  ],
+  "privileged_vendor_distinction": {
+    "not_the_next_required_account_reader_acceptance": true,
+    "generic_path_has_no_wholeP6GREEN_programmatic_prerequisite": true,
+    "ordinary_qualifier_root_control_refusal": "run_with_receipt.py160 LEG: qualifying scope requires ordinary pytest leg A or B",
+    "separate_courier_contracts": [
+      "approved fixed artifact metadata+exact bytes/hash (unread/unverified here)",
+      "public source/payload/source13 ownership provenance and fresh closed declaration/S2 census",
+      "original Root UID/GID/timer/caps/prefix/lifecycle guards and SAME owner acceptance requirements"
+    ],
+    "wholeP6_source_review_or_runtime_or_vendor_preconditions_not_inferred_from_B12": true,
+    "conditional_refusal_locations": [
+      "linux_gate.py4683–4687 approved artifact metadata unavailable/refused",
+      "linux_gate.py4730–4734 approved artifact hash refused",
+      "linux_gate.py8570–8579 missing declaration/failing live precondition census"
+    ],
+    "no_actual_courier_refusal_or_readiness_claim": true,
+    "historical_native55_not_current_credit": true
+  },
+  "code_locations": [
+    [
+      "qualify.py",
+      37,
+      75,
+      "qualifying target/CLI; no reason/selectors"
+    ],
+    [
+      "qualify.py",
+      246,
+      303,
+      "clean source, own exact frozen HEAD, full pregate, native scope"
+    ],
+    [
+      "qualify.py",
+      315,
+      371,
+      "receipt identity, terminality, archive then owned freeze cleanup"
+    ],
+    [
+      "qualify.py",
+      189,
+      198,
+      "native terminal requires complete and router.removed"
+    ],
+    [
+      "run_with_receipt.py",
+      90,
+      116,
+      "original platform-selected scope"
+    ],
+    [
+      "run_with_receipt.py",
+      120,
+      160,
+      "no manual filtering/root-control; native broad-parent/mutation refusals"
+    ],
+    [
+      "run_with_receipt.py",
+      175,
+      222,
+      "detached/clean/label/scoped receipt"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      438,
+      443,
+      "fixed test2 root@172.31.0.4 / trader-test2"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      10303,
+      10320,
+      "ordinary route bypasses root-control route"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      5993,
+      6037,
+      "generic run/check target/owned cleanup/busy75"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      5922,
+      5932,
+      "fresh chosen target identity/protected paths check"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      3536,
+      3588,
+      "scratch/root/lock/drop UID/UID broker"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      3380,
+      3401,
+      "native uid1000 original UID broker21630"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      659,
+      668,
+      "unchanged remote/host/sweep budgets"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      1275,
+      1292,
+      "strict no skipped test policy"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      4680,
+      4687,
+      "approved courier artifact metadata predicate"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      4727,
+      4737,
+      "approved artifact bytes/hash before courier"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      8570,
+      8579,
+      "privileged declaration/S2 census distinct from ordinary pytest"
+    ],
+    [
+      "scripts/linux_gate.py@545",
+      10172,
+      10193,
+      "privileged component report is not phase/pytest qualification"
+    ]
+  ],
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": {
+      "sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+      "bytes": 17866
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": {
+      "sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+      "bytes": 13553
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": {
+      "sha256": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+      "bytes": 39831
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\self_oracle_guard.py": {
+      "sha256": "5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585",
+      "bytes": 69459
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\strict_projection_guard.py": {
+      "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+      "bytes": 17364
+    }
+  },
+  "no_source_edit_new_review_runtime_native_SSH_or_provider_action": true,
+  "prior_capacity_only": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/router-three-container-20261124/capacity-result.json",
+    "limit": 3,
+    "one_per_target": {
+      "P5": "test3",
+      "P6": "test",
+      "P7": "test2"
+    },
+    "old_metrics_not_current_or_peak": true
+  },
+  "initial_read_note": "Abbreviated18f9 was ambiguous against tree/blob objects; full18f92... resolved from original qualifying receipt, not guessed."
+}

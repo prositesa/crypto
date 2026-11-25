@@ -3,6 +3,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -17,6 +18,8 @@ assert a.repo.resolve() == Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-p5-f
 assert a.head == "754ba355f3de7146f61ce9d94e975c11874173bd"
 
 def git(*args):
+    if args[0] in {"diff", "status"}:
+        args = (*args, ":(exclude,glob)**/bootstrap*.toml") if "--" in args else (*args, "--", ".", ":(exclude,glob)**/bootstrap*.toml")
     return subprocess.check_output(["git", "-C", str(a.repo), *args])
 
 assert git("rev-parse", "HEAD").decode().strip() == a.head
@@ -24,7 +27,18 @@ assert git("rev-parse", "MERGE_HEAD").decode().strip() == ORACLE["p5_head"]
 tracked = set(git("ls-files", "-z").decode().split("\0")) - {""}
 expected = set(ORACLE["all_non_doc_files"])
 assert {x for x in tracked if not x.startswith("docs/")} == expected
+protected_name = re.compile(r"(?:^|/)bootstrap[^/]*\.toml$")
+index_metadata = {}
+for record in git("ls-files", "--stage", "-z").split(b"\0"):
+    if record:
+        meta, filename = record.split(b"\t", 1)
+        mode, oid, stage = meta.decode().split()
+        if stage == "0":
+            index_metadata[filename.decode()] = [mode, oid]
 for path, row in ORACLE["all_non_doc_files"].items():
+    if protected_name.search(path):
+        assert index_metadata[path] == row["candidate"], (path, "metadata only")
+        continue
     data = (a.repo / path).read_bytes()
     assert row["candidate"] is not None
     blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()

@@ -1,0 +1,6 @@
+{
+  "operation": "PowerShell unquoted HEAD^{tree} metadata query",
+  "result": "read-only git revision refusal; braces were parsed by the shell",
+  "correction": "Use literal Python argv git show -s --format=%T HEAD; no source change or command retry with shell interpolation",
+  "product_runtime": false
+}

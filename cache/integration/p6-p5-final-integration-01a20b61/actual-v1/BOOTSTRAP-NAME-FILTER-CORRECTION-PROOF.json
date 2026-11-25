@@ -1,0 +1,80 @@
+{
+  "status": "CORRECTED_CACHE_NAME_FILTER_AST_AND_CAPTURE_METADATA_PROOF",
+  "early_filter_proofs": [
+    {
+      "script": "actual_merge_preflight.py",
+      "before_early_protected_filter": false,
+      "after_early_protected_filter_before_path_or_read": true,
+      "before_sha256": "cdc363fb9bf0e3f597b65e6eae7c8c514d63f9997ccb6ea77689300100da46ee",
+      "after_sha256": "af3f30a1fb64bf3bcd37db7d64f3ce428330107315c64552095c3fae4aff8394",
+      "proof": "AST only; no preflight replay/no protected input read"
+    },
+    {
+      "script": "current_main_preflight.py",
+      "before_early_protected_filter": false,
+      "after_early_protected_filter_before_path_or_read": true,
+      "before_sha256": "8a12a2500d40af9f1268279d911cb4237511dab0ffe4f98640d4c2b97300f3b7",
+      "after_sha256": "4d172b6cb27d3bca0e4b4a607c6232bddef4482ea3ba09e2a64c1437a96c0b81",
+      "proof": "AST only; no preflight replay/no protected input read"
+    }
+  ],
+  "archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\normal-main-static\\NORMAL-MAIN-STATIC-RESULT.zip",
+      "member_count": 6,
+      "protected_TOML_named_members": [],
+      "central_directory_names_only_no_member_payload_reads": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\admin-resolution-v1\\ADMIN-COMPOSITION-RESOLUTION.zip",
+      "member_count": 31,
+      "protected_TOML_named_members": [],
+      "central_directory_names_only_no_member_payload_reads": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\current-main-doc-resolution-v1\\DOCS4_RESOLUTION.zip",
+      "member_count": 78,
+      "protected_TOML_named_members": [],
+      "central_directory_names_only_no_member_payload_reads": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\doc-resolution-v1\\DOCS4_RESOLUTION.zip",
+      "member_count": 51,
+      "protected_TOML_named_members": [],
+      "central_directory_names_only_no_member_payload_reads": true
+    }
+  ],
+  "captured_protected_raw_TOML_paths": [],
+  "isolated_git_object_name_checks": [
+    {
+      "protected_name": "bootstrap.example.toml",
+      "metadata_git_blob_oid": "ec490ce8de132c3f04a433c09f28ba621266d30d",
+      "own_isolated_object_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\v1\\objects",
+      "copied_loose_blob_present": false,
+      "content_opened": false
+    },
+    {
+      "protected_name": "bootstrap.example.toml",
+      "metadata_git_blob_oid": "ec490ce8de132c3f04a433c09f28ba621266d30d",
+      "own_isolated_object_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\current-main-preview\\objects",
+      "copied_loose_blob_present": false,
+      "content_opened": false
+    },
+    {
+      "protected_name": "deploy/router/bootstrap.example.toml",
+      "metadata_git_blob_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+      "own_isolated_object_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\v1\\objects",
+      "copied_loose_blob_present": false,
+      "content_opened": false
+    },
+    {
+      "protected_name": "deploy/router/bootstrap.example.toml",
+      "metadata_git_blob_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+      "own_isolated_object_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\current-main-preview\\objects",
+      "copied_loose_blob_present": false,
+      "content_opened": false
+    }
+  ],
+  "scope_note": "Archive confirmation uses existing member names/manifests only, not payload scans. Explicit offending operations consumed file bytes only for SHA1 and did not write their payload. Do not reinterpret original read as permitted.",
+  "actual_source_WT_or_PG_replay": false
+}

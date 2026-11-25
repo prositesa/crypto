@@ -1,0 +1,38 @@
+blind-except: Do not catch blind exception: `BaseException`
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:95:12
+   |
+93 |     try:
+94 |         code, raw = link.remote("cat /proc/loadavg /proc/meminfo", cwd=output, timeout_s=15)
+95 |     except BaseException as error:
+   |            ^^^^^^^^^^^^^
+96 |         primary = error
+97 |     finally:
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_bindings.py:100:16
+    |
+ 98 |         try:
+ 99 |             ended = clock.now_utc().isoformat()
+100 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+101 |             if primary is not None:
+102 |                 primary.add_note(
+    |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+  --> .cache\integration\p6-default-native-control-01a20b61\v4-current-c593-held\native_courier.py:60:13
+   |
+58 |           "receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+59 |           "required_Root_bindings": [
+60 | /             "actual current whole-source contextual review and "
+61 | |             "exact-head full B/required A receipts/archives",
+   | |____________________________________________________________^
+62 |               "current source closure, original payload pins and actual Git build-input proof",
+63 |               "original current Gate result codec and terminal/cleanup verifier",
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

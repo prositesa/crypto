@@ -120,3 +120,14 @@ The user explicitly requested immediate and daily full-speed history downloads o
 
 ### ACCOUNT4-DURABLE-BOOTSTRAP-REUSE-20261125
 Actual R10e93095af (return18f92bba, delivery5f0cbebb/parent81278c98) reuses one closed genuine HUMAN setup prefix. Each example copies to new private files and uses original native recovery/fsync plus fresh Settings/Clock/Runtime/Admin; random writes remain durable. Do not replace Journal/open or cache mutable owner state. The module passed2 in17.17s/account11.04s; targetabout3s remains unmet and traces/load are unisolated. Separate fixed native control649cf616 observed N2 fresh22 completed fsync calls versus seed+copies17, with actual prefix/UID/mode/inode/flock/close checks. This is the controlled operation result, not a platform timing claim. Shared fixture was explicitly returned P6; property custody stays RootP7.
+
+
+### P5 actual quality and retained pure-work boundaries (2026-11-25)
+
+A newly stamped quality report can still truthfully carry DISCONNECTED/NO_TRADE from silent upstream mark/book canaries. The controlled manual fixture deliberately quiets its peer before yielding; primary execution scenarios must reuse the existing real live-peer and production observation boundaries. Keep quote TTL and real connection checks; do not repair a quiet producer by restamping quality.
+
+Pure repeated transition encoding belongs inside the existing financial_job_scope on the actual synchronous Retained backend.publish worker, with every real check and separate Writer scope retained. Six observed checks are not permission to cache authority or remove checks. The completed CPU diagnostic preserved Writer AssertionError as UNKNOWN and native origin as UNREACHED; remove intrusive profiling before judging original timed product behavior. Current exact source, gates and open phase acceptance remain in HANDOFF/current-v7.
+
+
+### ACCOUNT-V2-READER-EXPECTATION-20261125
+An existing read-only health projection may read BrainAdminRecordV2 through isinstance without constructing, appending or authorizing ACCOUNT_ACTIVATE. Keep reader and writer assertions distinct; add only a proven reader to the expected census, preserving HUMAN/sole-writer/runtime guards. The R11 one-string repair preserved208 other assertions and qualified complete tool-selected B12 with263PASS; old B19 remains RED501PASS/1FAIL. Use actual PREGATE-LEG-A marker and literal affected lists, never a remembered scope from another job. Current exact receipts, ownership and unfinished whole-phase acceptance remain in HANDOFF.

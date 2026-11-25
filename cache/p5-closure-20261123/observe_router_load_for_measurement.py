@@ -30,8 +30,18 @@ print(json.dumps({"machine":platform.machine(),"cpu_count":os.cpu_count(),"sampl
 def sample(out, index, phase):
     args=[SSH,'-o','BatchMode=yes','-o','ConnectTimeout=10','trader@172.31.0.2','python3 -c '+shlex.quote(REMOTE)]
     started=datetime.now(timezone.utc).isoformat()
-    result=subprocess.run(args,capture_output=True,timeout=25)
     stem=f'{index:03d}-{phase}'
+    try:
+        result=subprocess.run(args,capture_output=True,timeout=25)
+    except subprocess.TimeoutExpired as error:
+        (out/(stem+'.stdout.txt')).write_bytes(error.stdout or b'')
+        (out/(stem+'.stderr.txt')).write_bytes(error.stderr or b'')
+        (out/(stem+'.json')).write_text(json.dumps({'utc':started,'phase':phase,
+            'exit':None,'status':'TIMEOUT_INCOMPLETE','error_type':type(error).__name__,
+            'timeout_s':error.timeout,'ssh_host':'trader@172.31.0.2',
+            'observation':'UNKNOWN_NO_COMPLETE_SSH_RESPONSE','retried':False,
+            'original_timeout_re_raised':True},indent=2)+'\n',encoding='utf-8')
+        raise
     (out/(stem+'.stdout.txt')).write_bytes(result.stdout)
     (out/(stem+'.stderr.txt')).write_bytes(result.stderr)
     value={'utc':started,'phase':phase,'exit':result.returncode,'ssh_host':'trader@172.31.0.2',

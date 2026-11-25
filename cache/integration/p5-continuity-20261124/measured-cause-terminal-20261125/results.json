@@ -1,0 +1,369 @@
+{
+  "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+  "records": {
+    "NEW4": {
+      "label": "DIAG-P5-FIX-22efb1-NEW4",
+      "exit": 1,
+      "archive_sha256": "5759b9deb09087bc4cb9e07f75d204388688c963d2f0b97b886f0d3045611d16",
+      "owned_frozen_removed": true,
+      "outcomes": {
+        "failed": 4
+      },
+      "runner_seconds": 90.3,
+      "failures": [
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]",
+          "kind": "failed",
+          "fingerprint": "987f41037a1bc2c9f4d1a9e61f28b7932fc2355344ac406e708600b71750570a",
+          "lines": [
+            "E   AssertionError: assert 2 == 1",
+            "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_5f01801b91e0dedc21f240017b105ffed8199cfb', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]",
+          "kind": "failed",
+          "fingerprint": "4f47aaaed0a03e5356cfe4483ac5917e111da471138c8f5525f344e8431274d0",
+          "lines": [
+            "E   AssertionError: assert 2 == 1",
+            "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_f70cc4d6768eb6579c17fe271d87a79467b5191d', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]",
+          "kind": "failed",
+          "fingerprint": "be0d8e05a606f7d3b19e30ee7382b35e1ab04077b95ae0d18e78f20a2f2163fb",
+          "lines": [
+            "E   AssertionError: assert 2 == 1",
+            "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_1847867606a168866153f24db627e6efcda5d5ff', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"
+          ]
+        },
+        {
+          "id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]",
+          "kind": "failed",
+          "fingerprint": "641e09eb3305bb63824b565de5167732dfd8bd3e78873cf66a0f98856b497f1a",
+          "lines": [
+            "E   AssertionError: assert 2 == 1",
+            "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_ddc3ffa1e5331c01414c3295083eb2493d621a0b', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "label": "DIAG-P5-FIX-22efb1-B",
+      "exit": 1,
+      "archive_sha256": "6efe980a3df634208df0a758177e81da2579885faf11fa85082f743a8b496a16",
+      "owned_frozen_removed": true,
+      "outcomes": {
+        "failed": 1
+      },
+      "runner_seconds": 31.2,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "fingerprint": "a33b4687319057acd6cae9408278f0456a3c949f1092aec792fa6d31a7a27727",
+          "lines": [
+            "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED"
+          ]
+        }
+      ],
+      "async_spans": {
+        "begin_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 15701121
+        },
+        "commit_primary_observed": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 443831373
+        },
+        "protect_primary": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 4714901254
+        },
+        "read_origin": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 281496350
+        },
+        "retire_stage": {
+          "completed": 1,
+          "errors": 0,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 419177
+        },
+        "trade_reception": {
+          "completed": 1,
+          "errors": 1,
+          "started": 1,
+          "thread_cpu_ns": "UNKNOWN_ASYNC",
+          "wall_ns_inclusive": 5159707384
+        }
+      },
+      "errors": [
+        {
+          "kind": "place",
+          "type": "InvalidCommit",
+          "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+          "trace": [
+            {
+              "line": 944,
+              "name": "_algo_result",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 995,
+              "name": "_act",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1069,
+              "name": "_verify",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1029,
+              "name": "_join",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 780,
+              "name": "_position",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1445,
+              "name": "positions",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1557,
+              "name": "_read",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1419,
+              "name": "_read_scope",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 232,
+              "name": "protection_stage",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 260,
+              "name": "_stage_current",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            }
+          ]
+        },
+        {
+          "kind": "guard_exception",
+          "type": "InvalidCommit",
+          "message": "PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",
+          "trace": [
+            {
+              "line": 944,
+              "name": "_algo_result",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 995,
+              "name": "_act",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1069,
+              "name": "_verify",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1029,
+              "name": "_join",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 780,
+              "name": "_position",
+              "path": "/work/src/trader/execution/protection.py"
+            },
+            {
+              "line": 1445,
+              "name": "positions",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1557,
+              "name": "_read",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 1419,
+              "name": "_read_scope",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 232,
+              "name": "protection_stage",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            },
+            {
+              "line": 260,
+              "name": "_stage_current",
+              "path": "/work/src/trader/sys/service/paper_protection_source.py"
+            }
+          ]
+        }
+      ]
+    },
+    "NB": {
+      "label": "DIAG-P5-FIX-22efb1-NB",
+      "exit": 3,
+      "archive_sha256": "76895cd827f95e4a727a426c9d5620ea656ac032330f68f2fd8a751da4c9f7df",
+      "owned_frozen_removed": true,
+      "pytest_started": false,
+      "busy_proof": {
+        "label": "DIAG-P5-FIX-22efb1-NB",
+        "run": "DIAG-P5-FIX-22efb1-NB-20261125T024253Z",
+        "holder": {
+          "run": "QUAL-MARGIN-FCAC753-NATIVE-B-20261125T022436Z",
+          "pid": 20954,
+          "pgid": 20951,
+          "leader_start": 30747644
+        },
+        "receipt_exit": 3,
+        "pytest_started": false,
+        "gate_summary_present": false,
+        "qualifying": false,
+        "remote_cleanup": "SOURCE_BRANCH_AND_COMPLETE_TERMINAL_LOG_ENTAIL_SUCCESS; no additional remote observation or command",
+        "cleanup_source_sha256": "94aca12d19b1278cf253aa2e5c12878b5ec7683ed9df8aec5add0adcb499a3f5",
+        "remote_source_contract": "Named run always invokes official _clean in finally; every nonzero clean emits was-not-removed warning. Original BUSY error propagated with no such warning; own cleanup therefore returned0. This does not claim anything about holder cleanup/ownership.",
+        "foreign_holder_touched": false,
+        "phase_acceptance": false
+      }
+    }
+  },
+  "load_observer_failure": {
+    "observer_session": 34834,
+    "exit": 1,
+    "complete": false,
+    "successful_sample_files": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-load-observations\\DIAG-P5-FIX-22efb1-NB\\000-before_receipt.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-load-observations\\DIAG-P5-FIX-22efb1-NB\\001-before_receipt.json"
+    ],
+    "samples": [
+      {
+        "utc": "2026-11-25T02:40:56.755512+00:00",
+        "phase": "before_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "3.87 3.50 2.85 3/380 11182\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "308477.87 4766121.74\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 100288827451\nuser_usec 90214277326\nsystem_usec 10074550125\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12883865600\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13760060 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      },
+      {
+        "utc": "2026-11-25T02:41:30.008467+00:00",
+        "phase": "before_receipt",
+        "exit": 0,
+        "ssh_host": "trader@172.31.0.2",
+        "scope": "READ_ONLY_PRODUCTION_VIEW_OF_SHARED_ROUTER_LOAD_NO_TESTS_OR_WRITES",
+        "loadavg_semantics": "shared host view; not attribution to the target test",
+        "cgroup_semantics": "production container cgroup only; not a whole-router CPU measure",
+        "observation": {
+          "machine": "aarch64",
+          "cpu_count": 16,
+          "samples": {
+            "/proc/loadavg": {
+              "status": "READ",
+              "text": "4.60 3.71 2.94 4/382 11190\n"
+            },
+            "/proc/uptime": {
+              "status": "READ",
+              "text": "308506.91 4766523.42\n"
+            },
+            "/proc/pressure/cpu": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/proc/pressure/io": {
+              "status": "UNAVAILABLE",
+              "error_type": "FileNotFoundError",
+              "errno": 2
+            },
+            "/sys/fs/cgroup/cpu.stat": {
+              "status": "READ",
+              "text": "usage_usec 100323656640\nuser_usec 90244747604\nsystem_usec 10078909036\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\n"
+            },
+            "/sys/fs/cgroup/memory.current": {
+              "status": "READ",
+              "text": "12883853312\n"
+            },
+            "/proc/meminfo": {
+              "status": "READ",
+              "text": "MemTotal:       16409944 kB\nMemAvailable:   13763784 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB"
+            }
+          }
+        }
+      }
+    ],
+    "failure": "subprocess.TimeoutExpired on next production read, original25s unchanged",
+    "terminal_receipt_observed": false,
+    "outcome_or_load_attribution": "UNKNOWN",
+    "new_guard": "Source-reviewed persistence of partial stdout/stderr and TIMEOUT_INCOMPLETE metadata then re-raise original timeout; no retries/timeout lift",
+    "new_guard_sha256": "b9227b508fd030bda913ae29c0a6b061a32c94d19159e278c24b74c59b63537a",
+    "new_guard_intentional_timeout_test": false
+  },
+  "holder_observed_state": "TERMINAL",
+  "all_root_receipts_terminal_archived_owned_cleanup": true,
+  "phase_acceptance": false
+}

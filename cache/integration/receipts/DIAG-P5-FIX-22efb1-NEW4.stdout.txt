@@ -1,0 +1,589 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_primary_observed_source_after_own_full.py
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 915427255, "as_of_utc_ns": 1795574612528303728, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 915427332, "as_of_utc_ns": 1795574612528303651, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574613443730983, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 1985778525923, "max_age_mark_ms": 4000, "mono_ns": 1986617762982, "now": 1795574615696904880, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 1986612613091, "valid_until_utc_ns": 1795574643443730983}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 1986617762982, "deadline_ns": 2013440180205, "end": 1986618901561, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574643443730983}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2013440180205, "max_age_mark_ms": null, "now_mono": 1986617762982, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574643443730983}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2013440180205, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574643443730983}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 915427255, "as_of_utc_ns": 1795574612528303728, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 915427332, "as_of_utc_ns": 1795574612528303651, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574613443730983, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 1985778525923, "max_age_mark_ms": 4000, "mono_ns": 1986617762982, "now": 1795574615696904880, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 1986612613091, "valid_until_utc_ns": 1795574643443730983}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 1986617762982, "deadline_ns": 2013440180205, "end": 1986618901561, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574643443730983}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2013440180205, "max_age_mark_ms": null, "now_mono": 1986617762982, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574643443730983}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2013440180205, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574643443730983}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 538132370, "as_of_utc_ns": 1795574631993476758, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 538106199, "as_of_utc_ns": 1795574631993502929, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574632531609128, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2005189389891, "max_age_mark_ms": 4000, "mono_ns": 2005449780980, "now": 1795574634527940177, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2005377529485, "valid_until_utc_ns": 1795574662531609128}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2005449780980, "deadline_ns": 2032575553160, "end": 2005450855342, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574662531609128}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2032575553160, "max_age_mark_ms": null, "now_mono": 2005449780980, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574662531609128}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2032575553160, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574662531609128}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 538132370, "as_of_utc_ns": 1795574631993476758, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 538106199, "as_of_utc_ns": 1795574631993502929, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574632531609128, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2005189389891, "max_age_mark_ms": 4000, "mono_ns": 2005449780980, "now": 1795574634527940177, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2005377529485, "valid_until_utc_ns": 1795574662531609128}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2005449780980, "deadline_ns": 2032575553160, "end": 2005450855342, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574662531609128}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2032575553160, "max_age_mark_ms": null, "now_mono": 2005449780980, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574662531609128}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2032575553160, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574662531609128}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 692152796, "as_of_utc_ns": 1795574652190795324, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 692144562, "as_of_utc_ns": 1795574652190803558, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574652882948120, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2025409039741, "max_age_mark_ms": 4000, "mono_ns": 2025902166818, "now": 1795574654979725313, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2025839207202, "valid_until_utc_ns": 1795574682882948120}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2025902166818, "deadline_ns": 2052769789420, "end": 2025903330411, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574682882948120}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2052769789420, "max_age_mark_ms": null, "now_mono": 2025902166818, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574682882948120}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2052769789420, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574682882948120}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 692152796, "as_of_utc_ns": 1795574652190795324, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 692144562, "as_of_utc_ns": 1795574652190803558, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574652882948120, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2025409039741, "max_age_mark_ms": 4000, "mono_ns": 2025902166818, "now": 1795574654979725313, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2025839207202, "valid_until_utc_ns": 1795574682882948120}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2025902166818, "deadline_ns": 2052769789420, "end": 2025903330411, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574682882948120}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2052769789420, "max_age_mark_ms": null, "now_mono": 2025902166818, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574682882948120}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2052769789420, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574682882948120}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 749138486, "as_of_utc_ns": 1795574672826618385, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 749175860, "as_of_utc_ns": 1795574672826581011, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574673575756871, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2045894978180, "max_age_mark_ms": 4000, "mono_ns": 2046576609934, "now": 1795574675653647189, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2046516391361, "valid_until_utc_ns": 1795574703575756871}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2046576609934, "deadline_ns": 2073461997949, "end": 2046577744339, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574703575756871}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2073461997949, "max_age_mark_ms": null, "now_mono": 2046576609934, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574703575756871}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2073461997949, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574703575756871}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [{"codes_after_quality": [], "global_quality": {"age_ns": 749138486, "as_of_utc_ns": 1795574672826618385, "ntc_codes": [], "state": "OK"}, "inside_exec_preconditions": true, "judged_instruments": ["USD_M:BTCUSDT"], "markets": [{"instrument": "USD_M:BTCUSDT", "quality": {"age_ns": 749175860, "as_of_utc_ns": 1795574672826581011, "book_judged": true, "excluded": false, "gate_open": true, "ntc_codes": [], "provisional": false, "state": "FRESH", "symbol": "BTCUSDT", "venue": "USD_M"}}], "markets_truncated": false, "method_verdict_max_age_ns": 3000000000, "now_utc_ns": 1795574673575756871, "policy_verdict_max_age_ns": 30000000000}], "captured_refusal_returns": [{"function": "_GateRun.quality", "inside_exec_preconditions": true, "is_none": true, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 1458, "return_line": 1499, "risk_code": null, "type": "NoneType"}, {"function": "ExecEngine._preconditions", "inside_exec_preconditions": true, "is_none": false, "locals": {"max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": null}, "offset": 368, "return_line": 977, "risk_code": null, "type": "ApprovedOrderIntent"}, {"function": "_prices", "inside_exec_preconditions": false, "is_none": false, "locals": {"mark_at": 2045894978180, "max_age_mark_ms": 4000, "mono_ns": 2046576609934, "now": 1795574675653647189, "present_values_are_none": {"mark": false, "mark_at": false, "snapshot": false, "top": false, "top_at": false}, "top_age": 2000, "top_at": 2046516391361, "valid_until_utc_ns": 1795574703575756871}, "offset": 838, "return_line": 512, "risk_code": null, "type": "_Prices"}, {"function": "_build_planned", "inside_exec_preconditions": false, "is_none": false, "locals": {"before": 2046576609934, "deadline_ns": 2073461997949, "end": 2046577744339, "max_age_mark_ms": null, "present_values_are_none": {"active": false, "cap": false, "configuration": false, "held": false, "profile": false, "spec": false}, "valid_until_utc_ns": 1795574703575756871}, "offset": 1914, "return_line": 579, "risk_code": null, "type": "_Planned"}, {"function": "NativePaperPlans.inputs", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2073461997949, "max_age_mark_ms": null, "now_mono": 2046576609934, "present_values_are_none": {"configuration": false, "held": false, "planned": false, "snapshot": false}, "valid_until_utc_ns": 1795574703575756871}, "offset": 1948, "return_line": 290, "risk_code": null, "type": "tuple"}, {"function": "ExecEngine._submit", "inside_exec_preconditions": false, "is_none": false, "locals": {"deadline_ns": 2073461997949, "max_age_mark_ms": null, "present_values_are_none": {}, "valid_until_utc_ns": 1795574703575756871}, "offset": 2664, "return_line": 748, "risk_code": null, "type": "ExecutionReport"}], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 470], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": ["refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError", "refusal_return:RuntimeError"], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:465: in _actual_primary_scenario
+    assert len(reservations) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_5f01801b91e0dedc21f240017b105ffed8199cfb', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574638819912520, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795574613443730983, conflicts=()), ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_7f91f01ca3d045c66da260b2d7c641f4f7259e9a', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574643443730983, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), events=(ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='2f7c148e146dba8757029a3ce97b6e0ada8fc2bf55ceb79b3b6f12b7d7ecd735', binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), units=None, evidence_sha256='59eb7dac66c922b9d5e12a239afc0aefabe970b700cb32663fe56c3522a31874'),), expired_at_ns=None, conflicts=())))
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d6f4affd6c0 [Thread-29] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4b7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4a7fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4bfff6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 199 in nesting_depth
+  File "/work/src/trader_domain/canonical_json.py", line 233 in loads_strict
+  File "/work/src/trader/store/repos/events.py", line 60 in read_events
+  File "/work/src/trader/store/repos/paper_risk.py", line 2358 in _event
+  File "/work/src/trader/store/repos/paper_risk.py", line 2410 in verify
+  File "/work/src/trader/store/repos/paper.py", line 2820 in _consume
+  File "/work/src/trader/store/repos/paper.py", line 2678 in _sync
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 170 in sync
+  File "/work/src/trader/store/repos/paper.py", line 3850 in apply
+  File "/work/src/trader/store/repos/paper.py", line 3866 in apply_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f609836c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f611846c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f619856c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f621866c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f629876c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f6cd97380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 689 in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:465: in _actual_primary_scenario
+    assert len(reservations) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_f70cc4d6768eb6579c17fe271d87a79467b5191d', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574658108248469, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795574632531609128, conflicts=()), ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_1dac2040e84cce58aefa4e731201bc7cf954b8db', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574662531609128, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), events=(ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='8327f11ff3c1be0215676e9f01515edab261c0b55d24553aacd4017501d7ac6b', binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), units=None, evidence_sha256='70ea8e3cfd6c6a31f27a93a2411bba11c54a7521f2753fad52aa45bc73bf8948'),), expired_at_ns=None, conflicts=())))
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d6f4a7fc6c0 [Thread-105] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4affd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/work/src/trader/store/repos/paper.py", line 2504 in _publish_native_decision
+  File "/work/src/trader/risk/native_paper.py", line 2474 in publish
+  File "/work/src/trader/sys/service/paper_runtime.py", line 568 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 552 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 465 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4b7fe6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4bfff6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader_domain/canonical_json.py", line 159 in canonical_sha256
+  File "/work/src/trader_domain/risk_records.py", line 160 in content_hash
+  File "/work/src/trader_domain/risk_inputs.py", line 2172 in sha256
+  File "/work/src/trader_domain/paper_financial.py", line 2175 in native_paper_projection
+  File "/work/src/trader_domain/paper_financial.py", line 2137 in native_paper_projection
+  File "/work/src/trader_domain/risk_inputs.py", line 2828 in _native_paper_originals
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/risk_replay.py", line 1095 in to_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1104 in from_bytes
+  File "/work/src/trader_domain/risk_replay.py", line 1290 in _decode_decision_context_full
+  File "/work/src/trader_domain/risk_replay.py", line 1272 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 113 in once_by_bytes_detached
+  File "/work/src/trader_domain/risk_replay.py", line 1269 in decode_decision_context
+  File "/work/src/trader_domain/risk_replay.py", line 1307 in _decode_replayed_context
+  File "/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/work/src/trader/risk/replay_scope.py", line 191 in _job_decode
+  File "/work/src/trader/risk/replay_scope.py", line 139 in _decode_replayed_context
+  File "/work/src/trader/risk/cash.py", line 168 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007d6f609836c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f631886c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f611846c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f629876c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f621866c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f6cd97380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 689 in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:465: in _actual_primary_scenario
+    assert len(reservations) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_1847867606a168866153f24db627e6efcda5d5ff', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574678440235608, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795574652882948120, conflicts=()), ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_91381ba94c6cbedadebe73c3fc59eb46e20d220f', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574682882948120, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), events=(ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='fffe2ab50c2409633573379485773eaded287d7a7eae272d05d916c806c74dd0', binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), units=None, evidence_sha256='b483cda0d2fd56050618a17afc676406028eaeacee9a57b702d82f6d4ae016b7'),), expired_at_ns=None, conflicts=())))
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d6f4b7fe6c0 [Thread-180] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4a7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f49ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4bfff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f609836c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f619856c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f631886c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f621866c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f629876c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f6cd97380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 689 in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:465: in _actual_primary_scenario
+    assert len(reservations) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_ddc3ffa1e5331c01414c3295083eb2493d621a0b', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574699100487975, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=None, events=(), expired_at_ns=1795574673575756871, conflicts=()), ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_f4c1f4f71b995de82899a6ce217c7694dfa27898', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop_price=Decimal('81518.6'), margin_asset='USDT', margin=Decimal('82.76'), valid_until_utc_ns=1795574703575756871, dispatched=False), scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)), binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), events=(ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='a03ed7e4c8319ee40f02a85e693d9eea21fd440df917feffd3e24e2149744907', binding=OrderBinding(book=<RiskBook.PAPER: 'PAPER'>, key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_ref=None, client_order_id='entP00WW4A1T5X0ECJJXQY75C88623ZY'), units=None, evidence_sha256='49a5da4edaeda16f3f619332834a44c64697fab209472ca0fe1cf465ee31c154'),), expired_at_ns=None, conflicts=())))
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007d6f4affd6c0 [Thread-258] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4a7fc6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f49ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f4bfff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f609836c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f611846c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f619856c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f629876c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f621866c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007d6f6cd97380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_stats.py", line 205 in _checked
+  File "/work/src/trader_domain/risk_stats.py", line 245 in simple_returns
+  File "/work/src/trader_domain/risk_stats.py", line 517 in _daily_variances
+  File "/work/src/trader_domain/risk_stats.py", line 599 in _daily_sigmas
+  File "/work/src/trader_domain/risk_stats.py", line 641 in vol_estimate
+  File "/work/src/trader_domain/risk_evaluate.py", line 814 in <genexpr>
+  File "/work/src/trader_domain/risk_evaluate.py", line 811 in derive_inputs
+  File "/work/src/trader/admin/ctl/market_source.py", line 1803 in _collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 1837 in collect_native_stage_a
+  File "/work/src/trader/admin/ctl/market_source.py", line 269 in collect_stage_a
+  File "/work/src/trader/risk/inputs.py", line 1950 in _stage_a_of
+  File "/work/src/trader/risk/inputs.py", line 1660 in _collect
+  File "/work/src/trader/risk/inputs.py", line 1568 in collect
+  File "/work/src/trader/risk/engine.py", line 2052 in _reread
+  File "/work/src/trader/risk/engine.py", line 1173 in _retained_entry_root
+  File "/work/src/trader/risk/paper_prepared.py", line 339 in _prepare_native_paper_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/risk/engine.py", line 1072 in prepare_paper_entry
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/sys/service/paper_entry.py", line 126 in admit
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/src/trader/execution/engine.py", line 708 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/work/tests/unit/service/test_native_paper_primary_observed.py", line 406 in _submit_primary_after_setting_as_production
+  File "/work/tests/unit/service/test_native_paper_primary_observed.py", line 433 in _actual_primary_scenario
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 601 in watch
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", line 689 in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]
+4 failed in 87.74s (0:01:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T02:41:41.608990+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 389216, "steps": {"snapshot": {"exit": 0, "seconds": 89.4, "tail": "{\"files\": 2700, \"directories\": 205, \"skipped\": 0}", "files": 2700, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 90.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]", "kind": "failed", "fingerprint": "987f41037a1bc2c9f4d1a9e61f28b7932fc2355344ac406e708600b71750570a", "lines": ["E   AssertionError: assert 2 == 1", "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_5f01801b91e0dedc21f240017b105ffed8199cfb', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]", "kind": "failed", "fingerprint": "4f47aaaed0a03e5356cfe4483ac5917e111da471138c8f5525f344e8431274d0", "lines": ["E   AssertionError: assert 2 == 1", "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_f70cc4d6768eb6579c17fe271d87a79467b5191d', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]", "kind": "failed", "fingerprint": "be0d8e05a606f7d3b19e30ee7382b35e1ab04077b95ae0d18e78f20a2f2163fb", "lines": ["E   AssertionError: assert 2 == 1", "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_1847867606a168866153f24db627e6efcda5d5ff', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]", "kind": "failed", "fingerprint": "641e09eb3305bb63824b565de5167732dfd8bd3e78873cf66a0f98856b497f1a", "lines": ["E   AssertionError: assert 2 == 1", "E    +  where 2 = len((ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='rsv_ddc3ffa1e5331c01414c3295083eb2493d621a0b', intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.001'), entry_price=Decimal('82760'), stop"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]
+RED DIAG-P5-FIX-22efb1-NEW4: pytest-B: 6 finding(s)

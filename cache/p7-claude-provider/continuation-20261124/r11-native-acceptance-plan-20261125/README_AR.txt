@@ -1,0 +1,5 @@
+المسار التالي الأصغر هو تأهيل native عادي على test2 عبر qualify.py بالـHEAD545a809/base18f92، لنفس B12 التي اختارتها الأداة وA فارغة. source545 يختلف عن CODE23d09 في docs3 فقط؛ تحفظ نتيجة x86263 عند نطاقها الحقيقي. لا root_control ولا selectors ولا router-reason في أمر qualifying.
+
+المسار العادي router_main→_router_run لا يستدعي courier المميّز أو شرط wholeP6GREEN. تتحقق الأداة عند التنفيذ من الهدف/root/protected paths وscratch والقفل والـvenv، وتفرض reports/skips/deadlines والتنظيف الأصلي. vendor courier مسار منفصل ذو artifact/source/payload/Root/S2 وشروط قبول مختلفة؛ لا يُستنتج قبوله منB12 أو منnative55 التاريخية.
+
+لا sampler تلقائي للحمل في qualifier/generic gate المقروء. capture_load.py يستخدم RouterLink الأصلي وcheck_target وWindowsOpenSSH بقراءات public محدودة وأزمنة فعلية؛ لا keys أو rawSSH أو منتج. عينات before/during/after نقاط زمنية، ولا تثبت peak. Root قرأه وشغّل before وبدأ التأهيل الرسمي بنفس الأمر؛ Root يمتلك بقية التنفيذ والنتائج والأرشيف والتنظيف. معدّ هذه الحزمة لم يشغّل native/SSH/runtime أو يغيّر المصدر أو يمنح مراجعة/قبولًا.

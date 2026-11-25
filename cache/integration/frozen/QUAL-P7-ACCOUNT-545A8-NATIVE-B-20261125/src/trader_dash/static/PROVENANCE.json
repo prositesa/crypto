@@ -1,0 +1,175 @@
+{
+  "format": "trader.portal-assets.provenance.v1",
+  "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
+  "assets": {
+    "index.html": {
+      "sha256": "8c5dd32f5222a2d611b7e035a2531c3d33c1a11322cf10a8f35a120ab61db714",
+      "bytes": 18272,
+      "origin": "Original project-authored minimum Arabic portal asset",
+      "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+    },
+    "app.css": {
+      "sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7",
+      "bytes": 16771,
+      "origin": "Original project-authored minimum Arabic portal asset",
+      "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+    },
+    "app.js": {
+      "sha256": "d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065",
+      "bytes": 40508,
+      "origin": "Original project-authored minimum Arabic portal asset",
+      "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+    },
+    "fonts/ArabicSans.woff2": {
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "bytes": 165960,
+      "delivery": "local_file",
+      "modified": false
+    },
+    "fonts/OFL.txt": {
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "bytes": 4382,
+      "modified": false
+    }
+  },
+  "font": {
+    "family": "Noto Sans Arabic",
+    "style": "normal",
+    "font_version": "2.012",
+    "file_signature": "wOF2",
+    "weight_axis": {
+      "min": 100,
+      "default": 400,
+      "max": 900
+    },
+    "width_percent": 100,
+    "internal_postscript_name": "NotoSansArabic-Regular",
+    "artifact_url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpCtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlj4wv4r4xA.woff2",
+    "official_stylesheet_url": "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@100..900&display=swap",
+    "official_stylesheet_sha256": "8004bfe486b64b4a9a0dab1643bc8afdf7e72a58c3c14d55345a779d9ac97c92",
+    "artifact_kind": "Official Google Fonts Arabic subset; unchanged downloaded WOFF2, no local conversion or subsetting",
+    "license": {
+      "spdx": "OFL-1.1",
+      "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+      "source_url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notosansarabic/OFL.txt",
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    "source": {
+      "google_fonts_commit": "8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notosansarabic/METADATA.pb",
+      "metadata_sha256": "514bf8961fb28742be1947e6627d6c46f5a5bf3c6d7136548b16e9a8885991b9",
+      "reference_ttf_url": "https://raw.githubusercontent.com/google/fonts/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+      "reference_ttf_sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+      "upstream_repository": "https://github.com/notofonts/arabic",
+      "upstream_commit_from_google_metadata": "6c8320740db19efbb3127c3697b0ee5d0fa62319",
+      "upstream_release_from_google_metadata": "NotoSansArabic-v2.012",
+      "reference_ttf_and_woff2_metadata_names_match": true
+    },
+    "coverage": {
+      "mapped_codepoints": 1226,
+      "standard_arabic_letters_0621_063a_0641_064a": true,
+      "arabic_marks_064b_065f": true,
+      "arabic_indic_digits_0660_0669": true,
+      "punctuation_060c_061b_061f": true,
+      "latin_ascii_letters": false,
+      "western_digits_0030_0039": false,
+      "fallback_requirement": "Declare a local/system sans-serif fallback for Latin letters, Western digits and other uncovered characters."
+    },
+    "layout_tables": {
+      "arabic_script": true,
+      "GSUB_features": [
+        "ccmp",
+        "fina",
+        "init",
+        "liga",
+        "locl",
+        "medi",
+        "pnum",
+        "rlig",
+        "tnum"
+      ],
+      "GPOS_features": [
+        "kern",
+        "mark",
+        "mkmk"
+      ]
+    },
+    "verification": "WOFF2 header/directory + existing Node stdlib Brotli for name/cmap/fvar/head/GSUB/GPOS metadata inspection; exact official pinned TTF name/version/copyright comparison. Metadata inspection only, no font conversion."
+  },
+  "not_qualified": [
+    "Current new default Trade HTTP/SSE/UI source is not yet runtime-qualified with its actual upstream producer/server.",
+    "Browser rendering, selected-style visual parity, full keyboard/mobile flows and installed-role native cohorts remain required.",
+    "No price/volume/OI/trade values are synthesized; unavailable components remain explicit.",
+    "No provider signin, paid request, LIVE authority, Phase17 migration or full Phase6 acceptance follows from these assets."
+  ],
+  "display_typography": {
+    "body": "Bundled unchanged Noto Sans Arabic subset, weight100-900; system sans-serif fallback for Latin/Western digits",
+    "headings": "Local system serif fallback (Noto Naskh Arabic/Amiri/Times New Roman/serif). A second bundled display-font file is not in the six-path lease; actual chosen-face/visual parity remains unqualified."
+  },
+  "runtime_contracts": {
+    "pair": {
+      "method": "POST",
+      "route": "/api/v1/devices/pair",
+      "body_fields": [
+        "code"
+      ],
+      "response_fields": [
+        "csrf"
+      ],
+      "cookie": "Native HttpOnly cookie, never read by script"
+    },
+    "private_read": {
+      "method": "GET",
+      "route": "/api/v1/brains/{one_selected_existing_cli}",
+      "query_fields_used": [
+        "account_id",
+        "after_account_id",
+        "expected_journal_tip"
+      ],
+      "body": "none",
+      "response": "Original BrainPortalView schema1; UNKNOWN identity/UNVERIFIED dispatch are retained"
+    },
+    "disable": {
+      "method": "POST",
+      "route": "/api/v1/brains/{one_selected_existing_cli}/disable",
+      "body_fields": [
+        "if_settings_sha256"
+      ],
+      "csrf_header": "X-Trader-CSRF from current-page pair reply only",
+      "no_retry": "No automatic mutation retry or optimistic physical-stop/ready state"
+    },
+    "market_universe": {
+      "method": "GET",
+      "route": "/api/v1/market/symbols",
+      "query_fields": [
+        "after",
+        "revision",
+        "limit"
+      ],
+      "pagination": "Strict ordered pages up to64; one complete bounded restart only on correlated actual listing revision change HTTP409 MARKET_PAGE_CHANGED"
+    },
+    "market_detail": {
+      "method": "GET",
+      "route": "/api/v1/market/snapshot",
+      "query_fields": [
+        "symbol"
+      ],
+      "response": "Actual bounded retained book, candles, aggregate prints,24h,OI and explicit selection/capacity/unavailable state"
+    },
+    "market_stream": {
+      "method": "GET",
+      "route": "/api/v1/market/stream",
+      "query_fields": [
+        "symbols"
+      ],
+      "response": "Paired SSE current checks; selected detail and all-universe compact24h observations; original receipt times; disconnect/cancel closes exact native resources",
+      "trade_authority": "Read-only; order/live controls disabled; no provider request"
+    }
+  },
+  "source_boundaries": {
+    "scope": "L12 default TLS/SSE read-only Trade and existing paired provider view; no Phase17 framework migration",
+    "memory": "Current views, bounded paged table, selected detail and current-page CSRF only; no cookies read/storage/logging/challenge retention",
+    "network": "Fixed same-origin API paths and local assets only; upstream URLs below are provenance, never runtime network targets",
+    "numeric_display": "Exact Decimal strings; source-token BigInt for large immutable display counters when supported, unknown otherwise; Number conversion only for SVG pixel coordinates. SettingsSHA/journalTIP/accountID authority remains exact."
+  }
+}

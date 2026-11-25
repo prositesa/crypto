@@ -1,0 +1,28 @@
+{
+  "status": "EXPLICIT_OWN_WORKFLOW_NAME_FILTER_MISS_DISCLOSED",
+  "forbidden_named_files": [
+    "bootstrap.example.toml",
+    "deploy/router/bootstrap.example.toml"
+  ],
+  "explicit_operations": [
+    {
+      "script": "actual_merge_preflight.py",
+      "executions": 3,
+      "action": "read_bytes per tracked non-doc path then SHA1; protected2 were not filtered first"
+    },
+    {
+      "script": "current_main_preflight.py",
+      "executions": 1,
+      "action": "same read_bytes+SHA1 loop; protected2 not filtered first"
+    }
+  ],
+  "explicit_protected_file_opens_total": 8,
+  "content_printed_or_copied_to_artifact": false,
+  "untracked_bootstrap_files_opened": false,
+  "additional_implicit_Git_status_refresh_reads": "NOT_MEASURED; original generic status calls did not filter names, so do not claim a measured zero",
+  "actual_source_guard_scope": "Git object/mode identity of all2823 remains correct; do not describe own WT audit as compliant bootstrap filtering",
+  "original_official_PG15fdb": "unchanged; its own protected-name/status pathspec exclusions held; actualPG0 not rerun or relabelled",
+  "original_workflow_scripts_preserved_in": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\first-attempt-before-bootstrap-name-filter",
+  "correction": "filter names before filesystem path construction; compare ONLY index/tree metadata for protected2; no protected payload reread",
+  "WT_source_or_docs_edits_for_correction": false
+}

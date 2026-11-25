@@ -1,0 +1,97 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_primary_observed.py:444:9
+    |
+442 |     for prior, successor in pairwise(lineage):
+443 |         approval = prior.answer.approval
+444 |         assert approval is not None and approval.reservation_id is not None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+445 |         revoked = by_id[approval.reservation_id]
+446 |         assert revoked.phase is ReservationPhase.EXPIRED
+    |
+help: Break down assertion into multiple parts
+    |
+443 |         approval = prior.answer.approval
+    -         assert approval is not None and approval.reservation_id is not None
+444 +         assert approval is not None
+445 +         assert approval.reservation_id is not None
+446 |         revoked = by_id[approval.reservation_id]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_primary_observed.py:449:9
+    |
+447 |         assert revoked.expired_at_ns == successor.records[-1].at_utc_ns
+448 |         assert revoked.retained_units == 0
+449 |         assert revoked.binding is None and not revoked.events and not revoked.conflicts
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+450 |     latest = original.intake.latest(original.intent)
+451 |     assert latest is not None and latest.answer == lineage[-1].answer
+    |
+help: Break down assertion into multiple parts
+    |
+448 |         assert revoked.retained_units == 0
+    -         assert revoked.binding is None and not revoked.events and not revoked.conflicts
+449 +         assert revoked.binding is None and not revoked.events
+450 +         assert not revoked.conflicts
+451 |     latest = original.intake.latest(original.intent)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_primary_observed.py:451:5
+    |
+449 |         assert revoked.binding is None and not revoked.events and not revoked.conflicts
+450 |     latest = original.intake.latest(original.intent)
+451 |     assert latest is not None and latest.answer == lineage[-1].answer
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+452 |     current = lineage[-1].answer.approval
+453 |     assert current is not None and current.reservation_id is not None
+    |
+help: Break down assertion into multiple parts
+    |
+450 |     latest = original.intake.latest(original.intent)
+    -     assert latest is not None and latest.answer == lineage[-1].answer
+451 +     assert latest is not None
+452 +     assert latest.answer == lineage[-1].answer
+453 |     current = lineage[-1].answer.approval
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_primary_observed.py:453:5
+    |
+451 |     assert latest is not None and latest.answer == lineage[-1].answer
+452 |     current = lineage[-1].answer.approval
+453 |     assert current is not None and current.reservation_id is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+454 |     active = by_id[current.reservation_id]
+455 |     assert active.phase is ReservationPhase.DISPATCHED
+    |
+help: Break down assertion into multiple parts
+    |
+452 |     current = lineage[-1].answer.approval
+    -     assert current is not None and current.reservation_id is not None
+453 +     assert current is not None
+454 +     assert current.reservation_id is not None
+455 |     active = by_id[current.reservation_id]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_native_paper_primary_observed.py:456:5
+    |
+454 |     active = by_id[current.reservation_id]
+455 |     assert active.phase is ReservationPhase.DISPATCHED
+456 |     assert active.expired_at_ns is None and not active.conflicts
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+457 |     assert active.binding is not None
+458 |     assert active.binding.client_order_id == record.client_id
+    |
+help: Break down assertion into multiple parts
+    |
+455 |     assert active.phase is ReservationPhase.DISPATCHED
+    -     assert active.expired_at_ns is None and not active.conflicts
+456 +     assert active.expired_at_ns is None
+457 +     assert not active.conflicts
+458 |     assert active.binding is not None
+    |
+
+Found 5 errors.
+[*] 5 fixable with the `--fix` option.

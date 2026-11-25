@@ -1,0 +1,72 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-ACCOUNT-READER-23D09-B-20261125",
+ "label": "QUAL-P7-ACCOUNT-READER-23D09-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P7-ACCOUNT-READER-23D09-B-20261125",
+  "--",
+  "tests/unit/brain/test_account_context_cleanup.py",
+  "tests/unit/brain/test_account_properties.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+  "tests/unit/dash/test_core.py",
+  "tests/unit/service/test_brain_account_production.py",
+  "tests/unit/service/test_brain_account_status.py",
+  "tests/unit/service/test_brain_account_status_transport.py",
+  "tests/unit/service/test_brain_context_startup_recovery.py",
+  "tests/unit/service/test_brain_installation_refresh.py",
+  "tests/unit/service/test_brain_portal_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T02:31:34Z",
+  "head": "23d09bfdf777745afaf7e385b1282441641af979",
+  "tree": "9a567b6b45782d480ee48ffb3de8b6d8ba05a9ad",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "90ea6b5b60123f8e24b29ea367a4feb8b17929d891579a5e7d07ee6d4c26ed97"
+ },
+ "after": {
+  "utc": "2026-11-25T02:34:51Z",
+  "head": "23d09bfdf777745afaf7e385b1282441641af979",
+  "tree": "9a567b6b45782d480ee48ffb3de8b6d8ba05a9ad",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2868,
+  "tracked_index_sha256": "90ea6b5b60123f8e24b29ea367a4feb8b17929d891579a5e7d07ee6d4c26ed97"
+ },
+ "scope": {
+  "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/brain/test_account_context_cleanup.py",
+   "tests/unit/brain/test_account_properties.py",
+   "tests/unit/brain/test_admin_account_rules.py",
+   "tests/unit/brain/test_admin_accounts.py",
+   "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+   "tests/unit/dash/test_core.py",
+   "tests/unit/service/test_brain_account_production.py",
+   "tests/unit/service/test_brain_account_status.py",
+   "tests/unit/service/test_brain_account_status_transport.py",
+   "tests/unit/service/test_brain_context_startup_recovery.py",
+   "tests/unit/service/test_brain_installation_refresh.py",
+   "tests/unit/service/test_brain_portal_view.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-ACCOUNT-READER-23D09-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 667460
+}

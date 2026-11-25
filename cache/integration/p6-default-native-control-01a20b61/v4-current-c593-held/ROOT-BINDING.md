@@ -1,0 +1,17 @@
+This immutable preparation reuses the original V3 courier lifetime. Its CLI has no execute route; no PLAN was executed. Current source is c5933442f8b356c61652927e8dc1d6df5204de99 in the isolated returned helper branch. Later integration or source changes require an actual contextual version, never stale-head reuse.
+
+The original fixed command is:
+
+    router-pytest --leg B --target test --label FRESH_LABEL --root-control core-trade-portal
+
+After actual source/review/full normal-main qualifying B and tool-required A are independently ready, Root may bind the original callable:
+
+    native_courier.run(q, fresh_label, verify_ready=actual_current_source_and_B_A_reader, verify_terminal=original_result_adapter, observe_load=existing_RouterLink_centralClock_observer, project_timing=native_timing_projection.project_timing)
+
+`q` is the existing shared qualify module. `verify_ready` runs BEFORE any load observation, evidence directory, freeze or remote operation. The current preparation has no bound readiness reader and must remain HOLD: cbb's scoped34 review and P2-only99 cannot satisfy whole-source or B/A requirements. Read the SAME actual reviewer artifact using its real producer schema after publication, without normalizing a partial status into closure. Read actual qualify result/source/preGate artifacts; derive exact full B and required A through the original selected_scope. Require original unchanged clean detached receipts, verified archives and owned cleanup. Never accept manually narrowed or diagnostic legs as these prerequisites. If A is not selected, no invented A run is needed.
+
+The unchanged courier delegates the only native job to original run_receipted(diagnostic=True). This fixed component route intentionally cannot qualify as ordinary pytest. Original Gate findings, report schema, source guard and namespace retirement remain the sole native judge. `native_bindings.py` supplies the mechanical current-codec adapter and the already-used fixed RouterLink/centralClock public load observer; it supplies NO source-readiness grant. The adapter calls the ORIGINAL trade-portal findings function rather than copying its grammar. Unknown/RED/partial/failed cleanup retains the freeze and original error. Required fields are namespace_removed, pack.role_inputs and source-guard.held/head/inputs, not ordinary pytest router.removed/job/label fields.
+
+Original fixed180/defaultRoot, profile/UIDs/source producer/IMAGE hashes remain under the existing native case. No new Root implementation/controller/case is introduced. The source1 correction moves the original helper's wheel/source hashes and fixed build path together; all original full census/lock/hash refusals remain. Existing build5f05/wheel67f54 and original27+current3 artifacts are reused. The parent174 applicability proof is referenced, not repeated; no wheel/ZIP/package source was opened. The original fresh_artifacts will perform the one actual frozen native-job payload read.
+
+Production budgets None/HOLD, default boot, PAPER/recovery, whole phase and release/deploy remain open. Timing helper keeps original raw pointers, signed NS observations and UNMEASURED gaps; it chooses no production budget. The native case itself explicitly reports default_boot_accepted=False/paper_accepted=False/phase_accepted=False. Router load is a before/after public read, not peak or causal performance proof.

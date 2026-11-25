@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FIX-22efb1-NEW4",
+ "label": "DIAG-P5-FIX-22efb1-NEW4",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-FIX-22efb1-NEW4",
+  "--",
+  "tests/unit/store/test_primary_observed_source_after_own_full.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T02:41:37Z",
+  "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+  "tree": "baa7bb10c7c7e8c3b0d713f6c53b812d07b62641",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "d0e3ca8c899d0bd2e74ad1c15fe2752525de723dd1fd3df420d9db20e24029d9"
+ },
+ "after": {
+  "utc": "2026-11-25T02:44:43Z",
+  "head": "22efb1970c3c6df26115e9d6c6c47eb36cdd56b4",
+  "tree": "baa7bb10c7c7e8c3b0d713f6c53b812d07b62641",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "d0e3ca8c899d0bd2e74ad1c15fe2752525de723dd1fd3df420d9db20e24029d9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-FIX-22efb1-NEW4: pytest-B: 6 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 242808
+}

@@ -1,0 +1,40 @@
+{
+  "format": "p7.r11.qualifying-parent-inspection.v1",
+  "label": "QUAL-P7-ACCOUNT-READER-23D09-B-20261125",
+  "head": "23d09bfdf777745afaf7e385b1282441641af979",
+  "base": "18f92bba19c5e41ef5e85a999b8754b4837258db",
+  "status": "GREEN_CURRENT_AFFECTED_B12",
+  "actual_scope": [
+    "tests/unit/brain/test_account_context_cleanup.py",
+    "tests/unit/brain/test_account_properties.py",
+    "tests/unit/brain/test_admin_account_rules.py",
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+    "tests/unit/dash/test_core.py",
+    "tests/unit/service/test_brain_account_production.py",
+    "tests/unit/service/test_brain_account_status.py",
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py",
+    "tests/unit/service/test_brain_installation_refresh.py",
+    "tests/unit/service/test_brain_portal_view.py"
+  ],
+  "A": "NOT_REQUIRED_LITERAL_EMPTY",
+  "outcomes": {
+    "passed": 263
+  },
+  "skips": {},
+  "deselected": 0,
+  "archive_sha256": "83ca2b74bb929fc95f8a7be198bc26e334e2a49674be4317784be21ce38a147f",
+  "CRC_unique_byte_verified_members": 12,
+  "source_and_index_clean_unchanged": true,
+  "owned_frozen_worktree_absent": true,
+  "pytest_seconds": 151.53,
+  "gate_step_seconds": 153.7,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 240404,
+  "original_B19_RED_preserved": "4306e398e8c723b897d163bbba3a4809a1abc69717db0caa546975aa5303c1c9",
+  "current_reader_file_sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+  "source_delta_proof_sha256": "bcb5006b1d39ec513dada8b6fc04306c27f0892d7a9be5034c14a73a79724c3b",
+  "limits": "Current affected x86 B only. No new whole B19, native, vendor, PAPER, prior-phase, release/deploy or phase-acceptance credit."
+}

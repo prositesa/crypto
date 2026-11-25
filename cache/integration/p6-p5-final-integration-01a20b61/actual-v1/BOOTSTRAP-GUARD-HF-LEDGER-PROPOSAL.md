@@ -1,0 +1,11 @@
+HF row for Root's next source/result commit:
+
+- **P6-OWN-WORKFLOW-BOOTSTRAP-NAME-FILTER-MISS-20261125:** Completion driver disclosed that its own cache preflight loops explicitly opened tracked bootstrap.example.toml and deploy/router/bootstrap.example.toml before hashing, contrary to the protected-name rule. Three executions of actual_merge_preflight.py and one current_main_preflight.py mean eight explicit protected-file opens; no untracked bootstrap was opened, and no protected payload was printed or copied. Additional implicit generic Git status refresh reads were not measured. The original scripts/failure are preserved; corrected cache preflights compare names before path construction and use only index/tree metadata for protected names, with protected pathspecs on diff/status. AST before/after and archive-member-name inventories are saved in actual-v1; no payload reread or source/WT change was made for correction. Original PG15fdb exclusion remained intact and PG0/dbb4855b is not replayed or relabelled. All2823 committed Git objects/modes still satisfy the source equation; this does not describe the earlier own WT-byte audit as policy compliant.
+
+Measured lesson:
+
+Inventory all tracked names does not authorize opening each path. A hash-only read still opens protected data. Match bootstrap*.toml before constructing or opening a filesystem path and retain only Git/index metadata identity for those paths. Apply the existing protected status pathspec to workflow diff/status calls. Prove the early continue with AST control-flow, preserving the original failing script and avoiding any protected payload reread. Verify captured archive names/manifests only; do not scan their payloads to demonstrate absence.
+
+Ledger line:
+
+2026-11-25: own cache preflight violated bootstrap-name exclusion for two tracked examples (eight explicit opens across four executions). Contents were not emitted/copied; untracked bootstrap was not opened. Corrected early name filter + metadata-only identity + protected diff/status pathspec; AST proof and filename-only capture inventory retained. Original official PG and source object equation unchanged. No actual source/WT edit or gate replay for this correction.

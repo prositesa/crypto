@@ -1,0 +1,72 @@
+"""Fresh diagnostic labels only after actual frozen static and exact source review."""
+from pathlib import Path
+import ast
+import hashlib
+import importlib.util
+import json
+import sys
+
+R = Path('C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO')
+C = Path('C:/Users/NSDAA/CRYPTO')
+HEAD = sys.argv[1]
+PG = Path(sys.argv[2])
+measured_repairs = len(sys.argv) == 4 and sys.argv[3] == '--measured-repairs'
+assert len(sys.argv) == 3 or measured_repairs
+BASE = ('d62a92644cfe9334328df94a4fc113c4ca1370a4' if measured_repairs else 'b2dcca8b125512ed1844d5137e17462aa21d1b25')
+union_area = 'measured-runtime-causes-20261125' if measured_repairs else 'causal-observers-20261125'
+spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+assert not g.git(R, 'status', '--porcelain')
+g.runner(['git', '-C', str(R), 'merge-base', '--is-ancestor', HEAD, 'HEAD'])
+assert not g.git(R, 'diff', '--name-only', HEAD, 'HEAD', '--', '.', ':(exclude)docs/**')
+proof = json.loads((C / '.cache/integration/p5-continuity-20261124' / union_area / 'source-proof.json').read_text())
+assert proof['head'] == HEAD and proof['clean']
+paths = sorted(row['path'] for row in proof['paths'] if row['path'].startswith('tests/'))
+source_paths = sorted(row['path'] for row in proof['paths'] if row['path'].startswith(('src/', 'scripts/')))
+assert g.git(R, 'diff', '--name-only', BASE, HEAD, '--', 'src', 'scripts').splitlines() == source_paths
+assert g.git(R, 'diff', '--name-only', BASE, HEAD, '--', 'tests').splitlines() == paths
+for row in proof['paths']:
+    assert hashlib.sha256((R / row['path']).read_bytes()).hexdigest() == row['sha256']
+pg = json.loads(PG.read_text())
+assert pg['head'] == HEAD and pg['exit'] == 0
+assert json.loads((PG.parent / 'cleanup.json').read_text())['removed']
+review_path = R / '.cache/p5-closure-20261123/review/p5-financial-8314.json'
+raw = review_path.read_bytes()
+review = json.loads(raw)
+assert review['head'] == HEAD and review['status'] == 'CLOSED0_SOURCE_REVIEW_ONLY'
+assert review['combined_source_review_complete'] and not review['findings']
+digest = hashlib.sha256(raw).hexdigest()
+name = 'p5-financial-8314.closed-' + HEAD[:8] + '-' + digest[:8] + '.json'
+for root in (R, C):
+    target = root / '.cache/p5-closure-20261123/review' / name
+    assert not target.exists() or target.read_bytes() == raw
+    if not target.exists():
+        target.write_bytes(raw)
+out = R / (('.cache/p5-measured-cause-runs-' if measured_repairs else '.cache/p5-causal-observer-runs-') + HEAD[:6] + '-20261125')
+out.mkdir(exist_ok=False)
+config = json.loads((R / '.cache/p5-three-repair-runs-b2dcca-20261125/B.json').read_text())
+fill, = [row for row in proof['paths'] if row['path'].endswith('/test_native_paper_fill_protection.py')]
+config.update(head=HEAD, source=str(R), context_reference=BASE, pg_result=str(PG), review_path=str(R / '.cache/p5-closure-20261123/review' / name), review_sha256=digest, expected_source_changes=source_paths, expected_test_changes=paths, test_sha256=fill['sha256'])
+config.pop('nodes', None)
+monitor = (R / '.cache/p5-prelude-runs-984f1fa5/monitor-B.py').read_text()
+old_label = "label = 'DIAG-P5-PRELUDE-984f1fa5-B'"
+head_lines = [line for line in monitor.splitlines() if line.startswith('head = ')]
+assert len(head_lines) == 1 and monitor.count(old_label) == 1
+old_head = head_lines[0]
+for suffix, target, nodes in (
+    ('NEW4', 'x86', ['tests/unit/store/test_primary_observed_source_after_own_full.py']),
+    ('B', 'x86', None),
+    ('NB', 'test3', None),
+):
+    label = ('DIAG-P5-FIX-' if measured_repairs else 'DIAG-P5-CAUSE-') + HEAD[:6] + '-' + suffix
+    value = dict(config, label=label, target=target)
+    if nodes:
+        value['nodes'] = nodes
+    (out / (suffix + '.json')).write_text(json.dumps(value, indent=2) + '\n')
+    if target == 'x86':
+        source = monitor.replace(old_label, 'label = ' + repr(label)).replace(old_head, 'head = ' + repr(HEAD))
+        ast.parse(source)
+        (out / ('monitor-' + suffix + '.py')).write_text(source)
+(C / '.cache/p5-closure-20261123/configure_causal_observer_runs_20261125.py').write_bytes(Path(__file__).read_bytes())
+print(json.dumps({'head': HEAD, 'configs': str(out), 'review_sha256': digest, 'diagnostic': True}))

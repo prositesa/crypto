@@ -1,0 +1,56 @@
+{
+  "qualified_head": "23d09bfdf777745afaf7e385b1282441641af979",
+  "clean_pushed_return_head": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "followup_docs_only": true,
+  "shared_file": "tests/unit/brain/test_admin_accounts.py",
+  "source_sha256": "8c7a65f7b805a5898f0de61213848d92e09610183252270cbafa6f4e15ca8c4f",
+  "custody": "RETURNED EXCLUSIVELY P6",
+  "active_writer_remaining": false,
+  "property_custody": "ROOT P7 ONLY",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "add",
+        "--",
+        "docs/HANDOFF.md",
+        "docs/spec/lessons.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "commit",
+        "-m",
+        "docs: record R11 qualifying delta and return reader expectation"
+      ],
+      "exit": 0,
+      "stdout": "[codex/p7-account-properties-01a20b62 545a809099] docs: record R11 qualifying delta and return reader expectation\n 3 files changed, 7 insertions(+)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "push"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "To https://github.com/prositesa/crypto.git\n   23d09bfdf7..545a809099  codex/p7-account-properties-01a20b62 -> codex/p7-account-properties-01a20b62\n"
+    }
+  ],
+  "phase_granted": false
+}

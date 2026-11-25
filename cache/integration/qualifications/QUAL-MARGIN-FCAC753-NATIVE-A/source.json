@@ -1,0 +1,41 @@
+{
+ "label": "QUAL-MARGIN-FCAC753-NATIVE-A",
+ "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+ "base": "ccf08ed81bc201191ff03377b89ea63e86254cf2",
+ "leg": "A",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\inputs\\okx-margin-fcac753",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-MARGIN-FCAC753-NATIVE-A",
+ "status": "GREEN",
+ "leg_launched": true,
+ "owner_pid": 433248,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-MARGIN-FCAC753-NATIVE-A.json",
+ "before": {
+  "utc": "2026-11-25T02:50:59Z",
+  "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "tree": "a30be7299463e12d4cefc3c2fcda35a0c94a495f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2521,
+  "tracked_index_sha256": "cc406f7bed1b53a9df2c5db07cf1d4c6f16a2c8e5b0c77b258d46b16ca2ab082"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/unit/scaffold/test_public_liquidation_recorder.py"
+ ],
+ "scope_platform": "native",
+ "x86_only_mutation_policy": [
+  "tests/hardening/h3/test_tripwire_mutations.py"
+ ],
+ "gate_exit": 0,
+ "after": {
+  "utc": "2026-11-25T02:52:31Z",
+  "head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "tree": "a30be7299463e12d4cefc3c2fcda35a0c94a495f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2521,
+  "tracked_index_sha256": "cc406f7bed1b53a9df2c5db07cf1d4c6f16a2c8e5b0c77b258d46b16ca2ab082"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.execution import protection as protection_module
+from trader.execution.engine import ExecEngine
+from trader.execution.guard import Guard, GuardJob, GuardResult
 from trader.risk.memory_store import InvalidCommit
+from trader.sys.service import paper_financial_source as financial_module
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader_domain.canonical_json import loads_strict
@@ -21,6 +25,8 @@ from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.store.repos.paper_protection import PaperProtectionOrigin
 
@@ -29,10 +35,129 @@ crossing_peer = delivery.crossing_peer
 __all__ = ["crossing_peer", "initial_inputs"]
 
 
+class _InnerDiagnostic:
+    def __init__(self) -> None:
+        self.rows: list[dict[str, object]] = []
+        self.original_guard = Guard._run
+        self.original_engine = ExecEngine.submit_system
+        self.original_economic = financial_module._economic_operation_current
+        self.economic_fault_seen = False
+
+    def capture_fault(self, error: BaseException, stage: str = "guard") -> None:
+        cause: BaseException | None = error
+        for depth in range(3):
+            if cause is None or len(self.rows) >= 12:
+                break
+            frames: list[tuple[str, int, str]] = []
+            trace = cause.__traceback__
+            while trace is not None and len(frames) < 18:
+                code = trace.tb_frame.f_code
+                frames.append(
+                    (
+                        code.co_filename.replace("\\", "/").rsplit("/", 1)[-1],
+                        trace.tb_lineno,
+                        code.co_name,
+                    )
+                )
+                trace = trace.tb_next
+            self.rows.append(
+                {
+                    "kind": "fault",
+                    "stage": stage,
+                    "depth": depth,
+                    "type": type(cause).__name__,
+                    "frames": frames,
+                }
+            )
+            cause = cause.__cause__ if cause.__cause__ is not None else cause.__context__
+
+    async def captured_guard(self, owner: Guard, job: GuardJob) -> GuardResult:
+        try:
+            result = await self.original_guard(owner, job)
+        except Exception as error:
+            self.capture_fault(error)
+            raise
+        if len(self.rows) < 12:
+            self.rows.append(
+                {
+                    "kind": "result",
+                    "job": job.kind.value,
+                    "status": None if result.status is None else result.status.value,
+                    "error_present": result.error is not None,
+                }
+            )
+        return result
+
+    def emit_guard_result(self) -> None:
+        print(  # noqa: T201 -- Bounded diagnostic metadata without messages or locals.
+            "CURRENT-GUARD-RESULT "
+            + json.dumps(
+                {
+                    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+                    "overhead": "NOT_ISOLATED",
+                    "exception_messages_or_values": False,
+                    "rows": self.rows,
+                },
+                sort_keys=True,
+            )
+        )
+
+    async def captured_engine(self, owner: Any, *args: Any, **kwargs: Any) -> Any:
+        try:
+            result = await self.original_engine(owner, *args, **kwargs)
+        except Exception as error:
+            self.capture_fault(error, "engine_before_finish")
+            raise
+        if len(self.rows) < 12:
+            self.rows.append(
+                {
+                    "kind": "system_report_before_finish",
+                    "status": result.status.value,
+                    "code": None if result.code is None else result.code.value,
+                    "has_result": result.result is not None,
+                }
+            )
+        return result
+
+    def captured_economic(self, source: Any, venue: Any) -> Any:
+        try:
+            return self.original_economic(source, venue)
+        except Exception as error:
+            if not self.economic_fault_seen:
+                self.economic_fault_seen = True
+                self.capture_fault(error, "first_economic_refusal")
+            raise
+
+
 @pytest.fixture
-def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+def protection_cause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[list[dict[str, Any]]]:
     """Retain only the real plan and submit DATA used by the assertions below."""
     rows: list[dict[str, Any]] = []
+
+    diagnostic = _InnerDiagnostic()
+
+    async def guard_call(owner: Guard, job: GuardJob) -> GuardResult:
+        return await diagnostic.captured_guard(owner, job)
+
+    async def engine_call(owner: Any, *args: Any, **kwargs: Any) -> Any:
+        return await diagnostic.captured_engine(owner, *args, **kwargs)
+
+    def economic_call(source: Any, venue: Any) -> Any:
+        return diagnostic.captured_economic(source, venue)
+
+    monkeypatch.setattr(Guard, "_run", guard_call)
+    monkeypatch.setattr(
+        ExecEngine,
+        "submit_system",
+        engine_call,
+    )
+    monkeypatch.setattr(
+        financial_module,
+        "_economic_operation_current",
+        economic_call,
+    )
     plan = plan_protection
     submit = source_module.submit_protection
 
@@ -64,7 +189,10 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
     monkeypatch.setattr(protection_module, "plan_protection", captured_plan)
     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
-    return rows
+    try:
+        yield rows
+    finally:
+        diagnostic.emit_guard_result()
 
 
 def _wrong_money_request(

@@ -1054,8 +1054,26 @@ def _declared_native_frame(
     return frame
 
 
+@dataclass(slots=True)
+class _DeclaredNativeExchange:
+    """External book DATA survives consumer restarts on the same loopback exchange."""
+
+    universe: dict[tuple[str, int], tuple[dict[str, object], dict[str, object]]]
+    books: dict[tuple[str, int], _DeclaredNativeBook]
+
+
+def _declared_native_exchange(now_ms: int) -> _DeclaredNativeExchange:
+    universe = _declared_universe_payloads(now_ms)
+    return _DeclaredNativeExchange(universe, _declared_watched_books(universe))
+
+
 @contextmanager
-def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
+def _declared_native_streams(
+    active: read_cases._Active,
+    initial: InitialInputs,
+    *,
+    exchange: _DeclaredNativeExchange | None = None,
+) -> Iterator[None]:
     """All sixty-one declared contracts through the original socket/parser path.
 
     Every watched key (``_DECLARED_WATCHED``) also gets its own book, diff stream, bookTicker
@@ -1066,13 +1084,15 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     depth_routes = {path: fake.routes[path] for fake, path, _tag in depth_hosts}
     original_frame = controlled_peer.synthetic_frame
     original_frames = controlled_peer.synthetic_frames
-    universe = _declared_universe_payloads(rig.futures.server_time_ms())
+    if exchange is None:
+        exchange = _declared_native_exchange(rig.futures.server_time_ms())
+    universe = exchange.universe
     bulk_routes = {
         (label, kind): fake.routes[f"/{label}/v1/{endpoint}"]
         for fake, label in ((rig.futures, "fapi"), (rig.coin_m, "dapi"))
         for kind, endpoint in (("top", "ticker/bookTicker"), ("mark", "premiumIndex"))
     }
-    books = _declared_watched_books(universe)
+    books = exchange.books
     peer = _DeclaredNativePeer(active, books, universe, original_frames)
     depth = _declared_native_depth_route(
         initial, books, {path: tag for _fake, path, tag in depth_hosts}

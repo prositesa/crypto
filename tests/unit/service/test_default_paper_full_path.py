@@ -110,7 +110,10 @@ def _one_listed_contract(rig: LoopbackRig) -> Iterator[None]:
 
 @contextmanager
 def _actual_primary_peer(
-    initial: initial_cases.InitialInputs, service: NativePaperService
+    initial: initial_cases.InitialInputs,
+    service: NativePaperService,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> Iterator[None]:
     runtime = service.runtime
     bundle = service.clock_bundle
@@ -141,7 +144,7 @@ def _actual_primary_peer(
     active = read_cases._Active(case, snapshot, configured)
     with (
         actor_cases._declared_history_peer(initial),
-        actor_cases._declared_native_streams(active, initial),
+        actor_cases._declared_native_streams(active, initial, exchange=exchange),
         actor_cases._declared_quote_statistics_peer(initial),
     ):
         yield
@@ -173,6 +176,8 @@ async def _default_runtime(
 def _startup_primary_peer(
     owner: ProductionExecutionBootstrap,
     initial: initial_cases.InitialInputs,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> Iterator[None]:
     """Attach only external peer DATA after actual Service construction."""
     code = NativePaperService.start_execution.__code__
@@ -185,7 +190,7 @@ def _startup_primary_peer(
         if actual is code and not contexts:
             service = owner.paper_service_for_admin()
             assert service is not None
-            context = _actual_primary_peer(initial, service)
+            context = _actual_primary_peer(initial, service, exchange=exchange)
             context.__enter__()
             contexts.append(context)
 
@@ -209,6 +214,8 @@ async def _restart_same_files(
     monkeypatch: pytest.MonkeyPatch,
     before_close: _NativeFlatHistory,
     machine: NativePaperMachineSnapshot,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> None:
     # Same physical files reopen through original Store, not an injected snapshot.
     rig, streams, settings, store = initial
@@ -229,7 +236,7 @@ async def _restart_same_files(
                 restart,
                 _public,
             ):
-                with _startup_primary_peer(restart, restart_initial):
+                with _startup_primary_peer(restart, restart_initial, exchange=exchange):
                     restored = await restart.start_paper()
                     assert restored is not None
                     paper = restored._paper
@@ -331,11 +338,12 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                 _core,
             ):
                 initial = (rig, streams, settings, store)
+                exchange = actor_cases._declared_native_exchange(rig.futures.server_time_ms())
                 with _one_listed_contract(rig):
                     async with _default_runtime(initial, monkeypatch) as (owner, _public):
                         selector = owner.paper_service_selector()
                         assert selector(owner) is None
-                        with _startup_primary_peer(owner, initial):
+                        with _startup_primary_peer(owner, initial, exchange=exchange):
                             runtime = await owner.start_paper()
                             assert runtime is not None
                             service = selector(owner)
@@ -385,7 +393,9 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             assert same_preview is not None
                             assert preview.risk is same_preview.risk
                             assert owner.inputs is None
-                await _restart_same_files(initial, monkeypatch, before_close, machine)
+                await _restart_same_files(
+                    initial, monkeypatch, before_close, machine, exchange=exchange
+                )
 
     run_async(scenario())
 

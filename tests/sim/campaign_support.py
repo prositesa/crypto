@@ -19,6 +19,7 @@ from tests.unit.ctl import test_market_loopback_hub as peer
 from tests.unit.service import test_default_paper_execution as execution_cases
 from tests.unit.service import test_default_paper_full_path as full_cases
 from tests.unit.service import test_native_paper_inputs as input_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
 from trader.adapters.base.transport import httpx2_transport, stdlib_transport
 from trader.adapters.base.transport.wire import prepare_request
 from trader.execution.settings_writes import SettingsVerdict
@@ -89,6 +90,7 @@ def assert_public_loopback_only(trace: HttpTrace) -> None:
 class Environment:
     initial: InitialInputs
     trace: HttpTrace
+    exchange: actor_cases._DeclaredNativeExchange
 
 
 @dataclass(frozen=True)
@@ -129,18 +131,22 @@ async def environment(
             store,
             _core,
         ):
-            yield Environment((rig, streams, settings, store), trace)
+            exchange = actor_cases._declared_native_exchange(rig.futures.server_time_ms())
+            yield Environment((rig, streams, settings, store), trace, exchange)
     assert_public_loopback_only(trace)
 
 
 @asynccontextmanager
 async def started(
-    initial: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    exchange: actor_cases._DeclaredNativeExchange | None = None,
 ) -> AsyncIterator[Campaign]:
     rig, _streams, _settings, _store = initial
     with full_cases._one_listed_contract(rig):
         async with full_cases._default_runtime(initial, monkeypatch) as (bootstrap, _public):
-            with full_cases._startup_primary_peer(bootstrap, initial):
+            with full_cases._startup_primary_peer(bootstrap, initial, exchange=exchange):
                 runtime = await bootstrap.start_paper()
                 assert runtime is not None
                 service = bootstrap.paper_service_for_admin()
@@ -172,7 +178,9 @@ async def reopened(actual: Environment, monkeypatch: pytest.MonkeyPatch) -> Asyn
             core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
             wait_for_dead_holder=True,
         )
-        async with started((rig, streams, settings, store), monkeypatch) as case:
+        async with started(
+            (rig, streams, settings, store), monkeypatch, exchange=actual.exchange
+        ) as case:
             assert tuple((path.stat().st_dev, path.stat().st_ino) for path in paths) == before
             yield case
     finally:

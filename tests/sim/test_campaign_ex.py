@@ -31,7 +31,7 @@ def test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary(
 ) -> None:
     async def scenario() -> None:
         async with environment(tmp_path, monkeypatch) as actual:
-            async with started(actual.initial, monkeypatch) as case:
+            async with started(actual.initial, monkeypatch, exchange=actual.exchange) as case:
                 terminal = await submit_ioc(case)
                 await assert_same_primary(case, terminal)
             async with reopened(actual, monkeypatch) as restored:

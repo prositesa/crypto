@@ -633,7 +633,10 @@ def test_cap_keeps_limit_bound_when_market_moves_beyond_reference() -> None:
     # TWAP still needs visible liquidity inside this limit. DEPTH is entirely
     # above it, so the real liquidity refusal remains required before any slice.
     sliced, _, _, _ = twap_submit(tool_rig, 1424)
-    assert (sliced.status, sliced.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
+    assert (
+        sliced.status.value,
+        None if sliced.code is None else sliced.code.value,
+    ) == ("REFUSED", "NTC.EXCESSIVE_SLIPPAGE")
     assert len(tool_rig.capture.requests) == 1
     assert all(
         request.order_type is OrderKind.LIMIT and request.price == cap and request.tif is Tif.IOC

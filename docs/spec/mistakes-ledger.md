@@ -2859,3 +2859,8 @@ The original required B15 reported3273 passes and6 failures. Rebuilt fixed Annot
 ### P5-READ-TWAP-LIQUIDITY-CONTRACT-AND-REPORT-ACTUAL-MUTANT-PHASE-20261126
 
 Root changed a TWAP expectation without tracing tools.plan_twap inside-cap depth filtering. The real baseline correctly refused when every visible level was above the cap; restore that original liquidity expectation while retaining the valid whole LIMIT zero-fill/cap proof. The same original mutation protocol then reported ZERO_CREDIT:other but described only its clean final baseline, concealing actual mutant failure/mismatch data. Report all three phases, bounded failed cases, the actual mutant tail and expected/observed marker identities. Keep every classifier/marker/loader/baseline rule unchanged. These original failures remain archived; only the two remaining affected rows are rerun, not the twenty passed controls.
+
+
+### P5-LIQUIDITY-ORACLE-INDEPENDENT-WIRE-PIN-20261126
+
+Restoring the real TWAP liquidity refusal added an oracle that named the subject RiskCode constant without its independent wire pin. The existing pre-gate caught it before runtime. Read the real enum definition and compare the existing report fields with literal REFUSED and NTC.EXCESSIVE_SLIPPAGE. Keep the automated guard and the unchanged real refusal; do not alter product code or run a RED source.

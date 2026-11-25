@@ -1,0 +1,137 @@
+{
+  "schema": "bounded-independent-workflow-successor-review-v1",
+  "recorded_at_utc": "2026-11-25T10:25:57.100890+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "SAME sole integrated reviewer; close only the pending official reader/fixture DIAG evidence from retained source-content review. No unchanged body reread or second reviewer.",
+  "status": "CLOSED0_BOUNDED_WORKFLOW_CONTENT_AND_READER_CONTROLS",
+  "workflow_content_review_closed0_in_stated_scope": true,
+  "open_workflow_content_findings_in_stated_scope": 0,
+  "findings": [],
+  "actual_tracked_source_closed0": false,
+  "execution_ready": false,
+  "current_native_qualification_or_phase_grant": false,
+  "scope": {
+    "reader": "run_approved_native.py",
+    "reader_sha256": "eae763eb1c8cb076b240be541f6608d8fb062f22e273e57be11b505e5fd05739",
+    "fixture_sha256": "f637e5ae3515ec0e52441c43bfe0611d5f5c63a23bbc2934c97aac9b4ab3773f",
+    "sealed_manifest_sha256": "13ff2434c59058e6a38eba5a49f10736b3c9941fa047b41c901d3026cc09b0f0",
+    "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+    "source_content_read_inherited": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\independent-workflow-review.json",
+      "sha256": "1e4603f0532c7ee231b2332e1ae5dc88c2639d8bc7aa0e2dbbfd7bfb9e0c7f7a"
+    },
+    "old_source_packet50_and_source36_32held_4changed_and_original_tail20_verification": "Retained exact prior1e4603 source verification; no input changed."
+  },
+  "actual_R2_boundary": {
+    "only_payload_argv_addition": [
+      "-c",
+      "/work/pyproject.toml"
+    ],
+    "actual_argv": [
+      "C:\\Python314\\python.exe",
+      "-I",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+      "--",
+      "-c",
+      "/work/pyproject.toml",
+      "/src/.cache/p7-r6b-reader/fixtures/test_reader_contract.py"
+    ],
+    "config_sha256_verified_from_exact_e919_Git": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+    "same14_input_pins_exact_before_R2_and_current_files": true,
+    "no_cache_warning_filter_report_rule_or_source_waiver": true,
+    "old_RED379_unchanged": true,
+    "old_RED_not_relabelled": "Original 34 dots had no official report and receive no PASS credit; separate R2 has genuine report."
+  },
+  "official_runtime_evidence": {
+    "label": "DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125",
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "pytest_seconds": 4.22,
+    "Gate_pytest_step_seconds": 5.4,
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 34
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "receipt": {
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "before_after_head_tree_index_equal": true,
+      "sha256": "cd1209679772d12076dc77535893acc840a326aa27f6289135c4954207e276ec",
+      "raw_archive_receipt_bytes_match_actual_receipt": true
+    },
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-R6B-READER-E9193B3-X86-R2-20261125.zip",
+      "sha256": "6bfa42ea9adce58fb39bea67a0645b747d6848b2c2da39b0b546ce9c2a452279",
+      "unique_members": 9,
+      "all_crc_valid": true,
+      "actual_summary_report_stdout_receipt_read": true
+    },
+    "runtime_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime-r2\\R6B_READER_E919_R2_DIAG_RUNTIME.zip",
+      "sha256": "ac3d7cba4b83b67fb77b26ede954af25b3e6825d870a0a3d8204b8aaab9a041d",
+      "unique_members": 15,
+      "all_crc_valid": true,
+      "all_member_pins_and_bytes_match_actual_files_and_original_archive": true
+    },
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "original_archive_before_owned_cleanup": true,
+    "owned_cleanup_record": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime-r2\\FINAL_SOURCE_CUSTODY_CLEANUP.json",
+      "sha256": "66e57105a0db24db7d07cfb64c0076cd414f13891d9dfe646103668a90175354"
+    },
+    "owned_frozen_currently_absent": true,
+    "owned_frozen_unregistered_and_label_containers_absent": "Recorded by original owned cleanup; no reviewer Docker or network call."
+  },
+  "meaningful_coverage_and_limits": [
+    "34 declared reader/receipt/context cases are now officially judged GREEN on exactly eae/f637/e919; this closes only the previous unjudged reader validation debt.",
+    "Historical CBB B positive remains historical; wrong current head/archive/receipt/selector/source/context negatives execute on ordinary x86 DATA only.",
+    "Actual source7/device/host-import/source3/current4-input validation is covered by genuine recorded inputs; raw858 returned unchanged, not promoted to whole-source authority.",
+    "No genuine positive selected-A qualification exists in the fixture packet; full delivery missing-B integration stays explicitly unexecuted. Original held delivery/x86_leg/execution lifetimes remain reused only within their established evidence scope.",
+    "Actual current qualifying full preGate/B/selector-required A and affected HYG delivery are MISSING_NOT_READY.",
+    "No current native/vendor/install/Root profile/TTL900/provider paid action/signin/phase/release/deployment or effect acceptance. No invocation or execution grant is issued by this review.",
+    "Any later Source2 W or other current-head input change needs its bounded actual context; e919 does not absorb later source changes."
+  ],
+  "retained_artifacts": {
+    "original_source_content_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\independent-workflow-review.json",
+      "sha256": "1e4603f0532c7ee231b2332e1ae5dc88c2639d8bc7aa0e2dbbfd7bfb9e0c7f7a"
+    },
+    "R2_delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime-r2\\DELIVERY.json",
+      "sha256": "7d9aca184e93a4ed8d30f96a324db622470637bb53449d6ad02f13096b1fae68"
+    },
+    "R2_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime-r2\\RESULT.json",
+      "sha256": "e5f30ac87d4b9e099568b8ed505366c7ef664f926de8b825aeead8c17aa3830d"
+    },
+    "R2_archive_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime-r2\\ARCHIVE_PROOF.json",
+      "sha256": "3a4a25271968edfd232dfd83d728cbee96c2a4e57d5c193a8eaac6410d21a3f9"
+    },
+    "parent_inspection_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-signin-ttl-native-20261125\\source2_AND_R6B_GREEN_PARENT.json",
+      "sha256": "053af9cd68bfdf77b68b0bdcbb8cfc17657fd096e7507adb40cf6f7acb844122"
+    },
+    "original_RED_delivery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-r6b-e919-reader-successor-20261125\\runtime\\DELIVERY.json",
+      "sha256": "968b574fe77c0da0f9dce3b7510084cf50982fdbaad4977113181165c327f419"
+    },
+    "original_RED_archive_sha256": "37973a7675b5f2c82fc8eea03ef75c2cccbc78d6dc8aa305c6e7fbda92d8d5c9"
+  },
+  "actions": "Read actual existing result/delivery/cleanup; independently byte/CRC-verified official9 and runtime15, actual report/receipt/log, all14 source pins and same exact Git config. No target module import, source write, product test, Docker/native/SSH/PLAN/execute/effect or parallel sync.",
+  "sync": "Parent normal sync includes immutable artifact; no duplicate reviewer sync launched."
+}

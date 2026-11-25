@@ -1,0 +1,48 @@
+{
+  "status": "STATIC_GREEN",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\witness_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\witness_selfcheck.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\witness-control-static-final\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v6-same-target-witness-consumer\\witness_selfcheck.py"
+      ]
+    }
+  ],
+  "file_sha256": "07bb364b55c2d032a5dde0f2ab32c9d255866d7a537e59231996c3a13a33bd51",
+  "test_count": 3,
+  "CONTRACT_NONFINAL_UNTIL_SOURCE2_RETURN_AND_EXECUTOR_READY": true,
+  "runtime_network_or_producer_source2_read": false
+}

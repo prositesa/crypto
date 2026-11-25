@@ -1,0 +1,34 @@
+{
+  "status": "AST_RUFF_FORMAT_NORMAL_STRICT_MYPY2_GREEN",
+  "files": {
+    "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+    "witness_selfcheck.py": "07bb364b55c2d032a5dde0f2ab32c9d255866d7a537e59231996c3a13a33bd51"
+  },
+  "config": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-core-portal-host-import-01a20b61/pyproject.toml",
+  "checks": [
+    {
+      "name": "AST2",
+      "exit": 0
+    },
+    {
+      "name": "Ruff2",
+      "exit": 0,
+      "result": "All checks passed!"
+    },
+    {
+      "name": "format2",
+      "exit": 0,
+      "result": "2 files already formatted"
+    },
+    {
+      "name": "normal_strict_Mypy2",
+      "exit": 0,
+      "result": "Success: no issues found in 2 source files"
+    }
+  ],
+  "initial_static_failures_preserved": {
+    "attempt1": "Ruff cache cwd denied; no runtime. Mypy no-any-return fixed by typed row assignment.",
+    "attempt2": "Ruff assert/type-narrowing and 101char docstring flagged; changed to actual ValueError branches and shortened docstring; no waiver."
+  },
+  "runtime": false
+}

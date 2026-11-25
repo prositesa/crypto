@@ -1,0 +1,221 @@
+--- R5/native_disposition.py
++++ V6/native_disposition.py
+@@ -47,11 +47,95 @@
+     )
+ 
+ 
++def verifier_row_matches(process: dict[str, Any], owned_rows: list[dict[str, Any]]) -> bool:
++    """Only a live pidfd-associated process, projected into actual W numeric fields."""
++    if process.get("state") != "OBSERVED" or process.get("pidfd_terminal") is not False:
++        return False
++    view = {key: process[key] for key in ("pid", "ppid", "pgid", "session", "start_ticks")}
++    view["uid"] = process["credentials"]["Uid"]
++    view["gid"] = process["credentials"]["Gid"]
++    return any(view == row for row in owned_rows)
++
++
++def verifier_rows_for_context(
++    witness: dict[str, Any] | None,
++    contract: dict[str, Any] | None,
++    boot: str,
++    mandatory_namespaces: dict[str, Any],
++) -> list[dict[str, Any]]:
++    """Actual W numeric fields; no synthetic Groups, status normalization or arbitrary PID list."""
++    if contract is None or contract.get("format") is None or contract.get("state") is None:
++        raise ValueError("TOOL_W_CONTRACT_UNBOUND_HOLD")
++    if witness is None:
++        raise ValueError("SAME_CALL_WITNESS_MISSING")
++    require(
++        witness["format"] == contract["format"] and witness["state"] == contract["state"],
++        "SAME_CALL_WITNESS_NOT_COMPLETE",
++    )
++    require(
++        witness["boot_id"] == boot and witness["namespaces"] == mandatory_namespaces,
++        "SAME_CALL_WITNESS_CONTEXT_CHANGED",
++    )
++    rows: list[dict[str, Any]] = witness["ancestry"]
++    return rows
++
++
++def admitted_verifier_rows(
++    witness: dict[str, Any] | None,
++    contract: dict[str, Any] | None,
++    boot: str,
++    mandatory_namespaces: dict[str, Any],
++) -> list[dict[str, Any]]:
++    """Admission only within existing resource30; later boundaries use live chain+owned timers."""
++    if witness is None:
++        raise ValueError("SAME_CALL_WITNESS_MISSING")
++    rows = verifier_rows_for_context(witness, contract, boot, mandatory_namespaces)
++    now = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
++    require(
++        0 <= now - witness["read_mono_ns"] <= RESOURCE_NS,
++        "SAME_CALL_WITNESS_OUTSIDE_RESOURCE_ADMISSION",
++    )
++    return rows
++
++
++def verifier_chain_snapshot(
++    probe: Any, rows: list[dict[str, Any]], active: Callable[[], None]
++) -> list[dict[str, Any]]:
++    """Recheck the COMPLETE chain: absent stays absent, live matches all producer fields."""
++    result = []
++    for wanted in rows:
++        active()
++        pid = wanted["pid"]
++        if pid > 1:
++            actual = probe.proc_record(pid)
++        else:
++            require(pid == 1, "WITNESS_CHAIN_PID")
++            pidfd = directory = -1
++            try:
++                pidfd = os.pidfd_open(pid)
++                directory = os.open("/proc/1", DIRECTORY)
++                actual = probe.process_from_held(pid, pidfd, directory)
++            finally:
++                probe.close_all((directory, pidfd), sys.exception())
++        if actual["state"] == "ABSENT_AT_READ":
++            result.append({"pid": pid, "state": "ABSENT_AT_READ"})
++        else:
++            require(verifier_row_matches(actual, [wanted]), "WITNESS_CHAIN_CHANGED_OR_UNOBSERVED")
++            result.append({"pid": pid, "state": "OBSERVED", "process": wanted})
++    active()
++    return result
++
++
++def present_verifier_rows(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
++    return [row["process"] for row in snapshot if row["state"] == "OBSERVED"]
++
++
+ def process_projection(
+     processes: list[dict[str, Any]],
+     ancestry_before: dict[str, Any],
+     ancestry_after: dict[str, Any],
+     unobserved: list[dict[str, Any]],
++    verifier_rows: list[dict[str, Any]] | None = None,
+ ) -> list[dict[str, Any]]:
+     """At-read numeric lifetime exclusion, never a trusted-infrastructure claim."""
+     require(not unobserved, "PROCESS_READ_UNOBSERVED")
+@@ -71,6 +155,8 @@
+         require(not uids & {1000, 1001, 1002, 1003, 1010}, "NONROOT_CASE_ACTOR_PRESENT")
+         require(0 in uids, "SELECTED_PROCESS_UNRESOLVED")
+         if item == ancestors.get(item["pid"]):
++            continue
++        if verifier_rows is not None and verifier_row_matches(item, verifier_rows):
+             continue
+         try:
+             require(0 < item["start_ticks"] < OWNER_BIRTH, "ROOT_PROCESS_SINCE_CASE_UNRESOLVED")
+@@ -115,8 +201,18 @@
+ class FixedDisposition:
+     """Retain real FDs/flock and only the progress this invocation performed."""
+ 
+-    def __init__(self, probe: Any, core: Any, namespace: Any, expected: dict[str, Any]) -> None:
++    def __init__(
++        self,
++        probe: Any,
++        core: Any,
++        namespace: Any,
++        expected: dict[str, Any],
++        verifier_witness: dict[str, Any] | None = None,
++        witness_contract: dict[str, Any] | None = None,
++    ) -> None:
+         self.probe, self.core, self.namespace, self.expected = probe, core, namespace, expected
++        self.verifier_witness, self.witness_contract = verifier_witness, witness_contract
++        self.witness_admission_checked = False
+         self.opened: list[int] = []
+         self.edges: list[tuple[int, str, int]] = []
+         self.parents: dict[str, int] = {}
+@@ -248,6 +344,13 @@
+             self.probe.proc_record(OWNER_PID) == {"pid": OWNER_PID, "state": "ABSENT_AT_READ"},
+             "FINAL_OWNER_UNRESOLVED",
+         )
++        verifier_rows = verifier_rows_for_context(
++            self.verifier_witness,
++            self.witness_contract,
++            self.expected["native_boot_id"],
++            self.expected["native_namespaces"]["mandatory"],
++        )
++        chain_before = verifier_chain_snapshot(self.probe, verifier_rows, self.fast)
+         ancestry_before = self.probe.observer_ancestry(self.timer)
+         names = [int(name) for name in os.listdir("/proc") if name.isdecimal() and int(name) > 1]  # noqa: PTH208 -- Transient public proc metadata names.
+         require(len(names) <= self.probe.PROCESS_LIMIT, "FINAL_PROCESS_LIMIT")
+@@ -267,13 +370,38 @@
+             ):
+                 processes.append(process)
+         ancestry_after = self.probe.observer_ancestry(self.timer)
+-        pre_case = process_projection(processes, ancestry_before, ancestry_after, unobserved)
++        pre_case = process_projection(
++            processes,
++            ancestry_before,
++            ancestry_after,
++            unobserved,
++            present_verifier_rows(chain_before),
++        )
++        require(
++            verifier_chain_snapshot(self.probe, verifier_rows, self.fast) == chain_before,
++            "WITNESS_CHAIN_CHANGED_AFTER_FINAL_BOUNDARY",
++        )
+         emit("ROOT_LIFETIMES_AT_READ", pre_case_root_processes=pre_case)
+         self.fast()
+ 
+     def guard(self) -> None:
+         self.fast()
+         self.capabilities()
++        verifier_rows = verifier_rows_for_context(
++            self.verifier_witness,
++            self.witness_contract,
++            self.expected["native_boot_id"],
++            self.expected["native_namespaces"]["mandatory"],
++        )
++        if not self.witness_admission_checked:
++            verifier_rows = admitted_verifier_rows(
++                self.verifier_witness,
++                self.witness_contract,
++                self.expected["native_boot_id"],
++                self.expected["native_namespaces"]["mandatory"],
++            )
++            self.witness_admission_checked = True
++        chain_before = verifier_chain_snapshot(self.probe, verifier_rows, self.fast)
+         fresh = self.probe.capture()
+         require(
+             fresh["native_boot_id"] == self.expected["native_boot_id"]
+@@ -289,8 +417,8 @@
+             fresh["observer_ancestry_before"],
+             fresh["observer_ancestry_after"],
+             fresh["unobserved_processes_at_read"],
+-        )
+-        emit("ROOT_LIFETIMES_AT_READ", pre_case_root_processes=pre_case)
++            present_verifier_rows(chain_before),
++        )
+         for name, before in self.expected["public_records"].items():
+             row = fresh["public_records"].get(name)
+             require(
+@@ -339,6 +467,11 @@
+         )
+         if self.resources is not None:
+             self.resources.recheck_legacy_entries()
++        require(
++            verifier_chain_snapshot(self.probe, verifier_rows, self.fast) == chain_before,
++            "WITNESS_CHAIN_CHANGED_AFTER_BOUNDARY",
++        )
++        emit("ROOT_LIFETIMES_AT_READ", pre_case_root_processes=pre_case)
+         self.fast()
+ 
+     def execute(self) -> dict[str, Any]:
+@@ -504,5 +637,14 @@
+     return 0
+ 
+ 
+-def run(probe: Any, core: Any, namespace: Any, expected: dict[str, Any]) -> int:
+-    return _run_owned(FixedDisposition(probe, core, namespace, expected))
++def run(
++    probe: Any,
++    core: Any,
++    namespace: Any,
++    expected: dict[str, Any],
++    verifier_witness: dict[str, Any] | None = None,
++    witness_contract: dict[str, Any] | None = None,
++) -> int:
++    return _run_owned(
++        FixedDisposition(probe, core, namespace, expected, verifier_witness, witness_contract)
++    )

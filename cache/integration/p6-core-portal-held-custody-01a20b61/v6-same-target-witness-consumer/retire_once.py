@@ -13,7 +13,7 @@ import sys
 import zipfile
 import zlib
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -24,7 +24,7 @@ INCIDENT_SOURCE = C / ".claude/worktrees/p6-core-portal-host-import-01a20b61"
 SOURCE = INCIDENT_SOURCE
 HEAD = "66488808ed24257d6cdec9c03cad1c82d576f023"
 TRANSPORT_LIMIT = 32000
-LABEL = "DISPOSE-P6-CORE-PORTAL-E694-W-UNBOUND-20261125"
+LABEL = "DISPOSE-P6-CORE-PORTAL-E694-W1-20261125"
 FACTS = A.parent / "v3-r2-worker/observation/public-facts.json"
 FACTS_SHA = "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035"
 PROBE = A.parent / "v3-root-scope-read/native_readonly_probe.py"
@@ -40,10 +40,21 @@ def load(path: Path, name: str) -> ModuleType:
     return module
 
 
-def assemble() -> bytes:
+def compact(value: object) -> str:
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+
+
+def require(ok: object, reason: str) -> None:
+    if not ok:
+        raise RuntimeError(reason)
+
+
+def assemble(witness: dict[str, Any] | None, contract: dict[str, str]) -> bytes:
     raw = FACTS.read_bytes()
     if hashlib.sha256(raw).hexdigest() != FACTS_SHA:
         raise RuntimeError("Approved actual incident facts changed")
+    expected_text = compact(json.loads(raw))
+    require(json.loads(expected_text) == json.loads(raw), "Incident JSON compact roundtrip changed")
     primitive = (A.parent / "v3-r2-worker/original_namespace_source.txt").read_text(
         encoding="utf-8"
     )
@@ -66,13 +77,72 @@ def assemble() -> bytes:
         + " exec(compile(source,'<fixed-p6-'+key+'>','exec'),module.__dict__)\n"
         + " modules[key]=module\n"
         + "expected=json.loads("
-        + repr(raw.decode("utf-8"))
+        + repr(expected_text)
+        + ")\n"
+        + "witness=json.loads("
+        + repr(compact(witness))
+        + ")\n"
+        + "contract=json.loads("
+        + repr(compact(contract))
         + ")\n"
         + "raise SystemExit(modules['coordinator'].run("
-        + "modules['probe'],modules['core'],modules['namespace'],expected))\n"
+        + "modules['probe'],modules['core'],modules['namespace'],expected,witness,contract))\n"
     )
     compile(script, "fixed-p6-disposition-assembled", "exec")
     return script.encode("utf-8")
+
+
+def transport(program: bytes, router_python: str) -> tuple[str, str]:
+    """Original Python/SSH path, same32000 bound; only standard payload encoding changes."""
+    encoded = base64.b85encode(zlib.compress(program, 9)).decode("ascii")
+    require(
+        zlib.decompress(base64.b85decode(encoded)) == program, "Transport codec roundtrip changed"
+    )
+    wrapper = "import base64,zlib;exec(zlib.decompress(base64.b85decode(" + repr(encoded) + ")))"
+    command = shlex.join(("exec", router_python, "-I", "-S", "-B", "-c", wrapper))
+    require(len(command) < TRANSPORT_LIMIT, "Original transport command length refused")
+    return command, "stdlib-zlib9-b85"
+
+
+def bound_tool() -> tuple[dict[str, Any], Path, dict[str, str]]:
+    """Actual reviewed tool identity stays separate from immutable incident664."""
+    binding = json.loads((A / "BINDINGS.json").read_bytes())
+    fields = (
+        "TOOL_SOURCE",
+        "TOOL_HEAD",
+        "TOOL_GATE_SHA256",
+        "TOOL_REVIEW_PATH",
+        "TOOL_REVIEW_SHA256",
+        "TOOL_REVIEW_STATUS",
+        "WITNESS_FORMAT",
+        "WITNESS_SUCCESS_STATE",
+    )
+    require(
+        binding.get("producer_contract_final") is True
+        and all(type(binding.get(name)) is str and binding[name] for name in fields),
+        "TOOL_W_UNBOUND_HOLD_BEFORE_IMPORT_FREEZE_OR_SSH",
+    )
+    require(binding["INCIDENT_HEAD"] == HEAD, "Incident source cannot be rebound")
+    review_raw = Path(binding["TOOL_REVIEW_PATH"]).read_bytes()
+    require(
+        hashlib.sha256(review_raw).hexdigest() == binding["TOOL_REVIEW_SHA256"],
+        "Actual tool review bytes changed",
+    )
+    review = json.loads(review_raw)
+    require(
+        review["actual_head"] == binding["TOOL_HEAD"]
+        and review["status"] == binding["TOOL_REVIEW_STATUS"]
+        and review["findings"] == [],
+        "Actual tool review does not bind exact source",
+    )
+    tool = Path(binding["TOOL_SOURCE"])
+    require(
+        hashlib.sha256((tool / "scripts/linux_gate.py").read_bytes()).hexdigest()
+        == binding["TOOL_GATE_SHA256"],
+        "Actual reviewed tool Gate changed",
+    )
+    contract = {"format": binding["WITNESS_FORMAT"], "state": binding["WITNESS_SUCCESS_STATE"]}
+    return binding, tool, contract
 
 
 def verify_retained_history() -> None:
@@ -107,32 +177,28 @@ def verify_retained_history() -> None:
 
 
 def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/evidence lifetime.
-    # NONFINAL: actual W source/schema/template binding is outside this reversible skeleton.
-    binding = json.loads((A / "BINDINGS.json").read_bytes())
-    if not binding.get("producer_contract_final") or any(
-        binding.get(k) is None
-        for k in (
-            "TOOL_SOURCE",
-            "TOOL_HEAD",
-            "TOOL_GATE_SHA256",
-            "WITNESS_FORMAT",
-            "WITNESS_SUCCESS_STATE",
-            "CONSUMER_TEMPLATE_SHA256",
-        )
-    ):
-        raise RuntimeError("TOOL_W_UNBOUND_HOLD_BEFORE_IMPORT_FREEZE_OR_SSH")
-    raise RuntimeError("NONFINAL_DYNAMIC_WITNESS_ASSEMBLY_NOT_ENABLED_AWAIT_ACTUAL_W_RETURN")
+    binding, tool, contract = bound_tool()
     q = load(C / "_wf/claude-85437152/qualify.py", "p6_disposition_original_qualify")
     before = q.receipt.ident(SOURCE)
     if before["head"] != HEAD or before["status_porcelain"]:
         raise RuntimeError("Exact original incident source required")
+    tool_before = q.receipt.ident(tool)
+    require(
+        tool_before["head"] == binding["TOOL_HEAD"] and not tool_before["status_porcelain"],
+        "Exact independent clean TOOL_SOURCE required",
+    )
     manifest = json.loads((A / "MANIFEST.json").read_bytes())
-    program = assemble()
-    if hashlib.sha256(program).hexdigest() != manifest["native_program_sha256"]:
+    program = assemble(None, contract)
+    if hashlib.sha256(program).hexdigest() != manifest["native_template_sha256"]:
         raise RuntimeError("Reviewed disposition source inputs changed")
     for name, pin in manifest["files"].items():
         if hashlib.sha256((A / name).read_bytes()).hexdigest() != pin:
             raise RuntimeError("Actual reviewed local source changed")
+    require(
+        hashlib.sha256((A / "BINDINGS.json").read_bytes()).hexdigest()
+        == manifest["bindings_sha256"],
+        "Actual reviewed source binding changed",
+    )
     verify_retained_history()
     retained = load(A / "reconstruct_public_records.py", "p6_retained_public_metadata")
     records = retained.reconstruct()
@@ -141,27 +207,24 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
     output = A / "disposition"
     if output.exists() or (C / ".cache/integration/run-logs" / (LABEL + ".zip")).exists():
         raise RuntimeError("Fresh fixed disposition label required; no retry")
-    gate = load(SOURCE / "scripts/linux_gate.py", "p6_disposition_original_gate")
+    gate = load(tool / "scripts/linux_gate.py", "p6_disposition_reviewed_tool_gate")
     link = gate.RouterLink.default("test")
     if link.target.name != "test" or link.target.host != "root@172.31.0.3":
         raise RuntimeError("Fixed P6 test target required")
     clock = gate.source_clock(SOURCE)
-    encoded = base64.b64encode(zlib.compress(program, 9)).decode("ascii")
-    wrapper = "import base64,zlib;exec(zlib.decompress(base64.b64decode(" + repr(encoded) + ")))"
-    command = shlex.join(("exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c", wrapper))
-    if len(command) >= TRANSPORT_LIMIT:
-        raise RuntimeError("Original transport command length refused")
     output.mkdir(exist_ok=False)
     q.receipt.write_json(output / "source-before.json", before)
+    q.receipt.write_json(output / "tool-source-before.json", tool_before)
     q.receipt.write_json(
-        output / "command.json",
+        output / "intent.json",
         {
             "purpose": "EXPLICIT_MANUAL_ROOT_FAILED_CASE_DISPOSITION",
             "source_head": HEAD,
             "target": "test",
             "label": LABEL,
             "program_sha256": hashlib.sha256(program).hexdigest(),
-            "command": command,
+            "tool_source_head": binding["TOOL_HEAD"],
+            "actual_target_check": "check_target(link, output, process_witness=True) ONCE",
             "retained_public_archive": records["archive_sha256"],
             "not_original_case_GREEN": True,
         },
@@ -171,9 +234,33 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
     code = 3
     started = ended = None
     held = None
+    tool_held = None
+    witness_sha = None
+    codec = None
+    command = None
     try:
         started = clock.now_utc().isoformat()
-        gate.check_target(link, output)
+        witness = gate.check_target(link, output, process_witness=True)
+        require(type(witness) is dict, "Actual reviewed tool did not return its witness")
+        q.receipt.write_json(output / "same-call-target-witness.json", witness)
+        witness_sha = hashlib.sha256(
+            (output / "same-call-target-witness.json").read_bytes()
+        ).hexdigest()
+        program = assemble(witness, contract)
+        command, codec = transport(program, gate.ROUTER_PYTHON)
+        (output / "native-program.py.txt").write_bytes(program)
+        q.receipt.write_json(
+            output / "command.json",
+            {
+                "incident_head": HEAD,
+                "tool_head": binding["TOOL_HEAD"],
+                "target": "test",
+                "program_sha256": hashlib.sha256(program).hexdigest(),
+                "witness_sha256": witness_sha,
+                "command": command,
+                "transport_codec": codec,
+            },
+        )
         code, raw = link.remote(
             command,
             cwd=output,
@@ -200,6 +287,14 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
         except BaseException as error:  # noqa: BLE001 -- Preserve first error and independently retain every evidence debt.
             secondary.append(error)
         try:
+            tool_after = q.receipt.ident(tool)
+            tool_held = (
+                q.receipt.unchanged(tool_before, tool_after) and not tool_after["status_porcelain"]
+            )
+            q.receipt.write_json(output / "tool-source-after.json", tool_after)
+        except BaseException as error:  # noqa: BLE001 -- Preserve independent tool source custody.
+            secondary.append(error)
+        try:
             q.receipt.write_json(
                 output / "operation-record.json",
                 {
@@ -208,6 +303,12 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
                     "ended_utc": ended,
                     "exit": code,
                     "source_held": held,
+                    "tool_source_held": tool_held,
+                    "incident_head": HEAD,
+                    "tool_head": binding["TOOL_HEAD"],
+                    "witness_sha256": witness_sha,
+                    "transport_codec": codec,
+                    "transport_chars": len(command) if command is not None else None,
                     "program_sha256": hashlib.sha256(program).hexdigest(),
                     "native_case_or_phase_GREEN": False,
                     "error_type": type(primary).__name__ if primary is not None else None,
@@ -222,6 +323,8 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original-transport/
             secondary.append(error)
         if held is not True:
             secondary.append(RuntimeError("Source custody unproven; preserve all records"))
+        if tool_held is not True:
+            secondary.append(RuntimeError("Tool source custody unproven; preserve all records"))
     if primary is not None:
         if secondary:
             prior = primary.__cause__

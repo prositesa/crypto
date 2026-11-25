@@ -19,8 +19,12 @@ CONSUMER = (
 SOURCE = C / ".claude/worktrees/p6-core-portal-host-import-01a20b61"
 HEAD = "66488808ed24257d6cdec9c03cad1c82d576f023"
 LABEL = "DIAG-P6-WITNESS-CONSUMER-6648-X86-20261125"
-TOOL_HEAD = ""  # Actual reviewed and explicitly returned W; deliberately UNBOUND.
-CONTROL_PINS: dict[str, str] = {}  # Exact final consumer bytes, deliberately UNBOUND.
+WIRE_SCHEMA_HEAD = "eb3a3c84b5046b2d43835fff85c08f6625cc8a44"
+CONTROL_PINS: dict[str, str] = {
+    "witness_selfcheck.py": "95fd306e7accac2c9fcfef491d8e57b3de3b871580f9b49c7866efc2e8c9b3d6",
+    "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+}
 FILES = ("witness_selfcheck.py", "native_disposition.py", "native_readonly_probe.py")
 
 
@@ -30,8 +34,8 @@ def require(ok: object, reason: str) -> None:
 
 
 def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One bounded official receipt/archive/cleanup lifetime.
-    if not TOOL_HEAD or set(CONTROL_PINS) != set(FILES):
-        raise RuntimeError("Actual returned tool and final control pins remain UNBOUND")
+    if set(CONTROL_PINS) != set(FILES):
+        raise RuntimeError("Actual consumer control pins remain UNBOUND")
     spec = importlib.util.spec_from_file_location(
         "p6_witness_control_original_qualify", C / "_wf/claude-85437152/qualify.py"
     )
@@ -55,7 +59,7 @@ def execute() -> int:  # noqa: C901, PLR0912, PLR0915 -- One bounded official re
     data: dict[str, Any] = {
         "label": LABEL,
         "incident_head": HEAD,
-        "tool_head": TOOL_HEAD,
+        "wire_schema_source_head_only_not_tool_acceptance": WIRE_SCHEMA_HEAD,
         "tested_files": CONTROL_PINS,
         "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
         "created": False,

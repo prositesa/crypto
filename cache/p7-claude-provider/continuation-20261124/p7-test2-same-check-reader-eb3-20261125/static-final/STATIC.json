@@ -1,0 +1,66 @@
+{
+ "status": "GREEN3",
+ "AST_native_prefix_and_final_composition_compile": "GREEN",
+ "invalid_UNIT_witness_only_compiled_never_executed": true,
+ "checks": [
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_binding.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\read_once.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_readonly_probe.py"
+   ],
+   "exit": 0,
+   "started_utc": "2026-11-25T10:27:16Z",
+   "ended_utc": "2026-11-25T10:27:16Z",
+   "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\static-final\\check-1.txt",
+   "sha256": "08c8d9e6e870cfbd908a47a20ab036a78f282c8b459086f3c01cc8559f610430"
+  },
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "format",
+    "--check",
+    "--no-cache",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_binding.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\read_once.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_readonly_probe.py"
+   ],
+   "exit": 0,
+   "started_utc": "2026-11-25T10:27:16Z",
+   "ended_utc": "2026-11-25T10:27:16Z",
+   "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\static-final\\check-2.txt",
+   "sha256": "b29bb49b7eb4157f88ca1b5293fe138f97e0ca3147bbb445b0635d016950d413"
+  },
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\mypy-cache",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_binding.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\read_once.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\native_readonly_probe.py"
+   ],
+   "exit": 0,
+   "started_utc": "2026-11-25T10:27:16Z",
+   "ended_utc": "2026-11-25T10:27:17Z",
+   "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\static-final\\check-3.txt",
+   "sha256": "f4772d0c0c0810e697ddd1239dc052debc0796ef1d44ad2da436b94f1b800d9d"
+  }
+ ],
+ "files": {
+  "native_binding.py": "83bd2482e4835938158ccc5251742de46c6cbffde4aaceafb548bb0942599992",
+  "read_once.py": "5b23d105f1d0135db3bba15f14adbcdc09c1b022188943dda9931941f9401481",
+  "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41"
+ },
+ "prefix_sha256": "393068fd02f8414695493d39b451a3c642b859d3e78f88a7efec5d2a0b363e9f",
+ "scope": "WINDOWS_STATIC_ONLY_NO_TARGET_MODULE_IMPORT_EXECUTION_NO_LINUX_NO_QUERY"
+}

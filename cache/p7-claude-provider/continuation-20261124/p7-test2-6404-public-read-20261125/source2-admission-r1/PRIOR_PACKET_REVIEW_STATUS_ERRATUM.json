@@ -1,0 +1,27 @@
+{
+  "purpose": "IMMUTABLE_PRIOR_PACKET_METADATA_CORRECTION",
+  "prior_packet_manifest": "d1da1904962b62f01655be15056bca9396a1b9a68b7b86fcf00063423dcbbb00",
+  "prior_packet_ZIP": "9f888596c943ff13f60f2938ff43723a6b1190bbad91c5c5b23908ce1b121ced",
+  "prior_claim": "SAME review PENDING",
+  "actual_matching_head_review": {
+    "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+    "status": "OPEN_SOURCE_REVIEW_NONFINAL_RUNTIME_UNRUN",
+    "findings": [
+      "P2-TARGET-WITNESS-OBSERVES-BEFORE-TARGET-ADMISSION"
+    ],
+    "records": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-static\\final\\independent-source-review-eb3a.json",
+        "sha256": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+        "recorded_at_utc": "2026-11-25T10:05:47.385800+00:00",
+        "status": "OPEN_SOURCE_REVIEW_NONFINAL_RUNTIME_UNRUN",
+        "findings": [
+          "P2-TARGET-WITNESS-OBSERVES-BEFORE-TARGET-ADMISSION"
+        ],
+        "complete_source_batch": true
+      }
+    ]
+  },
+  "correction": "The matching-head complete OPEN1 review was already included in the packet; metadata PENDING was wrong. Source/archives/payload bytes remain immutable.",
+  "prevention": "review_packaging_status.py reads matching-head/sourcepin/status/findings before packaging; concrete OPEN findings proceed within existing lease without RootACK."
+}

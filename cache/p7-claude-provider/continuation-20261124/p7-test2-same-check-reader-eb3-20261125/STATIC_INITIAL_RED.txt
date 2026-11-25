@@ -1,0 +1,74 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\native_binding.py:90:70
+   |
+90 | def capture(probe: Any, witness: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- One outer2s public-read lifetime; no reset or …
+   |                                                                      ^^^^^^^^^^^^^^^
+91 |     timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+92 |     try:
+   |
+help: Remove unused `noqa` directive
+   |
+89 |
+   - def capture(probe: Any, witness: dict[str, Any]) -> dict[str, Any]:  # noqa: PLR0915 -- One outer2s public-read lifetime; no reset or extra scan.
+90 + def capture(probe: Any, witness: dict[str, Any]) -> dict[str, Any]:
+91 |     timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+   |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+  --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\native_binding.py:94:19
+   |
+92 |     try:
+93 |         os.timerfd_settime_ns(timer, initial=READ_NS, interval=0)
+94 |         started = time.monotonic_ns()
+   |                   ^^^^^^^^^^^^^^^^^
+95 |
+96 |         def read(call: Callable[[], Any]) -> Any:
+   |
+
+banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\native_binding.py:169:17
+    |
+167 |         )
+168 |         active(timer)
+169 |         ended = time.monotonic_ns()
+    |                 ^^^^^^^^^^^^^^^^^
+170 |         return {
+171 |             "purpose": "READ_ONLY_SAME_CHECK_PHYSICAL_EVIDENCE_NOT_OWNERSHIP_OR_DISPOSITION",
+    |
+
+print: `print` found
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\native_binding.py:207:13
+    |
+205 |         }
+206 |         try:
+207 |             print(json.dumps(value, sort_keys=True), flush=True)
+    |             ^^^^^
+208 |         except BaseException as output_error:  # noqa: BLE001 -- Preserve initiating refusal with output failure secondary.
+209 |             prior = error.__cause__
+    |
+help: Remove `print`
+
+print: `print` found
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\native_binding.py:214:5
+    |
+212 |             )
+213 |         return 3
+214 |     print(json.dumps(value, sort_keys=True), flush=True)
+    |     ^^^^^
+215 |     return 0
+    |
+help: Remove `print`
+
+line-too-long: Line too long (105 > 100)
+   --> .cache\p7-claude-provider\continuation-20261124\p7-test2-same-check-reader-eb3-20261125\read_once.py:212:101
+    |
+210 |                 OUTPUT / "observation-record.json",
+211 |                 {
+212 |                     "purpose": "READ_ONLY_DUAL_SOURCE_SAME_CHECK_EVIDENCE_NOT_QUALIFYING_OR_DISPOSITION",
+    |                                                                                                     ^^^^^
+213 |                     "clock_reads": times,
+214 |                     "sources_held": held,
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

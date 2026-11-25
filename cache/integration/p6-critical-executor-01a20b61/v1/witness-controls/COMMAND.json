@@ -1,0 +1,32 @@
+{
+ "label": "DIAG-P6-WITNESS-CONSUMER-6648-X86-20261125",
+ "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+ "wire_schema_source_head_only_not_tool_acceptance": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+ "tested_files": {
+  "witness_selfcheck.py": "95fd306e7accac2c9fcfef491d8e57b3de3b871580f9b49c7866efc2e8c9b3d6",
+  "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+  "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "argv": [
+  "run",
+  "--label",
+  "DIAG-P6-WITNESS-CONSUMER-6648-X86-20261125",
+  "--",
+  "/opt/venv/bin/python",
+  "-I",
+  "-B",
+  "/src/.cache/p6-witness-consumer/witness_selfcheck.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T10:25:05Z",
+  "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2887,
+  "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+ }
+}

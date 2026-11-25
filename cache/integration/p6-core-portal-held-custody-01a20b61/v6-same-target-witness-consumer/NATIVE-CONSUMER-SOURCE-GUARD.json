@@ -1,0 +1,54 @@
+{
+  "status": "CACHE_CONSUMER_SOURCE_ONLY_STATIC_GREEN_RUNTIME_UNRUN",
+  "pins": {
+    "native_disposition.py": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+    "witness_selfcheck.py": "07bb364b55c2d032a5dde0f2ab32c9d255866d7a537e59231996c3a13a33bd51",
+    "native_readonly_probe.py": "8aefd811237026869604318e8427b59661ed316b60a89c1fa7b764f637774b77",
+    "native_prefix_retirement.py": "31a70d0d7e7f207060be9e38892ac30a0eec459a77f2ccfcc3857c6faf2dd86e",
+    "namespace_mechanics.py": "ea3eba0ba26309281bd9457aad488e3701ece1f900dafb10375143b11eb6c034",
+    "reconstruct_public_records.py": "4eabcd33ab10a64b5e262a981c846ab61a5a185655a7a862b97b88ad5ec989bd"
+  },
+  "incident_source": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "tool_source": "UNBOUND_AWAITING_EXTERNAL_RETURN",
+  "original_definitions_ast_exact": [
+    "require",
+    "emit",
+    "stat_tuple",
+    "arm_namespace_timer",
+    "FixedDisposition.own",
+    "FixedDisposition.open",
+    "FixedDisposition.fast",
+    "FixedDisposition.capabilities",
+    "FixedDisposition.execute",
+    "FixedDisposition.retain_marker",
+    "FixedDisposition.close",
+    "_run_owned"
+  ],
+  "changed_original_definitions": [
+    "process_projection",
+    "FixedDisposition.__init__",
+    "FixedDisposition.kernel_guard",
+    "FixedDisposition.guard",
+    "run"
+  ],
+  "added_definitions": [
+    "verifier_row_matches",
+    "verifier_rows_for_context",
+    "admitted_verifier_rows",
+    "verifier_chain_snapshot",
+    "present_verifier_rows"
+  ],
+  "unchanged_helpers_byte_exact": true,
+  "control_names": [
+    "test_real_selected_chain_live_terminal_and_absent",
+    "test_real_uid_numeric_data_mismatches_and_nonroot_priority",
+    "test_actual_context_data_contract_and_admission_age"
+  ],
+  "control_dependencies": [
+    "witness_selfcheck.py",
+    "native_disposition.py",
+    "native_readonly_probe.py"
+  ],
+  "runtime_or_network": false,
+  "chain_contract": "Full witnessed chain snapshot before and after each existing guard boundary. All present rows exact numeric lifetime and credentials; absent stays absent. Case group and nonRoot actor refusal precedes exemption. Admission-only native CLOCK_MONOTONIC within existing RESOURCE_NS; later original owned timers and fresh live rows. No process-name/PID allowlist."
+}

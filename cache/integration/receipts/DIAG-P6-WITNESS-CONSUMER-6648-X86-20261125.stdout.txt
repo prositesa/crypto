@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "scope": "Three own-UID consumer controls, never producer/Root ownership", "WIRE_SCHEMA_MECHANICS_ONLY_NO_TOOL_SOURCE_ACCEPTANCE": true, "format": "linux-gate.target-process-witness.v1", "state": "OBSERVED_COMPLETE_ANCESTRY_RECHECKED"}
+test_actual_context_data_contract_and_admission_age (__main__.WitnessConsumerControls.test_actual_context_data_contract_and_admission_age) ... ok
+test_real_selected_chain_live_terminal_and_absent (__main__.WitnessConsumerControls.test_real_selected_chain_live_terminal_and_absent) ... ok
+test_real_uid_numeric_data_mismatches_and_nonroot_priority (__main__.WitnessConsumerControls.test_real_uid_numeric_data_mismatches_and_nonroot_priority) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.039s
+
+OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T10:25:25.140581+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61664, "steps": {"snapshot": {"exit": 0, "seconds": 83.8, "tail": "{\"files\": 2888, \"directories\": 213, \"skipped\": 0}", "files": 2888, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "run": {"exit": 0, "seconds": 0.5, "tail": ""}}}
+GREEN DIAG-P6-WITNESS-CONSUMER-6648-X86-20261125: run

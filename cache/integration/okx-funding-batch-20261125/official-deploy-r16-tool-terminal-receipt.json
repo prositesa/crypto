@@ -1,0 +1,55 @@
+{
+  "kind": "ACTUAL_EXECUTOR_TOOL_FAILURE_OBSERVATION_NOT_QUALIFICATION",
+  "sole_executor": "/root/recorder_health_review",
+  "actual_original_session": 22358,
+  "actual_terminal_chunk": "d837e4",
+  "actual_tool_exit": 1,
+  "official_call_returned": true,
+  "official_machine_code": 1,
+  "selected": [
+    "venues"
+  ],
+  "actual_failure": "venues: install failed: Connection to 172.31.0.2 port 22 timed out",
+  "source_control_flow_inference": "Install-failed branch is reached only after scp copy.ok. Original after-check and restart branches were not invoked by deploy_entry after this failure.",
+  "confirmed_remote_disk_sha": "UNOBSERVED_AFTER_FAILURE",
+  "confirmed_remote_staging_file": "UNOBSERVED_AFTER_FAILURE",
+  "effects_stopped": true,
+  "retry_after_entry": false,
+  "original_fetch_okx_invoked": false,
+  "no_physical_join_or_no_change_claim": true,
+  "source_control_flow_path": "scripts/sync_state.py::deploy_entry",
+  "source_control_flow_sha256": "3e8c85a88a46addb1671972b2d8a698e30fab47166196ae8c44b9c8751b3ba73",
+  "final_sync": {
+    "up": 428,
+    "down": 0,
+    "conflicts": 0,
+    "refused_local_deletions": 179315,
+    "drift_files": 5
+  },
+  "artifacts": {
+    "official-deploy-r16-activate.stdout.txt": {
+      "bytes": 1146,
+      "sha256": "f3986949d28254288a6714105b7d8396e14af610dd4abb2881d43502472f66b4"
+    },
+    "official-deploy-r16-activate.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official-deploy-r16-terminal.json": {
+      "bytes": 369,
+      "sha256": "0cad15346ad79ee2f03100e1052237473f97837e1af834d85ab6e178032ed8b8"
+    },
+    "qualified-release.json": {
+      "bytes": 2581,
+      "sha256": "4e7886543961df10e063a357210bf35eade15a09702db77cdd482a47779a35a4"
+    },
+    "official-deploy-r16-deployment-result.json": {
+      "bytes": 1520,
+      "sha256": "efe0c293ca12a7bc41cf7a3428c7adc0f45ae85e6fcb2284679808dd4143e8a1"
+    },
+    "metadata-activation.json": {
+      "bytes": 596,
+      "sha256": "ded3e3595396f595ccbda5b1d81d81fd94f922a93f754f90549d732affe1477f"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "merged_commit": "06c8843f86eea5faaaa8defa3f8185dd6c1112e4",
+  "runtime_sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6",
+  "ssh_status_sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649",
+  "old_loop_pid": 88,
+  "selected_deploy_order": [
+    "venues"
+  ],
+  "official_command": [
+    "deploy",
+    "--yes",
+    "--only",
+    "venues"
+  ],
+  "code": 1,
+  "lines": [
+    "plan: repo/deploy/router/venues.py -> trader@172.31.0.2:/data/archive/venues.py (0644)",
+    "venues: install failed: Connection to 172.31.0.2 port 22 timed out",
+    "sync win-naji: main at cc96fd2a",
+    "code: integrated origin/main cc96fd2a; pushed nothing; wip 3; backup 136",
+    "state: up 428, down 0, conflicts 0, skipped 53923",
+    "router: reachable, drift 5 files",
+    "skipped: 34848 excluded suffix, 9747 possible secret (private key), 7836 possible secret (secret assignment), 931 excluded directory, 475 secret name, 35 extracted archive copy, 21 unsafe name, 10 too large, 7 ChangedWhileReadingError, 2 possible secret (slack token), 2 possible secret (aws key), 2 case collision, 1 symlink, 1 secret directory, 1 possible secret (anthropic key), 1 possible secret (github token), 1 possible secret (google key), 1 possible secret (openai key), 1 possible secret (wireguard key)",
+    "refused 179315 local deletions (more than 100); run sync --allow-deletions to propagate them"
+  ],
+  "official_call_returned": true
+}

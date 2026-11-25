@@ -1,0 +1,40 @@
+{
+ "format": "p7.same-check-readonly-bridge.unbound-preparation.v1",
+ "recorded_utc": "2026-11-25T10:27:17Z",
+ "status": "STATIC3_GREEN_ALL_RUNTIME_UNRUN_TOOL_SOURCE_UNBOUND_SAME_REVIEW_PENDING",
+ "tool_source": null,
+ "tool_head": null,
+ "tool_tree": null,
+ "observed_interface_eb3_ineligible": {
+  "head": "eb3a3c84b5046b2d43835fff85c08f6625cc8a44",
+  "tree": "d70533dbc7fff86ae1e2b80927f7f617727aa832",
+  "gate_sha256": "a0326035b236ab743954c7eda1f145d6a4abed91a7aeb5ba21906587ece74448",
+  "source_review_sha256": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+  "source_review_status": "OPEN1_NOT_ELIGIBLE_FOR_ACTUAL_TOOL_USE"
+ },
+ "incident_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125",
+ "incident_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+ "incident_tree": "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313",
+ "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+ "dev": 27,
+ "ino": 36966953,
+ "target": "test2",
+ "failed_result_sha256": "3490c3811b61f64add318de3b7989c4c0cf1207fbd77f0f2fe308e5cf8f0ccc7",
+ "creation_record_sha256": "70743a2ee30742d2f7f4145c284b631fad53199331b119fcc1276a877a323c2c",
+ "files": {
+  "read_once.py": "5b23d105f1d0135db3bba15f14adbcdc09c1b022188943dda9931941f9401481",
+  "native_binding.py": "83bd2482e4835938158ccc5251742de46c6cbffde4aaceafb548bb0942599992",
+  "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+  "original_namespace_source.txt": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+  "NATIVE_PREFIX.py.txt": "393068fd02f8414695493d39b451a3c642b859d3e78f88a7efec5d2a0b363e9f",
+  "REUSE_PROOF.json": "3df3ecf2be3b4514d782b7b5468d8568d5fdde21af1d62648b21ae0d83483f4f",
+  "REBIND_PLAN.json": "5dede9538f0b5ae5328fea6777aa711a52444d2b824225dc3c9ad0da8a9674d6",
+  "CONTROL_PLAN.json": "325bfeb1d3fb493d077fc7118c6cde6ecb05e4db8f3b3cd267a4fc749f26a229",
+  "DESIGN.json": "95069caaac05a2a9b9481d2491e5e0e278e5db12ee11e3be16640b4020d7b237"
+ },
+ "static_sha256": "00069221870d685093342c1815b7b7603e5585091c8b1dafe83a044a5d1ecb12",
+ "control_plan": "6_PLANNED_UNRUN_NO_ROOT_POSITIVE_OR_ADMISSION_FABRICATION",
+ "network_or_native_or_runtime_or_query_or_effect_executed": false,
+ "default": "HOLD_TOOL_SOURCE_UNBOUND",
+ "requires": "ACTUAL_TOOL_SUCCESSOR_C0_DELIVERY_EXACT_REBIND_THEN_ROOT_AUTHORIZATION"
+}

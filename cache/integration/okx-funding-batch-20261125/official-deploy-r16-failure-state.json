@@ -1,0 +1,234 @@
+{
+  "status": "OFFICIAL_INSTALL_FAILURE_OLD_DISK_SOURCE_AND_OLD_LOOP_CONFIRMED_NOT_DELIVERED",
+  "qualification": false,
+  "actual_official_terminal": {
+    "session": 22358,
+    "chunk": "d837e4",
+    "exit": 1
+  },
+  "actual_after_capture_terminal": {
+    "chunk": "a27566",
+    "exit": 0
+  },
+  "observed_ms": 1795602388042,
+  "source": {
+    "venues.py": {
+      "path": "/data/archive/venues.py",
+      "bytes": 127374,
+      "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "dev": 66304,
+      "ino": 46662444,
+      "mtime_ns": 1792290985954814965,
+      "stable_at_read": true
+    },
+    "start-venues.sh": {
+      "path": "/data/archive/start-venues.sh",
+      "bytes": 2622,
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "dev": 66304,
+      "ino": 46662517,
+      "mtime_ns": 1792290985224821536,
+      "stable_at_read": true
+    },
+    "restart-venues.sh": {
+      "path": "/data/archive/restart-venues.sh",
+      "bytes": 8551,
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "dev": 66304,
+      "ino": 46662515,
+      "mtime_ns": 1792290984794825406,
+      "stable_at_read": true
+    }
+  },
+  "loop_owner": {
+    "path": "/data/archive/.venues-loop.lock",
+    "bytes": 3,
+    "sha256": "94357f63ecbc9f2a794d70f4d95b4a0db358191b6ae02fe472d240e367467503",
+    "dev": 66304,
+    "ino": 46662467,
+    "mtime_ns": 1795486649339467992,
+    "stable_at_read": true,
+    "lock_text": "88",
+    "status": "POSITIVE_CURRENT_OWNER",
+    "process": {
+      "pid": 88,
+      "uid": 1000,
+      "ppid": 1,
+      "pgrp": 88,
+      "sid": 88,
+      "birth_ticks": 22064669,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "locks": [
+        {
+          "path": "/data/archive/.venues-loop.lock",
+          "fd": "4",
+          "dev": 66304,
+          "ino": 46662467,
+          "flock_write": true
+        }
+      ],
+      "same_birth_at_recheck": true
+    },
+    "known_full_argv": true,
+    "standalone_session": true,
+    "meaning": "A work lock may retain an idle loop or departed old-writer PID; no global holder scan or lock acquisition was performed."
+  },
+  "venues_work_lock": {
+    "path": "/data/archive/.venues.lock",
+    "bytes": 3,
+    "sha256": "94357f63ecbc9f2a794d70f4d95b4a0db358191b6ae02fe472d240e367467503",
+    "dev": 66304,
+    "ino": 46662466,
+    "mtime_ns": 1795535999993651345,
+    "stable_at_read": true,
+    "lock_text": "88",
+    "status": "UNVERIFIED_STALE_OR_IDLE_NO_FREE_CLAIM",
+    "process": {
+      "pid": 88,
+      "uid": 1000,
+      "ppid": 1,
+      "pgrp": 88,
+      "sid": 88,
+      "birth_ticks": 22064669,
+      "argv": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/archive/venues.py",
+        "loop"
+      ],
+      "locks": [
+        {
+          "path": "/data/archive/.venues.lock",
+          "fd": "5",
+          "dev": 66304,
+          "ino": 46662466,
+          "flock_write": false
+        }
+      ],
+      "same_birth_at_recheck": true
+    },
+    "known_full_argv": true,
+    "standalone_session": true,
+    "meaning": "A work lock may retain an idle loop or departed old-writer PID; no global holder scan or lock acquisition was performed."
+  },
+  "known13_status_counts": {
+    "PRESERVED": 13,
+    "CHANGED": 0,
+    "UNVERIFIED": 0
+  },
+  "prior_samples": [
+    {
+      "key": "okx/funding/ALLSWAP/allswap-fundingrates-2021-09-01.zip",
+      "bytes": 4419,
+      "mtime_ns": 1792106332897484917,
+      "dev": 66304,
+      "ino": 52179373,
+      "stable_at_read": true,
+      "prefix_bytes": 4096,
+      "prefix_sha256": "a28f991f5b01af1a05c9d9805c9fb7c3d596d5df6eba49fd15378d5c70580b2d",
+      "full_bytes_hashed": true,
+      "full_sha256": "d73e0c377e9e54d5a37983ee6e9e850c7dfb03bffe1244484ff921e82dd8692e",
+      "full_md5": "bd05f53c9dd8b29ebd2919a37f6a1fa0",
+      "ledger": {
+        "bytes": 4419,
+        "md5": "bd05f53c9dd8b29ebd2919a37f6a1fa0",
+        "checksum": "content-md5",
+        "at": "2026-10-15T23:18:52Z",
+        "url": "https://static.okx.com/cdn/okex/traderecords/swaprates/daily/20210901/allswap-fundingrates-2021-09-01.zip?v=1001"
+      },
+      "ledger_bytes_match": true,
+      "full_md5_matches_ledger": true,
+      "matches_recorded_external_checksum_policy": true,
+      "prior_prefix_preserved_and_nonshrink": true
+    },
+    {
+      "key": "okx/funding/ALLSWAP/allswap-fundingrates-2026-11-23.zip",
+      "bytes": 17115,
+      "mtime_ns": 1795536065313128688,
+      "dev": 66304,
+      "ino": 52181566,
+      "stable_at_read": true,
+      "prefix_bytes": 4096,
+      "prefix_sha256": "f61fc740b48f957beeeb48a51a2b4189db4dfb2d32c80503dbd3e98203d07a73",
+      "full_bytes_hashed": true,
+      "full_sha256": "2e51c72b1a14241bdbcf39d4bf858e6fa3e605fa641d19a2295b1a00c1ca9c80",
+      "full_md5": "aaf6eae7569b2de53e8b2c8eb89b2b17",
+      "ledger": {
+        "bytes": 17115,
+        "md5": "aaf6eae7569b2de53e8b2c8eb89b2b17",
+        "checksum": "content-md5",
+        "at": "2026-11-24T16:01:05Z",
+        "url": "https://static.okx.com/cdn/okex/traderecords/swaprates/daily/20261123/allswap-fundingrates-2026-11-23.zip?v=1001"
+      },
+      "ledger_bytes_match": true,
+      "full_md5_matches_ledger": true,
+      "matches_recorded_external_checksum_policy": true,
+      "prior_prefix_preserved_and_nonshrink": true
+    }
+  ],
+  "checkpoint": {
+    "path": "/data/archive/manifests/okx-funding-patch.json",
+    "missing_at_read": true
+  },
+  "monthly_manifest_keys": 0,
+  "new_monthly_manifest_keys": 0,
+  "active_guard": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\public_release_receipts.py",
+    "bytes": 6264,
+    "sha256": "87b441af6ebd1d10871da2e8418c1a9669d2426fe9fd57f7dce6fb78b184ea17"
+  },
+  "active_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\sync-router\\manifest.json",
+    "bytes": 12370,
+    "sha256": "58a1dd18fdf832f552604e0b13f69b4e728c37321cb389b70c8db03830231211"
+  },
+  "bindings": {
+    "failed_official_machine_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r16-deployment-result.json",
+      "bytes": 1520,
+      "sha256": "efe0c293ca12a7bc41cf7a3428c7adc0f45ae85e6fcb2284679808dd4143e8a1"
+    },
+    "actual_original_tool_terminal_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\official-deploy-r16-tool-terminal-receipt.json",
+      "bytes": 2165,
+      "sha256": "d0665e8040b4c4a5e935164c6513285bca3be761d6cf91745699fb81b257b5a5"
+    },
+    "after_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-failed-post1.json",
+      "bytes": 24101,
+      "sha256": "ec3f4c491162efac7edfe13c7103065f508a77be1978bf8b0eddeda0ceb45c54"
+    },
+    "after_SSH_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-failed-post1-ssh-status.json",
+      "bytes": 2180,
+      "sha256": "5371301d35516e6c7263d5752fc80dc2304d2401fbf63ab784cdc1cf2687cf1b"
+    },
+    "activation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\metadata-activation.json",
+      "bytes": 596,
+      "sha256": "ded3e3595396f595ccbda5b1d81d81fd94f922a93f754f90549d732affe1477f"
+    },
+    "qualified_release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\qualified-release.json",
+      "bytes": 2581,
+      "sha256": "4e7886543961df10e063a357210bf35eade15a09702db77cdd482a47779a35a4"
+    }
+  },
+  "source_ordering_inference": "Copy.ok precedes the observed install-failed return; after-check and restart branches were not called by that deploy_entry execution.",
+  "staging_sync_new_file_state": "UNOBSERVED",
+  "generic_no_effect_or_physical_join_claim": false,
+  "effects_stopped": true,
+  "retry_activation_after_failure": false,
+  "original_fetch_okx_invoked": false,
+  "next_effect_requires_concrete_Root_recovery_followup": true,
+  "notes": [
+    "Candidate metadata is already active; old-original-baseline activator must not be invoked again.",
+    "Old destination source is a direct post-read observation; no claim is made about an unobserved staging file.",
+    "No provider request, product test, restart, cleanup or source change was made during failure triage."
+  ]
+}

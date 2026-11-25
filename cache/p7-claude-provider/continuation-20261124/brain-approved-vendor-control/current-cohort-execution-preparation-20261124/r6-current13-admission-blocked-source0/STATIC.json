@@ -1,0 +1,35 @@
+{
+  "AST": "PARSED",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\current-cohort-execution-preparation-20261124\\r6-current13-admission-blocked-source0\\run_approved_native.py"
+      ],
+      "exit": 0,
+      "log": "corrected-static-1.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-phase-join-01a20b61\\pyproject.toml",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\current-cohort-execution-preparation-20261124\\r6-current13-admission-blocked-source0\\run_approved_native.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\brain-approved-vendor-control\\current-cohort-execution-preparation-20261124\\r6-current13-admission-blocked-source0\\__init__.py"
+      ],
+      "exit": 1,
+      "log": "corrected-static-2.txt"
+    }
+  ],
+  "all_green": false,
+  "normal_strict_Mypy_no_shadow_or_waiver": true,
+  "product_tests_or_execution": false,
+  "first_failure_retained": "FIRST_STATIC_FAILURE.json",
+  "driver_sha256": "95c781baccf1a616b4eb977f691c183c99dbd8241eb699fc9f4b422c95329153"
+}

@@ -1,0 +1,378 @@
+{
+  "format": 1,
+  "recorded_utc": "2026-11-25T03:37:49.851868+00:00",
+  "status": "PR219_QUALIFIED_MERGED_OFFICIAL_DISPATCHER_RETURNED0_CORRECTED9PAYLOADS_AND7OWNED_PAIRS_VERIFIED",
+  "pull_request": "https://github.com/prositesa/crypto/pull/219",
+  "qualified_head": "fcac7539efa78daa45496acdb9ef33e2c3c95783",
+  "merged_commit": "7b40de9f693113af816edb6799116dfd15b6250f",
+  "release_config_9payloads": {
+    "path": ".cache/integration/okx-margin-reload-20261125/qualified-release.json",
+    "sha256": "c28fe56c60ebd4b58a75f328421e7fcf5ab8dc9bdbbcb626fc8a5d0036b93ed1"
+  },
+  "source_review": {
+    "path": ".cache/integration/okx-margin-reload-20261125/review-fcac753.json",
+    "sha256": "7047209eef5550f23519badaaf2188cc5de6781e52f77c4145d928b4cc65f7ac"
+  },
+  "workflow_review": {
+    "path": ".cache/integration/okx-margin-reload-20261125/metadata-activation-review.json",
+    "sha256": "f998e33ea01b3ba3acd5c01839585e680e446b2e1995ebca15e8db215d744395"
+  },
+  "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "workflow_review_status": "CLOSED0_WORKFLOW_REVIEW_ONLY",
+  "qualifications_summary": {
+    "path": ".cache/integration/okx-margin-reload-20261125/qualifications-final.json",
+    "sha256": "38d3bfc1b0f11d554e6e7c61bf1c1454b4024a7592ba03524595e3640c12c206"
+  },
+  "four_required_qualifications": [
+    {
+      "label": "QUAL-MARGIN-FCAC753-X86-A",
+      "target": "x86",
+      "result": {
+        "path": ".cache/integration/qualifications/QUAL-MARGIN-FCAC753-X86-A/result.json",
+        "sha256": "7957a852b53560375b7b14823e73e6ddad254088c86c75f28086decfeb2ba133"
+      },
+      "receipt": {
+        "path": ".cache/integration/receipts/QUAL-MARGIN-FCAC753-X86-A.json",
+        "sha256": "62b835df322cf16e69956bd749a8ab54c0abc4684a77416e3a00a1b0783a20c2"
+      },
+      "GREEN_exit": 0,
+      "passed": 50,
+      "seconds": 5.5,
+      "clean_unchanged": true,
+      "owned_frozen_removed": true,
+      "archive": {
+        "path": ".cache/integration/run-logs/QUAL-MARGIN-FCAC753-X86-A.zip",
+        "sha256": "c26c879e1307b407736a274621bafdab5452729925001490a0a85e31788778e3",
+        "SHA_CRC_terminal_summary_verification": "Reused actual GREEN release guard execution, which checked archive SHA/testzip CRC and exact-head official terminal summary; no archive rerun/reread for this rollup."
+      }
+    },
+    {
+      "label": "QUAL-MARGIN-FCAC753-X86-B",
+      "target": "x86",
+      "result": {
+        "path": ".cache/integration/qualifications/QUAL-MARGIN-FCAC753-X86-B/result.json",
+        "sha256": "5795c49f0f0a84ee07b9719dc5eafdf20e625639328eefea148f68331d958544"
+      },
+      "receipt": {
+        "path": ".cache/integration/receipts/QUAL-MARGIN-FCAC753-X86-B.json",
+        "sha256": "0dbc159d1e0b784be32bd42136dd812c093f6e94b67cab39f694d19e2893e3af"
+      },
+      "GREEN_exit": 0,
+      "passed": 1492,
+      "seconds": 383.9,
+      "clean_unchanged": true,
+      "owned_frozen_removed": true,
+      "archive": {
+        "path": ".cache/integration/run-logs/QUAL-MARGIN-FCAC753-X86-B.zip",
+        "sha256": "2033e0694f4b2b722fb721ca44fc00c75c60f085e69ca3f715be5ca6552e7f67",
+        "SHA_CRC_terminal_summary_verification": "Reused actual GREEN release guard execution, which checked archive SHA/testzip CRC and exact-head official terminal summary; no archive rerun/reread for this rollup."
+      }
+    },
+    {
+      "label": "QUAL-MARGIN-FCAC753-NATIVE-A",
+      "target": "test3",
+      "result": {
+        "path": ".cache/integration/qualifications/QUAL-MARGIN-FCAC753-NATIVE-A/result.json",
+        "sha256": "6d9acd5d9bad6087c68f118439b9bfbb3432c09af1b7c105901f38440562205c"
+      },
+      "receipt": {
+        "path": ".cache/integration/receipts/QUAL-MARGIN-FCAC753-NATIVE-A.json",
+        "sha256": "c7396f0e3ebf29d25c0b7139f99a5afcfc51876826d1f296ecde62b2d58034e8"
+      },
+      "GREEN_exit": 0,
+      "passed": 50,
+      "seconds": 7.1,
+      "clean_unchanged": true,
+      "owned_frozen_removed": true,
+      "archive": {
+        "path": ".cache/integration/run-logs/QUAL-MARGIN-FCAC753-NATIVE-A.zip",
+        "sha256": "cfa59fd2d6b0e5a9ea0627889c0c06aac2045b359e311ce93dfae270fae42f68",
+        "SHA_CRC_terminal_summary_verification": "Reused actual GREEN release guard execution, which checked archive SHA/testzip CRC and exact-head official terminal summary; no archive rerun/reread for this rollup."
+      }
+    },
+    {
+      "label": "QUAL-MARGIN-FCAC753-NATIVE-B",
+      "target": "test3",
+      "result": {
+        "path": ".cache/integration/qualifications/QUAL-MARGIN-FCAC753-NATIVE-B/result.json",
+        "sha256": "48ae7078811e70eba9f238cd0584606bf56fc79d5cd3f4204c8b2659c587397c"
+      },
+      "receipt": {
+        "path": ".cache/integration/receipts/QUAL-MARGIN-FCAC753-NATIVE-B.json",
+        "sha256": "72e324c0fff6a9ccfa1c39c987f6fa90a0a2ccefc7b850d19cd4b246b36ae1b7"
+      },
+      "GREEN_exit": 0,
+      "passed": 1492,
+      "seconds": 1559.8,
+      "clean_unchanged": true,
+      "owned_frozen_removed": true,
+      "archive": {
+        "path": ".cache/integration/run-logs/QUAL-MARGIN-FCAC753-NATIVE-B.zip",
+        "sha256": "54957df17e6c18677fd6e302e90910ec2219c8f67602a13b06f8f3f09d48959c",
+        "SHA_CRC_terminal_summary_verification": "Reused actual GREEN release guard execution, which checked archive SHA/testzip CRC and exact-head official terminal summary; no archive rerun/reread for this rollup."
+      }
+    }
+  ],
+  "initial_PR218_delivery": {
+    "path": ".cache/integration/public-data-final-20261125/release-218-delivery.json",
+    "sha256": "147c9c550890b54af0ffe9a49b2d762cf5ffb566fec1db649b77522c9e126a33"
+  },
+  "metadata_activation": {
+    "path": ".cache/integration/okx-margin-reload-20261125/metadata-activation.json",
+    "sha256": "aa8ebdf52b613eb8327cb72b09b9da8f1d562ce48b2807e8da6f36e3ffa84753"
+  },
+  "actual_activation_guard": {
+    "artifact": {
+      "path": ".cache/integration/okx-margin-reload-20261125/public_release_receipts.candidate.py",
+      "sha256": "225bffd07de8993ed41ec379099c235f2716e5d337b7687c31169c21b3c1e312"
+    },
+    "execution_GREEN_log": {
+      "path": ".cache/integration/okx-margin-reload-20261125/activation-attempt-7.log",
+      "sha256": "e854655ee8ae864d98004b674cc42e396b650e8b42b237ca3283b389e0eef43e"
+    },
+    "archive_SHA_CRC_reuse": true
+  },
+  "official_deployment": {
+    "machine_result": {
+      "path": ".cache/integration/okx-margin-reload-20261125/deployment-result.json",
+      "sha256": "e43266d74275b901718a5e5654fb11d8aadff4bd362580903edbc3f29c1acdb9"
+    },
+    "activation_and_full_dispatcher_log": {
+      "path": ".cache/integration/okx-margin-reload-20261125/activation-attempt-7.log",
+      "sha256": "e854655ee8ae864d98004b674cc42e396b650e8b42b237ca3283b389e0eef43e"
+    },
+    "official_call_returned": true,
+    "official_code": 0,
+    "selected_order": [
+      "start_public_market",
+      "public_liquidation_recorder"
+    ],
+    "both_deployed_lines_present": true,
+    "machine_receipt_custody": "Published after original official dispatcher actually returned, inside original normal shared held_lock before release; not inferred from START or local activation.",
+    "Root_helper_terminal_observation": {
+      "tool": "tools.write_stdin",
+      "session_id": 24392,
+      "chunk_id": "a96ed9",
+      "exit_code": 0,
+      "kind": "Root supplied observed tool-terminal identifiers; machine deployment-result above is persisted independent binding. No precise terminal end clock inferred."
+    }
+  },
+  "runtime_verification": {
+    "proof": {
+      "path": ".cache/integration/okx-margin-reload-20261125/production-postdeploy-proof.json",
+      "sha256": "2ce76edf98ff2aa47732c177249ecbe706adb4eb825fdc86237aa76504330301"
+    },
+    "live": {
+      "path": ".cache/integration/okx-margin-reload-20261125/production-postdeploy-live.json",
+      "sha256": "26688bea89d55f76e7499bca7fe5f9d6978f467709006b39949230a34a7c67dd"
+    },
+    "ssh_terminal": {
+      "path": ".cache/integration/okx-margin-reload-20261125/production-postdeploy-ssh-status.json",
+      "sha256": "b3698d7b02f46c495841886f28316e3611c329f295ff6d7cea8613b2c6e0995b"
+    },
+    "observed_utc": "2026-11-25T03:32:54.285000+00:00",
+    "all9payload_SHA_match": true,
+    "nine_expected_SHA": {
+      "public_market_recorder.py": "bea22ca037cbc1d718bfb80507e4b8f8497bc9f6f8f0c056eb7483d3183397ba",
+      "public_market_history.py": "4207e1d5f1d0d606fbd5ac1286c2911ab41fcdc88856ff4de24a2ad49384b1af",
+      "public_market_reconcile.py": "b2eaacfd6747257c1c9a9d33990d17f355d657cbe43011ba1f510270a0cd6f1d",
+      "public_deribit_recorder.py": "349ca73426d3959dadbb1308943a66d7c8a6db2ddd4a1b2f9a5c22d3353193ca",
+      "public_liquidation_recorder.py": "2663b32d4476a3b01b728ad5cd3aa65570ec68e5832be930d06bf9f9d8a62c63",
+      "start-public-market.sh": "85900a6ca17a9241f3436900192f5646a4ed0b3628e624c04aed1c7328f9a9cc",
+      "start-recorder.sh": "41ab3f4830d4d18474cab45cdb9cc169c998ead2c15d3f02bee3f3817d64950b",
+      "market-symbols.json": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120",
+      "aggTrades-seed-plan.json": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+    },
+    "collector": {
+      "old10755_absent": true,
+      "new11505": true,
+      "same_original_supervisor10697": true,
+      "real_FLOCK": true
+    },
+    "all7_pairs": {
+      "live": {
+        "launcher": 4710,
+        "worker": 4774,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "ratios": {
+        "launcher": 4711,
+        "worker": 4775,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "history": {
+        "launcher": 4712,
+        "worker": 4771,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "archive": {
+        "launcher": 4713,
+        "worker": 10789,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "reconcile": {
+        "launcher": 4714,
+        "worker": 4772,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "deribit": {
+        "launcher": 4715,
+        "worker": 4766,
+        "real_FLOCK": true,
+        "preserved": true
+      },
+      "liquidations": {
+        "launcher": 10697,
+        "worker": 11505,
+        "real_FLOCK": true,
+        "preserved": false
+      }
+    },
+    "other6_pairs_and_actual_held_locks_preserved": true,
+    "read_errors": [],
+    "readonly_attempt_failures": "First banner255 and then bounded remote124 preserved by postdeploy proof; final actual SSH0 parsed valid source/ownership runtime."
+  },
+  "durable_public_observations_after_new_connection": {
+    "bybit_linear": {
+      "ACK_receive_ms": 1795576600541,
+      "heartbeat_receive_ms": 1795577558877,
+      "liquidation": {
+        "receive_ms": 1795577559530,
+        "source_timestamps_ms": [
+          1795577559390
+        ],
+        "complete_market_coverage": false,
+        "published_scope": "Bybit subscribed contracts",
+        "chunk_path": "/data/tape/public-market/liquidations/bybit/linear/2026-11-25/7ce1c352050c95c676129d754fa1461be85b8c508ce8f259bc3833e113905510.jsonl.gz",
+        "chunk_sha256": "f080525c04ff0e489b7f651b4bd2e044fdc9460aa8681a150ef9af96de18f595",
+        "row_sha256": "7a87a730a4e43e600d9545129d1652356f3ac4db4d987dbf5babde3234e8f3ac"
+      }
+    },
+    "bybit_inverse": {
+      "ACK_receive_ms": 1795576600954,
+      "heartbeat_receive_ms": 1795577554019,
+      "liquidation_in_bounded_postread": "UNOBSERVED; ACK/heartbeat only, not fabricated liquidation activity."
+    },
+    "OKX_4_ACK": [
+      "FUTURES",
+      "MARGIN",
+      "OPTION",
+      "SWAP"
+    ],
+    "OKX_ACK_receive_ms": {
+      "subscribed:SWAP": 1795576599141,
+      "subscribed:FUTURES": 1795576599141,
+      "subscribed:MARGIN": 1795576599142,
+      "subscribed:OPTION": 1795576599142
+    },
+    "OKX_actual_SWAP": {
+      "receive_ms": 1795577549837,
+      "source_timestamps_ms": [
+        1795577547563
+      ],
+      "complete_market_coverage": false,
+      "published_scope": "OKX sampled public feed",
+      "chunk_path": "/data/tape/public-market/liquidations/okx/all/2026-11-25/38e9337bd29df3614ae870f120305d6e3e3fc629b7fd1e1020fa1c5bbc6ec543.jsonl.gz",
+      "chunk_sha256": "cde050b7ff81d3817a54abd021f18e3065f94cb30ff51b0e99e72a19daf26dc7",
+      "row_sha256": "22b8ccb41968dd8f95dffb20d2967781276805667bc66b46e429ced66a6e1194"
+    },
+    "Binance_Kraken": {
+      "liquidations/um": {
+        "path": "/data/tape/liquidations/um/2026-11-25.jsonl",
+        "bytes": 1371148,
+        "mtime_epoch_ms": 1795577581692,
+        "latest_receive_ms_in_bounded_tail": 1795577573197,
+        "tail_rows": 2230,
+        "trade_types": {}
+      },
+      "liquidations/cm": {
+        "path": "/data/tape/liquidations/cm/2026-11-25.jsonl",
+        "bytes": 14524,
+        "mtime_epoch_ms": 1795576364321,
+        "latest_receive_ms_in_bounded_tail": 1795576364329,
+        "tail_rows": 54,
+        "trade_types": {}
+      },
+      "kraken/trades": {
+        "path": "/data/tape/kraken/trades/2026-11-25.jsonl",
+        "bytes": 17488899,
+        "mtime_epoch_ms": 1795577590882,
+        "latest_receive_ms_in_bounded_tail": 1795577590884,
+        "tail_rows": 2606,
+        "trade_types": {
+          "fill": 2597,
+          "partialLiquidation": 9
+        }
+      }
+    },
+    "actual_blank_ccy_MARGIN": {
+      "status": "UNOBSERVED_IN_BOUNDED_POSTREAD",
+      "production_injection_or_replay": false,
+      "qualification_evidence": "Actual earlier observed blank-String frame retained and replayed through Linux causal controls, then exact-source all4A50/B1492 GREEN; no invented naturally occurring provider event."
+    },
+    "time_scope": "Source timestamps and receive timestamps remain separate; provider source time may be unordered/historical. No global freshness or complete public-market coverage inferred. COIN-M event silence is not classified as a stall."
+  },
+  "historical_fix_causality": {
+    "old_observed_packet": {
+      "path": ".cache/integration/public-data-final-20261125/okx-margin-observed.json",
+      "sha256": "8dafe3c2bdb98723ffea4b4594be41e4db049f0e7020057a35598126bcdf1153"
+    },
+    "old_contract_triage": {
+      "path": ".cache/integration/public-data-final-20261125/okx-margin-contract-triage.json",
+      "sha256": "b26135348969ba4e8cf129de48089108895c65a855d573f951b6c95bae64a497"
+    },
+    "diagnostic_archive_index": {
+      "path": ".cache/integration/okx-margin-reload-20261125/diagnostic-archive-index.json",
+      "sha256": "845255bb31179fa773175b5b3556fc3f608c08750443a267d55617798360f2ec"
+    },
+    "scope": "Original RED preserved; source-identical repaired collector/startup84PASS diagnostic plus final4 qualifying legs above. Diagnostic alone is not qualification."
+  },
+  "archive_after_old03UTC_cutoff": {
+    "evidence": {
+      "path": ".cache/integration/okx-margin-reload-20261125/production-download-after-cutoff.json",
+      "sha256": "e7488e9ee3b8d1dd9c55ce573eccbce843988e7b8391cedfa49cc322366677d8"
+    },
+    "observed_utc": "2026-11-25T03:24:45.834912+00:00",
+    "read_started_epoch": 1795577085.5782497,
+    "plan_files": 3408,
+    "size_matched_files": 1406,
+    "size_matched_bytes": 68307795113,
+    "pending_bytes_by_size": 237741182715,
+    "archive_worker": 10789,
+    "at_read_stage": {
+      "at_ms": 1795576818689,
+      "currency": "ETH",
+      "owner": "public-market-history-v1",
+      "status": "dvol"
+    },
+    "interpretation": "Snapshot taken03:24 after old03UTC cutoff, with durable DVOL status updated03:20 and archive worker preserved across corrective reload.1406 size-matched files is observed stored state, not an isolated count of ZIP transfers after03UTC. No complete history/checksum, isolated bandwidth or transfer-at-every-instant claim."
+  },
+  "preserved_open_obligations": {
+    "Binance_OI_taker": {
+      "evidence": {
+        "path": ".cache/integration/public-data-final-20261125/oi-readonly-diagnosis.json",
+        "sha256": "2c6e6e42e9b2fa9d6879e50b16b9fb845427fc974e20297b1dd217345daea912"
+      },
+      "status": "OPEN stale rejected Oct23 cursor; no OI repair/current sampler credit."
+    },
+    "MONITOR_ALERT_EARLY": "OPEN",
+    "Deribit_recurrence_continuous_coverage": "OPEN",
+    "full_history_complete_checksum_coverage": "OPEN",
+    "public_feed_limits": "Not total market coverage; Bybit subscribed contracts, OKX sampled feed and Binance/Kraken published-event limits remain.",
+    "phase5_whole_acceptance": "OPEN"
+  },
+  "returned_dispatcher_sync": {
+    "up": 8423,
+    "down": 0,
+    "conflicts": 0,
+    "refused_local_deletions": 151002,
+    "router_drift_files": 5,
+    "disposition": "Refusals/drift preserved; no deletion propagation, lock bypass or drift clearance claimed. Root final sync is separate."
+  },
+  "helper_scope": "Evidence-only final binding of existing artifacts. No SSH/provider reads, tests, product checks, source changes, restarts, deployment, HANDOFF or memory edits in this rollup task."
+}

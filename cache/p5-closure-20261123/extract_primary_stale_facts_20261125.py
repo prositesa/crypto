@@ -2,9 +2,12 @@
 from pathlib import Path
 import json
 import re
+import sys
 
 C = Path('C:/Users/NSDAA/CRYPTO')
-label = 'DIAG-P5-CAUSE-d62a92-NEW4'
+assert len(sys.argv) in (1, 2)
+label = sys.argv[1] if len(sys.argv) == 2 else 'DIAG-P5-CAUSE-d62a92-NEW4'
+assert re.fullmatch(r'DIAG-P5-[A-Za-z0-9_-]+-NEW4', label)
 area = C / '.cache/integration/p5-continuity-20261124/writer-cost-baseline' / label
 receipt_root = C / '.cache/integration/receipts'
 receipt = json.loads((receipt_root / (label + '.json')).read_text())
@@ -19,4 +22,5 @@ for line in (receipt_root / (label + '.stdout.txt')).read_text().splitlines():
 assert rows
 (area / 'complete-primary-cause.json').write_text(json.dumps(rows, indent=2) + '\n')
 for row in rows:
-    print(json.dumps({key:row.get(key) for key in ('reason','state','observation_faults','captured_refusal_returns','captured_quality_returns','refusal_observation_overflow')}))
+    if row['reason'] == 'original_scenario_exit':
+        print(json.dumps({'reason':row['reason'],'state':row['state'],'observation_faults':row['observation_faults'],'returns':[{key:item[key] for key in ('function','return_line','risk_code')} for item in row['captured_refusal_returns']],'first_quality':row['captured_quality_returns'][:1],'overflow':row['refusal_observation_overflow']}))

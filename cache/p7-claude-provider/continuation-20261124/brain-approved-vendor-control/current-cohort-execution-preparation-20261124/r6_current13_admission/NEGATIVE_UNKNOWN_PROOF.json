@@ -1,0 +1,29 @@
+{
+  "scope": "pure CACHE JSON-admission developer checks on original actual records; no product tests/imports/PLAN/execute/native/SSH",
+  "actual_record_negatives": [
+    {
+      "actual_input": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\independent-context-review-c5933442.json",
+      "sha256": "85860e4da35a17abff45a3796133b8e802f0545482200f9d53d1313f00ab973b",
+      "result": "NOT_READY",
+      "reason": "NOT_READY: CURRENT_COMPONENT_SOURCE0_CONTRACT_UNPUBLISHED; 858 scoped context alone is insufficient; require actual same-integrated-review applicability bound to exact tested HEAD/tree and current13 before enabling a codec",
+      "positive_scoped_context_preserved_but_not_promoted": true
+    },
+    {
+      "actual_input": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P6-R8-PRIMARY-CBB-B-20261125\\result.json",
+      "sha256": "d07b76fdb1fd2393aefc9cf8b9105706de5d25e3a65cf0575ab69b97124e2702",
+      "result": "REJECTED_WRONG_CURRENT_HEAD",
+      "reason": "actual exact-head official x86 B is not GREEN",
+      "actual99_GREEN_not_relabelled_current": true
+    },
+    {
+      "actual_input": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p5-final-integration-01a20b61\\actual-v1\\normal-main-static\\PROCESS.json",
+      "sha256": "193e0c8bfb51c1951654a718b272739826d01fc60a2d8e4d7930a85c4c42dc8f",
+      "result": "REJECTED_STATIC_ONLY_NOT_QUALIFICATION",
+      "reason": "actual exact-head official x86 B is not GREEN"
+    }
+  ],
+  "unknown_producer_proof": "STATIC ONLY: exact CURRENT_REVIEW_SHA require precedes pinned/read; no future record/certificate manufactured",
+  "current_component_Source0_no_positive_path": true,
+  "no_stub_mock_Donor_or_synthetic_READY": true,
+  "old_R5_bytes_held": true
+}

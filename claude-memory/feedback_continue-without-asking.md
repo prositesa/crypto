@@ -35,3 +35,9 @@ User2026-11-17 reaffirmation P7-OWN-REVIEW-MERGE-20261117: the responsible assis
 
 
 **Status is not a stop request (user reaffirmed2026-11-24):** When he asks whether a phase is finished or why it stopped, answer briefly and continue the same authorized task. A blocked shared-runtime test does not block independent known exit work: prepare the exact closure-name implementation/evidence and reconcile stale active plan rows while the actual source owner qualifies its code. Do not launch duplicate or known-RED tests and do not infer approval of missing user-only acts. Current status and ownership remain in HANDOFF; preserve original successful and failed receipts.
+
+
+**AUTO-RETRY-APPROVED-OPERATIONS-20261125 (user2026-11-25):** When an already-approved action is blocked by a temporary sync lock, carry out normal-tool retries automatically and continue independent authorized work; reporting a wait alone is insufficient. Preserve the live lock/owner and inspect a different failure instead of blindly retrying. This does not waive exact-source GREEN gates or authorize a new target, credentials, RouterOS, paid calls or LIVE. The human wording is preserved in readme-answers; live task status stays in HANDOFF.
+
+
+**AUTO-CONTINUE-ON-SYNC-WAIT-20261125:** The user explicitly corrected the status wording: explain that an already authorized operation waits for the current sync owner and continue automatically when its real prerequisites permit. Do not end the requested work merely on LOCK_HELD; keep ready independent phase work moving, distinguish actual component readiness from final Phase5/6 closure, and preserve live locks/source ownership and user-only acts. Prefer the existing official workflow; no duplicate watcher or fictional deployment readiness. The exact user quote is in readme-answers; live outcomes remain in HANDOFF.

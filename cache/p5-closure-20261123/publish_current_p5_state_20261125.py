@@ -25,7 +25,7 @@ for source_path, source_ref in union['source_equation'].items():
     assert g.runner(['git', '-C', str(ROOT), 'show', union['head'] + ':' + source_path]).stdout == g.runner(['git', '-C', str(ROOT), 'show', source_ref + ':' + source_path]).stdout
 import hashlib
 verified_code_head = union['head']
-for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union'):
+for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union'):
     layer = continuation.get(layer_key)
     if layer is None:
         continue
@@ -72,7 +72,33 @@ index, = [i for i, row in enumerate(rows) if row.startswith('Current checkpoint 
 rows[index] = checkpoint
 assert path.read_bytes() == raw
 path.write_text(''.join(rows), encoding='utf-8', newline='\n')
-c.pipeline(COORD, 'docs: share current P5 source and measured remaining causes', ['docs/HANDOFF.md', 'docs/evidence/phase-5/report.md'], 'HEAD:main', g.runner, expected_head=before)
+files = ['docs/HANDOFF.md', 'docs/evidence/phase-5/report.md']
+marker = '## SYNC-LOCK-AUTO-CONTINUE-20261125'
+answers = (ROOT / 'docs/spec/readme-answers.md').read_text(encoding='utf-8')
+if marker in answers:
+    section = marker + answers.split(marker, 1)[1].split('\n## ', 1)[0]
+    target = COORD / 'docs/spec/readme-answers.md'
+    prior = target.read_text(encoding='utf-8')
+    if marker not in prior:
+        target.write_text(prior.rstrip() + '\n\n' + section.rstrip() + '\n', encoding='utf-8', newline='\n')
+        files.append('docs/spec/readme-answers.md')
+    else:
+        assert section.rstrip() == (marker + prior.split(marker, 1)[1].split('\n## ', 1)[0]).rstrip()
+sync_row = '| P5-SYNC-AUTO-CONTINUE-20261125 |'
+root_row = [row for row in root_lines if row.startswith(sync_row)]
+if root_row:
+    assert len(root_row) == 1
+    target = COORD / 'docs/HANDOFF.md'
+    current = target.read_text(encoding='utf-8').splitlines(keepends=True)
+    matches = [i for i, row in enumerate(current) if row.startswith(sync_row)]
+    if matches:
+        index, = matches
+        current[index] = root_row[0]
+    else:
+        index, = [i for i, row in enumerate(current) if row.startswith('| P5-FILL-PROTECTION-20261124 |')]
+        current.insert(index + 1, root_row[0])
+    target.write_text(''.join(current), encoding='utf-8', newline='\n')
+c.pipeline(COORD, 'docs: share current P5 evidence and automatic sync continuation', files, 'HEAD:main', g.runner, expected_head=before)
 main = g.git(COORD, 'rev-parse', 'HEAD')
 path = CANON / '.cache/integration/p5-continuity-20261124/current-v7.json'
 value = json.loads(path.read_text())
@@ -83,6 +109,6 @@ value['p5_carrier_pr'].update(head=head, draft=True, merged=False)
 path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 for name in ('integrate_verified_source_reuse_and_observer_20261125.py', 'apply_functional_submit_action_budget_20261125.py', 'publish_current_p5_state_20261125.py', 'configure_plan_verify_02f_runs.py', 'checked_configure_prepare.py', 'configure_source_error_fixture_e9bc.py', 'review_system_error_fixture_e9bc.py', 'pregate_combined_ca81_20261125.py', 'extract_source_reuse_after.py', 'integrate_observed_and_retirement_repairs.py', 'pregate_observed_retirement_42f4_20261125.py', 'configure_combined_controls_42f4_20261125.py', 'record_combined_static_42f4_20261125.py', 'record_combined_dispatch_42f4_20261125.py', 'adopt_finite_observers_20261125.py', 'pregate_current_p5_union.py', 'configure_finite_observer_runs_20261125.py', 'record_finite_static_and_claim_20261125.py', 'record_finite_terminal_20261125.py', 'adopt_three_concrete_repairs_20261125.py', 'configure_three_repair_runs_20261125.py', 'record_three_repair_static_20261125.py', 'record_three_repair_terminal_20261125.py', 'archive_native_busy.py'):
     (CANON / '.cache/p5-closure-20261123' / name).write_bytes((ROOT / '.cache/p5-closure-20261123' / name).read_bytes())
-for name in ('adopt_causal_observers_20261125.py', 'configure_causal_observer_runs_20261125.py', 'record_causal_static_20261125.py', 'prepare_causal_observer_runs_20261125.py', 'record_causal_terminal_20261125.py', 'refresh_causal_board_20261125.py', 'extract_primary_stale_facts_20261125.py', 'summarize_causal_cpu_20261125.py'):
+for name in ('adopt_causal_observers_20261125.py', 'configure_causal_observer_runs_20261125.py', 'record_causal_static_20261125.py', 'prepare_causal_observer_runs_20261125.py', 'record_causal_terminal_20261125.py', 'refresh_causal_board_20261125.py', 'extract_primary_stale_facts_20261125.py', 'summarize_causal_cpu_20261125.py', 'adopt_measured_runtime_causes_20261125.py'):
     (CANON / '.cache/p5-closure-20261123' / name).write_bytes((ROOT / '.cache/p5-closure-20261123' / name).read_bytes())
 print(json.dumps({'root_head':head, 'main_pointer':main, 'phase_acceptance':False}))

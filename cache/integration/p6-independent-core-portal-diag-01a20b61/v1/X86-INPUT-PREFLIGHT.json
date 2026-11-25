@@ -1,0 +1,49 @@
+{
+  "status": "CURRENT_COMPONENT_INPUTS_CHANGED_ONE_ORIGINAL_X86_DIAG_REQUIRED",
+  "decision": "P6-INDEPENDENT-CORE-PORTAL-DIAG-20261125",
+  "head": "e6da23e7697c4a26d212c474536696e50880c976",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-okx-main-01a20b61",
+  "selectors": [
+    "tests/unit/service/test_server.py",
+    "tests/unit/dash/test_http_market_stream.py",
+    "tests/unit/service/test_trade_portal_native_controls.py",
+    "tests/unit/service/test_default_ca_native_controls.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py",
+    "tests/unit/scaffold/test_default_ca_library_copy.py"
+  ],
+  "current_sha256_pins": {
+    "tests/unit/service/test_server.py": "33c137f2cc6bc8006849b47a3b9fefcdf370854d6276395f5d42cdd786d59998",
+    "tests/unit/dash/test_http_market_stream.py": "8f6ea778ab3a5b678b8a8de1808f75344e7e185d33c26700386bfc9723488272",
+    "tests/unit/service/test_trade_portal_native_controls.py": "691c23e667b6798dd15c6be7651bc7a0d3c832eb523b932e6afb8f4997831a42",
+    "tests/unit/service/test_default_ca_native_controls.py": "39edaca0d1b35e9256c684cff58e4c5fa36f146cd2c644187701729204d02d25",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": "fa44919637652ccf0f1f2974fb06fee7341f723fa1955c10b7567777219b7218",
+    "tests/unit/scaffold/test_default_ca_library_copy.py": "82f3ee56f9ee6fa88964c4ab7c807a03456ae2a2ed37ccafdb22ee5d2c09060f",
+    "scripts/linux_gate.py": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+    "scripts/linux_si9_root_control.py": "57a64c85ed328502a1b0abe2a058958baf2dbfe8e60203408fd201394d8ba1cb",
+    "scripts/linux_trade_portal_control.py": "b90bbc9203cdbff13433f418621520cdaca9c2202f4828c84c2950c2ddffd88b",
+    "scripts/linux_trade_portal_data.py": "b94dc042be5b822f0f7aac3608632ae1c713463cb3af375dea17fc4580fb2a2d",
+    "scripts/linux_default_ca_control.py": "ff1ad9d32ad85504339611143b874a46b97fbd0f44c5b41c4d5b24b98a8bf482"
+  },
+  "old_Core160_final4_context_source": "f83503cbcf8c34c80fa33a22939d7710dacf1663",
+  "actual_Core_Portal_input_changes": [
+    "src/trader/marketdata/ingest.py",
+    "src/trader/marketdata/trade_display.py",
+    "src/trader/marketdata/trade_display_owner.py",
+    "src/trader_dash/server.py",
+    "tests/unit/service/test_trade_portal_native_controls.py",
+    "tests/unit/service/trade_portal_native_controls.py"
+  ],
+  "old_DEFAULT16_source": "70c3f0e20ac8c2d78c2e03e6d4f7d6adde9acbc4",
+  "actual_DEFAULT_input_changes": [
+    "scripts/linux_default_ca_control.py",
+    "tests/unit/service/default_ca_native_issuer.py"
+  ],
+  "old_healthy_results_not_blanket_relabelled": true,
+  "one_current_DIAG_batch": true,
+  "source_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-public-okx-main-01a20b61\\v1\\independent-context-review-1d32-public4.json",
+  "raw_review_status": "ACTUAL_1D32_PUBLIC4_SCOPED_CONTEXT_CLOSED0",
+  "review_is_not_whole_or_execution_grant": true,
+  "whole_qualification_B180_A141_HYG11_PAPER_Source17_None": "OPEN; not component-DIAG approval fields",
+  "next_native_case": "Original core-trade-portal/test only after actual current x86 component result and exact current producer bindings",
+  "no_source_edits_or_product_import": true
+}

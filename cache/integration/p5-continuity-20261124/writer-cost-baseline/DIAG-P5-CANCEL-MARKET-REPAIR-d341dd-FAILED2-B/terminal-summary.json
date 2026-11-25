@@ -1,0 +1,54 @@
+{
+  "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+  "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ],
+  "started_utc": "2026-11-25T21:27:08.666745+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 337556,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 103.5,
+      "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}",
+      "files": 2729,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 63.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+            "kind": "failed",
+            "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError",
+              "E   TimeoutError"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

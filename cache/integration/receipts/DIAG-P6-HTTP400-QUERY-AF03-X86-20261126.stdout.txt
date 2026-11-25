@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -s tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+NATIVE_MARKET_PAGE_REFUSAL {"http_status":400,"public_error_code":"PORTAL_REQUEST_REFUSED"}
+NATIVE_HTTP_WIRE_FACTS {"page_phase":{"after_present":true,"body_complete":true,"body_entered":true,"limit_present":true,"page_complete":false,"page_iteration":30,"page_started":true,"query_complete":false,"query_entered":true,"query_failure_family":"VALIDATION_ERROR","query_failure_line":224,"revision_present":true},"security_events":[{"code":"CSRF_UNPAIRED","status":403},{"code":"CSRF_UNPAIRED","status":403},{"code":"HOST","status":400},{"code":"CLIENT","status":403},{"code":"PAIR_REPLAYED","status":403},{"code":"CSRF_MISSING","status":403},{"code":"CSRF_MISMATCH","status":403},{"code":"MALFORMED","status":400}]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}
+
+=================================== FAILURES ===================================
+__________ test_native_httpx_paired_trade_sequence_over_real_tls_h11 ___________
+tests/unit/dash/test_http_trade.py:370: in test_native_httpx_paired_trade_sequence_over_real_tls_h11
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_trade.py:366: in run
+    await _wire_scenario(tmp_path, monkeypatch, rig, phase, request_entered)
+tests/unit/dash/test_http_trade.py:255: in _wire_scenario
+    assert await native._page(client) == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/trade_portal_native_controls.py:685: in _page
+    assert response.status_code == 200
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+1 failed in 9.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-25T21:50:22.088671+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 236140, "steps": {"snapshot": {"exit": 0, "seconds": 81.2, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11
+RED DIAG-P6-HTTP400-QUERY-AF03-X86-20261126: pytest-B: 3 finding(s)

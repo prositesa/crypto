@@ -1,0 +1,173 @@
+{
+  "format": "integrated-review.bounded-source-and-evidence.v1",
+  "status": "INTEGRATED_ATOMIC_PUBLIC_SNAPSHOT_DELTA_READ_COMPLETE_FINDINGS0",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-25T21:26:47.911404+00:00",
+  "findings": [],
+  "actual_joined_head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+  "actual_joined_tree": "af2924f2f666e215fd7a28cd8df388be2be5d21a",
+  "base": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+  "returned_head": "2ea6d59eb6c72640c710b2bb3c17faa37c329484",
+  "code_head": "fb2f781be5820e6ce5723137edba6bb82be158f7",
+  "docs_only_return": [
+    "docs/HANDOFF.md"
+  ],
+  "delivery_sha256": "31d9194c7fe17f42ce4be7440e897f26330a090062b70f93a97f3f7a7eda802d",
+  "guard_sha256": "871d805b628a684973cee3d6511aa8efeced5b1a409de0ec609c4607e3df4c07",
+  "source2_sha256": {
+    "tests/unit/service/default_ca_native_controls.py": "ad5038bf5f44f73c123e3c9d025eb9c5875819b6b7c3b183c17fdc32bb0e6ba3",
+    "tests/unit/service/test_default_ca_native_controls.py": "a59aa65178ba88ba84d7652c849349e71572bd852b9e989d00678aa10c1d8837"
+  },
+  "source2_return_to_join_byteexact": true,
+  "outside2_nonDocs_modes_objects_held_vs_B626": 2828,
+  "retained_review": {
+    "HTTP_diagnostic": "e203175f92e11ecafd80dbdcb59ba769cc66362ba225f6996ae72c99a6a7de35",
+    "finite_policy_source_and_RETURN": "7068ec13757daa603ebce8974d11f3bad241f513d31324b11639746d6fdcf9e2+b3c1e903bb36b6e81145f7fe6b849f0e3aa1a77a53df4cf1c47a55842ebe3ab2",
+    "unchanged_body_replay": false
+  },
+  "complete_changed_read": {
+    "fixture_lines": [
+      141,
+      203,
+      928,
+      946
+    ],
+    "changed_existing_defs": [
+      "_read_public",
+      "run_controls"
+    ],
+    "new_class": "_PublicReportReplacedError",
+    "other_fixture_defs": "AST_HELD",
+    "accepted_custody_links1_predicate": "independently AST_EXACT original",
+    "accepted_content_change_predicate": "independently AST_EXACT original full dev/ino/size/mtime/ctime and length",
+    "replacement_event": "Only strict old REG owner/group/mode/limit with nlink0 plus strict different current named REG nlink1; old content discarded, never accepted",
+    "after_stat_race": "Requires unchanged dev/ino/size/mtime before identifying valid orphan replacement",
+    "FD_retirement": "original close_all in finally succeeds before retryable event; real close failure retains public RETIREMENT_UNCONFIRMED wrapper and ExceptionGroup cause",
+    "restart_loop": "whole run_controls inverseASTEXACT removing narrow replacement catch; same issuer.drain, original absolute WAIT_NS deadline, functional _sleep_tick and no reset",
+    "old_tests": "all existing test definitions AST_HELD",
+    "new_controls": [
+      "2 actual os.replace interleavings with old FD nlink0 and physical close",
+      "6 invalid metadata refusals: old/new mode,newlink,newsize,newsymlink,uid",
+      "actual os.close-result debt cannot become replacement retry"
+    ],
+    "producer": "tests/unit/service/default_ca_native_issuer.py",
+    "producer_sha256": "0f5eb03fc6709b53981843f4ec8317f784fdde64eb1dac5b9e034cb40a294b35",
+    "producer_byteheld_from_B626": true,
+    "producer_actual_publication": "fsync staging file, close, staging.replace(REPORT)"
+  },
+  "historical_initial_diagnostic": {
+    "head": "dff628245b04b61487ef563eda0affd68a6b2b16",
+    "fixture_byteheld": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PUBLIC-SNAPSHOT-DFF6-X86-20261125.zip",
+    "sha256": "76f3a07847563e6e8a887866f7f5bed3efff936da4e98855e760632cbbabc99c",
+    "unique_CRC_members": 8,
+    "report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1,
+        "passed": 8
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_default_ca_native_controls.py::test_public_report_replacement_close_failure_is_not_a_retry_event",
+          "kind": "failed",
+          "fingerprint": "3e50fd8b17d3bdb13cf86c4c4535697ed1d07dfc99a2b76c720630eabbd989e7",
+          "lines": [
+            "E   tests.unit.service.default_ca_native_controls.NativeControlRefusedError: DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED"
+          ]
+        }
+      ],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "pytest_seconds": 0.55,
+    "exact_RED_reason": "test expected direct ExceptionGroup; unchanged original close_all correctly raised NativeControlRefusedError(DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED) from that group",
+    "corrected_test_only": "fb2f changes expected wrapper/cause, fixture held",
+    "no_relabel_or_DIAG_repeat": true,
+    "receipt": "TERMINAL PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_absence_checked": true
+  },
+  "current_original_qualification": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-SNAPSHOT-1D414-B-20261125\\result.json",
+    "result_sha256": "c570553223abb2e40d6b02ca6064c708c61d751999688502b8b35a789d075dd8",
+    "actual_head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+    "original_PG_exit": 0,
+    "required_B": [
+      "tests/unit/deploy/test_portal_tls_observations.py",
+      "tests/unit/service/test_default_ca_native_controls.py"
+    ],
+    "A": [],
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-SNAPSHOT-1D414-B-20261125.zip",
+    "sha256": "aac3368acc25511c528dc6dc2757c5fe678992df08c1f757fd6a61241e6f37ae",
+    "unique_CRC_members": 12,
+    "report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 33
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "pytest_seconds": 30.8,
+    "Gate_pytest_seconds": 32.3,
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt_before": {
+      "utc": "2026-11-25T20:58:14Z",
+      "head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+      "tree": "af2924f2f666e215fd7a28cd8df388be2be5d21a",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "d82efc26de9de6ce8d003e4db94cd2c805f5fe27b8a264fb1c16cc4f51e9a6c2"
+    },
+    "receipt_after": {
+      "utc": "2026-11-25T20:59:24Z",
+      "head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+      "tree": "af2924f2f666e215fd7a28cd8df388be2be5d21a",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "d82efc26de9de6ce8d003e4db94cd2c805f5fe27b8a264fb1c16cc4f51e9a6c2"
+    },
+    "owned_frozen_absence_checked": true
+  },
+  "native_public_evidence_limits": {
+    "raw_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE1D414-VALIDATED-PUBLIC-REPORT.raw.json",
+    "sha256": "2560337a808c09c01166692b0c4a3418e3ca31550acbac7a53cf41b82ee1740b",
+    "origin_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE1D414-PUBLIC-REPORT-ORIGIN.json",
+    "origin_sha256": "20829057ddf2147bad0dbb4416622cfdd9f6686f59e23f8cddcf18f2a7b3a500",
+    "rootlog_wholehash_and_exact_line_with_LF_hash_verified": true,
+    "production_budgets": {
+      "operation_timeout_ns": 5000000000,
+      "retirement_timeout_ns": 1000000000
+    },
+    "retained_ca_restart": true,
+    "portal_original_watch_restart": true,
+    "owner_cleanup_complete": true,
+    "cancel_owner_cleanup_complete": true,
+    "installed_image_accepted": false,
+    "native_renewal_calendar_accepted": false,
+    "native_inflight_cancel_accepted": false,
+    "original_entire_case": "FAILED_GRAPH_HTTP400_PORTAL_REQUEST_REFUSED",
+    "deeper_HTTP_cause": "UNKNOWN_NOT_INFERRED",
+    "prior_B626_failing_metadata_field": "UNKNOWN_NOT_RETROACTIVELY_PROVEN",
+    "projection_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE1D414-ACTUAL-OBSERVATION-PROJECTION.json",
+    "projection_sha256": "22b117192165735209a1e467c5dbc8ee4d69d8e0b9b9d97c9bf3cdb1266193ec",
+    "projection_is_not_Gate_summary": true,
+    "projection_source_after_field": "PENDING_ORIGINAL_RECEIPT_TERMINAL preserved; no terminal native source claim added"
+  },
+  "limits": [
+    "One ongoing integrated review debt before final merge; pending review is not a per-slice execution gate.",
+    "No RootONE, native/installed/wholephase or final train acceptance grant.",
+    "B33 applies exact current tool-selected delta, not unknown whole-source qualification."
+  ],
+  "reviewer_operations": [
+    "local immutable Git/AST and actual JSON/ZIP reads",
+    "ignored immutable review artifact only"
+  ],
+  "no_reviewer_runtime_target_source_Git_or_sync_actions": true
+}

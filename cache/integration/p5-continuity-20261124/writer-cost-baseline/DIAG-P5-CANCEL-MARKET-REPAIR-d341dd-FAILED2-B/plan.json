@@ -1,0 +1,61 @@
+{
+  "config": {
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "context_reference": "c1c18ed8d086db31ec12f51cf6d5c29dc4242a8b",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-d341dd.json",
+    "review_sha256": "eea23e2b01fbfd95545501a38ed12a20a2553c589cff5c3ecceb34a60acdb1ab",
+    "review_scope_note": "Actual SAME integrated currentSource3 C0/eea23, same knowncases RC28/EX18 only. Canonical record equality retained then actual originalcapturedrecord association; typed actualread-time missingbook handled without poisoning marketeventTask. No other trading validators/guards/deadline changes. Previouspassed20freshrace/filledSIGKILL and recovery/CPC receipts retained, notoptionalreruns. Fullqualifying scopes remain unrun, diagnosticnotphase acceptance.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-CANCEL-MARKET-REPAIR-d341dd\\result.json",
+    "expected_source_changes": [
+      "src/trader/adapters/paper/market.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/sys/service/paper_execution.py"
+    ],
+    "expected_test_changes": [],
+    "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+    "target": "x86",
+    "nodes": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ]
+  },
+  "config_sha256": "b48a2bd53a71f5fd02aba82bf9c602491816ce55bf77e404e66d4b9fa42ca8c1",
+  "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T21:26:55Z",
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "tree": "7223319fe6b6e1b87e1760883b34a6231d23bfc6",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "0c59a7269f5966551d321fc063d974a7d953cebeb619a4a45af9e8dc75f9364a"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T21:26:40Z",
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "tree": "7223319fe6b6e1b87e1760883b34a6231d23bfc6",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "0c59a7269f5966551d321fc063d974a7d953cebeb619a4a45af9e8dc75f9364a"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

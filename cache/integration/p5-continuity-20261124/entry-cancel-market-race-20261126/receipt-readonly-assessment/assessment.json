@@ -1,0 +1,86 @@
+{
+  "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+  "canonical_state": "TERMINAL",
+  "local_state": "TERMINAL",
+  "local_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "both_initial_records_agree": true,
+  "local_original_after_matches_before": true,
+  "source_at_assessment": {
+    "utc": "2026-11-25T21:40:59Z",
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "tree": "7223319fe6b6e1b87e1760883b34a6231d23bfc6",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "0c59a7269f5966551d321fc063d974a7d953cebeb619a4a45af9e8dc75f9364a"
+  },
+  "source_matches_original_local_after": true,
+  "git_common_dir": "C:/Users/NSDAA/CRYPTO/.git",
+  "recorded_markers": [],
+  "process_query_results": [
+    {
+      "pid": 526992,
+      "openprocess_error": 87,
+      "handle_opened": false
+    }
+  ],
+  "lock_reason": null,
+  "actual_inner_summary": {
+    "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "started_utc": "2026-11-25T21:27:08.666745+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 337556,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 103.5,
+        "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}",
+        "files": 2729,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 63.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+              "kind": "failed",
+              "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+              "lines": [
+                "E   asyncio.exceptions.CancelledError",
+                "E   TimeoutError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "original_receipts_changed": false,
+  "markers_locks_or_worktree_changed": false,
+  "qualification": "NO_NEW_ACCEPTANCE_OR_RECONSTRUCTED_RECEIPT",
+  "original_auto_review_rejection": "Canonical receipt publication and marker/lock release were rejected due to insufficient trusted proof after unprivileged safe.directory refusal. This assessment only preserves/reads original state."
+}

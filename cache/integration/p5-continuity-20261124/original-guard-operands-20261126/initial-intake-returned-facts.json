@@ -1,0 +1,53 @@
+{
+  "association": "RETURN_ORDER_ONLY_NOT_PROVEN_FINAL_JUDGED_PACKET",
+  "capture_faults": [],
+  "caveats": "Existing packet UTC moments only; report age is not quote freshness. No new clock/query/freshness decision/re-evaluation/retry. Probe overhead NOT_ISOLATED; no packets or any fault/cap is incomplete.",
+  "completeness": "PARTIAL; discarded attempts/missing producer reasons UNKNOWN",
+  "dropped_packets": 0,
+  "market_cap": 4,
+  "ntc_code_cap": 8,
+  "packet_cap": 8,
+  "packets": [
+    {
+      "global_quality": {
+        "age_at_collected_now_ns": 867519751,
+        "as_of_utc_ns": 1795641855149510802,
+        "codes_truncated": false,
+        "ntc_codes": [
+          "NTC.STALE_MARKET_DATA"
+        ],
+        "state": "NO_TRADE"
+      },
+      "markets": [
+        {
+          "book_judged": true,
+          "excluded": false,
+          "gate_open": false,
+          "instrument": "USD_M:BTCUSDT",
+          "last_price_age_ns": 98030553,
+          "last_price_as_of_utc_ns": 1795641855919000000,
+          "mark_age_ns": 296320296,
+          "mark_as_of_utc_ns": 1795641855720710257,
+          "provisional": false,
+          "quality": {
+            "age_at_collected_now_ns": 867522391,
+            "as_of_utc_ns": 1795641855149508162,
+            "codes_truncated": false,
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "state": "DISCONNECTED"
+          },
+          "top_age_ns": 209718242,
+          "top_as_of_utc_ns": 1795641855807312311
+        }
+      ],
+      "markets_truncated": false,
+      "method_verdict_max_age_ns": 3000000000,
+      "now_utc_ns": 1795641856017030553,
+      "policy_verdict_max_age_ns": 30000000000,
+      "stage_a_now_utc_ns": 1795641856017030553
+    }
+  ],
+  "scope": "DIAGNOSTIC_ONLY_NOT_ACCEPTANCE_OR_PERFORMANCE"
+}

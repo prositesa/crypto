@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-HTTP400-WIRE-36A9-X86-20261126",
+ "label": "DIAG-P6-HTTP400-WIRE-36A9-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-HTTP400-WIRE-36A9-X86-20261126",
+  "--",
+  "-s",
+  "tests/unit/dash/test_http_trade.py::test_native_httpx_paired_trade_sequence_over_real_tls_h11"
+ ],
+ "before": {
+  "utc": "2026-11-25T21:41:20Z",
+  "head": "36a97ca0c5531278e81c3534e1b3aca068964e28",
+  "tree": "0f3b0ca467348bb322038bdc16cfc025e7148597",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "3075a5d361e7574c2a1dca47e3c455cb4c43773a57cd7e7aa578af23b2cc6414"
+ },
+ "after": {
+  "utc": "2026-11-25T21:43:14Z",
+  "head": "36a97ca0c5531278e81c3534e1b3aca068964e28",
+  "tree": "0f3b0ca467348bb322038bdc16cfc025e7148597",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "3075a5d361e7574c2a1dca47e3c455cb4c43773a57cd7e7aa578af23b2cc6414"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-HTTP400-WIRE-36A9-X86-20261126: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 100928
+}

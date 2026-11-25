@@ -1,0 +1,33 @@
+{
+  "base": "1d414df5f003698a85dfcda1c3bab313111f431a",
+  "source_before_sha256": "280e1996fe2bd58148acb8df50dbced65a732d126f5c15cbf700f3352efb0e7a",
+  "source_after_sha256": "81db0fbb38ffa3a5fd8cf63fa085817f97187e9977a2f6cadbc497c4e2d0a761",
+  "all_previous_test_definitions_AST_held": true,
+  "new_test": "test_native_httpx_paired_trade_sequence_over_real_tls_h11",
+  "subject": "Actual HTTPX2 Native_page over real loopbackTLS/production h11 and real Hub/Core/custody",
+  "not_covered": [
+    "NativeRuntime.lifespan",
+    "UID1002/1003 and PairUnix authority",
+    "FD7 or Root profile",
+    "native realclock/performance"
+  ],
+  "observation": [
+    "existing finite SecurityEvent code/status",
+    "bounded page/body/query entered/completed booleans"
+  ],
+  "product_paths_changed": [],
+  "root_native_HTTP400_first_clause": "UNKNOWN_UNTIL_REPRO_RESULT",
+  "claim_sync": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http400-wire-repro-01a20b61",
+    "claim": "13fbbf9c20cbe28fb676a5f8a2bff3dc5d4604c4",
+    "started_utc": "2026-11-25T21:33:16.055573+00:00",
+    "ended_utc": "2026-11-25T21:34:16.799394+00:00",
+    "exit": 1
+  }
+}

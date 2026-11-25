@@ -1,0 +1,111 @@
+{
+  "exception_messages_or_values": false,
+  "finite_phase_segments": {
+    "async_waits_exceptions_late_tails": "UNKNOWN_UNMEASURED",
+    "capped": false,
+    "drops": 0,
+    "event_cap": 1024,
+    "events": 0,
+    "observer_errors": 0,
+    "other_tasks_threads_using_same_codes": "POSSIBLE_NO_TASK_ATTRIBUTION",
+    "overhead": "NOT_ISOLATED",
+    "rows": [],
+    "scope": "ACTIVE_SEGMENTS_ONLY_NESTED_INCLUSIVE_NONADDITIVE",
+    "status": "OBSERVING_LOCAL_SEGMENTS",
+    "threads": [],
+    "unreached_or_uncaptured": [
+      "event.from_bytes",
+      "event.to_bytes",
+      "events.outbox_payload",
+      "guard.run",
+      "journal.check_checkpoint",
+      "journal.origin_history",
+      "journal.publish_checkpoint",
+      "repository.consume",
+      "repository.sync",
+      "risk.advance",
+      "risk.check",
+      "risk.check_setting_economic",
+      "risk.verify",
+      "source.begin_stage",
+      "source.finish_dispatch",
+      "source.read_origin"
+    ],
+    "window_perf_ns": [
+      0,
+      375858887635776
+    ]
+  },
+  "native_proc_coverage": "START_END_ONLY_NO_PEAK_OR_ATTRIBUTION",
+  "native_proc_sample_count": 2,
+  "native_proc_start_end": [
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 573633561,
+        "iowait": 372494,
+        "irq": 0,
+        "nice": 4315101,
+        "softirq": 1856043,
+        "steal": 0,
+        "system": 1780055,
+        "user": 19383977
+      },
+      "label": "FIXTURE_START",
+      "load_1_5_15": [
+        4.15,
+        3.76,
+        3.43
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13487368,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 375838266759016,
+      "runnable_tasks": 1,
+      "sample_wall_ns": 552075,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 385
+    },
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 573663350,
+        "iowait": 372533,
+        "irq": 0,
+        "nice": 4316870,
+        "softirq": 1856188,
+        "steal": 0,
+        "system": 1780190,
+        "user": 19385092
+      },
+      "label": "FIXTURE_END",
+      "load_1_5_15": [
+        4.53,
+        3.87,
+        3.47
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13438384,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 375858887644323,
+      "runnable_tasks": 3,
+      "sample_wall_ns": 495049,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 384
+    }
+  ],
+  "observer_error_types": [],
+  "overhead": "NOT_ISOLATED",
+  "row_cap": 12,
+  "row_drops": 0,
+  "rows": [],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

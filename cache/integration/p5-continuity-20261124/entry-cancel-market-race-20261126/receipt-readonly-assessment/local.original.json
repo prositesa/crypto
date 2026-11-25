@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+ "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+  "--",
+  "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "before": {
+  "utc": "2026-11-25T21:27:04Z",
+  "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "tree": "7223319fe6b6e1b87e1760883b34a6231d23bfc6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "0c59a7269f5966551d321fc063d974a7d953cebeb619a4a45af9e8dc75f9364a"
+ },
+ "after": {
+  "utc": "2026-11-25T21:29:58Z",
+  "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+  "tree": "7223319fe6b6e1b87e1760883b34a6231d23bfc6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "0c59a7269f5966551d321fc063d974a7d953cebeb619a4a45af9e8dc75f9364a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 526992
+}

@@ -1,0 +1,351 @@
+{
+  "format": "p7.r13-native-own-seal-cost-cache-packet.v1",
+  "task": "Root-approved CACHE product candidate plus one actual OLD-source behavior/cost diagnostic; NEVER MERGE test branch",
+  "exact_base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "measured_head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "clean_pushed_docs_head": "f9b8e9d84f808e2a6557b4536375c145d8f56e2e",
+  "P6_context": "a7300bcf79398162ae9bd8bac1044736d1ebcb3c",
+  "source_payload_count": 2,
+  "source_payload": [
+    {
+      "path": "source/src/trader/agent/brain/journal.py",
+      "bytes": 16538,
+      "sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902"
+    },
+    {
+      "path": "source/tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "bytes": 3930,
+      "sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b"
+    }
+  ],
+  "product_old_sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+  "product_candidate_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+  "test_sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+  "product_lease": "NOT_GRANTED_NOT_ADOPTED",
+  "actual_runtime": {
+    "one_OLD_source_x86_DIAG": true,
+    "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+    "outcomes": {
+      "failed": 1,
+      "passed": 1
+    },
+    "only_failure": "final cost assert3==1 after native durable/close/recovery assertions",
+    "genuine_external_corrupt_persisted_byte_refusal": "PASS",
+    "pytest_seconds": 0.65,
+    "official_step_seconds": 2.3,
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "official_archive_sha256": "61eb7afed541c2407539e47ca89440ace8b43b85702ce26c2cb916c7323ff891",
+    "owned_run_freeze_and_label_container": "ABSENT_PROVEN"
+  },
+  "candidate_runtime": "UNRUN",
+  "mutant_runtime": "NOT_AUTHORIZED_NOT_RUN",
+  "time_gain": "NOT_MEASURED",
+  "static": "AST/Ruff/format actual paths GREEN; normal strict Mypy actual-old1 and proposal-shadow2 GREEN; first development RED/refusals preserved",
+  "proof": "one-expression AST-only product delta; exact full-index isolated apply/inverse bytes; full original tracked source/property/fixture held",
+  "first_launcher_refusal": "preserved BEFORE any Linux leg; finite unrelated native control naturally terminal then Root GO; original guard unchanged",
+  "finish_sync": "one normal attempt in progress; separate immutable SYNC_FINISH.json sidecar follows, excluded from this freeze",
+  "retained_outside_publication": [
+    "normal Mypy cache directories",
+    "two isolated apply-proof index files",
+    "attached clean pushed NEVER-MERGE source needed for owner followup"
+  ],
+  "source_review_or_phase_grant": false,
+  "artifact_count": 59,
+  "artifacts": [
+    {
+      "path": "ACTUAL_OLD_COST_PROOF.json",
+      "bytes": 3797,
+      "sha256": "5ebcb62770b2035ebfc2615763978194aff1a8d003d56b312fb7d36e4bc042de"
+    },
+    {
+      "path": "ACTUAL_PRIVATE_APPEND_CONSUMERS.json",
+      "bytes": 1353,
+      "sha256": "49367d099a8f9ddab14dcc5b47aae1418a50b0a687293d1b06499510d62afb52"
+    },
+    {
+      "path": "ACTUAL_SOURCE_CONTEXT.json",
+      "bytes": 1026,
+      "sha256": "b906f47462790a407072a37435ee1267a739f749a568935fd8cac34602f99d92"
+    },
+    {
+      "path": "APPLY_INVERSE_FINAL_PROOF.json",
+      "bytes": 3601,
+      "sha256": "de2131df4df88aa3c5686ad95cbf2d99810a8c6b1c6ba17b1ef9f21d9208e378"
+    },
+    {
+      "path": "APPLY_INVERSE_PROOF.json",
+      "bytes": 3030,
+      "sha256": "00e14902cd1f1ccec6912149f85f954a47a1c49821d82ea9848a87ff7ccf0bb3"
+    },
+    {
+      "path": "AST_CONTEXT_PROOF.json",
+      "bytes": 450,
+      "sha256": "55f84efff74edb69c9c7d7547fe56e05b3042f1f1f28483b10e67fa81c38a147"
+    },
+    {
+      "path": "CLAIM_SCOPE.json",
+      "bytes": 373,
+      "sha256": "4b40c3f209f1f0d587bab045078f5aa42815bcf6905f8fbf274cf8bacfc49536"
+    },
+    {
+      "path": "CLAIM_SYNC.json",
+      "bytes": 420,
+      "sha256": "1f71d03ea60ed820c1b69cd13bcd7dad9787c63faf7a61ccf52c96868e896480"
+    },
+    {
+      "path": "CURRENT_P6_PRODUCT_CONTEXT.json",
+      "bytes": 375,
+      "sha256": "0feabfec43e917e08a111270b9487a129a0b85247cbb766799a42f17475177a8"
+    },
+    {
+      "path": "CURRENT_P6_PRODUCT_CONTEXT_FIRST_AMBIGUOUS.json",
+      "bytes": 622,
+      "sha256": "c96b13a5c937135ac3ca1b25a81c1b9864f3fc747d83b10b2cb6ca017b3b93ae"
+    },
+    {
+      "path": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125/launcher.py",
+      "bytes": 8610,
+      "sha256": "f24df186289ef5623138404f3623429f8e4501f95f2027a9667075e261cbca7f"
+    },
+    {
+      "path": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125/result.json",
+      "bytes": 6183,
+      "sha256": "972fde4358fc879d7189d758a75f133df72e31dd92dcfde614e28db935c0d742"
+    },
+    {
+      "path": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125/source.json",
+      "bytes": 5966,
+      "sha256": "6df7cbd4d449540a8e47760321ca25d9e6968ddf142488364c7c3dcf28ffcd4c"
+    },
+    {
+      "path": "EXEC_PROCESS.json",
+      "bytes": 310,
+      "sha256": "5be6799ff18d7eefea097c8f42ad423de2320e6b6dba59b71f6fbd13ac1cf0d9"
+    },
+    {
+      "path": "EXEC_RESUME_PROCESS.json",
+      "bytes": 387,
+      "sha256": "9b5262d12197b8348c36aaa26153b427351e62a9d92e96a54bc73e7e69d6984c"
+    },
+    {
+      "path": "EXEC_RESUME_STDERR.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "EXEC_RESUME_STDOUT.txt",
+      "bytes": 6210,
+      "sha256": "f874f259f55fb2bde89d95f28530da8a98b9f6c2ef2562f389b605608b8b5cb7"
+    },
+    {
+      "path": "EXEC_STDERR.txt",
+      "bytes": 837,
+      "sha256": "ad95c2e162cf3eba6cd70c8a7030e0112de91def8a1b67be6060ea490c12a343"
+    },
+    {
+      "path": "EXEC_STDOUT.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "FINITE_CONTROL_CLASSIFIER_LESSON_PROPOSAL.json",
+      "bytes": 999,
+      "sha256": "90516635056e4b837229a88ca92b25891278182070efa9dc5f573d13d708d8bc"
+    },
+    {
+      "path": "FIRST_LAUNCH_REFUSAL.json",
+      "bytes": 650,
+      "sha256": "7ed4dc5588d966cfcad097db89c4463c312fd9c2048edc2c07d87bbca2f66f7c"
+    },
+    {
+      "path": "FIRST_TOOL_UNAVAILABLE.json",
+      "bytes": 356,
+      "sha256": "7a006b774e5be69b1f752a49ee893c793fef0f9f6c12bdd369ffff8a021b618e"
+    },
+    {
+      "path": "FOREIGN_RECEIPT_TERMINAL_READ.json",
+      "bytes": 584,
+      "sha256": "a99863e109adddadafff7ab2c44cdf7812e2696b235991ca94bae3c0b716dbe1"
+    },
+    {
+      "path": "MYPY_IMPORT_REPAIR.json",
+      "bytes": 534,
+      "sha256": "a7257d52a9c3c01a5727b479a4bb52d14093f17aebd915722abd59b96bebb4e3"
+    },
+    {
+      "path": "OFFICIAL_RECEIPT.json",
+      "bytes": 1278,
+      "sha256": "fe9cc9ed67a97b949df3e965613ce636985c5d5afa771a86406fed50ea8bb895"
+    },
+    {
+      "path": "OFFICIAL_RUNTIME_ARCHIVE.zip",
+      "bytes": 10262,
+      "sha256": "61eb7afed541c2407539e47ca89440ace8b43b85702ce26c2cb916c7323ff891"
+    },
+    {
+      "path": "OFFICIAL_RUNTIME_RESULT.json",
+      "bytes": 6183,
+      "sha256": "972fde4358fc879d7189d758a75f133df72e31dd92dcfde614e28db935c0d742"
+    },
+    {
+      "path": "OFFICIAL_SUMMARY.json",
+      "bytes": 1330,
+      "sha256": "732fab3dd7acb1c50d819da0f59a021d6045febb88cc4e0aecbf2f1403c2ce6e"
+    },
+    {
+      "path": "PREPARED_SOURCE2.full-index.patch",
+      "bytes": 4936,
+      "sha256": "1f33577404fc4800ee4c7517f6f6652c2434c5dc4e2cc0d7a25ec2317296cc2c"
+    },
+    {
+      "path": "PRODUCT_SOURCE1.full-index.patch",
+      "bytes": 588,
+      "sha256": "fdcb5b70d278cf575744c51b1dd7984f3da0f6850733b1786e0a4b6e7664b73e"
+    },
+    {
+      "path": "RAW_OFFICIAL_PYTEST.log",
+      "bytes": 2196,
+      "sha256": "cfbb429f2b35f755622e7cd4521341eba0e0605f45b429e4cac91ddc1ffd3044"
+    },
+    {
+      "path": "SCOPE.txt",
+      "bytes": 1690,
+      "sha256": "19ab0add0b7038c37e541614ca08da03ec7732a2259e7702d37867b4ed4e7bb2"
+    },
+    {
+      "path": "SCOPE_PRE_RUNTIME.txt",
+      "bytes": 2054,
+      "sha256": "273a489e8f99dd1076eecb97ff54ce994f4bde833be5ea1e44da928d2201b5fc"
+    },
+    {
+      "path": "SOURCE_CONTRACT_PROOF.json",
+      "bytes": 3613,
+      "sha256": "bc63845f202502bb00fd6b1bd3d7e541c64af13aa7c9da8140d31293d4500900"
+    },
+    {
+      "path": "SOURCE_CUSTODY.json",
+      "bytes": 1588,
+      "sha256": "fbb68bcadbe81bd9e9ece37cfe2e09b1684fa7b1800b07fa7d7fa0fa96161c9a"
+    },
+    {
+      "path": "START_SYNC.json",
+      "bytes": 364,
+      "sha256": "297cdfd0f9f86225e003697fddf1bffe886fd6fbb6ba09e07266c67224dde24f"
+    },
+    {
+      "path": "STATIC_ACTUAL_AST_RUFF_FORMAT.json",
+      "bytes": 842,
+      "sha256": "80a9279f26c9a0dd0f342cc9cceed802f78468ab932eda962541ac45203c25fd"
+    },
+    {
+      "path": "STATIC_ACTUAL_OLD_NORMAL_STRICT_MYPY.json",
+      "bytes": 633,
+      "sha256": "522f62cc11f0e2c4aadce9759267f77408d44f043f60babd5bb224c1b59953ce"
+    },
+    {
+      "path": "STATIC_ACTUAL_RUFF_IMPORT_FIX.json",
+      "bytes": 344,
+      "sha256": "e4058564d02bb79ae3c638e9531e2f687f04d689f9493d395112238f7ece149e"
+    },
+    {
+      "path": "STATIC_CACHE_FORMAT.json",
+      "bytes": 632,
+      "sha256": "f55fc270ad8cb1507a7601091ddb1dbd92b7a102850997c54e5273b9c6766709"
+    },
+    {
+      "path": "STATIC_CACHE_RUFF.json",
+      "bytes": 16336,
+      "sha256": "a604ed4b4bbd1d13c9d36ba6b38e34ccced5c74f354e7d0cf0f72e5d377c2112"
+    },
+    {
+      "path": "STATIC_FINAL_NORMAL_STRICT_MYPY.json",
+      "bytes": 869,
+      "sha256": "e7f53e10558e68bb37669c197c335fc265ee56f9c8412ae9f07523be6fffdc6e"
+    },
+    {
+      "path": "STATIC_FINAL_TEST_AST_RUFF_FORMAT.json",
+      "bytes": 834,
+      "sha256": "227610cfc217a74d1df54c398ddc61c8ada4f87dff3308faec68d5e544b1f550"
+    },
+    {
+      "path": "STATIC_NORMAL_STRICT_MYPY.json",
+      "bytes": 1047,
+      "sha256": "c321ad6a709e1f6142f1a170863718a4967d40b5f994b8aa23002d4bb78c5b9a"
+    },
+    {
+      "path": "STATIC_NORMAL_STRICT_MYPY_FIRST_RED.json",
+      "bytes": 1047,
+      "sha256": "c321ad6a709e1f6142f1a170863718a4967d40b5f994b8aa23002d4bb78c5b9a"
+    },
+    {
+      "path": "STATIC_PROPOSAL_RUFF.json",
+      "bytes": 296,
+      "sha256": "80db5fc8b702b7fb424a40365041b198157fb412063171c52159629589695519"
+    },
+    {
+      "path": "TEST_SOURCE1.full-index.patch",
+      "bytes": 4348,
+      "sha256": "dd40c7a7df145700cee709f41bea07da3edf1b38140989e67123ec6a5ce8b39d"
+    },
+    {
+      "path": "inputs/pyproject.toml",
+      "bytes": 41425,
+      "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+    },
+    {
+      "path": "inputs/src/trader/agent/brain/journal.py",
+      "bytes": 16557,
+      "sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6"
+    },
+    {
+      "path": "inputs/src/trader/agent/brain/providers_state.py",
+      "bytes": 6335,
+      "sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0"
+    },
+    {
+      "path": "inputs/src/trader_domain/brain_ids.py",
+      "bytes": 14956,
+      "sha256": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6"
+    },
+    {
+      "path": "inputs/src/trader_domain/brain_records.py",
+      "bytes": 82956,
+      "sha256": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8"
+    },
+    {
+      "path": "inputs/src/trader_domain/brain_wire.py",
+      "bytes": 64401,
+      "sha256": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6"
+    },
+    {
+      "path": "inputs/src/trader_domain/canonical_json.py",
+      "bytes": 10559,
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    {
+      "path": "inputs/src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "inputs/tests/unit/brain/test_journal.py",
+      "bytes": 30176,
+      "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e"
+    },
+    {
+      "path": "run_old_source_diag.py",
+      "bytes": 8610,
+      "sha256": "f24df186289ef5623138404f3623429f8e4501f95f2027a9667075e261cbca7f"
+    },
+    {
+      "path": "source/src/trader/agent/brain/journal.py",
+      "bytes": 16538,
+      "sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902"
+    },
+    {
+      "path": "source/tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "bytes": 3930,
+      "sha256": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b"
+    }
+  ]
+}

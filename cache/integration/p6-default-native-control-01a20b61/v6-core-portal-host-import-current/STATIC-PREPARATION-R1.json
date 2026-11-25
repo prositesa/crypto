@@ -1,0 +1,75 @@
+{
+  "status": "STATIC_RED_PRESERVED",
+  "AST_compile_only_files": 5,
+  "checks": [
+    {
+      "tool": "format_apply",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\run_current_diagnostic.py"
+      ],
+      "exit": 1
+    },
+    {
+      "tool": "format_check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_courier.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\native_bindings.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\component_ready.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-default-native-control-01a20b61\\v6-core-portal-host-import-current\\run_current_diagnostic.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "files": {
+    "native_courier.py": "e30cbc1bf60dc3374e89882c5e7768d0b7aae87a87b844ff4fc4fa2df5fe7759",
+    "native_bindings.py": "903de7883ebc0f6246738e2f6eb79a374cb7e3e53310a4acdfbe9ca321d85c29",
+    "component_ready.py": "4bd91231e45660d5c856bb9512b1ff220df94db6d74a6aa1bab2096b163a5baf",
+    "run_current_diagnostic.py": "b40faf846a65e488f5917afadc714d5fa9695342f0c59981aba26c2d48f6125e"
+  },
+  "product_import_PLAN_test_SSH_native_runs": 0
+}

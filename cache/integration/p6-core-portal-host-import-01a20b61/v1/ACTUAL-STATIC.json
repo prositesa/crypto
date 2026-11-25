@@ -1,0 +1,47 @@
+{
+  "status": "ACTUAL_REAL_PATH_NORMAL_STRICT_STATIC_GREEN",
+  "source_sha256": "55847bb45d7cee0fa50a9f073d007a3f87928dd068ab1bd4102df544f6bbe7e2",
+  "AST_compile_only": true,
+  "checks": [
+    {
+      "tool": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\scripts\\linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\scripts\\linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-host-import-01a20b61\\v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61\\scripts\\linux_trade_portal_control.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "product_import_tests_runtime_native": false
+}

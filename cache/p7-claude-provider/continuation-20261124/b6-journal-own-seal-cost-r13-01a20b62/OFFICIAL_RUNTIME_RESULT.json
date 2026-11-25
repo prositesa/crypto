@@ -1,0 +1,163 @@
+{
+ "format": "p7.journal-own-seal-cost-old-source.v1",
+ "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-journal-ownseal-r13-01a20b62",
+ "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+ "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+ "source_observed": {
+  "utc": "2026-11-25T04:29:45Z",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+ },
+ "source_context_sha256": "b906f47462790a407072a37435ee1267a739f749a568935fd8cac34602f99d92",
+ "workflow_pins_before": {
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+ },
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+ "selectors": [
+  "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "One Root-authorized OLD-SOURCE native durable parser-cost control. Expected final first-append count RED3vs1 only after real write/close/checkpoint/recovery; separate genuine external persisted-byte corruption refusal. Product remains old, no production lease/adoption, fsync/Clock/IO/profile/deadline overrides, mutant or timing claim.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": []
+ },
+ "hypothesis_profile_override": false,
+ "never_merge": true,
+ "mutants_run": false,
+ "status": "DIAG_RED",
+ "leg_launched": true,
+ "worktree_removed": true,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T04:29:58Z",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+ },
+ "receipted_wall_seconds": 113.96041389997117,
+ "original_pytest_exit": 1,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125\\.cache\\linux-gate\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "verdict": "RED",
+  "findings": [
+   "step pytest-B failed with exit 1",
+   "failed: tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required"
+  ],
+  "started_utc": "2026-11-25T04:30:11.095884+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 83672,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 95.5,
+    "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}",
+    "files": 2870,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.1,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 2.3,
+    "tail": "",
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 1,
+      "passed": 1
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required",
+       "kind": "failed",
+       "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+       "lines": [
+        "E   assert 3 == 1"
+       ]
+      }
+     ],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+  "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+   "--",
+   "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T04:29:59Z",
+   "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+   "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+  },
+  "after": {
+   "utc": "2026-11-25T04:31:51Z",
+   "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+   "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2869,
+   "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "result_lines": [
+   "RED DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125: pytest-B: 2 finding(s)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 395940
+ },
+ "after": {
+  "utc": "2026-11-25T04:31:52Z",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "workflow_pins_after": {
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.zip",
+ "archive_sha256": "61eb7afed541c2407539e47ca89440ace8b43b85702ce26c2cb916c7323ff891",
+ "exit": 1
+}

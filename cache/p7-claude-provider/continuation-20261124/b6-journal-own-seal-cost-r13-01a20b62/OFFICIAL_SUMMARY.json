@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+ "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required"
+ ],
+ "started_utc": "2026-11-25T04:30:11.095884+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 95.5,
+   "tail": "{\"files\": 2870, \"directories\": 213, \"skipped\": 0}",
+   "files": 2870,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required",
+      "kind": "failed",
+      "fingerprint": "918c49355dd7f6d99bad17d9fa5a427c2f866950cecf3c776bafba545f339a63",
+      "lines": [
+       "E   assert 3 == 1"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

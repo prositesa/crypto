@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+ "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+  "--",
+  "tests/unit/brain/test_journal_own_seal_cost_r13.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T04:29:59Z",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+ },
+ "after": {
+  "utc": "2026-11-25T04:31:51Z",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "tree": "cc3749ee8edd9e355b07c6f9e1a230d67993d42b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2869,
+  "tracked_index_sha256": "91d2fe1a3a36541225759103c0875ddfdd7320b480847969fb33f536ff4371eb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 395940
+}

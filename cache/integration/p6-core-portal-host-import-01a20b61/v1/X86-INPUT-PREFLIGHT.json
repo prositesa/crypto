@@ -1,0 +1,21 @@
+{
+  "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "selectors": [
+    "tests/unit/service/test_server.py",
+    "tests/unit/dash/test_http_market_stream.py",
+    "tests/unit/service/test_trade_portal_native_controls.py",
+    "tests/unit/service/test_default_ca_native_controls.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py",
+    "tests/unit/scaffold/test_default_ca_library_copy.py"
+  ],
+  "reason": "Actual helper import location changed in original Core/Portal native dependency; current original six-module component interface regression once, no old receipt relabel.",
+  "before_130_receipt_archive": "2672a17857488b3d946c1a063c023a57cef7a862ff8b8cf8f7c5359346e7ff72",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_trade_portal_control.py"
+  ],
+  "unchanged_previous_workflow_lifetime_controls": "c9cf8a2047e3bea2db64f50704828e1824bbeb3b295d4180bcf2020292804fb7",
+  "full_qualifying_B_A_or_phase": false
+}

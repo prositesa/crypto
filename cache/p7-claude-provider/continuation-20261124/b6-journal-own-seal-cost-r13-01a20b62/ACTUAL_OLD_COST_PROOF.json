@@ -1,0 +1,97 @@
+{
+  "label": "DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+  "head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "target": "x86",
+  "diagnostic_only": true,
+  "one_actual_linux_leg": true,
+  "raw_first_launcher_refusal_preserved": true,
+  "original_gate_exit": 1,
+  "result": "OLD_SOURCE_COST_RED_CONFIRMED_AFTER_REAL_DURABLE_AND_RECOVERY_CHECKS",
+  "actual_first_append_completed_read_entry_calls": 3,
+  "proposed_required_boundary_calls": 1,
+  "observed_candidate_runtime": false,
+  "pytest_outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "pytest_seconds": 0.65,
+  "official_step_seconds": 2.3,
+  "failure_id": "tests/unit/brain/test_journal_own_seal_cost_r13.py::test_native_append_recovers_before_one_boundary_parser_call_is_required",
+  "failure_lines": [
+    "E   assert 3 == 1"
+  ],
+  "failed_source_line": 77,
+  "all_preceding_behavior_assertions_reached_and_passed": true,
+  "external_corrupt_persisted_byte_refusal_case": "PASS; actual damaged bytes preserved and native directory flock reacquired after failed original open",
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "workflow_pins_held": true,
+  "official_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.zip",
+  "official_archive_sha256": "61eb7afed541c2407539e47ca89440ace8b43b85702ce26c2cb916c7323ff891",
+  "archive_members": [
+    {
+      "path": "workflow/launcher.py",
+      "bytes": 8610,
+      "sha256": "f24df186289ef5623138404f3623429f8e4501f95f2027a9667075e261cbca7f"
+    },
+    {
+      "path": "workflow/source.json",
+      "bytes": 5966,
+      "sha256": "6df7cbd4d449540a8e47760321ca25d9e6968ddf142488364c7c3dcf28ffcd4c"
+    },
+    {
+      "path": "linux-gate/receipt.json",
+      "bytes": 1278,
+      "sha256": "fe9cc9ed67a97b949df3e965613ce636985c5d5afa771a86406fed50ea8bb895"
+    },
+    {
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 2196,
+      "sha256": "cfbb429f2b35f755622e7cd4521341eba0e0605f45b429e4cac91ddc1ffd3044"
+    },
+    {
+      "path": "linux-gate/run-0001/summary.json",
+      "bytes": 1330,
+      "sha256": "732fab3dd7acb1c50d819da0f59a021d6045febb88cc4e0aecbf2f1403c2ce6e"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.json",
+      "bytes": 1278,
+      "sha256": "fe9cc9ed67a97b949df3e965613ce636985c5d5afa771a86406fed50ea8bb895"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "receipts/DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125.stdout.txt",
+      "bytes": 2443,
+      "sha256": "d000dfeda5e86601f83df1455826c71b36df9a9fc329d0ee06b149178a99b199"
+    }
+  ],
+  "CRC_valid": true,
+  "original_receipt_archive_byte_equal": true,
+  "workflow_source_archive_byte_equal": true,
+  "official_archive_each_source_byte_check": "q.archive_logs original source implementation; its successful return precedes original q.cleanup; source/receipt byte rechecked here",
+  "owned_frozen_absent": true,
+  "owned_label_container_query": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P7-JOURNAL-OWNSEAL-5AE7A1F-B-20261125",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "absent": true
+  },
+  "time_gain": "UNMEASURED; no candidate/unprofiled paired run",
+  "mutation": "NOT_RUN_NOT_PREPARED_UNTIL_LEASE",
+  "product_scope": "P6-owned; CACHE proposal only, no tracked production change",
+  "qualification_or_phase_claim": false
+}

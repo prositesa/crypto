@@ -2702,3 +2702,8 @@ Measured consume/history work rereads identical raw outbox bodies; strict parse/
 ### P5-REOPEN-CONSTRUCTOR-AND-ACK-TERMINAL-SEPARATION-20261125
 
 The new reached failures were fresh-only settings_at.mkdir on existing files and an initial durable ACK mistaken for final IOC outcome. Retain actual Settings and reopen the same original Store files outside asyncio after physical cleanup; prove Core/PAPER path+device+inode and preserve all old recovery assertions. The correct original IOC acceptance explicitly observes initial ACK, then waits only on installed readonly records while the existing public-market lifecycle drives exact same-order EXPIRED with zero fills before the unchanged first deadline, followed by original same-file financial/machine restart equality. No fresh reseed, private advance, invented terminal or renewed horizon. Original92planner GREEN and RED3 remain immutable.
+
+
+### P5-WHOLE-TRACKED-SCOPE-INCLUDES-DEPLOY-20261125
+
+The late-main integration helper checked only src/tests/scripts and described two new tests, overlooking two deploy/router product files and an AGENTS clarification. Independent review caught the actual five-path whole tracked delta before certification; no source bytes were missing from the real merge. Preserve the original incomplete census and replace its state pointer with exact all-five hashes plus the inherited owner C0/all-four qualification/verified PR224 merge association. The diagnostic prepare helper now mechanically compares ALL tracked non-doc changes with the explicit declared source/test/other set and checks whole tracked successor equivalence, so deploy/config/instruction changes cannot silently escape its source identity. Do not rerun unchanged reviewed upstream code to repair metadata.

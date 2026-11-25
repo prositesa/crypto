@@ -556,14 +556,16 @@ def test_genuine_receiver_owned_read_lifetime(  # noqa: PLR0915 -- Keep one actu
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, withdrawal: str
 ) -> None:
     """Real revocation retains physical custody and retires the captured map once."""
+    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
 
     async def scenario() -> None:  # noqa: PLR0915 -- One actual issued-loan lifetime, including failure/retirement observations.
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             system_cases._actual_setting_chain(active, initial_inputs) as actual,
+            system_cases._live_setting_peer(actual),
         ):
-            deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
-            report = await actual.engine.submit(actual.original.intent, deadline_ns=deadline)
+            await primary_cases._prepare_original_primary_for_source_error(actual)
+            report, deadline = await primary_cases._submit_primary_after_setting_as_production(actual)
             assert report.status is ExecStatus.RECORDED, (report.status, report.code)
             assert report.order_state is OrderState.ACKED
             dispatch = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)

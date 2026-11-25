@@ -62,6 +62,17 @@ def _identity(pid: int, clock: SystemClock) -> dict[str, object] | None:
     }
 
 
+def _raise_observation_failures(failures: list[BaseException], label: str) -> None:
+    if not failures:
+        return
+    primary, *secondary = failures
+    if secondary:
+        if primary.__cause__ is not None:
+            secondary.insert(0, primary.__cause__)
+        raise primary from BaseExceptionGroup(label, secondary)
+    raise primary
+
+
 class RootProcessObservation:
     """Forward only the original helper calls; retain real process/pidfd facts."""
 
@@ -139,14 +150,15 @@ class RootProcessObservation:
             if descriptor >= 0:
                 try:
                     os.close(descriptor)
-                except OSError as error:
+                except BaseException as error:  # noqa: BLE001 -- Retire both owned descriptors independently.
                     failures.append(error)
         self.closed = not failures
         if failures:
-            cleanup = BaseExceptionGroup("process observer descriptor retirement", failures)
             if primary is not None:
-                raise primary from cleanup
-            raise cleanup
+                _raise_observation_failures(
+                    [primary, *failures], "process observer descriptor retirement"
+                )
+            raise BaseExceptionGroup("process observer descriptor retirement", failures)
 
     def _monitor(
         self, child: helper._Child, connection: socket.socket, clock: helper.ClockPort
@@ -156,6 +168,7 @@ class RootProcessObservation:
         assert self.leader is not None
         assert self.leader["uid"] == [1101] * 4
         descriptor = -1
+        failures: list[BaseException] = []
         try:
             descriptor = os.pidfd_open(child.pid, 0)
             self.leader_ready = bool(select.select([descriptor], [], [], 0)[0])
@@ -165,9 +178,15 @@ class RootProcessObservation:
             assert again is not None
             assert again["start_ticks"] == self.leader["start_ticks"]
             self.leader_fd, descriptor = descriptor, -1
+        except BaseException as error:  # noqa: BLE001 -- Preserve observation before temporary-FD retirement.
+            failures.append(error)
         finally:
             if descriptor >= 0:
-                os.close(descriptor)
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Keep cleanup as secondary debt.
+                    failures.append(error)
+        _raise_observation_failures(failures, "leader observer acquisition and retirement")
         value = self.monitor(child, connection, clock)
         self.leader_exit = {
             "reason": value.reason,
@@ -179,12 +198,18 @@ class RootProcessObservation:
 
     def _kill_group(self, pid: int, kind: signal.Signals) -> None:
         before: dict[str, object] | None = None
-        started = self.clock.monotonic_ns()
+        started = 0
+        failures: list[BaseException] = []
         try:
+            started = self.clock.monotonic_ns()
             before = _identity(pid, self.clock)
-        finally:
-            # Observation refusal cannot bypass the original TERM/KILL operation.
+        except BaseException as error:  # noqa: BLE001 -- Observation cannot bypass the original operation.
+            failures.append(error)
+        try:
             self.kill_group(pid, kind)
+        except BaseException as error:  # noqa: BLE001 -- Keep the first error and every later owner error.
+            failures.append(error)
+        _raise_observation_failures(failures, "group signal observation and original call")
         completed = self.clock.monotonic_ns()
         self.signals.append(
             {
@@ -213,6 +238,7 @@ class RootProcessObservation:
         assert observed["parent_pid"] == os.getpid()
         assert observed["pid"] == observed["pgid"] == observed["sid"]
         descriptor = -1
+        failures: list[BaseException] = []
         try:
             descriptor = os.pidfd_open(pid, 0)
             self.orphan_ready = bool(select.select([descriptor], [], [], 0)[0])
@@ -221,20 +247,32 @@ class RootProcessObservation:
             assert again is not None
             assert again["start_ticks"] == birth
             self.orphan, self.orphan_fd, descriptor = observed, descriptor, -1
+        except BaseException as error:  # noqa: BLE001 -- Preserve observation before temporary-FD retirement.
+            failures.append(error)
         finally:
             if descriptor >= 0:
-                os.close(descriptor)
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Keep cleanup as secondary debt.
+                    failures.append(error)
+        _raise_observation_failures(failures, "orphan observer acquisition and retirement")
 
     def _sweep(self, uid: int, clock: helper.ClockPort) -> None:
         if self.cell != GRANDCHILD or self.leader_exit is None:
             self.sweep(uid, clock)
             return
-        started = self.clock.monotonic_ns()
+        started = 0
+        failures: list[BaseException] = []
         try:
+            started = self.clock.monotonic_ns()
             self._capture_orphan(uid)
-        finally:
-            # Even failed observer construction must retain actual owned cleanup.
+        except BaseException as error:  # noqa: BLE001 -- Capture refusal cannot bypass original cleanup.
+            failures.append(error)
+        try:
             self.sweep(uid, clock)
+        except BaseException as error:  # noqa: BLE001 -- Retain failed capture and failed cleanup together.
+            failures.append(error)
+        _raise_observation_failures(failures, "orphan capture and original sweep")
         assert self.orphan is not None
         after = _identity(cast("int", self.orphan["pid"]), self.clock)
         assert after is None
@@ -253,21 +291,26 @@ class RootProcessObservation:
 
     def _reap_call(self, uid: int, producer: str, original: Callable[[int], None]) -> None:
         before = None
-        started = self.clock.monotonic_ns()
+        started = 0
+        failures: list[BaseException] = []
         try:
-            try:
-                before = (
-                    None
-                    if self.orphan is None
-                    else _identity(cast("int", self.orphan["pid"]), self.clock)
-                )
-                if before is not None:
-                    assert self.orphan is not None
-                    assert before["start_ticks"] == self.orphan["start_ticks"]
-                    assert before["uid"] == [1101] * 4
-            finally:
-                original(uid)
-        finally:
+            started = self.clock.monotonic_ns()
+            before = (
+                None
+                if self.orphan is None
+                else _identity(cast("int", self.orphan["pid"]), self.clock)
+            )
+            if before is not None:
+                assert self.orphan is not None
+                assert before["start_ticks"] == self.orphan["start_ticks"]
+                assert before["uid"] == [1101] * 4
+        except BaseException as error:  # noqa: BLE001 -- Original reap remains mandatory after observation refusal.
+            failures.append(error)
+        try:
+            original(uid)
+        except BaseException as error:  # noqa: BLE001 -- Preserve the original owner error before later observations.
+            failures.append(error)
+        try:
             if before is not None and self.orphan is not None:
                 after = _identity(cast("int", self.orphan["pid"]), self.clock)
                 if after is None:
@@ -283,13 +326,23 @@ class RootProcessObservation:
                         "wait_status": None,
                         "wait_status_observation": "NOT_RETURNED_BY_ORIGINAL_REAP_API",
                     }
+        except BaseException as error:  # noqa: BLE001 -- Post-reap observation must not replace prior owner failure.
+            failures.append(error)
+        _raise_observation_failures(failures, "original reap and surrounding observations")
 
     def _signal_orphan(self, pid: int, uid: int, started: int, kind: signal.Signals) -> bool:
         before = 0
+        result = False
+        failures: list[BaseException] = []
         try:
             before = self.clock.monotonic_ns()
-        finally:
+        except BaseException as error:  # noqa: BLE001 -- Time observation cannot bypass the original signal.
+            failures.append(error)
+        try:
             result = self.signal_orphan(pid, uid, started, kind)
+        except BaseException as error:  # noqa: BLE001 -- Keep earlier observation and original signal failures.
+            failures.append(error)
+        _raise_observation_failures(failures, "orphan signal time and original call")
         after = self.clock.monotonic_ns()
         if self.orphan is not None:
             self.orphan_signals.append(

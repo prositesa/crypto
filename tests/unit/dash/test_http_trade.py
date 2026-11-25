@@ -230,9 +230,10 @@ async def _wire_scenario(
         security = None
         try:
             listener.setblocking(False)  # noqa: FBT003 -- Native socket API requires a positional flag.
-            listener.bind(("127.0.0.1", 0))
+            listener.bind(("127.0.0.1", native.PORT))
             listener.listen(16)
             port = listener.getsockname()[1]
+            assert 1024 <= port <= 49_151
             origin = f"https://127.0.0.1:{port}"
             policy = PortalRequestPolicy(f"127.0.0.1:{port}", ("127.0.0.1",))
             security = PortalSecurity(value.custody, policy)

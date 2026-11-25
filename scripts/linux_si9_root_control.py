@@ -5130,7 +5130,7 @@ B6_SCENARIOS = (
 B6_PREFIXES = ("/run/brain", "/data/bin", "/home/ai")
 B6_UIDS = frozenset({1000, 1001, 1101, 1120, 1131})
 B6_FIXTURE = "tests/unit/deploy/test_brain_spawn_helper.py"
-B6_FIXTURE_SHA256 = "3c29d843d83d5e1c83fd9e933c2c21f139e863c0f77c17ea811b8e5834d19a66"
+B6_FIXTURE_SHA256 = "cd14514e396145e8da323666e0fc15489ab783cd0629baef3a5f73cc6861f409"
 B6_WHEELS = {
     "annotated_types-0.8.0-py3-none-any.whl": (
         "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"

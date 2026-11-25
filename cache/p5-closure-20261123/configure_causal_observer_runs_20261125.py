@@ -20,6 +20,7 @@ BASE, union_area, directory_prefix, label_prefix = {
     '--protection-job-scope': ('a3b670eee484d97024a89e825953a0ad656b950a', 'protection-job-scope-20261125', 'p5-protection-job-runs-', 'DIAG-P5-JOB-'),
     '--setting-models': ('f808ca3d8984d5fab41b70da134597673d59ca99', 'setting-model-data-20261125', 'p5-setting-model-runs-', 'DIAG-P5-MODEL-'),
     '--dispatch-intake': ('92fe26c4712fddadec53fa39c6fccc98709b3ce5', 'dispatch-intake-data-20261125', 'p5-dispatch-intake-runs-', 'DIAG-P5-DISPATCH-'),
+    '--physical-observer': ('526c0c6748faaeadd15f01533ee0355ecf78a90c', 'physical-observer-coverage-20261125', 'p5-physical-observer-runs-', 'DIAG-P5-PHYSICAL-'),
 }[mode]
 spec = importlib.util.spec_from_file_location('causal_config_git', R / '.cache/p5-closure-20261123/checked_git_evidence.py')
 g = importlib.util.module_from_spec(spec)
@@ -38,13 +39,20 @@ for row in proof['paths']:
 pg = json.loads(PG.read_text())
 assert pg['head'] == HEAD and pg['exit'] == 0
 assert json.loads((PG.parent / 'cleanup.json').read_text())['removed']
-review_path = R / '.cache/p5-closure-20261123/review/p5-financial-8314.json'
+review_path = Path(proof['direct_review_path']) if mode == '--physical-observer' else R / '.cache/p5-closure-20261123/review/p5-financial-8314.json'
 raw = review_path.read_bytes()
 review = json.loads(raw)
-assert review['head'] == HEAD and review['status'] == 'CLOSED0_SOURCE_REVIEW_ONLY'
+assert review['head'] == HEAD
+if mode == '--physical-observer':
+    assert review['status'] == 'ROOT_DIRECT_SMALL_TEST_REVIEW'
+    assert review['independent_product_head'] == BASE
+    assert review['independent_final_batch_review'] == 'OPEN_REQUIRED_BEFORE_MERGE'
+    assert not g.git(R, 'diff', '--name-only', BASE, HEAD, '--', '.', ':(exclude)docs/**', ':(exclude)tests/**')
+else:
+    assert review['status'] == 'CLOSED0_SOURCE_REVIEW_ONLY'
 assert review['combined_source_review_complete'] and not review['findings']
 digest = hashlib.sha256(raw).hexdigest()
-name = 'p5-financial-8314.closed-' + HEAD[:8] + '-' + digest[:8] + '.json'
+name = review_path.stem + '.closed-' + HEAD[:8] + '-' + digest[:8] + '.json'
 for root in (R, C):
     target = root / '.cache/p5-closure-20261123/review' / name
     assert not target.exists() or target.read_bytes() == raw
@@ -68,7 +76,7 @@ for suffix, target, nodes in (
     ('B', 'x86', None),
     ('NB', 'test3', None),
 ):
-    if mode == '--protection-job-scope' and suffix == 'NEW4':
+    if mode in ('--protection-job-scope', '--physical-observer') and suffix == 'NEW4':
         continue  # No primary-source scenario calls the four protection callbacks.
     label = label_prefix + HEAD[:6] + '-' + suffix
     value = dict(config, label=label, target=target)

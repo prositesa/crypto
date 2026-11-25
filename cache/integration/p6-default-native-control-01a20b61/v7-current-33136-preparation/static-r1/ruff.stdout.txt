@@ -1,0 +1,34 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable
+  --> .cache\integration\p6-default-native-control-01a20b61\v7-current-33136-preparation\component_ready.py:90:22
+   |
+88 |     changed = _git(source, "diff", "--name-only", BASE, HEAD).decode().splitlines()
+89 |     _require(
+90 |         len(rows) == 7 and {name for name in changed if not name.startswith("docs/")} == paths,
+   |                      ^
+91 |         "Actual source changed outside reviewed seven-path delta",
+92 |     )
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `174` with a constant variable
+   --> .cache\integration\p6-default-native-control-01a20b61\v7-current-33136-preparation\component_ready.py:183:38
+    |
+181 |         proof["status"] == "BUILD174_AND_MANIFEST_CLOSURE343_GIT_METADATA_HELD_NO_REBUILD"
+182 |         and proof["head"] == HEAD
+183 |         and proof["build_inputs"] == 174
+    |                                      ^^^
+184 |         and proof["manifest_closure"] == 343
+185 |         and proof["wheel_sha256"]
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `343` with a constant variable
+   --> .cache\integration\p6-default-native-control-01a20b61\v7-current-33136-preparation\component_ready.py:184:42
+    |
+182 |         and proof["head"] == HEAD
+183 |         and proof["build_inputs"] == 174
+184 |         and proof["manifest_closure"] == 343
+    |                                          ^^^
+185 |         and proof["wheel_sha256"]
+186 |         == "67f54f2ae9f1de191e3022801ac14638cc160de23a8b4c97fbf702edc3281647",
+    |
+
+Found 3 errors.

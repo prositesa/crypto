@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CORE-PORTAL-CURRENT-33136-X86-B-20261125",
+ "label": "DIAG-P6-CORE-PORTAL-CURRENT-33136-X86-B-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-CORE-PORTAL-CURRENT-33136-X86-B-20261125",
+  "--",
+  "tests/unit/service/test_trade_portal_native_controls.py",
+  "tests/unit/service/test_default_ca_native_controls.py",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T06:07:10Z",
+  "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+  "tree": "292de71536c85f332f1b88c7d5e15da266fb5fc1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2889,
+  "tracked_index_sha256": "c91eefd7b7cc87d4f198f6c1cb9ce499ce10a1c87bfbd7f2ef79f895eac7e0ae"
+ },
+ "after": {
+  "utc": "2026-11-25T06:09:19Z",
+  "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+  "tree": "292de71536c85f332f1b88c7d5e15da266fb5fc1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2889,
+  "tracked_index_sha256": "c91eefd7b7cc87d4f198f6c1cb9ce499ce10a1c87bfbd7f2ef79f895eac7e0ae"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-CORE-PORTAL-CURRENT-33136-X86-B-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 221484
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PHYSICAL-ccbbcf-B",
+ "label": "DIAG-P5-PHYSICAL-ccbbcf-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-PHYSICAL-ccbbcf-B",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-25T06:14:22Z",
+  "head": "ccbbcf527bf7faf95067929e08065534214b885a",
+  "tree": "8acf6150b3b3b1c396145379cc4455d002681805",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "52ac1e885475a322af2ae0f62d599c04b82e2ca2eb626a557d412d2d375246b5"
+ },
+ "after": {
+  "utc": "2026-11-25T06:16:17Z",
+  "head": "ccbbcf527bf7faf95067929e08065534214b885a",
+  "tree": "8acf6150b3b3b1c396145379cc4455d002681805",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2699,
+  "tracked_index_sha256": "52ac1e885475a322af2ae0f62d599c04b82e2ca2eb626a557d412d2d375246b5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-PHYSICAL-ccbbcf-B: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 614012
+}

@@ -1,0 +1,43 @@
+diff --git a/tests/unit/service/test_native_paper_fill_protection.py b/tests/unit/service/test_native_paper_fill_protection.py
+index 121c228f56..57de00bc88 100644
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -1242,6 +1242,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
+         "outer_deadline_ns": None,
+         "first_fill_ns": None,
+         "physical_calls": [],
++        "physical_call_cap": 32,
+         "physical_drops": 0,
+         "scope_serial": 0,
+         "decoder_sample_drops": dict.fromkeys(
+@@ -1294,7 +1295,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
+                     if name != "performance" and not name.startswith("_")
+                 }
+                 | {"performance": _cost_snapshot(physical)}
+-                for physical in prelude["physical_calls"][:4]
++                for physical in prelude["physical_calls"][: prelude["physical_call_cap"]]
+             ],
+             retirement_tasks=retirement_snapshot(),
+         )
+@@ -1445,7 +1446,7 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
+         if not prelude_scope.get() or runtime is None or owner is not runtime._writer:
+             return await writer_run(owner, operation)
+         physicals = prelude["physical_calls"]
+-        if len(physicals) == 4:
++        if len(physicals) == prelude["physical_call_cap"]:
+             prelude["physical_drops"] += 1
+             return await writer_run(owner, operation)
+         prelude["scope_serial"] += 1
+@@ -1594,7 +1595,11 @@ def protection_cause(  # noqa: C901, PLR0915 -- One bounded temporary install/te
+         (source_module, "retire_stage", "retire_stage"),
+     ):
+         monkeypatch.setattr(target, method, prelude_async_wrapper(label, getattr(target, method)))
+-    for method in ("_read_native_protection_origin", "_read_native_protection_checkpoint"):
++    for method in (
++        "_read_native_protection_origin",
++        "_read_native_protection_checkpoint",
++        "_publish_native_protection_checkpoint",
++    ):
+         monkeypatch.setattr(
+             paper_repository_module.PaperRepository,
+             method,

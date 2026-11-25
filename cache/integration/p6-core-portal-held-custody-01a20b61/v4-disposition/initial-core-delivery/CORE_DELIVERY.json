@@ -1,0 +1,30 @@
+{
+  "status": "CACHE_CORE_FINAL_FOR_COMBINED_LINUX_MECHANICS_AND_SAME_REVIEW",
+  "files": {
+    "native_prefix_retirement.py": "adf93f58a4650ce2ad239542b57d061da94839d031ffe72472932e980c844a5b",
+    "core_selfcheck.py": "b0a72ee001f3292c2ae70ef0e39f86f89b2451090db48b14ed66ebb4c253354a"
+  },
+  "static_report": "CORE_STATIC.json",
+  "static_report_sha256": "0697432ad00dfec6fee6a34f3297275d1a164db7693b034d25ee4706b37dff1f",
+  "static": "AST2/Ruff2/format2/normal_strict_Mypy2_GREEN",
+  "api": "FixedResources(held_parents, initial_public_facts, *, guard)",
+  "held_parent_keys_exact": ["/", "/run", "/data"],
+  "methods": ["preflight", "recheck_legacy_entries", "retire_prefix", "restore_data", "verify_final", "close"],
+  "parent_fd_ownership": "Core duplicates caller descriptors and closes only its own duplicates once. close(primary) returns None on clean closure; secondary close errors preserve the primary and its existing cause while attempting every independent owned FD.",
+  "effects_scope": "Only exact five born prefixes. No uncertainty marker or namespace staging/deletion by this core.",
+  "traversal": "Metadata-only original retirement contracts: no-follow directory opens, no cross-device children, allowed real UIDs, regular/socket single-link leaves, complete preflight, FD/named identity before deletion, fsync. No descendant chown or chmod.",
+  "source_reuse": "Original canonical JSON, public stat record and exact six-field entry row ASTs match failed-source linux_trade_portal_data.py. Original payload-hashing _OwnedPrefix._walk/remove is not used.",
+  "data_restore": "Same held DATA inode only, after five absent and legacy count/hash/xattr names rechecked. Fixed adapter requires original1000:1000/0750 and initial measured0:0/0755. Exact fchmod/fchown only; no ctime massage, payload access or legacy traversal.",
+  "guard_boundary": "Coordinator guard at preflight, each prefix, DATA restore and final verification. Local FD/path guards run at each destructive entry operation. No expensive full global census for every file.",
+  "native_requirements_owned_by_coordinator": "Existing lock, actual fresh Root/DAC/CHOWN/FOWNER, same boot/namespaces, original dead PID/birth, actor/group/session absence, source/archive and exact original records. No added capabilities or fake successful CLEAN census.",
+  "mechanics": {
+    "declared": 16,
+    "runtime": "UNRUN; courier owns one combined original frozen Linux run",
+    "native_authority_or_Root_profile_called": false,
+    "scope": "Real own-UID temp filesystem/FD controls including nested regular/socket retirement, sibling preservation, symlink/hardlink/FIFO/foreign UID/birth replacement/changed-plan refusals, legacy metadata-only preservation, same-FD restoration/partial failure and primary/prior-cause close behavior.",
+    "device_control_limit": "Wrong-recorded-device refusal is tested; no actual descendant cross-mount execution is claimed."
+  },
+  "tracked_source_edits_or_SSH_or_native_effects": false,
+  "underlying_previous_native_cleanup_cause": "UNKNOWN",
+  "writer": "FINAL; no further core/test edits until an actual Linux failure or SAME review finding requests them"
+}

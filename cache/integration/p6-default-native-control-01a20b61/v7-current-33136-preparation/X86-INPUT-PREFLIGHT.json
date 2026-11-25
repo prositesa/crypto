@@ -1,0 +1,13 @@
+{
+  "source_head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+  "label": "DIAG-P6-CORE-PORTAL-CURRENT-33136-X86-B-20261125",
+  "selectors": [
+    "tests/unit/service/test_trade_portal_native_controls.py",
+    "tests/unit/service/test_default_ca_native_controls.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "why_changed": "Current Graph/default fixtures, private once-init entry and helper fixture pin changed from664; ordinary I/O/FD/helper registry regression is affected. Known architecture/hardening scope is not qualified here.",
+  "unchanged_library_copy": "test_default_ca_library_copy reads only ROLE_LIBRARY_MODES and NativeDefaultLayout.create AST; both inputs/test unchanged; old2 controls retained without replay",
+  "retained_separate_evidence": "old server/http not relabelled current; currentDevice6/journal43/A1s retained, not replayed; no native permission",
+  "native_prepared_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\PREP-P6-CORE-PORTAL-33136-V7-20261125"
+}

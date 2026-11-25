@@ -1,0 +1,78 @@
+{
+  "status": "GREEN",
+  "files": {
+    "native_prefix_retirement.py": "adf93f58a4650ce2ad239542b57d061da94839d031ffe72472932e980c844a5b",
+    "core_selfcheck.py": "b0a72ee001f3292c2ae70ef0e39f86f89b2451090db48b14ed66ebb4c253354a"
+  },
+  "AST2": "GREEN",
+  "original_canonical_and_stat_record_AST_exact": true,
+  "original_inventory_six_field_row_AST_exact": true,
+  "all_os_open_calls_directory_only_no_payload_or_symlink_target_reads": true,
+  "no_ctime_massage_or_capability_addition": true,
+  "controls_declared": [
+    "test_nested_regular_socket_retirement_preserves_unowned_sibling",
+    "test_symlink_refuses_without_following_or_deleting_any_entry",
+    "test_second_hardlink_refuses_before_removal",
+    "test_fifo_refuses_without_opening_or_blocking",
+    "test_real_uid_not_in_allowed_set_refuses",
+    "test_wrong_recorded_device_refuses_before_opening_tree",
+    "test_named_root_replacement_refuses_both_trees",
+    "test_added_entry_does_not_get_adopted_after_failed_recheck",
+    "test_changed_file_metadata_refuses_without_payload_read",
+    "test_legacy_inventory_never_traverses_unowned_entries",
+    "test_same_fd_data_restore_preserves_legacy_payloads_and_inode",
+    "test_legacy_metadata_change_refuses_before_restore_effect",
+    "test_named_data_replacement_prevents_held_inode_mutation",
+    "test_partial_restore_error_stays_visible_without_reset",
+    "test_excluded_owned_name_cannot_hide_replaced_inode",
+    "test_independent_real_fd_closes_keep_primary_and_existing_cause"
+  ],
+  "source2_held": true,
+  "checks": [
+    {
+      "name": "ruff-core2",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format-core2",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "normal-strict-Mypy-core2",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\.mypy-core-normal-static",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\native_prefix_retirement.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v4-disposition\\core_selfcheck.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "runtime_or_Linux_tests_or_native_SSH": false,
+  "test_style": "stdlib unittest for direct standalone workflow run; PT009/PT027/T201 are documented style exceptions, not a product/gate or type waiver"
+}

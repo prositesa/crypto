@@ -1,0 +1,1398 @@
+{
+  "status": "BUILD174_AND_MANIFEST_CLOSURE343_GIT_METADATA_HELD_NO_REBUILD",
+  "head": "33136aab3f86001f19f55d2a451760b37acb85ef",
+  "build_inputs": 174,
+  "manifest_closure": 343,
+  "matched_unique_rows": 346,
+  "source_inventory_sha256": "cebe8654790178f311be595fc49dde23bc784f6e0528b0795b120fd145348c2c",
+  "original_build_source": "5f0516f2bd49c1e775f061e79847f0d28a5b5899",
+  "wheel_sha256": "67f54f2ae9f1de191e3022801ac14638cc160de23a8b4c97fbf702edc3281647",
+  "original_receipt_not_relabelled": true,
+  "new_build_or_wheel_read_or_protected_source_content_read": false,
+  "rows": {
+    "deploy/router/release_manifest.py": {
+      "mode": "100644",
+      "git_blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8"
+    },
+    "deps/locks/safebox.lock": {
+      "mode": "100644",
+      "git_blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa"
+    },
+    "scripts/deploy/build_image_context.py": {
+      "mode": "100644",
+      "git_blob": "0971078853213935bb61ddbf2921ae36003ceec3"
+    },
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "mode": "100644",
+      "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25"
+    },
+    "src/trader_safebox/__init__.py": {
+      "mode": "100644",
+      "git_blob": "b2e1953b1ccda9b524fb754713fe8ea75c67f028"
+    },
+    "src/trader_safebox/approve/__init__.py": {
+      "mode": "100644",
+      "git_blob": "5b1cc78c79bc89fa8e18350c78fab4d7e2e5dffe"
+    },
+    "src/trader_safebox/approve/fingerprints.py": {
+      "mode": "100644",
+      "git_blob": "294541df020a2cc35aa3c4490e884769b7b49d21"
+    },
+    "src/trader_safebox/approve/keys.py": {
+      "mode": "100644",
+      "git_blob": "c58efc8f7626985aa29d0eaf86d2142fa77f8a02"
+    },
+    "src/trader_safebox/approve/pairing.py": {
+      "mode": "100644",
+      "git_blob": "9106d7025f7bce3ef8036c6b8013fc1e395b8646"
+    },
+    "src/trader_safebox/approve/phrase.py": {
+      "mode": "100644",
+      "git_blob": "d0ce577ca228d219940a1a17cbfb7b14fcbd4a7f"
+    },
+    "src/trader_safebox/approve/static/__init__.py": {
+      "mode": "100644",
+      "git_blob": "4971f0973d054cc4b93851872e6dd783cf39bf76"
+    },
+    "src/trader_safebox/approve/static/app.css": {
+      "mode": "100644",
+      "git_blob": "0be4c102fbe2f102463a1d959a12a4b4be87cebc"
+    },
+    "src/trader_safebox/approve/static/app.js": {
+      "mode": "100644",
+      "git_blob": "daa2e5b918f06e6039ac5f0b7cddaf7245868c5c"
+    },
+    "src/trader_safebox/approve/static/index.html": {
+      "mode": "100644",
+      "git_blob": "bb84d68827dd858382249ac8d2e8ae5855a3b35d"
+    },
+    "src/trader_safebox/approve/static/pair.html": {
+      "mode": "100644",
+      "git_blob": "b74bbbeab534ea530d11bb49286f7d2c04ff534c"
+    },
+    "src/trader_safebox/approve/views.py": {
+      "mode": "100644",
+      "git_blob": "8d4554d193c913c4ce2898578c08c12959c730e3"
+    },
+    "src/trader_safebox/approve/web.py": {
+      "mode": "100644",
+      "git_blob": "5eb2a6eea1726989318973233174717ba895c592"
+    },
+    "src/trader_safebox/attestd/__init__.py": {
+      "mode": "100644",
+      "git_blob": "78530de8904fb33c4d487e2011e77f0eca06a452"
+    },
+    "src/trader_safebox/attestd/__main__.py": {
+      "mode": "100644",
+      "git_blob": "25b78e51e62fb7aac975e7f4026397588c149914"
+    },
+    "src/trader_safebox/attestd/account_core_rpc.py": {
+      "mode": "100644",
+      "git_blob": "7f5eec8762418a7ac2cbbcb83f892ffdc4e49fa4"
+    },
+    "src/trader_safebox/attestd/account_execution.py": {
+      "mode": "100644",
+      "git_blob": "e5080435f8b8c9f21971f7cba0ce15b9225a8f26"
+    },
+    "src/trader_safebox/attestd/account_protocol.py": {
+      "mode": "100644",
+      "git_blob": "b28d90418d1b2639c26a5f6094ab5d4f2e65247d"
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "mode": "100644",
+      "git_blob": "f1c8a32e659269779d6dacc88df705d00672368b"
+    },
+    "src/trader_safebox/attestd/answer.py": {
+      "mode": "100644",
+      "git_blob": "5aa9572e3b38783f36819163137f2090bb93c7f6"
+    },
+    "src/trader_safebox/attestd/call_fault_execution.py": {
+      "mode": "100644",
+      "git_blob": "33e07c9a14760615a61715ad88afd28e28c03307"
+    },
+    "src/trader_safebox/attestd/confirmed_slot.py": {
+      "mode": "100644",
+      "git_blob": "e55799b6209d4a334502255449a3b7a8752aae3a"
+    },
+    "src/trader_safebox/attestd/data/__init__.py": {
+      "mode": "100644",
+      "git_blob": "d866a2474af2dbc0328065ea7ffca90259387a98"
+    },
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "mode": "100644",
+      "git_blob": "9438e478a067846064c78ef454d93e6cf002ff93"
+    },
+    "src/trader_safebox/attestd/drain.py": {
+      "mode": "100644",
+      "git_blob": "b7c492783ae4901fa04fa0a67ec1725debf01e2f"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "mode": "100644",
+      "git_blob": "94dad557949a769ccdb374aff8bd67cd8175b702"
+    },
+    "src/trader_safebox/attestd/export.py": {
+      "mode": "100644",
+      "git_blob": "90f3b1bad353a056f5881f9e74e33eb768dfaf74"
+    },
+    "src/trader_safebox/attestd/export_owner.py": {
+      "mode": "100644",
+      "git_blob": "d52f2ad33078016190d9b6e0e20823686a0e40a5"
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "mode": "100644",
+      "git_blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+    },
+    "src/trader_safebox/attestd/identity.py": {
+      "mode": "100644",
+      "git_blob": "6022294daaa8ed9ec9725f30755163e31dc67d1a"
+    },
+    "src/trader_safebox/attestd/live_watch.py": {
+      "mode": "100644",
+      "git_blob": "bb584c28b036682d24d3b53fa3dcb516ef7eab30"
+    },
+    "src/trader_safebox/attestd/output.py": {
+      "mode": "100644",
+      "git_blob": "a80e39dcae9b283dd0b8d82cbb8df043b577ef0c"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "mode": "100644",
+      "git_blob": "68cca5d944e39c7ea008e67896104e4fca7cd119"
+    },
+    "src/trader_safebox/attestd/render.py": {
+      "mode": "100644",
+      "git_blob": "78fb297799bba34c9933125e3b5e911d566662b5"
+    },
+    "src/trader_safebox/attestd/reply.py": {
+      "mode": "100644",
+      "git_blob": "66c0e0628d34019d7beeca87678d43ee118a4eb7"
+    },
+    "src/trader_safebox/attestd/root_publish.py": {
+      "mode": "100644",
+      "git_blob": "0dba0f8444118fef926da547a329b6cc9d9b5f57"
+    },
+    "src/trader_safebox/attestd/runtime.py": {
+      "mode": "100644",
+      "git_blob": "c4afc6a8c20599b935c5cbe3af8ee950f959028a"
+    },
+    "src/trader_safebox/attestd/sbox_client.py": {
+      "mode": "100644",
+      "git_blob": "1a80609cfd176a1adbb296fa2e4599797ec35e69"
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "mode": "100644",
+      "git_blob": "af7e315f25136eee21d856076fed6b014d4d2346"
+    },
+    "src/trader_safebox/attestd/signin.py": {
+      "mode": "100644",
+      "git_blob": "8e246ac7612de4e2800abfe4772254fb381d5b94"
+    },
+    "src/trader_safebox/attestd/slots.py": {
+      "mode": "100644",
+      "git_blob": "e09519f4a177900f3ae5ef119d553ded016eb0f6"
+    },
+    "src/trader_safebox/attestd/spawn_profile.py": {
+      "mode": "100644",
+      "git_blob": "534c834053bc715971db255b88d743435eabb84a"
+    },
+    "src/trader_safebox/attestd/start_health.py": {
+      "mode": "100644",
+      "git_blob": "b0144e230205995c69ef67b9e1dc8272be67e4fb"
+    },
+    "src/trader_safebox/attestd/status_core_custody.py": {
+      "mode": "100644",
+      "git_blob": "48712c1c38a9165a8441cef7a98c083cce0f41d3"
+    },
+    "src/trader_safebox/attestd/status_core_rpc.py": {
+      "mode": "100644",
+      "git_blob": "d6ca213e9badfef35e4b07ab8603d66ad6a95d7e"
+    },
+    "src/trader_safebox/attestd/status_current_release.py": {
+      "mode": "100644",
+      "git_blob": "650cfd5bc507560937851bc02275a66e778576eb"
+    },
+    "src/trader_safebox/attestd/status_current_wire.py": {
+      "mode": "100644",
+      "git_blob": "38ce1ae28fb2864b68ab54fec4ef97affbee7cec"
+    },
+    "src/trader_safebox/attestd/status_execution.py": {
+      "mode": "100644",
+      "git_blob": "7a58f2675df5fc509aa9208c78161313be8a073a"
+    },
+    "src/trader_safebox/attestd/status_identity_match.py": {
+      "mode": "100644",
+      "git_blob": "23b543c251ad82a918cbcbd451b45bb31327e5a8"
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "mode": "100644",
+      "git_blob": "0962a2b198eb2ed810fd59c9af032259a8311320"
+    },
+    "src/trader_safebox/attestd/status_protocol.py": {
+      "mode": "100644",
+      "git_blob": "69f3b4e33f2cf5c6b7e5269048b130be465d2a08"
+    },
+    "src/trader_safebox/attestd/tool_watch.py": {
+      "mode": "100644",
+      "git_blob": "86471139a8e9113b18d37f9cceb0cc49faef7117"
+    },
+    "src/trader_safebox/attestd/transport_policy.py": {
+      "mode": "100644",
+      "git_blob": "53052b1e05dee8f64b4c28e9801ab76c5fcea212"
+    },
+    "src/trader_safebox/bootstrap.py": {
+      "mode": "100644",
+      "git_blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce"
+    },
+    "src/trader_safebox/codes.py": {
+      "mode": "100644",
+      "git_blob": "5b1690d23d29f302a55310bfcea2496fc23b38ea"
+    },
+    "src/trader_safebox/consent/__init__.py": {
+      "mode": "100644",
+      "git_blob": "552ccf7094c007f3ce406d4de64cd21bd8aeac57"
+    },
+    "src/trader_safebox/consent/acts.py": {
+      "mode": "100644",
+      "git_blob": "1a7db9c7fdad2e21474bbd9a673ce6b65614eb59"
+    },
+    "src/trader_safebox/consent/ceilings.py": {
+      "mode": "100644",
+      "git_blob": "4b7e02e43948d735fd66b791e73738d9b9cd1108"
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "mode": "100644",
+      "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f"
+    },
+    "src/trader_safebox/consent/halt.py": {
+      "mode": "100644",
+      "git_blob": "8f0840b4644ea539e22a2622934fb78436e1d635"
+    },
+    "src/trader_safebox/consent/live.py": {
+      "mode": "100644",
+      "git_blob": "b5a7bef0fa8aebc30dad9e97f2cc010f9119e1e0"
+    },
+    "src/trader_safebox/consent/permissions.py": {
+      "mode": "100644",
+      "git_blob": "8bd916399d9c48b7255378964c383d3ca306b2a7"
+    },
+    "src/trader_safebox/consent/venues.py": {
+      "mode": "100644",
+      "git_blob": "38444c54c1af8991d9de42ccf0e957504740db95"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "mode": "100644",
+      "git_blob": "c749c3b570a718b0a25098635a75d174d769a78a"
+    },
+    "src/trader_safebox/data/__init__.py": {
+      "mode": "100644",
+      "git_blob": "3e7a83f5b97b4646eaba7e968db684ce865cf907"
+    },
+    "src/trader_safebox/data/allowlist/__init__.py": {
+      "mode": "100644",
+      "git_blob": "475d025157284ab707a3bdaf161370c974ce2d92"
+    },
+    "src/trader_safebox/data/allowlist/binance.json": {
+      "mode": "100644",
+      "git_blob": "63802f8359117768df6f860437b344626566fb1e"
+    },
+    "src/trader_safebox/data/allowlist/bybit.json": {
+      "mode": "100644",
+      "git_blob": "f671b464cdb7caebd0de5dd3c71be2d8c8b4f639"
+    },
+    "src/trader_safebox/data/allowlist/kraken.json": {
+      "mode": "100644",
+      "git_blob": "d8a939432214502db10bb0a36575c0732adc3d99"
+    },
+    "src/trader_safebox/data/allowlist/okx.json": {
+      "mode": "100644",
+      "git_blob": "77a84313c112428c375c481996e27e1b3a1ca200"
+    },
+    "src/trader_safebox/data/ceilings.default.json": {
+      "mode": "100644",
+      "git_blob": "751e250937c8cfc5d8dd1ef92d16a366492bbc0f"
+    },
+    "src/trader_safebox/data/egress.toml": {
+      "mode": "100644",
+      "git_blob": "5c3b415e1a1ff9375d3c66cde49bdff84b4980f3"
+    },
+    "src/trader_safebox/data/ladders.json": {
+      "mode": "100644",
+      "git_blob": "9366b7e0463a7e11df9d28efa24848f57ee0aa28"
+    },
+    "src/trader_safebox/data/numbers.default.json": {
+      "mode": "100644",
+      "git_blob": "6b0fa3ca71059f35c4c61f0167c5e6ae7ac9e857"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "mode": "100644",
+      "git_blob": "6cd94465c7079792a53d62b712a530d37f46e60c"
+    },
+    "src/trader_safebox/fsio.py": {
+      "mode": "100644",
+      "git_blob": "b0dee8f77e2e193377e9f0c3dd876da1b7611df9"
+    },
+    "src/trader_safebox/gate/__init__.py": {
+      "mode": "100644",
+      "git_blob": "5b50287ff179fe1f7f2672a6cbdb8d45c352c93c"
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "mode": "100644",
+      "git_blob": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c"
+    },
+    "src/trader_safebox/gate/attest.py": {
+      "mode": "100644",
+      "git_blob": "147637c058cdee77c5e035fa40852f7fc4a551de"
+    },
+    "src/trader_safebox/gate/bench.py": {
+      "mode": "100644",
+      "git_blob": "3c257407e6867bb1829657dd42486ea3c496d5e8"
+    },
+    "src/trader_safebox/gate/clock.py": {
+      "mode": "100644",
+      "git_blob": "c851a81801b2f1380382274d7aa36ed7601ea3e5"
+    },
+    "src/trader_safebox/gate/conn.py": {
+      "mode": "100644",
+      "git_blob": "257f55b075aa3d0c87c6ca8368c41113323dd15a"
+    },
+    "src/trader_safebox/gate/decoder.py": {
+      "mode": "100644",
+      "git_blob": "8306788f03ab04791bcc41838c73f8d25285d85c"
+    },
+    "src/trader_safebox/gate/http.py": {
+      "mode": "100644",
+      "git_blob": "85a01750cba6539f361612a8df68e57e1c96dab7"
+    },
+    "src/trader_safebox/gate/journal.py": {
+      "mode": "100644",
+      "git_blob": "7280c89417d3538be28ef32eb93df8f8e97ac323"
+    },
+    "src/trader_safebox/gate/listenkey.py": {
+      "mode": "100644",
+      "git_blob": "23eab2de98a2a40609bcff33cd6bb746c749eccd"
+    },
+    "src/trader_safebox/gate/peerauth.py": {
+      "mode": "100644",
+      "git_blob": "6ce36f80e76a365310121f7da6f239ab90d16f86"
+    },
+    "src/trader_safebox/gate/peers.py": {
+      "mode": "100644",
+      "git_blob": "67481e826c83380bf6bdeced249dcfe6d41d1e37"
+    },
+    "src/trader_safebox/gate/portal.py": {
+      "mode": "100644",
+      "git_blob": "7804d233d2635df23a6471a3b007782bb1f4a811"
+    },
+    "src/trader_safebox/gate/relay.py": {
+      "mode": "100644",
+      "git_blob": "14264247df9490ccb9a6c28f187792bd3fc0b468"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "mode": "100644",
+      "git_blob": "f1bee203c74f88c79bfe3a6a4180e634ca2fcc5f"
+    },
+    "src/trader_safebox/gate/senders.py": {
+      "mode": "100644",
+      "git_blob": "febbd59012e008d36e52ff7a644a816ca9f7ba42"
+    },
+    "src/trader_safebox/gate/server.py": {
+      "mode": "100644",
+      "git_blob": "93093ba67acff90f257a28269047a42500f25b3d"
+    },
+    "src/trader_safebox/gate/stops.py": {
+      "mode": "100644",
+      "git_blob": "af63be47571273e9ec5b8a2a4876795bb429ba32"
+    },
+    "src/trader_safebox/gate/timeprobe.py": {
+      "mode": "100644",
+      "git_blob": "30d276f66b216ce17f8459ac949cffa62ae10173"
+    },
+    "src/trader_safebox/gate/venueio.py": {
+      "mode": "100644",
+      "git_blob": "dc73b5bf5ba754c44e48bf22c5b0068bd3ec5a29"
+    },
+    "src/trader_safebox/gate/verbs.py": {
+      "mode": "100644",
+      "git_blob": "9bf896f2c278b643baa37c63b9ff5894720d10ab"
+    },
+    "src/trader_safebox/gate/web.py": {
+      "mode": "100644",
+      "git_blob": "8d46dd848624a216f16b978b964effc038b8cb06"
+    },
+    "src/trader_safebox/gate/websock.py": {
+      "mode": "100644",
+      "git_blob": "15d90ca57bbe2e69e8cdec92abe035658d7c5e63"
+    },
+    "src/trader_safebox/gate/weight.py": {
+      "mode": "100644",
+      "git_blob": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5"
+    },
+    "src/trader_safebox/guard/__init__.py": {
+      "mode": "100644",
+      "git_blob": "909e6ccb955cb5657b81558f1c9df17bfa690f7f"
+    },
+    "src/trader_safebox/guard/accounting.py": {
+      "mode": "100644",
+      "git_blob": "ffade8ee65743c1aa1d3a19462960fb01bf212c5"
+    },
+    "src/trader_safebox/guard/backstops.py": {
+      "mode": "100644",
+      "git_blob": "2181fdcaa7176624f646cffcc56c69471939859e"
+    },
+    "src/trader_safebox/guard/canary.py": {
+      "mode": "100644",
+      "git_blob": "372e0554c7828d902d19a3d3b1114b609136c803"
+    },
+    "src/trader_safebox/guard/cover.py": {
+      "mode": "100644",
+      "git_blob": "fc0019e37531de7cd33dafbe0b4637d7c8293841"
+    },
+    "src/trader_safebox/guard/facts.py": {
+      "mode": "100644",
+      "git_blob": "685abe41ff85cda2e0d777c8de2d21d4792313fb"
+    },
+    "src/trader_safebox/guard/funding.py": {
+      "mode": "100644",
+      "git_blob": "4dccedef8b175eda1f445935732501f7c5c080bd"
+    },
+    "src/trader_safebox/guard/latches.py": {
+      "mode": "100644",
+      "git_blob": "032ad76bdf5e3ba3e8071af52b8d8849fc9df2e7"
+    },
+    "src/trader_safebox/guard/leverage.py": {
+      "mode": "100644",
+      "git_blob": "6fabfc35e53256c07be714c978ee36558c109879"
+    },
+    "src/trader_safebox/guard/market.py": {
+      "mode": "100644",
+      "git_blob": "1dfd722c21a569a92f2005fd6b956de1393e3013"
+    },
+    "src/trader_safebox/guard/money.py": {
+      "mode": "100644",
+      "git_blob": "2a2ead7bfd433a5cf3bda96156c0373c3630473b"
+    },
+    "src/trader_safebox/guard/nav.py": {
+      "mode": "100644",
+      "git_blob": "e2669973ce55a93378f5761d545f3c6f9ecb7adf"
+    },
+    "src/trader_safebox/guard/rules.py": {
+      "mode": "100644",
+      "git_blob": "8ae94e3ce9f1bdc02b400600646f82dbeb5b2f32"
+    },
+    "src/trader_safebox/guard/shell.py": {
+      "mode": "100644",
+      "git_blob": "5787415cad65abdf2edc7f761e4367e503b37af6"
+    },
+    "src/trader_safebox/guard/staleness.py": {
+      "mode": "100644",
+      "git_blob": "554535d3a24d11ca64cc0d34c6eb06a1ba550d32"
+    },
+    "src/trader_safebox/guard/steps.py": {
+      "mode": "100644",
+      "git_blob": "7298e524ecfbc1808cc504b2a21febcd218175e4"
+    },
+    "src/trader_safebox/guard/view.py": {
+      "mode": "100644",
+      "git_blob": "a305963d8abf32be69485b9b372fb61d00da7cf5"
+    },
+    "src/trader_safebox/ledger.py": {
+      "mode": "100644",
+      "git_blob": "765c96d427d4434e3edb0d2e2f4ae06e4d88ff2f"
+    },
+    "src/trader_safebox/mail/__init__.py": {
+      "mode": "100644",
+      "git_blob": "6a40754f2e6bee5a4dd6ce1f34a542528601d601"
+    },
+    "src/trader_safebox/mail/budget.py": {
+      "mode": "100644",
+      "git_blob": "59934a921b40a5099288e8b17ad5438f8591651b"
+    },
+    "src/trader_safebox/mail/data/__init__.py": {
+      "mode": "100644",
+      "git_blob": "28bd183e2e50611179c2c960e0cfd2ff2108723e"
+    },
+    "src/trader_safebox/mail/data/templates.toml": {
+      "mode": "100644",
+      "git_blob": "2a88d2886528a2f5827c09d41843e3f3b92e285d"
+    },
+    "src/trader_safebox/mail/identity.py": {
+      "mode": "100644",
+      "git_blob": "4d9cec65881625b5012a00915be09d4b15f5ab32"
+    },
+    "src/trader_safebox/mail/queue.py": {
+      "mode": "100644",
+      "git_blob": "8f1d2f7e7a5e6d343d6127d5fcd7a39be9328d1e"
+    },
+    "src/trader_safebox/mail/sanitize.py": {
+      "mode": "100644",
+      "git_blob": "4d81607ee5c6b3c8336149c1d60792783e77ebe9"
+    },
+    "src/trader_safebox/mail/smtp.py": {
+      "mode": "100644",
+      "git_blob": "0ebb8e5c7d126a6d15be1dad0afbee9b58ad42f6"
+    },
+    "src/trader_safebox/mail/templates.py": {
+      "mode": "100644",
+      "git_blob": "bec2872087eb7877d154c49bdda170be36029970"
+    },
+    "src/trader_safebox/py.typed": {
+      "mode": "100644",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "src/trader_safebox/sbx.py": {
+      "mode": "100644",
+      "git_blob": "ae2c016e642ad12878ac6b0f2385fdb733067840"
+    },
+    "src/trader_safebox/selftest.py": {
+      "mode": "100644",
+      "git_blob": "444d11aa61339c82401a8c7a8eecc5bf02a84bda"
+    },
+    "src/trader_safebox/si/__init__.py": {
+      "mode": "100644",
+      "git_blob": "c2275fbebf35e3ce3e8ce12fb14ef022c6bce6cd"
+    },
+    "src/trader_safebox/si/data/__init__.py": {
+      "mode": "100644",
+      "git_blob": "62452a1dbc6dc72a61f738b316f662c88c593434"
+    },
+    "src/trader_safebox/si/data/paths.toml": {
+      "mode": "100644",
+      "git_blob": "ccaf80dcc243df03e341af8682522f21b34a471f"
+    },
+    "src/trader_safebox/sign/__init__.py": {
+      "mode": "100644",
+      "git_blob": "6e3516c411846512b92ea3d565a7e657bac99a82"
+    },
+    "src/trader_safebox/sign/binance.py": {
+      "mode": "100644",
+      "git_blob": "f45d71c3c76743a7e50b2b8d1c1b05dd7e41bfc7"
+    },
+    "src/trader_safebox/sign/bybit.py": {
+      "mode": "100644",
+      "git_blob": "3de74348a53f5ac7cbb82d896b8badb6e7dfbb74"
+    },
+    "src/trader_safebox/sign/kraken.py": {
+      "mode": "100644",
+      "git_blob": "b7013e20c1169ba31f9dc73ab4eac4fc4ee6c6e7"
+    },
+    "src/trader_safebox/sign/okx.py": {
+      "mode": "100644",
+      "git_blob": "ffb459b4027700b482b1adb78596e1ade7158ff9"
+    },
+    "src/trader_safebox/sign/wsauth.py": {
+      "mode": "100644",
+      "git_blob": "fd6d43f576bf1bae69866f6c908a41927679799f"
+    },
+    "src/trader_safebox/vault/__init__.py": {
+      "mode": "100644",
+      "git_blob": "e930f6916e4fca337355c331bb034d99efefe9d4"
+    },
+    "src/trader_safebox/vault/clock.py": {
+      "mode": "100644",
+      "git_blob": "c08b5e16b96581e12796be9e3be15e66aae161e1"
+    },
+    "src/trader_safebox/vault/composition.py": {
+      "mode": "100644",
+      "git_blob": "55522ea225ba59b99262f165d88ce3faabf82d48"
+    },
+    "src/trader_safebox/vault/entry_payload.py": {
+      "mode": "100644",
+      "git_blob": "1fba6e1d44500786a5827b4005787229eaba1725"
+    },
+    "src/trader_safebox/vault/envelope.py": {
+      "mode": "100644",
+      "git_blob": "76996b523b1120b36528c90bc561d242b9968abf"
+    },
+    "src/trader_safebox/vault/errors.py": {
+      "mode": "100644",
+      "git_blob": "7ab4c76f03dd33f73a0d1953ce1d87f0482062c6"
+    },
+    "src/trader_safebox/vault/fileformat.py": {
+      "mode": "100644",
+      "git_blob": "b92e89f866f0500e2ab7cda8a6d10dc5c9924d34"
+    },
+    "src/trader_safebox/vault/filekeys.py": {
+      "mode": "100644",
+      "git_blob": "3a23380b67a34f09d1f45f76b9389f801c81d34f"
+    },
+    "src/trader_safebox/vault/filevault.py": {
+      "mode": "100644",
+      "git_blob": "c9561a6bfb4d7297c3aa7568e5d79d3c4a0a1064"
+    },
+    "src/trader_safebox/vault/import_legacy.py": {
+      "mode": "100644",
+      "git_blob": "202d8dac3d70880b1f73f8027ebd1a442c301870"
+    },
+    "src/trader_safebox/vault/index_codec.py": {
+      "mode": "100644",
+      "git_blob": "c302c969697c0a55435ea3405dc233f62fdcd238"
+    },
+    "src/trader_safebox/vault/init_owner.py": {
+      "mode": "100644",
+      "git_blob": "63962566a562da1a9ec14b0165859c151fab6ea1"
+    },
+    "src/trader_safebox/vault/intake.py": {
+      "mode": "100644",
+      "git_blob": "ce8ae2de2fa841a1abb464e01c0cc6670ccf9da4"
+    },
+    "src/trader_safebox/vault/keys.py": {
+      "mode": "100644",
+      "git_blob": "8dacbc44219fb5d703f9ad47e59a2f92fc8d05dd"
+    },
+    "src/trader_safebox/vault/memory.py": {
+      "mode": "100644",
+      "git_blob": "f975eedb642dcc5e193ee8f0619af8e8c71c4c62"
+    },
+    "src/trader_safebox/vault/scrub.py": {
+      "mode": "100644",
+      "git_blob": "cb8e8e65f82ad4661c0eaef277ccfd85d037ffc2"
+    },
+    "src/trader_safebox/vault/secret.py": {
+      "mode": "100644",
+      "git_blob": "b7ecd8846521bd668fc3c1032cb309523749529f"
+    },
+    "src/trader_safebox/vault/secret_scan.py": {
+      "mode": "100644",
+      "git_blob": "b621776fc3d013ba07eb5424296153dffac19391"
+    },
+    "src/trader_safebox/vault/state_binding.py": {
+      "mode": "100644",
+      "git_blob": "e9f0f7ae96dac172c47aa85e6f00f4474c94aa8f"
+    },
+    "src/trader_safebox/vault/subkeys.py": {
+      "mode": "100644",
+      "git_blob": "68b47b01aeb83d10b24b4b4c0cc25a991ba5e8c6"
+    },
+    "src/trader_safebox/vault/tls_ca.py": {
+      "mode": "100644",
+      "git_blob": "f332abbee5ac69f429233f049ddbd1c637f9e767"
+    },
+    "src/trader_safebox/vault/tls_owner.py": {
+      "mode": "100644",
+      "git_blob": "6844cb9baffdf5b34cf97eac6303dcc7c1250d23"
+    },
+    "src/trader_safebox/vault/vault.py": {
+      "mode": "100644",
+      "git_blob": "c637f37d5c97222607df47ed9cc530e39c3304b3"
+    },
+    "src/trader_safebox/vault/vaultkey.py": {
+      "mode": "100644",
+      "git_blob": "32e27ac808ecab8964745238608d847ec9e6c43e"
+    },
+    "src/trader_safebox/venues/__init__.py": {
+      "mode": "100644",
+      "git_blob": "b33aa3671e5f2964a6fded6c9e02a496c5f6a4cf"
+    },
+    "src/trader_safebox/venues/binance.py": {
+      "mode": "100644",
+      "git_blob": "c1f9c2b8c5f5ed8ed7132bbad5ce6125a62dda1a"
+    },
+    "src/trader_safebox/venues/bybit.py": {
+      "mode": "100644",
+      "git_blob": "318408d33fbae213d867a5ac4f59105e2b507c2a"
+    },
+    "src/trader_safebox/venues/common.py": {
+      "mode": "100644",
+      "git_blob": "031c4f311ba70900f2880fe6ea74ef50c1967a3e"
+    },
+    "src/trader_safebox/venues/kraken.py": {
+      "mode": "100644",
+      "git_blob": "a5bbceeb95590b5a7eff4dc03d6b122b9b5cdec9"
+    },
+    "src/trader_safebox/venues/okx.py": {
+      "mode": "100644",
+      "git_blob": "b3c7e89f7f3d083d9333ee2d873911246d657aa3"
+    },
+    "src/trader_safebox/wire.py": {
+      "mode": "100644",
+      "git_blob": "554f8f2ae9bc535b7e28a9c051f7d2d07fe72a21"
+    },
+    "tests/invariants/__init__.py": {
+      "mode": "100644",
+      "git_blob": "8d8ff7b3e3d659dcbfbf0b80dd8f4af605b7651d"
+    },
+    "tests/invariants/fakes/__init__.py": {
+      "mode": "100644",
+      "git_blob": "f6c4089be0ea4b9326e40c21f9085e9ecbe4e999"
+    },
+    "tests/invariants/fakes/fake_guard.py": {
+      "mode": "100644",
+      "git_blob": "8613da6bdaf89a8d583fe5c247035399caf1edd2"
+    },
+    "tests/invariants/pytest.ini": {
+      "mode": "100644",
+      "git_blob": "7770c139678630efdb63cdee3bc42ae24c578247"
+    },
+    "tests/safebox/__init__.py": {
+      "mode": "100644",
+      "git_blob": "7dd8d126c092a1b45266fe4e39c1fff96eb8a557"
+    },
+    "tests/safebox/allowlist_samples.py": {
+      "mode": "100644",
+      "git_blob": "a84092b4b4e66029e7434b440c7694c8b89adda0"
+    },
+    "tests/safebox/approve/__init__.py": {
+      "mode": "100644",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "tests/safebox/approve/support.py": {
+      "mode": "100644",
+      "git_blob": "e15c35b53cadac3df5b00445d6bf03102da0d38f"
+    },
+    "tests/safebox/approve/test_load.py": {
+      "mode": "100644",
+      "git_blob": "0854b62f25d9a4f9cd39c6d601c12e9e5a5634e7"
+    },
+    "tests/safebox/approve/test_mutations.py": {
+      "mode": "100644",
+      "git_blob": "df8ee08f01a18f7aeb8941ddb73bbb606f051336"
+    },
+    "tests/safebox/approve/test_page.py": {
+      "mode": "100644",
+      "git_blob": "193aecfe49b46861ddb64e13a04894b1c1091423"
+    },
+    "tests/safebox/approve/test_pairing.py": {
+      "mode": "100644",
+      "git_blob": "12177d797b43b236e6061c4183a68f31f06ed06f"
+    },
+    "tests/safebox/approve/test_pairing_root_reference.py": {
+      "mode": "100644",
+      "git_blob": "0ecc260981b3c00672ac6b5b63b82a14d9419fac"
+    },
+    "tests/safebox/approve/test_sbx_si8.py": {
+      "mode": "100644",
+      "git_blob": "6c5900e3a834051d10aabdc5e0674347b686f4c4"
+    },
+    "tests/safebox/approve/test_static.py": {
+      "mode": "100644",
+      "git_blob": "bcaa31e481effea6c1e0bc5a590162fd4af9f4a8"
+    },
+    "tests/safebox/attestd/__init__.py": {
+      "mode": "100644",
+      "git_blob": "105eda5b496a10871a182f4faf6af53bd73da961"
+    },
+    "tests/safebox/attestd/test_account_execution.py": {
+      "mode": "100644",
+      "git_blob": "7efd5c1719612739d1960f7047c9e306717fc2a6"
+    },
+    "tests/safebox/attestd/test_account_status_operation.py": {
+      "mode": "100644",
+      "git_blob": "581615cafb7d4ac1c50e8b938656226b82eb7059"
+    },
+    "tests/safebox/attestd/test_account_status_protocol.py": {
+      "mode": "100644",
+      "git_blob": "761be134fac880a2274b7f3c7a8b434b6c1ea32d"
+    },
+    "tests/safebox/attestd/test_accounts.py": {
+      "mode": "100644",
+      "git_blob": "7f22f2dcb5be1972f0d0d5ae5d728776c1ccbcfc"
+    },
+    "tests/safebox/attestd/test_answer.py": {
+      "mode": "100644",
+      "git_blob": "c1ca0298712b12307d3750c8d3b221859ccd99ad"
+    },
+    "tests/safebox/attestd/test_backend_profile_held.py": {
+      "mode": "100644",
+      "git_blob": "4db3274c4a19069e5581b3dbe162916f6d83e49a"
+    },
+    "tests/safebox/attestd/test_call_fault.py": {
+      "mode": "100644",
+      "git_blob": "e5b42667fc05b9fe16519650d88ccd2636e2de74"
+    },
+    "tests/safebox/attestd/test_cancel_send_completion.py": {
+      "mode": "100644",
+      "git_blob": "7b409add6f7880b588d1f2f8106242b4ae439141"
+    },
+    "tests/safebox/attestd/test_current_account_status_protocol.py": {
+      "mode": "100644",
+      "git_blob": "89f7625d71db5e0ec5aa5d34af451cfaf59b7c2b"
+    },
+    "tests/safebox/attestd/test_current_status_context.py": {
+      "mode": "100644",
+      "git_blob": "fbec68a7cf37f24ee54962dfb15bca53716a42b1"
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "mode": "100644",
+      "git_blob": "ed97bb83e892eaf272b374bce9b38c4634f297d7"
+    },
+    "tests/safebox/attestd/test_current_status_version.py": {
+      "mode": "100644",
+      "git_blob": "8c814facdaecbb0ded473977093eba847a21dc5f"
+    },
+    "tests/safebox/attestd/test_drain.py": {
+      "mode": "100644",
+      "git_blob": "ca72cb0f82897672d406073c354f91d912b27415"
+    },
+    "tests/safebox/attestd/test_execution.py": {
+      "mode": "100644",
+      "git_blob": "bf63512576da7f8687df43488819b096427ab6b7"
+    },
+    "tests/safebox/attestd/test_export.py": {
+      "mode": "100644",
+      "git_blob": "12d16f6c6ffa2990f447013dba1309405f638307"
+    },
+    "tests/safebox/attestd/test_export_owner.py": {
+      "mode": "100644",
+      "git_blob": "0e425edca9b3a2c828ac7d6352dca14b3e0dc443"
+    },
+    "tests/safebox/attestd/test_helper_client.py": {
+      "mode": "100644",
+      "git_blob": "bfb716b4038d8c59e0476fda1ac20cd2f30b3426"
+    },
+    "tests/safebox/attestd/test_helper_terminal_eof.py": {
+      "mode": "100644",
+      "git_blob": "89f48808c4c4f14d976f04d27da7659203bc1d84"
+    },
+    "tests/safebox/attestd/test_live_watch.py": {
+      "mode": "100644",
+      "git_blob": "2b27af9b7c20cdc801833e9f76a0b61b0894266e"
+    },
+    "tests/safebox/attestd/test_nonattested_episode.py": {
+      "mode": "100644",
+      "git_blob": "712bf87c98f5a83592b2e51f93ce14c7f01385cb"
+    },
+    "tests/safebox/attestd/test_output.py": {
+      "mode": "100644",
+      "git_blob": "64dab7a81a95fa0601213c1d51408e8c64b4d2a7"
+    },
+    "tests/safebox/attestd/test_production_inputs.py": {
+      "mode": "100644",
+      "git_blob": "94f7cde205bad64647ad0e638fb351399af4c6ab"
+    },
+    "tests/safebox/attestd/test_protocol.py": {
+      "mode": "100644",
+      "git_blob": "e4df1dc9b5de9e79754976effe1265986ffb006b"
+    },
+    "tests/safebox/attestd/test_render.py": {
+      "mode": "100644",
+      "git_blob": "938007a4b5bf45d7355b474e5f820263aa0ec881"
+    },
+    "tests/safebox/attestd/test_reply.py": {
+      "mode": "100644",
+      "git_blob": "0857fba81f834e50ebda2b85649ea2b9d6b72591"
+    },
+    "tests/safebox/attestd/test_root_publish.py": {
+      "mode": "100644",
+      "git_blob": "7614e0fd67f74bf593ca18621b60a04efff4e428"
+    },
+    "tests/safebox/attestd/test_runtime.py": {
+      "mode": "100644",
+      "git_blob": "2aeab189b98be4f1b47c41d87da9ce353ab7f70a"
+    },
+    "tests/safebox/attestd/test_sbox_client.py": {
+      "mode": "100644",
+      "git_blob": "74570a5798765becd118aab2b6b9ff569457d5b0"
+    },
+    "tests/safebox/attestd/test_server.py": {
+      "mode": "100644",
+      "git_blob": "951f8afd7be578f9c76f10476638f08c21728bfe"
+    },
+    "tests/safebox/attestd/test_server_output.py": {
+      "mode": "100644",
+      "git_blob": "27ea61263a9f966f256e6fce66aa796b4690fb67"
+    },
+    "tests/safebox/attestd/test_signin.py": {
+      "mode": "100644",
+      "git_blob": "6201ce5eba0c37db1f6d9d3e66c63ad49b6baac5"
+    },
+    "tests/safebox/attestd/test_signin_protocol.py": {
+      "mode": "100644",
+      "git_blob": "4e1327bd61a4d209b60f09a4ac79470429824982"
+    },
+    "tests/safebox/attestd/test_signin_server.py": {
+      "mode": "100644",
+      "git_blob": "11f75d8ac9c77d97a3aef2f4cab57e41de933712"
+    },
+    "tests/safebox/attestd/test_slots.py": {
+      "mode": "100644",
+      "git_blob": "3df0d7f5651947755b61203b59b3093649ee37fc"
+    },
+    "tests/safebox/attestd/test_spawn_profile.py": {
+      "mode": "100644",
+      "git_blob": "119b867f53a623ad99d2f289dd6f14f54485e6f9"
+    },
+    "tests/safebox/attestd/test_status_core_custody.py": {
+      "mode": "100644",
+      "git_blob": "a3cd8b4b5260f1f81ef7ad6f8ddf7475780a05ec"
+    },
+    "tests/safebox/attestd/test_status_core_rpc.py": {
+      "mode": "100644",
+      "git_blob": "87f45fce2b8e1ff4426b9661267c78d4dacd8007"
+    },
+    "tests/safebox/attestd/test_status_current_release.py": {
+      "mode": "100644",
+      "git_blob": "b61bd0a3b8a26df6618bcced4e9c271eb9072407"
+    },
+    "tests/safebox/attestd/test_status_current_wire.py": {
+      "mode": "100644",
+      "git_blob": "3260d6149c63f03c0790e1820dcf5de2e1dec958"
+    },
+    "tests/safebox/attestd/test_status_identity_match.py": {
+      "mode": "100644",
+      "git_blob": "08fa1b095fb93fc8e81b8212be3fb5440b0daf1d"
+    },
+    "tests/safebox/attestd/test_status_identity_rpc.py": {
+      "mode": "100644",
+      "git_blob": "dff2d8e2041a4f57ff39a264ecac08c63eaf8cb5"
+    },
+    "tests/safebox/attestd/test_status_runtime.py": {
+      "mode": "100644",
+      "git_blob": "e1a41e9a014b625c44ef355c3f749b11899c1bb5"
+    },
+    "tests/safebox/attestd/test_status_slot_ownership.py": {
+      "mode": "100644",
+      "git_blob": "38d0aa3a559990a9d3481d9890e325c064ab4635"
+    },
+    "tests/safebox/attestd/test_tool_watch.py": {
+      "mode": "100644",
+      "git_blob": "d93c8158b1f7c6179bb2ff5ec3b833e1fcb95ce6"
+    },
+    "tests/safebox/attestd/test_transport_policy.py": {
+      "mode": "100644",
+      "git_blob": "dac655d949875fef0b1b84d2e60b53c21b23ea01"
+    },
+    "tests/safebox/consent/__init__.py": {
+      "mode": "100644",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "tests/safebox/consent/support.py": {
+      "mode": "100644",
+      "git_blob": "baf5d3fc79b8fb7d44b92c733062498cd7435919"
+    },
+    "tests/safebox/consent/test_acts.py": {
+      "mode": "100644",
+      "git_blob": "dc9d30d6caea0e54c63654035c9eb4616335d7f5"
+    },
+    "tests/safebox/consent/test_ceilings_consent.py": {
+      "mode": "100644",
+      "git_blob": "015a2f1fae3d56faba2a6aa398789e3aea664198"
+    },
+    "tests/safebox/consent/test_consent_review.py": {
+      "mode": "100644",
+      "git_blob": "6cd873016628d74410a343100f6558045eb22097"
+    },
+    "tests/safebox/consent/test_mail.py": {
+      "mode": "100644",
+      "git_blob": "b7d04c53a9df28b456fd66af0c1c1ceaa9f2a149"
+    },
+    "tests/safebox/consent/test_sbx_si7.py": {
+      "mode": "100644",
+      "git_blob": "0035f7ab54ee6c47b00a6c4854b11150f3eee990"
+    },
+    "tests/safebox/frozen/__init__.py": {
+      "mode": "100644",
+      "git_blob": "eae03fa10dbdfe47da1f8d3e3206643051068d34"
+    },
+    "tests/safebox/frozen/test_allowlist_pins_binance.py": {
+      "mode": "100644",
+      "git_blob": "ad1692cecca630c0eb88b7d295d04d9497a325fe"
+    },
+    "tests/safebox/frozen/test_allowlist_pins_bybit.py": {
+      "mode": "100644",
+      "git_blob": "dce583ba33ea94e465c88d8e4af9393e498a6088"
+    },
+    "tests/safebox/frozen/test_allowlist_pins_kraken.py": {
+      "mode": "100644",
+      "git_blob": "77ade5f0956866c8ea2466556e8b90a4de03691b"
+    },
+    "tests/safebox/frozen/test_allowlist_pins_okx.py": {
+      "mode": "100644",
+      "git_blob": "70f5a54063d1d773bfbd4dc53603ddf8d1afce2e"
+    },
+    "tests/safebox/frozen/test_boundary.py": {
+      "mode": "100644",
+      "git_blob": "bdd7afc07f19972405e2783814c752cafa646358"
+    },
+    "tests/safebox/frozen/test_deny_pins.py": {
+      "mode": "100644",
+      "git_blob": "6823131592bced0cef0b151429e1687522f8d06a"
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "mode": "100644",
+      "git_blob": "a1777965b4af85c4371f817eeee1eed7c794f465"
+    },
+    "tests/safebox/frozen/test_gate_properties.py": {
+      "mode": "100644",
+      "git_blob": "18dc03255c240f072c14a9b7306e3675f49d2ca9"
+    },
+    "tests/safebox/frozen/test_guard_properties.py": {
+      "mode": "100644",
+      "git_blob": "c0cb89ba2bc963ef9d25333ddbf7a669511036e5"
+    },
+    "tests/safebox/frozen/test_mail_templates.py": {
+      "mode": "100644",
+      "git_blob": "2b61777fcd4cf0a553ac4827fad25afa0ecaa1d6"
+    },
+    "tests/safebox/gate/__init__.py": {
+      "mode": "100644",
+      "git_blob": "fd59c8bd4694a4560521d7f637306daa139c4aa5"
+    },
+    "tests/safebox/gate/fakes.py": {
+      "mode": "100644",
+      "git_blob": "41bcaaac737a189ba2d105032010023d0e757cb3"
+    },
+    "tests/safebox/gate/killchild.py": {
+      "mode": "100644",
+      "git_blob": "f13b0d0e83798878b37c610f001eb59bd325a28e"
+    },
+    "tests/safebox/gate/loopback.py": {
+      "mode": "100644",
+      "git_blob": "3e639b319cf01c4e67688411592596d45455d5e9"
+    },
+    "tests/safebox/gate/test_admission.py": {
+      "mode": "100644",
+      "git_blob": "db0b8ea0f04046c8ff0bcfbbd6b3b1efe912f0d4"
+    },
+    "tests/safebox/gate/test_attest.py": {
+      "mode": "100644",
+      "git_blob": "2c121a1eac304576190254a37689b339bc51475d"
+    },
+    "tests/safebox/gate/test_clock.py": {
+      "mode": "100644",
+      "git_blob": "67f3b8f75034afa50d1585faea8ac3a4ead1344b"
+    },
+    "tests/safebox/gate/test_conn.py": {
+      "mode": "100644",
+      "git_blob": "2384156af6675ce1feb34db1446ec746e19218b9"
+    },
+    "tests/safebox/gate/test_framing.py": {
+      "mode": "100644",
+      "git_blob": "a4b03c3623801d409e120de490af9e760e4ec2e6"
+    },
+    "tests/safebox/gate/test_gate_write.py": {
+      "mode": "100644",
+      "git_blob": "2054a7937281dd65b83a8e1eae7ea6eefc3786a8"
+    },
+    "tests/safebox/gate/test_h1_replay_rate.py": {
+      "mode": "100644",
+      "git_blob": "a655ff2ea53d87fa20caf2b91f667b740f7f62a6"
+    },
+    "tests/safebox/gate/test_h1_weight_read.py": {
+      "mode": "100644",
+      "git_blob": "df8a4ab180b71e8b81bdb58372e58f9796026775"
+    },
+    "tests/safebox/gate/test_held_pins.py": {
+      "mode": "100644",
+      "git_blob": "26efb0fcd9d6a527bca9b0580c21a3f86de4046a"
+    },
+    "tests/safebox/gate/test_http.py": {
+      "mode": "100644",
+      "git_blob": "f1893b0ed7af733234810faf59efc8463e07c360"
+    },
+    "tests/safebox/gate/test_journal.py": {
+      "mode": "100644",
+      "git_blob": "300a58f49659d15c1f912b87eaf5bec9329fa261"
+    },
+    "tests/safebox/gate/test_ledger_sbx.py": {
+      "mode": "100644",
+      "git_blob": "edae4aa8cbb1b89fb5af5e1ab2ecdfb35e8143e6"
+    },
+    "tests/safebox/gate/test_listenkey.py": {
+      "mode": "100644",
+      "git_blob": "11b39ac7c71cd0162b7f09c7ffba0382e46dc0c6"
+    },
+    "tests/safebox/gate/test_peers.py": {
+      "mode": "100644",
+      "git_blob": "18d7657090a2877d3b1b3b1b86a6bfed6a5b2097"
+    },
+    "tests/safebox/gate/test_relay.py": {
+      "mode": "100644",
+      "git_blob": "37510c590b5ba802f310b60c076951a1e1cc8596"
+    },
+    "tests/safebox/gate/test_root_export_tls_frame.py": {
+      "mode": "100644",
+      "git_blob": "e60986ec5029f66c28f0e4c1f982bf82fc99e4d0"
+    },
+    "tests/safebox/gate/test_root_init_frame.py": {
+      "mode": "100644",
+      "git_blob": "4e353adcdc96980235ca9b7efdc84c40f8446104"
+    },
+    "tests/safebox/gate/test_senders.py": {
+      "mode": "100644",
+      "git_blob": "100ca092c1fd0279f35dfcefca48f7741131e289"
+    },
+    "tests/safebox/gate/test_server.py": {
+      "mode": "100644",
+      "git_blob": "59aeb2dc86304ead80f98dbca65d2e8c97594ef7"
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "mode": "100644",
+      "git_blob": "9276f48989d7300a12c27f4c5b3e02bdd951f89b"
+    },
+    "tests/safebox/gate/test_verbs.py": {
+      "mode": "100644",
+      "git_blob": "dc2e6a7bd9255423f5f864cfeac42043ea43e878"
+    },
+    "tests/safebox/gate/test_web_pins_leaf.py": {
+      "mode": "100644",
+      "git_blob": "d545999236f00a1da8507b607b8c2d81d8894e19"
+    },
+    "tests/safebox/gate/test_websock.py": {
+      "mode": "100644",
+      "git_blob": "d963777e16b5106e8b694265f89dc8f34e657114"
+    },
+    "tests/safebox/gate/test_weight.py": {
+      "mode": "100644",
+      "git_blob": "e7b59425ad3ae8659a07cbf5695aa40ef4bc4891"
+    },
+    "tests/safebox/gate/wirepeer.py": {
+      "mode": "100644",
+      "git_blob": "6f3e4a290c8a878aab29bea5a4ebcbec8b395436"
+    },
+    "tests/safebox/guard/__init__.py": {
+      "mode": "100644",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "tests/safebox/guard/fakes.py": {
+      "mode": "100644",
+      "git_blob": "10caaa7fc94c945752e06eea6038592206372e66"
+    },
+    "tests/safebox/guard/support.py": {
+      "mode": "100644",
+      "git_blob": "4311b475ee68cba74e32882a47b2b89e58206168"
+    },
+    "tests/safebox/guard/test_backstops.py": {
+      "mode": "100644",
+      "git_blob": "17505eacc0fe3412066b27b5b5e3d949045e4c6c"
+    },
+    "tests/safebox/guard/test_differential.py": {
+      "mode": "100644",
+      "git_blob": "4a044c319e0a63cc609fe3144fd9e4dd65af3c42"
+    },
+    "tests/safebox/guard/test_leverage_canary.py": {
+      "mode": "100644",
+      "git_blob": "8f33b2e722900955085561e2716a40aa36b9e4d4"
+    },
+    "tests/safebox/guard/test_market_funding.py": {
+      "mode": "100644",
+      "git_blob": "db66fc9aa2e82ad640db48eb72f5a2a0976b8af6"
+    },
+    "tests/safebox/guard/test_permissions.py": {
+      "mode": "100644",
+      "git_blob": "1de8458fe5aeb25cfe9342e90b2983e95b50dda8"
+    },
+    "tests/safebox/guard/test_review_fixes.py": {
+      "mode": "100644",
+      "git_blob": "250f5bd4ea0f90fb3e6ac7068b5760b3bf33f89d"
+    },
+    "tests/safebox/guard/test_shell.py": {
+      "mode": "100644",
+      "git_blob": "5499b0d36914e9dfecf2a745b4915aebbd5f76cc"
+    },
+    "tests/safebox/guard/test_view_facts.py": {
+      "mode": "100644",
+      "git_blob": "55cd99154f6926ce02ffac8e2de26b33e0a8a6c3"
+    },
+    "tests/safebox/guard_support.py": {
+      "mode": "100644",
+      "git_blob": "899eb403d7cf8cdbb47a8b7cc90190aeb4429b11"
+    },
+    "tests/safebox/pytest.ini": {
+      "mode": "100644",
+      "git_blob": "23880916a7b85397b6f77e3d11646a9c708c5e91"
+    },
+    "tests/safebox/samples.py": {
+      "mode": "100644",
+      "git_blob": "eb949e6f81fe5c9cf5b8eb33d4ec194cf17a2084"
+    },
+    "tests/safebox/sign/__init__.py": {
+      "mode": "100644",
+      "git_blob": "ca258d8a9c4ac33ceef16825a104ccf596e2352c"
+    },
+    "tests/safebox/sign/test_binance.py": {
+      "mode": "100644",
+      "git_blob": "56b9d57e34b8f2b18df0f042fdfe34e7a5153dea"
+    },
+    "tests/safebox/sign/test_bybit.py": {
+      "mode": "100644",
+      "git_blob": "ea2c1f23fe352466a387433360708822b739fc9a"
+    },
+    "tests/safebox/sign/test_custody.py": {
+      "mode": "100644",
+      "git_blob": "3a04481c67541d578e16e43c330e1a7ed55967d3"
+    },
+    "tests/safebox/sign/test_kraken.py": {
+      "mode": "100644",
+      "git_blob": "3614f95a895d9dc6c7354a881e167b597fee6f65"
+    },
+    "tests/safebox/sign/test_okx.py": {
+      "mode": "100644",
+      "git_blob": "dccf75cb23e69bbbc109e24e9bd22c6eacbb8dce"
+    },
+    "tests/safebox/sign/test_wsauth.py": {
+      "mode": "100644",
+      "git_blob": "7ed65791ec83244b06f6e7ba791c66f2c4edd636"
+    },
+    "tests/safebox/test_bound_start.py": {
+      "mode": "100644",
+      "git_blob": "5e94ab5b8f025b8fb0b179ff1c4026244dd48035"
+    },
+    "tests/safebox/test_charter.py": {
+      "mode": "100644",
+      "git_blob": "32ec31a53b8175a357be66c535124a5950bd4e88"
+    },
+    "tests/safebox/test_deny_entry_casefold.py": {
+      "mode": "100644",
+      "git_blob": "9e0ea6200e59b32461b3d85367510c5d37690018"
+    },
+    "tests/safebox/test_existing_state_startup.py": {
+      "mode": "100644",
+      "git_blob": "7284247bbcb85c518df02d9e0049a0b27f356be1"
+    },
+    "tests/safebox/test_guard_rules.py": {
+      "mode": "100644",
+      "git_blob": "953ac80f70bada4a58449a3e3909c7f6d35387d2"
+    },
+    "tests/safebox/test_ledger_genesis.py": {
+      "mode": "100644",
+      "git_blob": "fcebb49d9be2c4371f89d57a796471046fa45f50"
+    },
+    "tests/safebox/test_request_builders.py": {
+      "mode": "100644",
+      "git_blob": "a2c135a1166224590c89d0ab83ed139a54621a7e"
+    },
+    "tests/safebox/test_root_initialization_transport.py": {
+      "mode": "100644",
+      "git_blob": "39fc284707a6d0a37a297da90e53b6f754e78f08"
+    },
+    "tests/safebox/test_unrestored_root_runtime.py": {
+      "mode": "100644",
+      "git_blob": "8241613c0f2e758859bce17ea560483cbca8b0ce"
+    },
+    "tests/safebox/test_wire_codec.py": {
+      "mode": "100644",
+      "git_blob": "2fa118d4d16f0f6bb65f52680f9e524991559bee"
+    },
+    "tests/safebox/test_wire_parity.py": {
+      "mode": "100644",
+      "git_blob": "c4dd981f68ad662ccf5661065e7f7e1c8d37f477"
+    },
+    "tests/safebox/vault/__init__.py": {
+      "mode": "100644",
+      "git_blob": "bc2891432758b0eb4e32cda2002bd686e3232587"
+    },
+    "tests/safebox/vault/conftest.py": {
+      "mode": "100644",
+      "git_blob": "d36b02f599922889f6c1998bf104c7ac651590d0"
+    },
+    "tests/safebox/vault/support.py": {
+      "mode": "100644",
+      "git_blob": "00231cd7f244468765b74700872d9ee98f3284af"
+    },
+    "tests/safebox/vault/test_approval_keys.py": {
+      "mode": "100644",
+      "git_blob": "51bc670d2ebbbeb94a24ae5b5555b59755eddc31"
+    },
+    "tests/safebox/vault/test_atomic_batch.py": {
+      "mode": "100644",
+      "git_blob": "4f11f8b383a591f602d33d065b726ed997fec6fd"
+    },
+    "tests/safebox/vault/test_atomic_file_replace.py": {
+      "mode": "100644",
+      "git_blob": "456e4a071b20f9d4a5a7c3dec3541f21a02389cd"
+    },
+    "tests/safebox/vault/test_authenticated_payload.py": {
+      "mode": "100644",
+      "git_blob": "a8997a32500b04586e84456f700c5a369f40ea66"
+    },
+    "tests/safebox/vault/test_composition.py": {
+      "mode": "100644",
+      "git_blob": "9abd318d01c7bac1b79dde20e87139c80e787b18"
+    },
+    "tests/safebox/vault/test_entry_payload.py": {
+      "mode": "100644",
+      "git_blob": "72199fe0eb0afecb1ed291c24df1174f485ec22c"
+    },
+    "tests/safebox/vault/test_file_header.py": {
+      "mode": "100644",
+      "git_blob": "94ea23e9181160a7794d5a30c557634ba6f301e8"
+    },
+    "tests/safebox/vault/test_file_vault_read.py": {
+      "mode": "100644",
+      "git_blob": "8d73151967169eadee8ea8cec3e31f8f7ead9e8a"
+    },
+    "tests/safebox/vault/test_held_index_auth.py": {
+      "mode": "100644",
+      "git_blob": "cbe4e0b2bce53bd415a2d2d4d0d565d07d92a994"
+    },
+    "tests/safebox/vault/test_import_legacy.py": {
+      "mode": "100644",
+      "git_blob": "6a12cfe71f9823c1bfc53ac32dd2f65d5918bfd9"
+    },
+    "tests/safebox/vault/test_index_codec.py": {
+      "mode": "100644",
+      "git_blob": "47a13125c36bfa7ccec37ff29fab5ab3e60a9ae1"
+    },
+    "tests/safebox/vault/test_init_owner.py": {
+      "mode": "100644",
+      "git_blob": "db95b24097127677001f6fdea74c4733fb2d0da6"
+    },
+    "tests/safebox/vault/test_intake.py": {
+      "mode": "100644",
+      "git_blob": "32a679fadac586272cefd39449b4b357bdcf3b47"
+    },
+    "tests/safebox/vault/test_key_intake.py": {
+      "mode": "100644",
+      "git_blob": "984feb5a1596d4434445bd37325e4ed5b0319905"
+    },
+    "tests/safebox/vault/test_keys.py": {
+      "mode": "100644",
+      "git_blob": "96f845ab8d5ed2dcc1193080c652742c523f9794"
+    },
+    "tests/safebox/vault/test_masker_floor.py": {
+      "mode": "100644",
+      "git_blob": "fc61cb2001d9dd8f90b6748dde44ebbb7da42a84"
+    },
+    "tests/safebox/vault/test_names.py": {
+      "mode": "100644",
+      "git_blob": "60feb7ed4b07a51e058294b2ec4f44f9956533e5"
+    },
+    "tests/safebox/vault/test_portable_contract.py": {
+      "mode": "100644",
+      "git_blob": "7bad9091501960f8577070959fb73aee50172d91"
+    },
+    "tests/safebox/vault/test_scrub.py": {
+      "mode": "100644",
+      "git_blob": "2abf62ce9c4bc1ff6033591224ac2313d404908b"
+    },
+    "tests/safebox/vault/test_secret.py": {
+      "mode": "100644",
+      "git_blob": "5c29988b5733933016f94539c6fb8330e842cf22"
+    },
+    "tests/safebox/vault/test_secret_scan.py": {
+      "mode": "100644",
+      "git_blob": "ba90cc8a97bf0439274ca6c1371509ac2202a04b"
+    },
+    "tests/safebox/vault/test_shared_kat.py": {
+      "mode": "100644",
+      "git_blob": "3c8a453630155cf998c952ce1fe41950596091f1"
+    },
+    "tests/safebox/vault/test_state_binding.py": {
+      "mode": "100644",
+      "git_blob": "978701b82bf7b3be9d93ec5f42c2500be6714b71"
+    },
+    "tests/safebox/vault/test_state_binding_custody.py": {
+      "mode": "100644",
+      "git_blob": "62f55ab370a74771490b68641dc84cb87c1645f9"
+    },
+    "tests/safebox/vault/test_subkeys.py": {
+      "mode": "100644",
+      "git_blob": "298c9f0de7ab50aa3f663b33782dc5fac61a509e"
+    },
+    "tests/safebox/vault/test_vault_contract.py": {
+      "mode": "100644",
+      "git_blob": "75c6a26f702d01070d3ab7eac38ff3a34163f763"
+    },
+    "tests/safebox/vault/test_vault_key.py": {
+      "mode": "100644",
+      "git_blob": "817a5a1bee746ce218cce1a4cfcc5b5f33a0e8a0"
+    },
+    "tests/safebox/vault/test_writer_runtime.py": {
+      "mode": "100644",
+      "git_blob": "7b7188d77af9f51fa351587513cd84b28ff9a47e"
+    },
+    "tests/safebox/vault/writer_support.py": {
+      "mode": "100644",
+      "git_blob": "ee59b62baa9302d53f32c9518abe77a83c678d99"
+    }
+  }
+}

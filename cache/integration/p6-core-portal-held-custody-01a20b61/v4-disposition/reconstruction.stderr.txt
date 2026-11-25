@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-core-portal-held-custody-01a20b61\v4-disposition\reconstruct_public_records.py", line 101, in <module>
+    print(json.dumps(reconstruct()))
+                     ~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\p6-core-portal-held-custody-01a20b61\v4-disposition\reconstruct_public_records.py", line 87, in reconstruct
+    os.fsync(stream.fileno())
+    ~~~~~~~~^^^^^^^^^^^^^^^^^
+OSError: [Errno 9] Bad file descriptor

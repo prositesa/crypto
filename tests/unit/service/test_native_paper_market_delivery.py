@@ -1472,8 +1472,6 @@ def _assert_setting_recheck(actual: _ActualSettingChain) -> None:
 def test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
 ) -> None:
-    _measure_economic_predecessor(monkeypatch)
-
     async def run() -> None:
         async with market_cases._actual_primary(
             initial_inputs, monkeypatch, observe_cost=False

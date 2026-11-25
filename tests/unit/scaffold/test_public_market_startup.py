@@ -112,8 +112,12 @@ lock_path = args.root / (".function-unused" if mode == "archive" else f".{mode}.
 if mode == "archive":
     lock_path = args.root / "manifests/public-history/history.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-handle = lock_path.open("a", encoding="utf-8")
 attempt = 0
+if mode == "archive" and os.environ.get("FAKE_BEFORE_HISTORY_LOCK_GATE"):
+    emit("before-history-lock")
+    with Path(os.environ["FAKE_BEFORE_HISTORY_LOCK_GATE"]).open("r", encoding="utf-8") as gate:
+        fcntl.flock(gate,fcntl.LOCK_SH)
+handle = lock_path.open("a", encoding="utf-8")
 try:
     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except BlockingIOError:
@@ -338,9 +342,21 @@ class Workers:
         self.own(process.pid)
         return process
 
-    def restart_archive(self) -> subprocess.CompletedProcess[str]:
+    def restart_archive(self, target_pid: int | None = None) -> subprocess.CompletedProcess[str]:
+        if target_pid is None:
+            with self.condition:
+                stopped = {row["pid"] for row in self.events if row["event"] == "stopped"}
+                active = [
+                    row
+                    for row in self.events
+                    if row["event"] == "ready"
+                    and row["mode"] == "archive"
+                    and row["pid"] not in stopped
+                ]
+                assert len(active) == 1, self.events
+                target_pid = active[0]["pid"]
         return run_owned(
-            ["/bin/sh", str(SCRIPT), "restart", "archive"],
+            ["/bin/sh", str(SCRIPT), "restart", "archive", str(target_pid)],
             env=self.env,
             timeout_s=WAIT_S,
         )
@@ -632,11 +648,16 @@ def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: W
     workers.foreground("archive")
     original = workers.ready(frozenset({"archive"}))[0]
     with ThreadPoolExecutor(max_workers=2) as executor:
-        requests = [executor.submit(workers.restart_archive) for _ in range(2)]
+        requests = [executor.submit(workers.restart_archive, original["pid"]) for _ in range(2)]
         results = [request.result(timeout=WAIT_S) for request in requests]
-    assert all(result.returncode == 0 for result in results), [
+    assert all(result.returncode in {0, 1} for result in results), [
         (result.stdout, result.stderr) for result in results
     ]
+    assert any(result.returncode == 0 and "worker retired" in result.stdout for result in results)
+    for result in results:
+        if result.returncode == 1:
+            assert "refused" in result.stderr
+            assert "worker retired" not in result.stdout
 
     def active_replacement(events: list[dict[str, Any]]) -> bool:
         stopped = {row["pid"] for row in events if row["event"] == "stopped"}
@@ -756,9 +777,10 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
         assert foreign.stdout.readline() == "held\n"
         workers.foreground("archive")
         workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
-        result = workers.restart_archive()
+        result = workers.restart_archive(foreign.pid)
         assert result.returncode == 1
-        assert "outside the owned supervisor session" in result.stderr
+        assert "refused" in result.stderr
+        assert "worker retired" not in result.stdout
         assert foreign.poll() is None
         assert not select.select([foreign_fd], [], [], 0)[0]
         workers.stop()
@@ -801,6 +823,59 @@ def test_archive_restart_ignores_unrelated_same_uid_nondumpable_child(workers: W
         assert not select.select([foreign_fd], [], [], 0)[0]
         assert_held(lock)
         workers.stop()
+
+
+def test_archive_restart_refuses_inaccessible_target_history_directory(workers: Workers) -> None:
+    workers.install()
+    workers.foreground("archive")
+    original = workers.ready(frozenset({"archive"}))[0]
+    lock = workers.data / "archive/manifests/public-history/history.lock"
+    directory = lock.parent
+    original_mode = stat.S_IMODE(directory.stat().st_mode)
+    target = os.pidfd_open(original["pid"])
+    try:
+        try:
+            directory.chmod(0)
+            result = workers.restart_archive(original["pid"])
+            assert result.returncode == 1
+            assert "refused" in result.stderr
+            assert "worker retired" not in result.stdout
+            assert not select.select([target], [], [], 0)[0]
+        finally:
+            directory.chmod(original_mode)
+        assert_held(lock)
+    finally:
+        os.close(target)
+
+
+def test_archive_restart_refuses_prelock_target_without_claiming_retirement(
+    workers: Workers,
+) -> None:
+    workers.install()
+    gate_path = workers.root / "before-history-lock.lock"
+    with gate_path.open("a", encoding="utf-8") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        workers.env["FAKE_BEFORE_HISTORY_LOCK_GATE"] = str(gate_path)
+        workers.foreground("archive")
+        rows = workers.observe(
+            lambda events: any(row["event"] == "before-history-lock" for row in events)
+        )
+        before_lock = next(row for row in rows if row["event"] == "before-history-lock")
+        target = os.pidfd_open(before_lock["pid"])
+        try:
+            result = workers.restart_archive(before_lock["pid"])
+            assert result.returncode == 1
+            assert "refused" in result.stderr
+            assert "worker retired" not in result.stdout
+            assert not select.select([target], [], [], 0)[0]
+            assert not (workers.counters / "archive").exists()
+        finally:
+            os.close(target)
+            fcntl.flock(gate, fcntl.LOCK_UN)
+        ready = workers.ready(frozenset({"archive"}))[0]
+        assert ready["pid"] == before_lock["pid"]
+        assert ready["attempt"] == 1
+        assert_held(workers.data / "archive/manifests/public-history/history.lock")
 
 
 def test_restart_rejects_other_modes_before_touching_their_workers(workers: Workers) -> None:

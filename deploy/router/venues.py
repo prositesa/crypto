@@ -112,7 +112,8 @@ Which venues the sync and the start script handle: <ROOT>/venues.enabled. Stdlib
 
 Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next
 pass resumes the rest. The loop starts immediately, waits one hour after complete passes,
-and waits at least 15 minutes after incomplete or failed passes. The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
+and waits at least 15 minutes after incomplete or failed passes.
+The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
 file: below
 10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve}
 in

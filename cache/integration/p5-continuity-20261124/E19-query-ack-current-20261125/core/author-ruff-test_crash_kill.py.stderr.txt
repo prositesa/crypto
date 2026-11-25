@@ -1,0 +1,23 @@
+line-too-long: Line too long (103 > 100)
+   --> tests\integration\execution\test_crash_kill.py:184:101
+    |
+182 |             assert len(before_requests) == expected_posts
+183 |             assert all(row.method == "POST" and row.executed for row in before_requests)
+184 |             assert [row.client_id for row in before_requests] == [before["client_id"]] * expected_posts
+    |                                                                                                     ^^^
+185 |         assert before["state"] == ("CREATED" if point is CrashPoint.CP1 else "SENT")
+186 |         assert before["order_state"] == ("ACKED" if point is CrashPoint.CPC else before["state"])
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\integration\execution\test_crash_kill.py:214:101
+    |
+212 |             log_stat.st_ino,
+213 |         )
+214 |         _assert_request_log(venue, len(rows_before), prefix, expected_posts, before["client_id"], point)
+    |                                                                                                     ^^^^
+215 |     finally:
+216 |         later.dispose()
+    |
+
+Found 2 errors.

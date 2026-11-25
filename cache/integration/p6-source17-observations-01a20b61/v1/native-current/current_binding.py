@@ -16,9 +16,11 @@ if TYPE_CHECKING:
 C = Path("C:/Users/NSDAA/CRYPTO")
 A = Path(__file__).resolve().parent
 V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
-HEAD = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
-TREE = "6716d5ce03292a54ae2d2470c102f8e62010338b"
+HEAD = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
+TREE = "ab7cd57b3e8897162b6c3068d78e60c565004e40"
 PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
+D8 = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
+J4177 = "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e"
 
 
 def _require(ok: object, message: str) -> None:
@@ -78,7 +80,52 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     legacy._verify_retained_v8()
     tree, old_tree = legacy._tree(source, HEAD), legacy._tree(source, PRIOR)
     joined = _pinned(binding["source4_join"])
-    rows = joined["source4_sha256"]
+    adoption = _pinned(binding["current_adoption"])
+    _require(
+        adoption["before"] == D8 and adoption["outside4_nonDocs_exact"] is True,
+        "Actual budget/loader source adoption changed",
+    )
+    fixture_adoption = _pinned(binding["fixture_adoption"])
+    _require(
+        fixture_adoption["base_source"] == J4177
+        and fixture_adoption["outside3_nonDocs_exact"] is True,
+        "Actual pure-constructor fixture adoption changed",
+    )
+    rows = {
+        **joined["source4_sha256"],
+        **adoption["source4_sha256"],
+        **fixture_adoption["source3_sha256"],
+    }
+    previous_tree = legacy._tree(source, J4177)
+    fixture_changed = set(fixture_adoption["source3_sha256"])
+    _require(
+        {
+            name: row
+            for name, row in tree.items()
+            if not name.startswith("docs/") and name not in fixture_changed
+        }
+        == {
+            name: row
+            for name, row in previous_tree.items()
+            if not name.startswith("docs/") and name not in fixture_changed
+        },
+        "Current source outside exact pure-constructor/source3 adoption changed",
+    )
+    d8_tree = legacy._tree(source, D8)
+    changed = set(adoption["source4_sha256"]) | fixture_changed
+    _require(
+        {
+            name: row
+            for name, row in tree.items()
+            if not name.startswith("docs/") and name not in changed
+        }
+        == {
+            name: row
+            for name, row in d8_tree.items()
+            if not name.startswith("docs/") and name not in changed
+        },
+        "Current source outside the exact budget2/loader2 adoption changed",
+    )
     _require(
         joined["carrier_before"] == PRIOR and joined["nonDocs_outside4_exact"] is True,
         "Actual SOURCE4 join evidence changed",
@@ -128,8 +175,8 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
         and proof["old_validator_ast_exact_except_optional_wrapper"] is True
         and proof["issuer_transition_all_original_guards_and_order_ast_exact"] is True
         and all(
-            proof["source_pins"][name] == pin
-            for name, pin in rows.items()
+            hashlib.sha256(legacy._git(source, "show", D8 + ":" + name)).hexdigest() == pin
+            for name, pin in proof["source_pins"].items()
             if name != "tests/unit/deploy/test_portal_tls_observations.py"
         ),
         "Actual SOURCE4 bounded context proof differs",
@@ -148,7 +195,34 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
         )
 
     _require(reply(current) == reply(old), "Actual canonical TLS reply validator changed")
-    legacy._verify_cleanup_and_default_witness(source, tree, old_binding)
+    # This retained proof's whole caller equality is its real D8 input, not a
+    # claim that the newly changed caller is byte-identical to the old one.
+    # Current bounded changes are separately bound to the actual returned bytes.
+    budget = _pinned(binding["budget_guard"])
+    loader = _pinned(binding["loader_delivery"])
+    _require(
+        budget["base"] == D8
+        and budget["whole_product_AST_inverse_exact"] is True
+        and budget["all_previous_test_AST_held"] is True
+        and all(rows[name] == pin for name, pin in budget["source2"].items())
+        and all(
+            hashlib.sha256(legacy._git(source, "show", J4177 + ":" + name)).hexdigest() == pin
+            for name, pin in loader["source2"].items()
+        )
+        and loader["current_product_byteexact_control"] is True,
+        "Current bounded budget/loader input proof changed",
+    )
+    fixture = _pinned(binding["fixture_guard"])
+    _require(
+        all(rows[name] == pin for name, pin in fixture["source3"].items())
+        and fixture["constructor_whole_source_bytes_exact_except_function_name"] is True
+        and fixture["constructor_AST_all19_values_and_types_exact"] is True
+        and fixture["all_other_fixture_module_AST_inverse_exact"] is True
+        and fixture["control_whole_bytes_inverse_exact_fixture_pin_only"] is True
+        and fixture["exports_dataset_schema_financial_budgets_unchanged"] is True,
+        "Actual preserved pure-constructor source context changed",
+    )
+    legacy._verify_cleanup_and_default_witness(source, d8_tree, old_binding)
     prior._verify_cwd(source, old_binding)
     previous._verify_retained_required_a(legacy, old_binding)
     previous._verify_current_build(tree, old_binding)
@@ -157,12 +231,13 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     success = _pinned(binding["ddb_success"])
     cleanup = _pinned(binding["ddb_official_cleanup"])
     _require(
-        success["custody_released"] is True
+        success["current_A6BD_physical_custody_released"] is True
         and success["result"]["namespace_removed"] is True
         and success["result"]["namespace_progress"]["pending_durability"] is False
         and cleanup["original_q_cleanup"] is True
-        and cleanup["success_sha256"] == binding["ddb_success"]["sha256"]
-        and not Path(cleanup["owned_frozen_removed"]).exists(),
+        and cleanup["actual_success_sha256"] == binding["ddb_success"]["sha256"]
+        and cleanup["frozen_removed"] is True
+        and not Path(cleanup["path"]).exists(),
         "Actual ddb custody/owned cleanup is not complete",
     )
 
@@ -179,11 +254,11 @@ def _verify_current_a(
     text = stdout.decode("utf-8")
     _require(
         result["head"] == HEAD
-        and result["base"] == PRIOR
+        and result["base"] == J4177
         and result["before"]["tree"] == before["tree"]
         and result["leg"] == "A"
         and result["target"] == "x86"
-        and result["required"] == ["tests/unit/deploy/test_portal_tls_observations.py"]
+        and result["required"] == binding["current_required"]
         and result["status"] == "GREEN"
         and result["leg_launched"] is True
         and result["exit"] == result["gate_exit"] == result["pregate_exit"] == 0

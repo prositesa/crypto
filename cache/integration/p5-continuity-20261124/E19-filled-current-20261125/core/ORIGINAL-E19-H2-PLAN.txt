@@ -1,0 +1,76 @@
+Acceptance: P5-E18 GREEN; container GREEN.
+
+Must not: call any AI provider; create a path to LIVE; expose any other verb.
+
+------------------------------------------------------------------------
+E19  Campaigns, real-kill tests, exit keys (size M; arm64; container)
+------------------------------------------------------------------------
+Files:
+- tests/sim/test_campaign_rc.py and test_campaign_ex.py (table-driven, every scenario under every switch variant);
+- tests/sim/test_exit_keys.py;
+- tests/integration/execution/test_crash_kill.py and child_core.py;
+- the RC-FT01 request-log golden (full text plus sha256).
+
+Behaviour:
+- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant; EX-T01..T05, T07..T09 (preplaced_stop UNPROVEN only), T12, T15, T16, T18.
+- RC-U01..U08 asserted after every run.
+- Real SIGKILL tests:
+  - FakeBinance's loopback server lives in the PARENT;
+  - the child core (Store on the ext4 basetemp, DbJournal, real transport) prints "REACHED CP-x" through a test-only wrapper and is killed by pidfd;
+  - a second child restarts and reconciles.
+  - Cases: CP-1, CP-2a, CP-2b, CP-3, CP-4, CP-4s, CP-C, a kill during repair, and a kill-9 loop of 20 at random points.
+- The router power-cut model: the venue keeps matching while core is down; the host clock jumps on restart; D-15; protect-first; resting entries cancelled; day-start rebuild across 00:00 UTC.
+- Exit keys: duplicate_orders = 0; unprotected_after_recovery = 0; live_writes_enabled = false (transport spy on the PRODUCTION wiring: zero non-GET requests to any non-loopback origin); required_sim_contracts = all AR-DEMO-02 SIM cases.
+
+Tests: as above; the M§78 test exists in BOTH forms (in-process from E11, real kill here).
+
+Mutations: M5-03 and M5-06 re-run against the kill tests; the golden changed by a reordering.
+
+Acceptance: P5-E19 GREEN; arm64 and container GREEN.
+
+Must not: use sleep; reach any network other than loopback.
+
+========================================================================
+10. HARDENING ROUND (after E19; independent adversaries who did not write the code)
+========================================================================
+
+H1 Duplicate-order adversary (size M)
+- Tries to obtain two exposure-carrying orders for one intent, or two POSTs with one cid:
+  - concurrency (20 identical intents, interleaved restarts);
+  - every crash point crossed with every response fault and QUERY_LAG {0, 3 s, 12 s, 90 s as the residual example};
+  - a second core instance (flock);
+  - emergency mode racing core;
+  - a lost commit plus deterministic-id recomputation (N13);
+  - TWAP crash; failover;
+  - a manual and an AI intent racing on one symbol;
+  - PAPER fault injection at 10x the rate.
+- Every defect is fixed at the owning file with a regression test; at least 8 new mutations.
+
+H2 Unknown-state recovery adversary (size M)
+- The kill -9 loop at 200 on the real child core.
+- The power-cut model with minute-scale clock jumps.
+- A lying flush (delete the last committed dispatch row: the sentinel must trip).
+- A stream gap during the outage; a 418 during recovery.
+- Emergency mode with core.db absent, corrupt or full.
+- An EmergencyJournal torn tail; a midnight-spanning outage.
+- PAPER gap catch-up against recorded klines.
+- At least 8 new mutations.
+
+H3 Write-path containment adversary (size M)
+- Tries to send any non-GET to a production origin from: ctl, the portal, Recon, Guard directly, preflight, marketcheck, tool.sock with a LIVE book, the PAPER path, emergency mode without LiveLockOpen.
+- Tripwire mutations:
+  - a SCOPE-TRADE row outside the named files;
+  - batchOrders or listenKey DELETE added to a table;
+  - a default write target;
+  - a licence minted outside license.py or without phase_gate;
+  - live_authorized persisted;
+  - GO LIVE from uid 1000 or 1003;
+  - phrase variants;
+  - a 9th package line.
+- The secret canary through every write and failure path (stdout, stderr, caplog DEBUG, exception text with locals, journal rows, audit rows, ReconReport, request_hash).
+- Container checks C1-C4 re-run with core.sock and tool.sock.
+- At least 8 new mutations.
+
+H4 Reconciliation drift adversary (size M)
+- Generated divergences: missed fills, external close, liquidation, ADL, foreign orders and positions, leverage / margin / mode changes, balance flows, WITHDRAW, delivery settlement, TradFi closed-session silence, a late order after ABSENT, a durability violation.
+- Required: convergence within 3 passes; never flatten on drift; never touch foreign; idempotent; fail closed on any failed read.

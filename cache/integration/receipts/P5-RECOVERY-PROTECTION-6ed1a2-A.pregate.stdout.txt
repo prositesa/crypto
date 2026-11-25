@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 03daab15d358931a7eb8a314e5e0e6aaa2547bab merge-base 03daab15d, HEAD 6ed1a24b9, 15 changed files (12 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-6ed1a24b9f-ajotcfjd
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=6ed1a24b9f
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening/h2/test_real_child_kill_loop.py", "tests/integration/execution", "tests/sim", "tests/unit/marketdata/test_hub_quote_statistics_24h.py", "tests/unit/recon/test_recon_fakebinance.py", "tests/unit/service", "tests/unit/store/test_paper_protection_checkpoint.py", "tests/unit/store/test_paper_protection_history.py", "tests/unit/store/test_primary_observed_source_after_own_full.py", "tests/unit/store/test_system_incremental_after_own_full.py"]
+PREGATE-LEG-A ["tests/integration/execution/test_filled_kill.py", "tests/unit/service/test_native_protection_replay.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 11 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening/h2/test_real_child_kill_loop.py tests/integration/execution tests/sim tests/unit/marketdata/test_hub_quote_statistics_24h.py tests/unit/recon/test_recon_fakebinance.py tests/unit/service tests/unit/store/test_paper_protection_checkpoint.py tests/unit/store/test_paper_protection_history.py tests/unit/store/test_primary_observed_source_after_own_full.py tests/unit/store/test_system_incremental_after_own_full.py
+  leg A as well, on 2 paths, only because these changed files touch text/file I/O: tests/integration/execution/filled_core.py, tests/integration/execution/parent_fills.py, tests/integration/execution/test_filled_kill.py, tests/unit/service/test_native_protection_replay.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/integration/execution/test_filled_kill.py tests/unit/service/test_native_protection_replay.py

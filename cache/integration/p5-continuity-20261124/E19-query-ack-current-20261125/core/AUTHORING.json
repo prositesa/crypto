@@ -1,0 +1,22 @@
+{
+  "baseline": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "paths": [
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/test_crash_kill.py",
+    "tests/integration/execution/filled_core.py",
+    "tests/integration/execution/test_filled_kill.py"
+  ],
+  "decision": "D-P5-REAL-CP-C-QUERY-ACK-20261125; Root ACK exact held-result ordering",
+  "lease": "three existing integration helpers only; parent_loopback intended held; new filled_core companion separate before immutable candidate",
+  "companion": "tests/integration/execution/filled_core.py",
+  "companion_before_sha256": "30ca4a7d17bdaf5a3144e232c2de207981f0f49178893e3958b94d211a8c1092",
+  "no_runtime_or_product_edits": true,
+  "leased_paths": [
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/parent_loopback.py",
+    "tests/integration/execution/test_crash_kill.py"
+  ],
+  "unchanged_context_mypy_resolution": [
+    "tests/integration/execution/parent_fills.py"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "tracked_main_delta_paths": [
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/test_crash_kill.py"
+  ],
+  "new3_companion_delta_paths": [
+    "tests/integration/execution/filled_core.py",
+    "tests/integration/execution/test_filled_kill.py"
+  ],
+  "companion_original_manifest": "843a67644636ce612eb1a510a786f84b3f046e1f448e48b6c2941c2642796129",
+  "parent_loopback_and_parent_fills_byte_held": true,
+  "all_product_source_unchanged": true,
+  "Ruff_AST_format": {
+    "files": 4,
+    "exit": 0
+  },
+  "strict_Mypy": {
+    "files": 5,
+    "exit": 0,
+    "fifth_file": "unchanged parent_fills required for new-module resolution"
+  },
+  "runtime": "UNRUN",
+  "no_new_cases_framework_or_acceptance_credit": true,
+  "instruction": "Apply main two-file patch to exact03; apply companion two-file patch after immutable new3 adoption, never whole-file overwrite of another source. Root official scope/runtime only."
+}

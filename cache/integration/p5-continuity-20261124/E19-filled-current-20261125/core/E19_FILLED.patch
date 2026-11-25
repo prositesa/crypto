@@ -1,0 +1,494 @@
+--- /dev/null
++++ b/tests/integration/execution/parent_fills.py
+@@ -0,0 +1,38 @@
++"""Actual E6 matching in the surviving parent, with the exact emitted stream bytes."""
++
++import json
++import os
++
++from tests.contract.venue.wire_facts import text
++from tests.integration.execution.parent_loopback import ParentVenue
++
++
++class FilledParentVenue(ParentVenue):
++    def fill_entry(self, client_id: str) -> str:
++        """Fill the already placed real fake order; never construct a FILLED response."""
++        with self._lock:
++            orders = [order for order in self.venue.orders.values() if order.client_id == client_id]
++            assert len(orders) == 1
++            order = orders[0]
++            assert order.status == "NEW"
++            before = len(self.venue.fills)
++            self.venue.fill(
++                order.identity,
++                text(order.quantity, 8),
++                text(order.price, 8),
++                commission="0.00",
++                commission_asset="USDT",
++            )
++            assert len(self.venue.fills) == before + 1
++            assert order.status == "FILLED"
++            assert order.executed == order.quantity
++            assert self.venue.positions[(order.segment, order.symbol)] == order.quantity
++            frame = self.venue.events[order.segment][-1]
++            assert frame["e"] == "ORDER_TRADE_UPDATE"
++            wire = json.dumps(frame, sort_keys=True, separators=(",", ":")) + "\n"
++            path = self.log_path.with_name("parent-fill-events.jsonl")
++            with path.open("a", encoding="utf-8", newline="\n") as retained:
++                retained.write(wire)
++                retained.flush()
++                os.fsync(retained.fileno())
++            return wire
+--- /dev/null
++++ b/tests/integration/execution/filled_core.py
+@@ -0,0 +1,303 @@
++"""Original RC CP4: actual parent fill committed FULL, before any protection.
++
++No donor fill, protection image, SQL state write or successful Guard receipt is
++manufactured. This is the filled persistence slice. The adopted E12 stop CP4/4s
++and repair still require the real native channel and protection replay producer.
++"""
++
++import asyncio
++import hashlib
++import json
++import os
++import sys
++import threading
++from pathlib import Path
++from typing import TYPE_CHECKING, cast
++
++ROOT = Path(__file__).resolve().parents[3]
++sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
++
++from tests.integration.execution.child_core import (  # noqa: E402
++    BODY_CAP,
++    WATCHDOG_S,
++    Hold,
++    LoopbackGate,
++    emit,
++    open_risk,
++)
++from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: E402
++from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData  # noqa: E402
++from tests.unit.execution.e11_support import RowOrders, Vacant  # noqa: E402
++from tests.unit.execution.test_engine import (  # noqa: E402
++    BOUNDS,
++    DEADLINE,
++    TIMING,
++    NativeAdmission,
++    NativePlans,
++    Uncertainty,
++)
++from tests.unit.execution.test_reservations_handoff import HandoffRig  # noqa: E402
++from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
++from trader.adapters.binance.budget import WeightBudget  # noqa: E402
++from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for  # noqa: E402
++from trader.adapters.binance.user_stream import Attribution, decode_user_frame  # noqa: E402
++from trader.execution.engine import ExecEngine, ExecStatus  # noqa: E402
++from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
++from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition  # noqa: E402
++from trader.execution.rate import RateGovernor, VenueRatePolicy  # noqa: E402
++from trader.store.audit_db import AuditLog  # noqa: E402
++from trader.store.connection import WriterConnection  # noqa: E402
++from trader.store.repos.base import load_row  # noqa: E402
++from trader.store.repos.models import OrderRow  # noqa: E402
++from trader.sys.power.boot import read_boot_id  # noqa: E402
++from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
++from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
++from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
++from trader_domain.exec_machine import (  # noqa: E402
++    EffectKind,
++    EvidenceSource,
++    LocalEvidence,
++    OrderEvidence,
++    OrderRecord,
++    OrderState,
++)
++from trader_domain.risk_intent import RiskBook  # noqa: E402
++from trader_domain.user_events import OrderEvent  # noqa: E402
++from trader_domain.venue_models import VenueScope  # noqa: E402
++from trader_domain.venue_write_binding import WriteOperation  # noqa: E402
++from trader_domain.venues import VenueId  # noqa: E402
++
++if TYPE_CHECKING:
++    from trader_domain.clock import ManualClock
++
++
++def digest(value: object) -> str:
++    return hashlib.sha256(
++        json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    ).hexdigest()
++
++
++class ObservedOms:
++    """Observe the original native ACK once; every original return/error is retained."""
++
++    def __init__(self, oms: OMS, publication: NativeOmsPublication) -> None:
++        self.oms, self.publication = oms, publication
++        self.latest: OrderRecord | None = None
++
++    def acknowledge(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
++    ) -> OrderTransition:
++        result = self.oms.acknowledge(key, order, evidence)
++        self.latest = result.order
++        return result
++
++    def outcome(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
++    ) -> OrderOutcomeTransition:
++        return self.publication.outcome(key, order, evidence)
++
++
++def filled_engine(risk: HandoffRig, gate: LoopbackGate) -> tuple[ExecEngine, ObservedOms]:
++    journal = risk.runtime.journal
++    clock = cast("ManualClock", journal.clock)
++    intent = risk.world.intents[0]
++    scope = VenueScope(book=intent.book, venue_id=VenueId.BINANCE, segment=intent.venue)
++    row = row_for(intent.venue, WriteOperation.ORDER_NEW)
++    face = compose_trade_face(
++        scope,
++        clock,
++        gate=gate,
++        registry=RegistryInput(RegistryData(RegistryBinding(row, PIN)), PIN),
++        contexts=StoreDispatchContexts(journal, boot_id=read_boot_id(), bounds=BOUNDS),
++        governor=RateGovernor(
++            {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, clock, WeightBudget
++        ),
++    )
++    oms = OMS(journal)
++    observed = ObservedOms(oms, NativeOmsPublication(oms, risk.durable))
++    return ExecEngine(
++        clock=clock,
++        journal=journal,
++        writes=face,
++        rows=WRITE_TABLE,
++        admission=NativeAdmission(risk),
++        plans=NativePlans(risk),
++        uncertainty=Uncertainty(),
++        orders=RowOrders(journal),
++        oms=observed,
++        outcomes=observed,
++        occupancy=Vacant(),
++        intake=IntentIntake(risk.engine),
++        timing=TIMING,
++        boot_id=read_boot_id(),
++    ), observed
++
++
++def census(risk: HandoffRig) -> dict[str, object]:
++    journal = risk.runtime.journal
++    keys = journal.load_keys()
++    assert len(keys) == 1
++    record = journal.record(keys[0])
++    assert record is not None
++    assert record.client_id is not None
++
++    def read(writer: WriterConnection) -> dict[str, object]:
++        head = AuditLog(writer, journal.clock).verify()
++        order = load_row(writer, OrderRow, (record.client_id,), journal.clock)
++        assert order is not None
++        tables = {
++            "dispatch": "SELECT * FROM dispatch ORDER BY dk",
++            "order": 'SELECT * FROM "order" ORDER BY client_id',
++            "fill": "SELECT * FROM fill ORDER BY venue_id,venue,symbol,trade_id",
++            "order_event": "SELECT * FROM order_event ORDER BY event_id",
++            "outbox": "SELECT * FROM event_outbox ORDER BY seq",
++            "financial": "SELECT * FROM risk_publication ORDER BY seq",
++        }
++        return {
++            "tables": {name: digest(writer.query(sql)) for name, sql in tables.items()},
++            "audit_prefix": writer.query(
++                "SELECT seq,row_hash,prev_hash,action FROM audit_log ORDER BY seq"
++            ),
++            "audit_sequence": head.sequence,
++            "audit_hash": head.row_hash,
++            "order_state": order.state,
++            "cumulative": str(order.cum_qty),
++            "fill_rows": writer.query(
++                "SELECT trade_id,order_id,client_id,qty,price FROM fill ORDER BY trade_id"
++            ),
++            "pragmas": [
++                writer.query("PRAGMA synchronous"),
++                writer.query("PRAGMA journal_mode"),
++                writer.query("PRAGMA integrity_check"),
++            ],
++        }
++
++    physical = journal.owner.call(read)
++    financial = risk.durable.repository.read(RiskBook.LIVE)
++    assert financial is not None
++    assert len(financial.ledger.items) == 1
++    item = financial.ledger.items[0]
++    return dict(
++        physical,
++        pid=os.getpid(),
++        session=os.getsid(0),
++        boot=read_boot_id(),
++        client_id=record.client_id,
++        quantity=str(record.quantity),
++        dispatch_state=journal.dispatch_state(record.key),
++        financial_sha256=hashlib.sha256(risk.durable.repository.financial_snapshot()).hexdigest(),
++        retained=str(item.retained_units),
++        reservation_phase=item.phase.value,
++    )
++
++
++async def commit_actual_fill(risk: HandoffRig, engine: ExecEngine, observed: ObservedOms) -> None:
++    intent = risk.world.intents[0]
++    answer = await engine._intake.evaluate(intent, OccupiedInstruments({}))
++    assert answer.answer is not None
++    assert answer.answer.approval is not None
++    report = await engine.submit(intent, deadline_ns=DEADLINE)
++    assert report.status is ExecStatus.RECORDED
++    assert observed.latest is not None
++    assert observed.latest.state is OrderState.ACKED
++    before = census(risk)
++    emit({"boundary": "ENTRY_ACKED", "facts": before})
++    wire = await asyncio.to_thread(sys.stdin.readline)
++    assert 0 < len(wire.encode("utf-8")) <= BODY_CAP
++    clock = risk.runtime.journal.clock
++    decoded = decode_user_frame(
++        wire,
++        scope=observed.latest.scope,
++        attribution=Attribution.from_listing(LISTING),
++        received_mono_ns=clock.monotonic_ns(),
++        received_utc_ns=clock.now_utc_ns(),
++    )
++    event = decoded.event
++    assert isinstance(event, OrderEvent)
++    assert event.status.value == "FILLED"
++    assert event.client_id == report.client_id
++    assert event.last_quantity == event.cumulative_quantity == observed.latest.quantity
++    evidence = OrderEvidence(
++        source=EvidenceSource.STREAM,
++        scope=event.stamp.scope,
++        key=event.key,
++        family=observed.latest.family,
++        client_id=observed.latest.client_id,
++        observed_mono_ns=event.stamp.received_mono_ns,
++        event=event,
++    )
++    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++    filled = observed.publication.fill(key, observed.latest, evidence)
++    assert filled.order.state is OrderState.FILLED
++    assert not filled.duplicate
++    assert tuple(effect.kind for effect in filled.effects) == (
++        EffectKind.PROTECT_FILL,
++        EffectKind.VERIFY_ORDER,
++    )
++    after = census(risk)
++    assert after["financial_sha256"] != before["financial_sha256"]
++    assert after["order_state"] == "FILLED"
++    emit(
++        {
++            "boundary": "RC_CP4_FILL_COMMITTED_BEFORE_PROTECTION",
++            "wire_sha256": hashlib.sha256(wire.encode("utf-8")).hexdigest(),
++            "facts": after,
++        }
++    )
++    sys.stdout.write(f"REACHED RC-CP-4\nREADY {os.getpid()}\n")
++    sys.stdout.flush()
++    await asyncio.to_thread(sys.stdin.read)
++    raise AssertionError("parent released a filled child that must be SIGKILLed")
++
++
++async def recover_actual_fill(risk: HandoffRig, engine: ExecEngine, gate: LoopbackGate) -> None:
++    before = census(risk)
++    assert before["order_state"] == "FILLED"
++    assert before["dispatch_state"] == "OUTCOME"
++    assert await engine.resume() == ()
++    assert await engine.resume() == ()
++    repeated = await engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
++    assert repeated.status is ExecStatus.DUPLICATE
++    key = DispatchKey(risk.world.intents[0].intent_id, DispatchPurpose.PRIMARY, 0, 0)
++    record = risk.runtime.journal.record(key)
++    assert record is not None
++    assert record.client_id is not None
++    reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
++    queried = await reader.order_by_client_id(
++        record.instrument, record.client_id, deadline_ns=DEADLINE
++    )
++    assert queried.outcome.data_trustworthy
++    assert queried.snapshot is not None
++    assert queried.snapshot.status.value == "FILLED"
++    assert queried.snapshot.client_id == record.client_id
++    assert queried.snapshot.executed_quantity == record.quantity
++    assert queried.snapshot.quantity == record.quantity
++    after = census(risk)
++    assert after == before  # query, double resume and duplicate cannot change durable economics
++    emit({"boundary": "REOPENED_FILLED_STORE_QUERY_CONFIRMED", "facts": after})
++
++
++def main() -> None:
++    directory, port, ca_file, mode, serial = sys.argv[1:]
++    watchdog = threading.Timer(WATCHDOG_S, os._exit, args=(3,))
++    watchdog.daemon = True
++    watchdog.start()
++    try:
++        with open_risk(Path(directory), int(serial), restore=mode == "recover") as risk:
++            gate = LoopbackGate(
++                cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
++            )
++            engine, observed = filled_engine(risk, gate)
++            if mode == "recover":
++                asyncio.run(recover_actual_fill(risk, engine, gate))
++            else:
++                assert mode == "fill"
++                asyncio.run(commit_actual_fill(risk, engine, observed))
++    finally:
++        watchdog.cancel()
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/tests/integration/execution/test_filled_kill.py
+@@ -0,0 +1,144 @@
++"""Actual RC fill-before-protection kill witness; stop CP4/4s/repair remain OPEN."""
++
++import hashlib
++import json
++import signal
++import subprocess
++import sys
++from fractions import Fraction
++from pathlib import Path
++from typing import cast
++
++from tests.integration.execution.parent_fills import FilledParentVenue
++from tests.integration.execution.test_crash_kill import _document
++from tests.unit.store.support import Child
++from trader.store import HolderInfo, lock_path_for
++
++CHILD = Path(__file__).with_name("filled_core.py")
++
++
++def _start(directory: Path, venue: FilledParentVenue, mode: str) -> Child:
++    return Child(
++        subprocess.Popen(
++            [
++                sys.executable,
++                "-I",
++                str(CHILD),
++                str(directory),
++                str(venue.port),
++                str(venue.ca_file),
++                mode,
++                "4100",
++            ],
++            stdin=subprocess.PIPE,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            text=True,
++            encoding="utf-8",
++            close_fds=True,
++            start_new_session=True,
++        )
++    )
++
++
++def _assert_filled(facts: dict[str, object]) -> None:
++    assert facts["order_state"] == "FILLED"
++    assert facts["dispatch_state"] == "OUTCOME"
++    assert Fraction(str(facts["cumulative"])) == Fraction(str(facts["quantity"])) > 0
++    assert Fraction(str(facts["retained"])) == Fraction(str(facts["quantity"]))
++    assert facts["reservation_phase"] == "TERMINAL_PENDING_RECONCILIATION"
++    rows = cast("list[list[object]]", facts["fill_rows"])
++    assert len(rows) == 1
++    assert rows[0][2] == facts["client_id"]
++    assert Fraction(str(rows[0][3])) == Fraction(str(facts["quantity"]))
++    assert facts["pragmas"] == [[[2]], [["wal"]], [["ok"]]]
++
++
++def _assert_restored(old: dict[str, object], new: dict[str, object]) -> None:
++    assert old["pid"] != new["pid"]
++    assert new["pid"] == new["session"]
++    _assert_filled(new)
++    for field in (
++        "boot",
++        "client_id",
++        "quantity",
++        "cumulative",
++        "tables",
++        "financial_sha256",
++        "retained",
++        "reservation_phase",
++        "fill_rows",
++    ):
++        assert new[field] == old[field]
++    previous = cast("list[list[object]]", old["audit_prefix"])
++    current = cast("list[list[object]]", new["audit_prefix"])
++    assert current[: len(previous)] == previous
++    tail = current[len(previous) :]
++    assert len(tail) == 1
++    assert tail[0][2] == old["audit_hash"]
++    assert tail[0][3] == "SQLITE_STARTUP_GRADE"
++    assert new["audit_sequence"] == tail[0][0]
++    assert new["audit_hash"] == tail[0][1]
++
++
++def test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection(
++    tmp_path: Path,
++) -> None:
++    directory = tmp_path / "core"
++    directory.mkdir()
++    with FilledParentVenue(tmp_path / "venue") as venue:
++        request_identity = venue.log_path.stat()
++        first = _start(directory, venue, "fill")
++        try:
++            ready = _document(first.read_line())
++            assert ready["boundary"] == "ENTRY_ACKED"
++            before = cast("dict[str, object]", ready["facts"])
++            wire = venue.fill_entry(str(before["client_id"]))
++            assert first.process.stdin is not None
++            first.process.stdin.write(wire)
++            first.process.stdin.flush()
++            committed = _document(first.read_line())
++            assert committed["boundary"] == "RC_CP4_FILL_COMMITTED_BEFORE_PROTECTION"
++            assert committed["wire_sha256"] == hashlib.sha256(wire.encode("utf-8")).hexdigest()
++            filled = cast("dict[str, object]", committed["facts"])
++            _assert_filled(filled)
++            assert first.read_line() == "REACHED RC-CP-4"
++            assert first.read_ready() == first.process.pid == filled["pid"] == filled["session"]
++            database = directory / "core.db"
++            database_identity = database.stat()
++            first.kill()
++            assert first.process.returncode == -signal.SIGKILL
++            assert (
++                HolderInfo.model_validate_json(
++                    lock_path_for(database).read_text(encoding="utf-8")
++                ).pid
++                == first.real_pid
++            )
++        finally:
++            first.dispose()
++        later = _start(directory, venue, "recover")
++        try:
++            recovered = _document(later.read_line())
++            later.release()
++            assert later.process.returncode == 0
++            assert recovered["boundary"] == "REOPENED_FILLED_STORE_QUERY_CONFIRMED"
++            facts = cast("dict[str, object]", recovered["facts"])
++            assert facts["pid"] == later.process.pid
++            _assert_restored(filled, facts)
++            assert (database.stat().st_dev, database.stat().st_ino) == (
++                database_identity.st_dev,
++                database_identity.st_ino,
++            )
++            assert (venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (
++                request_identity.st_dev,
++                request_identity.st_ino,
++            )
++            assert [row.method for row in venue.snapshot()] == ["POST", "GET"]
++            assert len(venue.venue.orders) == len(venue.venue.fills) == 1
++            retained = venue.log_path.with_name("parent-fill-events.jsonl").read_text(
++                encoding="utf-8"
++            )
++            assert retained == wire
++            assert json.loads(retained)["o"]["c"] == filled["client_id"]
++        finally:
++            later.dispose()

@@ -1,0 +1,70 @@
+{
+ "label": "DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+ "tested_head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+ "tested_files": {
+  "deploy/router/portal_tls.py": "b1f05c67ac884bba4ab1bbdfefc2b577925e4b63d2be8d059fbee3352e71d1b7",
+  "tests/unit/deploy/test_portal_tls.py": "f36968393d69b1eb28702cc4df023d8d8ae02062bcfd8331f15ae46d1aa1f4e6",
+  "tests/unit/service/default_ca_native_controls.py": "1793e9cb74d14a05c98c1afceaa1bb936284bb425a2febb7fdbb5133fcb1dc99",
+  "scripts/linux_default_ca_control.py": "957e0de5b46dc1f034e8af7e58db0b00cec55c14ff42fc77acd1176b88029d2a",
+  "tests/unit/service/test_default_ca_native_controls.py": "5a6d2e0660e3e4fea2be3a79726d29ef66e5f839be25e73d440fcf95b8f38a58"
+ },
+ "scope": "ACTUAL_DEFAULT_POLICY_EXPLICIT_NONE_RENEWAL_GRAMMAR_NO_ROOT_OR_TARGET",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+  "label": "DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+   "--",
+   "tests/unit/deploy/test_portal_tls.py::test_explicit_none_root_owner_holds_without_file_network_or_fork_effects",
+   "tests/unit/deploy/test_portal_tls.py::test_original_30day_renewal_boundary_is_independent_of_finite_operation_policy",
+   "tests/unit/service/test_default_ca_native_controls.py::test_actual_owner_budget_report_roundtrip_and_closed_policy_rejection"
+  ],
+  "before": {
+   "utc": "2026-11-25T19:43:24Z",
+   "head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+   "tree": "aee8dc41d4b45c12048bafd804f0d50841544609",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "86bf8322474cd972340aa00b6bb7e592d38856d54d9129aacc2935ad31160c67"
+  },
+  "after": {
+   "utc": "2026-11-25T19:45:01Z",
+   "head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+   "tree": "aee8dc41d4b45c12048bafd804f0d50841544609",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "86bf8322474cd972340aa00b6bb7e592d38856d54d9129aacc2935ad31160c67"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-FINITE-POLICY-0EB2-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 32020
+ },
+ "after": {
+  "utc": "2026-11-25T19:45:04Z",
+  "head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+  "tree": "aee8dc41d4b45c12048bafd804f0d50841544609",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "86bf8322474cd972340aa00b6bb7e592d38856d54d9129aacc2935ad31160c67"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-FINITE-POLICY-0EB2-X86-20261125.zip",
+ "archive_sha256": "9a309a1cca0c910ea3cd589be1ee738172d897a76eb3b367cc1b0758ab50c1de",
+ "archive_members": 8
+}

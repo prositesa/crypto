@@ -1,0 +1,94 @@
+line-too-long: Line too long (105 > 100)
+   --> tests\integration\execution\child_core.py:358:101
+    |
+356 |     reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
+357 |     assert gate.clock.monotonic_ns() < deadline_ns
+358 |     result = await reader.order_by_client_id(record.instrument, order.client_id, deadline_ns=deadline_ns)
+    |                                                                                                     ^^^^^
+359 |     received = gate.clock.monotonic_ns()
+360 |     assert received < deadline_ns
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\integration\execution\child_core.py:381:101
+    |
+379 |     def audited(writer: WriterConnection) -> None:
+380 |         AuditLog(writer, journal.clock).verify()
+381 |         assert writer.query("SELECT action FROM audit_log ORDER BY seq DESC LIMIT 1") == [("OMS_ORDER_ACKNOWLEDGED",)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+382 |
+383 |     journal.owner.call(audited, wait_timeout_ms=journal.timeout_ms)
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\integration\execution\child_core.py:404:101
+    |
+402 |         return self.face.scope
+403 |
+404 |     async def submit_order(self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int) -> VenueResult[VenueOrder]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+405 |         original = await self.face.submit_order(token, request, deadline_ns=deadline_ns)
+406 |         if original.outcome.outcome_class is OutcomeClass.ACCEPTED and original.snapshot is None:
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\integration\execution\child_core.py:411:101
+    |
+409 |         return original
+410 |
+411 |     async def submit_algo(self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int) -> VenueResult[VenueAlgo]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+412 |         return await self.face.submit_algo(token, request, deadline_ns=deadline_ns)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\integration\execution\child_core.py:414:101
+    |
+412 |         return await self.face.submit_algo(token, request, deadline_ns=deadline_ns)
+413 |
+414 |     async def cancel_order(self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int) -> VenueResult[VenueOrder]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+415 |         return await self.face.cancel_order(token, request, deadline_ns=deadline_ns)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\integration\execution\child_core.py:417:101
+    |
+415 |         return await self.face.cancel_order(token, request, deadline_ns=deadline_ns)
+416 |
+417 |     async def cancel_algo(self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int) -> VenueResult[VenueAlgo]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+418 |         return await self.face.cancel_algo(token, request, deadline_ns=deadline_ns)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\integration\execution\child_core.py:420:101
+    |
+418 |         return await self.face.cancel_algo(token, request, deadline_ns=deadline_ns)
+419 |
+420 |     async def amend_order(self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int) -> VenueResult[VenueOrder]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+421 |         return await self.face.amend_order(token, request, deadline_ns=deadline_ns)
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\integration\execution\child_core.py:423:101
+    |
+421 |         return await self.face.amend_order(token, request, deadline_ns=deadline_ns)
+422 |
+423 |     async def set_leverage(self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int) -> VenueResult[VenueConfig]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+424 |         return await self.face.set_leverage(token, request, deadline_ns=deadline_ns)
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> tests\integration\execution\child_core.py:426:101
+    |
+424 |         return await self.face.set_leverage(token, request, deadline_ns=deadline_ns)
+425 |
+426 |     async def set_margin_type(self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int) -> VenueResult[VenueConfig]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+427 |         return await self.face.set_margin_type(token, request, deadline_ns=deadline_ns)
+    |
+
+Found 10 errors (1 fixed, 9 remaining).

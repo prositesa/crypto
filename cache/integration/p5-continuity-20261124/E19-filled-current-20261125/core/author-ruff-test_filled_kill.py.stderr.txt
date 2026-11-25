@@ -1,0 +1,76 @@
+line-too-long: Line too long (110 > 100)
+  --> tests\integration\execution\test_filled_kill.py:22:101
+   |
+20 | def _start(directory: Path, venue: FilledParentVenue, mode: str) -> Child:
+21 |     return Child(subprocess.Popen(
+22 |         [sys.executable, "-I", str(CHILD), str(directory), str(venue.port), str(venue.ca_file), mode, "4100"],
+   |                                                                                                     ^^^^^^^^^^
+23 |         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+24 |         text=True, encoding="utf-8", close_fds=True, start_new_session=True,
+   |
+
+line-too-long: Line too long (141 > 100)
+  --> tests\integration\execution\test_filled_kill.py:45:101
+   |
+43 | …
+44 | …
+45 | …mulative", "tables", "financial_sha256", "retained", "reservation_phase", "fill_rows"):
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 | …
+47 | …refix"])
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\integration\execution\test_filled_kill.py:58:101
+   |
+58 | def test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection(tmp_path: Path) -> None:
+   |                                                                                                     ^^^^^^^
+59 |     directory = tmp_path / "core"
+60 |     directory.mkdir()
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> tests\integration\execution\test_filled_kill.py:83:101
+   |
+81 |             first.kill()
+82 |             assert first.process.returncode == -signal.SIGKILL
+83 |             assert HolderInfo.model_validate_json(lock_path_for(database).read_text(encoding="utf-8")).pid == first.real_pid
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+84 |         finally:
+85 |             first.dispose()
+   |
+
+line-too-long: Line too long (123 > 100)
+  --> tests\integration\execution\test_filled_kill.py:95:101
+   |
+93 |             assert facts["pid"] == later.process.pid
+94 |             _assert_restored(filled, facts)
+95 |             assert (database.stat().st_dev, database.stat().st_ino) == (database_identity.st_dev, database_identity.st_ino)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+96 |             assert (venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (request_identity.st_dev, request_identity.st_ino)
+97 |             assert [row.method for row in venue.snapshot()] == ["POST", "GET"]
+   |
+
+line-too-long: Line too long (133 > 100)
+  --> tests\integration\execution\test_filled_kill.py:96:101
+   |
+94 |             _assert_restored(filled, facts)
+95 |             assert (database.stat().st_dev, database.stat().st_ino) == (database_identity.st_dev, database_identity.st_ino)
+96 |             assert (venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (request_identity.st_dev, request_identity.st_ino)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+97 |             assert [row.method for row in venue.snapshot()] == ["POST", "GET"]
+98 |             assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\integration\execution\test_filled_kill.py:99:101
+    |
+ 97 |             assert [row.method for row in venue.snapshot()] == ["POST", "GET"]
+ 98 |             assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+ 99 |             retained = venue.log_path.with_name("parent-fill-events.jsonl").read_text(encoding="utf-8")
+    |                                                                                                     ^^^
+100 |             assert retained == wire
+101 |             assert json.loads(retained)["o"]["c"] == filled["client_id"]
+    |
+
+Found 7 errors.

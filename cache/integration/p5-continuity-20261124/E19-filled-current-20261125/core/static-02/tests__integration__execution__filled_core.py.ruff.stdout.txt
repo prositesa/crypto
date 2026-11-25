@@ -1,0 +1,66 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p5-e19-filled-current-20261125\candidate\tests\integration\execution\filled_core.py:20:1
+   |
+18 |   sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
+19 |
+20 | / from tests.integration.execution.child_core import (  # noqa: E402
+21 | |     BODY_CAP,
+22 | |     WATCHDOG_S,
+23 | |     Hold,
+24 | |     LoopbackGate,
+25 | |     emit,
+26 | |     open_risk,
+27 | | )
+28 | | from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: E402
+29 | | from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData  # noqa: E402
+30 | | from tests.unit.execution.e11_support import RowOrders, Vacant  # noqa: E402
+31 | | from tests.unit.execution.test_engine import (  # noqa: E402
+32 | |     BOUNDS,
+33 | |     DEADLINE,
+34 | |     TIMING,
+35 | |     NativeAdmission,
+36 | |     NativePlans,
+37 | |     Uncertainty,
+38 | | )
+39 | | from tests.unit.execution.test_reservations_handoff import HandoffRig  # noqa: E402
+40 | | from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
+41 | | from trader.adapters.binance.budget import WeightBudget  # noqa: E402
+42 | | from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
+43 | | from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for  # noqa: E402
+44 | | from trader.adapters.binance.user_stream import Attribution, decode_user_frame  # noqa: E402
+45 | | from trader.execution.engine import ExecEngine, ExecStatus  # noqa: E402
+46 | | from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
+47 | | from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition  # noqa: E402
+48 | | from trader.execution.rate import RateGovernor, VenueRatePolicy  # noqa: E402
+49 | | from trader.store.audit_db import AuditLog  # noqa: E402
+50 | | from trader.store.connection import WriterConnection  # noqa: E402
+51 | | from trader.store.repos.base import load_row  # noqa: E402
+52 | | from trader.store.repos.models import OrderRow  # noqa: E402
+53 | | from trader.sys.power.boot import read_boot_id  # noqa: E402
+54 | | from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
+55 | | from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
+56 | | from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
+57 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
+58 | | from trader_domain.exec_machine import (  # noqa: E402
+59 | |     EffectKind,
+60 | |     EvidenceSource,
+61 | |     LocalEvidence,
+62 | |     OrderEvidence,
+63 | |     OrderRecord,
+64 | |     OrderState,
+65 | | )
+66 | | from trader_domain.risk_intent import RiskBook  # noqa: E402
+67 | | from trader_domain.user_events import OrderEvent  # noqa: E402
+68 | | from trader_domain.venue_models import VenueScope  # noqa: E402
+69 | | from trader_domain.venue_write_binding import WriteOperation  # noqa: E402
+70 | | from trader_domain.venues import VenueId  # noqa: E402
+   | |________________________________________^
+help: Organize imports
+   |
+71 |
+   -
+72 | if TYPE_CHECKING:
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

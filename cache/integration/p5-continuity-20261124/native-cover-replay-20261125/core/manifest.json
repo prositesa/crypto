@@ -1,0 +1,90 @@
+{
+  "base": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "head_at_freeze": "fb5a544005e274e17e3edbe10e6875e3b1ac88ad",
+  "status": "IMMUTABLE_CACHE_PROPOSAL_STATIC_PASS_RUNTIME_UNRUN",
+  "lease": [
+    "src/trader/sys/service/recon_runtime.py",
+    "new dedicated tests/unit/service/test_native_protection_replay.py"
+  ],
+  "files": [
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "before_sha256": "2aae5effb4462ba33205cb6ce98d18dca268b7d2a1ba6e511b6590d1b3da4acf",
+      "candidate_sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\candidate\\src\\trader\\sys\\service\\recon_runtime.py",
+      "existing_source_changed": true,
+      "new_test": false
+    },
+    {
+      "path": "tests/unit/service/test_native_protection_replay.py",
+      "before_sha256": null,
+      "candidate_sha256": "dd82a77a2f1434b5254c87495030b49994b8443916d6611871302b71c55aeea6",
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\candidate\\tests\\unit\\service\\test_native_protection_replay.py",
+      "existing_source_changed": false,
+      "new_test": true
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\candidate.patch",
+    "sha256": "8e9747aca613ea9166addb9270413a5da027a025f5ba5c9a7e2c3e167c7a9fb1",
+    "git_apply_check_exit": 0
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\inverse.patch",
+    "sha256": "a029a533455130f0fb94c93b739b519a080029d5147f3e6ff1dfaa00b74f7cf1"
+  },
+  "static_results": {
+    "AST": true,
+    "Ruff_format_and_check": "PASS2",
+    "Mypy_strict": "PASS2",
+    "raw_evidence": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03",
+    "runtime": "UNRUN"
+  },
+  "source3_old_lease": "Previously returned; no further edits in paper_recovery/paper_financial_source/paper_service/default tests.",
+  "tracked_mutations_by_author": false,
+  "runtime_or_router_actions_by_author": false,
+  "startup_sync": "Refused git safe.directory for canonical C:/Users/NSDAA/CRYPTO; preserved without config/lock retry",
+  "open_PR_check": "gh config.yml ACL denied; refusal preserved, not interpreted as no PRs",
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\preservation.json",
+      "sha256": "7d998ddec42ffd521399c4e2a588a83ef856479653d435dcac1280f7bfea7439"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\candidates.json",
+      "sha256": "19d16189a854939292e23fb048e9e095c6261feeebc9eb0e9e50c2a292e89ee2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\contracts.json",
+      "sha256": "b7fe3b6c121b83502682ffd39c4ffa7984c64359a2bc53e3a615609d20fa92cd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\measured-cause.json",
+      "sha256": "0ff2db2c033eb6d9196a2995f34df29c0b95e7f2cd66112e757c27d523316ec7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\lesson.txt",
+      "sha256": "a17216f77f28fb325054364c7a418e3e3886a0450712df995a081091e79d8d92"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03\\ruff.json",
+      "sha256": "c3cb3d6276255f1d4fd3267d946dd27e4675571a35f3e77c88e28c3f9af419d0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03\\result.json",
+      "sha256": "5db866d76c73d7d0c482e3106f5343492e65cff33d1d5c3d0f2ce270ff01277e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03\\mypy-plan.json",
+      "sha256": "6b77d034ea1df14537d6b144c5dbe54617c3a1ed75dc9b6495b8aa4337b6e496"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03\\mypy.stdout",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-protection-replay-20261125\\static03\\mypy.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 03daab15d358931a7eb8a314e5e0e6aaa2547bab merge-base 03daab15d, HEAD fb5a54400, 7 changed files (4 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-fb5a544005-nbs59oa1
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=fb5a544005
+PREGATE RED:
+ - ruff check --no-cache:
+  too-many-statements: Too many statements (51 > 50)
+     --> tests\unit\service\test_default_paper_full_path.py:328:5
+      |
+  328 | def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  329 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+  330 | ) -> None:
+      |
+  
+  Found 1 error.

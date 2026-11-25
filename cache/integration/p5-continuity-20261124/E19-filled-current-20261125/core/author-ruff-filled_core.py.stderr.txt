@@ -1,0 +1,118 @@
+typing-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block
+  --> tests\integration\execution\filled_core.py:57:33
+   |
+55 | from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
+56 | from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
+57 | from trader_domain.clock import ManualClock  # noqa: E402
+   |                                 ^^^^^^^^^^^
+58 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
+59 | from trader_domain.exec_machine import (  # noqa: E402
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (111 > 100)
+  --> tests\integration\execution\filled_core.py:75:101
+   |
+74 | def digest(value: object) -> str:
+75 |     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+   |                                                                                                     ^^^^^^^^^^^
+
+line-too-long: Line too long (108 > 100)
+  --> tests\integration\execution\filled_core.py:85:101
+   |
+83 |         self.latest: OrderRecord | None = None
+84 |
+85 |     def acknowledge(self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence) -> OrderTransition:
+   |                                                                                                     ^^^^^^^^
+86 |         result = self.oms.acknowledge(key, order, evidence)
+87 |         self.latest = result.order
+   |
+
+line-too-long: Line too long (127 > 100)
+  --> tests\integration\execution\filled_core.py:90:101
+   |
+88 |         return result
+89 |
+90 |     def outcome(self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence) -> OrderOutcomeTransition:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+91 |         return self.publication.outcome(key, order, evidence)
+   |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\integration\execution\filled_core.py:140:101
+    |
+138 |         return {
+139 |             "tables": {name: digest(writer.query(sql)) for name, sql in tables.items()},
+140 |             "audit_prefix": writer.query("SELECT seq,row_hash,prev_hash,action FROM audit_log ORDER BY seq"),
+    |                                                                                                     ^^^^^^^^^
+141 |             "audit_sequence": head.sequence,
+142 |             "audit_hash": head.row_hash,
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\integration\execution\filled_core.py:145:101
+    |
+143 | …         "order_state": order.state,
+144 | …         "cumulative": str(order.cum_qty),
+145 | …         "fill_rows": writer.query("SELECT trade_id,order_id,client_id,qty,price FROM fill ORDER BY trade_id"),
+    |                                                                                                   ^^^^^^^^^^^^^^
+146 | …         "pragmas": [writer.query("PRAGMA synchronous"), writer.query("PRAGMA journal_mode"), writer.query("PRAGMA integrity_check")…
+147 | …     }
+    |
+
+line-too-long: Line too long (137 > 100)
+   --> tests\integration\execution\filled_core.py:146:101
+    |
+144 | …
+145 | …d,order_id,client_id,qty,price FROM fill ORDER BY trade_id"),
+146 | …ous"), writer.query("PRAGMA journal_mode"), writer.query("PRAGMA integrity_check")],
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 | …
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\integration\execution\filled_core.py:196:101
+    |
+194 |     assert filled.order.state is OrderState.FILLED
+195 |     assert not filled.duplicate
+196 |     assert tuple(effect.kind for effect in filled.effects) == (EffectKind.PROTECT_FILL, EffectKind.VERIFY_ORDER)
+    |                                                                                                     ^^^^^^^^^^^^
+197 |     after = census(risk)
+198 |     assert after["financial_sha256"] != before["financial_sha256"]
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> tests\integration\execution\filled_core.py:200:101
+    |
+198 | …_sha256"]
+199 | …
+200 | …CTION", "wire_sha256": hashlib.sha256(wire.encode("utf-8")).hexdigest(), "facts": after})
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+201 | …)}\n")
+202 | …
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\integration\execution\filled_core.py:220:101
+    |
+218 |     assert record.client_id is not None
+219 |     reader = BinanceReconReads(record.scope, reader=gate, clock=gate.clock, listing=LISTING)
+220 |     queried = await reader.order_by_client_id(record.instrument, record.client_id, deadline_ns=DEADLINE)
+    |                                                                                                     ^^^^
+221 |     assert queried.outcome.data_trustworthy
+222 |     assert queried.snapshot is not None
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\integration\execution\filled_core.py:239:101
+    |
+237 |     try:
+238 |         with open_risk(Path(directory), int(serial), restore=mode == "recover") as risk:
+239 |             gate = LoopbackGate(cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+240 |             engine, observed = filled_engine(risk, gate)
+241 |             if mode == "recover":
+    |
+
+Found 16 errors (5 fixed, 11 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

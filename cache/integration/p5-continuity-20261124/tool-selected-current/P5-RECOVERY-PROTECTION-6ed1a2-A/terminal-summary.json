@@ -1,0 +1,115 @@
+{
+  "label": "P5-RECOVERY-PROTECTION-6ed1a2-A",
+  "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-A failed with exit 1",
+    "failed: tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+  ],
+  "started_utc": "2026-11-25T19:43:13.805074+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 170528,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 66.8,
+      "tail": "{\"files\": 2728, \"directories\": 206, \"skipped\": 0}",
+      "files": 2728,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 9.7,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 1,
+      "seconds": 11.0,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection",
+            "kind": "failed",
+            "fingerprint": "a13ee46059a2c021a68c3b06ae2fe0783b6d40de16ce9ed7ceebd99b13b24f42",
+            "lines": [
+              "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+              "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in <module>",
+              "E       main()",
+              "E       ~~~~^^",
+              "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in main",
+              "E       asyncio.run(run_entry(risk, engine))",
+              "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+              "E       return runner.run(main)",
+              "E              ~~~~~~~~~~^^^^^^",
+              "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+              "E       return self._loop.run_until_complete(task)",
+              "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+              "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+              "E       return future.result()",
+              "E              ~~~~~~~~~~~~~^^",
+              "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in run_entry",
+              "E       await engine.submit(intent, deadline_ns=DEADLINE)",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in submit",
+              "E       return await self._submit(intent, deadline_ns=deadline_ns)",
+              "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+              "E       first = await self._handoff_committed(stored)",
+              "E               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+              "E       return await self._handoff(stored)",
+              "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+              "E       return await self._settle_observed(record, observation)",
+              "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+              "E       return self._observed(record, observation)",
+              "E              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/execution/engine.py\", line N, in _observed",
+              "E       state = self._outcomes.outcome(record.key, order, evidence).order.state",
+              "E               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in outcome",
+              "E       return self.publication.outcome(key, order, evidence)",
+              "E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/work/src/trader/sys/service/oms_publication.py\", line N, in outcome",
+              "E       prepared = self._oms.prepare_order_outcome(key, order, evidence)",
+              "E     File \"/work/src/trader/execution/oms.py\", line N, in prepare_order_outcome",
+              "E       data = original_writer.call(read, wait_timeout_ms=wait)",
+              "E     File \"/work/src/trader/store/writer_thread.py\", line N, in call",
+              "E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)",
+              "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+              "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result",
+              "E       return self.__get_result()",
+              "E              ~~~~~~~~~~~~~~~~~^^",
+              "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result",
+              "E       raise self._exception",
+              "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+              "E       result = ctx.run(self.task)",
+              "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+              "E       return fn(*args, **kwargs)",
+              "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work",
+              "E       return self._work(operation)",
+              "E              ~~~~~~~~~~^^^^^^^^^^^",
+              "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _work",
+              "E       return operation(self._writer)",
+              "E     File \"/work/src/trader/execution/oms.py\", line N, in read",
+              "E       raise OmsConflictError(\"OMS_STALE_OR_FOREIGN_ORDER\")",
+              "E   trader.execution.oms.OmsConflictError: OMS_STALE_OR_FOREIGN_ORDER"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

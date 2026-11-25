@@ -1,0 +1,31 @@
+{
+  "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "context_reference": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-6ed1a2.json",
+  "review_sha256": "2e35b6aaa5bcbc04350e91d2d3146788fbc04a7e7ae27cb878ff6e875b32ccb5",
+  "review_scope_note": "Actual SAME final Source2 C0/2e35 with full inverse/native contracts; test10 Rootdirect source review. Runtime/gates/wholephase remain separate. Newfilled+CoverDATA witnesses are running ONCE in the complete tool-selected A2, not repeated here.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-RECOVERY-PROTECTION-6ed1a2\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader/sys/service/recon_runtime.py"
+  ],
+  "expected_test_changes": [
+    "tests/integration/execution/child_core.py",
+    "tests/integration/execution/filled_core.py",
+    "tests/integration/execution/parent_fills.py",
+    "tests/integration/execution/test_crash_kill.py",
+    "tests/integration/execution/test_filled_kill.py",
+    "tests/sim/campaign_support.py",
+    "tests/sim/test_campaign_ex.py",
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "tests/unit/service/test_native_protection_replay.py"
+  ],
+  "label": "DIAG-P5-RECOVERY-PROTECTION-6ed1a2-NB",
+  "target": "test3",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ]
+}

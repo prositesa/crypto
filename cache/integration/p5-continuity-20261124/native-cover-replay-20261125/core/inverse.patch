@@ -1,0 +1,301 @@
+--- a/src/trader/sys/service/recon_runtime.py
++++ b/src/trader/sys/service/recon_runtime.py
+@@ -33,11 +33,7 @@
+ from trader.store.journal_db import DbJournal
+ from trader.store.repos.execution import IntentRepository
+ from trader.store.repos.order_machine import OrderMachineRepository
+-from trader.store.repos.recon_runtime import (
+-    NativeProtectionImage,
+-    NativeProtectionSnapshot,
+-    NativeReconRepository,
+-)
++from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
+ from trader.store.repos.reconciliation import ReconciliationRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
+@@ -117,9 +113,9 @@
+ @dataclass(frozen=True, slots=True)
+ class _NativeFirstCover:
+     desk: ProtectionDesk
+-    cover: Cover
++    binding: TradeBinding
++    fills: tuple[VenueFill, ...]
+     financial_before: str
+-    restored: bool = False
+ 
+ 
+ @dataclass(frozen=True, slots=True, eq=False)
+@@ -951,6 +947,9 @@
+             abort_check=partial(self._check_first_cover_deadline, deadline),
+         )
+         # An existing durable image is never replaced with a fresh initial state.
++        images = self._native._protection_snapshots_owned(self._book, self._venue, before)
++        if any(image.trade_id == identity for image in images):
++            raise NativeReconHeldError("RECON_EXISTING_PROTECTION_REPLAY_REQUIRED")
+         trade = TradeRecord(
+             trade_id=identity,
+             scope=order.scope,
+@@ -983,29 +982,18 @@
+             envelope=system_envelope(request.envelope),
+             remainder_policy=facts.remainder_policy,
+         )
+-        cover = Cover(
+-            binding=binding,
+-            trade=trade,
+-            fills=fills,
+-            deadline_mono_ns=trade.protection_deadline_mono_ns,
+-        )
+-        image = next(
+-            (
+-                item
+-                for item in self._native._protection_snapshots_owned(
+-                    self._book, self._venue, before
+-                )
+-                if item.trade_id == identity
+-            ),
+-            None,
+-        )
+-        if image is not None:
+-            cover = _replayed_cover(image, cover)
+-        self._check_original_protection_plan(cover)
++        self._check_original_protection_plan(
++            Cover(
++                binding=binding,
++                trade=trade,
++                fills=fills,
++                deadline_mono_ns=trade.protection_deadline_mono_ns,
++            )
++        )
+         self._check_first_cover_deadline(deadline)
+         if self._repository._digest != before:
+             raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")
+-        return _NativeFirstCover(desk, cover, before, restored=image is not None)
++        return _NativeFirstCover(desk, binding, fills, before)
+ 
+     def _prepare_first_cover_batch(self, staged: list[_NativeFirstCover], deadline: int) -> str:
+         self._check()
+@@ -1030,13 +1018,25 @@
+                 self._check_original_protection_plan(existing)
+                 continue
+             staged.append(self._first_cover_owned(order, deadline=deadline))
+-        return sha256(b"".join(_cover_bytes(item.cover) for item in staged)).hexdigest()
++        return sha256(
++            b"".join(
++                _cover_bytes(
++                    Cover(
++                        binding=item.binding,
++                        trade=item.binding.trade,
++                        fills=item.fills,
++                        deadline_mono_ns=item.binding.trade.protection_deadline_mono_ns,
++                    )
++                )
++                for item in staged
++            )
++        ).hexdigest()
+ 
+     async def _protect_native_fills(self, *, deadline: int) -> None:
+         """Consume original native first fills before the genuine Recon pass reads them.
+ 
+-        Existing images retain their complete original cover and are verified
+-        through the same desk. ADD, foreign boot or unknown history remains held.
++        This initializes no pre-existing image, ADD, foreign boot or unknown
++        history. Those remain held until their complete native replay exists.
+         """
+         self._check()
+         if not self._desks:
+@@ -1055,7 +1055,19 @@
+                     partial(self._prepare_first_cover_batch, staged, deadline), deadline_ns=deadline
+                 )
+                 digest = await jobs.collect(deadline_ns=deadline)
+-                expected = sha256(b"".join(_cover_bytes(item.cover) for item in staged)).hexdigest()
++                expected = sha256(
++                    b"".join(
++                        _cover_bytes(
++                            Cover(
++                                binding=item.binding,
++                                trade=item.binding.trade,
++                                fills=item.fills,
++                                deadline_mono_ns=item.binding.trade.protection_deadline_mono_ns,
++                            )
++                        )
++                        for item in staged
++                    )
++                ).hexdigest()
+                 if digest != expected:
+                     raise NativeReconHeldError("RECON_NATIVE_FIRST_COVER_RESULT_CHANGED")  # noqa: TRY301 -- Unconfirmed worker output remains held.
+             for item in staged:
+@@ -1066,24 +1078,7 @@
+                     or self._repository._digest != item.financial_before
+                 ):
+                     raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Never publish from stale worker output.
+-                cover = item.cover
+-                if item.restored:
+-                    # Install only after the original worker and predecessor checks.
+-                    # The real per-trade lock keeps installation and venue verification
+-                    # in the same operation as ProtectionDesk.protect, without its
+-                    # fresh-cover branch or a second blind protective order.
+-                    async with item.desk._lock(cover.trade.trade_id):
+-                        self._check()
+-                        self._check_desk(bound=True, desk=item.desk)
+-                        self._check_first_cover_deadline(deadline)
+-                        if self._repository._digest != item.financial_before:
+-                            raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Retain the real predecessor after waiting for its trade lock.
+-                        if cover.trade.trade_id in item.desk._covers:
+-                            raise NativeReconHeldError("RECON_PROTECTION_ALREADY_INSTALLED")  # noqa: TRY301 -- Never replace a live desk's concurrent protection.
+-                        item.desk._covers[cover.trade.trade_id] = cover
+-                        await item.desk._protect(cover.binding, cover.fills)
+-                else:
+-                    await item.desk.protect(cover.binding, cover.fills)
++                await item.desk.protect(item.binding, item.fills)
+         except BaseException:
+             self._observation_failed = True
+             raise
+@@ -1577,58 +1572,6 @@
+     return data
+ 
+ 
+-def _replayed_cover(image: NativeProtectionSnapshot, original: Cover) -> Cover:
+-    """Decode historical DATA; the caller still replays the actual native plan.
+-
+-    No saved status is current venue evidence. Retain the whole cover, including
+-    closing/cancellation debt, and the first-fill or durably prepared adjustment
+-    deadline. Neither decoding nor an old boot label grants restoration authority.
+-    """
+-    cover = _COVER_CODEC.validate_json(image.image, strict=True)
+-    current, first = cover.trade, original.trade
+-    deadline = (
+-        image.adjustments[-1].deadline_ns
+-        if image.adjustments
+-        else first.protection_deadline_mono_ns
+-    )
+-    if (
+-        image.trade_id != first.trade_id
+-        or image.intent_id != original.binding.intent_id
+-        or cover.binding.intent_id != image.intent_id
+-        or (
+-            current.trade_id,
+-            current.scope,
+-            current.key,
+-            current.family,
+-            current.entry_client_id,
+-            current.entry_client_ids,
+-            current.entry_side,
+-            current.reference_price,
+-            current.filled_quantity,
+-            current.first_fill_mono_ns,
+-        )
+-        != (
+-            first.trade_id,
+-            first.scope,
+-            first.key,
+-            first.family,
+-            first.entry_client_id,
+-            first.entry_client_ids,
+-            first.entry_side,
+-            first.reference_price,
+-            first.filled_quantity,
+-            first.first_fill_mono_ns,
+-        )
+-        or not set(first.fill_ids) <= set(current.fill_ids)
+-        or sorted(cover.fills, key=lambda fill: (fill.order_id, fill.trade_id))
+-        != sorted(original.fills, key=lambda fill: (fill.order_id, fill.trade_id))
+-        or current.protection_deadline_mono_ns != deadline
+-        or cover.deadline_mono_ns != deadline
+-    ):
+-        raise NativeReconHeldError("RECON_PROTECTION_IMAGE_LINEAGE_CHANGED")
+-    return cover
+-
+-
+ def _native_read_graph(
+     recon: Recon,
+ ) -> tuple[
+--- a/tests/unit/service/test_native_protection_replay.py
++++ /dev/null
+@@ -1,87 +0,0 @@
+-"""One historical Cover DATA control; no native checkpoint or Guard authority.
+-
+-The real E12 desk produces close debt through actual SimExchange fault handling.
+-Only its serialized DATA is decoded here. Native restoration still needs the
+-original committed plan, STREAM fill, Store association, owned desk and venue
+-verification, all of which remain in the original integrated acceptance.
+-"""
+-
+-from __future__ import annotations
+-
+-import asyncio
+-from dataclasses import replace
+-from typing import TYPE_CHECKING
+-
+-import pytest
+-
+-from tests.unit.execution.e12_support import KEYS, filled_rig
+-from trader.adapters.sim.scripts import FaultKind
+-from trader.execution.protection import CloseRole, Cover, ProtectionStatus
+-from trader.store.repos.recon_runtime import NativeProtectionSnapshot
+-from trader.sys.service.recon_runtime import (
+-    NativeReconHeldError,
+-    _cover_bytes,
+-    _replayed_cover,
+-)
+-
+-if TYPE_CHECKING:
+-    from pathlib import Path
+-
+-
+-def test_stored_cover_data_retains_real_close_debt_and_refuses_renewed_deadline(
+-    tmp_path: Path,
+-) -> None:
+-    rig = filled_rig()
+-    original = Cover(
+-        binding=rig.binding,
+-        trade=rig.binding.trade,
+-        fills=rig.fills,
+-        deadline_mono_ns=rig.binding.trade.protection_deadline_mono_ns,
+-    )
+-    rig.faults(
+-        *((FaultKind.GATE_DOWN, "submit_algo"),) * 20,
+-        (FaultKind.GATE_DOWN, "submit_order"),
+-        (FaultKind.GATE_DOWN, "submit_order"),
+-    )
+-    asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+-    rig.advance_ms(KEYS.verify_deadline_ms + 1)
+-    asyncio.run(rig.desk.tick())
+-    saved = rig.desk.cover(rig.binding.trade.trade_id)
+-    assert saved.close_owed is CloseRole.EMERGENCY
+-    assert saved.closes
+-    assert saved.incidents
+-    assert saved.status is not ProtectionStatus.CLOSING
+-    # A plain file preserves decoder input, never an execution checkpoint receipt.
+-    path = tmp_path / "historical-cover-data.json"
+-    path.write_bytes(_cover_bytes(saved))
+-    image = NativeProtectionSnapshot(
+-        saved.trade.trade_id,
+-        saved.binding.intent_id,
+-        "historical-boot-label-is-data",
+-        path.read_bytes(),
+-        "1" * 64,
+-    )
+-    before_calls = tuple(rig.venue.log)
+-    rig.advance_ms(KEYS.verify_deadline_ms + 1)
+-    restored = _replayed_cover(image, original)
+-    assert restored is not saved
+-    assert restored == saved
+-    assert _cover_bytes(restored) == path.read_bytes()
+-    assert restored.deadline_mono_ns == original.deadline_mono_ns
+-    assert restored.trade.protection_deadline_mono_ns == original.deadline_mono_ns
+-    assert restored.trade.first_fill_mono_ns == original.trade.first_fill_mono_ns
+-    assert restored.close_owed is CloseRole.EMERGENCY
+-    assert restored.closes == saved.closes
+-    assert rig.desk.cover(saved.trade.trade_id) is saved
+-    changed = replace(
+-        saved,
+-        deadline_mono_ns=saved.deadline_mono_ns + 1,
+-        trade=replace(
+-            saved.trade,
+-            protection_deadline_mono_ns=saved.trade.protection_deadline_mono_ns + 1,
+-        ),
+-    )
+-    with pytest.raises(NativeReconHeldError, match="RECON_PROTECTION_IMAGE_LINEAGE_CHANGED"):
+-        _replayed_cover(replace(image, image=_cover_bytes(changed)), original)
+-    assert path.read_bytes() == image.image
+-    assert tuple(rig.venue.log) == before_calls

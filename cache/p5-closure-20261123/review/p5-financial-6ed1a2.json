@@ -1,0 +1,323 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T19:42:27.870130+00:00",
+  "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "base": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "One continuing integrated actual-source batch: native protection-image replay and fixed-schema TypeAdapter compilation reuse. New decoder/E12 DATA control was read; intervening Source0 test fixtures/campaigns are inventoried with Root direct review and actual-runtime debt. Unchanged03 and older product reviews are reused without body remap or runtime replay.",
+  "previous_review": {
+    "head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-03daab.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-03daab.json",
+    "sha256": "d9166f92a8d7eb60a8541332387c5a4cb7f768296024e17ba9881a332b4d6ea1",
+    "preserved_untouched": true
+  },
+  "all_prior_report_hashes_preserved": {
+    "p5-financial-03daab.json": "d9166f92a8d7eb60a8541332387c5a4cb7f768296024e17ba9881a332b4d6ea1",
+    "p5-financial-06f5f7.json": "3ee750707de155f56d472e6c1b00cfb515555ab729903536be2dc3d457713f73",
+    "p5-financial-1d82ea.json": "6eb4f364abed75cff6fde26a666de7a7f5eeaf0c4ab520eeae4d2e3bdf209120",
+    "p5-financial-59e591.json": "cfc4c17f712348f05d563dd4646839327b1d6a576f227c1bdb735870a0bfec73",
+    "p5-financial-59e591.closed-6e54a70c.json": "6e54a70c44c56b1f388b67ceedfdc9da3bd9ae8c294500c51bc1f5387d843c72",
+    "p5-financial-f58ae3.json": "3f34239501605f895d50434782a5616d810baa20a7db953881b7e72cfdcc1593",
+    "p5-financial-23badc.json": "f284a2cf2cafe44dd288b93eaf74d1ea4fb6cf69a95d71db169dae9486ae0fd5",
+    "p5-financial-c1af57.json": "744f0efd4fce719242feef5664e2cdce2be6e2afa98a37297256f41b9ca2c688",
+    "p5-financial-002cfd.json": "e6a4f0b0318fe41119a83c9941f93fdbe5adf214ebc7baeb664e5b1677360c5e",
+    "p5-financial-8314.json": "42391d73ba291cbd732486a4a868c1c8276198d4b0260aab3f69f71fc5e9b86c"
+  },
+  "source_manifests": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-cover-replay-20261125\\core\\manifest.json",
+      "sha256": "d10631e2f80fcf8fea889cdbd90c8939e44519d43d2f8a2d4e636ebfd688a496"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\protection-schema-compilers-20261125\\core\\manifest.json",
+      "sha256": "0af4e8f1225708f53b5b337c84218ddacc0c5492e8a8a2734e406a1ae975337d"
+    }
+  ],
+  "actual_adoption_proofs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-cover-replay-20261125\\adopted-union-source-proof.json",
+      "sha256": "20cf5bb2d81052333797a367237c8911367fe7d23efb284ebd3c941df29409ba"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\protection-schema-compilers-20261125\\adopted-union-source-proof.json",
+      "sha256": "6fddf3c763aac677c028a237e0ca8142a3c3d01b2bebe9e16525b45e945a8f5e"
+    }
+  ],
+  "all_changed_non_doc_files": [
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "fd89e3089079ab8d75c565831594962dd9272e0d8893dc839bd0225894478c2f",
+      "review_scope": "product_source_review"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+      "review_scope": "product_source_review"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "sha256": "b137e2c8b88c011d71bd95a691b237aae789bfc7f79302595c0d00fea57bbb58",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "sha256": "08884fd2612f4b9c8218442b83d2cdad9396ec33f1896604085b9ed3001128e7",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "sha256": "936cc45ba90e19a6fd23bb23a853489240d9fbebf6dae3b5a7fffc59e158eb7c",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "sha256": "f7bc174f068ba4de6b1e12f729ba89ffed5e161239ffd3026f751c2eb53a7b5d",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "sha256": "b1d41654df802eb76de3440c11ff2c60a746689d5dba0b861566dc02f787899e",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "sha256": "888d6a9a05e5904189e3add9aeee23a69836fef9891c2ac4309f8ecc78391672",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "6600c087d18accde492f9c2ef51524d24dac1aba943e8582263a65c8f43a4e64",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "8ed94de9473d616e78b7b056d189d5cdeff1dbbe4183d7246d5e20a981ed0f79",
+      "review_scope": "test_only_inventory_Root_direct_review_runtime_debt"
+    },
+    {
+      "path": "tests/unit/service/test_native_protection_replay.py",
+      "sha256": "dd82a77a2f1434b5254c87495030b49994b8443916d6611871302b71c55aeea6",
+      "review_scope": "DATA_control_review_no_native_authority"
+    }
+  ],
+  "independent_identity_checks": {
+    "exact_12_non_doc_paths": true,
+    "changed_source_paths": 2,
+    "changed_test_paths": 10,
+    "scripts_deploy_all_other_source_unchanged": true,
+    "recon_whole_module_ast_inverse_only_new_cover_DTO_and_three_methods_plus_helper_import": true,
+    "schema_whole_module_ast_inverse": true,
+    "fixed_compilers": 12,
+    "original_constructor_sites_restored": 18,
+    "all_original_validation_dump_arguments_SQL_hash_current_Full_budget_bodies_held_under_schema_inverse": true
+  },
+  "reviewed_actual_contracts": [
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+      "reviewed_locations": {
+        "_check": [
+          257
+        ],
+        "_check_native_repository": [
+          238
+        ],
+        "_check_desk": [
+          416
+        ],
+        "_check_original_protection_plan": [
+          502
+        ],
+        "_check_adjustment_decision": [
+          703
+        ],
+        "_first_cover_owned": [
+          880
+        ],
+        "_prepare_first_cover_batch": [
+          1010
+        ],
+        "_protect_native_fills": [
+          1035
+        ],
+        "_replayed_cover": [
+          1580
+        ],
+        "checkpoint_protection": [
+          635
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "sha256": "43f0356bfcb6dbc0114a10401f69c13eeebd6e6f25ace45813f15353dfcfcbc4",
+      "reviewed_locations": {
+        "_fill_observation_owned": [
+          325
+        ],
+        "_associate_trade_owned": [
+          492
+        ],
+        "_protection_snapshots_owned": [
+          772
+        ],
+        "_protection_transition_history_owned": [
+          785
+        ],
+        "_protection_snapshots_pending": [
+          798
+        ],
+        "_original_fill_evidence": [
+          1206
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "sha256": "4b16b48b18986ab8facea7ce40813557560fc4fc348b3716e1d74d853cbc057b",
+      "reviewed_locations": {
+        "_stored": [
+          1079
+        ]
+      }
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "sha256": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+      "reviewed_locations": {
+        "TradeBinding": [
+          308
+        ],
+        "Cover": [
+          345
+        ],
+        "protect": [
+          728
+        ],
+        "_protect": [
+          742
+        ],
+        "_verify": [
+          1066
+        ],
+        "_verify_close": [
+          1340
+        ],
+        "_tick_one": [
+          1608
+        ],
+        "_checkpoint": [
+          661
+        ],
+        "_bounded": [
+          765
+        ]
+      }
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "reviewed_locations": {
+        "_trade_reconcile": [
+          3011
+        ],
+        "_trade_timer": [
+          3068
+        ]
+      }
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "fd89e3089079ab8d75c565831594962dd9272e0d8893dc839bd0225894478c2f",
+      "reviewed_locations": {
+        "check_checkpoint": [
+          582
+        ],
+        "_protection_origin_at": [
+          395
+        ],
+        "_checkpoint_image": [
+          675
+        ],
+        "consume_delivery": [
+          1753
+        ]
+      }
+    },
+    {
+      "path": "tests/unit/service/test_native_protection_replay.py",
+      "sha256": "dd82a77a2f1434b5254c87495030b49994b8443916d6611871302b71c55aeea6",
+      "reviewed_locations": {
+        "test_stored_cover_data_retains_real_close_debt_and_refuses_renewed_deadline": [
+          31
+        ]
+      }
+    }
+  ],
+  "assessment": [
+    {
+      "component": "Actual native association before replay",
+      "conclusion": "The caller still derives the entry from actual native inventory, one committed PRIMARY dispatch and original plan/context/approval replay, with a NEW trade and actual durable trade association. Original fill observation joins actual STREAM evidence to same order/fills/quantity/price/commission/PnL/receipt; original machine _stored refuses a foreign boot. Native snapshot reads remain on the original same Writer/current ownership/Audit-verified prefix and ordered actual adjustment history; unconfirmed preparation stays held. A decoded snapshot or boot label is not accepted as authority."
+    },
+    {
+      "component": "Whole historical cover and immutable windows",
+      "conclusion": "The new helper strict-decodes the whole Cover rather than replacing it with a fresh PENDING cover. Actual entry identity/scope/key/family/clients/side/reference/quantity/first-fill and real fills must agree; fill-id history is retained. Closing flights, owed/refused close attempts, cancellations, alarms and other cover state survive. Deadline remains the actual original first-fill window or latest durably completed adjustment deadline, with no now-based renewal. Original protection-plan replay additionally checks actual anchored decision, initial stop, spec/capabilities/envelope/remainder, actual fill association and approved adjustment evidence."
+    },
+    {
+      "component": "Real concurrency, current financial cut and verification",
+      "conclusion": "The existing retained worker/result digest and current financial predecessor checks still precede installation. A restored cover is installed only under its actual per-trade lock, after repeated desk/source/lifetime/deadline/financial checks and refusal if a concurrent live cover already exists. The staging job lock is released before that trade lock and original checkpoint work. The original desk _protect existing-cover branch merges real fills and performs its real venue verification; it does not run a fresh-cover placement or send a second blind stop. Original sticky observation/checkpoint failures, checkpoint/current financial publication, Guard/write owners, close/cancel/tick behavior and actual venue reads are unchanged."
+    },
+    {
+      "component": "Schema compiler hoist only",
+      "conclusion": "Twelve adapters compile fixed already-imported models/dataclasses/unions/tuples at module scope and replace eighteen identical fixed TypeAdapter constructors. Imported schemas are available before these definitions; no local or runtime-dependent schema is moved. Dynamic TypeAdapter(kind) remains. Every validate_json and dump_json call, raw input, strict flag and other argument is identical; parsed objects, rows, SQL, hashes, ownership/currentness, FULL and budgets are not memoized or skipped. Sharing the schema compiler provides no DATA or authority cache and no performance saving is inferred."
+    },
+    {
+      "component": "Honest DATA-only test limit",
+      "conclusion": "The new87-line E12 control obtains genuine simulated close debt from original ProtectionDesk fault handling, serializes/decodes that DATA, requires all close debt/bytes/first-fill/deadline remain and rejects a renewed deadline. It issues no extra venue action and claims no native checkpoint, Guard, kernel/boot or installation proof. Its arbitrary historical boot/financial labels are explicitly DATA only. Native source C0 is based on the actual producer/caller/Store/plan/lock/venue contracts read here, not on that decoder test."
+    }
+  ],
+  "test_only_context": {
+    "other_changed_test_paths": [
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/filled_core.py",
+      "tests/integration/execution/parent_fills.py",
+      "tests/integration/execution/test_crash_kill.py",
+      "tests/integration/execution/test_filled_kill.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/unit/service/test_default_paper_full_path.py",
+      "tests/unit/service/test_native_paper_order_records.py"
+    ],
+    "assessment": "Root reports existing persistent-exchange fixture corrections, layout and CP-C/filled campaign additions preserve old assertion AST. They are inventoried here and receive no independent campaign/physical acceptance credit. No extra test request or new runtime fence is introduced by reviewer."
+  },
+  "limitations": {
+    "source_only": true,
+    "reviewer_runtime_or_test_runs": 0,
+    "reviewer_tracked_source_or_docs_edits": 0,
+    "runtime_acceptance": false,
+    "qualification_acceptance": false,
+    "phase_acceptance": false,
+    "no_native_credit_from_DATA_control": true,
+    "schema_savings_or_import_runtime_result": null,
+    "owner_next": "Root official full pre-gate versus03, actual failed IOC/reopen, corrected CP-C/new filled, DATA control and current native Fill remain Root-owned. No pending outcome inferred and no unaffected GREEN replay requested.",
+    "inherited_open": [
+      "Original5s/native protection and real router-load acceptance",
+      "E19/H2 real-child, physical kill, containment/concurrency, campaigns/hardening and mutations",
+      "Tool-selected whole B/required A and all eighteen exits",
+      "Final exact-source merged train, verified merge/release/official deployment and whole-phase closure"
+    ]
+  },
+  "coordination": {
+    "start_sync": "Terminal exit1 LOCK_HELD; original canonical lock preserved without watcher/bypass."
+  }
+}

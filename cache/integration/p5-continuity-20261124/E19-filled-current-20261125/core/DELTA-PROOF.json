@@ -1,0 +1,19 @@
+{
+  "claim_baseline": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "frozen_read_head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "leased_new_paths_only": [
+    "tests/integration/execution/parent_fills.py",
+    "tests/integration/execution/filled_core.py",
+    "tests/integration/execution/test_filled_kill.py"
+  ],
+  "all_three_before_absent_at_baseline_and_current": true,
+  "all_existing_product_tests_helpers_docs_hardening_byte_held_by_worker": true,
+  "tracked_worktree_clean_at_freeze": true,
+  "new_package_static_view": "unchanged pyproject + original ancestor __init__ files; no lint/scanner exemption",
+  "forward_and_inverse_applied_only_owned_cache": true,
+  "inverse_restored_absence_for_every_new_path": true,
+  "product_import_tests_or_runtime_on_windows": false,
+  "static01": "Ruff RED typing-only import; strict Mypy GREEN; retained",
+  "static02": "Ruff RED import grouping only; strict Mypy GREEN; retained",
+  "static03": "three AST/Ruff/format and strict Mypy GREEN; reused unchanged parent/test lint"
+}

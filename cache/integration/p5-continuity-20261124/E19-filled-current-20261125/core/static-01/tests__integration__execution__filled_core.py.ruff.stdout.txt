@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block
+  --> .cache\p5-e19-filled-current-20261125\candidate\tests\integration\execution\filled_core.py:57:33
+   |
+55 | from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
+56 | from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
+57 | from trader_domain.clock import ManualClock  # noqa: E402
+   |                                 ^^^^^^^^^^^
+58 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
+59 | from trader_domain.exec_machine import (  # noqa: E402
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

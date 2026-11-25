@@ -1,0 +1,404 @@
+{
+  "new_assertions": [
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 15,
+      "oracle": "len(orders) == 1"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 17,
+      "oracle": "order.status == 'NEW'"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 26,
+      "oracle": "len(self.venue.fills) == before + 1"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 27,
+      "oracle": "order.status == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 28,
+      "oracle": "order.executed == order.quantity"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 29,
+      "oracle": "self.venue.positions[order.segment, order.symbol] == order.quantity"
+    },
+    {
+      "path": "tests/integration/execution/parent_fills.py",
+      "line": 31,
+      "oracle": "frame['e'] == 'ORDER_TRADE_UPDATE'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 141,
+      "oracle": "len(keys) == 1"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 143,
+      "oracle": "record is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 144,
+      "oracle": "record.client_id is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 179,
+      "oracle": "financial is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 180,
+      "oracle": "len(financial.ledger.items) == 1"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 199,
+      "oracle": "answer.answer is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 200,
+      "oracle": "answer.answer.approval is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 202,
+      "oracle": "report.status is ExecStatus.RECORDED"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 203,
+      "oracle": "observed.latest is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 204,
+      "oracle": "observed.latest.state is OrderState.ACKED"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 208,
+      "oracle": "0 < len(wire.encode('utf-8')) <= BODY_CAP"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 218,
+      "oracle": "isinstance(event, OrderEvent)"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 219,
+      "oracle": "event.status.value == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 220,
+      "oracle": "event.client_id == report.client_id"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 221,
+      "oracle": "event.last_quantity == event.cumulative_quantity == observed.latest.quantity"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 233,
+      "oracle": "filled.order.state is OrderState.FILLED"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 234,
+      "oracle": "not filled.duplicate"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 235,
+      "oracle": "tuple((effect.kind for effect in filled.effects)) == (EffectKind.PROTECT_FILL, EffectKind.VERIFY_ORDER)"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 240,
+      "oracle": "after['financial_sha256'] != before['financial_sha256']"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 241,
+      "oracle": "after['order_state'] == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 257,
+      "oracle": "before['order_state'] == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 258,
+      "oracle": "before['dispatch_state'] == 'OUTCOME'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 259,
+      "oracle": "await engine.resume() == ()"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 260,
+      "oracle": "await engine.resume() == ()"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 262,
+      "oracle": "repeated.status is ExecStatus.DUPLICATE"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 265,
+      "oracle": "record is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 266,
+      "oracle": "record.client_id is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 271,
+      "oracle": "queried.outcome.data_trustworthy"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 272,
+      "oracle": "queried.snapshot is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 273,
+      "oracle": "queried.snapshot.status.value == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 274,
+      "oracle": "queried.snapshot.client_id == record.client_id"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 275,
+      "oracle": "queried.snapshot.executed_quantity == record.quantity"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 276,
+      "oracle": "queried.snapshot.quantity == record.quantity"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 278,
+      "oracle": "after == before"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 149,
+      "oracle": "order is not None"
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "line": 296,
+      "oracle": "mode == 'fill'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 45,
+      "oracle": "facts['order_state'] == 'FILLED'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 46,
+      "oracle": "facts['dispatch_state'] == 'OUTCOME'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 47,
+      "oracle": "Fraction(str(facts['cumulative'])) == Fraction(str(facts['quantity'])) > 0"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 48,
+      "oracle": "Fraction(str(facts['retained'])) == Fraction(str(facts['quantity']))"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 49,
+      "oracle": "facts['reservation_phase'] == 'TERMINAL_PENDING_RECONCILIATION'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 51,
+      "oracle": "len(rows) == 1"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 52,
+      "oracle": "rows[0][2] == facts['client_id']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 53,
+      "oracle": "Fraction(str(rows[0][3])) == Fraction(str(facts['quantity']))"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 54,
+      "oracle": "facts['pragmas'] == [[[2]], [['wal']], [['ok']]]"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 58,
+      "oracle": "old['pid'] != new['pid']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 59,
+      "oracle": "new['pid'] == new['session']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 75,
+      "oracle": "current[:len(previous)] == previous"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 77,
+      "oracle": "len(tail) == 1"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 78,
+      "oracle": "tail[0][2] == old['audit_hash']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 79,
+      "oracle": "tail[0][3] == 'SQLITE_STARTUP_GRADE'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 80,
+      "oracle": "new['audit_sequence'] == tail[0][0]"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 81,
+      "oracle": "new['audit_hash'] == tail[0][1]"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 72,
+      "oracle": "new[field] == old[field]"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 94,
+      "oracle": "ready['boundary'] == 'ENTRY_ACKED'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 97,
+      "oracle": "first.process.stdin is not None"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 101,
+      "oracle": "committed['boundary'] == 'RC_CP4_FILL_COMMITTED_BEFORE_PROTECTION'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 102,
+      "oracle": "committed['wire_sha256'] == hashlib.sha256(wire.encode('utf-8')).hexdigest()"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 105,
+      "oracle": "first.read_line() == 'REACHED RC-CP-4'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 106,
+      "oracle": "first.read_ready() == first.process.pid == filled['pid'] == filled['session']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 110,
+      "oracle": "first.process.returncode == -signal.SIGKILL"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 111,
+      "oracle": "HolderInfo.model_validate_json(lock_path_for(database).read_text(encoding='utf-8')).pid == first.real_pid"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 123,
+      "oracle": "later.process.returncode == 0"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 124,
+      "oracle": "recovered['boundary'] == 'REOPENED_FILLED_STORE_QUERY_CONFIRMED'"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 126,
+      "oracle": "facts['pid'] == later.process.pid"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 128,
+      "oracle": "(database.stat().st_dev, database.stat().st_ino) == (database_identity.st_dev, database_identity.st_ino)"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 132,
+      "oracle": "(venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (request_identity.st_dev, request_identity.st_ino)"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 136,
+      "oracle": "[row.method for row in venue.snapshot()] == ['POST', 'GET']"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 137,
+      "oracle": "len(venue.venue.orders) == len(venue.venue.fills) == 1"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 141,
+      "oracle": "retained == wire"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "line": 142,
+      "oracle": "json.loads(retained)['o']['c'] == filled['client_id']"
+    }
+  ],
+  "existing_assertions_removed": 0,
+  "existing_test_or_helper_edits": 0,
+  "classifications": {
+    "external_producer": "parent fills only an actual already-posted E6 order through FakeBinance.fill; exact generated stream bytes fsynced and decoded by production decode_user_frame",
+    "commit": "actual original OMS ACK observed without changing callback return/error, then NativeOmsPublication.fill performs actual FULL financial/fill/order/outbox transaction",
+    "process": "owned fresh sessions, pidfd SIGKILL after committed fill/before protection, stale holder record and distinct restarted child",
+    "durability": "exact table/financial bytes, same DB and parent-log inode, original audit prefix plus exactly one native startup-grade row, FULL/WAL/integrity",
+    "recheck": "two original resume calls and duplicate submit issue no extra POST; actual BinanceReconReads confirms parent FILLED quantity/client ID; no durable mutation",
+    "not_claimed": "this is not NativeOrderRecords/Guard/checkpoint/stop recovery; parent open position has no native stop in this slice"
+  }
+}

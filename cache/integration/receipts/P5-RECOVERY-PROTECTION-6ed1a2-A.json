@@ -1,0 +1,52 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-RECOVERY-PROTECTION-6ed1a2-A",
+ "label": "P5-RECOVERY-PROTECTION-6ed1a2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P5-RECOVERY-PROTECTION-6ed1a2-A",
+  "--",
+  "tests/integration/execution/test_filled_kill.py",
+  "tests/unit/service/test_native_protection_replay.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T19:43:03Z",
+  "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "tree": "9ecc3b641603ab508b1c494fa2f18d8db62c6da1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2727,
+  "tracked_index_sha256": "ade8e4920d82d0339ae3d429548d5393f06a67aa3478c478c29970c096c37e07"
+ },
+ "after": {
+  "utc": "2026-11-25T19:44:43Z",
+  "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+  "tree": "9ecc3b641603ab508b1c494fa2f18d8db62c6da1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2727,
+  "tracked_index_sha256": "ade8e4920d82d0339ae3d429548d5393f06a67aa3478c478c29970c096c37e07"
+ },
+ "scope": {
+  "base": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/integration/execution/test_filled_kill.py",
+   "tests/unit/service/test_native_protection_replay.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-RECOVERY-PROTECTION-6ed1a2-A: pytest-A: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 287588
+}

@@ -1,0 +1,14 @@
+unused-unpacked-variable: Unpacked variable `observed` is never used
+   --> tests\integration\execution\filled_core.py:307:21
+    |
+305 |                 cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
+306 |             )
+307 |             engine, observed = filled_engine(risk, gate)
+    |                     ^^^^^^^^
+308 |             if mode == "recover":
+309 |                 asyncio.run(recover_actual_fill(risk, engine, gate))
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

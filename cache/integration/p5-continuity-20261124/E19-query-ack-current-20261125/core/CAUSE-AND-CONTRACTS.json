@@ -1,0 +1,48 @@
+{
+  "original_actual_head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "original_actual_receipt_archive_sha256": "d34b3bef64f6296df8f8587c98a6bd8d0dcb3b2cf7f0870a6d22e7eb2ed5b8a4",
+  "original_actual_outcomes": "CP1/2a/3 PASS; CPC FAIL UNKNOWN != ACKED, original raw stdout retained",
+  "cause": "Actual BinanceTradeFace.submit_order unconditionally returns VenueResult(classified write outcome, None). Engine therefore correctly publishes UNKNOWN; generic KillingOms.outcome incorrectly advertised this as CPC ACK commit.",
+  "actual_source_restriction": "NativeOmsPublication has no acknowledge; actual OMS.acknowledge requires ACKED with zero effects. Once UNKNOWN is committed, QUERY NEW needs ADOPT/TWO_STABLE_READS and cannot be plain ACK.",
+  "adopted_decision": "D-P5-REAL-CP-C-QUERY-ACK-20261125; hold original actual accepted/None return before Engine consumes it, actual same-deadline parent TLS QUERY->OMS FULL ACK->CPC kill",
+  "no_result_replacement": true,
+  "no_UNKNOWN_to_ACK_full_Recon_claim": true,
+  "filled_companion": "same actual query ACK while original write result remains held; actual E6 emitted fill bytes/native OMS FULL/kill/reopen control; no manufactured RECORDED engine report",
+  "contracts": [
+    {
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "sha256": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d"
+    },
+    {
+      "path": "src/trader/adapters/binance/recon_reads.py",
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "sha256": "0fcb653d3a2275fbdc420be07f9d01ab39afb0014562c44d9347ca7d28918464"
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf306e2f5128eefd5e25376db99d5df7c180bf1bf23c5a9629df126ff876bf96"
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "sha256": "c65891b9da5b16fffff5ff54a5189a207c09f9f4c7043ddd5f62c6ebcf9811ce"
+    }
+  ],
+  "OPEN": [
+    "Root actual CPC and filled runtime",
+    "native read IMAGE/UID1010 capability",
+    "full UNKNOWN Recon adoption",
+    "Guard/checkpoint/stopCP4/4s/repair",
+    "all remaining E19/H2 original obligations"
+  ]
+}

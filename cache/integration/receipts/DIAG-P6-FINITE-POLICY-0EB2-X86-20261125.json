@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+ "label": "DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-FINITE-POLICY-0EB2-X86-20261125",
+  "--",
+  "tests/unit/deploy/test_portal_tls.py::test_explicit_none_root_owner_holds_without_file_network_or_fork_effects",
+  "tests/unit/deploy/test_portal_tls.py::test_original_30day_renewal_boundary_is_independent_of_finite_operation_policy",
+  "tests/unit/service/test_default_ca_native_controls.py::test_actual_owner_budget_report_roundtrip_and_closed_policy_rejection"
+ ],
+ "before": {
+  "utc": "2026-11-25T19:43:24Z",
+  "head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+  "tree": "aee8dc41d4b45c12048bafd804f0d50841544609",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "86bf8322474cd972340aa00b6bb7e592d38856d54d9129aacc2935ad31160c67"
+ },
+ "after": {
+  "utc": "2026-11-25T19:45:01Z",
+  "head": "0eb2d669a4f73fce9c4e0a6df459ee6321521253",
+  "tree": "aee8dc41d4b45c12048bafd804f0d50841544609",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "86bf8322474cd972340aa00b6bb7e592d38856d54d9129aacc2935ad31160c67"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-FINITE-POLICY-0EB2-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 32020
+}

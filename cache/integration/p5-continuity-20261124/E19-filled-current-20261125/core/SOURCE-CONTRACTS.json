@@ -1,0 +1,514 @@
+{
+  "read_current_head": "03daab15d358931a7eb8a314e5e0e6aaa2547bab",
+  "contracts": [
+    {
+      "path": "tests/unit/execution/e11_support.py",
+      "sha256": "ff5b0ab2d91a22a0398774413c7c14e65d0af6f8a78a2e88a8aef78bf4270642",
+      "anchors": [
+        {
+          "name": "CrashPoint",
+          "line": 84,
+          "end_line": 89
+        },
+        {
+          "name": "RowOrders",
+          "line": 233,
+          "end_line": 256
+        },
+        {
+          "name": "Vacant",
+          "line": 311,
+          "end_line": 319
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/execution/face_support.py",
+      "sha256": "45c29c047d6d008c1b27e95a561bdbcf4dae8f75bd1de8de1758ac2bf1d69ed3",
+      "anchors": [
+        {
+          "name": "fake_binance",
+          "line": 211,
+          "end_line": 231
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "sha256": "625759b9fd680bb4ec753409ad15aaee581dcf5f421b6b9d3f559b946d6ffbb2",
+      "anchors": [
+        {
+          "name": "NativeAdmission",
+          "line": 755,
+          "end_line": 766
+        },
+        {
+          "name": "NativeAdmitted",
+          "line": 770,
+          "end_line": 786
+        },
+        {
+          "name": "NativePlans",
+          "line": 789,
+          "end_line": 802
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/execution/test_reservations_handoff.py",
+      "sha256": "52672f890a50174f54fad6a455b50e22d05a66ffa8906b74d95422c1f3c4df67",
+      "anchors": [
+        {
+          "name": "live_world",
+          "line": 74,
+          "end_line": 83
+        },
+        {
+          "name": "clock_config",
+          "line": 86,
+          "end_line": 92
+        },
+        {
+          "name": "HandoffSource",
+          "line": 96,
+          "end_line": 118
+        },
+        {
+          "name": "handoff_rig",
+          "line": 130,
+          "end_line": 178
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/execution/test_native_tx1.py",
+      "sha256": "41c9d739f607419548e5e0ff4eaaa245e2d6ac66dfd7199999d67ec7bb29f18e",
+      "anchors": [
+        {
+          "name": "publication",
+          "line": 48,
+          "end_line": 49
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/execution/oms_normal_inputs.py",
+      "sha256": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9",
+      "anchors": [
+        {
+          "name": "order",
+          "line": 59,
+          "end_line": 110
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/unit/store/support.py",
+      "sha256": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+      "anchors": [
+        {
+          "name": "ProcessHandle",
+          "line": 143,
+          "end_line": 198
+        },
+        {
+          "name": "PipeReader",
+          "line": 216,
+          "end_line": 270
+        },
+        {
+          "name": "Child",
+          "line": 273,
+          "end_line": 359
+        },
+        {
+          "name": "spawn",
+          "line": 362,
+          "end_line": 377
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/contract/venue/venue_server.py",
+      "sha256": "d8ff0b2df4b1888301af9f46946dd4a482805bdc086d7b869aaaf50d3526a3b7",
+      "anchors": [
+        {
+          "name": "VenueServer",
+          "line": 22,
+          "end_line": 87
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/contract/venue/binance_venue.py",
+      "sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4",
+      "anchors": [
+        {
+          "name": "FakeBinance",
+          "line": 151,
+          "end_line": 1508
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/contract/venue/wire_facts.py",
+      "sha256": "02335430c69c24d442c53147bed2a62e4ea61276865f61032de7da8a3cb88fae",
+      "anchors": [
+        {
+          "name": "RequestLog",
+          "line": 204,
+          "end_line": 210
+        },
+        {
+          "name": "WireRequest",
+          "line": 154,
+          "end_line": 187
+        },
+        {
+          "name": "SyntheticSettings",
+          "line": 119,
+          "end_line": 150
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/contract/transport/fake_server.py",
+      "sha256": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a",
+      "anchors": [
+        {
+          "name": "Conn",
+          "line": 60,
+          "end_line": 115
+        },
+        {
+          "name": "LoopbackServer",
+          "line": 392,
+          "end_line": 510
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "tests/contract/transport/tls_material.py",
+      "sha256": "1bc3512e7731ad6fe05f4b162ffe3233c4acef6dc49a12932a260e008156acfb",
+      "anchors": [
+        {
+          "name": "make_ca",
+          "line": 43,
+          "end_line": 76
+        },
+        {
+          "name": "make_server_certificate",
+          "line": 79,
+          "end_line": 112
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "anchors": [
+        {
+          "name": "ExecEngine",
+          "line": 555,
+          "end_line": 1572
+        },
+        {
+          "name": "ExecStatus",
+          "line": 190,
+          "end_line": 195
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da",
+      "anchors": [
+        {
+          "name": "dispatch",
+          "line": 255,
+          "end_line": 340
+        },
+        {
+          "name": "DispatchJournal",
+          "line": 61,
+          "end_line": 69
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "sha256": "0fcb653d3a2275fbdc420be07f9d01ab39afb0014562c44d9347ca7d28918464",
+      "anchors": [
+        {
+          "name": "OMS",
+          "line": 155,
+          "end_line": 828
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "anchors": [
+        {
+          "name": "DbJournal",
+          "line": 80,
+          "end_line": 632
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "anchors": [
+        {
+          "name": "ExecutionStoreRuntime",
+          "line": 95,
+          "end_line": 599
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c",
+      "anchors": [
+        {
+          "name": "lock_path_for",
+          "line": 149,
+          "end_line": 156
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/entry_publication.py",
+      "sha256": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+      "anchors": [
+        {
+          "name": "NativeEntryPublication",
+          "line": 24,
+          "end_line": 100
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/risk_wiring.py",
+      "sha256": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "anchors": [
+        {
+          "name": "DurableRiskPublication",
+          "line": 17,
+          "end_line": 34
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf306e2f5128eefd5e25376db99d5df7c180bf1bf23c5a9629df126ff876bf96",
+      "anchors": [
+        {
+          "name": "NativeOmsPublication",
+          "line": 19,
+          "end_line": 85
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/production_ports.py",
+      "sha256": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+      "anchors": [
+        {
+          "name": "StoreDispatchContexts",
+          "line": 77,
+          "end_line": 205
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/adapters/binance/recon_reads.py",
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+      "anchors": [
+        {
+          "name": "BinanceReconReads",
+          "line": 385,
+          "end_line": 1227
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "sha256": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d",
+      "anchors": [
+        {
+          "name": "BinanceTradeFace",
+          "line": 201,
+          "end_line": 444
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchors": [
+        {
+          "name": "OrderEvidence",
+          "line": 269,
+          "end_line": 278
+        },
+        {
+          "name": "apply_evidence",
+          "line": 880,
+          "end_line": 916
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+      "anchors": [
+        {
+          "name": "VenueOrder",
+          "line": 399,
+          "end_line": 422
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader_safebox/gate/http.py",
+      "sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+      "anchors": [
+        {
+          "name": "rehearsal_origins",
+          "line": 158,
+          "end_line": 175
+        },
+        {
+          "name": "Connector",
+          "line": 323,
+          "end_line": 360
+        },
+        {
+          "name": "Connection",
+          "line": 193,
+          "end_line": 304
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821",
+      "anchors": [
+        {
+          "name": "Delivered",
+          "line": 154,
+          "end_line": 160
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader_safebox/sign/__init__.py",
+      "sha256": "145d0bbcf3f37a95a5a090edf00c120a4c2b42e8fa79588ccf30f77aa9392eba",
+      "anchors": [
+        {
+          "name": "SignedRequest",
+          "line": 41,
+          "end_line": 53
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/adapters/binance/user_stream.py",
+      "sha256": "a3a986135bcc8d4489be2d16447faede57687d774d53677deaaa8cda5cde4964",
+      "anchors": [
+        {
+          "name": "decode_user_frame",
+          "line": 485,
+          "end_line": 525
+        },
+        {
+          "name": "Attribution",
+          "line": 109,
+          "end_line": 134
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "sha256": "2aae5effb4462ba33205cb6ce98d18dca268b7d2a1ba6e511b6590d1b3da4acf",
+      "anchors": [
+        {
+          "name": "NativeLocalStateSource",
+          "line": 130,
+          "end_line": 1337
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "sha256": "3b1d4fa140297a0edca61f3a91ae73beab41431b0499b21c8d5a44546859a25c",
+      "anchors": [
+        {
+          "name": "NativeOrderRecords",
+          "line": 54,
+          "end_line": 520
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "src/trader/sys/service/sbox_channel.py",
+      "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+      "anchors": [
+        {
+          "name": "NativeImageChannelProfile",
+          "line": 180,
+          "end_line": 238
+        },
+        {
+          "name": "NativeReadOpener",
+          "line": 352,
+          "end_line": 504
+        }
+      ],
+      "same_as_claim_baseline": true
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496",
+      "anchors": [],
+      "same_as_claim_baseline": true
+    }
+  ],
+  "source_changed_by_worker": false,
+  "no_runtime_from_source_reading": true
+}

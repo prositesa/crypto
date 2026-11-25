@@ -1,0 +1,111 @@
+--- a/tests/integration/execution/filled_core.py
++++ b/tests/integration/execution/filled_core.py
+@@ -22,7 +22,6 @@
+     WATCHDOG_S,
+     Hold,
+     LoopbackGate,
+-    QueryAcknowledgedWrites,
+     emit,
+     open_risk,
+ )
+@@ -118,15 +117,10 @@
+     )
+     oms = OMS(journal)
+     observed = ObservedOms(oms, NativeOmsPublication(oms, risk.durable))
+-
+-    async def after_ack(transition: OrderTransition, deadline_ns: int) -> None:
+-        await commit_actual_fill(risk, observed, transition, deadline_ns)
+-
+-    writes = QueryAcknowledgedWrites(face, gate, risk, after_ack)
+     return ExecEngine(
+         clock=clock,
+         journal=journal,
+-        writes=writes,
++        writes=face,
+         rows=WRITE_TABLE,
+         admission=NativeAdmission(risk),
+         plans=NativePlans(risk),
+@@ -199,17 +193,15 @@
+     )
+ 
+ 
+-async def commit_actual_fill(
+-    risk: HandoffRig,
+-    observed: ObservedOms,
+-    transition: OrderTransition,
+-    deadline_ns: int,
+-) -> None:
+-    # The original accepted/None write result is still held, not rewritten or consumed.
++async def commit_actual_fill(risk: HandoffRig, engine: ExecEngine, observed: ObservedOms) -> None:
+     intent = risk.world.intents[0]
+-    observed.latest = transition.order
++    answer = await engine._intake.evaluate(intent, OccupiedInstruments({}))
++    assert answer.answer is not None
++    assert answer.answer.approval is not None
++    report = await engine.submit(intent, deadline_ns=DEADLINE)
++    assert report.status is ExecStatus.RECORDED
++    assert observed.latest is not None
+     assert observed.latest.state is OrderState.ACKED
+-    assert risk.runtime.clock.monotonic_ns() < deadline_ns
+     before = census(risk)
+     emit({"boundary": "ENTRY_ACKED", "facts": before})
+     wire = await asyncio.to_thread(sys.stdin.readline)
+@@ -225,7 +217,7 @@
+     event = decoded.event
+     assert isinstance(event, OrderEvent)
+     assert event.status.value == "FILLED"
+-    assert event.client_id == observed.latest.client_id
++    assert event.client_id == report.client_id
+     assert event.last_quantity == event.cumulative_quantity == observed.latest.quantity
+     evidence = OrderEvidence(
+         source=EvidenceSource.STREAM,
+@@ -244,7 +236,6 @@
+         EffectKind.PROTECT_FILL,
+         EffectKind.VERIFY_ORDER,
+     )
+-    assert risk.runtime.clock.monotonic_ns() < deadline_ns
+     after = census(risk)
+     assert after["financial_sha256"] != before["financial_sha256"]
+     assert after["order_state"] == "FILLED"
+@@ -288,15 +279,6 @@
+     emit({"boundary": "REOPENED_FILLED_STORE_QUERY_CONFIRMED", "facts": after})
+ 
+ 
+-async def run_entry(risk: HandoffRig, engine: ExecEngine) -> None:
+-    intent = risk.world.intents[0]
+-    answer = await engine._intake.evaluate(intent, OccupiedInstruments({}))
+-    assert answer.answer is not None
+-    assert answer.answer.approval is not None
+-    await engine.submit(intent, deadline_ns=DEADLINE)
+-    raise AssertionError("the held original write result escaped the filled kill boundary")
+-
+-
+ def main() -> None:
+     directory, port, ca_file, mode, serial = sys.argv[1:]
+     watchdog = threading.Timer(WATCHDOG_S, os._exit, args=(3,))
+@@ -307,12 +289,12 @@
+             gate = LoopbackGate(
+                 cast("ManualClock", risk.runtime.clock), int(port), Path(ca_file), Hold(risk, None)
+             )
+-            engine, _observed = filled_engine(risk, gate)
++            engine, observed = filled_engine(risk, gate)
+             if mode == "recover":
+                 asyncio.run(recover_actual_fill(risk, engine, gate))
+             else:
+                 assert mode == "fill"
+-                asyncio.run(run_entry(risk, engine))
++                asyncio.run(commit_actual_fill(risk, engine, observed))
+     finally:
+         watchdog.cancel()
+ 
+--- a/tests/integration/execution/test_filled_kill.py
++++ b/tests/integration/execution/test_filled_kill.py
+@@ -133,7 +133,7 @@
+                 request_identity.st_dev,
+                 request_identity.st_ino,
+             )
+-            assert [row.method for row in venue.snapshot()] == ["POST", "GET", "GET"]
++            assert [row.method for row in venue.snapshot()] == ["POST", "GET"]
+             assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+             retained = venue.log_path.with_name("parent-fill-events.jsonl").read_text(
+                 encoding="utf-8"

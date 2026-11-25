@@ -17,8 +17,21 @@ if 'files' in value:
     rows = value['files']
     if isinstance(rows, list):
         # Observed E19 campaign schema: target/candidate/hash rows plus artifact rows.
-        assert rows and all(isinstance(row, dict) and 'candidate' in row and 'sha256' in row for row in rows)
-        source_rows = [{'path': row['candidate'], 'sha256': row['sha256']} for row in rows]
+        assert rows and all(isinstance(row, dict) and 'candidate' in row for row in rows)
+        if all('sha256' in row for row in rows):
+            source_rows = [{'path': row['candidate'], 'sha256': row['sha256']} for row in rows]
+        else:
+            # Observed native image-replay packet uses candidate_sha256 and evidence.
+            assert all('candidate_sha256' in row and 'before_sha256' in row for row in rows)
+            source_rows = [{'path': row['candidate'], 'sha256': row['candidate_sha256']} for row in rows]
+            evidence = value['evidence']
+            assert isinstance(evidence, list) and evidence
+            assert all(isinstance(row, dict) and set(row) == {'path', 'sha256'} for row in evidence)
+            source_rows += evidence
+            for key in ('patch', 'inverse'):
+                row = value[key]
+                assert isinstance(row, dict) and {'path', 'sha256'} <= set(row)
+                source_rows.append({'path': row['path'], 'sha256': row['sha256']})
         artifacts = value.get('artifacts', [])
         assert isinstance(artifacts, list)
         assert all(isinstance(row, dict) and set(row) == {'path', 'sha256'} for row in artifacts)
@@ -27,6 +40,17 @@ if 'files' in value:
         assert len(rows) == len(source_rows)
 elif 'packet_files' in value:
     rows = value['packet_files']
+elif 'files_to_adopt' in value:
+    # Observed finite diagnostic schema: candidates plus confined artifact rows.
+    candidates = value['files_to_adopt']
+    artifacts = value['artifacts']
+    assert isinstance(candidates, list) and candidates
+    assert all(isinstance(row, dict) and {'target', 'candidate', 'sha256', 'before_sha256'} == set(row) for row in candidates)
+    assert isinstance(artifacts, list) and artifacts
+    assert all(isinstance(row, dict) and set(row) == {'path', 'sha256'} for row in artifacts)
+    source_rows = [{'path': row['candidate'], 'sha256': row['sha256']} for row in candidates] + artifacts
+    rows = {row['path']: row for row in source_rows}
+    assert len(rows) == len(source_rows)
 elif 'artifacts' in value:
     # Third observed packet schema: relative artifact names map directly to SHA.
     artifacts = value['artifacts']

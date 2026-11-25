@@ -1,0 +1,52 @@
+{
+  "scope": "STATIC_PREPARATION_ONLY",
+  "product_import_or_runtime": false,
+  "files": {
+    "tests/integration/execution/child_core.py": {
+      "sha256": "b137e2c8b88c011d71bd95a691b237aae789bfc7f79302595c0d00fea57bbb58",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/integration/execution/test_crash_kill.py": {
+      "sha256": "f7bc174f068ba4de6b1e12f729ba89ffed5e161239ffd3026f751c2eb53a7b5d",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/integration/execution/filled_core.py": {
+      "sha256": "adb5e96a11a992823f755d2bba27c7a297bf83ce3a5e62a812e578caafca38a3",
+      "ast": 0,
+      "ruff": 1,
+      "format": 0
+    },
+    "tests/integration/execution/test_filled_kill.py": {
+      "sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-e19-query-ack-wi9ft9hu",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\child_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-query-ack-current-20261125\\candidate\\tests\\integration\\execution\\child_core.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-query-ack-current-20261125\\candidate\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\child_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-query-ack-current-20261125\\candidate\\tests\\integration\\execution\\filled_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-query-ack-current-20261125\\candidate\\tests\\integration\\execution\\test_filled_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e19-query-ack-current-20261125\\candidate\\tests\\integration\\execution\\parent_fills.py"
+  ],
+  "mypy": 0,
+  "owned_fresh_cache_removed": true
+}

@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "kind": "VENUES_READONLY_STAGE_TRACE_DIAGNOSTIC_ONLY",
+  "activation_or_final_proof_eligible": false,
+  "label": "trace-r23-prepared",
+  "branch": "PREPARED_NO_SSH",
+  "capture_attempted": false,
+  "ssh_return_code": null,
+  "effective_exit": 0,
+  "elapsed_seconds": null,
+  "observer_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-observer-r23.py",
+  "observer_sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667",
+  "stdin_exact_bytes_N": 45343,
+  "driver_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-driver-r23.py",
+  "driver_sha256": "81dff54526f0b1b1b6bc4292986297c15384763e01ea6acf79296ea27334cf75",
+  "caller_sha256": "ce4d2562998a33ab0eeaa5aa6f54730463187b64d8b1cd4cc6c0189963338b69",
+  "command": [
+    "C:/Windows/System32/OpenSSH/ssh.exe",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=20",
+    "trader@172.31.0.2",
+    "timeout -k 2 35 /data/recorder/venv/bin/python -I -c 'import datetime as dt, hashlib, json, sys, time\ndef marker(stage, **values):\n    print(json.dumps({'\"'\"'trace_frame'\"'\"': stage, '\"'\"'utc'\"'\"': dt.datetime.now(dt.UTC).isoformat(),\n                      '\"'\"'monotonic_ns'\"'\"': time.monotonic_ns(), **values}), file=sys.stderr, flush=True)\nmarker('\"'\"'PYTHON_BEGIN'\"'\"')\nN = 45343\nEXPECTED_SHA256 = '\"'\"'8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667'\"'\"'\nchunks = []\nreceived = 0\nprogress = 0\nwhile received < N:\n    chunk = sys.stdin.buffer.read(min(16384, N - received))\n    if not chunk:\n        break\n    chunks.append(chunk)\n    received += len(chunk)\n    if progress < 4:\n        marker('\"'\"'STDIN_PROGRESS'\"'\"', received=received, expected=N)\n        progress += 1\npayload = b'\"'\"''\"'\"'.join(chunks)\nmarker('\"'\"'STDIN_N'\"'\"', received=len(payload), expected=N, sha256=hashlib.sha256(payload).hexdigest())\nextra = sys.stdin.buffer.read(1)\nmarker('\"'\"'STDIN_EOF'\"'\"', extra_bytes=len(extra), eof=(extra == b'\"'\"''\"'\"'))\nif len(payload) != N or extra or hashlib.sha256(payload).hexdigest() != EXPECTED_SHA256:\n    raise RuntimeError('\"'\"'Diagnostic stdin framing/hash differs; original reader not executed'\"'\"')\nexec(compile(payload, '\"'\"'<venues-readonly-trace-r23>'\"'\"', '\"'\"'exec'\"'\"'), {'\"'\"'__name__'\"'\"': '\"'\"'__main__'\"'\"'})\n'"
+  ],
+  "shell_quoting": "shlex.quote, exact shlex.split roundtrip",
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "remote_mutation_or_product_test": false,
+  "provider_requests": false
+}

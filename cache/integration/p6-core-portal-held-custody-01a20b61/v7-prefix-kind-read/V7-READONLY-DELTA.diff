@@ -1,0 +1,174 @@
+--- V6R2/native_prefix_retirement.py
++++ V7READ/native_prefix_retirement.py
+@@ -256,10 +256,53 @@
+                     else:
+                         close_owned([child])
+                 else:
+-                    require(
+-                        (stat.S_ISREG(row[2]) or stat.S_ISSOCK(row[2])) and row[5] == 1,
+-                        "PREFIX_KIND_OR_LINKS",
+-                    )
++                    try:
++                        require(
++                            (stat.S_ISREG(row[2]) or stat.S_ISSOCK(row[2])) and row[5] == 1,
++                            "PREFIX_KIND_OR_LINKS",
++                        )
++                    except RetirementRefusedError as primary:
++                        try:
++                            rechecked = identity(os.stat(name, dir_fd=fd, follow_symlinks=False))
++                            print(  # noqa: T201 -- Bounded metadata at the unchanged refusing predicate only.
++                                json.dumps(
++                                    {
++                                        "phase": "PREFIX_KIND_OR_LINKS_AT_READ",
++                                        "observation_only": True,
++                                        "prefix_root": {
++                                            path.rsplit("/", 1)[1]: path for path in RETIRE_ORDER
++                                        }[self.name],
++                                        "relative_parts": [*parts, name],
++                                        "stat_at_predicate": {
++                                            "dev": row[0],
++                                            "ino": row[1],
++                                            "mode": row[2],
++                                            "uid": row[3],
++                                            "gid": row[4],
++                                            "nlink": row[5],
++                                        },
++                                        "recheck_equal": rechecked == row,
++                                        "rechecked_stat_if_changed": None
++                                        if rechecked == row
++                                        else {
++                                            "dev": rechecked[0],
++                                            "ino": rechecked[1],
++                                            "mode": rechecked[2],
++                                            "uid": rechecked[3],
++                                            "gid": rechecked[4],
++                                            "nlink": rechecked[5],
++                                        },
++                                    },
++                                    sort_keys=True,
++                                ),
++                                flush=True,
++                            )
++                        except BaseException as secondary:  # noqa: BLE001 -- Evidence debt cannot replace the real refusal.
++                            prior = primary.__cause__
++                            raise primary from BaseExceptionGroup(
++                                "prefix metadata evidence", ([prior] if prior else []) + [secondary]
++                            )
++                        raise
+                 require(
+                     identity(os.stat(name, dir_fd=fd, follow_symlinks=False)) == row,
+                     "PREFIX_ENTRY_CHANGED",
+--- V6R2/native_disposition.py
++++ V7READ/native_disposition.py
+@@ -648,3 +648,32 @@
+     return _run_owned(
+         FixedDisposition(probe, core, namespace, expected, verifier_witness, witness_contract)
+     )
++
++
++def run_metadata_preflight(
++    probe: Any,
++    core: Any,
++    namespace: Any,
++    expected: dict[str, Any],
++    verifier_witness: dict[str, Any] | None,
++    witness_contract: dict[str, Any] | None,
++) -> int:
++    """Read-only: original custody and resource preflight; no effects or marker recovery."""
++    owner = FixedDisposition(probe, core, namespace, expected, verifier_witness, witness_contract)
++    primary: BaseException | None = None
++    try:
++        owner.open()
++        owner.guard()
++        owner.resources = core.FixedResources(
++            owner.parents, expected, guard=owner.guard, active=owner.fast
++        )
++        report = owner.resources.preflight()
++        owner.fast()
++        emit("METADATA_PREFLIGHT_COMPLETE", observation_only=True, report=report, effects=False)
++    except BaseException as error:  # noqa: BLE001 -- Preserve the actual read refusal across independent FD retirement.
++        primary = error
++    finally:
++        owner.close(primary)
++    if primary is not None:
++        raise primary
++    return 0
+--- V6R2/retire_once.py
++++ V7READ/retire_once.py
+@@ -1,4 +1,4 @@
+-"""Fixed manual-Root disposition driver; default HOLD, no product acceptance."""
++"""Fixed read-only prefix metadata preflight; default HOLD, no effects or product acceptance."""
+ 
+ from __future__ import annotations
+ 
+@@ -24,7 +24,7 @@
+ SOURCE = INCIDENT_SOURCE
+ HEAD = "66488808ed24257d6cdec9c03cad1c82d576f023"
+ TRANSPORT_LIMIT = 32000
+-LABEL = "DISPOSE-P6-CORE-PORTAL-E694-W1-20261125"
++LABEL = "READ-P6-PREFIX-KIND-E694-W-20261125"
+ FACTS = A.parent / "v3-r2-worker/observation/public-facts.json"
+ FACTS_SHA = "90785e55c673de1520146af4398c3ea0b7147aac845100009506832c8397f035"
+ PROBE = A.parent / "v3-root-scope-read/native_readonly_probe.py"
+@@ -85,7 +85,7 @@
+         + "contract=json.loads("
+         + repr(compact(contract))
+         + ")\n"
+-        + "raise SystemExit(modules['coordinator'].run("
++        + "raise SystemExit(modules['coordinator'].run_metadata_preflight("
+         + "modules['probe'],modules['core'],modules['namespace'],expected,witness,contract))\n"
+     )
+     compile(script, "fixed-p6-disposition-assembled", "exec")
+@@ -148,6 +148,10 @@
+ def verify_retained_history() -> None:
+     records = (
+         (
++            C / ".cache/integration/run-logs/DISPOSE-P6-CORE-PORTAL-E694-W1-20261125.zip",
++            "28c5ab135ff5732837127125f12845009b76a3d2a094e3a7d414e1616ee20dcd",
++        ),
++        (
+             "DIAG-P6-CORE-PORTAL-6648-TEST-20261125.zip",
+             "0a3339a384809073fb0701f05dcbf48d8f9bf5f4b29801d7de8bc7d12f36aca4",
+         ),
+@@ -205,7 +209,7 @@
+     records = retained.reconstruct()
+     if records["archive_sha256"] != manifest["public_records_archive_sha256"]:
+         raise RuntimeError("Retained exact public metadata archive changed")
+-    output = A / "disposition"
++    output = A / "observation"
+     if output.exists() or (C / ".cache/integration/run-logs" / (LABEL + ".zip")).exists():
+         raise RuntimeError("Fresh fixed disposition label required; no retry")
+     gate = load(tool / "scripts/linux_gate.py", "p6_disposition_reviewed_tool_gate")
+@@ -219,7 +223,7 @@
+     q.receipt.write_json(
+         output / "intent.json",
+         {
+-            "purpose": "EXPLICIT_MANUAL_ROOT_FAILED_CASE_DISPOSITION",
++            "purpose": "READONLY_FIXED_PREFIX_KIND_METADATA_PREFLIGHT",
+             "source_head": HEAD,
+             "target": "test",
+             "label": LABEL,
+@@ -276,9 +280,11 @@
+         (output / "native-disposition.stdout.txt").write_text(raw, encoding="utf-8", newline="\n")
+         if code == 0:
+             rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
+-            complete = [row for row in rows if row.get("phase") == "DISPOSITION_COMPLETE"]
+-            if len(complete) != 1 or complete[0]["result"]["namespace_removed"] is not True:
+-                raise RuntimeError("Disposition completion unproven; retain records")  # noqa: TRY301 -- Archive actual incomplete reply.
++            complete = [row for row in rows if row.get("phase") == "METADATA_PREFLIGHT_COMPLETE"]
++            if len(complete) != 1 or complete[0].get("effects") is not False:
++                raise RuntimeError(  # noqa: TRY301 -- Archive actual incomplete reply.
++                    "Read-only metadata preflight completion unproven; retain records"
++                )
+     except BaseException as error:  # noqa: BLE001 -- Preserve first error and independently retain every evidence debt.
+         primary = error
+     finally:
+@@ -304,7 +310,7 @@
+             q.receipt.write_json(
+                 output / "operation-record.json",
+                 {
+-                    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
++                    "purpose": "READONLY_PREFLIGHT_NOT_DISPOSITION_OR_NATIVE_CASE_ACCEPTANCE",
+                     "started_utc": started,
+                     "ended_utc": ended,
+                     "exit": code,

@@ -1,0 +1,127 @@
+{
+ "status": "ONE_LINUX_X86_WORKFLOW_DIAG_GREEN6_NO_REPLAY_TOOL_SOURCE_UNBOUND",
+ "recorded_utc": "2026-11-25T10:47:03Z",
+ "label": "DIAG-P7-SAMECHECK6-E919-X86-20261125",
+ "head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+ "tree": "c08ab20cdc1a8afe336ac069735cddf2f414b6b2",
+ "config_sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+ "control_source_sha256": "6cc5fcb28661d8032dddb1fcc87b60fb42a33bd009f32e5dbb4baadd401476aa",
+ "configured_static": "AST_RUFF_FORMAT_NORMAL_MYPY_GREEN5",
+ "static_sha256": "1e4a4e3b1658712ff192e54dfcc69e5f628bc4aa90244b25b719da1250b91086",
+ "actual_pytest": {
+  "passed": 6,
+  "failed": 0,
+  "other": 0,
+  "pytest_seconds": 3.32,
+  "step_seconds": 4.3,
+  "actual_uid_gid": [
+   1000,
+   1000
+  ],
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "networkFalse_original_pytest_B_spec": true,
+  "configuration": "-c /work/pyproject.toml",
+  "cache_and_warnings_unchanged": true,
+  "observations": [
+   {
+    "actual_uid": 1000,
+    "birth": 14139,
+    "control": "L1",
+    "official_check_target_result": false,
+    "physical_comparison": "EXACT_RECHECKED_NUMERIC_MATCH",
+    "pid": 17,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "control": "L2",
+    "literal_negative_DATA_fields": [
+     "pid",
+     "start_ticks",
+     "ppid",
+     "pgid",
+     "session",
+     "uid",
+     "gid"
+    ],
+    "mutants_are_OS_observations": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "control": "L3",
+    "naturally_exited_and_reaped": true,
+    "own_pid": 21,
+    "result": "UNRESOLVED",
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "actual_outer_budget_ns": 2000000000,
+    "control": "L4",
+    "original_native_capture_or_postcapture_PID_reads": false,
+    "own_timer_fd_retired": true,
+    "reset_count": 0,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT"
+   },
+   {
+    "actual_own_absence": true,
+    "control": "L5",
+    "literal_target_or_Root_positive": false,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT",
+    "target_history_PIDs_queried": false
+   },
+   {
+    "control": "L6",
+    "load_or_query_counter": 0,
+    "scope": "OWN_UID1000_MECHANISM_NOT_TARGET_OR_ROOT",
+    "tool_source": "UNBOUND"
+   }
+  ],
+  "report_storage": "ACTUAL_ORIGINAL_SUMMARY_STEPS_PYTEST_B_REPORT_OBJECT",
+  "derived_report_sha256": "8e87a6a6356fdb773ec746d00b0b480d72ae6e07e331319bcd6bbcb59de2f160"
+ },
+ "receipt": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-SAMECHECK6-E919-X86-20261125.json",
+  "sha256": "8f129d1309602928337a00393da48bfa67e0b94081c040c599e26a6d66ea8b60",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "before_utc": "2026-11-25T10:41:16Z",
+  "after_utc": "2026-11-25T10:43:46Z"
+ },
+ "archive": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-SAMECHECK6-E919-X86-20261125.zip",
+  "sha256": "987d589f38c65c5a361e990768928ddc88691ea90883f0dbc3460aa9e22d5322",
+  "unique_crc_byte_members": 11,
+  "members": [
+   "workflow/COMMAND.json",
+   "workflow/docker.stderr.txt",
+   "workflow/docker.stdout.txt",
+   "workflow/OWNED_DOCKER.json",
+   "workflow/RESULT.json",
+   "linux-gate/receipt.json",
+   "linux-gate/run-0001/pytest-B.log",
+   "linux-gate/run-0001/summary.json",
+   "receipts/DIAG-P7-SAMECHECK6-E919-X86-20261125.json",
+   "receipts/DIAG-P7-SAMECHECK6-E919-X86-20261125.stderr.txt",
+   "receipts/DIAG-P7-SAMECHECK6-E919-X86-20261125.stdout.txt"
+  ],
+  "actual_gate_summary_pytestlog_embedded_report_and_raw_receipt_stdout_stderr_verified": true
+ },
+ "cleanup": {
+  "archive_before_original_q_cleanup": true,
+  "owned_frozen_removed": true,
+  "owned_Docker0": true,
+  "no_manual_Docker_cleanup": true
+ },
+ "sealed_preparation_unchanged": {
+  "manifest_sha256": "d58f1f3f55169ee0b7a8e52d8e3c0454d024f105bbc86ebffb79e95b2723c1e7",
+  "packet_sha256": "2ef6e0db81ce7f868a144683642200acf09b6b0acadf027ffb208b9d23db1e07"
+ },
+ "tool_source": "UNBOUND",
+ "target_or_native_or_query_or_effect_executed": false,
+ "qualifying_or_source2_admission_or_phase_acceptance": false,
+ "limits": [
+  "Own UID1000 public proc/pidfd/session and literal negative DATA controls only; not an official Root check_target witness.",
+  "L4 original native capture replaced only by unusable UNIT {} callback to prove immediate actual outer2s expiry refusal; no Root OS positive.",
+  "Target historical PID6414/6416 not queried. Actual full capture/physical SAME-call correspondence remains UNRUN.",
+  "Final eligible Tool_SOURCE rebinding and SAME workflow review remain with Root; no automatic query/retry."
+ ]
+}

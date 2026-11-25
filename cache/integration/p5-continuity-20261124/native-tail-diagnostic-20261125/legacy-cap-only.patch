@@ -1,0 +1,29 @@
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -1080,7 +1080,7 @@
+ ) -> dict[str, Any]:
+     """Copy bounded recorded scalars only; concurrent worker updates remain partial."""
+     jobs = []
+-    for job in row["_budget_jobs"][:4]:
++    for job in row["_budget_jobs"][:6]:
+         calls = job["calls"].copy()
+         association = None
+         if reason in {
+@@ -1743,7 +1743,7 @@
+             append({"kind": "original_venue_refusal", "original_exception": sys.exception()})
+         return answer(venue, cause, snapshot, code=code)
+ 
+-    async def observed_observe(  # noqa: PLR0912, PLR0915 -- Retain existing settings forwarding and share the original four-slot job cap.
++    async def observed_observe(  # noqa: PLR0912, PLR0915 -- Retain existing settings forwarding and share the six-slot diagnostic job cap.
+         runtime: NativePaperRuntime,
+         operation: Callable[[], object],
+         *,
+@@ -2178,7 +2178,7 @@
+         )
+         if role == "start":
+             jobs = place_row["_budget_jobs"]
+-            if job_slots_used == 4:
++            if job_slots_used == 6:
+                 place_row["budget_job_overflow"] += 1
+                 job_overflow_total += 1
+                 place_row["_budget_current"] = None

@@ -1,0 +1,91 @@
+{
+  "kind": "PREPARED_DIAGNOSTIC_ONLY_NO_SSH_OR_EFFECTS",
+  "activation_or_final_proof_eligible": false,
+  "failed_cohort": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r23-observer.py",
+    "bytes": 44373,
+    "sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+  },
+  "original_template_sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+  "original_caller_sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff",
+  "traced_observer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-observer-r23.py",
+    "bytes_N": 45343,
+    "sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667"
+  },
+  "driver": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-driver-r23.py",
+    "sha256": "81dff54526f0b1b1b6bc4292986297c15384763e01ea6acf79296ea27334cf75"
+  },
+  "trace_caller": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-capture.py",
+    "sha256": "ce4d2562998a33ab0eeaa5aa6f54730463187b64d8b1cd4cc6c0189963338b69"
+  },
+  "all_original_functions_byte_and_AST_held": {
+    "process": "7947205636a1a94d64fe252c922a985e5e7abb7c073d8b92f443b4265e163fa1",
+    "error": "8caa9a77c2e0846b005b33bb4322cdb655d38392100e92baa9167eb042afd204",
+    "snapshot": "36bad687f6882cad863100f9ac8c86e87bb9292e754698a50a9841a4e8a59aaa",
+    "small": "e54c2c04b8ef54de4181e62b280478c67ed777ddc4d0d31ddb77eeeb252e9063",
+    "jsonlines": "8763f7260d6bb43c33f90b48ffd6b66232ee783f97d64c149681d43038f54893",
+    "positive": "476625f23456cffe86543585c4f126aba8124a06300440974464eae8b3a9c829",
+    "actual_locks": "0f14ac4e14a35d4261ff4a968ce3e74df51da7548d6c60fd64c2ff69018bef75",
+    "venues_owner": "af9f03da6dd0b24ac88150a34455f23cfee5226c07b1bc866fd9dc2c6a6d2141",
+    "funding_path": "cc5827e65fe815e49cd255c6b10ff1965cf158972ae2d28efdc98e5b22973a36",
+    "funding_sample": "2d31cb2c711adf27e2e0e7a93a86a2d751c0ec4cc9f665caedcc6cd6174bdba0",
+    "funding_data": "5a692fdc2f9d2b754a3c5beeebb92561846bb2936ed47722b171dc100fe64382",
+    "known_log": "9c8e91cea8fa4728a62133ba6c5a202e5b90adedf80082b25b572295713b79ef"
+  },
+  "whole_reader_AST_held_after_removing_only_trace_nodes": true,
+  "actual_13_bindings_held": true,
+  "actual_baseline_evidence": {
+    "oi_postpacket": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1.json",
+      "sha256": "fbe445a7d4d5b2a72e02ed4d66f3653ae084aea232e4ae54081918d5727b77e2"
+    },
+    "oi_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-post1-ssh-status.json",
+      "sha256": "24751cbbd596b130aacc7c2b2d89a918ab03059f9a23392d3cbeee51ccf7382b"
+    },
+    "oi_verification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\oi-recovery-20261125\\official-deploy-r8-verification-interval2.json",
+      "sha256": "76a965e6285de0692c268b3caa721dc494df55abf5f090b60f74152ec0441008",
+      "actual_status": "VERIFIED_STORED_OI_RECOVERY_USING_DOCUMENTED_INTERVAL_ENDS"
+    },
+    "venues_before": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16.json",
+      "sha256": "514ec8a50024caa8e18da64824e6d9ea4222e0997f34ad4c88da85e63f6e76a6"
+    },
+    "venues_before_ssh_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\runtime-observations\\official-deploy-r16-ssh-status.json",
+      "sha256": "289968dc1f6c340555270d9655ad750855e46dacb02d64fdbf08afb069626649"
+    }
+  },
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "framing": {
+    "chunk_bytes": 16384,
+    "progress_markers_max": 4,
+    "exact_read_bytes_N": 45343,
+    "extra_EOF_probe_bytes": 1,
+    "reader_exec_only_after_observed_EOF_and_exact_hash": true
+  },
+  "stderr_bounds": {
+    "reader_markers_max": 48,
+    "expected_actual_reader_markers": 40,
+    "driver_markers_max": 7
+  },
+  "unified_diff_no_context": "--- actual-r23-44373\n\n+++ traced-same-binding\n\n@@ -8,0 +9 @@\n\n+import sys\n@@ -274,0 +276,26 @@\n\n+_TRACE_COUNT = 0\n+\n+\n+def _trace_event(stage):\n+    global _TRACE_COUNT\n+    if _TRACE_COUNT < 48:\n+        print(json.dumps({'trace_stage': str(stage)[:120],\n+                          'utc': dt.datetime.now(dt.UTC).isoformat(),\n+                          'monotonic_ns': time.monotonic_ns()}), file=sys.stderr, flush=True)\n+    _TRACE_COUNT += 1\n+\n+\n+def _trace_venues_owner(name):\n+    _trace_event('VENUES_OWNER_BEGIN:' + name)\n+    value = venues_owner(name)\n+    _trace_event('VENUES_OWNER_END:' + name)\n+    return value\n+\n+\n+def _trace_known_log(prior):\n+    _trace_event('KNOWN_LOG_BEGIN')\n+    value = known_log(prior)\n+    _trace_event('KNOWN_LOG_END')\n+    return value\n+\n+\n@@ -279,0 +307 @@\n\n+    _trace_event('SOURCE_BEGIN:' + name)\n@@ -283,0 +312 @@\n\n+    _trace_event('SOURCE_END:' + name)\n@@ -286,0 +316 @@\n\n+    _trace_event('PROCESS_BEGIN:' + item['name'] + ':' + str(old['pid']))\n@@ -287,0 +318 @@\n\n+    _trace_event('PROCESS_END:' + item['name'] + ':' + str(old['pid']))\n@@ -300,0 +332 @@\n\n+_trace_event('FUNDING_BEGIN')\n@@ -304,0 +337 @@\n\n+_trace_event('FUNDING_END')\n@@ -308 +341 @@\n\n-          'venues_enabled': enabled, 'venues_owners': [venues_owner(name) for name in ('.venues-loop.lock', '.venues.lock')],\n+          'venues_enabled': enabled, 'venues_owners': [_trace_venues_owner(name) for name in ('.venues-loop.lock', '.venues.lock')],\n@@ -310 +343 @@\n\n-          'funding': funding, 'venues_log': known_log(before.get('venues_log', {})),\n+          'funding': funding, 'venues_log': _trace_known_log(before.get('venues_log', {})),",
+  "usage_prepare_only": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-capture.py trace-r23-prepared",
+  "usage_after_SAME_review_sole_executor_only": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-capture.py trace-r23-one --capture",
+  "interpretation": [
+    "No PYTHON_BEGIN leaves transport/remote-start/capture unresolved.",
+    "PYTHON_BEGIN/progress withoutSTDIN_N localizes before the complete known payload arrives.",
+    "ExactSTDIN_N withoutSTDIN_EOF localizes the one-byte actualEOF observation; reader not yet execed.",
+    "AfterSTDIN_EOFtrue, lastBEGIN without matchingEND identifies the entered reader stage only, not a proved underlying cause.",
+    "All read stages ending does not by itself prove final stdout transfer; raw bytes and actualSSHbranch remain authoritative."
+  ],
+  "execution_performed": false
+}

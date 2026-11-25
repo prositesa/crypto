@@ -1,0 +1,94 @@
+{
+  "head": "4344ad828cddda6e42608fc4c7492efad494cfdf",
+  "status": "CLOSED0_DIAGNOSTIC_PREPARATION_REVIEW_ONLY",
+  "findings": [],
+  "reviewed_utc": "2026-11-25T10:56:03.668092+00:00",
+  "scope": "Same integrated reviewer, one bounded readonly stage-trace preparation after inconclusive repeated124 observations. Exact released trace observer, remote stdin framing driver, host capture caller and preparation bindings. No product source/gate/activation review replay.",
+  "files": [
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-preparation.json",
+      "bytes": 6924,
+      "sha256": "de0127f600f34081ce47cf5d54fa410989b0061c6e3ab5d883e27a44f1914da2"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-observer-r23.py",
+      "bytes": 45343,
+      "sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-driver-r23.py",
+      "bytes": 1184,
+      "sha256": "81dff54526f0b1b1b6bc4292986297c15384763e01ea6acf79296ea27334cf75"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/trace-capture.py",
+      "bytes": 6056,
+      "sha256": "ce4d2562998a33ab0eeaa5aa6f54730463187b64d8b1cd4cc6c0189963338b69"
+    },
+    {
+      "path": ".cache/integration/okx-funding-batch-20261125/runtime-observations/official-deploy-r23-observer.py",
+      "bytes": 44373,
+      "sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/venues_runtime_observation.py",
+      "bytes": 17567,
+      "sha256": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39"
+    },
+    {
+      "path": "_wf/recorder-health-20261125/venues-legacy-20261125/capture_venues_runtime.py",
+      "bytes": 10961,
+      "sha256": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff"
+    }
+  ],
+  "independent_static_checks": {
+    "all12_original_reader_functions_byte_and_AST_identical": true,
+    "original_functions": [
+      "process",
+      "error",
+      "snapshot",
+      "small",
+      "jsonlines",
+      "positive",
+      "actual_locks",
+      "venues_owner",
+      "funding_path",
+      "funding_sample",
+      "funding_data",
+      "known_log"
+    ],
+    "entire_reader_AST_equivalence": {
+      "equal": true,
+      "only_normalization": "Remove added sys import, _TRACE_COUNT assignment, three _trace_* function definitions and _trace_event expression statements; restore _trace_venues_owner/_trace_known_log call names to their original names."
+    },
+    "actual13_known_workers_and_before_evidence_BINDINGS_AST_identical": true,
+    "failed_cohort_sha256": "249ddd7fbcc0ee8079b3cfd23e0f1682f14f3734c6c2f261566e846bd6283820",
+    "failed_cohort_bytes": 44373,
+    "traced_observer_bytes": 45343,
+    "preparation_all_file_hash_and_length_bindings_match": true
+  },
+  "driver_contract": [
+    "Remote original Python is invoked with -I -c for the diagnostic driver; it emits PYTHON_BEGIN to stderr before touching stdin.",
+    "Reads only the exact45343-byte known observer payload in <=16384-byte chunks, with at most4 progress events. Emits actual received length and SHA at STDIN_N; incomplete reads are not represented as complete.",
+    "Performs exactly one extra-byte EOF read and records actual EOF status before execution. A wrong length/hash or extra byte refuses original reader execution.",
+    "Executes the exact original-bound readonly reader plus trace nodes in this same process only after exact payload/hash/EOF proof. No product module, provider call, signal, lock acquisition, production file write or new child process is introduced.",
+    "Driver emits at most7 bounded framing lines. Reader trace helper caps stage lines at48; current13-worker source/process/owners/funding/log path yields40. Only stage names, known PID, UTC and monotonic clocks are added to stderr."
+  ],
+  "capture_contract": [
+    "Default path prepares metadata only. Explicit --capture is one direct subprocess.run using Windows OpenSSH agent, BatchMode, ConnectTimeout20; remote timeout35 with kill-after2, host timeout60 remain unchanged.",
+    "POSIX shlex.quote driver argument is checked by exact split roundtrip. Payload length/hash must match driver constants before admission. No shell interpolation or credential/key copying is added.",
+    "Stdlib subprocess.run owns/reaps its admitted local SSH child on timeout. No second Popen, retry controller, restart or activation layer is present.",
+    "Records SSH_RETURNED with the actual returncode separately from HOST_TIMEOUT with ssh_return_code null/effective124; LOCAL_EXEC_ERROR is separate. Actual elapsed monotonic duration and raw stdout/stderr length/SHA are preserved.",
+    "Evidence labels are closed ASCII and existing raw/result paths refuse overwrite. Diagnostic result is explicitly VENUES_READONLY_STAGE_TRACE_DIAGNOSTIC_ONLY and activation_or_final_proof_eligible false.",
+    "SSH0 JSON observation is recorded as diagnostic metadata only. Caller never emits an ordinary observer packet path or output_sha256 activation binding."
+  ],
+  "interpretation_limits": [
+    "No marker is an observation of missing marker transfer, not proof Python never started. Transport, remote start and capture remain unresolved until the actual bounded trace results are read.",
+    "PYTHON_BEGIN/progress without STDIN_N localizes the observed trace before complete known payload read; STDIN_N without STDIN_EOF localizes the actual EOF observation. These markers do not by themselves prove a network or framing root cause.",
+    "After observed EOFtrue, a last BEGIN without matching END identifies only the last observed entered reader stage. A completed read stage is not proof that final stdout reached the host.",
+    "Marker instrumentation changes timing. One diagnostic is nonqualifying and cannot retrospectively establish the cause of old124s, replace ordinary fresh activation preflight or prove source delivery/reload/repair completion.",
+    "Original ordinary observer398e2a16, continuationae815061 and exact4344 source/all4 qualification evidence remain unchanged and independently applicable. Actual continuation still requires the original fresh normal packet and normal shared lock.",
+    "Reviewer performed local text/AST/hash inspection and wrote only this cache review report. No diagnostic/helper execution, product test/gate, SSH/probe/provider request, signal, active metadata/source write or other effect was performed.",
+    "No new full history, current freshness, global process census, free-lock, physical old-PID join, or whole-phase acceptance claim is made."
+  ]
+}

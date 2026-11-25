@@ -1,0 +1,48 @@
+{
+  "status": "ONE_LINUX_MECHANICS_GREEN_NOT_NATIVE_OR_PHASE",
+  "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+  "exit": 0,
+  "test_count": 1,
+  "subcases": [
+    "ownUID_hardlinked_regular_nlink2",
+    "ownUID_symlink_no_target_follow"
+  ],
+  "actual_run_seconds": 0.3,
+  "unittest_reported_seconds": 0.002,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "receipt": {
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 0,
+    "before": {
+      "utc": "2026-11-25T10:59:16Z",
+      "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2887,
+      "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+    },
+    "after": {
+      "utc": "2026-11-25T11:00:48Z",
+      "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2887,
+      "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+    }
+  },
+  "tested_files": {
+    "prefix_kind_selfcheck.py": "edf5e8e8c82a7f2d4b6703c1461e8d22d10aba2613620c0e251d2a38d4745006",
+    "native_prefix_retirement.py": "37ff4d1e95db8ca6edf7b84341cea08ed3ef267c6adc67f6a772b14f0012da98"
+  },
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PREFIX-KIND-6648-X86-20261125.zip",
+  "archive_sha256": "cb00ee79de7c29f88e25fa8ca14556bca5bb46c3e215837d15afe4a81df5a530",
+  "archive_crc_unique_members": 8,
+  "archived_receipt_sha256": "66d287ab2dcdf1216a5bed3d7ac4b678b9b20c81ca1194abc909438d070f1956",
+  "owned_frozen_removed": true,
+  "target_operations": 0,
+  "no_native_root_profile_or_real_case_cause_claim": true
+}

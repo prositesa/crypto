@@ -1,0 +1,42 @@
+--- read_once.UNBOUND-5b23d105.py
++++ read_once.BOUND-5327.py
+@@ -1,6 +1,6 @@
+-"""Fixed ONE-read bridge preparation. Default HOLD; future Tool_SOURCE is UNBOUND.
+-
+-Only Root may bind a delivered, SAME-reviewed successor and authorize --execute.
++"""Fixed ONE-read bridge preparation. Default HOLD; reviewed Tool_SOURCE5327 is bound.
++
++Only Root may authorize --execute after the SAME bound-workflow review.
+ One original check_target call plus one public read. No retry/effect/ownership grant.
+ """
+ 
+@@ -26,9 +26,11 @@
+ INCIDENT_SOURCE = C / ".cache/integration/frozen/DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125"
+ INCIDENT_HEAD = "73768959738008a3ae79e310128c6d67f3198fbf"
+ INCIDENT_TREE = "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313"
+-TOOL_SOURCE: Path | None = None
+-TOOL_HEAD: str | None = None
+-TOOL_TREE: str | None = None
++TOOL_SOURCE: Path | None = Path(
++    "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125"
++)
++TOOL_HEAD: str | None = "53273bd3d0af12ccabe84f97cc61ba5d7d422948"
++TOOL_TREE: str | None = "c56eb8f64f5e40954e3f14e78a85e764bda7795f"
+ LABEL = "READ-P7-SAMECHECK-SUCCESSOR-737-20261125"
+ RUN = "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e"
+ OUTPUT = A / "observation"
+@@ -244,11 +246,11 @@
+         print(
+             json.dumps(
+                 {
+-                    "state": "HOLD_TOOL_SOURCE_UNBOUND",
++                    "state": "HOLD_BOUND_PREPARED_ONLY",
+                     "target": "test2",
+-                    "tool_source_bound": False,
++                    "tool_source_bound": True,
+                     "network_or_observation_executed": False,
+-                    "requires": "ACTUAL_SUCCESSOR_C0_DELIVERY_REBIND_AND_ROOT_AUTHORIZATION",
++                    "requires": "SAME_WORKFLOW_REVIEW_AND_ROOT_EXECUTE_DECISION",
+                 }
+             )
+         )

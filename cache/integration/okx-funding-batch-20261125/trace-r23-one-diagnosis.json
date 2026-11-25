@@ -1,0 +1,122 @@
+{
+  "status": "ONE_READONLY_TRACE_TIMED_OUT_AFTER_ENTERING_FUNDING_READER",
+  "diagnosis_only": true,
+  "activation_or_final_proof_eligible": false,
+  "actual_tool_terminal": {
+    "session": 58309,
+    "chunk": "d55083",
+    "exit": 124
+  },
+  "observed_branch": "SSH_RETURNED",
+  "actual_SSH_return_code": 124,
+  "host_timeout_observed": false,
+  "elapsed_host_seconds": 48.2205298000481,
+  "bounds_seconds": {
+    "connect": 20,
+    "remote": 35,
+    "host": 60
+  },
+  "stdout_bytes": 0,
+  "stderr_bytes": 5028,
+  "event_count": 39,
+  "framing": {
+    "N_received": 45343,
+    "N_expected": 45343,
+    "source_sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667",
+    "EOF_observed": true,
+    "extra_bytes": 0,
+    "events": [
+      {
+        "trace_frame": "PYTHON_BEGIN",
+        "utc": "2026-11-25T10:58:25.481330+00:00",
+        "monotonic_ns": 338303987571494
+      },
+      {
+        "trace_frame": "STDIN_PROGRESS",
+        "utc": "2026-11-25T10:58:25.481627+00:00",
+        "monotonic_ns": 338303987852625,
+        "received": 16384,
+        "expected": 45343
+      },
+      {
+        "trace_frame": "STDIN_PROGRESS",
+        "utc": "2026-11-25T10:58:25.481786+00:00",
+        "monotonic_ns": 338303988009584,
+        "received": 32768,
+        "expected": 45343
+      },
+      {
+        "trace_frame": "STDIN_PROGRESS",
+        "utc": "2026-11-25T10:58:25.481928+00:00",
+        "monotonic_ns": 338303988151076,
+        "received": 45343,
+        "expected": 45343
+      },
+      {
+        "trace_frame": "STDIN_N",
+        "utc": "2026-11-25T10:58:25.482176+00:00",
+        "monotonic_ns": 338303988398927,
+        "received": 45343,
+        "expected": 45343,
+        "sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667"
+      },
+      {
+        "trace_frame": "STDIN_EOF",
+        "utc": "2026-11-25T10:58:25.482326+00:00",
+        "monotonic_ns": 338303988548980,
+        "extra_bytes": 0,
+        "eof": true
+      }
+    ]
+  },
+  "source_reader_END_count": 3,
+  "process_reader_END_count": 13,
+  "last_completed_stage": {
+    "trace_stage": "PROCESS_END:xv:kraken-other:142",
+    "utc": "2026-11-25T10:58:25.593131+00:00",
+    "monotonic_ns": 338304099354386
+  },
+  "last_entered_stage": {
+    "trace_stage": "FUNDING_BEGIN",
+    "utc": "2026-11-25T10:58:25.593368+00:00",
+    "monotonic_ns": 338304099591598
+  },
+  "FUNDING_END_observed": false,
+  "full_reader_JSON_stdout_observed": false,
+  "current_trace_localization": "Exact stdin payload and EOF completed, then all3 source reads and all13 process reads completed; FUNDING_BEGIN was observed without FUNDING_END before SSH returned124.",
+  "limits": [
+    "This single instrumented trace does not retrospectively prove the cause of earlier124s.",
+    "No exact blocking statement or file inside funding_data is identified by this coarse stage trace.",
+    "END markers show reader completion, not positive current source/owner status; no ordinary complete runtime packet was returned.",
+    "No deployment, reload, repair, all-history, process-census or qualification success is claimed."
+  ],
+  "further_probes_captures_effects_stopped": true,
+  "trace_repeated": false,
+  "bindings": {
+    "trace_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-trace-r23-one.result.json",
+      "bytes": 9329,
+      "sha256": "9809064c5a996101374f11942dae952ce3b697a919222d76b309194590d0182d"
+    },
+    "raw_stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-trace-r23-one.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "raw_stderr": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-trace-r23-one.stderr.txt",
+      "bytes": 5028,
+      "sha256": "be4eb4fead45d7e591134fb952857f377b2a699754eec5caf6003e5fc552ea09"
+    },
+    "review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\stage-trace-preparation-review-r23.json",
+      "bytes": 6753,
+      "sha256": "ce488f409626c2c943f09b40b8c63f96b6900633f5b39ddf5e8edd55197b58cb"
+    },
+    "tool_terminal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\trace-r23-one-tool-terminal.json",
+      "bytes": 169,
+      "sha256": "811ac6f675d4f6ddab75da5c72b30d240402b80b0af5466d55b60c1926204813"
+    }
+  }
+}

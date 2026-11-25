@@ -1,0 +1,66 @@
+{
+ "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+ "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+ "tested_files": {
+  "prefix_kind_selfcheck.py": "edf5e8e8c82a7f2d4b6703c1461e8d22d10aba2613620c0e251d2a38d4745006",
+  "native_prefix_retirement.py": "37ff4d1e95db8ca6edf7b84341cea08ed3ef267c6adc67f6a772b14f0012da98"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": true,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+  "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-B",
+   "/src/.cache/p6-prefix-kind-control/prefix_kind_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T10:59:16Z",
+   "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+   "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2887,
+   "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+  },
+  "after": {
+   "utc": "2026-11-25T11:00:48Z",
+   "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+   "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2887,
+   "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-PREFIX-KIND-6648-X86-20261125: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 625972
+ },
+ "after": {
+  "utc": "2026-11-25T11:00:49Z",
+  "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2887,
+  "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PREFIX-KIND-6648-X86-20261125.zip",
+ "archive_sha256": "cb00ee79de7c29f88e25fa8ca14556bca5bb46c3e215837d15afe4a81df5a530",
+ "archive_members": 8
+}

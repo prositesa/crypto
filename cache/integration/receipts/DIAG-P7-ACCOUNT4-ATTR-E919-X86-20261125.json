@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+ "label": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+  "--",
+  "-p",
+  "tests.unit.brain.account_property_cost_probe",
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "before": {
+  "utc": "2026-11-25T10:57:37Z",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+ },
+ "after": {
+  "utc": "2026-11-25T10:59:56Z",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 609960
+}

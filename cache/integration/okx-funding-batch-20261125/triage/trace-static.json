@@ -1,0 +1,45 @@
+{
+  "status": "PREPARED_ONLY_SAME_REVIEW_BEFORE_SOLE_EXECUTOR_ONE_DIAGNOSTIC",
+  "files": {
+    "trace-prepare.py": {
+      "sha256": "be4e2fe6b4d81d5e0b39444ec711e53469f2e3f255ef759c6dd1d0cebd7a0589",
+      "bytes": 10229
+    },
+    "trace-capture.py": {
+      "sha256": "ce4d2562998a33ab0eeaa5aa6f54730463187b64d8b1cd4cc6c0189963338b69",
+      "bytes": 6056
+    },
+    "trace-observer-r23.py": {
+      "sha256": "8ed516f38c02dfe1263f7c8e4c179b7ca99747154a38d1ea31a0618a1388c667",
+      "bytes": 45343
+    },
+    "trace-driver-r23.py": {
+      "sha256": "81dff54526f0b1b1b6bc4292986297c15384763e01ea6acf79296ea27334cf75",
+      "bytes": 1184
+    }
+  },
+  "originals_unchanged": {
+    "venues_runtime_observation.py": "a21f033a68b3c644741412ce7b025f93b7845e09a466dbc71fb340a203028e39",
+    "capture_venues_runtime.py": "398e2a16b84e0bac893aa4cf1399f7baa6bc1e0a9bafe981757bf00527c6f3ff"
+  },
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-preparation.json",
+  "proof_sha256": "de0127f600f34081ce47cf5d54fa410989b0061c6e3ab5d883e27a44f1914da2",
+  "actual_local_preparation": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\okx-funding-batch-20261125\\triage\\trace-trace-r23-prepared.result.json",
+    "sha256": "f91fe58fad5aa4e881322af797c9f8fab11b20a586fbbb1c6bf67555145cc39a",
+    "branch": "PREPARED_NO_SSH",
+    "ssh_return_code": null,
+    "actual_elapsed_seconds": null,
+    "capture_attempted": false
+  },
+  "expected_progress_counts_NOT_OBSERVED": [
+    16384,
+    32768,
+    45343
+  ],
+  "remote_command_uses_shlex_quote_with_actual_local_roundtrip": true,
+  "static_AST_compile_only": true,
+  "SSH_or_provider_or_producttest_or_effect_execution": false,
+  "activation_or_final_proof_eligible": false,
+  "actual_execution_usage": "C:/Python314/python.exe -I C:\\Users\\NSDAA\\CRYPTO\\_wf\\recorder-health-20261125\\venues-legacy-20261125\\trace-capture.py trace-r23-one --capture"
+}

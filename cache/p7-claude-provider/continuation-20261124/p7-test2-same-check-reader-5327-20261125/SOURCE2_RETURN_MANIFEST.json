@@ -1,0 +1,121 @@
+{
+  "format": "p7.target-witness.source2.explicit-return.v1",
+  "status": "BOTH_SOURCE_PATHS_RETURNED_EXCLUSIVELY_TO_ROOT_P6_NO_P7_WRITER",
+  "return_owner": "RootP6 / Codex01a20b61 / win-naji",
+  "writer_stopped": "/root/p7_6404_read_prepare / P7-TARGET-WITNESS-SOURCE2 / Codex01a20b62",
+  "release_sha256": "a947f67416222819399a1643035e1226a79e3e6d2a015ae289aa5a19238f0cb5",
+  "claim": "a536e8f1e9",
+  "afterclaim_sync": "66058 terminalLOCK_HELD1 before source edits",
+  "returned_head": "1bb15f86eb19c27cab0f807c689b3728703c0e4c",
+  "returned_tree": "74c1647397f3f90dbdfed3fb571a670cad7e958c",
+  "tested_reviewed_CODE": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "tested_CODE_tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+  "base": "dd5b00d725712447edc6f3834208ada9f68d7805",
+  "branch": "codex/p7-target-witness-source2-01a20b62",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\worktrees\\p7-target-witness-source2-01a20b62",
+  "source2": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "after_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+      "bytes": 545584,
+      "mode_and_blob": "100644 blob ed02fd0578966c3f280cb27e5c27d77a81324895\tscripts/linux_gate.py"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "d446f01947ba159ad9034f8024a3f33b67fbe9a1ab3e9b9904ef467fe3c050c4",
+      "after_sha256": "e5a915bfdee4f21c41d0a0c60ee8954f11a90181b870d3fc246ee9ea4bf2d32b",
+      "bytes": 246214,
+      "mode_and_blob": "100644 blob 5ba201129592065bd64ead0dbff471bcdfad0eab\ttests/unit/scaffold/test_linux_gate_router.py"
+    }
+  },
+  "docs_only_return_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "all_source_code_modes_blobs_held_vsCODE": true,
+  "all_other_non_docs_held_vsbase": true,
+  "native_literal_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+  "full_original_PG": "GREEN0/strictMypy2/fence0/B14/requiredA13; actual runtime B14/A13 UNRUN",
+  "actual_Linux_old17": "09ca17PASS0.86s scoped old unchanged producer/parser/default evidence; old admission finding not closed by that run",
+  "actual_Linux_changed3": "050a3PASS0.77s including healthy overlap1 and two composite negative before/after controls; NOT20 independent cases; no independent protected-only/RootOS/native proof",
+  "SAME_review": {
+    "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "status": "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+    "findings": [],
+    "records": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-6404-public-read-20261125\\source2-admission-r1\\independent-source-review-53273bd3.json",
+        "sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+        "recorded_at_utc": "2026-11-25T10:34:13.186781+00:00",
+        "status": "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+        "findings": [],
+        "complete_source_batch": null,
+        "actual_source_closed0_in_stated_scope": true
+      }
+    ]
+  },
+  "review_sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+  "archives": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip",
+      "sha256": "7f15ad4befeb8da5cf2ed24adce55f6e99098d2de85f3a274dc973cde2035382"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125.zip",
+      "sha256": "09caa694bee2f9003cf2711af8b999a245af1f976c3a1fca11da430719c15526"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\PG-P7-TARGET-WITNESS-53273BD-20261125.zip",
+      "sha256": "8e93336bbb003ae44304bd70d3c0fc7c3d8fef49e4e554805a0e54912e455d1c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125.zip",
+      "sha256": "050a908319bc8ad97a9f7df169feadd4537997d2e68207ab1d86bb9e66ca3fce"
+    }
+  ],
+  "source2_patch_sha256": "ad4c8c0e0738fdea181f346d599c35fbaa0ed415abceb5a8358f9a4f5f16031c",
+  "owned_diagnostic_frozen_and_labelled_containers": "Both original diagnostic cleanup/absence records held",
+  "incident737_and664": "Immutable, no new API attributed; future TOOL_SOURCE separately identified/tested/reviewed and bound by owner",
+  "no_more_source_writes": true,
+  "no_native_actualSSH_read_or_effect_acceptance": true,
+  "no_whole_B14_A13_HYG_phase_release_deploy_acceptance": true,
+  "normal_finish_sync": "Parent coordinated normal pass, no duplicate helper sync",
+  "payload": {
+    "native-producer.py.txt": "47b21e84102ca4f61d3b40ffecc6a8ff42dacf773f878cd47b6cddb717a53437",
+    "source2.patch": "ad4c8c0e0738fdea181f346d599c35fbaa0ed415abceb5a8358f9a4f5f16031c",
+    "evidence/review_packaging_status.py": "292beb5e45fad1bae6ce5ef2c8f28327e7aabec39e0a3463e7f9cb3493a48ce6",
+    "original-archives/DIAG-P7-TARGET-ADMISSION-53273BD-X86-20261125.zip": "050a908319bc8ad97a9f7df169feadd4537997d2e68207ab1d86bb9e66ca3fce",
+    "original-archives/DIAG-P7-TARGET-WITNESS-EB3A3C8-X86-20261125.zip": "09caa694bee2f9003cf2711af8b999a245af1f976c3a1fca11da430719c15526",
+    "original-archives/PG-P7-TARGET-WITNESS-53273BD-20261125.zip": "8e93336bbb003ae44304bd70d3c0fc7c3d8fef49e4e554805a0e54912e455d1c",
+    "original-archives/PG-P7-TARGET-WITNESS-EB3A3C8-20261125.zip": "7f15ad4befeb8da5cf2ed24adce55f6e99098d2de85f3a274dc973cde2035382",
+    "source/scripts/linux_gate.py": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+    "source/tests/unit/scaffold/test_linux_gate_router.py": "e5a915bfdee4f21c41d0a0c60ee8954f11a90181b870d3fc246ee9ea4bf2d32b",
+    "evidence/source2-admission-r1/ADMISSION_SOURCE2_DELTA.patch": "c542c7c402d308d36805c3309fc5ff016e885d6406d47db3f3f371af9f22d4bf",
+    "evidence/source2-admission-r1/independent-source-review-53273bd3.json": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+    "evidence/source2-admission-r1/PRIOR_PACKET_REVIEW_STATUS_ERRATUM.json": "40bb54488459d84cc20e451e1f967a92098030369d90ddf08b7b1bc57a68e44b",
+    "evidence/source2-admission-r1/STATIC_AND_REUSE_PROOF.json": "7824a475c657f53af717d5c0b40c50425a9e57312d0c38e9ab2357f8036a5360",
+    "evidence/source2-claim/CLAIM.json": "cd557647453c23db8e18a9845e94b1bdf2275d10d7a13a86fb47d77686825de5",
+    "evidence/source2-claim/SYNC_AFTER_CLAIM.json": "4601afd6ff0725fa2723f5c790ad017473a3ee13746e7732d08818a151bb05fd",
+    "evidence/source2-static/final/check-1.txt": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "evidence/source2-static/final/check-2.txt": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "evidence/source2-static/final/check-3.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "evidence/source2-static/final/independent-source-review-eb3a.json": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+    "evidence/source2-static/final/NATIVE_PRODUCER.py.txt": "47b21e84102ca4f61d3b40ffecc6a8ff42dacf773f878cd47b6cddb717a53437",
+    "evidence/source2-static/final/STATIC_AND_SOURCE_GUARD.json": "2436ecd2a6198bed0142426cebef798bf6754bed997ecee4ca02ca3048608dd0",
+    "evidence/source2-admission-r1/pregate-5327/ARCHIVE.json": "99cff86d1349800fdf54cd549e1d9ffd56a8d10db71cdf0553066da9ad0b6bb4",
+    "evidence/source2-admission-r1/pregate-5327/command.json": "7b7c5b7fe32bc5d3f53d9482b4f796771f60e521d3f08327bff39083dbc36414",
+    "evidence/source2-admission-r1/pregate-5327/pregate.process.json": "0b95ffb05594c7064082c63eb44a125f7de505303679e5b6cf28ef26f71e6b02",
+    "evidence/source2-admission-r1/pregate-5327/pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/source2-admission-r1/pregate-5327/pregate.stdout.txt": "9f458ee60263073913c95fbf93b371fa2cea3f2f56d2460580a12f2e3e4b35b5",
+    "evidence/source2-admission-r1/pregate-5327/RESULT.json": "b5694bf2ce0cacceb22c2dc1e1a539e813f78d2d4a927d96085c9be85f518e7b",
+    "evidence/source2-admission-r1/pregate-5327/source-after.json": "cf2aec0ad5f328d6c2a35b8555973f283b03f01f72d548965ca894e0cd2b4322",
+    "evidence/source2-admission-r1/pregate-5327/source-before.json": "5c9fffc50a07152016df2050dc9ebe7f6661d113feacb4deaf7003f6083067de",
+    "evidence/source2-admission-r1/runtime-5327/ARCHIVE.json": "a3b28ace9ba870db3e749ab33b7d4756ede885f5fe68550473d7704d0641dd22",
+    "evidence/source2-admission-r1/runtime-5327/CLEANUP.json": "5a2d57602ec2c33b06d0abc6a695d3d2a473de5b77a05b26278bcfb57e06e943",
+    "evidence/source2-admission-r1/runtime-5327/COMMAND.json": "823360c4bdfe83d8f0a297ad27e0b4d53c341cb21b336df3b2c03a033bb9adeb",
+    "evidence/source2-admission-r1/runtime-5327/OWNED_CONTAINERS.json": "1b833bd2b72656e416d5afd9394883056807df849bb2ddbe4bd062c6b8425452",
+    "evidence/source2-admission-r1/runtime-5327/RESULT.json": "170489eab0130d758fd0924edfa8917b69721ca1d89d9d7c9892cd817b68644e",
+    "evidence/source2-admission-r1/static-final/check-1.txt": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "evidence/source2-admission-r1/static-final/check-2.txt": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "evidence/source2-admission-r1/static-final/check-3.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "ACTUAL_REFUSED_PRECHECK_PREFIX_KIND_OR_LINKS_TARGET_HELD",
+  "decision_sha256": "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
+  "decision_consumed": true,
+  "attempts": 1,
+  "target": "test",
+  "operation": {
+    "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+    "started_utc": "2026-11-25T10:50:45.403606+00:00",
+    "ended_utc": "2026-11-25T10:50:46.674486+00:00",
+    "exit": 1,
+    "source_held": true,
+    "tool_source_held": true,
+    "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "witness_sha256": "f1e2437a9b9399e3cfd37050bcc794adfd90d5377318659a559b38971a4dceee",
+    "transport_codec": "stdlib-zlib9-b85",
+    "transport_chars": 30204,
+    "native_invocation": "RETURNED",
+    "native_template_sha256": "2e3c60b7af6cf066f7ebc6fb1012b5e512566f28ec7fa3aa3909d51304d9cbce",
+    "assembled_payload_sha256": "d810580b6787f44a5c1f3228d2ec90487472b0bd58590de9d309dc8308e07cd9",
+    "native_case_or_phase_GREEN": false,
+    "error_type": null
+  },
+  "actual_refusal": {
+    "error": "PREFIX_KIND_OR_LINKS",
+    "error_type": "RetirementRefusedError",
+    "failed_phase": "PRECHECK",
+    "namespace_removed": false,
+    "phase": "PARTIAL_OR_REFUSED",
+    "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "uncertainty": "PRESENT"
+  },
+  "root_guard_records": 2,
+  "precase_root_pids": [
+    68
+  ],
+  "guarded_mutation_entry_points_reached": false,
+  "actual_node_path_type_nlink": "NOT_RECORDED_CANNOT_ATTRIBUTE_YET",
+  "archive_sha256": "28c5ab135ff5732837127125f12845009b76a3d2a094e3a7d414e1616ee20dcd",
+  "archive_unique_crc_byte_members": 11,
+  "new_target_or_SSH_after_failure": 0,
+  "V8_started": false,
+  "next": "SAME-reviewed fixed no-effect own-prefix metadata diagnosis then fresh ONE read decision; no blind retry or relaxed type/link guard"
+}

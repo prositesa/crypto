@@ -1,0 +1,131 @@
+{
+  "schema": "bounded-independent-readonly-workflow-successor-review-v1",
+  "recorded_at_utc": "2026-11-25T10:55:45.725939+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "continuity": "SAME sole integrated reviewer; retain complete new host/binding/P7 probe context and actual6 read b6d053. Inspect only exact5327 literal binding, descriptive HOLD metadata, actual source/review/RETURN context and final seals. No held bodies or controls replay.",
+  "status": "SCOPED_READONLY_WORKFLOW_CONTENT_CLOSED0",
+  "workflow_content_review_closed0_in_stated_scope": true,
+  "open_workflow_content_findings_in_stated_scope": 0,
+  "findings": [],
+  "read_execution_grant": false,
+  "effect_or_native_or_whole_phase_acceptance": false,
+  "actual": {
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\MANIFEST.json",
+      "sha256": "a01ec659972c32a0b283fa64d833359fe8f682041735567e798ce8959f3e6f98"
+    },
+    "source_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\SAME-CHECK-READER-5327-PREPARATION.zip",
+      "sha256": "09a5f471ee8787add0bcd4b648f974616828869b670a2c9824602b45d5bb55ee",
+      "unique_members": 21,
+      "all_crc_valid": true,
+      "all_local_member_bytes_and_embedded_original987d_archive_match": true
+    },
+    "source_pins": {
+      "read_once.py": "596140476cc31a4f41fb912b0ef1a41c79a42dc5d397c5230e54f2841167be05",
+      "native_binding.py": "83bd2482e4835938158ccc5251742de46c6cbffde4aaceafb548bb0942599992",
+      "native_readonly_probe.py": "364175c3330a08c80804552c7c0f10f411aba5f341fa91eba0d7e7693ff56a41",
+      "original_namespace_source.txt": "b7519fe93791142f15030c8dac57ca589a842decf7725d8e305e118bc2cfca84",
+      "NATIVE_PREFIX.py.txt": "393068fd02f8414695493d39b451a3c642b859d3e78f88a7efec5d2a0b363e9f",
+      "HOST_BINDING_DIFF.patch": "4be489acce6eba06956a0419cd1fcb7cf50b5d694bff611b1527ef141912f56d",
+      "BINDING_AND_REUSE_PROOF.json": "3cf8db0dd7c3f5fbaa933eda88de85ae8cb1f49c3db3a457b0da35dfff4b66c5",
+      "SOURCE2_CLOSED0.json": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da",
+      "SOURCE2_RETURN_ROOT_VERIFIED.json": "731440c247e7bf846d484da53eb3a7755999c003a0ea15f84833953063319798",
+      "TOOL_SOURCE_FROZEN_ROOT.json": "44b43728efa56cba6a2b6498cac1347f872a34c935d075b12db7b1d984c03945",
+      "SOURCE2_RETURN_MANIFEST.json": "0a32739262c6718f0b84fff7829472c6626e5c918db34274872f457f2a43bdfe",
+      "GREEN6_RESULT.json": "355304d7406becde3c1f7fc52071c832faaeb1fd5950f977c58e66ecb21c274b",
+      "GREEN6_ARCHIVE.json": "334624909659bafb3d2d74c722ef24dead25c1226096398b8ac681daaa13c950",
+      "GREEN6_CONTROL_MANIFEST.json": "e8f5a5c459b767f72a6a900ac799719444e3b3d0b4372524dfd3e2b1b4867bd4"
+    },
+    "host_sha256": "596140476cc31a4f41fb912b0ef1a41c79a42dc5d397c5230e54f2841167be05",
+    "target": "test2",
+    "incident_head": "73768959738008a3ae79e310128c6d67f3198fbf",
+    "incident_tree": "35c02e22bfcd2f07eb2c4fb8911bba5c65edc313",
+    "run": "DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125--role-28065dcd445a89c8064e3ddf842a396e",
+    "dev": 27,
+    "ino": 36966953
+  },
+  "independent_delta_proof": {
+    "actual_host_execute_native_source_load_finish_error_AST_exact_old5b23": true,
+    "three_bound_globals": [
+      "TOOL_SOURCE",
+      "TOOL_HEAD",
+      "TOOL_TREE"
+    ],
+    "only_other_changes": [
+      "Module descriptive docstring",
+      "Default HOLD state, tool_source_bound flag and requires description"
+    ],
+    "whole_host_AST_equal_after_exact_three_global_and_three_main_description_normalization_plus_docstring": true,
+    "binding83bd_probe364175_namespaceb751_prefix393_whole_bytes_exact": true,
+    "actual_all_manifest_pins_match_files": true
+  },
+  "actual_tool_binding": {
+    "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\READ-P7-SAMECHECK-53273BD-TEST2-20261125",
+    "head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "tree": "c56eb8f64f5e40954e3f14e78a85e764bda7795f",
+    "actual_local_git_head_tree_clean_verified": true,
+    "gate_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+    "native_producer_sha256": "120ca1c079dcd74845af41beb638470f9617c87ae2293ffaecf00313c86bf66a",
+    "source_review_copy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\SOURCE2_CLOSED0.json",
+      "sha256": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da"
+    },
+    "actual_review_status": "ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+    "actual_review_findings": [],
+    "RETURN": "1bb15f86eb19c27cab0f807c689b3728703c0e4c",
+    "actual_RETURN_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\SOURCE2_RETURN_ROOT_VERIFIED.json",
+      "sha256": "731440c247e7bf846d484da53eb3a7755999c003a0ea15f84833953063319798"
+    },
+    "source_ownership": "Both paths exclusive RootP6 under actual RETURN; P7 writer stopped. Fixed P7 readonly use under existing user/Root authority is separate from writing these paths.",
+    "incident737_separate_unchanged": true,
+    "eb3_ineligible_not_used": true
+  },
+  "retained_full_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-eb3-20261125\\independent-workflow-preliminary-review.json",
+    "sha256": "b6d05358865f9f58e9c6fde8f608ca334eeef136c4517edffcf0475e789de812"
+  },
+  "reused_mechanism_evidence": {
+    "actual_final_result_copy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\GREEN6_RESULT.json",
+      "sha256": "355304d7406becde3c1f7fc52071c832faaeb1fd5950f977c58e66ecb21c274b"
+    },
+    "actual_control_manifest_copy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\GREEN6_CONTROL_MANIFEST.json",
+      "sha256": "e8f5a5c459b767f72a6a900ac799719444e3b3d0b4372524dfd3e2b1b4867bd4"
+    },
+    "official_original_archive_sha256": "987d589f38c65c5a361e990768928ddc88691ea90883f0dbc3460aa9e22d5322",
+    "original_11CRC_report_receipt_log_inspected_in_retained_read": true,
+    "ordinary_x86_uid_gid": [
+      1000,
+      1000
+    ],
+    "source_head": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+    "report": "6 PASS /3.32s /zero fail-skip-deselect; receipt TERMINAL/PROVEN_CLEAN_AND_UNCHANGED",
+    "unchanged_native_mechanisms": "Actual own child/session/live/exit/reap/expected-DATA negatives; outer actual2s expiry callback and original source/proc/FD semantics remain at unchanged source inputs.",
+    "L6_limit": "Old L6 proves only original UNBOUND-before-load/query refusal with its UNBOUND fixture; not a new bound-config pass or actual query proof.",
+    "full_Root_check_witness_and_public_capture": "UNRUN; no native or Root-positive mechanism acceptance inferred.",
+    "no_new_Linux_or_replay": true
+  },
+  "final_content_scope": [
+    "Fixed P7/test2/run28065 public numeric proc birth/ancestry/boot/mandatory namespace read only; no P6 PID/DATA facts copied.",
+    "Actual original target check and fixed witness occur once, with corrected closed remote admission before observer; one separate fixed public read follows, not an arbitrary command/PID route.",
+    "Original outer2s before byte-held capture2s, functional timeout15/QUICK120, real pidfd/proc/namespace/FD retirement and independent dual-source clocks/receipts/archive lifetime retained.",
+    "Physical correspondence remains explicitly non-atomic and unresolved stays unresolved. Historical P7 unknowns are absence-or-unresolved only; no ownership/infrastructure/classifier/admission or cleanup consequence.",
+    "No private argv/env/payload/key/nonsocket FD target, flock acquisition, signal, mutation, prefix cleanup, DATA restoration or Root kill.",
+    "Source2 full B14/required A13/current HYG/whole phase qualification remains UNRUN/OPEN; these are not new blanket prerequisites to the independently authorized fixed public read.",
+    "This is content closure only; RootP7 separately decides any ONE actual read under existing authority. No new human approval/ACK or readiness-certificate/Source0 producer is created."
+  ],
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-test2-same-check-reader-5327-20261125\\static\\STATIC.json",
+    "sha256": "40d04774cafb7fddda2634e6cde26326554d4065d9a4fd4afa9df74514871f44",
+    "actual_AST_compile_Ruff_format_normal_strictMypy3": "GREEN, source pins actual596140/83bd/364175"
+  },
+  "provenance_precision": [
+    "Retained b6d053 includes the reviewer source-attribution erratum: false PID1 candidate was withdrawn before any writer change; actual P7 probe accepts>=1. It is not an open source finding.",
+    "Original UNBOUND d58/2ef6 and actual6/f553 remain immutable source/diagnostic records; current5327 sibling does not relabel prior execution.",
+    "P6 V6-R2 review9def and its actual operations/refusals stay separate; this P7 read review neither accepts nor blocks them."
+  ],
+  "actions": "Read exact binding/descriptive diff and existing proofs; independently normalized AST, checked actual clean tool metadata and manifest pins, byte/CRC-verified21 including exact original987d embedded archive. No target import/call, product test, Linux/Docker/native/SSH/query/effects, source edit or parallel sync."
+}

@@ -1,0 +1,228 @@
+{
+ "format": "p7.account-property4.post-R10-remaining-attribution.v1",
+ "label": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p7-account4-attr-e919-01a20b62",
+ "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+ "base": "e9193b3aa05e3ac92cb2c5996b29f3cded987c67",
+ "source_observed": {
+  "utc": "2026-11-25T10:57:14Z",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+ },
+ "source_context_sha256": "02f225223132914561612e2f662e226fdb55f3789fb002c71106c35dbb234fe3",
+ "validator_source_sha256": "e32eda949bcd2e58de4fdabf1503c14bef4adc24da2412d10876f2fb4e7bbc54",
+ "validator_copied_input": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\observer_validation.py",
+ "original_workflow_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+ "original_receipt_tool_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+ "selectors": [
+  "tests/unit/brain/test_account_properties.py"
+ ],
+ "target": "x86",
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "justification": "ONE Root-authorized attribution on current e919 property-source2 with later Journal0bf7. Prior R10 17.17s/account11.04 and R12 measured attribution are historical; current changed-input costs are unknown and about3s remains NOT_MET. Exact existing R7b native observer and strict reader are reused with no product/fixture/Hypothesis/deadline change. Direct subentries and product rows show current measured callers; no qualification, optimization, timing allocation or speed credit.",
+ "jobs_at_read": {
+  "docker_running": [],
+  "RUNNING_receipts": [],
+  "receipt_read_errors": [],
+  "other_phase_jobs_allowed": true,
+  "load_not_isolated": true
+ },
+ "host_load_before": {
+  "read_started_utc": "2026-11-25T10:57:30.8591736Z",
+  "read_ended_utc": "2026-11-25T10:57:32.5302450Z",
+  "processors": [
+   {
+    "DeviceID": "CPU0",
+    "LoadPercentage": 20,
+    "NumberOfLogicalProcessors": 20
+   }
+  ],
+  "memory_kib": {
+   "TotalVisibleMemorySize": 33233400,
+   "FreePhysicalMemory": 8754420
+  },
+  "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+  "process_args_env_or_credentials_read": false
+ },
+ "Root_scheduling_amendment": "Other phase jobs permitted; fresh before/after samples recorded, no isolated speed/3s credit",
+ "current_Journal_sha256": "0bf7a89ff3b4185b7527ec96b03b2e4ccf9b9e31919f02853e3f8aa64db8a902",
+ "owner": "Codex /root/p7_composed_call_scenarios; delegated Root P7 01a20b62; win-naji",
+ "hypothesis_profile_override": false,
+ "profiling_overhead": "NOT_ISOLATED; no speed credit",
+ "startup_before_sessionstart_and_other_threads": "UNOBSERVED",
+ "baseline_tested_head": "e93095af950579a0f75fae78c180adafaca7b8c4",
+ "baseline_pytest_seconds": 17.17,
+ "baseline_account_call_seconds": 11.04,
+ "observer_valid": true,
+ "never_merge": true,
+ "original_property_custody": "exclusive Root P7",
+ "mutants_run": false,
+ "status": "DIAG_GREEN",
+ "leg_launched": true,
+ "worktree_removed": true,
+ "phase_accepted": false,
+ "before": {
+  "utc": "2026-11-25T10:57:35Z",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+ },
+ "receipted_wall_seconds": 141.31184810004197,
+ "original_pytest_exit": 0,
+ "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\.cache\\linux-gate\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\run-0001\\summary.json",
+ "summary_body": {
+  "label": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-25T10:57:50.687002+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 240468,
+  "steps": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 90.6,
+    "tail": "{\"files\": 2892, \"directories\": 213, \"skipped\": 0}",
+    "files": 2892,
+    "directories": 213,
+    "skipped": 0
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 2.5,
+    "tail": ""
+   },
+   "pytest-B": {
+    "exit": 0,
+    "seconds": 31.1,
+    "tail": "",
+    "report": {
+     "exit_status": 0,
+     "outcomes": {
+      "passed": 2
+     },
+     "deselected": 0,
+     "failures": [],
+     "skips": {},
+     "skip_ids": {}
+    }
+   }
+  }
+ },
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.json",
+ "receipt_record": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+  "label": "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+  "command": [
+   "scripts/linux_gate.py",
+   "pytest",
+   "--leg",
+   "B",
+   "--label",
+   "DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125",
+   "--",
+   "-p",
+   "tests.unit.brain.account_property_cost_probe",
+   "tests/unit/brain/test_account_properties.py"
+  ],
+  "before": {
+   "utc": "2026-11-25T10:57:37Z",
+   "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+   "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+  },
+  "after": {
+   "utc": "2026-11-25T10:59:56Z",
+   "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+   "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2891,
+   "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125: pytest-B"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 609960
+ },
+ "account_product_information": {
+  "product_function_count": 251,
+  "top_self_rows": 12,
+  "top_cumulative_rows": 12,
+  "informative": true
+ },
+ "observer_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-account4-source2-attribution-actual-e919-20261125\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125\\observer.json",
+ "observer_record_sha256": "010244b6c32adbf3ea4e600e25114cf49ec1dc52da35959bfed8faf3175ee288",
+ "observer_log_sha256": "3c47994766d907bc0de5d44ad8c229c47dac3141296a67d666f9cb3b3e0996cd",
+ "observer_windows": 3,
+ "observer_max_function_rows": 144,
+ "observer_max_direct_edges": 144,
+ "observer_max_reachability_paths": 72,
+ "after": {
+  "utc": "2026-11-25T10:59:58Z",
+  "head": "d34dcf5c41980c69a9ef76275c9eeca7780f1494",
+  "tree": "8c23d5ac64ac598370632f3958887650205cf62c",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2891,
+  "tracked_index_sha256": "6ea24e9d052715b6635c94ad9d38ef53d0f5603d602b43c6a9e2de24935c67ad"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "jobs_after": {
+  "docker_running": [
+   "4a12aef07f5a trader-linux-slot-1 Up 39 seconds"
+  ],
+  "RUNNING_receipts": [
+   {
+    "label": "DIAG-P6-PREFIX-KIND-6648-X86-20261125",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-PREFIX-KIND-6648-X86-20261125.json",
+    "child_pid": 625972,
+    "child_alive": true,
+    "query_error": null,
+    "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "state": "RUNNING"
+   }
+  ],
+  "receipt_read_errors": [],
+  "other_phase_jobs_allowed": true,
+  "load_not_isolated": true
+ },
+ "host_load_after": {
+  "read_started_utc": "2026-11-25T11:00:01.2519674Z",
+  "read_ended_utc": "2026-11-25T11:00:02.7333112Z",
+  "processors": [
+   {
+    "DeviceID": "CPU0",
+    "LoadPercentage": 21,
+    "NumberOfLogicalProcessors": 20
+   }
+  ],
+  "memory_kib": {
+   "TotalVisibleMemorySize": 33233400,
+   "FreePhysicalMemory": 5769216
+  },
+  "scope": "ONE_PUBLIC_HOST_SAMPLE_NOT_PEAK_OR_ISOLATED_SPEED",
+  "process_args_env_or_credentials_read": false
+ },
+ "load_job_metadata_complete": true,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-ACCOUNT4-ATTR-E919-X86-20261125.zip",
+ "archive_sha256": "2e5241f7879a6de83b31c640cbc7c20e123835b5901d88757a0d62a678584025",
+ "exit": 0
+}

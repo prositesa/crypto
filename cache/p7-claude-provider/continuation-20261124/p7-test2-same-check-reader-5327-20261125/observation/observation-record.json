@@ -1,0 +1,24 @@
+{
+ "purpose": "READ_ONLY_DUAL_SOURCE_SAME_CHECK_EVIDENCE_NOT_QUALIFYING_OR_DISPOSITION",
+ "clock_reads": {
+  "tool": {
+   "before_same_check_utc": "2026-11-25T10:56:36.218949+00:00",
+   "before_public_read_utc": "2026-11-25T10:56:37.008393+00:00",
+   "finished_utc": "2026-11-25T10:56:37.329919+00:00"
+  },
+  "incident": {
+   "before_same_check_utc": "2026-11-25T10:56:36.218964+00:00",
+   "before_public_read_utc": "2026-11-25T10:56:37.008407+00:00",
+   "finished_utc": "2026-11-25T10:56:37.329934+00:00"
+  }
+ },
+ "sources_held": {
+  "tool": true,
+  "incident": true
+ },
+ "exit": 0,
+ "error_type": null,
+ "check_calls": "AT_MOST_ONE_ORIGINAL_API_CALL",
+ "public_read_calls": "AT_MOST_ONE",
+ "retry_or_kill_or_cleanup_or_case_green": false
+}

@@ -685,8 +685,11 @@ def test_public_report_replacement_close_failure_is_not_a_retry_event(
 
     monkeypatch.setattr(os, "open", open_report)
     monkeypatch.setattr(os, "close", close_report)
-    with pytest.raises(ExceptionGroup) as caught:
+    with pytest.raises(
+        control.NativeControlRefusedError, match=r"^DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED$"
+    ) as caught:
         control._read_public(report, os.getuid(), 0o644)
-    assert caught.value.exceptions == (failed_close,)
+    assert isinstance(caught.value.__cause__, ExceptionGroup)
+    assert caught.value.__cause__.exceptions == (failed_close,)
     assert len(opened) == 1
     _closed(opened[0])

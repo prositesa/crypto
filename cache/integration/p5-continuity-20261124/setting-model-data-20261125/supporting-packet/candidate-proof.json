@@ -1,0 +1,33 @@
+{
+  "status": "CACHE_ONLY_NOT_SOURCE_QUALIFICATION",
+  "pin": "f808ca3d8984d5fab41b70da134597673d59ca99",
+  "source": "src/trader/store/repos/paper_risk.py",
+  "original_sha256": "e10e0285b9122282260996b523e88968f11de28bfdb7e1f8a58291a823ede930",
+  "candidate_sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+  "patch_sha256": "8185efb59b7dbd7f28f7caabb4844d19916946a08f864e65280237b786489c6b",
+  "inverse_sha256": "4e3fd62b55bb3d3b391a2e4dedc2789e8f21f11e159ecec182e594eba562ca8f",
+  "whole_original_bytes_after_inverse": true,
+  "whole_original_ast_after_restoring_only_nested_model": true,
+  "strict_parser_ast_verbatim_in_parse": true,
+  "outer_model_text_type_guard_ast_held": true,
+  "fixed_field_kind_pairs": {
+    "intent_json": "TradeIntent",
+    "answer_json": "GateAnswer",
+    "inputs_json": "RiskInputs",
+    "limits_json": "RiskLimitSet",
+    "request_json": "SettingRequest"
+  },
+  "no_new_import_or_function_signature_or_other_definition_change": true,
+  "contracts": {
+    "src/trader/sys/service/paper_order_records.py": "d7277f3120caaded490e256ab2bda08b575d5d6769acd3c9c71fbd71aad426c2",
+    "src/trader/sys/service/paper_plans.py": "6b32f8fc52d99663b50aca78ceba6ce82bbceee67b95d3002142df040f013ebf",
+    "src/trader/store/repos/paper.py": "f01b7c7b29d003750f07ed773ce653f77e6f29fef674dfa6b1c032a3ba532a2d",
+    "src/trader/store/repos/paper_protection.py": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+    "src/trader_domain/financial_job_scope.py": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+    "src/trader_domain/risk_inputs.py": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3",
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+    "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee"
+  }
+}

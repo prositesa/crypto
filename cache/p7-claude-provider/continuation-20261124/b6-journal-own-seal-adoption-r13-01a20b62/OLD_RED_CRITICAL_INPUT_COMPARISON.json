@@ -1,0 +1,268 @@
+{
+  "old_actual_head": "5ae7a1f329052b84390aa9d78cba813cc07721e7",
+  "old_source_base": "545a809099f421c4051b9385b1c6bdb32b3a41ab",
+  "new_base": "e6da23e7697c4a26d212c474536696e50880c976",
+  "method": "read-only AST static imports + normal pytest ancestor conftests/package initializers; no product import/execution; explicit dynamic-import limitation",
+  "test_dependency_count": 33,
+  "test_dependencies": [
+    {
+      "path": "src/trader/__init__.py",
+      "sha256_e6da_or_newtest": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "sha256_545": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader/agent/__init__.py",
+      "sha256_e6da_or_newtest": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+      "sha256_545": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader/agent/brain/__init__.py",
+      "sha256_e6da_or_newtest": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+      "sha256_545": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader/agent/brain/journal.py",
+      "sha256_e6da_or_newtest": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "sha256_545": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/__init__.py",
+      "sha256_e6da_or_newtest": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "sha256_545": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_calibration.py",
+      "sha256_e6da_or_newtest": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+      "sha256_545": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "sha256_e6da_or_newtest": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "sha256_545": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "sha256_e6da_or_newtest": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "sha256_545": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "sha256_e6da_or_newtest": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "sha256_545": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "sha256_e6da_or_newtest": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+      "sha256_545": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "sha256_e6da_or_newtest": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "sha256_545": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_pack.py",
+      "sha256_e6da_or_newtest": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "sha256_545": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "sha256_e6da_or_newtest": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "sha256_545": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_scoring.py",
+      "sha256_e6da_or_newtest": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+      "sha256_545": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256_e6da_or_newtest": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "sha256_545": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_targets.py",
+      "sha256_e6da_or_newtest": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+      "sha256_545": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_weights.py",
+      "sha256_e6da_or_newtest": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+      "sha256_545": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256_e6da_or_newtest": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "sha256_545": "2d7995b91c62d460c8832330448ff965b7dd20d429226949c953b801868d17e6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "sha256_e6da_or_newtest": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "sha256_545": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256_e6da_or_newtest": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "sha256_545": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256_e6da_or_newtest": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "sha256_545": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256_e6da_or_newtest": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "sha256_545": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256_e6da_or_newtest": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "sha256_545": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256_e6da_or_newtest": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+      "sha256_545": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256_e6da_or_newtest": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "sha256_545": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/order_book.py",
+      "sha256_e6da_or_newtest": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "sha256_545": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "sha256_e6da_or_newtest": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+      "sha256_545": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256_e6da_or_newtest": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "sha256_545": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256_e6da_or_newtest": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "sha256_545": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/unit/__init__.py",
+      "sha256_e6da_or_newtest": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+      "sha256_545": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/unit/brain/__init__.py",
+      "sha256_e6da_or_newtest": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+      "sha256_545": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/unit/brain/test_journal.py",
+      "sha256_e6da_or_newtest": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "sha256_545": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+      "held": true,
+      "new_test_exact_c37": false
+    },
+    {
+      "path": "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "sha256_e6da_or_newtest": "c37e8b26524fb05b291cb2ee068dd31c5638edec54234cc6eaab7fc330cd465b",
+      "sha256_545": null,
+      "held": false,
+      "new_test_exact_c37": true
+    }
+  ],
+  "config_gate_inputs": [
+    {
+      "path": "pyproject.toml",
+      "sha256_e6da": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "sha256_545": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "held": true
+    },
+    {
+      "path": "requirements.lock",
+      "sha256_e6da": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+      "sha256_545": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
+      "held": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "sha256_e6da": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+      "sha256_545": "0b4e6e3cf1d7bada4f80ab2c1e6b256580a2eb7ec18e1d0eef8910802ddff35e",
+      "held": false
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256_e6da": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "sha256_545": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "held": true
+    }
+  ],
+  "interpretation": "old RED reused only as historical same-code first-append count where pins hold; new after and old-line mutant execute current same e6da source environment and provide the actual current controlled pair, no third blind before replay or timing gain.",
+  "runtime_image_environment": "must be checked in actual original new receipts; no assumption from old run"
+}

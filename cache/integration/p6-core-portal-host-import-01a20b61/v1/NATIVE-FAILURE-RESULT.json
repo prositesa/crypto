@@ -1,0 +1,134 @@
+{
+  "status": "ACTUAL_NATIVE_COMPONENT_INFRA_FIRST_FAILURE_TARGET_HELD",
+  "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "label": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125",
+  "target": "test",
+  "raw_gate_verdict": "INFRA",
+  "raw_gate_qualification": "UNQUALIFIED",
+  "receipt": {
+    "state": "TERMINAL",
+    "exit": 3,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before": {
+      "utc": "2026-11-25T04:43:49Z",
+      "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2887,
+      "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+    },
+    "after": {
+      "utc": "2026-11-25T04:54:11Z",
+      "head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tree": "d7aab2ffee5aa658d8e09a8a3f2db4a027f85304",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2887,
+      "tracked_index_sha256": "cc20be8e05bb7bebac7e6c2c378de634b15b2cf5fe1e83b5a99e6486b7683ffe"
+    }
+  },
+  "wrapper_exit": 1,
+  "first_actual_native_error": "PortalTlsError: PORTAL_TLS_DEADLINE",
+  "first_trace": "defaultCA run_controls799 first_leaf -> _ready_handshake293 -> _handshake256 initial budget.remaining -> deploy/router/portal_tls.py107",
+  "underlying_clock_deadline_listener_or_child_cause": "UNKNOWN; actual Budget creation/read/deadline/previous and child diagnostics were not recorded",
+  "retirement_notes": [
+    "DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED",
+    "TRADE_PORTAL_RETIREMENT_UNCONFIRMED"
+  ],
+  "cleanup_marker": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+  "namespace_removed": "UNPROVEN; keep target and original run HELD",
+  "native_run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+  "native_run_dev": 19,
+  "native_run_ino": 23074372,
+  "native_owner_pid": "UNRECORDED_IN_EXISTING_PRODUCER_RECORDS",
+  "native_owner_birth": "UNRECORDED_IN_EXISTING_PRODUCER_RECORDS",
+  "native_container_last_precondition_view": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "machine": "aarch64",
+    "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface": {
+        "paths": [
+          "ns/time",
+          "ns/time_for_children",
+          "timens_offsets"
+        ],
+        "state": "LSTAT_ABSENT"
+      }
+    },
+    "nodename": "trader-test"
+  },
+  "last_precondition_before_mkrun": {
+    "verdict": "ADMITTED",
+    "mode": "RECORD_ONLY",
+    "refusals": [],
+    "recorded_refusals": [
+      "MARKER:markers"
+    ],
+    "not_cleanup_recheck": true
+  },
+  "source_guard_held": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125.zip",
+  "archive_sha256": "0a3339a384809073fb0701f05dcbf48d8f9bf5f4b29801d7de8bc7d12f36aca4",
+  "CRC_unique_member_bytes_canonical_copies_verified": 15,
+  "inspection_sha256": "ed27ab32cec3cab0088e23ce0434c048b5112aa5363f9acfe34580954e81a584",
+  "load_at_read_only": {
+    "before": {
+      "read_started_utc": "2026-11-25T04:43:46.734179+00:00",
+      "read_ended_utc": "2026-11-25T04:43:46.874026+00:00",
+      "exit": 0,
+      "global_loadavg_raw": "1.30 1.86 1.99 2/376 5477",
+      "MemAvailable_raw": "MemAvailable:   13950576 kB",
+      "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+      "sha256": "f8c76cab718db21fc737761f9e22d7edf8f3914ed7c8f1021311cba86edac60b"
+    },
+    "during": {
+      "read_started_utc": "2026-11-25T04:49:11.320435+00:00",
+      "read_ended_utc": "2026-11-25T04:49:11.442981+00:00",
+      "exit": 0,
+      "global_loadavg_raw": "2.62 2.23 2.13 3/385 5515",
+      "MemAvailable_raw": "MemAvailable:   13909200 kB",
+      "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+      "sha256": "e48dce63346b2c11a42a652bf95877bcd5ecd4702dcb96fc468ec1768de14c4e"
+    },
+    "after": {
+      "read_started_utc": "2026-11-25T04:54:12.028622+00:00",
+      "read_ended_utc": "2026-11-25T04:54:12.143468+00:00",
+      "exit": 0,
+      "global_loadavg_raw": "1.29 1.85 2.01 2/379 5614",
+      "MemAvailable_raw": "MemAvailable:   13931520 kB",
+      "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+      "sha256": "b886cdf0a01dc757923e4402a1a4871d0b558a181065746a12d8c8349aaadd5e"
+    }
+  },
+  "frozen_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125",
+  "known_original_record_paths": {
+    "creation.json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\creation.json",
+    "precondition-census.json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\precondition-census.json",
+    "source-guard.json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\source-guard.json",
+    "summary.json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\summary.json",
+    "root-role.log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\root-role.log",
+    "root-role-cleanup.log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-6648-TEST-20261125\\run-0001\\root-role-cleanup.log"
+  },
+  "raw_log_sha256": "9cdd131f1f20ef3107d27a70606e23b3be6dffb5982d6b487d1d7950dc4cb045",
+  "raw_cleanup_log_sha256": "ebfccf7b65ea3905f3df696ee1db59662fbda9a1672c330053cde364275ad0de",
+  "source_contract_facts_sha256": "0cf7d0e334232e08c0bddaadf9f11ccd3a2d8cceb437737255a92a11b52ddfbd",
+  "next_custody": "No retry, extraSSH/census, manual cleanup or source edit; Root owner plans existing guarded path from actual records. PID/birth need actual official read if required, never Windows receipt PID.",
+  "old_host_failure_preserved_separately": "40ad71369387482b887dace92ad6cd5bfa847df93118b482e37406d179187bfd",
+  "native_or_phase_or_default_acceptance": false
+}

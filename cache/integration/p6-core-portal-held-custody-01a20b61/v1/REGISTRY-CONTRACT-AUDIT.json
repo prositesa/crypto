@@ -1,0 +1,295 @@
+{
+  "status": "READ_ONLY_REGISTERED_ROUTE_AUDIT_NO_APPLICABLE_GENERIC_FAILED_ROLE_DISPOSITION",
+  "audit_kind": "Contract/registry read only; not an independent source review or execution approval",
+  "audited_source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "audited_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-core-portal-host-import-01a20b61",
+  "source_sha256": {
+    "scripts/linux_gate.py": "133d7f7dafd29374e51dd48941449ae5c1f112a6a832c2e9aedb75d275cc6702",
+    "scripts/linux_cli_incident_retire.py": "314032b2d0664a188e83effa53edf184a1a943ef3909fa13629b7167ad4cf157"
+  },
+  "actual_incident": {
+    "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "target": "test",
+    "path": "/scratch/linux-gate-installed-role/DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+    "dev": 19,
+    "ino": 23074372,
+    "native_owner_pid": "UNRECORDED_IN_EXISTING_PRODUCER_RECORDS",
+    "native_owner_birth": "UNRECORDED_IN_EXISTING_PRODUCER_RECORDS",
+    "namespace_and_freeze": "HELD; no additional native facts measured by this audit",
+    "raw_failure_record_sha256": "58b790ec63eff95840bdbae0188377d89a0213ccd47203eb90fda9b3bbec9e2e",
+    "raw_archive_sha256": "0a3339a384809073fb0701f05dcbf48d8f9bf5f4b29801d7de8bc7d12f36aca4"
+  },
+  "conclusion": {
+    "registered_generic_failed_installed_role_census_disposition_available": false,
+    "reason": "The audited Gate parser and dispatch register only two standalone census/retire routes; both are exact unrelated incident controllers. The generic ordinary router-clean and the installed-role success cleanup primitives do not supply a fresh failed-namespace census/disposition route.",
+    "executable_existing_recovery_command_for_this_P6_incident": null,
+    "P7_helper_or_ACK_reuse": "REFUSED_BY_ITS_ORIGINAL_FIXED_RUN_TARGET_CREATION_BINDING; no source adaptation or old ACK reuse is authorized by this audit"
+  },
+  "audited_registry": {
+    "parser_literal_commands": [
+      {
+        "name": "image",
+        "line": 12297
+      },
+      {
+        "name": "gate",
+        "line": 12300
+      },
+      {
+        "name": "pytest",
+        "line": 12307
+      },
+      {
+        "name": "tool",
+        "line": 12311
+      },
+      {
+        "name": "arm64",
+        "line": 12314
+      },
+      {
+        "name": "router-pytest",
+        "line": 12316
+      },
+      {
+        "name": "router-gate",
+        "line": 12348
+      },
+      {
+        "name": "lock",
+        "line": 12359
+      },
+      {
+        "name": "run",
+        "line": 12361
+      },
+      {
+        "name": "inner",
+        "line": 12364
+      },
+      {
+        "name": "router-role-retire",
+        "line": 12374
+      },
+      {
+        "name": "router-cli-incident-retire",
+        "line": 12386
+      }
+    ],
+    "parser_loop_commands": {
+      "line": 12371,
+      "names": [
+        "router-inner",
+        "router-clean",
+        "router-role-inner"
+      ]
+    },
+    "router_side_dispatch": {
+      "line": 12397,
+      "names": [
+        "router-inner",
+        "router-clean",
+        "router-role-inner"
+      ]
+    },
+    "laptop_unlabelled_dispatch": {
+      "line": 12403,
+      "names": [
+        "router-role-retire",
+        "router-cli-incident-retire"
+      ]
+    },
+    "dispatch": {
+      "path": "scripts/linux_gate.py",
+      "line": 12417,
+      "end_line": 12439
+    },
+    "no_standalone_precondition_census_or_generic_role_incident_parser_entry": true
+  },
+  "registered_routes": [
+    {
+      "command_abi": "router-role-retire --phase {census,retire} --run ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb --evidence PATH [--census-sha256 ROOT_ACKED_HEX]",
+      "parser_lines": [
+        12374,
+        12384
+      ],
+      "handler": {
+        "path": "scripts/linux_gate.py",
+        "line": 7509,
+        "end_line": 7532
+      },
+      "target_binding": {
+        "path": "scripts/linux_gate.py",
+        "line": 7490,
+        "end_line": 7506
+      },
+      "fixed_incident_constants_lines": [
+        6333,
+        6390
+      ],
+      "fixed_target": "test/root@172.31.0.3:22",
+      "fixed_creation": {
+        "dev": 27,
+        "ino": 27399923
+      },
+      "not_applicable": "The parser choices and handler reject any run other than _RETIRE_RUN; the controller also binds the d856 source/pack/raw-log/eight-row ADV12 layout. Matching target test alone does not make this generic.",
+      "execute_for_current_P6": false
+    },
+    {
+      "command_abi": "router-cli-incident-retire --phase {census,retire} --evidence PATH [--root-ack PATH]",
+      "parser_lines": [
+        12386,
+        12392
+      ],
+      "handler": {
+        "path": "scripts/linux_gate.py",
+        "line": 7535,
+        "end_line": 7546
+      },
+      "helper": "scripts/linux_cli_incident_retire.py",
+      "fixed_bindings_lines": [
+        22,
+        28
+      ],
+      "fixed_run": "DIAG-P7-NATIVE55-81DD-TEST2-20261124--role-f6ead8741072da43ee8fa67593c4c2c4",
+      "fixed_target": "test2",
+      "fixed_creation": {
+        "dev": 27,
+        "ino": 36966953
+      },
+      "native_fixed_bindings_lines": [
+        226,
+        228
+      ],
+      "ack_parser_lines": [
+        148,
+        168
+      ],
+      "main_target_validation_lines": [
+        884,
+        926
+      ],
+      "not_applicable": "No --run or --target override exists; helper/native literal and ACK bind P7 test2/run/dev/ino/program/source. Current P6 run/test/dev19ino23074372 differ. The old P7 ACK is not a current census or authority.",
+      "execute_for_current_P6": false
+    },
+    {
+      "command_abi": "router-clean --run RUN",
+      "parser_lines": [
+        12371,
+        12373
+      ],
+      "handler": {
+        "path": "scripts/linux_gate.py",
+        "line": 3755,
+        "end_line": 3780
+      },
+      "route_kind": "router-side ordinary pytest run cleanup, not a laptop failed-role census controller",
+      "namespace": "ROUTER_RUNS=/data/test-runs (constant473)",
+      "not_applicable": "CLI does not expose its internal runs/scratch/private kwargs. Calling it for the installed-role /scratch namespace through private overrides would not be the registered command ABI. Its stop_group/rmtree/clean_scratch path is not a record-only installed-role census.",
+      "execute_for_current_P6": false
+    },
+    {
+      "command_abi": "router-role-inner --run RUN",
+      "parser_lines": [
+        12371,
+        12373
+      ],
+      "handler": {
+        "path": "scripts/linux_gate.py",
+        "line": 9062,
+        "end_line": 9163
+      },
+      "route_kind": "protected original bootstrap native execution; not census-only or incident recovery",
+      "not_applicable": "Source/work/Root custody and job dispatch at9062+ lead to native control, retirement, result and success census. It must not be replayed to manufacture incident cleanup evidence.",
+      "execute_for_current_P6": false
+    }
+  ],
+  "existing_non_cli_primitives": [
+    {
+      "function": {
+        "path": "scripts/linux_gate.py",
+        "line": 5812,
+        "end_line": 5831
+      },
+      "ABI": "(run, dev:int, ino:int, census_sha256:str) -> fixed _ROOT_ROLE_CLEAN command text",
+      "native_program_lines": [
+        5580,
+        5810
+      ],
+      "host_caller": {
+        "path": "scripts/linux_gate.py",
+        "line": 6313,
+        "end_line": 6330
+      },
+      "limits": "A success namespace-census hash is required; original program verifies creation, retired owner, absent uncertainty marker and exact census before deletion. No record-only census phase or new incident ACK is exposed. Current actual cleanup already returned ROOT_ROLE_CLEANUP_UNCONFIRMED; invoking it again without changed proven input would be a known-bad retry.",
+      "not_a_registered_generic_incident_route": true
+    },
+    {
+      "function": {
+        "path": "scripts/linux_gate.py",
+        "line": 8990,
+        "end_line": 9015
+      },
+      "caller_success_sequence_lines": [
+        9143,
+        9156
+      ],
+      "limits": "Only after successful case descendant retirement, rejects uncertainty/still-owned descendants, then captures this process scope and writes census O_EXCL. Not a standalone remote census of an abandoned failed run.",
+      "not_a_registered_generic_incident_route": true
+    },
+    {
+      "function": {
+        "path": "scripts/linux_gate.py",
+        "line": 8041,
+        "end_line": 8059
+      },
+      "ABI": "(purpose='role', target=<closed target>) -> fixed precondition command text",
+      "host_caller": {
+        "path": "scripts/linux_gate.py",
+        "line": 8244,
+        "end_line": 8338
+      },
+      "record_only_contract_lines": [
+        8244,
+        8259
+      ],
+      "field_set_lines": [
+        7593,
+        7625
+      ],
+      "placement_lines": [
+        8745,
+        8752
+      ],
+      "limits": "S2 container/credentials/prefix/UID/marker precondition view before a NEW mkrun; no failed run/dev/ino/owner argument and no per-namespace failed-role census. RECORD_ONLY is not cleanup acceptance. There is no independent CLI parser for it; an ad-hoc function call is not an existing registered disposition command.",
+      "not_a_registered_generic_incident_route": true
+    },
+    {
+      "function": {
+        "path": "scripts/linux_gate.py",
+        "line": 8482,
+        "end_line": 8569
+      },
+      "limits": "S3 in-process under the original lock and before fence; also not a standalone held-namespace disposition route.",
+      "not_a_registered_generic_incident_route": true
+    }
+  ],
+  "concrete_next_plan_before_any_effect": [
+    "Root reads this absence/ABI report and the original owner/retirement predicate audit; preserve current rawarchive0a333, source6648, exact dev19ino23074372, namespace/frozen and all failure records.",
+    "A bounded source extension is required for an official exact-P6 failed-role census/disposition route. Root must choose/own/review that actual source change and its registered interface; this report supplies no invented command, schema, target override or grant.",
+    "First proposed phase must be read-only facts for this exact existing run/target/creation identity, using the original real FD/path/owner/native-namespace constraints and public metadata only. Existing unrecorded native owner PID/birth are UNKNOWN, not the host receipt PID; a later authorized official producer must measure required fresh facts.",
+    "Any deleting phase remains a separate action after Root inspects an actual fresh census and exact source/program bindings. Do not reuse unrelated d856/P7 ACKs, remove uncertainty, broaden ordinary router-clean, invoke internal success cleanup around a refusal, or replay the native case as a census.",
+    "No census/SSH/cleanup/retry or any source extension has been executed or granted here. Native/whole phase/default/release acceptance remains OPEN."
+  ],
+  "effects": {
+    "product_import": false,
+    "PLAN_or_gate_invocation": false,
+    "SSH_or_router_read": false,
+    "census": false,
+    "cleanup_or_retry": false,
+    "runtime_tests": false,
+    "tracked_source_edit": false,
+    "sync": false,
+    "cache_report_only": true
+  }
+}

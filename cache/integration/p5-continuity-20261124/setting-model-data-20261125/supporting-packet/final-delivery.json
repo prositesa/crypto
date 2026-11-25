@@ -1,0 +1,144 @@
+{
+  "status": "FROZEN_CACHE_PROPOSAL_NOT_SOURCE_QUALIFICATION",
+  "source_pin": "f808ca3d8984d5fab41b70da134597673d59ca99",
+  "only_target": "src/trader/store/repos/paper_risk.py::_native_setting_origin.model",
+  "candidate_sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+  "patch_sha256": "8185efb59b7dbd7f28f7caabb4844d19916946a08f864e65280237b786489c6b",
+  "inverse_sha256": "4e3fd62b55bb3d3b391a2e4dedc2789e8f21f11e159ecec182e594eba562ca8f",
+  "source_byte_inverse_and_whole_ast_inverse": true,
+  "static": "static-cache-02 AST/Ruff stdin/format/strict shadow mypy one source GREEN; fresh cache removed. static-cache-01 format-only RED retained. No product imports/tests/runtime.",
+  "files": {
+    "paper_risk.original.py": {
+      "sha256": "e10e0285b9122282260996b523e88968f11de28bfdb7e1f8a58291a823ede930",
+      "bytes": 171377
+    },
+    "paper_risk.candidate.py": {
+      "sha256": "93cc2f3173de32c471c282b4e78beb8e3e2625e63c692a40d26438c53ead09de",
+      "bytes": 171633
+    },
+    "setting-model.patch": {
+      "sha256": "8185efb59b7dbd7f28f7caabb4844d19916946a08f864e65280237b786489c6b",
+      "bytes": 1121
+    },
+    "setting-model.inverse.patch": {
+      "sha256": "4e3fd62b55bb3d3b391a2e4dedc2789e8f21f11e159ecec182e594eba562ca8f",
+      "bytes": 1121
+    },
+    "candidate-proof.json": {
+      "sha256": "d3f07dc91cde582d13a08d6dd246788274089d75facbb87d0402a6be93a49335",
+      "bytes": 2167
+    },
+    "caller-model-purity-proof.json": {
+      "sha256": "4eb4ec66d207fd1fb4adcdfbf9d6d77b2d1320c12ee774486b945f9bcbd0b23d",
+      "bytes": 8664
+    },
+    "build_candidate.py": {
+      "sha256": "d2b3d20cfaacc72f28515a712d7f21f1faa8dd882f28561ebf0a418732a97e3a",
+      "bytes": 4742
+    },
+    "freeze_packet.py": {
+      "sha256": "b9bec8aa70219f0939c1cbea118d2ccf968fb363cd7ec2b039bb33c6f85ecbaa",
+      "bytes": 11290
+    },
+    "static_prepare.py": {
+      "sha256": "22da25c80b83b4971633c0b83ba919e29f7e02848ae1af2fe98cd0e0d9026740",
+      "bytes": 2483
+    },
+    "static-cache-01/format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/mypy.stdout.txt": {
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "bytes": 43
+    },
+    "static-cache-01/results.json": {
+      "sha256": "57e396c10bf4e51846918870da5dfc0d6b2a32ac6c31a093a3f287775c2363b6",
+      "bytes": 1072
+    },
+    "static-cache-01/ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-01/ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "static-cache-02/format.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-02/format.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-02/mypy.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-02/mypy.stdout.txt": {
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "bytes": 43
+    },
+    "static-cache-02/results.json": {
+      "sha256": "27a9f0ada832e70f3118d69717ce387e1ea003b1db256368c061157ea8a6d748",
+      "bytes": 1072
+    },
+    "static-cache-02/ruff.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "static-cache-02/ruff.stdout.txt": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "contracts/src/trader/store/repos/paper.py": {
+      "sha256": "f01b7c7b29d003750f07ed773ce653f77e6f29fef674dfa6b1c032a3ba532a2d",
+      "bytes": 214923
+    },
+    "contracts/src/trader/store/repos/paper_protection.py": {
+      "sha256": "1f9719108700ffed4e3fc3d15ace7e04439b51e19f529ff4a5450d476750f0e5",
+      "bytes": 77635
+    },
+    "contracts/src/trader/sys/service/paper_order_records.py": {
+      "sha256": "d7277f3120caaded490e256ab2bda08b575d5d6769acd3c9c71fbd71aad426c2",
+      "bytes": 52156
+    },
+    "contracts/src/trader/sys/service/paper_plans.py": {
+      "sha256": "6b32f8fc52d99663b50aca78ceba6ce82bbceee67b95d3002142df040f013ebf",
+      "bytes": 34098
+    },
+    "contracts/src/trader_domain/financial_job_scope.py": {
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c",
+      "bytes": 4473
+    },
+    "contracts/src/trader_domain/risk_inputs.py": {
+      "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3",
+      "bytes": 125829
+    },
+    "contracts/src/trader_domain/risk_intent.py": {
+      "sha256": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+      "bytes": 36783
+    },
+    "contracts/src/trader_domain/risk_limits.py": {
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+      "bytes": 46370
+    },
+    "contracts/src/trader_domain/risk_ports.py": {
+      "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+      "bytes": 16617
+    },
+    "contracts/src/trader_domain/venue_models.py": {
+      "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+      "bytes": 26618
+    }
+  }
+}

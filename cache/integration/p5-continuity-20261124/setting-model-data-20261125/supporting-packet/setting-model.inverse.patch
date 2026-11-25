@@ -1,0 +1,28 @@
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -631,20 +631,11 @@
+         text = origin[name]
+         if type(text) is not str:
+             raise ValueError("PAPER_NATIVE_SETTING_MODEL_REQUIRED")
+-
+-        def parse() -> T:
+-            raw = _canonical_text(text)
+-            result = TypeAdapter(kind).validate_json(raw, strict=True)
+-            if canonical_bytes(plain_object(result)) != raw:
+-                raise ValueError("PAPER_NATIVE_SETTING_MODEL_NONCANONICAL")
+-            return result
+-
+-        def detach(value: T) -> T:
+-            return value.model_copy(deep=True)
+-
+-        return once_by_bytes_detached(
+-            f"paper_risk.native_setting_origin.{name}", text, parse, detach
+-        )
++        raw = _canonical_text(text)
++        result = TypeAdapter(kind).validate_json(raw, strict=True)
++        if canonical_bytes(plain_object(result)) != raw:
++            raise ValueError("PAPER_NATIVE_SETTING_MODEL_NONCANONICAL")
++        return result
+ 
+     intent = model("intent_json", TradeIntent)
+     answer = model("answer_json", GateAnswer)

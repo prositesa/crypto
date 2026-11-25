@@ -3513,3 +3513,8 @@ Measured boundary: raw ordinary merge of Root dae78 and published P5 a836 duplic
 ## 2026-11-25: line-preserving document union interleaved a user decision
 
 First CACHE attempt: line-SCS matched blanks and placed Root provenance inside the incoming LIQUIDATIONS decision. Actual source/documents were not modified by that attempt. Corrected preparation uses verbatim paragraph units and mandatory complete-section contiguity for LIQUIDATIONS/HISTORY-DAILY plus exact incoming block/R11 paragraph; outside bytes and both side sequences also remain proved. The failed attempt and corrected byte proofs are retained under current-main-doc-resolution-v1. Actual ordinary-main merge uses only the corrected candidates; no invented product decision, ownership transfer, acceptance normalization, waiver or extra runtime gate.
+
+
+## 2026-11-25: merge allowlist omitted auto-staged Root resolutions
+
+Measured first checked_commit refusal happened before add/commit/push: server.py, test_admin_composition.py and test_server.py were auto-staged/unmerged but absent from diff-HEAD paths because their resolved bytes matched Root. Correction unions staged names with final working-tree names, while the mandatory preflight proves all2821 then2823 non-doc objects against the immutable source equation. Existing checked_commit guard remains unchanged and enforces the boundary. No source waiver, retry of product tests, lost history, reset or forced push. Exact refusal and before/after preflight artifacts are retained in p6-p5-final-integration-01a20b61/actual-v1.

@@ -2905,3 +2905,7 @@ SAME integrated review found the required200 real-child entry marked soak, while
 ### Documentation-only source-layer bridge before publication (2026-11-26)
 
 The existing main-pointer publisher correctly refused mismatched literal continuation bases before touching main. Source layer had a docs-only successor as base990 instead of previous code089. Prove exact nonDocs equality and ordinary ancestry with Git, retain the original base/evidence, and normalize only the continuation source equation; do not relax the publisher assertion, alter a runtime receipt or delay independent checks. Reattempt publication only after current runtimes terminal.
+
+### Wrong durable event kind must be refused before schema decoding (2026-11-26)
+
+The original hostile completion test now passes prior ORPHANED then finds a real boundary bug: its intentionally different outbox event is parsed as PaperRiskEvent before the later pure kind check, yielding25ValidationErrors. Reject actual debt.kind != PAPER_RISK_EVENT_KIND first with the existing OUTBOX_CHANGED contract; preserve actual outbox/audit parsing and every later debt/financial check. Do not fabricate risk fields in a deliberately wrong-kind record or weaken the original expected refusal. The existing failing test is the regression and guards removal of this early validation; no new test or donor-subject fence.

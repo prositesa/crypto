@@ -3339,6 +3339,8 @@ class PaperRiskRepository:
             if type(publication_id) is not str or _DIGEST_TEXT.fullmatch(publication_id) is None:
                 raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED")
             debt = self._event(writer, publication_id)
+            if debt.kind != PAPER_RISK_EVENT_KIND:
+                raise AuditIntegrityError("PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED")
             pending = primary_effect_debt(
                 debt.event_id, PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
             )

@@ -18,9 +18,10 @@ carries (the C29 anchor).
 SI9 (the SafeBox state, ROOT_SI9_ENGINEERING_ACK c49baf55 "genesis" and its C1 supplement):
 SBOX_INIT is the explicit init's genesis, ONLY ever the first row of a chain (the appender and
 ``verify`` both refuse it anywhere else). ``first_row`` returns row 1 of the chain this instance
-verified at open (or later appended itself), or None for an empty one, without a second walk of the
-whole history (4.18: no full replay at each start); the empty ledger's zero sentinel or an
-SBOX_START row is never a genesis substitute. ``Ledger(path, clock=..., create=False)`` opens
+verified at open (or later appended itself), or None for an empty one, with no second walk beyond
+that open ``verify`` (every open still walks the whole chain once; the incremental and periodic
+full verify of 4.18 is a separate task); the empty ledger's zero sentinel or an SBOX_START row is
+never a genesis substitute. ``Ledger(path, clock=..., create=False)`` opens
 ONLY an existing WAL ledger: read-write by URI (``mode=rw``, so SQLite never creates the file),
 journal mode and the exact ``ledger`` table read before anything else; a missing file, a foreign
 SQLite file or a non-database is refused with its bytes unchanged (no WAL switch, no CREATE
@@ -543,8 +544,9 @@ class Ledger:
 
         The whole chain was walked once at open (``verify``); here only row 1 is read and
         checked: its own hash, the zero prev and, once known, the genesis hash retained by that
-        verify (or by this instance's first read after appending row 1 itself). No second walk of
-        the whole history (4.18). A changed or missing row 1 is LedgerError, never a row.
+        verify (or by this instance's first read after appending row 1 itself). No second walk
+        beyond that open verify (the incremental/periodic full verify of 4.18 is a separate task).
+        A changed or missing row 1 is LedgerError, never a row.
         """
         with self._lock:
             if self._transaction is not None or self._db.in_transaction:

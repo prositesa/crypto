@@ -88,7 +88,8 @@ class LocalStartHealth:
     ) -> Mapping[str, object]:
         operation = _request(lease, payload, "release.health", HEALTH_REQUEST)
         # The start selftest already ran before this run opened its listeners.
-        # Reuse that same-run result; freshly verify the mutable real vault/ledger.
+        # Reuse that same-run result; re-check the mutable real vault and compare ledger row 1
+        # (read and hashed, no chain walk) with the binding genesis.
         if not self._report.ok:
             raise LocalHealthError("SBOX_START_SELFTEST_REFUSED")
         self._bound.vault.check()

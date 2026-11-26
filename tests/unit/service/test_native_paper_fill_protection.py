@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from trader.execution import dispatch as dispatch_module
 from trader.execution import protection as protection_module
 from trader.execution.engine import ExecEngine
 from trader.execution.guard import Guard, GuardJob, GuardResult
@@ -329,6 +330,34 @@ class _FiniteDiagnostic:
             self.rows.append(row)
             return True
 
+    def failed_call(self, phase: str, error: BaseException) -> None:
+        """Original exception type and fixed stack addresses only, after the call failed."""
+        frames: list[dict[str, object]] = []
+        current = error.__traceback__
+        try:
+            for _ in range(30):
+                if current is None:
+                    break
+                code = current.tb_frame.f_code
+                frames.append(
+                    {
+                        "file": Path(code.co_filename).name,
+                        "line": current.tb_lineno,
+                        "function": code.co_name,
+                    }
+                )
+                current = current.tb_next
+            self._append(
+                {
+                    "kind": "original_failed_call",
+                    "phase": phase,
+                    "exception_type": type(error).__name__,
+                    "frames": frames,
+                }
+            )
+        finally:
+            del current
+
     def _economic_callers(self, source: Any, venue: Any) -> None:
         callers: list[tuple[str, int, str]] = []
         frame: FrameType | None = sys._getframe(1)  # Names only, never locals.
@@ -575,9 +604,28 @@ def protection_cause(
     def economic_call(source: Any, venue: Any) -> Any:
         return diagnostic.economic(source, venue)
 
+    original_write = dispatch_module._write
+    original_finish = source_module.finish_dispatch
+
+    async def write_call(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return await original_write(*args, **kwargs)
+        except BaseException as error:
+            diagnostic.observe(diagnostic.failed_call, "dispatch.write", error)
+            raise
+
+    async def finish_call(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return await original_finish(*args, **kwargs)
+        except BaseException as error:
+            diagnostic.observe(diagnostic.failed_call, "source.finish_dispatch", error)
+            raise
+
     monkeypatch.setattr(Guard, "_run", guard_call)
     monkeypatch.setattr(ExecEngine, "submit_system", engine_call)
     monkeypatch.setattr(financial_module, "_economic_operation_current", economic_call)
+    monkeypatch.setattr(dispatch_module, "_write", write_call)
+    monkeypatch.setattr(source_module, "finish_dispatch", finish_call)
     plan = plan_protection
     submit = source_module.submit_protection
 

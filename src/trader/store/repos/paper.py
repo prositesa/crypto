@@ -2949,7 +2949,7 @@ class PaperRepository:
                                     == "trader.native-paper-protection-origin.v1"
                                 ):
                                     paper_protection.check_system_origin(
-                                        self, writer, protection_text, checkpoint=event
+                                        self, writer, protection_text
                                     )
                             risk_publication = self._risk.verify(
                                 writer,

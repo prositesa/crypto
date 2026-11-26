@@ -563,7 +563,9 @@ def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
 
 
 def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
-    return _codec_data(value)
+    data = _codec_data(value)
+    TypeAdapter(type(value)).validate_json(data, strict=True)
+    return data
 
 
 def decode_financial(data: bytes) -> PaperFinancialCut:

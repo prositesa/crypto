@@ -276,7 +276,7 @@ async def _actual_ioc_terminal(
     assert execution is not None
     runtime = service.runtime
     assert runtime is not None
-    repository = runtime.require_started_repository()
+    runtime.require_started_repository()
     key = DispatchKey(intent.intent_id, DispatchPurpose("PRIMARY"), 0, 0)
     initial_order = execution._records.order(key)
     assert initial_order is not None
@@ -295,10 +295,7 @@ async def _actual_ioc_terminal(
         if terminal.state.value == "EXPIRED":
             # Same first deadline; read actual whole-debt closure without driving progress.
             async with asyncio.timeout((deadline_ns - clock.monotonic_ns()) / NS_PER_S):
-                async with repository.admission(RiskBook.PAPER):
-                    debts = await execution._records.pending_primary_effects(
-                        deadline_ns=deadline_ns
-                    )
+                debts = await execution._records.pending_primary_effects(deadline_ns=deadline_ns)
             if not debts:
                 break
         else:

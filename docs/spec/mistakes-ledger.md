@@ -2884,3 +2884,28 @@ The first diagnostic candidate captured an except-bound variable in a lambda. Ex
 ### Bounded public classification custody (2026-11-26)
 
 An INDETERMINATE result without an exception row does not prove why the operation became uncertain or that economic admission passed. Preserve only two known fixed public classification tags in the existing returned report; retain original exception custody and do not print raw provider data. No standalone replay or change to real deadlines.
+
+
+### P5-H2-NO-INVENTED-PER-CYCLE-SETTLEMENT-GATE-20261126
+
+Root assigned a per-cycle zero-reservation/RELEASED condition to the original real-child200 H2 loop, although the original kill-loop contract explicitly preserves SENT/UNKNOWN and its uncertainty until reconciliation. That created an invented native-absence-producer prerequisite and wasted a bounded candidate generation. Read the original plan and existing invariant first; retain the original packet124c unadopted/unrun and correct the same source, preserving real reservations and hardlimits. Whole-phase reconciliation remains required separately; do not force it into every H2 cycle or fabricate absence. Existing exact-oracle/source-diff custody and required integrated review retain each candidate; semantic plan interpretation remains an explicit coordinator review duty, not a reason to add a new workflow gate.
+
+
+### P5-MANUAL-PROFILING-OUTSIDE-ACCEPTANCE-20261126
+
+Five diagnostic wrapper functions were named test_ and collected by every ordinary affected leg, each replaying an existing acceptance scenario solely with timing/profile/stack observers. This inflated runtime and mixed observer failures with acceptance. Actual AST identifies all five direct original-test calls, and their own docstrings disclaim acceptance. Rename only their equal-width collection prefix to diag_; preserve all code, assertions and original acceptance cases. Default pytest test_ collection is the automated boundary; old wrappers remain explicitly callable helpers and original failure receipts stay retained. Whole-byte inverse and all-other-AST equality prove scope. Do not add skips or relax a product/phase gate.
+
+
+### P5-B32-CURRENT-BOUNDARY-AND-ORACLE-ALIGNMENT-20261126
+
+The complete B32 gate found three stale controls: old inline Ruff comment in a required admission mutant, old unknown platform-flag expectations after approved local PAPER operating proof, and an exact SQL/prefix trace that omitted transition normalization moved to its own real Writer job. Read each actual source contract: keep current-Root-in-FULL mutationkill, explicitnotstarted/localhealth/neverLIVE facts and exact four-job work bounds. Do not remove real prefix publication or move expensiveencoding backontheloop merelyto satisfy an oldthree-job oracle. Originalfailurecd8c86e0 is retained. A first broad patch anchor placed a setupassert in another factorytest; own diff review caught it beforecommit/runtime and AST whole-other-node comparison now enforces the named-node lease. No unrelated assertions change; new fixes carry source-bound static/changed cases in one batch.
+
+Existing Ruff rejected one combined pytest assertion before commit/runtime (5da9c5ed); split the two original setup conditions into their required separate assertions, no semantics or newcase.
+
+### P5 coherent receiver return and original real-child H2 scope (2026-11-26)
+
+A physical debt read captured machine/Root before awaiting its Writer job without owning publication admission; bound capture/read/recheck under the existing admission and original timeout, retaining all refusal predicates and removing only the single caller reentrant lock. The original compound failed operand remains unmeasured. Exact Store refusal and runtime error custody, real stale-retry observation and external bulk ticker schema must be read from their sources before test expectations change. Original H2 required200 real core child exits over one journal/venue, not invented per-cycle zero debt or200 native-risk admissions: implement its original SIMULATION engine schedule on FULL DbJournal and actual owned SIGKILLs, while retaining separate genuine native financial and power coverage. Earlier failures/partial candidates remain preserved; source-only static is never runtime acceptance.
+
+### Required H2 acceptance was excluded by default collection (2026-11-26)
+
+SAME integrated review found the required200 real-child entry marked soak, while actual pytest addopts excludes soak and qualifying receipts correctly prohibit filtering. Remove only this entry marker/unused import: whole other AST and200 schedule/assertions remain exact, so original tool-selected full gates execute it once. Do not claim a deselected test or diagnostic run as phase qualification. Adoption metadata also briefly used the return value of command-only checked_commit.pipeline as HEAD; a post-command Git read corrected its null before any run/publish. Always read and validate actual40hex HEAD from Git after pipeline.

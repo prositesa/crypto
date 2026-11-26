@@ -831,9 +831,14 @@ async def _exercise_primary_reception_source_error(
         with system_cases._fail_actual_post_full_source(
             active.case, "primary_observed"
         ) as observed:
-            with pytest.raises(system_cases._PostFullSourceError) as caught:
+            # Dispatch classifies the uncertain write as INDETERMINATE; its subsequent
+            # settlement read refuses the closed runtime. The exact original source
+            # error remains in runtime/economic custody, not the public wrapper.
+            with pytest.raises(RuntimeError, match=r"^PAPER_RUNTIME_LIFETIME_CHANGED$"):
                 await _submit_primary_after_setting_as_production(actual)
-            await system_cases._assert_failed_full_retirement(observed, caught.value)
+            assert active.case.runtime._failure is observed.error
+            assert economic.failures[-1] is observed.error
+            await system_cases._assert_failed_full_retirement(observed, observed.error)
         key = DispatchKey(actual.original.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         machine = active.case.owner.machine_snapshot()
         assert dict(machine.dispatch_states)[key] == "SENT"
@@ -848,7 +853,7 @@ async def _exercise_primary_reception_source_error(
         assert completion.progress.pending is not None
         assert completion.progress.finished is False
         assert economic.primary_results[id(operation)] is completion
-        assert economic.failures[-1] is caught.value
+        assert economic.failures[-1] is observed.error
         assert economic.issued[id(operation)][0] is operation
         events = await actor_cases._actual_paper_risk_events(active)
         assert machine.publication_id == events[-1][0]

@@ -47,6 +47,7 @@ import sys
 import threading
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
 from types import MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, Any, cast
 
@@ -548,7 +549,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
     tests/unit/store/test_paper_primary_effect_completion.py; the mutant that turns these
     two cases RED is dropping the audit binding in ``read_events`` (outside this piece);
     duplicate -> drop the DUPLICATED check in ``check_primary_effect_completions``;
-    non-debt -> catch and skip an unverified row instead of raising;
+    non-debt -> catch and skip an orphaned completion instead of raising;
     other-kind -> drop the ``debt.kind`` check (the row then raises UNVERIFIED instead).
     """
     debt = debts[-1]
@@ -582,7 +583,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
         _forge(journal, writer, debt, payload_change=change)
 
     duplicated = "PAPER_PRIMARY_EFFECT_COMPLETION_DUPLICATED"
-    unverified = "PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED"
+    orphaned = "PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED"
     outbox = "PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED"
     return (
         ("owner/action", forged(action="PAPER_PRIMARY_EFFECT_COMPLETION_FORGED"), owner, owner),
@@ -608,7 +609,7 @@ def _hostile_cases(debts: _Debts) -> tuple[_HostileCase, ...]:
         ),
         ("in-place", in_place, binding, binding),
         ("duplicate", twice, duplicated, duplicated),
-        ("non-debt", non_debt, unverified, unverified),
+        ("non-debt", non_debt, orphaned, orphaned),
         ("other-kind", other_kind, outbox, outbox),
     )
 
@@ -2294,9 +2295,18 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
+                        deadline = (
+                            case.paper.owner.clock.monotonic_ns()
+                            + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
+                        )
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
+                            risk_engine.retry_observation(
+                                partial(
+                                    actor_cases._observe_market_as_production, original, deadline
+                                )
+                            ),
                         ):
                             (
                                 entered,

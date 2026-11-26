@@ -55,7 +55,12 @@ from trader.execution.tools import query_order as _query_order
 from trader.recon.recovery import BookFacts, restore_book
 from trader.risk import native_paper as native_quote_owner
 from trader.risk.commit_admission import commit_moment, current_restriction, same_financial_root
-from trader.risk.inputs import MarketQuote, RepositoryClock
+from trader.risk.inputs import (
+    AuthoritySource,
+    MarketQuote,
+    RepositoryClock,
+    registered_authorities_of,
+)
 from trader.risk.memory_store import (
     DecisionReceipt,
     PreparedStateEvents,
@@ -926,7 +931,9 @@ class NativePaperFinancialSource:
         keys: tuple[InstrumentKey, ...],
         *,
         deadline_ns: int,
+        authorities: AuthoritySource | None = None,
     ) -> None:
+        self._authorities = authorities
         if not _source_inputs_valid(settings, store, market, keys):
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
         clock = cast("SystemClock", store.clock)
@@ -4302,7 +4309,7 @@ class NativePaperFinancialSource:
             reservation_ledger=projection.reservation_ledger,
             flows=previous.flows,
             day_openings=previous.day_openings,
-            registered_authorities=previous.registered_authorities,
+            registered_authorities=registered_authorities_of(self._authorities),
         )
         operation.phase.history = history
         binding.prepared[id(proposed)] = _Prepared(
@@ -6040,8 +6047,11 @@ def load_native_flat_financial_source(
     keys: tuple[InstrumentKey, ...],
     *,
     deadline_ns: int,
+    authorities: AuthoritySource | None = None,
 ) -> NativePaperFinancialSource:
-    return NativePaperFinancialSource(settings, store, market, keys, deadline_ns=deadline_ns)
+    return NativePaperFinancialSource(
+        settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities
+    )
 
 
 # SHIM-UNTIL-S17: the Store declaration and paper_protection_source use this name.

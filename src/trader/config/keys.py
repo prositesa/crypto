@@ -2566,6 +2566,13 @@ EXEC_REPORT_WAIT_MS: Final = int_key(
 )
 PHASE_5_REPORT_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_REPORT_WAIT_MS,)
 
+EXEC_INTAKE_AI_MAX_PER_MIN: Final = int_key(
+    "exec.intake.ai_max_per_min",
+    default=10,
+    source="P5 E18: per-service AI intent intake per minute; HUMAN-owned, AI NEVER",
+)
+PHASE_5_INTAKE_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_INTAKE_AI_MAX_PER_MIN,)
+
 
 # E11/N3-N4: registration alone never authorizes a retry or dispatch.
 _E11: Final = "P5 E11: proposed default, to be calibrated by evidence"
@@ -3022,6 +3029,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_4_KEYS,
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_REPORT_KEYS,
+    *PHASE_5_INTAKE_KEYS,
     *PHASE_5_CONTROL_KEYS,
     *PHASE_5_GATE_KEYS,
     *PHASE_5_EXECUTION_TIMING_KEYS,

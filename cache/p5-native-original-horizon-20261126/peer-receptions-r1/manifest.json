@@ -1,0 +1,69 @@
+{
+  "claim": "59d24ea4979f4a0fa790bce995a4c0d464bfd25f; coordinator callback extension",
+  "root_head": "0ccd923d0107767607b2e12531432112ab842850",
+  "files": [
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "2efbbd734fd8ae3c2457e0ceff1795a3b4443cb4134415858c9839af3e07e588",
+      "candidate_sha256": "a562c98c8f6027aa70e8323a710088126064be66b6215d067fb91d685f84c636",
+      "actual_tracked_unchanged": true,
+      "added_defs": [
+        "_live_actual_manual_canaries",
+        "_observe_recollected_actual_market"
+      ],
+      "changed_defs": [
+        "test_genuine_volatile_publication_before_full_is_judged_by_content"
+      ],
+      "original_assertions_unchanged": true,
+      "diagnostic_def_names_unchanged": true,
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "before_sha256": "a26ab612e74bbaeaf2fe1a9886bd76c023a1bde4ceac06d62d239f9740ba4cf2",
+      "candidate_sha256": "d6b397022b229f02ee9c0c2200575797dab4e40c9a516d0fff3e0de183e9192e",
+      "actual_tracked_unchanged": true,
+      "added_defs": [],
+      "changed_defs": [
+        "_actual_primary"
+      ],
+      "original_assertions_unchanged": true,
+      "diagnostic_def_names_unchanged": true,
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "product_runtime_executed": false,
+  "native_after82_archive": "c7dc4bab818166e5700b106f6ec28299013b6d8656552d43fb86851e4b6086bf",
+  "scope": "Missing actual connection-canary setup prerequisite; not product deadline/timer repair",
+  "patch_sha256": "4ae71e3877adefe5c9087aec790ff3aad48dc72e210185851e352d3f8ad95e92",
+  "static_report_sha256": "4f36be126460e53dff1d5985f5991824abf684d02c6b8c0daaf5641667f7bb3e",
+  "before_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "candidate_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "product82_unchanged": {
+    "src/trader/adapters/paper/venue.py": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+    "src/trader/store/repos/paper.py": "d6eccfed37120aa6cf56a10c51feb1386893f155bef8a4b7b5fa9a47441fceac",
+    "src/trader/store/repos/paper_risk.py": "502e474715cce2229ef2444895d1a0329010a09ae793e2715e1d20e10703bf1d",
+    "src/trader/sys/service/paper_financial_source.py": "5fdc53f46b06207bae5d7a9885ece49706b66b8f72801bce14a207c3e9be043a"
+  },
+  "first_stale_census_full_gates_unchanged": {
+    "_first_decision_return": true,
+    "_genuine_decision_stale_gates": true,
+    "_actual_no_effect_stale_return": true,
+    "_actual_recollected_full_return": true,
+    "_fresh_actual_manual_funding": true
+  },
+  "preserved_failure": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\once-full-transition-validation-20261126\\same-observer-after\\actual-initial-intake-failure.json",
+    "sha256": "b8c0ddacfaefc49512ad5935b6d9c13b133288edf7cc1694053dc789e396cb2b"
+  },
+  "qualifying": false,
+  "runtime_executed": false
+}

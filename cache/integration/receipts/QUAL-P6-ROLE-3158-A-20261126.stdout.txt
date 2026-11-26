@@ -1,0 +1,279 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_installed_role_oracle_diagnostic.py tests/unit/scaffold/test_linux_brain_approved_control.py tests/unit/scaffold/test_linux_brain_cli_control.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_linux_trade_portal_control.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+.....................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "f69bc167385e043f82a3f1354cc49a546a2e66405c4e2640c8593b88542ad021", "lines": ["E   assert 1 == 0"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "f69bc167385e043f82a3f1354cc49a546a2e66405c4e2640c8593b88542ad021", "lines": ["E   assert 1 == 0"]}
+F [ 25%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "33dab33d28ca4bbe2727bc59b6d968514fa1ec5f41ccaf889587e46277118775", "lines": ["E   AssertionError: assert ('ADMITTED', 1, ['the closed installed ARM control did not provide exact native component evidence']) == ('ADMITTED', 0, [])", "E", "E     At index 1 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E           'ADMITTED',", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}
+.................................................................. [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+.........................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants", "kind": "failed", "fingerprint": "255e70adbb1d384638f2e197ca1dfa8260243eeb2ecc62ed8a1967df247ba445", "lines": ["E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'", "E", "E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3", "E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"]}
+.............................................. [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+..................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants", "kind": "failed", "fingerprint": "255e70adbb1d384638f2e197ca1dfa8260243eeb2ecc62ed8a1967df247ba445", "lines": ["E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'", "E", "E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3", "E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"]}
+....................................................  [100%]
+=================================== FAILURES ===================================
+_______ test_positive_control_admits_records_and_keeps_the_green_verdict _______
+tests/unit/scaffold/test_linux_gate_precondition.py:1573: in test_positive_control_admits_records_and_keeps_the_green_verdict
+    assert code == EXIT_GREEN
+E   assert 1 == 0
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_positive_control_admits_r0/run; target test (trader-test at root@172.31.0.3)
+_ test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified _
+tests/unit/scaffold/test_linux_gate_precondition.py:1637: in test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+    assert code == EXIT_GREEN
+E   assert 1 == 0
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_r2_record_only_binding_an0/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_0/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_1/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_2/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_3/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_4/run; target test (trader-test at root@172.31.0.3)
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5] _
+tests/unit/scaffold/test_linux_gate_precondition.py:1673: in test_s2_record_only_transport_grammar_and_program_words_are_admitted
+    assert (code, summary["verdict"], summary["findings"]) == (EXIT_GREEN, "GREEN", [])
+E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])
+E     
+E     At index 0 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     'GREEN',
+E     ?      -  ^^
+E     +     'RED',
+E     ?        ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_transport_5/run; target test (trader-test at root@172.31.0.3)
+______ test_s2_record_only_field_words_are_recorded_and_the_run_proceeds _______
+tests/unit/scaffold/test_linux_gate_precondition.py:1687: in test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+    assert (record["verdict"], code, summary["findings"]) == ("ADMITTED", EXIT_GREEN, [])
+E   AssertionError: assert ('ADMITTED', 1, ['the closed installed ARM control did not provide exact native component evidence']) == ('ADMITTED', 0, [])
+E     
+E     At index 1 diff: 1 != 0
+E     
+E     Full diff:
+E       (
+E           'ADMITTED',
+E     -     0,
+E     ?     ^
+E     +     1,
+E     ?     ^
+E     -     [],
+E     ?      --
+E     +     [
+E     +         'the closed installed ARM control did not provide exact native '
+E     +         'component evidence',
+E     +     ],
+E       )
+----------------------------- Captured stdout call -----------------------------
+RED L1: sbox-installed-role component only; /scratch/basetemp/test_s2_record_only_field_word0/run; target test (trader-test at root@172.31.0.3)
+______________ test_linux_gate_router_pins_its_subject_constants _______________
+tests/unit/scaffold/test_linux_gate_router.py:4284: in test_linux_gate_router_pins_its_subject_constants
+    assert (
+E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'
+E     
+E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3
+E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd
+____________ test_linux_si9_root_control_pins_its_subject_constants ____________
+tests/unit/scaffold/test_linux_si9_root_control.py:2132: in test_linux_si9_root_control_pins_its_subject_constants
+    assert (
+E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'
+E     
+E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3
+E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants
+FAILED tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants
+11 failed, 1428 passed in 27.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T04:24:09.662026+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152056, "steps": {"snapshot": {"exit": 0, "seconds": 31.8, "tail": "{\"files\": 2897, \"directories\": 213, \"skipped\": 0}", "files": 2897, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 29.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 1428}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "f69bc167385e043f82a3f1354cc49a546a2e66405c4e2640c8593b88542ad021", "lines": ["E   assert 1 == 0"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "f69bc167385e043f82a3f1354cc49a546a2e66405c4e2640c8593b88542ad021", "lines": ["E   assert 1 == 0"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "60ccc8ec20eb75b6b8997b876bcfbc67254a03f19ff7204698ffecdd20aead4b", "lines": ["E   AssertionError: assert (1, 'RED', ['the closed installed ARM control did not provide exact native component evidence']) == (0, 'GREEN', [])", "E", "E     At index 0 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     'GREEN',", "E     ?      -  ^^", "E     +     'RED',", "E     ?        ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "33dab33d28ca4bbe2727bc59b6d968514fa1ec5f41ccaf889587e46277118775", "lines": ["E   AssertionError: assert ('ADMITTED', 1, ['the closed installed ARM control did not provide exact native component evidence']) == ('ADMITTED', 0, [])", "E", "E     At index 1 diff: 1 != 0", "E", "E     Full diff:", "E       (", "E           'ADMITTED',", "E     -     0,", "E     ?     ^", "E     +     1,", "E     ?     ^", "E     -     [],", "E     ?      --", "E     +     [", "E     +         'the closed installed ARM control did not provide exact native '", "E     +         'component evidence',", "E     +     ],", "E       )"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants", "kind": "failed", "fingerprint": "255e70adbb1d384638f2e197ca1dfa8260243eeb2ecc62ed8a1967df247ba445", "lines": ["E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'", "E", "E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3", "E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"]}, {"id": "tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants", "kind": "failed", "fingerprint": "255e70adbb1d384638f2e197ca1dfa8260243eeb2ecc62ed8a1967df247ba445", "lines": ["E   AssertionError: assert '47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd' == '07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3'", "E", "E     - 07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3", "E     + 47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants
+  - failed: tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants
+RED QUAL-P6-ROLE-3158-A-20261126: pytest-A: 12 finding(s)

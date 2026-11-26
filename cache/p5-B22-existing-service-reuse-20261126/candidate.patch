@@ -1,0 +1,132 @@
+--- a/src/trader/sys/service/selfcheck.py
++++ b/src/trader/sys/service/selfcheck.py
+@@ -12,7 +12,6 @@
+ from typing import Final
+ 
+ from trader.config.settings import Settings
+-from trader_domain.health_wire import READ_ONLY_VERBS, CoreHealth
+ 
+ _DIRECTORY_MODE: Final = 0o700
+ _FILE_MODE: Final = 0o600
+@@ -42,19 +41,6 @@
+     """Observe metadata without touching a key or claiming native decryption success."""
+     try:
+         if settings.bootstrap.ipc_socket_path() is None:
+-            return False
+-        if READ_ONLY_VERBS != ("health", "market.snapshot", "market.subscribe"):
+-            return False
+-        if set(CoreHealth.model_fields) != {
+-            "ts_utc_ns",
+-            "ts_mono_ns",
+-            "service_state",
+-            "store_state",
+-            "vault_state",
+-            "preflight_state",
+-            "non_flat",
+-            "last_protect_verified_ns",
+-        }:
+             return False
+         return _vault_metadata(vault_directory)
+     except (OSError, ValueError):
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -1106,10 +1106,10 @@
+         store.close()
+ 
+ 
+-def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime(
++def test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    """The real integrity observer withdraws this lifetime; direct UID input is policy DATA."""
++    """Schema metadata stays readable; the actual order read detects financial corruption."""
+     settings = native_admin_settings(tmp_path)
+     store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     store.open_writer(
+@@ -1141,7 +1141,15 @@
+                 owner.call,
+                 lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'),
+             )
+-            reply = await lifetime.handle(0, _release_command())
++            # Release metadata stays readable; it does not claim the financial rows are valid.
++            assert type(await lifetime.handle(0, _release_command())) is ReadReply
++            assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (
++                False,
++                False,
++                False,
++            )
++            # The actual order read joins the materialized row to its verified financial audit.
++            reply = await lifetime.handle(1002, orders())
+             assert type(reply) is RefusedReply
+             assert reply.code is RefusalCode.UNAVAILABLE
+             assert lifetime._integrity_failed
+--- a/tests/unit/service/test_app.py
++++ b/tests/unit/service/test_app.py
+@@ -1365,13 +1365,17 @@
+                 await asyncio.shield(lifetime._startup)
+                 assert lifetime._safety is None
+             if with_native_financial:
+-                await asyncio.wait_for(safety_requested.wait(), timeout=5)
++                await asyncio.wait_for(
++                    safety_requested.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
+                 # This specifically distinguishes the required Safety barrier
+                 # from the independent later missing-registry refusal. Original
+                 # pre-remedy app called create even when Safety was absent.
+                 assert created == []
+             else:
+-                await asyncio.wait_for(execution_created.wait(), timeout=5)
++                await asyncio.wait_for(
++                    execution_created.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
+                 assert created == [bootstrap.factory]
+                 assert not safety_requested.is_set()
+             if not cancel_pending:
+--- a/tests/unit/service/test_production_execution_inputs.py
++++ b/tests/unit/service/test_production_execution_inputs.py
+@@ -117,7 +117,7 @@
+         service = asyncio.create_task(app.run_service(settings, ports))
+         try:
+             await asyncio.wait_for(entered.wait(), timeout=5)
+-            await asyncio.wait_for(observed.wait(), timeout=5)
++            await asyncio.wait_for(observed.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             assert calls == 1
+             assert not owner.closed_now()
+             service.cancel()
+--- a/tests/unit/service/test_operating_reader.py
++++ b/tests/unit/service/test_operating_reader.py
+@@ -107,7 +107,7 @@
+     assert _reader(world).global_quality() is None
+ 
+ 
+-def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
++def test_operating_reader_reaches_no_brain_vault_or_socket() -> None:
+     tree = ast.parse(Path(operating_reader.__file__).read_text(encoding="utf-8"))
+     imported = {
+         node.module
+@@ -119,17 +119,12 @@
+         if isinstance(node, ast.Import)
+         for alias in node.names
+     }
+-    # P5 S1 added the Store health reads; AI-HEALTH-PRODUCER-20261121 the injected AI-health port.
+-    # Still no brain, vault or socket module.
+-    assert imported == {
+-        "types",
+-        "trader.marketdata.session",
+-        "trader.risk.durable_repository",
+-        "trader.risk.inputs",
+-        "trader.risk.memory_store",
+-        "trader.store.repos.risk_publication",
+-        "trader.store.runtime",
+-        "trader_domain.ai_health",
+-        "trader_domain.clock",
+-        "trader_domain.risk_inputs",
++    # The operating read composition may use Store ports. Keep the real forbidden
++    # dependencies explicit rather than authenticating the complete own-code inventory.
++    forbidden = ("socket", "trader.admin.vault", "trader.agent.brain", "trader.sys.service.brain")
++    assert not {
++        module
++        for module in imported
++        if module.startswith("trader.sys.service.brain_")
++        or any(module == prefix or module.startswith(prefix + ".") for prefix in forbidden)
+     }

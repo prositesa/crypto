@@ -1,0 +1,33 @@
+{
+  "base": "d13450912708bf717db7c271deeaf466a20f0134",
+  "claim": "de954ec4cdc28cdd56532268b963d84f470697ce",
+  "claim_sync": "25640 terminal1 LOCK_HELD",
+  "scope": [
+    "tests/unit/deploy/test_safebox_role.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py"
+  ],
+  "files": {
+    "tests/unit/deploy/test_safebox_role.py": {
+      "before_sha256": "3189d97db3ea3514bda7ffced904bb5c39367476425a678daf7262e5b0e33865",
+      "after_sha256": "213e1963c633e8954f49f4fcc4bfefd1112568911d85420fd8bac9e436e89612"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "before_sha256": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
+      "after_sha256": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079"
+    },
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py": {
+      "before_sha256": null,
+      "after_sha256": "09a7bb356beb6e82c9a99725b545abd6b9304c008285d1e39396dc45c9f233e5"
+    }
+  },
+  "fixture_AST_exact_except_stop78_to_exact0": true,
+  "all18_assertions_preserved": true,
+  "all_SI9_other_functions_globals_AST_exact_except_ROLE_ORACLE_AST": true,
+  "oracle_pre_fork_source_capture_guards_AST_exact": true,
+  "B6_fixture_and_all_other_pins_unchanged": true,
+  "supervisor_contract": "activation is not None and stopping.is_requested =>0; IMAGE passesactivation",
+  "diagnostic": "finite events/classes +fixture line/errno/actual rawwaitstatus; failures preserve primary",
+  "native13918_actual_first_cause": "UNKNOWN; no causal attribution to SBOX_WEB_ADDRESS_UNAVAILABLE",
+  "runtime": "PENDING"
+}

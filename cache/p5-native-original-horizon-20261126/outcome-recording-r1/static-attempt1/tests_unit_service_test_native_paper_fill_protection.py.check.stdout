@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_native_paper_fill_protection.py:44:49
+   |
+42 |         # own deadline; the real captured report budget still records its truth.
+43 |         expired = records_module._cleanup_owned(records).clock.monotonic_ns()
+44 |         with pytest.raises(InvalidCommit, match="^PAPER_PROTECTION_STAGE_HORIZON_EXPIRED$"):
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+45 |             payload(records, proof, deadline_ns=expired)
+46 |         return payload(records, proof, deadline_ns=deadline_ns)
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

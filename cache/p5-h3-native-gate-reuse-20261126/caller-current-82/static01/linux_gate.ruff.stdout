@@ -1,0 +1,30 @@
+complex-structure: `retire` is too complex (13 > 12)
+    --> scripts\linux_gate.py:2523:9
+     |
+2521 |             raise InfraError("installed-role uncertainty marker changed")
+2522 |
+2523 |     def retire(
+     |         ^^^^^^
+2524 |         self, scope: _RootRoleScope, *, metadata: bool = False, gate_read: bool = False
+2525 |     ) -> None:
+     |
+
+too-many-statements: Too many statements (52 > 50)
+    --> scripts\linux_gate.py:5510:5
+     |
+5510 | def router_role_inner_main(run: str) -> int:
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+5511 |     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+5512 |     run = validate_root_role_run(run)
+     |
+
+complex-structure: `root_role_findings` is too complex (13 > 12)
+    --> scripts\linux_gate.py:5706:5
+     |
+5706 | def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
+     |     ^^^^^^^^^^^^^^^^^^
+5707 |     result: Mapping[str, Any],
+5708 |     inputs: Mapping[str, Any],
+     |
+
+Found 3 errors.

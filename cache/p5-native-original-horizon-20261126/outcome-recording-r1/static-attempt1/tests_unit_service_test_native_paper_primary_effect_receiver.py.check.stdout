@@ -1,0 +1,22 @@
+too-many-statements: Too many statements (55 > 50)
+    --> tests\unit\service\test_native_paper_primary_effect_receiver.py:2306:5
+     |
+2305 | @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+2306 | def test_genuine_volatile_publication_before_full_is_judged_by_content(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2307 |     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+2308 | ) -> None:
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\service\test_native_paper_primary_effect_receiver.py:2325:15
+     |
+2323 |     initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+2324 |
+2325 |     async def scenario() -> None:
+     |               ^^^^^^^^
+2326 |         errors: list[BaseException] = []
+2327 |         with _preserve_stale_control_error(errors):
+     |
+
+Found 2 errors.

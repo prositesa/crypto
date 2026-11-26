@@ -1,0 +1,62 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-REAL-CANARY-8AF284-B",
+ "label": "QUAL-P5-REAL-CANARY-8AF284-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-REAL-CANARY-8AF284-B",
+  "--",
+  "tests/unit/service/test_native_paper_market_delivery.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "tests/unit/service/test_native_paper_primary_observed.py",
+  "tests/unit/service/test_native_paper_query_lifecycle.py",
+  "tests/unit/store/test_paper_primary_effect_index.py",
+  "tests/unit/store/test_paper_protection_history.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T03:58:25Z",
+  "head": "8af284e31358597e91eb886271cb89da0bec6fd0",
+  "tree": "f404096086d163f95bb2ca3ee1fb7b4a17d48e1d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "ff62fe06a05892ade9ea53950696bdc52265bcb436d0a669cd7df772a28c48bf"
+ },
+ "after": {
+  "utc": "2026-11-26T04:15:22Z",
+  "head": "8af284e31358597e91eb886271cb89da0bec6fd0",
+  "tree": "f404096086d163f95bb2ca3ee1fb7b4a17d48e1d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "ff62fe06a05892ade9ea53950696bdc52265bcb436d0a669cd7df772a28c48bf"
+ },
+ "scope": {
+  "base": "0ccd923d0107767607b2e12531432112ab842850",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/service/test_native_paper_market_delivery.py",
+   "tests/unit/service/test_native_paper_market_refresh.py",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+   "tests/unit/service/test_native_paper_primary_observed.py",
+   "tests/unit/service/test_native_paper_query_lifecycle.py",
+   "tests/unit/store/test_paper_primary_effect_index.py",
+   "tests/unit/store/test_paper_protection_history.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-REAL-CANARY-8AF284-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 592720
+}

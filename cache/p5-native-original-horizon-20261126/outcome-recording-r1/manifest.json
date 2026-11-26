@@ -1,0 +1,137 @@
+{
+  "root_head": "3f61e625e28d2393cb3b3031f64cbc0714e7da35",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "before_sha256": "9bc29c5180fa068ba80d69a1d586c4505fa432d546a56097f20ee6515f53eedf",
+      "p6_lease_required_for_adoption": true,
+      "candidate_sha256": "0c32515de104ba8d21b9eb2954edfafb1a47df3f3df0e5186ccb292fbb3d28ed",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "_stage_current",
+        "outcome_payload"
+      ],
+      "added_defs": [],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "before_sha256": "253b761aeece735b5e4c4e89d8fbd7e4a1b3ba50c8a57d14103bbbb26e642e6f",
+      "p6_lease_required_for_adoption": false,
+      "candidate_sha256": "8f37d48363fb3d5928070d74d320c09e572987a2c96a35f75aeb0ee9ec1f30b2",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "_system_outcome_json"
+      ],
+      "added_defs": [],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "5fdc53f46b06207bae5d7a9885ece49706b66b8f72801bce14a207c3e9be043a",
+      "p6_lease_required_for_adoption": false,
+      "candidate_sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "NativePaperFinancialSource.protection_outcome_payload"
+      ],
+      "added_defs": [],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "a562c98c8f6027aa70e8323a710088126064be66b6215d067fb91d685f84c636",
+      "p6_lease_required_for_adoption": false,
+      "candidate_sha256": "69c470d38297ad851f0082aa49fb9c658517b3f1c18f2574d1fb9ab17fb2efe2",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "test_genuine_volatile_publication_before_full_is_judged_by_content"
+      ],
+      "added_defs": [
+        "_assert_original_positive_decision",
+        "_positive_actual_manual_census"
+      ],
+      "removed_original_assertions": {},
+      "added_assertions": {
+        "work._unit_json is not None": 1,
+        "prepared['answer']['approval'] is not None": 1
+      },
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "before_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+      "p6_lease_required_for_adoption": false,
+      "candidate_sha256": "4c6ae60a9848a60a6c2802f97165717cc3fd7330fe0e31f9d4a2a023e82730d8",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "protection_cause"
+      ],
+      "added_defs": [],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "native_before_archive": "f2e9d2441c3de65067e048d389fd754ebdfa93e8057a89b72d5cdb87306e2fd4",
+  "product_runtime_executed": false,
+  "lease_scope": "protection_source CACHE proposal only; Root must obtain lease before adoption",
+  "patch_sha256": "72334f3cef8be2f1ec9a39cb50871c4be1e94291de15768f9d5a37f039e3accc",
+  "P6_return_patch_sha256": "3d411619400af6536f5b183ca2bd6896c09955a3202d6f78dca8a78a2e12dd22",
+  "static_report_sha256": "c7b7593b31a250d9a033d10cd583854853ee30266704f4f8db01bc4a43a8246f",
+  "before_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "candidate_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "guard_proofs": {
+    "stage_binding_revocation_caller_closing_ast_identical": true,
+    "only_stage_deadline_override_call": "outcome_payload: already completed FULL serialization",
+    "all_other_stage_current_calls_identical": true,
+    "_system_request": "AST IDENTICAL",
+    "_system_capture_current": "AST IDENTICAL",
+    "NativePaperProtectionRecords.record_outcome": "AST IDENTICAL",
+    "NativePaperProtectionRecords.reserve_async": "AST IDENTICAL",
+    "NativePaperProtectionRecords.claim_sent_async": "AST IDENTICAL",
+    "finish_dispatch": "AST IDENTICAL",
+    "prepare_request": "AST IDENTICAL",
+    "require_protection_envelope": "AST IDENTICAL",
+    "retire_request": "AST IDENTICAL",
+    "_first_decision_return": "AST IDENTICAL",
+    "_actual_no_effect_stale_return": "AST IDENTICAL",
+    "_actual_recollected_full_return": "AST IDENTICAL",
+    "_genuine_decision_stale_gates": "AST IDENTICAL"
+  },
+  "assertion_relocation": "work._physical_commit is None moved from genuine volatile case into called _assert_original_positive_decision before clock mutation; all original module assertion multiset retained",
+  "deadline_control": "same existing protection_cause callback: real-owner Clock-derived elapsed recordingdeadline rejects, then actual captured recorddeadline forwards; no sleep/newtest/wire",
+  "failure_evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\real-canary-at-positive-read-20261126\\native-actual-failures\\index.json",
+      "sha256": "597d65f9f246d17404835d9a69008bd8987cbe95ffa062af1d8925dad9c1b2b9"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\real-canary-at-positive-read-20261126\\native-actual-failures\\case-1.txt",
+      "sha256": "3abb8b2ebe896fb8183b02a179b7ba49a96d2439ad2dfef2d45303216f3bc328"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\real-canary-at-positive-read-20261126\\native-actual-failures\\case-2.txt",
+      "sha256": "434561eb81875589efcbbad8ef42b718ceca82317a9f97de2ebf3f39b47e788e"
+    }
+  ],
+  "qualifying": false,
+  "runtime_executed": false
+}

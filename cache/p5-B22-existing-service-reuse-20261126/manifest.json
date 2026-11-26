@@ -1,0 +1,122 @@
+{
+  "status": "IMMUTABLE_CONTEXTUAL_P6_SERVICE_REUSE_STATIC_PASS_EXPLICIT_RETURN_PENDING",
+  "base": "59d24ea4979f4a0fa790bce995a4c0d464bfd25f",
+  "incoming_P6": "8fc49877567ebf9f05362be66a931586be0b91ba",
+  "head_at_freeze": "7a499756da1b339fdccfd6c9bc27f316cad5166c",
+  "files": [
+    {
+      "path": "src/trader/sys/service/selfcheck.py",
+      "before_sha256": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+      "candidate_sha256": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+      "changed": true,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\src\\trader\\sys\\service\\selfcheck.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    },
+    {
+      "path": "tests/unit/service/test_selfcheck.py",
+      "before_sha256": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+      "candidate_sha256": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+      "changed": false,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\tests\\unit\\service\\test_selfcheck.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    },
+    {
+      "path": "tests/unit/service/test_admin_composition.py",
+      "before_sha256": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+      "candidate_sha256": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+      "changed": true,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\tests\\unit\\service\\test_admin_composition.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "before_sha256": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+      "candidate_sha256": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+      "changed": true,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\tests\\unit\\service\\test_app.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    },
+    {
+      "path": "tests/unit/service/test_production_execution_inputs.py",
+      "before_sha256": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+      "candidate_sha256": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7",
+      "changed": true,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\tests\\unit\\service\\test_production_execution_inputs.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    },
+    {
+      "path": "tests/unit/service/test_operating_reader.py",
+      "before_sha256": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea",
+      "candidate_sha256": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+      "changed": true,
+      "candidate": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate\\tests\\unit\\service\\test_operating_reader.py",
+      "exact_P6_source": "8fc49877567ebf9f05362be66a931586be0b91ba"
+    }
+  ],
+  "changed_files": 5,
+  "leased_paths": 6,
+  "context_conflicts": [],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\candidate.patch",
+    "sha256": "6073069fea78ff2b4bfa6469cd237e540f5b7fbc96c08deedabe5309fdbeb4be"
+  },
+  "inverse": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\inverse.patch",
+    "sha256": "708c570f56c4c9f8aeca491310f0b907023c3526b9fed4eda6fe58ef8e32a57e"
+  },
+  "static": {
+    "AST": "PASS6 preservation",
+    "Ruff": "PASS6",
+    "strict_Mypy": "PASS6",
+    "raw": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02",
+    "owned_source_mirror_and_mypy_cache_removed": true,
+    "initial_prep_only": "static01 Mypy mirror omitted deploy import; exact-base deploy included in final static02, no code/test change"
+  },
+  "runtime": "UNRUN_BY_AUTHOR; prior P6 C0/14PASS reused as bounded cause/source evidence, no new reviewer or runtime.",
+  "adoption": "Root only after explicit P6 RETURN; CACHE preparation is not tracked adoption or owner permission.",
+  "normal_sync": "One own normal initial attempt refused canonical safe.directory; coordinator63073 already running per claim, no watcher/config/lock override or retry.",
+  "tracked_edits": 0,
+  "new_tests_or_framework": false,
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\patch-check.json",
+      "sha256": "444e9a80dc025897404159e02e296124df2727fbcd78430783144b89feb7674e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\preservation.json",
+      "sha256": "7e6cdfc3d77d77f89dc5673fc84c0a551d6471ff440fbe7a06198aeb3bacef40"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\prior-evidence.json",
+      "sha256": "e3ed7b1f81224949ec82ee4aebfd189e5c5dcc270059435eda2136175337f132"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\measured-context.json",
+      "sha256": "5eb9ce38a647e04203af18bd35533212a2c1945f18dc9a50cea70d4b4098058e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\lesson.txt",
+      "sha256": "472b8785f2b0774457effaf443cf46187d521af93fd66bff9cdd5f5e4b99f2cf"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02\\ruff.json",
+      "sha256": "031c6b730dda8992808e011eefe1118a67ffb14c4ff63dccd9655bdd88d4187d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02\\result.json",
+      "sha256": "052293e896464182ee79e140416c228215cf06239d54c3b3a32de29cfb20c167"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02\\mypy-plan.json",
+      "sha256": "ebb81df979c016ccebd5caf25eb23694878def4c58aa0918106b14f7d9aba01c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02\\mypy.stdout",
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B22-existing-service-reuse-20261126\\static02\\mypy.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-SERVICE-EIGHT-CE056E-B",
+ "label": "DIAG-P5-SERVICE-EIGHT-CE056E-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-SERVICE-EIGHT-CE056E-B",
+  "--",
+  "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+  "tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket",
+  "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+  "tests/unit/service/test_selfcheck.py::test_selfcheck_validates_metadata_without_opening_content",
+  "tests/unit/service/test_selfcheck.py::test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor"
+ ],
+ "before": {
+  "utc": "2026-11-26T04:21:59Z",
+  "head": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "tree": "3ed3140cb2d51109157525da6edc77ff5b6a2c30",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "2aaf40e63c7fca50a92ab6deeba612a9398ccebe9e9363d4ac52d1b649d4c93d"
+ },
+ "after": {
+  "utc": "2026-11-26T04:23:28Z",
+  "head": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "tree": "3ed3140cb2d51109157525da6edc77ff5b6a2c30",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "2aaf40e63c7fca50a92ab6deeba612a9398ccebe9e9363d4ac52d1b649d4c93d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-SERVICE-EIGHT-CE056E-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 480220
+}

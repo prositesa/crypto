@@ -1,0 +1,24 @@
+{
+  "head": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "context_reference": "cb4d53635a65e57f2dccd05a4ed004ce9ad50a50",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "label": "DIAG-P5-OUTCOME-DEADLINE-CE056E-NB",
+  "target": "test3",
+  "test_sha256": "4c6ae60a9848a60a6c2802f97165717cc3fd7330fe0e31f9d4a2a023e82730d8",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-ce056-association.json",
+  "review_sha256": "7a09b0a08ea205ccfeafafd7ca8d2d4b7d2817907f96ecca691f5d0e89594024",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-OUTCOME-DEADLINE-CE056E\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "src/trader/sys/service/paper_protection_source.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ]
+}

@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "92cffcc425f6b601b5ce5c3e19e185857a2c4217",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "D134_QUALIFIED_STATIC_A_NOT_REQUIRED_HOST_ISSUE_CLOSED_NEXT_INSTALLED_ROLE_READINESS",
+  "state": "INSTALLED_ROLE_D134_INFRA_TERMINAL_2B9_CUSTODY_UNCONFIRMED",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
@@ -53,7 +53,7 @@
     "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
     "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce"
   ],
-  "target_still_held": false,
+  "target_still_held": true,
   "new_target_read_effect_or_native_operations": 1,
   "actual_root_one_attempt": {
     "decision_sha256": "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
@@ -1510,7 +1510,7 @@
     "operator": "/root/p6_closure_executor_current sole target operator; no running target job",
     "source": "d13450912708bf717db7c271deeaf466a20f0134",
     "qualification": "QUAL-P6-RESTART-942C-A-20261126: fullPG0, A[] NOT_REQUIRED/legfalse; archiveb82fb; not runtimePASS",
-    "next": "Existing P6-07/08 installed-role/metadata/adv12 readiness; old packet source_head mismatch measured, existing recipe read only. PFS complete producer release/HYG5 remains separate actual dependency for PAPER/wholeQA",
+    "next": "Preserve installed-role2b9 terminal/archive and actual source firstfailure; no target retry. Original supervisor web preflight vs old Root oracle contract requires exact diagnosis; source Gate/SI9 reservations remain. Protected3 HYG request and service release toP5 independent.",
     "HYG4_WIP": "bc01b4f9 separate/unadopted",
     "PFS_producer": "existing full read_queries producer bundle requested; P5 ownership retained",
     "whole_phase": "OPEN",
@@ -1543,7 +1543,7 @@
     "owned_frozen_removed": true,
     "official_cleanup_sha256": "adf00903316a78c4d557fda686aaf82f1dbf84513af37f6fed3587f979419d24"
   },
-  "actual_remaining_obligations": "P6-01 whole P5/default/PAPER startأ¢â€ â€™durable resultأ¢â€ â€™restart/recovery; current wholeQA/mutations/native-image/default/release applicable exits17; one final integrated review/train/main reconciliation/merge/officialdeploy/startup/memory. No provider sign-in/capture/account probe P6 gate, calendar soak, p99 or fresh name approval.",
+  "actual_remaining_obligations": "P6-01 whole P5/default/PAPER startط·آ£ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ ط£آ¢أ¢â€ڑآ¬أ¢â€‍آ¢durable resultط·آ£ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ ط£آ¢أ¢â€ڑآ¬أ¢â€‍آ¢restart/recovery; current wholeQA/mutations/native-image/default/release applicable exits17; one final integrated review/train/main reconciliation/merge/officialdeploy/startup/memory. No provider sign-in/capture/account probe P6 gate, calendar soak, p99 or fresh name approval.",
   "native942C_policy_observed": {
     "operation_timeout_ns": 5000000000,
     "retirement_timeout_ns": 1000000000,
@@ -1564,5 +1564,37 @@
     "observer_after": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
     "existing_released5": "c673; fourWIPbc01 +PPS9bc",
     "active_P5_financial_lane": "preserved; no P6 protected writes"
+  },
+  "current_installed_role": {
+    "label": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+    "session": 13918,
+    "source": "d13450912708bf717db7c271deeaf466a20f0134",
+    "receipt_exit": 3,
+    "wrapper_exit": 1,
+    "summary": "INFRA_UNQUALIFIED",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "source_guard_held": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126.zip",
+    "archive_sha256": "8cc105266eb68bcbb4c955cb8577c5ef46f2f5d57c9b9a4d4b8e16e8637f8656",
+    "archive_members": 16,
+    "all_member_CRC_and_bytes_verified": true,
+    "creation": {
+      "dev": 19,
+      "format": "linux-gate.role-staging.v1",
+      "ino": 23074765,
+      "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+    },
+    "actual_markers": [
+      "SBOX_UNRESTORED_MOUNT",
+      "SBOX_WEB_ADDRESS_UNAVAILABLE"
+    ],
+    "actual_failure": "SI9 _role_oracle1504 require(_wait(pid,timer)==0)",
+    "oracle_child_raw_status": "UNRECORDED",
+    "assigned_address_syscall_vs_missing_address": "UNKNOWN",
+    "cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+    "frozen_retained": true,
+    "target_custody": "HELD_PENDING_ACTUAL_FACTS",
+    "no_target_retry_or_extra_query": true,
+    "phase_accepted": false
   }
 }

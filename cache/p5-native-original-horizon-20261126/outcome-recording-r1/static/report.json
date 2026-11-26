@@ -1,0 +1,80 @@
+{
+  "source_only": true,
+  "product_runtime_executed": false,
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "0c32515de104ba8d21b9eb2954edfafb1a47df3f3df0e5186ccb292fbb3d28ed",
+      "tracked_source_unchanged": true,
+      "reused_green_from": "static-attempt1/report.json; exact unchanged source bytes"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "8f37d48363fb3d5928070d74d320c09e572987a2c96a35f75aeb0ee9ec1f30b2",
+      "tracked_source_unchanged": true,
+      "reused_green_from": "static-attempt1/report.json; exact unchanged source bytes"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+      "tracked_source_unchanged": true,
+      "reused_green_from": "static-attempt1/report.json; exact unchanged source bytes"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "69c470d38297ad851f0082aa49fb9c658517b3f1c18f2574d1fb9ab17fb2efe2",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "4c6ae60a9848a60a6c2802f97165717cc3fd7330fe0e31f9d4a2a023e82730d8",
+      "tracked_source_unchanged": true
+    }
+  ],
+  "mypy_exit": 0,
+  "mypy_args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--no-incremental",
+    "--cache-dir",
+    "nul",
+    "--shadow-file",
+    "src/trader/sys/service/paper_protection_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\outcome-recording-r1\\candidate\\src\\trader\\sys\\service\\paper_protection_source.py",
+    "--shadow-file",
+    "src/trader/sys/service/paper_protection_records.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\outcome-recording-r1\\candidate\\src\\trader\\sys\\service\\paper_protection_records.py",
+    "--shadow-file",
+    "src/trader/sys/service/paper_financial_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\outcome-recording-r1\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "--shadow-file",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\outcome-recording-r1\\candidate\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+    "--shadow-file",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\outcome-recording-r1\\candidate\\tests\\unit\\service\\test_native_paper_fill_protection.py",
+    "src/trader/sys/service/paper_protection_source.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_fill_protection.py"
+  ]
+}

@@ -1,0 +1,152 @@
+diff --git a/src/trader/sys/service/paper_protection_source.py b/src/trader/sys/service/paper_protection_source.py
+index 4d7421c37f297699cf5e921bd10759928fbad41d..a2fddadf64301d7f1ed9bd76e1f25f277a3e8db1 100644
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -234,7 +234,9 @@ def protection_stage(
+     return stage
+ 
+ 
+-def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
++def _stage_current(
++    stage: _ProtectionStage, *, cleanup: bool = False, deadline_ns: int | None = None
++) -> None:
+     if type(stage) is not _ProtectionStage:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_REQUIRED")
+     binding = stage.binding
+@@ -257,7 +259,8 @@ def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED")
+     if not cleanup:
+         owner = records_module._cleanup_owned(binding.records)
+-        if owner.clock.monotonic_ns() >= stage.deadline_ns:
++        bound = stage.deadline_ns if deadline_ns is None else deadline_ns
++        if owner.clock.monotonic_ns() >= bound:
+             raise InvalidCommit("PAPER_PROTECTION_STAGE_HORIZON_EXPIRED")
+ 
+ 
+@@ -1151,12 +1154,16 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
+     stage.outcome = proof
+ 
+ 
+-def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str:
++def outcome_payload(
++    records: NativePaperProtectionRecords, proof: object, *, deadline_ns: int
++) -> str:
+     if type(proof) is not _ProtectionOutcome:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_PROOF_REQUIRED")
+     if proof.stage.binding.records is not records or proof.stage.outcome is not proof:
+         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_PROOF_CHANGED")
+-    _stage_current(proof.stage)
++    # This is the already completed FULL's durable truth, under its captured
++    # PROTECTION_OUTCOME report budget; it grants no new wire/stage permission.
++    _stage_current(proof.stage, deadline_ns=deadline_ns)
+     return proof.payload
+ 
+ 
+diff --git a/src/trader/sys/service/paper_protection_records.py b/src/trader/sys/service/paper_protection_records.py
+index 87d3d5deb73235ea08c4220218436eefe6ed8c12..3848ad8d9ce1117b1ff70da09e90d804513d389e 100644
+--- a/src/trader/sys/service/paper_protection_records.py
++++ b/src/trader/sys/service/paper_protection_records.py
+@@ -677,7 +677,7 @@ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
+     if type(actor) is not NativePaperProtectionRecords:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_ACTOR_REQUIRED")
+     source, operation = _source_method(_cleanup_owned(actor), "protection_outcome_payload")
+-    return cast("str", operation(source, actor, captured.outcome))
++    return cast("str", operation(source, actor, captured.outcome, deadline_ns=captured.deadline_ns))
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/src/trader/sys/service/paper_financial_source.py b/src/trader/sys/service/paper_financial_source.py
+index cc4b03f8e57fc6f7237b36145745e9d1f9dd749d..7572c5d6842f7ebd60ce21e1ab344bac2095ea84 100644
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -2683,8 +2683,10 @@ class NativePaperFinancialSource:
+     async def checkpoint_protection_for(self, actor: object, desk: object, trade_id: str) -> None:
+         await _protection_operation("checkpoint_protection")(actor, desk, trade_id)
+ 
+-    def protection_outcome_payload(self, actor: object, proof: object) -> str:
+-        return cast("str", _protection_operation("outcome_payload")(actor, proof))
++    def protection_outcome_payload(self, actor: object, proof: object, *, deadline_ns: int) -> str:
++        return cast(
++            "str", _protection_operation("outcome_payload")(actor, proof, deadline_ns=deadline_ns)
++        )
+ 
+     def protection_cover_kind(self) -> type[object]:
+         return cast("type[object]", _protection_operation("protection_cover_kind")())
+diff --git a/tests/unit/service/test_native_paper_primary_effect_receiver.py b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+index de29e5abcd9e5e39ecd979a4b5efbedfd063961d..548430db12d13d25ae4ae538b37407e1cfeee8cb 100644
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2275,6 +2275,20 @@ async def _observe_recollected_actual_market(
+         await actor_cases._observe_market_as_production(actual.original, deadline)
+ 
+ 
++async def _positive_actual_manual_census(
++    actual: system_cases._ActualSettingChain, deadline: int
++) -> object:
++    await _observe_recollected_actual_market(actual, deadline)
++    return await physical_census(actual.original.active.case)
++
++
++def _assert_original_positive_decision(work: NativePaperWork) -> None:
++    assert work._physical_commit is None
++    assert work._unit_json is not None
++    prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
++    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
++
++
+ async def _first_decision_return(
+     case: InitialCase,
+     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
+@@ -2335,7 +2349,6 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
+                 with _original_preparation_timeline(
+                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
+                 ) as timeline:
+-                    census = await physical_census(case)
+                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
+                     timeline.mark("fresh_helper_return")
+                     async with system_cases._live_setting_peer(actual):
+@@ -2343,6 +2356,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
+                             case.paper.owner.clock.monotonic_ns()
+                             + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
+                         )
++                        census = await _positive_actual_manual_census(actual, deadline)
+                         with (
+                             _observe_original_evaluate_fault(timeline=timeline),
+                             _genuine_decision_stale_gates() as gates,
+@@ -2375,7 +2389,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
+                                 (work,) = selected
+                                 assert case.owner._works[work] is work._capture
+                                 assert work._task is subject
+-                                assert work._physical_commit is None
++                                _assert_original_positive_decision(work)
+                                 await _advance_genuine_stale_metadata(
+                                     actual, case, work, metadata_change
+                                 )
+diff --git a/tests/unit/service/test_native_paper_fill_protection.py b/tests/unit/service/test_native_paper_fill_protection.py
+index c91303cd525e9310afdfaf181f75a8e286c64dd6..4490f6a854b9140b9715c5c5c73e3a7fb4b0ca13 100644
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -35,6 +35,15 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+     rows: list[dict[str, Any]] = []
+     plan = plan_protection
+     submit = source_module.submit_protection
++    payload = source_module.outcome_payload
++
++    def captured_payload(records: Any, proof: Any, *, deadline_ns: int) -> str:
++        # An actual retained FULL cannot authorize recording beyond that request's
++        # own deadline; the real captured report budget still records its truth.
++        expired = records_module._cleanup_owned(records).clock.monotonic_ns()
++        with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_STAGE_HORIZON_EXPIRED$"):
++            payload(records, proof, deadline_ns=expired)
++        return payload(records, proof, deadline_ns=deadline_ns)
+ 
+     def captured_plan(context: Any, fills: Any, capabilities: Any) -> Any:
+         result = plan(context, fills, capabilities)
+@@ -64,6 +73,7 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+ 
+     monkeypatch.setattr(protection_module, "plan_protection", captured_plan)
+     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
++    monkeypatch.setattr(source_module, "outcome_payload", captured_payload)
+     return rows
+ 
+ 

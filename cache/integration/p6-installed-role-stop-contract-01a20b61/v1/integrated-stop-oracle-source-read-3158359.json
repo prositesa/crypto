@@ -1,0 +1,50 @@
+{
+  "created_utc": "2026-11-26T04:24:39.426558+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "INTEGRATED_SOURCE315_READ_COMPLETE_RUNTIME_ASSOCIATION_PENDING",
+  "actual_head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "base": "d13450912708bf717db7c271deeaf466a20f0134",
+  "existing_integrated_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\integrated-d134-prerequisite-native-reconciliation-final.json",
+    "sha256": "e5c31e74d76d6f271da3bd8f4e35275bf5b2b7f8adbc5d962ce996a650e1b29e"
+  },
+  "source_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\SOURCE-CONTEXT.json",
+    "sha256": "ea4a1d1a47722eb3230377dfea3faef40c64cdd9fb0afadb445762775b7b5de2"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\STATIC.json",
+    "sha256": "d0b3c83c9a174e848a6e847941f34d77d004f6037266155a482b231f94e9986a"
+  },
+  "findings": [],
+  "independent_actual_source_proofs": {
+    "fixture_whole_AST_inverse_exact_only_final_wait_exit0_to78": true,
+    "all18_assertions_preserved": true,
+    "current_ROLE_ORACLE_AST_SHA256_computed": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+    "SI9_whole_module_AST_inverse_exact_after_declared_nested_diagnostic_wrappers_and_paired_pin": true,
+    "unchanged_pre_fork_capture_source_hash_assertions_fork_wait_pidfd_reap_child_exit_order": true
+  },
+  "stop_contract_read": {
+    "IMAGE": "deploy/router/supervisor_image.py:3965-3967 constructs activation=release_owner.prepare(k) and passes it to k.run_sbox_bootstrap.",
+    "prepare": "deploy/router/sbox_release.py:1290-1292 returns Activation(kernel,timing), not None.",
+    "Supervisor": "deploy/router/supervisor.py:5019-5020 returns0 when activation is not None and stopping.is_requested; otherwise EXIT_CONFIG.",
+    "fixture": "Original IMAGE --serve-sbox child receives SIGTERM and is synchronously waited; only final expected clean-stop code changes78 to exact0.",
+    "historical13918_first_actual_cause": "UNKNOWN; source contract correction is not proof of its first failure or SBOX_WEB_ADDRESS attribution."
+  },
+  "closed_observation_read": {
+    "events": "Only internal child_failure/parent_failure literals.",
+    "fields": "Finite whitelisted class or UNRECORDED; matching fixed fixture source line from <=64 traceback frames; numeric errno or None; actual raw wait status or None. No error text/args/locals/source snippets.",
+    "maximum_emission_bytes": 1024,
+    "child_primary": "Except observes and bare raises, original finally os._exit(status) retains success0/failure1 behavior.",
+    "parent_primary": "Original _wait called once, same require(raw_status==0); diagnostic failure caught only inside the observation helper, bare raise preserves the parent original exception/cause.",
+    "acceptance_or_guard_authority": "None. Earlier source capture/18asserts/pin/profile/timer/wait guards remain."
+  },
+  "new_control_contract_read": {
+    "genuine_UID": 1000,
+    "original_role_oracle": "Calls actual unchanged extracted pinned fixture; expects actual RootUID assertion refusal and raw256, no fake UID/pin bypass or Root positive.",
+    "closed_FD2_case": "Same actual call with closed diagnostic FD preserves original ControlError.",
+    "ownership_and_budget": "Original run_owned own bounded session; one original functional timer spans both calls, no rearm; FD set and no remaining waitable children checked.",
+    "runtime_actual": "PENDING at this source read; no PASS assigned."
+  },
+  "actions": "Source/AST/JSON reads only; no product import/test/target/build/native/signal/cleanup/sync or per-slice execution gate."
+}

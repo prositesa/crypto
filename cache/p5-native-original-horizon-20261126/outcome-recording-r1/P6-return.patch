@@ -1,0 +1,44 @@
+diff --git a/src/trader/sys/service/paper_protection_source.py b/src/trader/sys/service/paper_protection_source.py
+index 4d7421c37f297699cf5e921bd10759928fbad41d..a2fddadf64301d7f1ed9bd76e1f25f277a3e8db1 100644
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -234,7 +234,9 @@ def protection_stage(
+     return stage
+ 
+ 
+-def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
++def _stage_current(
++    stage: _ProtectionStage, *, cleanup: bool = False, deadline_ns: int | None = None
++) -> None:
+     if type(stage) is not _ProtectionStage:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_REQUIRED")
+     binding = stage.binding
+@@ -257,7 +259,8 @@ def _stage_current(stage: _ProtectionStage, *, cleanup: bool = False) -> None:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED")
+     if not cleanup:
+         owner = records_module._cleanup_owned(binding.records)
+-        if owner.clock.monotonic_ns() >= stage.deadline_ns:
++        bound = stage.deadline_ns if deadline_ns is None else deadline_ns
++        if owner.clock.monotonic_ns() >= bound:
+             raise InvalidCommit("PAPER_PROTECTION_STAGE_HORIZON_EXPIRED")
+ 
+ 
+@@ -1151,12 +1154,16 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
+     stage.outcome = proof
+ 
+ 
+-def outcome_payload(records: NativePaperProtectionRecords, proof: object) -> str:
++def outcome_payload(
++    records: NativePaperProtectionRecords, proof: object, *, deadline_ns: int
++) -> str:
+     if type(proof) is not _ProtectionOutcome:
+         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_PROOF_REQUIRED")
+     if proof.stage.binding.records is not records or proof.stage.outcome is not proof:
+         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_OUTCOME_PROOF_CHANGED")
+-    _stage_current(proof.stage)
++    # This is the already completed FULL's durable truth, under its captured
++    # PROTECTION_OUTCOME report budget; it grants no new wire/stage permission.
++    _stage_current(proof.stage, deadline_ns=deadline_ns)
+     return proof.payload
+ 
+ 

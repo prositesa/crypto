@@ -1,0 +1,40 @@
+{
+  "label": "QUAL-P5-UTF8-H2-0CCD92-A",
+  "head": "0ccd923d0107767607b2e12531432112ab842850",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T03:54:29.525427+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 151940,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 96.8,
+      "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}",
+      "files": 2732,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.7,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 0,
+      "seconds": 1470.7,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

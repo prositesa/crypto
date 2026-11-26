@@ -1,0 +1,53 @@
+suppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`
+    --> scripts\linux_si9_root_control.py:1064:17
+     |
+1062 |           try:
+1063 |               for component in parts[:-1]:
+1064 | /                 try:
+1065 | |                     os.mkdir(component, 0o755, dir_fd=fd)
+1066 | |                 except FileExistsError:
+1067 | |                     pass
+     | |________________________^
+1068 |                   following = os.open(
+1069 |                       component,
+     |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`
+
+too-many-branches: Too many branches (13 > 12)
+    --> scripts\linux_si9_root_control.py:1555:5
+     |
+1555 | def run_installed_role(
+     |     ^^^^^^^^^^^^^^^^^^
+1556 |     *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+1557 | ) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+     |
+
+too-many-statements: Too many statements (86 > 50)
+    --> scripts\linux_si9_root_control.py:1555:5
+     |
+1555 | def run_installed_role(
+     |     ^^^^^^^^^^^^^^^^^^
+1556 |     *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+1557 | ) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+     |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)
+    --> scripts\linux_si9_root_control.py:1557:23
+     |
+1555 | def run_installed_role(
+1556 |     *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+1557 | ) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+     |                       ^^^^^^^^^^^^^^^
+1558 |     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+1559 |     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+     |
+help: Remove unused `noqa` directive
+     |
+1556 |     *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+     - ) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+1557 + ) -> dict[str, Any]:
+1558 |     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+     |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

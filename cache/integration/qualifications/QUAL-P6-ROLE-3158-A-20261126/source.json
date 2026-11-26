@@ -1,0 +1,47 @@
+{
+ "label": "QUAL-P6-ROLE-3158-A-20261126",
+ "head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+ "base": "d13450912708bf717db7c271deeaf466a20f0134",
+ "leg": "A",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-installed-role-stop-contract-01a20b61",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-ROLE-3158-A-20261126",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 487144,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P6-ROLE-3158-A-20261126.json",
+ "before": {
+  "utc": "2026-11-26T04:22:46Z",
+  "head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "tree": "fdf7d32ec529236d406c714fa9d004b8ad9821cb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2896,
+  "tracked_index_sha256": "bb6356ed2f7441b3aabb7d10462d33eebe27fefeae064c559abbb71e49fa3788"
+ },
+ "pregate_exit": 0,
+ "required": [
+  "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+  "tests/unit/scaffold/test_linux_brain_approved_control.py",
+  "tests/unit/scaffold/test_linux_brain_cli_control.py",
+  "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-11-26T04:25:14Z",
+  "head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "tree": "fdf7d32ec529236d406c714fa9d004b8ad9821cb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2896,
+  "tracked_index_sha256": "bb6356ed2f7441b3aabb7d10462d33eebe27fefeae064c559abbb71e49fa3788"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

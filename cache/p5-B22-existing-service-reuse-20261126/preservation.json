@@ -1,0 +1,56 @@
+{
+  "paths": [
+    {
+      "path": "src/trader/sys/service/selfcheck.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": [
+        "check"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_selfcheck.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": []
+    },
+    {
+      "path": "tests/unit/service/test_admin_composition.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": [
+        "test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+        "test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": [
+        "test_native_default_public_reads_survive_missing_execution_without_effect_authority"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_production_execution_inputs.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": [
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_operating_reader.py",
+      "every_other_definition_AST_and_bytes_held": true,
+      "changed_definitions": [
+        "test_operating_reader_reaches_no_brain_vault_or_socket",
+        "test_the_module_reaches_no_store_brain_vault_or_socket"
+      ]
+    }
+  ],
+  "all_candidates_exact_prior_P6_source": true,
+  "direct_selfcheck_tests_byte_held": true,
+  "selfcheck_only_two_canceled_runtime_census_ifs_and_import_removed": true,
+  "vault_metadata_bootstrap_guard_noFD_noecho_all_AST_and_bytes_held": true,
+  "app_only_original_two_observer_wait_constants_changed_to_functional_wait": true,
+  "pending_only_original_observed_wait_constant_changed_noHub_factory_rewrite": true,
+  "admin_all10original_assertions_in_order_plus_original_P6_two_metadata_checks": true,
+  "operating_only_retired_inventory_assertion_replaced_by_prior_actual_forbidden_boundaries": true,
+  "new_tests_runtime_reviewer_or_product_deadline_changes": false,
+  "Root_other_owned_healthwire_UTF8_receiver_financial_paths_not_touched": true
+}

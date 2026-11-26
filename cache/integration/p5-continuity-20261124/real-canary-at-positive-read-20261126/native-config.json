@@ -1,0 +1,20 @@
+{
+  "head": "8af284e31358597e91eb886271cb89da0bec6fd0",
+  "context_reference": "0ccd923d0107767607b2e12531432112ab842850",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "label": "DIAG-P5-REAL-CANARY-8AF284-NB",
+  "target": "test3",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-once-full-82da06.json",
+  "review_sha256": "1393fd99b58282888b400ea2d41f2b9a4ae8346180b8243d8bdc1a182a03b905",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-REAL-CANARY-8AF284\\result.json",
+  "expected_source_changes": [],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ]
+}

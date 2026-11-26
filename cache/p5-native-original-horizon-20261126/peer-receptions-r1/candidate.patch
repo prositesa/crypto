@@ -1,0 +1,110 @@
+diff --git a/tests/unit/service/test_native_paper_primary_effect_receiver.py b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+index 2ef5a9ccb779f79d80d3dcc74a9058adcfd5c88d..de29e5abcd9e5e39ecd979a4b5efbedfd063961d 100644
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -45,7 +45,7 @@ import json
+ import sqlite3
+ import sys
+ import threading
+-from contextlib import contextmanager
++from contextlib import asynccontextmanager, contextmanager
+ from dataclasses import replace
+ from functools import partial
+ from types import MappingProxyType, ModuleType
+@@ -111,7 +111,7 @@ from trader_domain.risk_verdict import GateReport, VerdictDecision
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable, Iterator, Mapping
++    from collections.abc import AsyncIterator, Callable, Iterator, Mapping
+     from types import CodeType, FrameType
+     from typing import Literal
+ 
+@@ -2231,6 +2231,50 @@ async def _fresh_actual_manual_funding(
+     _mark_preparation(timeline, "fresh_validation_return")
+ 
+ 
++@asynccontextmanager
++async def _live_actual_manual_canaries(
++    actual: system_cases._ActualSettingChain, deadline: int
++) -> AsyncIterator[None]:
++    """Resume real connection canaries, not just fresh symbol/REST prices."""
++    case, original = actual.original.active.case, actual.original
++    assert not case.owner._works
++    hub = original.plans._owned().market._hub_required()
++    links = hub._publisher._links.link_facts()
++    before = {name: links[name].last_frame_mono_ns for name in ("fstream/public", "fstream/market")}
++    previous_flags = case.peer_quiet[0], case.peer_emitting[0]
++    case.peer_quiet[0], case.peer_emitting[0] = False, True
++    try:
++        while True:
++            assert case.paper.owner.clock.monotonic_ns() < deadline, (
++                "the real manual peer delivered no new permitting connection canaries"
++            )
++            current = hub._publisher._links.link_facts()
++            arrived = all(
++                (received := current[name].last_frame_mono_ns) is not None
++                and (previous is None or received > previous)
++                for name, previous in before.items()
++            )
++            if arrived:
++                hub._publisher.run_pass()
++                if (
++                    hub.view.verdict(original.intent.symbol).gate_open
++                    and hub.view.global_verdict().allows_entries
++                ):
++                    break
++            await asyncio.sleep(0.02)
++        yield
++    finally:
++        case.peer_quiet[0], case.peer_emitting[0] = previous_flags
++
++
++async def _observe_recollected_actual_market(
++    actual: system_cases._ActualSettingChain, deadline: int
++) -> None:
++    # RiskEngine invokes this outside admission after the Stale Work has retired.
++    async with _live_actual_manual_canaries(actual, deadline):
++        await actor_cases._observe_market_as_production(actual.original, deadline)
++
++
+ async def _first_decision_return(
+     case: InitialCase,
+     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
+@@ -2303,9 +2347,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
+                             _observe_original_evaluate_fault(timeline=timeline),
+                             _genuine_decision_stale_gates() as gates,
+                             risk_engine.retry_observation(
+-                                partial(
+-                                    actor_cases._observe_market_as_production, original, deadline
+-                                )
++                                partial(_observe_recollected_actual_market, actual, deadline)
+                             ),
+                         ):
+                             (
+diff --git a/tests/unit/service/test_native_paper_market_refresh.py b/tests/unit/service/test_native_paper_market_refresh.py
+index 64a2a7a3d113b5bd865659a0b33f846e0ac336c4..11548932ed85040b704e6d87941f02635f9300f5 100644
+--- a/tests/unit/service/test_native_paper_market_refresh.py
++++ b/tests/unit/service/test_native_paper_market_refresh.py
+@@ -222,13 +222,14 @@ async def _actual_primary(
+         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+         # NativePaperExecution observes through the real Source before first intake.
+         await actor_cases._observe_market_as_production(original, deadline)
+-        with _initial_intake_returned_facts(actual, monkeypatch) as intake_facts:
+-            intake = await original.intake.evaluate(
+-                original.intent,
+-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+-            )
+-            assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+-            assert intake.answer.approval is not None, intake_facts()
++        async with diagnostics._live_actual_manual_canaries(actual, deadline):
++            with _initial_intake_returned_facts(actual, monkeypatch) as intake_facts:
++                intake = await original.intake.evaluate(
++                    original.intent,
++                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
++                )
++                assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
++                assert intake.answer.approval is not None, intake_facts()
+         intake.answer.approval.verify()
+         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
+         assert setting.verdict is SettingsVerdict.READY

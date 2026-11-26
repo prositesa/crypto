@@ -1,0 +1,40 @@
+{
+  "label": "QUAL-P5-REAL-CANARY-8AF284-B",
+  "head": "8af284e31358597e91eb886271cb89da0bec6fd0",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T03:58:32.848370+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 454156,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 87.6,
+      "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}",
+      "files": 2732,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 919.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 84
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

@@ -397,8 +397,8 @@ class JournalRecord(RecordModel):
     """Strict common record data; an exact native kind/model is still required by the owner.
 
     This base has no wire version default. Concrete legacy BrainRecord remains
-    Literal1; only the new terminal record uses Literal2. Capability is a reader
-    compatibility fact, never authentication or rollback approval.
+    Literal1; explicit version2 records use this version-neutral base.
+    Capability is a reader compatibility fact, never authentication or rollback approval.
     """
 
     kind: RecordKind
@@ -993,7 +993,7 @@ class DecisionRecord(BrainRecord):
         )
 
 
-class DecisionRecordV2(BrainRecord):
+class DecisionRecordV2(JournalRecord):
     """Explicit non-LIVE order decision; legacy EARLY records remain predictions."""
 
     v: Literal[2] = 2

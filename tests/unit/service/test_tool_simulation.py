@@ -46,6 +46,7 @@ from trader_domain.clock import NS_PER_MS, ClockOffsetPolicy, ManualClock
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.exec_machine import OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_reservations import empty_ledger, reservation_views
@@ -146,12 +147,15 @@ async def simulation_case(
         assert decision_id is not None
         registered = authorities.for_book(RiskBook.SIMULATION).registered_authorities()
         grant = registered[decision_id]
-        assert world.policy.guard is not None
+        guard = world.policy.guard
+        assert isinstance(
+            guard, GuardFacts
+        )  # entry_case supplies the explicit virtual guard dataclass.
         world = replace(
             world,
             policy=replace(
                 world.policy,
-                guard=world.policy.guard.model_copy(update={"registered_authorities": registered}),
+                guard=replace(guard, registered_authorities=registered),
             ),
         )
         document = plain_object(world.intents[0])
@@ -473,9 +477,12 @@ def test_handled_actual_handoff_timeout_does_not_claim_live_physical_borrowers(
             assert any(isinstance(error, TimeoutError) for error in job.operation_errors)
             assert not job.retired
             assert not job.journal.owner.closed
-        assert job.retired
-        assert job.journal.owner.closed
-        assert any(isinstance(error, TimeoutError) for error in job.operation_errors)
+        # Async context exit mutates the actual owner; re-read its current facts
+        # rather than retaining the pre-close observations narrowed above.
+        closed_job = job
+        assert closed_job.retired
+        assert closed_job.journal.owner.closed
+        assert any(isinstance(error, TimeoutError) for error in closed_job.operation_errors)
 
     asyncio.run(scenario())
 
@@ -567,9 +574,10 @@ def test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadlin
             # The one real REFUSE_503 has been consumed. No further fill, new
             # frame, new stop or request is needed for the recovered read.
             await job.advance_to(clock.now_utc_ns() + NS_PER_MS, deadline_ns=deadline)
-            assert job.protection.cover(trade_id) is cover
-            assert cover.status is ProtectionStatus.VERIFIED
-            assert cover.trade.fill_ids == original_fills
+            recovered = job.protection.cover(trade_id)
+            assert recovered is cover
+            assert recovered.status is ProtectionStatus.VERIFIED
+            assert recovered.trade.fill_ids == original_fills
             assert cover.trade.filled_quantity == original_quantity
             assert cover.trade.first_fill_mono_ns == original_first_fill
             assert cover.deadline_mono_ns == original_deadline

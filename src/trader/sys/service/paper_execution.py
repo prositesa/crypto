@@ -176,6 +176,11 @@ def _task_finished(task: asyncio.Task[object]) -> None:
         task.exception()
 
 
+def _entry_origin_allowed(origin: object) -> bool:
+    """Retain the actual caller-origin boundary without typed-enum exhaustiveness."""
+    return origin in (IntentOrigin.MANUAL, IntentOrigin.AI)
+
+
 class NativePaperExecution:
     """One actual service's actors, admission queue and original MARKET worker.
 
@@ -489,7 +494,7 @@ class NativePaperExecution:
             not self._started
             or type(intent) is not TradeIntent
             or intent.book is not RiskBook.PAPER
-            or intent.origin not in (IntentOrigin.MANUAL, IntentOrigin.AI)
+            or not _entry_origin_allowed(intent.origin)
             or intent.action not in NEW_TRADE_ACTIONS
             or intent.instrument_key not in self._keys
             or type(deadline_ns) is not int

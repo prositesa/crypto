@@ -34,8 +34,7 @@ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.server import ToolServer
 from trader.sys.service.tool_intake import ToolIntake
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.risk_codes import RiskCode
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.tool_wire import ToolReply, decode_reply
@@ -85,7 +84,7 @@ def test_kernel_uid_1000_reaches_tool_live_refusal_and_other_uid_reads_no_payloa
                 await writer.drain()
                 reply = decode_reply(await reply_from(reader))
                 assert reply.execution is not None
-                assert reply.execution.code is RiskCode.LIVE_NOT_AUTHORIZED
+                assert reply.execution.code == "NTC.LIVE_NOT_AUTHORIZED"
                 assert reply.execution.status == "REFUSED"
                 assert backend.calls == 0
             finally:
@@ -109,7 +108,9 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
     async def scenario() -> None:  # noqa: PLR0915 -- One same-parent native PAPER lifetime and its exact original oracles.
         with loopback_rig() as rig, peer.LoopbackStreams() as streams:
             peer.serve_rest(rig)
-            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
+            clock = rig.clock
+            assert isinstance(clock, SystemClock)  # loopback_rig constructs this actual clock.
+            async with input_cases._offloop_actual_core(tmp_path, clock) as (
                 settings,
                 store,
                 _,

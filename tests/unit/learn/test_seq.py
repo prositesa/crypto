@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 D = Decimal
 # The children import the very sources this process imported, whatever is installed.
 _SOURCE_ROOT: Final = str(Path(trader_domain.__file__).resolve().parent.parent)
-KERNEL_GOLDEN: Final = "c4459199686a8cf8f1b276f7462798132a99fc6ee25b2bea42e299a3b57f3d19"
+KERNEL_GOLDEN: Final = "89cbb04e9f7ee3fe27ea1540d40d5906ce7114803d1b87d79e57d8bc9b6d572e"
 
 
 def test_siegmund_literal_design_table_and_zero_drift_limit() -> None:

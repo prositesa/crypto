@@ -1,0 +1,64 @@
+{
+  "config": {
+    "head": "17822381fb92c86bb10d2ea0453a951322882905",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\verified-cp-17822381fb",
+    "context_reference": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+    "label": "DIAG-P5-VERIFIED-CP-178223-NB",
+    "target": "test3",
+    "test_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\verified-checkpoint-coalescing-r1\\adopted-source-association.json",
+    "review_sha256": "68ca6d54b1e217978f190745f2faaad61da34240ed79c405855fbe4d9bfca591",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-VERIFIED-CP-178223\\result.json",
+    "expected_source_changes": [
+      "src/trader/execution/protection.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/execution/test_protection.py"
+    ],
+    "expected_other_tracked_changes": [],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_scope_note": "SameintegratedC04f31 exact2associated178; actualfullPG9febGREEN10B/A0, originalrecorder+unchangedprotectionx86PASS2/28.7s707038 archived. No publicAPI/clock/SQL/deadline/newcapturechange; everychanged/uncertain/emergency/depth0terminalFULL retained. DIAGnotqualification.",
+    "resource_delta": "Actualbeforefc8 native9a5c firstreadlate300376ns atouter_algo_resultduplicatecheckpoint; effects/VERIFIEDnotcaptured, soeligiblepathcodeproofonly. Current_act ephemerallyreports actualcompleted directVERIFIED/full; only_algo_resultskipsimmediateunchangedduplicate; no storedsuccess/authoritymemo. Original5s6s and nativefill4695 bytes held. Actualloadobserver89476 firstSSH0 beforepreparation; no isolatedsavings/cureassumed."
+  },
+  "config_sha256": "4ec1c0b018c69da9014a29ce3470fcf53221d74a8cdc79fbb800a931714d7d95",
+  "head": "17822381fb92c86bb10d2ea0453a951322882905",
+  "label": "DIAG-P5-VERIFIED-CP-178223-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T17:17:06Z",
+    "head": "17822381fb92c86bb10d2ea0453a951322882905",
+    "tree": "3b5037161ab6e90cfe0b3e362140593be48f3989",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2735,
+    "tracked_index_sha256": "8673c7be579fc9f40434936a1e27b9eb8f16a9af49fd96947125f8d8e24008b9"
+  },
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\verified-cp-17822381fb",
+  "source_state": {
+    "utc": "2026-11-26T17:17:01Z",
+    "head": "17822381fb92c86bb10d2ea0453a951322882905",
+    "tree": "3b5037161ab6e90cfe0b3e362140593be48f3989",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2735,
+    "tracked_index_sha256": "8673c7be579fc9f40434936a1e27b9eb8f16a9af49fd96947125f8d8e24008b9"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-VERIFIED-CP-178223-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

@@ -1,0 +1,1823 @@
+"""The brain's journal records: one strict model per kind, and the hash chain that links them (L0).
+
+"What exactly does core write down about the brains, so that a replay rebuilds every table and a
+changed byte is found?" Core owns a hash-chained JSONL journal (brain plan C4, task B7 writes it);
+this module is the vocabulary of its lines and nothing else: it opens no file and reads no clock.
+
+One frozen, strict pydantic model per record kind (``RECORD_MODELS``)::
+
+    (
+        CYCLE_STARTED,
+        CYCLE_SKIPPED,
+        CYCLE_ABORTED,
+    )
+    (
+        AI_CALL,
+        POOL,
+        CANDIDATE,
+        DECISION,
+        PREDICTION,
+    )
+    (
+        OUTCOME_LABEL,
+        SCORE,
+        WEIGHT_SNAPSHOT,
+        CALIBRATION_SNAPSHOT,
+    )
+    PROVIDER_STATE, BRAIN_ADMIN, SECURITY_EVENT, DAY_ANCHOR, CHECKPOINT
+
+Every record carries its ``kind``, the record version ``v`` and ``at_utc_ns`` (the caller's
+injected clock). Ids are checked against their deterministic formulas (``brain_ids``): a record
+whose ``prediction_id`` is not the id of its own cycle, symbol, provider, model and role is
+refused, and so is one whose ``pack_ref`` is not the short form of its ``pack_sha256``. Hashes of
+embedded snapshots are checked against their content. No record holds free text of an answer
+except ``AI_CALL``, which keeps the answer text exactly as the CLI gave it (the discussion room
+shows it); a PREDICTION, POOL, CANDIDATE or DECISION holds structured fields only, so free text
+never reaches a decision (property (g) of task B4). An ABSTAIN is recorded as ABSTAIN with NO
+probabilities and NO side: never as LONG, SHORT or HOLD (property (d)). A sign-in code is never
+recorded, only its length (``BRAIN_ADMIN.code_chars``).
+
+The chain (``chain``): ``record_hash = SHA-256(canonical_json({"prev_hash": p, "record": r}))``
+with ``GENESIS_HASH`` (64 zeros) before the first record, as the Phase 4 records do
+(``prev_hash`` and ``record_hash``). A journal line is the canonical JSON of ``{"prev_hash",
+"record", "record_hash"}``; ``read_entry`` refuses a line that is not exactly what
+``JournalEntry.line`` writes for the record it holds, so ANY changed byte of a line is found at
+that line (``verify_chain`` names the position), and a changed or missing line breaks the link of
+the next one. Daily files are linked by ``DAY_ANCHOR`` (the last hash of the previous day) and
+summed up by ``CHECKPOINT`` (task B7).
+
+Owner document: the brain plan of 2026-10-15, task B4 (``brain_records``), C4 (the hash-chained
+    journal, ingested by Phase 5's first migration keyed by ``record_hash``), C5 (BRAIN_ADMIN
+    before the effect), section 5.3 (the ``brain.*`` verbs), section 6 (determinism, fail
+    closed), tasks B7 (provider book, admin, journal), B8 (cycle, predictions, labels, scores) and
+    B9 (discussion); the Phase 4 plan, task R2 (``prev_hash`` and ``record_hash`` chains);
+    GLOSSARY.md 0.5 (decimal text) and 2.13 (ids).
+Filled in: the early brain (brain plan task B4, 2026-10-15), Stage A.
+
+Pure L0: no I/O, no clock, no randomness.
+"""
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Annotated, Final, Literal, Self
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+
+from trader_domain.brain_calibration import CalibrationSnapshot
+from trader_domain.brain_catalog import (
+    API_KEY_PROVIDERS,
+    PLANS_OF,
+    ProviderId,
+    Role,
+    TermsStatus,
+    VendorPlan,
+)
+from trader_domain.brain_ensemble import (
+    Candidate,
+    DecisionSource,
+    DiscussionOutcome,
+    Diversity,
+    NoDecisionReason,
+    OutcomeKind,
+    PoolResult,
+    Skip,
+    SkipReason,
+    grid_value,
+    pool_edge,
+)
+from trader_domain.brain_ids import (
+    MAX_INT64,
+    SHA256_PATTERN,
+    AccountId,
+    CycleId,
+    DecisionId,
+    EpisodeId,
+    LabelId,
+    ModelId,
+    PackRef,
+    PredictionId,
+    RequestId,
+    Sha256Hex,
+    cycle_id_of,
+    decision_id_of,
+    episode_id_of,
+    label_id_of,
+    pack_ref_of,
+    prediction_id_of,
+    request_id_of,
+)
+from trader_domain.brain_outputs import (
+    AbstainReason,
+    DecisionAction,
+    ForecastPlan,
+    ForecastStatus,
+    ObjectionLevel,
+    PlanSide,
+    RegimeView,
+    Stance,
+    SymbolForecast,
+    Triplet,
+)
+from trader_domain.brain_pack import (
+    MAX_PACK_SYMBOLS,
+    STAT_QUANTUM,
+    MessageText,
+    OutcomeClass,
+    PackSymbol,
+)
+from trader_domain.brain_scoring import CellScore
+from trader_domain.brain_targets import (
+    TARGET_VERSION,
+    BarrierLabel,
+    BarrierOutcome,
+    DirectionLabel,
+    LabelStatus,
+    VoidReason,
+)
+from trader_domain.brain_weights import WeightSnapshot
+from trader_domain.brain_wire import (
+    AccountOperationRequestV1,
+    AccountOperationResultV1,
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    CallPurpose,
+    Count,
+    InvocationMetadataV1,
+    SchemaId,
+    UtcNs,
+    WireCode,
+)
+from trader_domain.canonical_json import (
+    CanonicalJsonError,
+    canonical_bytes,
+    canonical_sha256,
+    loads_strict,
+)
+
+TERMINAL_RECORD_VERSION: Final = 2
+RECORD_VERSION: Final = 1
+"""The ``v`` of every record; a change of a record's shape is a new version."""
+GENESIS_HASH: Final = "0" * 64
+"""The ``prev_hash`` of the first record of a journal (the Phase 4 records use the same)."""
+MAX_LINE_BYTES: Final = 512 * 1024
+"""Engineering bound, no document id: one journal line (an AI_CALL holds at most a 64 KiB answer;
+written as ASCII escapes it stays far below)."""
+MAX_REASON_CODES: Final = 8
+"""Engineering bound, no document id: reason codes of one skipped cycle or symbol."""
+MAX_ROUND: Final = 3
+"""``brain_ids``: round 0 is the cycle's forecast; 1 and 2 the advisors; 3 the moderator."""
+MAX_ATTEMPT: Final = 1
+"""Brain plan C24: attempt 0 is the call, 1 its single repair."""
+MAX_UID: Final = 2**32 - 1
+"""Linux: a uid is an unsigned 32-bit number (the peer of brain.sock, SO_PEERCRED)."""
+CODE_MIN_CHARS: Final = 8
+CODE_MAX_CHARS: Final = 2048
+"""Brain plan task B6: a pasted sign-in code is 8 to 2048 characters (only its length is kept)."""
+_ENTRY_KEYS: Final = frozenset({"prev_hash", "record", "record_hash"})
+_REASON_CODE: Final = r"^[A-Z]{2,8}\.[A-Z][A-Z0-9_]{1,63}$"
+_DEVICE_ID: Final = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+_SUBJECT: Final = re.compile(r"^(prd|dec)_[0-9A-HJKMNP-TV-Z]{26}$")
+_SHA256: Final = re.compile(SHA256_PATTERN)
+_DIRECTIONAL: Final = frozenset({PlanSide.LONG, PlanSide.SHORT})
+_VOTING_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.FINAL})
+_FORECAST_ROLES: Final = frozenset({Role.FORECASTER, Role.SCREENER})
+_DISCUSSION_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO, Role.FINAL})
+
+
+# --- vocabularies -------------------------------------------------------------------------------
+
+
+class RecordKind(StrEnum):
+    """The kinds of journal record (brain plan task B4)."""
+
+    CYCLE_STARTED = "CYCLE_STARTED"
+    CYCLE_SKIPPED = "CYCLE_SKIPPED"
+    CYCLE_ABORTED = "CYCLE_ABORTED"
+    AI_CALL = "AI_CALL"
+    POOL = "POOL"
+    CANDIDATE = "CANDIDATE"
+    DECISION = "DECISION"
+    PREDICTION = "PREDICTION"
+    OUTCOME_LABEL = "OUTCOME_LABEL"
+    SCORE = "SCORE"
+    WEIGHT_SNAPSHOT = "WEIGHT_SNAPSHOT"
+    CALIBRATION_SNAPSHOT = "CALIBRATION_SNAPSHOT"
+    PROVIDER_STATE = "PROVIDER_STATE"
+    BRAIN_ADMIN = "BRAIN_ADMIN"
+    SECURITY_EVENT = "SECURITY_EVENT"
+    DAY_ANCHOR = "DAY_ANCHOR"
+    CHECKPOINT = "CHECKPOINT"
+    AI_DISPATCH = "AI_DISPATCH"
+    CYCLE_FINISHED = "CYCLE_FINISHED"
+    AI_INVOCATION = "AI_INVOCATION"
+    ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
+
+
+class AbortReason(StrEnum):
+    """Why an open cycle ended without its records (task B8: a restart is CRASH)."""
+
+    CRASH = "CRASH"
+    SHUTDOWN = "SHUTDOWN"
+    JOURNAL_BROKEN = "JOURNAL_BROKEN"
+
+
+class CheckStatus(StrEnum):
+    """What core's check of an answer gave: PARSED, ABSTAIN (with a reason), or NOT_CHECKED (the
+    call gave no answer, or it was a PROBE)."""
+
+    PARSED = "PARSED"
+    ABSTAIN = "ABSTAIN"
+    NOT_CHECKED = "NOT_CHECKED"
+
+
+class GateVerdict(StrEnum):
+    """The candidate gate's verdict on one pooled symbol."""
+
+    CANDIDATE = "CANDIDATE"
+    SKIP = "SKIP"
+
+
+class DecisionMode(StrEnum):
+    """EARLY: a hypothetical decision of the early brain, scored and never sent (task B9)."""
+
+    EARLY = "EARLY"
+
+
+class LabelKind(StrEnum):
+    """A direction label (a forecast's class) or a barrier label (a plan's barriers)."""
+
+    DIRECTION = "DIRECTION"
+    BARRIER = "BARRIER"
+
+
+class ProviderBookState(StrEnum):
+    """The per-account states of core's provider book (task B7)."""
+
+    NEW = "NEW"
+    CHECKING = "CHECKING"
+    OK = "OK"
+    OK_WARN = "OK_WARN"
+    QUOTA = "QUOTA"
+    SIGN_IN_NEEDED = "SIGN_IN_NEEDED"
+    SIGNING_IN = "SIGNING_IN"
+    ERROR = "ERROR"
+    DISABLED = "DISABLED"
+    NOT_INSTALLED = "NOT_INSTALLED"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class DisabledReason(StrEnum):
+    """Why a provider or account is DISABLED (task B7)."""
+
+    USER = "USER"
+    POLICY = "POLICY"
+    BLOCKED = "BLOCKED"
+    LOCKDOWN = "LOCKDOWN"
+    VERSION = "VERSION"
+    AUTH_METHOD = "AUTH_METHOD"
+    TERMS = "TERMS"
+
+
+class AdminVerb(StrEnum):
+    """The ``brain.*`` write verbs of core.sock (brain plan section 5.3). Nothing else."""
+
+    PROVIDER_ENABLE = "brain.provider.enable"
+    PROVIDER_DISABLE = "brain.provider.disable"
+    ACCOUNT_ADD = "brain.account.add"
+    SIGNIN_START = "brain.signin.start"
+    SIGNIN_CODE = "brain.signin.code"
+    SIGNIN_CANCEL = "brain.signin.cancel"
+    ACCOUNT_ACTIVATE = "brain.account.activate"
+    ACCOUNT_SIGNOUT = "brain.account.signout"
+    ACCOUNT_REMOVE = "brain.account.remove"
+    TEST = "brain.test"
+    ROLES_SET = "brain.roles.set"
+    CYCLE_SET = "brain.cycle.set"
+    CLI_ACTIVATE = "brain.cli.activate"
+
+
+class SwitchReason(StrEnum):
+    """Why the user switched a provider's active account (task B7, C13)."""
+
+    BLOCKED = "BLOCKED"
+    SIGNED_OUT = "SIGNED_OUT"
+    PLAN_CHANGE = "PLAN_CHANGE"
+    REPLACED = "REPLACED"
+    OTHER = "OTHER"
+
+
+class SecurityEventKind(StrEnum):
+    """The security events of the brain (sections 3.1, 5.2, 5.3; tasks B6, B7)."""
+
+    PEER_REFUSED = "PEER_REFUSED"
+    UNSOLICITED_RESULT = "UNSOLICITED_RESULT"
+    FRAME_REFUSED = "FRAME_REFUSED"
+    FRAME_RATE_EXCEEDED = "FRAME_RATE_EXCEEDED"
+    SECRET_IN_PROMPT = "SECRET_IN_PROMPT"  # noqa: S105 - an event name, not a secret
+    LOCKDOWN_VIOLATION = "LOCKDOWN_VIOLATION"
+    SIGNIN_URL_REFUSED = "SIGNIN_URL_REFUSED"
+    PASSWORD_PROMPT_REFUSED = "PASSWORD_PROMPT_REFUSED"  # noqa: S105 - an event name
+    UNEXPECTED_PROMPT = "UNEXPECTED_PROMPT"
+    JOURNAL_BROKEN = "JOURNAL_BROKEN"
+
+
+# --- field types --------------------------------------------------------------------------------
+
+
+def _on_grid(value: Decimal) -> Decimal:
+    if value != value.quantize(STAT_QUANTUM):
+        raise ValueError("a share or probability has at most 9 decimal places")
+    return value
+
+
+def _unit(value: Decimal) -> Decimal:
+    if not 0 <= value <= 1:
+        raise ValueError("a share or probability is in 0..1")
+    return value
+
+
+GridDecimal = Annotated[Decimal, Field(allow_inf_nan=False), AfterValidator(_on_grid)]
+"""A statistic on the 1E-9 grid (brain plan section 6)."""
+Share = Annotated[GridDecimal, AfterValidator(_unit)]
+"""A probability or a share: 0..1 on the 1E-9 grid."""
+Triple = tuple[Share, Share, Share]
+"""Up, flat and down."""
+ExchMs = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+ReasonCode = Annotated[StrictStr, Field(pattern=_REASON_CODE)]
+"""A ``DOMAIN.CODE`` reason (``NTC.STALE_MARKET_DATA``, ``PROV.DISABLED``)."""
+DeviceId = Annotated[StrictStr, Field(pattern=_DEVICE_ID)]
+HorizonS = Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+RoundNo = Annotated[StrictInt, Field(ge=0, le=MAX_ROUND)]
+AttemptNo = Annotated[StrictInt, Field(ge=0, le=MAX_ATTEMPT)]
+
+
+def _sums_to_one(values: Sequence[Decimal], what: str) -> None:
+    if sum(values, Decimal(0)) != 1:
+        raise ValueError(f"{what} sum to 1")
+
+
+def _sorted_unique(values: Sequence[str], what: str) -> None:
+    if list(values) != sorted(set(values)):
+        raise ValueError(f"{what} are unique and sorted")
+
+
+# --- the record base ----------------------------------------------------------------------------
+
+
+class RecordModel(BaseModel):
+    """Base of every record and record part: frozen, strict, no unknown field, no float."""
+
+    model_config = ConfigDict(
+        frozen=True,
+        extra="forbid",
+        strict=True,
+        allow_inf_nan=False,
+        hide_input_in_errors=True,
+    )
+
+
+class JournalRecord(RecordModel):
+    """Strict common record data; an exact native kind/model is still required by the owner.
+
+    This base has no wire version default. Concrete legacy BrainRecord remains
+    Literal1; only the new terminal record uses Literal2. Capability is a reader
+    compatibility fact, never authentication or rollback approval.
+    """
+
+    kind: RecordKind
+    at_utc_ns: UtcNs
+    v: StrictInt
+
+    def body(self) -> dict[str, object]:
+        """The record as canonical-JSON-ready data (what the chain hashes)."""
+        return self.model_dump(mode="python")
+
+
+class BrainRecord(JournalRecord):
+    """The unchanged version1 envelope of all18 accepted legacy concrete kinds."""
+
+    v: Literal[1] = RECORD_VERSION
+
+
+# --- cycles -------------------------------------------------------------------------------------
+
+
+class CycleStartedRecord(BrainRecord):
+    """A cycle started: its boundary, its pack and the brains asked to forecast."""
+
+    kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    providers: Annotated[tuple[ProviderId, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.cycle_id != cycle_id_of(self.boundary_exch_ms):
+            raise ValueError("cycle_id is not the id of the boundary")
+        if self.pack_ref != pack_ref_of(self.pack_sha256):
+            raise ValueError("pack_ref is not the short reference of pack_sha256")
+        _sorted_unique(self.symbols, "symbols")
+        _sorted_unique([provider.value for provider in self.providers], "providers")
+        if any(provider in API_KEY_PROVIDERS for provider in self.providers):
+            raise ValueError("a reserved API-key adapter never forecasts")
+        return self
+
+
+class CycleStartedRecordV2(JournalRecord):
+    """Version2 original pool policy; release readers need exact revision3.
+
+    Weight/calibration contents are already durable snapshot records. Selection
+    uses only this START's immutable journal prefix, never later RAM/settings.
+    Historical v1 cycles have no recoverable horizon policy and stay HOLD.
+    """
+
+    kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
+    v: Literal[2] = 2
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    symbols: Annotated[tuple[PackSymbol, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
+    providers: Annotated[tuple[ProviderId, ...], Field(min_length=1)]
+    horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1, max_length=2)]
+    pool_min_ok: Annotated[StrictInt, Field(ge=1, le=9)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("cycle policy requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse v1's native scope/member/pack validators without changing them.
+        CycleStartedRecord.model_validate(
+            {name: getattr(self, name) for name in CycleStartedRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if tuple(sorted(set(self.horizons_s))) != self.horizons_s or any(
+            h not in (3600, 14400) for h in self.horizons_s
+        ):
+            raise ValueError("pool horizons are a sorted unique subset of native forecast v1")
+        return self
+
+
+class CycleSkippedRecord(BrainRecord):
+    """A symbol (or, ``symbol`` None, the whole cycle) skipped before any call, and why."""
+
+    kind: Literal[RecordKind.CYCLE_SKIPPED] = RecordKind.CYCLE_SKIPPED
+    cycle_id: CycleId
+    boundary_exch_ms: ExchMs
+    symbol: PackSymbol | None
+    reason_codes: Annotated[
+        tuple[ReasonCode, ...], Field(min_length=1, max_length=MAX_REASON_CODES)
+    ]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.cycle_id != cycle_id_of(self.boundary_exch_ms):
+            raise ValueError("cycle_id is not the id of the boundary")
+        _sorted_unique(self.reason_codes, "reason_codes")
+        return self
+
+
+class CycleAbortedRecord(BrainRecord):
+    """An open cycle that ended without its records (a restart is CRASH)."""
+
+    kind: Literal[RecordKind.CYCLE_ABORTED] = RecordKind.CYCLE_ABORTED
+    cycle_id: CycleId
+    reason: AbortReason
+
+
+class CycleFinishState(StrEnum):
+    COMPLETE = "COMPLETE"
+    INCOMPLETE = "INCOMPLETE"
+
+
+class CycleRequestState(StrEnum):
+    RESULT_RECORDED = "RESULT_RECORDED"
+    LOCAL_REFUSAL = "LOCAL_REFUSAL"
+    DELIVERY_UNKNOWN = "DELIVERY_UNKNOWN"
+
+
+class CycleRequestFinish(RecordModel):
+    """Actual Core outcome metadata; LOCAL_REFUSAL is never a vendor ABSTAIN."""
+
+    provider_id: ProviderId
+    request_id: RequestId
+    attempt: AttemptNo
+    state: CycleRequestState
+    result_record_hash: Sha256Hex | None
+    reason_code: ReasonCode | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.provider_id in API_KEY_PROVIDERS:
+            raise ValueError("a reserved API adapter cannot forecast")
+        if (self.state is CycleRequestState.RESULT_RECORDED) != (
+            self.result_record_hash is not None
+        ):
+            raise ValueError("only an actual result names its durable record hash")
+        if self.state is not CycleRequestState.RESULT_RECORDED and self.reason_code is None:
+            raise ValueError("a missing result has an explicit Core reason")
+        return self
+
+
+class CycleFinishedRecord(JournalRecord):
+    """Version2 terminal orchestration metadata, not provider/risk/readiness authority.
+
+    INCOMPLETE preserves uncertainty; it never claims a delivery, forecast or
+    reconciliation. The producer/replay owner verifies referenced START/AI_CALL/
+    PREDICTION rows against the actual journal before publishing derived state.
+    Older version1 readers reject UNKNOWN_KIND; rollback needs release-owner
+    capability support. No old concrete record is upgraded to version2.
+    """
+
+    kind: Literal[RecordKind.CYCLE_FINISHED] = RecordKind.CYCLE_FINISHED
+    v: Literal[2] = 2
+    cycle_id: CycleId
+    started_record_hash: Sha256Hex
+    pack_sha256: Sha256Hex
+    state: CycleFinishState
+    requests: Annotated[tuple[CycleRequestFinish, ...], Field(max_length=18)]
+    prediction_ids: Annotated[tuple[PredictionId, ...], Field(max_length=72)]
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("terminal record requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([row.request_id for row in self.requests], "terminal requests")
+        _sorted_unique(self.prediction_ids, "terminal prediction ids")
+        if self.state is CycleFinishState.COMPLETE and (
+            not self.requests
+            or any(row.state is CycleRequestState.DELIVERY_UNKNOWN for row in self.requests)
+        ):
+            raise ValueError("complete requires known request outcomes")
+        first_attempts = {row.provider_id for row in self.requests if row.attempt == 0}
+        for row in self.requests:
+            if row.attempt and row.provider_id not in first_attempts:
+                raise ValueError("a repair cannot omit its original attempt")
+            if row.request_id != request_id_of(
+                self.cycle_id, Role.FORECASTER, row.provider_id, row.attempt
+            ):
+                raise ValueError("terminal request is not this cycle/provider/attempt")
+        return self
+
+
+# --- calls --------------------------------------------------------------------------------------
+
+
+class AiDispatchRecord(BrainRecord):
+    """Core fsyncs this debit BEFORE sending a v1 request; no prompt/credential bytes.
+
+    A dispatch may have executed when delivery is uncertain. Replay never refunds
+    it or fabricates a completed answer. v1 AI_CALL records and wire stay exact;
+    worker req2 cannot be represented by this record and must be refused.
+    """
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Role
+    purpose: CallPurpose
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex | None
+    pack_ref: PackRef | None
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex | None
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        in_episode = self.role in _DISCUSSION_ROLES
+        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+            raise ValueError("dispatch episode scope differs")
+        if (
+            self.episode_id is not None
+            and self.symbol is not None
+            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
+        ):
+            raise ValueError("dispatch episode differs")
+        if (self.round_no != 0) != in_episode:
+            raise ValueError("dispatch round differs")
+        scope = self.cycle_id if self.episode_id is None else self.episode_id
+        if self.request_id != request_id_of(
+            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
+        ):
+            raise ValueError("dispatch v1 request differs")
+        decision = self.purpose is CallPurpose.DECISION
+        if decision != (self.pack_sha256 is not None) or decision != (
+            self.charter_sha256 is not None
+        ):
+            raise ValueError("decision needs pack and actual charter binding")
+        if (self.pack_sha256 is None) != (self.pack_ref is None) or (
+            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
+        ):
+            raise ValueError("dispatch pack differs")
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("dispatch deadline elapsed")
+        return self
+
+
+class AiInvocationRecord(JournalRecord):
+    """P6 invocation context fsynced after its unchanged budget debit, before send.
+
+    New kind/version2 leaves every historical record's bytes and meaning intact.
+    Only metadata/digests are persisted; prompts and schema bytes stay on wire.
+    The producer verifies the referenced native debit and lifecycle entries.
+    """
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[2] = TERMINAL_RECORD_VERSION
+    request_id: RequestId
+    context: InvocationMetadataV1
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("native invocation record version2 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
+        return self
+
+
+class AiCallRecord(BrainRecord):
+    """One call to one brain: the request's facts, the runner's result and core's check of it.
+
+    The prompt itself is not kept, only its digest (``prompt_sha256``); the answer is kept as the
+    CLI gave it (``result.output_json``).
+    """
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    role: Role
+    purpose: CallPurpose
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex | None
+    pack_ref: PackRef | None
+    prompt_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+    result: BrainCallResult
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.result.request_id != self.request_id:
+            raise ValueError("the result belongs to another request")
+        self._scope_holds()
+        if (self.purpose is CallPurpose.DECISION) != (self.pack_sha256 is not None):
+            raise ValueError("a DECISION call names its pack; a PROBE call has none")
+        if (self.pack_sha256 is None) != (self.pack_ref is None) or (
+            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
+        ):
+            raise ValueError("pack_ref is the short reference of pack_sha256")
+        self._check_holds()
+        return self
+
+    def _scope_holds(self) -> None:
+        in_episode = self.role in _DISCUSSION_ROLES
+        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+            raise ValueError("a discussion call names its episode and symbol; a forecast none")
+        if self.episode_id is not None and self.symbol is not None:
+            if self.episode_id != episode_id_of(self.cycle_id, self.symbol):
+                raise ValueError("episode_id is not the id of the cycle and symbol")
+            if self.round_no == 0:
+                raise ValueError("a discussion call is in round 1, 2 or 3")
+        elif self.round_no != 0:
+            raise ValueError("a forecast call is round 0")
+        scope = self.episode_id if self.episode_id is not None else self.cycle_id
+        expected = request_id_of(
+            scope, self.role, self.result.provider_id, self.attempt, round_no=self.round_no
+        )
+        if self.request_id != expected:
+            raise ValueError("request_id is not the id of its scope, role, provider and attempt")
+
+    def _check_holds(self) -> None:
+        answered = self.result.outcome is CallOutcome.OK and self.purpose is CallPurpose.DECISION
+        if (self.check is CheckStatus.NOT_CHECKED) == answered:
+            raise ValueError("an answer of a DECISION call is checked; nothing else is")
+        if self.check is CheckStatus.ABSTAIN:
+            if self.check_reason is None:
+                raise ValueError("a check that abstains names its reason")
+        elif self.check_reason is not None or self.check_message is not None:
+            raise ValueError("only a check that abstains has a reason and a message")
+
+
+# --- the pool, the gate and the decision ----------------------------------------------------------
+
+
+class PoolMemberView(RecordModel):
+    """One provider of a pool as recorded (``PoolResult.view``)."""
+
+    provider: ProviderId
+    models: Annotated[tuple[ModelId, ...], Field(min_length=1)]
+    accounts: Annotated[tuple[AccountId, ...], Field(min_length=1)]
+    weight: Share
+    probs: Triple
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique(self.models, "models")
+        _sorted_unique(self.accounts, "accounts")
+        _sums_to_one(self.probs, "probs")
+        return self
+
+
+class PoolView(RecordModel):
+    """A pool as recorded: exactly the canonical view of ``brain_ensemble.PoolResult``."""
+
+    schema_id: Literal["brain.pool.v1"]
+    pack_ref: PackRef
+    symbol: PackSymbol
+    horizon_s: HorizonS
+    w_clim: Annotated[Decimal, Field(allow_inf_nan=False, ge=0, le=1)]
+    clim: Triple
+    members: tuple[PoolMemberView, ...]
+    unweighted: Share
+    clim_share: Share
+    probs: Triple
+    ok_voters: Annotated[StrictInt, Field(ge=0)]
+    quorum_met: StrictBool
+    diversity: Diversity
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([member.provider.value for member in self.members], "members")
+        _sums_to_one(self.clim, "clim")
+        _sums_to_one(self.probs, "probs")
+        _sums_to_one([*(member.weight for member in self.members), self.unweighted], "weights")
+        if self.ok_voters != len(self.members):
+            raise ValueError("ok_voters counts the members")
+        return self
+
+
+class PoolRecord(BrainRecord):
+    """The pool of one (cycle, symbol, horizon) and its hash."""
+
+    kind: Literal[RecordKind.POOL] = RecordKind.POOL
+    cycle_id: CycleId
+    pool: PoolView
+    pool_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _hashed(self) -> Self:
+        if canonical_sha256(self.pool.model_dump(mode="python")) != self.pool_sha256:
+            raise ValueError("pool_sha256 is not the hash of the pool")
+        return self
+
+    @classmethod
+    def of(cls, result: PoolResult, *, cycle_id: str, at_utc_ns: int) -> Self:
+        """The record of ``result``.
+
+        Raises:
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        view = PoolView.model_validate_json(canonical_bytes(result.view()))
+        return cls(at_utc_ns=at_utc_ns, cycle_id=cycle_id, pool=view, pool_sha256=result.sha256())
+
+
+class CandidateRecord(BrainRecord):
+    """The candidate gate's verdict on one pooled symbol (the edge is beyond climatology)."""
+
+    kind: Literal[RecordKind.CANDIDATE] = RecordKind.CANDIDATE
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    pack_ref: PackRef
+    symbol: PackSymbol
+    horizon_s: HorizonS
+    pool_sha256: Sha256Hex
+    verdict: GateVerdict
+    skip_reason: SkipReason | None
+    side: PlanSide | None
+    edge: Annotated[GridDecimal, Field(ge=-2, le=2)]
+    diversity: Diversity
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        chosen = self.verdict is GateVerdict.CANDIDATE
+        if chosen != (self.episode_id is not None) or chosen != (self.skip_reason is None):
+            raise ValueError("a CANDIDATE has an episode and no skip reason; a SKIP the reverse")
+        if chosen and self.side not in _DIRECTIONAL:
+            raise ValueError("a CANDIDATE has the side LONG or SHORT")
+        if not chosen and self.side is not None:
+            raise ValueError("a SKIP has no side")
+        if self.episode_id is not None and self.episode_id != episode_id_of(
+            self.cycle_id, self.symbol
+        ):
+            raise ValueError("episode_id is not the id of the cycle and symbol")
+        return self
+
+    @classmethod
+    def of(
+        cls, result: PoolResult, verdict: Candidate | Skip, *, cycle_id: str, at_utc_ns: int
+    ) -> Self:
+        """The record of the gate's ``verdict`` on ``result``.
+
+        Raises:
+            ValueError: the candidate is about another pool.
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        subject = result.subject
+        if isinstance(verdict, Candidate) and verdict.pool_sha256 != result.sha256():
+            raise ValueError("the candidate belongs to another pool")
+        chosen = isinstance(verdict, Candidate)
+        return cls(
+            at_utc_ns=at_utc_ns,
+            cycle_id=cycle_id,
+            episode_id=episode_id_of(cycle_id, subject.symbol) if chosen else None,
+            pack_ref=subject.pack_ref,
+            symbol=subject.symbol,
+            horizon_s=subject.horizon_s,
+            pool_sha256=result.sha256(),
+            verdict=GateVerdict.CANDIDATE if chosen else GateVerdict.SKIP,
+            skip_reason=verdict.reason if isinstance(verdict, Skip) else None,
+            side=verdict.side if isinstance(verdict, Candidate) else None,
+            edge=grid_value(pool_edge(result)),
+            diversity=result.diversity,
+        )
+
+
+class VoteView(RecordModel):
+    """One counted answer of a discussion as recorded: structured fields only."""
+
+    role: Role
+    provider: ProviderId
+    account_id: AccountId
+    request_id: RequestId
+    stance: Stance | None
+    objection_level: ObjectionLevel | None
+    structured_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        advisor = self.role is not Role.FINAL
+        if advisor != (self.stance is not None) or advisor != (self.objection_level is not None):
+            raise ValueError("an advisor's vote has a stance and an objection level; FINAL none")
+        if self.stance is Stance.ABSTAIN:
+            raise ValueError("an ABSTAIN is absent, never a recorded vote")
+        if self.role not in _VOTING_ROLES:
+            raise ValueError("a vote is a BULL, BEAR, RISK or FINAL answer")
+        return self
+
+
+class OutcomeView(RecordModel):
+    """A discussion's outcome as recorded: exactly ``DiscussionOutcome.view``."""
+
+    pack_ref: PackRef
+    symbol: PackSymbol
+    kind: OutcomeKind
+    action: DecisionAction | None
+    source: DecisionSource | None
+    reason: NoDecisionReason | None
+    final: VoteView | None
+    votes: tuple[VoteView, ...]
+    blocking: tuple[RequestId, ...]
+    relieved_by: RequestId | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        decided = self.kind is OutcomeKind.DECIDED
+        filled = (self.action, self.source, self.final)
+        if decided != all(item is not None for item in filled) or decided == (
+            self.reason is not None
+        ):
+            raise ValueError(
+                "DECIDED has an action, a source and a FINAL vote; NO_DECISION a reason"
+            )
+        if not decided and (self.votes or self.blocking or self.relieved_by is not None):
+            raise ValueError("NO_DECISION records no vote and no veto")
+        if self.final is not None and self.final.role is not Role.FINAL:
+            raise ValueError("the final vote is the FINAL answer")
+        if any(vote.role is Role.FINAL for vote in self.votes):
+            raise ValueError("the votes are the advisors' answers")
+        vetoed = bool(self.blocking) and self.relieved_by is None
+        if decided and vetoed != (self.source is DecisionSource.SYSTEM):
+            raise ValueError("a standing BLOCKING objection, and only it, is the SYSTEM's NO_TRADE")
+        if self.source is DecisionSource.SYSTEM and self.action is not DecisionAction.NO_TRADE:
+            raise ValueError("the risk veto gives NO_TRADE")
+        return self
+
+
+class DecisionRecord(BrainRecord):
+    """The outcome of one discussion (mode EARLY: a hypothetical decision, scored, never sent)."""
+
+    kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
+    decision_id: DecisionId
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    mode: DecisionMode
+    outcome: OutcomeView
+    outcome_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.episode_id != episode_id_of(self.cycle_id, self.outcome.symbol):
+            raise ValueError("episode_id is not the id of the cycle and symbol")
+        if self.decision_id != decision_id_of(self.episode_id):
+            raise ValueError("decision_id is not the id of the episode")
+        if canonical_sha256(self.outcome.model_dump(mode="python")) != self.outcome_sha256:
+            raise ValueError("outcome_sha256 is not the hash of the outcome")
+        return self
+
+    @classmethod
+    def of(
+        cls,
+        outcome: DiscussionOutcome,
+        *,
+        cycle_id: str,
+        at_utc_ns: int,
+        mode: DecisionMode = DecisionMode.EARLY,
+    ) -> Self:
+        """The record of ``outcome`` in cycle ``cycle_id``.
+
+        Raises:
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        episode = episode_id_of(cycle_id, outcome.symbol)
+        return cls(
+            at_utc_ns=at_utc_ns,
+            decision_id=decision_id_of(episode),
+            episode_id=episode,
+            cycle_id=cycle_id,
+            mode=mode,
+            outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),
+            outcome_sha256=outcome.sha256(),
+        )
+
+
+class DecisionRecordV2(BrainRecord):
+    """Explicit non-LIVE order decision; legacy EARLY records remain predictions."""
+
+    v: Literal[2] = 2
+    kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
+    decision_id: DecisionId
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    book: Literal["PAPER", "SIMULATION"]
+    outcome: OutcomeView
+    outcome_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.episode_id != episode_id_of(self.cycle_id, self.outcome.symbol):
+            raise ValueError("episode differs from cycle and symbol")
+        if self.decision_id != decision_id_of(self.episode_id):
+            raise ValueError("decision differs from episode")
+        if canonical_sha256(self.outcome.model_dump(mode="python")) != self.outcome_sha256:
+            raise ValueError("outcome digest differs")
+        return self
+
+    @classmethod
+    def of(
+        cls,
+        outcome: DiscussionOutcome,
+        *,
+        cycle_id: str,
+        at_utc_ns: int,
+        book: Literal["PAPER", "SIMULATION"],
+    ) -> Self:
+        episode = episode_id_of(cycle_id, outcome.symbol)
+        return cls(
+            at_utc_ns=at_utc_ns,
+            decision_id=decision_id_of(episode),
+            episode_id=episode,
+            cycle_id=cycle_id,
+            book=book,
+            outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),
+            outcome_sha256=outcome.sha256(),
+        )
+
+
+# --- predictions and labels -------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ForecastCall:
+    """The facts of one forecast call that every PREDICTION of its answer carries."""
+
+    cycle_id: str
+    request_id: str
+    provider: ProviderId
+    account_id: str
+    model_id: str
+    role: Role
+    pack_ref: str
+    as_of_exch_ms: int
+    receipt_exch_ms: int
+
+
+class PredictionRecord(BrainRecord):
+    """One forecast row of one brain, structured fields only (task B8 labels and scores it).
+
+    An ABSTAIN row has NO probabilities, confidence, regime or plan: it is never a direction.
+    """
+
+    kind: Literal[RecordKind.PREDICTION] = RecordKind.PREDICTION
+    prediction_id: PredictionId
+    cycle_id: CycleId
+    request_id: RequestId
+    symbol: PackSymbol
+    provider: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Role
+    pack_ref: PackRef
+    as_of_exch_ms: ExchMs
+    receipt_exch_ms: ExchMs
+    status: ForecastStatus
+    abstain_reason: AbstainReason
+    h1: Triplet | None
+    h4: Triplet | None
+    confidence_pct: Annotated[StrictInt, Field(ge=0, le=100)] | None
+    regime_view: RegimeView | None
+    plan: ForecastPlan | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.role not in _FORECAST_ROLES:
+            raise ValueError("a prediction is a FORECASTER or SCREENER row")
+        expected = prediction_id_of(
+            self.cycle_id, self.symbol, self.provider, self.model_id, self.role
+        )
+        if self.prediction_id != expected:
+            raise ValueError("prediction_id is not the id of its cycle, symbol, provider and role")
+        requests = {
+            request_id_of(self.cycle_id, self.role, self.provider, attempt)
+            for attempt in range(MAX_ATTEMPT + 1)
+        }
+        if self.request_id not in requests:
+            raise ValueError("request_id is not a forecast call of this provider in this cycle")
+        if self.receipt_exch_ms < self.as_of_exch_ms:
+            raise ValueError("the answer was received before the pack's as_of")
+        forecast = self.status is ForecastStatus.FORECAST
+        given = [part is not None for part in (self.h1, self.h4, self.confidence_pct)]
+        given += [self.regime_view is not None, self.plan is not None]
+        if given != [forecast] * len(given):
+            raise ValueError("a FORECAST row has all its parts; an ABSTAIN row none of them")
+        if forecast == (self.abstain_reason is not AbstainReason.NONE):
+            raise ValueError("an ABSTAIN row names its reason; a FORECAST row has NONE")
+        return self
+
+    @classmethod
+    def of_row(cls, row: SymbolForecast, call: ForecastCall, *, at_utc_ns: int) -> Self:
+        """The record of one parsed forecast row (its free text is not kept).
+
+        Raises:
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        forecast = row.status is ForecastStatus.FORECAST
+        return cls(
+            at_utc_ns=at_utc_ns,
+            prediction_id=prediction_id_of(
+                call.cycle_id, row.symbol, call.provider, call.model_id, call.role
+            ),
+            cycle_id=call.cycle_id,
+            request_id=call.request_id,
+            symbol=row.symbol,
+            provider=call.provider,
+            account_id=call.account_id,
+            model_id=call.model_id,
+            role=call.role,
+            pack_ref=call.pack_ref,
+            as_of_exch_ms=call.as_of_exch_ms,
+            receipt_exch_ms=call.receipt_exch_ms,
+            status=row.status,
+            abstain_reason=row.abstain_reason,
+            h1=row.h1 if forecast else None,
+            h4=row.h4 if forecast else None,
+            confidence_pct=row.confidence_pct if forecast else None,
+            regime_view=row.regime_view if forecast else None,
+            plan=row.plan if forecast else None,
+        )
+
+
+class DirectionPart(RecordModel):
+    """The direction label's facts (``brain_targets.DirectionLabel``)."""
+
+    outcome: OutcomeClass | None
+    log_return: GridDecimal | None
+    p_ref: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None
+    p_end: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None
+    ref_open_ms: ExchMs
+    end_ms: ExchMs
+
+    @model_validator(mode="after")
+    def _together(self) -> Self:
+        given = [self.outcome, self.log_return, self.p_ref, self.p_end]
+        if any(item is None for item in given) and any(item is not None for item in given):
+            raise ValueError("outcome, log_return, p_ref and p_end come together")
+        return self
+
+
+class BarrierPart(RecordModel):
+    """The barrier label's facts (``brain_targets.BarrierLabel``)."""
+
+    outcome: BarrierOutcome | None
+    scored_as: BarrierOutcome | None
+    ambiguous: StrictBool
+    fill_open_ms: ExchMs | None
+    fill_price: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None
+    exit_open_ms: ExchMs | None
+    r_multiple: GridDecimal | None
+    mfe_r: GridDecimal | None
+    mae_r: GridDecimal | None
+
+    @model_validator(mode="after")
+    def _together(self) -> Self:
+        if (self.outcome is None) != (self.scored_as is None):
+            raise ValueError("outcome and scored_as come together")
+        if self.ambiguous != (self.outcome is BarrierOutcome.AMBIGUOUS):
+            raise ValueError("ambiguous is true exactly for an AMBIGUOUS outcome")
+        if self.outcome is BarrierOutcome.AMBIGUOUS and self.scored_as is not (
+            BarrierOutcome.STOP_FIRST
+        ):
+            raise ValueError("an AMBIGUOUS outcome is scored as STOP_FIRST")
+        return self
+
+
+class OutcomeLabelRecord(BrainRecord):
+    """The final label of a prediction or a decision at one horizon (never PENDING)."""
+
+    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
+    label_id: LabelId
+    subject_id: StrictStr
+    horizon_s: HorizonS
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    label_kind: LabelKind
+    status: LabelStatus
+    void_reason: VoidReason | None
+    ready_ms: ExchMs
+    direction: DirectionPart | None
+    barrier: BarrierPart | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if _SUBJECT.fullmatch(self.subject_id) is None:
+            raise ValueError("subject_id is a prd_ or dec_ id")
+        if self.label_id != label_id_of(self.subject_id, self.horizon_s, self.target_version):
+            raise ValueError("label_id is not the id of its subject, horizon and target version")
+        if self.status is LabelStatus.PENDING:
+            raise ValueError("a PENDING label is never recorded (labels are never partial)")
+        if (self.status is LabelStatus.VOID) != (self.void_reason is not None):
+            raise ValueError("a VOID label, and only it, names its reason")
+        direction = self.label_kind is LabelKind.DIRECTION
+        if direction != (self.direction is not None) or direction == (self.barrier is not None):
+            raise ValueError("a label carries the part of its kind and only it")
+        part = self.direction if self.direction is not None else self.barrier
+        decided = part is not None and part.outcome is not None
+        if decided != (self.status is LabelStatus.RESOLVED):
+            raise ValueError("a RESOLVED label, and only it, has an outcome")
+        return self
+
+    @classmethod
+    def of_direction(
+        cls, label: DirectionLabel, *, subject_id: str, horizon_s: int, at_utc_ns: int
+    ) -> Self:
+        """The record of a final direction label of target version 1."""
+        part = DirectionPart(
+            outcome=label.outcome,
+            log_return=label.log_return,
+            p_ref=label.p_ref,
+            p_end=label.p_end,
+            ref_open_ms=label.ref_open_ms,
+            end_ms=label.end_ms,
+        )
+        return cls(
+            at_utc_ns=at_utc_ns,
+            label_id=label_id_of(subject_id, horizon_s, TARGET_VERSION),
+            subject_id=subject_id,
+            horizon_s=horizon_s,
+            target_version=TARGET_VERSION,
+            label_kind=LabelKind.DIRECTION,
+            status=label.status,
+            void_reason=label.void_reason,
+            ready_ms=label.ready_ms,
+            direction=part,
+            barrier=None,
+        )
+
+    @classmethod
+    def of_barrier(
+        cls, label: BarrierLabel, *, subject_id: str, horizon_s: int, at_utc_ns: int
+    ) -> Self:
+        """The record of a final barrier label of target version 1 (``horizon_s``: max hold)."""
+        part = BarrierPart(
+            outcome=label.outcome,
+            scored_as=label.scored_as,
+            ambiguous=label.ambiguous,
+            fill_open_ms=label.fill_open_ms,
+            fill_price=label.fill_price,
+            exit_open_ms=label.exit_open_ms,
+            r_multiple=label.r_multiple,
+            mfe_r=label.mfe_r,
+            mae_r=label.mae_r,
+        )
+        return cls(
+            at_utc_ns=at_utc_ns,
+            label_id=label_id_of(subject_id, horizon_s, TARGET_VERSION),
+            subject_id=subject_id,
+            horizon_s=horizon_s,
+            target_version=TARGET_VERSION,
+            label_kind=LabelKind.BARRIER,
+            status=label.status,
+            void_reason=label.void_reason,
+            ready_ms=label.ready_ms,
+            direction=None,
+            barrier=part,
+        )
+
+
+# --- scores, weights and calibration ------------------------------------------------------------
+
+
+class ScoreRecord(BrainRecord):
+    """A cell's score snapshot (``brain_scoring.CellScore``) and its hash."""
+
+    kind: Literal[RecordKind.SCORE] = RecordKind.SCORE
+    score: CellScore
+    score_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _hashed(self) -> Self:
+        if self.score.sha256() != self.score_sha256:
+            raise ValueError("score_sha256 is not the hash of the score")
+        return self
+
+
+class WeightSnapshotRecord(BrainRecord):
+    """A pool's weight snapshot (``brain_weights.WeightSnapshot``) and its hash."""
+
+    kind: Literal[RecordKind.WEIGHT_SNAPSHOT] = RecordKind.WEIGHT_SNAPSHOT
+    snapshot: WeightSnapshot
+    snapshot_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _hashed(self) -> Self:
+        if self.snapshot.sha256() != self.snapshot_sha256:
+            raise ValueError("snapshot_sha256 is not the hash of the snapshot")
+        return self
+
+
+class CalibrationSnapshotRecord(BrainRecord):
+    """Every cell's calibration map (``brain_calibration.CalibrationSnapshot``) and its hash."""
+
+    kind: Literal[RecordKind.CALIBRATION_SNAPSHOT] = RecordKind.CALIBRATION_SNAPSHOT
+    snapshot: CalibrationSnapshot
+    snapshot_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _hashed(self) -> Self:
+        if self.snapshot.sha256() != self.snapshot_sha256:
+            raise ValueError("snapshot_sha256 is not the hash of the snapshot")
+        return self
+
+
+# --- providers, the user's acts and security ----------------------------------------------------
+
+
+class ProviderStateRecord(BrainRecord):
+    """One TRANSITION of a provider's (or account's) state; never one record per failure."""
+
+    kind: Literal[RecordKind.PROVIDER_STATE] = RecordKind.PROVIDER_STATE
+    provider_id: ProviderId
+    account_id: AccountId | None
+    previous: ProviderBookState | None
+    state: ProviderBookState
+    until_utc_ns: UtcNs | None
+    disabled_reason: DisabledReason | None
+    cause: BrainReason | None
+    consecutive_faults: Count
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.previous is self.state:
+            raise ValueError("a record is a transition: the state changes")
+        if (self.state is ProviderBookState.DISABLED) != (self.disabled_reason is not None):
+            raise ValueError("a DISABLED state, and only it, names its reason")
+        timed = {ProviderBookState.QUOTA, ProviderBookState.ERROR}
+        if self.until_utc_ns is not None and self.state not in timed:
+            raise ValueError("only QUOTA and ERROR last until a time")
+        if self.state is ProviderBookState.ERROR and self.until_utc_ns is None:
+            raise ValueError("an ERROR has a cooldown")
+        return self
+
+
+class BrainAdminRecord(BrainRecord):
+    """One write of the user through a ``brain.*`` verb, journaled BEFORE it takes effect (C5).
+
+    A sign-in code is never recorded: ``code_chars`` is its length only.
+    """
+
+    kind: Literal[RecordKind.BRAIN_ADMIN] = RecordKind.BRAIN_ADMIN
+    verb: AdminVerb
+    actor: Literal["HUMAN"]
+    device_id: DeviceId
+    provider_id: ProviderId | None
+    account_id: AccountId | None
+    before_sha256: Sha256Hex
+    after_sha256: Sha256Hex
+    terms_status: TermsStatus | None
+    switch_reason: SwitchReason | None
+    code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.verb is AdminVerb.SIGNIN_CODE) != (self.code_chars is not None):
+            raise ValueError("brain.signin.code, and only it, records the code's length")
+        if (self.verb is AdminVerb.ACCOUNT_ACTIVATE) != (self.switch_reason is not None):
+            raise ValueError("brain.account.activate, and only it, names the switch reason")
+        if self.verb is AdminVerb.PROVIDER_ENABLE and (
+            self.terms_status is None or self.provider_id is None
+        ):
+            raise ValueError("brain.provider.enable records the provider and the terms shown")
+        return self
+
+
+class BrainAdminRecordV2(JournalRecord):
+    """Version2 BRAIN_ADMIN: brain.account.add with the account's vendor plan (brain plan B0, B7).
+
+    The vendor plan of each account lives in the brain journal; provider.enable re-reads the
+    register chip of that plan when it is enabled. Only brain.account.add is written at
+    version2; every other verb, and every version1 add written before, stays version1
+    (``BrainAdminRecord``), whose fields and rules this record shares unchanged.
+    """
+
+    kind: Literal[RecordKind.BRAIN_ADMIN] = RecordKind.BRAIN_ADMIN
+    v: Literal[2] = 2
+    verb: AdminVerb
+    actor: Literal["HUMAN"]
+    device_id: DeviceId
+    provider_id: ProviderId | None
+    account_id: AccountId | None
+    before_sha256: Sha256Hex
+    after_sha256: Sha256Hex
+    terms_status: TermsStatus | None
+    switch_reason: SwitchReason | None
+    code_chars: Annotated[StrictInt, Field(ge=CODE_MIN_CHARS, le=CODE_MAX_CHARS)] | None
+    plan: VendorPlan
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("an account plan requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse version1's native rules without changing them.
+        BrainAdminRecord.model_validate(
+            {name: getattr(self, name) for name in BrainAdminRecord.model_fields if name != "v"},
+            strict=True,
+        )
+        if self.verb is not AdminVerb.ACCOUNT_ADD:
+            raise ValueError("only brain.account.add records a vendor plan")
+        if (
+            self.provider_id is None
+            or self.account_id is None
+            or self.plan not in PLANS_OF[self.provider_id]
+        ):
+            raise ValueError("the plan is one of the added account's provider plans")
+        return self
+
+
+class SecurityEventRecord(BrainRecord):
+    """A security event: what happened, who it concerns, never a value of the event."""
+
+    kind: Literal[RecordKind.SECURITY_EVENT] = RecordKind.SECURITY_EVENT
+    event: SecurityEventKind
+    provider_id: ProviderId | None
+    peer_uid: Annotated[StrictInt, Field(ge=0, le=MAX_UID)] | None
+    request_id: RequestId | None
+    detail_code: WireCode | None
+
+
+# --- the journal's own records ------------------------------------------------------------------
+
+
+class DayAnchorRecord(BrainRecord):
+    """The first record of a daily file: the last hash and record count of the day before."""
+
+    kind: Literal[RecordKind.DAY_ANCHOR] = RecordKind.DAY_ANCHOR
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    """Days since 1970-01-01 (UTC)."""
+    previous_last_hash: Sha256Hex
+    previous_records: Count
+
+
+LegacyRecordKind = Literal[
+    RecordKind.CYCLE_STARTED,
+    RecordKind.CYCLE_SKIPPED,
+    RecordKind.CYCLE_ABORTED,
+    RecordKind.AI_CALL,
+    RecordKind.POOL,
+    RecordKind.CANDIDATE,
+    RecordKind.DECISION,
+    RecordKind.PREDICTION,
+    RecordKind.OUTCOME_LABEL,
+    RecordKind.SCORE,
+    RecordKind.WEIGHT_SNAPSHOT,
+    RecordKind.CALIBRATION_SNAPSHOT,
+    RecordKind.PROVIDER_STATE,
+    RecordKind.BRAIN_ADMIN,
+    RecordKind.SECURITY_EVENT,
+    RecordKind.DAY_ANCHOR,
+    RecordKind.CHECKPOINT,
+    RecordKind.AI_DISPATCH,
+]
+"""The accepted18 members of checkpointv1, independent of later reader kinds."""
+
+
+class KindCount(RecordModel):
+    """Version1 checkpoint counts; the accepted legacy member set stays closed."""
+
+    kind: LegacyRecordKind
+    count: Count
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _native_kind(cls, value: object, info: ValidationInfo) -> object:
+        # Keep version1's strict native Enum boundary. JSON has only strings;
+        # its exact Literal18 validator still owns the accepted member set.
+        if info.mode == "python" and type(value) is not RecordKind:
+            raise ValueError("native version1 record kind required")
+        return value
+
+
+class JournalKindCount(RecordModel):
+    """Version2 checkpoint counts including actual terminal records."""
+
+    kind: RecordKind
+    count: Count
+
+
+class CheckpointRecord(BrainRecord):
+    """The daily checkpoint: the records of the day by kind, and the hash of the derived tables."""
+
+    kind: Literal[RecordKind.CHECKPOINT] = RecordKind.CHECKPOINT
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    records: Count
+    kind_counts: tuple[KindCount, ...]
+    state_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([item.kind.value for item in self.kind_counts], "kind_counts")
+        if sum(item.count for item in self.kind_counts) != self.records:
+            raise ValueError("the counts by kind sum to records")
+        return self
+
+
+class CheckpointRecordV2(JournalRecord):
+    """An explicit version2 checkpoint after actual version2 history begins."""
+
+    kind: Literal[RecordKind.CHECKPOINT] = RecordKind.CHECKPOINT
+    v: Literal[2] = 2
+    utc_day: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    records: Count
+    kind_counts: tuple[JournalKindCount, ...]
+    state_sha256: Sha256Hex
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("checkpoint requires native version2")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _sorted_unique([item.kind.value for item in self.kind_counts], "kind_counts")
+        if sum(item.count for item in self.kind_counts) != self.records:
+            raise ValueError("the counts by kind sum to records")
+        return self
+
+
+class AccountOperationRecordV1(BrainRecord):
+    """Separate SYSTEM lifecycle, retaining actual HUMAN ancestor and request identity."""
+
+    kind: Literal[RecordKind.ACCOUNT_OPERATION] = RecordKind.ACCOUNT_OPERATION
+    stage: Literal["INTENT", "PUBLISHED", "DISPATCH_CLAIMED", "REVOKED", "TERMINAL", "UNKNOWN"]
+    provider_id: ProviderId
+    account_id: AccountId
+    purpose: Literal["LOGOUT", "REMOVE"]
+    request_id: Annotated[str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
+    operation_id: Sha256Hex
+    admin_record_hash: Sha256Hex
+    account_add_record_hash: Sha256Hex
+    previous_operation_record_hash: Sha256Hex | None
+    context_sha256: Sha256Hex | None
+    budget_policy_sha256: Sha256Hex | None = None
+    installation_sha256: Sha256Hex | None = None
+    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"] | None = None
+    context_retirement: Literal["UNCONFIRMED"] | None = None
+    start_nonce: Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")] | None
+    request: AccountOperationRequestV1 | None
+    result: AccountOperationResultV1 | None
+
+    @model_validator(mode="after")
+    def operation_stage(self) -> Self:  # noqa: C901, PLR0912 -- Complete closed stage and lineage rules in one validator.
+        if self.stage == "INTENT":
+            if (
+                self.previous_operation_record_hash is not None
+                or self.request is not None
+                or self.result is not None
+                or self.context_sha256 is not None
+                or self.start_nonce is not None
+                or self.budget_policy_sha256 is not None
+                or self.installation_sha256 is not None
+            ):
+                raise ValueError("intent cannot claim later publication")
+        else:
+            if self.previous_operation_record_hash is None:
+                raise ValueError("operation predecessor required")
+            if self.stage in {"DISPATCH_CLAIMED", "TERMINAL"} and self.request is None:
+                raise ValueError("published request required")
+        if self.stage == "PUBLISHED" and (
+            self.request is not None or self.context_sha256 is None or self.start_nonce is None
+        ):
+            raise ValueError("publication retains preceding context without selfhash cycle")
+        if self.stage == "REVOKED":
+            if self.reason is None or self.context_retirement != "UNCONFIRMED":
+                raise ValueError(
+                    "revocation records intent before native retirement acknowledgement"
+                )
+        elif self.reason is not None or self.context_retirement is not None:
+            raise ValueError("retirement fields only at revocation")
+        if (self.stage == "TERMINAL" and self.result is None) or (
+            self.result is not None and self.stage not in {"TERMINAL", "UNKNOWN"}
+        ):
+            raise ValueError("result only at terminal or late UNKNOWN history")
+        if self.request is not None:
+            for name in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+            ):
+                if getattr(self.request, name) != getattr(self, name):
+                    raise ValueError("request lineage mismatch")
+        if self.result is not None and self.request is not None:
+            for name in AccountOperationRequestV1.model_fields:
+                if name not in {
+                    "action",
+                    "account_operation_version",
+                    "boot_id",
+                    "time_namespace",
+                    "issued_mono_ns",
+                    "expires_mono_ns",
+                } and getattr(self.request, name) != getattr(self.result, name):
+                    raise ValueError("result lineage mismatch")
+        return self
+
+
+RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
+    {
+        RecordKind.CYCLE_STARTED: CycleStartedRecord,
+        RecordKind.CYCLE_SKIPPED: CycleSkippedRecord,
+        RecordKind.CYCLE_ABORTED: CycleAbortedRecord,
+        RecordKind.AI_CALL: AiCallRecord,
+        RecordKind.POOL: PoolRecord,
+        RecordKind.CANDIDATE: CandidateRecord,
+        RecordKind.DECISION: DecisionRecord,
+        RecordKind.PREDICTION: PredictionRecord,
+        RecordKind.OUTCOME_LABEL: OutcomeLabelRecord,
+        RecordKind.SCORE: ScoreRecord,
+        RecordKind.WEIGHT_SNAPSHOT: WeightSnapshotRecord,
+        RecordKind.CALIBRATION_SNAPSHOT: CalibrationSnapshotRecord,
+        RecordKind.PROVIDER_STATE: ProviderStateRecord,
+        RecordKind.BRAIN_ADMIN: BrainAdminRecord,
+        RecordKind.SECURITY_EVENT: SecurityEventRecord,
+        RecordKind.DAY_ANCHOR: DayAnchorRecord,
+        RecordKind.CHECKPOINT: CheckpointRecord,
+        RecordKind.AI_DISPATCH: AiDispatchRecord,
+        RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
+        RecordKind.AI_INVOCATION: AiInvocationRecord,
+        RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
+    }
+)
+"""The model of every record kind; a kind without a model is a test failure."""
+
+
+RECORD_READER_REVISION: Final = 7
+"""Closed-kind reader revision, not a native release/readiness fact.
+
+Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
+Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
+Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
+Revision2 reads the18old kind/version1 pairs, CYCLE_FINISHED/version2 and CHECKPOINT/version2.
+A revision2 reader refuses BAD_RECORD (unsupported native kind/version pair); rollback is HOLD.
+A revision1 reader refuses UNKNOWN_KIND; real installer/rollback integration
+must bind this capability before accepting a release that writes terminals.
+"""
+RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = MappingProxyType(
+    {
+        **{(kind, model.model_fields["v"].default): model for kind, model in RECORD_MODELS.items()},
+        (RecordKind.DECISION, 2): DecisionRecordV2,
+        (RecordKind.CHECKPOINT, TERMINAL_RECORD_VERSION): CheckpointRecordV2,
+        (RecordKind.CYCLE_STARTED, TERMINAL_RECORD_VERSION): CycleStartedRecordV2,
+        (RecordKind.BRAIN_ADMIN, TERMINAL_RECORD_VERSION): BrainAdminRecordV2,
+    }
+)
+"""Exact closed native pairs.
+
+CHECKPOINT, CYCLE_STARTED, BRAIN_ADMIN and non-LIVE DECISION support version2.
+"""
+
+
+def record_capability_sha256() -> str:
+    """Identity of compiled closed kind/version pairs; no release/rollback authority."""
+    return canonical_sha256(
+        {
+            "reader_revision": RECORD_READER_REVISION,
+            "kind_versions": tuple(sorted((kind.value, version) for kind, version in RECORD_PAIRS)),
+        }
+    )
+
+
+# --- the chain ----------------------------------------------------------------------------------
+
+
+class ChainFault(StrEnum):
+    """Why a journal line or link was refused."""
+
+    TOO_LARGE = "TOO_LARGE"
+    NOT_JSON = "NOT_JSON"
+    BAD_ENTRY = "BAD_ENTRY"
+    UNKNOWN_KIND = "UNKNOWN_KIND"
+    BAD_RECORD = "BAD_RECORD"
+    NOT_CANONICAL = "NOT_CANONICAL"
+    HASH_MISMATCH = "HASH_MISMATCH"
+    LINK_BROKEN = "LINK_BROKEN"
+
+
+class ChainError(ValueError):
+    """A journal line or link was refused at ``position`` (0 is the first line)."""
+
+    def __init__(self, position: int, fault: ChainFault, detail: str) -> None:
+        super().__init__(f"line {position}: {fault.value}: {detail}")
+        self.position = position
+        self.fault = fault
+
+
+def chain(prev_hash: str, record: JournalRecord) -> str:
+    """The ``record_hash`` of ``record`` after ``prev_hash``: the SHA-256 of the canonical JSON of
+    ``{"prev_hash": prev_hash, "record": record}``.
+
+    Raises:
+        ValueError: ``prev_hash`` is not 64 lower-case hex characters.
+        TypeError: ``record`` is not a ``JournalRecord``.
+    """
+    if not isinstance(record, JournalRecord):
+        raise TypeError("record must be a JournalRecord")
+    given: object = prev_hash
+    if not isinstance(given, str) or _SHA256.fullmatch(given) is None:
+        raise ValueError("prev_hash is 64 lower-case hex characters")
+    return canonical_sha256({"prev_hash": prev_hash, "record": record.body()})
+
+
+@dataclass(frozen=True, slots=True)
+class JournalEntry:
+    """One line of the journal: the hash before it, the record, and its own hash."""
+
+    prev_hash: str
+    record: JournalRecord
+    record_hash: str
+
+    @classmethod
+    def seal(cls, prev_hash: str, record: JournalRecord) -> Self:
+        """The entry of ``record`` after ``prev_hash``, its hash computed (``chain``)."""
+        return cls(prev_hash, record, chain(prev_hash, record))
+
+    def line(self) -> bytes:
+        """The canonical JSON bytes of the entry (one journal line, without its newline)."""
+        return canonical_bytes(
+            {
+                "prev_hash": self.prev_hash,
+                "record": self.record.body(),
+                "record_hash": self.record_hash,
+            }
+        )
+
+
+def _record_of(tree: object, position: int) -> JournalRecord:
+    if not isinstance(tree, dict):
+        raise ChainError(position, ChainFault.BAD_RECORD, "the record is not an object")
+    kind_value = tree.get("kind")
+    kind = next((item for item in RecordKind if item.value == kind_value), None)
+    if kind is None:
+        raise ChainError(position, ChainFault.UNKNOWN_KIND, "not a record kind")
+    version = tree.get("v")
+    if type(version) is not int:
+        raise ChainError(position, ChainFault.BAD_RECORD, "native version required")
+    model = RECORD_PAIRS.get((kind, version))
+    if model is None:
+        raise ChainError(position, ChainFault.BAD_RECORD, "unsupported native kind/version pair")
+    try:
+        return model.model_validate_json(canonical_bytes(tree))
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(part) for part in first["loc"]) or "record"
+        raise ChainError(position, ChainFault.BAD_RECORD, f"{where}: {first['type']}") from None
+
+
+def read_entry(line: bytes, *, position: int = 0) -> JournalEntry:
+    """The entry of one journal line, checked against its own hash.
+
+    Raises:
+        ChainError: the line is too large, not strict JSON, not an entry, holds a record its
+            model refuses, is not the canonical spelling of its entry, or its hash does not match.
+    """
+    if len(line) > MAX_LINE_BYTES:
+        raise ChainError(position, ChainFault.TOO_LARGE, f"{len(line)} bytes > {MAX_LINE_BYTES}")
+    try:
+        tree = loads_strict(line)
+    except CanonicalJsonError as exc:
+        raise ChainError(position, ChainFault.NOT_JSON, str(exc)) from None
+    if not isinstance(tree, dict) or set(tree) != _ENTRY_KEYS:
+        raise ChainError(
+            position, ChainFault.BAD_ENTRY, "keys are not prev_hash, record, record_hash"
+        )
+    prev_hash, record_hash = tree["prev_hash"], tree["record_hash"]
+    if not isinstance(prev_hash, str) or not isinstance(record_hash, str):
+        raise ChainError(position, ChainFault.BAD_ENTRY, "the hashes are text")
+    record = _record_of(tree["record"], position)
+    written = JournalEntry(prev_hash, record, record_hash)
+    if written.line() != line:
+        raise ChainError(position, ChainFault.NOT_CANONICAL, "not the canonical line of its record")
+    try:
+        computed = chain(prev_hash, record)
+    except ValueError:
+        raise ChainError(position, ChainFault.BAD_ENTRY, "prev_hash is not a SHA-256") from None
+    if record_hash != computed:
+        raise ChainError(position, ChainFault.HASH_MISMATCH, "record_hash does not match")
+    return written
+
+
+def verify_chain(lines: Sequence[bytes], *, start: str = GENESIS_HASH) -> tuple[JournalEntry, ...]:
+    """Every entry of ``lines``, each checked against its hash and linked to the one before.
+
+    Raises:
+        ChainError: the first line that breaks the chain, by position.
+    """
+    entries: list[JournalEntry] = []
+    expected = start
+    for position, line in enumerate(lines):
+        entry = read_entry(line, position=position)
+        if entry.prev_hash != expected:
+            raise ChainError(
+                position, ChainFault.LINK_BROKEN, "prev_hash is not the hash before it"
+            )
+        entries.append(entry)
+        expected = entry.record_hash
+    return tuple(entries)

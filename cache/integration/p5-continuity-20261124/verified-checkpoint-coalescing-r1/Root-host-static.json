@@ -1,0 +1,63 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "src/trader/execution/protection.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "tests/unit/execution/test_protection.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  }
+]

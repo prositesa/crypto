@@ -1,0 +1,80 @@
+{
+ "label": "DIAG-P5-VERIFIED-OLD-29ED71-XM",
+ "head": "29ed712a2ac898d5b3d82477bd95ce78285ae105",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write"
+ ],
+ "started_utc": "2026-11-26T17:16:02.568052+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 144576,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 77.4,
+   "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+   "files": 2736,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+      "kind": "failed",
+      "fingerprint": "07d5d684599c357246b3261174e8b1be029552ffcbfe484320448c9b4c7d7179",
+      "lines": [
+       "E   AssertionError: assert [(<ProtectionStatus.PENDING: 'PENDING'>, 0), (<ProtectionStatus.PENDING: 'PENDING'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)] == [(<ProtectionStatus.PENDING: 'PENDING'>, 0), (<ProtectionStatus.PENDING: 'PENDING'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<Protec",
+       "E",
+       "E     At index 3 diff: (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1) != (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)",
+       "E     Left contains one more item: (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)",
+       "E",
+       "E     Full diff:",
+       "E       [",
+       "E           (",
+       "E               <ProtectionStatus.PENDING: 'PENDING'>,",
+       "E               0,",
+       "E           ),",
+       "E           (",
+       "E               <ProtectionStatus.PENDING: 'PENDING'>,",
+       "E               1,",
+       "E           ),",
+       "E           (",
+       "E               <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+       "E               1,",
+       "E           ),",
+       "E           (",
+       "E               <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+       "E     +         1,",
+       "E     +     ),",
+       "E     +     (",
+       "E     +         <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+       "E               0,",
+       "E           ),",
+       "E       ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

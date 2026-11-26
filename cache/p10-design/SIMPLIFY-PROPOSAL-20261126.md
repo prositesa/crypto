@@ -1,10 +1,10 @@
-# SIMPLIFICATION PROPOSAL FOR THE PHASE 10-11 PLAN (2026-11-26)
+# SIMPLIFICATION OF THE PHASE 10-11 PLAN (2026-11-26) - APPROVED
 
-User decision PLANS-TOP-DOWN-CLAUDE-20261126 («ابدأ بالخطط», then «كمل» for Phase 16 downward): Claude 85437152 revises the phase plans from the top down under docs/spec/simplification-baseline.md, consistent with the approved AMENDMENT SIMPLIFY-P17-P20-20261126. This file is a PROPOSAL for .cache/p10-design/PLAN.md; the plan itself changes only after the user approves. No product code changes.
+STATUS: APPROVED by the user 2026-11-26 («كلها باستثناء الاولى»): every item verdict and recommendations 2-4 (external components, callbackRate cap 10%, routine reviews on the local model first); recommendation 1 (drop the hot-symbol tape) was REJECTED, so HOT-TAPE-KEPT-20261126 keeps it (see the items marked USER). Binding through AMENDMENT SIMPLIFY-P10-P11-20261126 at the end of .cache/p10-design/PLAN.md; decision record readme-answers PLAN-SIMPLIFY-P10-P11-APPROVED-20261126. Method: 5 readers and 5 independent skeptics (24 verdicts corrected, 12 missed items added); verdicts KEEP, SIMPLIFY, REMOVE, ALREADY_DONE (origin/main 2026-11-26), OBSOLETE.
 
-Method: 5 readers gave every plan item a verdict from the plan, the baseline, the user's later decisions and origin/main; 5 independent skeptics then tried to refute every verdict, corrected 24 and added 12 missed items (their corrected verdict is used, reason shown). Verdicts: KEEP, SIMPLIFY, REMOVE, ALREADY_DONE (on origin/main 2026-11-26), OBSOLETE (overtaken by a later decision), NEEDS_USER (a product choice, with a recommended default).
+Decided with the approval: External components of Phases 10-11, as approved for Phases 12-13: TA-Lib as a test-only comparison oracle for the RULE_CATALOGUE indicators; Hummingbot (TWAP, maker/taker, cancel-reprice) REFERENCE_ONLY with one recorded comparison (exits are reduce-only MARKET or LIMIT orders through P5). The callbackRate policy cap stays 10% although the exchange now allows 20%: the tighter limit. Routine 4-hourly MANAGE_DUE reviews of open positions go to the local model first; FAST-entry and event reviews stay on the external brains; the local model never counts toward ai_available (AI-HEALTH-LOCAL-NOT-COUNTED-20261122).
 
-Totals: ALREADY_DONE 32, KEEP 130, OBSOLETE 46, REMOVE 3, SIMPLIFY 99 (310 items).
+Totals: ALREADY_DONE 32, KEEP 130, OBSOLETE 46, REMOVE 2, SIMPLIFY 100 (310 items).
 
 ## Phase 11 tasks OP15-OP18 (plan lines 1920-2174)
 
@@ -12,7 +12,7 @@ Phase 11 (OP15-OP18) is the code that manages an open position: the stop, take-p
 
 Final verdicts: ALREADY_DONE 5, KEEP 21, OBSOLETE 1, SIMPLIFY 19
 
-### Items that change the plan (need the user's approval)
+### Items that change the plan (approved)
 
 **P11/OP15-PARAM-RANGES: be_R range 0.5..2.0 and trailing start 1.0-3.0 R** (plan 1941, 1946) -> **OBSOLETE**
 - Why: Later user decisions set floors: readme row 'Phase 10-11 plan and its defaults' (break-even at 1R, trailing after 1.5R) and the user's 2026-10-16 amendment cited in manage_eval ('break-even only after +1R, trailing only after +1.5R').
@@ -140,7 +140,7 @@ Final verdicts: ALREADY_DONE 5, KEEP 21, OBSOLETE 1, SIMPLIFY 19
 - Protection that remains: Deterministic tests without network access.
 - Evidence: readme-answers row 175 'Archive downloads approved'; MORE-MARKET-DATA-ALL-HISTORY-TO-CODEX-20261124; .cache/p10-design/fixtures/README.md (FX-4 CAPTURED).
 
-### Unchanged or already delivered (no approval needed)
+### Unchanged or already delivered
 
 | Item | Verdict | Note |
 |---|---|---|
@@ -171,7 +171,7 @@ Final verdicts: ALREADY_DONE 5, KEEP 21, OBSOLETE 1, SIMPLIFY 19
 | P11/OP15-PM6-KRAKEN: PM-6 per funding model: KRAKEN_PF CONTINUOUS_HOURLY close (P10 AMENDMENT 4), its NEAR gold | KEEP | Added by the skeptic (missed by the draft). |
 | P11/OP16-TRAIL-QTY: A reduce-only trailing order whose quantity exceeds the position after partial TPs | KEEP | Added by the skeptic (missed by the draft). |
 
-### Open questions raised by the reader
+### Open questions raised by the reader (settled by the approval note or left to the phase owner)
 
 - The README Phase 11 key campaign_runs = 1000 is not mapped by the plan. Recommended default: keep it as 1000 fixed-seed SimExchange runs, run once on x86 in the final train with the E19 RC-U checker after each run. Lowering it would need the user's word for that exit row (SPEEDUP-13 item 11).
 - Phase 11's external-component obligation (Hummingbot TWAP, maker/taker and cancel-reprice for position management; COMPONENT-PHASE-EXIT-20261108) needs a disposition before the phase closes. Recommended default: REFERENCE_ONLY with one recorded comparison, because exits are reduce-only MARKET or LIMIT orders through P5 with no child-order grammar. The phase owner proposes it to the user then, as approved for Phases 12-13.
@@ -184,7 +184,7 @@ This part (plan lines 1407-1919) covers the Phase 10 runtime: wiring the core in
 
 Final verdicts: ALREADY_DONE 3, KEEP 7, OBSOLETE 4, REMOVE 1, SIMPLIFY 13
 
-### Items that change the plan (need the user's approval)
+### Items that change the plan (approved)
 
 **P10-LATE/P10/OP9-OP14-GATES: Gates, arm64 tags, mutations and acceptance of OP9-OP14** (plan 1474-1477, 1553-1556, 1562 (arm64 tag), 1655-1660, 1772-1776, 1781 (arm64; perf), 1848-1851, 1902-1905; laws 571-579, 627-631) -> **SIMPLIFY**
 - Why: Same standing changes as the approved P17-P20, P12-P13 and learning revisions. The arm64 leg in the plan is emulated (QEMU), which the user's rule forbids, and the plan runs a whole gate per task.
@@ -295,7 +295,7 @@ Final verdicts: ALREADY_DONE 3, KEEP 7, OBSOLETE 4, REMOVE 1, SIMPLIFY 13
 - Why: The CPU factor is settled by AMENDMENT 1's router benchmark (PLAN:2447-2449; F01). Handshake time no longer matters because the gate's spares are always on (conn.py:25). Only idle survival remains, for the gate's SPARE_MAX_AGE_S placeholder (senders.py:52-53). Replace the Needs line with that one keyless native measurement.
 - Added by the skeptic (missed by the draft).
 
-### Unchanged or already delivered (no approval needed)
+### Unchanged or already delivered
 
 | Item | Verdict | Note |
 |---|---|---|
@@ -310,7 +310,7 @@ Final verdicts: ALREADY_DONE 3, KEEP 7, OBSOLETE 4, REMOVE 1, SIMPLIFY 13
 | P10-LATE/P10/OP14-MISSREASON: MissReason closed enum and SurgeRecord path-mark fields | ALREADY_DONE | origin/main src/trader_domain/scan_vocab.py:228-270 (commit 54578b2b94); src/trader_domain/surge.py docstring (path marks filled by OP14; commit 06583bd668). |
 | P10-LATE/P10/V10-README-EXIT-KEYS: README Phase 10 deliverables and exit keys not mapped by V10 (SCAN_DUE, ENTRY cycle in OBS | KEEP | Added by the skeptic (missed by the draft). |
 
-### Open questions raised by the reader
+### Open questions raised by the reader (settled by the approval note or left to the phase owner)
 
 - For the phase owner, not a new user decision: how to encode the 'sure' condition of PUMP-NO-CAP-WHEN-SURE-20261122, which the user left to 'the brains' pre-set condition'. Recommended default: crp1 and crp1_dump_follow get a stricter SURE confirmation tier, written as code with human-approved ParamSpec bounds, and the covering ArmingV1 entry gains one closed boolean (an append-only schema field) that lets the brains allow the uncapped SURE entry for that scope. Without that field the 3% book-walk cap applies.
 - For the user at V10 (COMPONENT-PHASE-EXIT-20261108): how to close the Phase 10-11 external-component obligations. Recommended default, matching the approved Phase 12-13 choice: TA-Lib as a test-only comparison oracle for the indicators the RULE_CATALOGUE uses (ATR14, ADX14, ER10, the Donchian channel, CLV). Hummingbot TWAP and maker/taker/cancel-reprice as REFERENCE_ONLY with one recorded comparison, since pump entries are MARKET and other entries are a single limit or IOC order.
@@ -319,9 +319,9 @@ Final verdicts: ALREADY_DONE 3, KEEP 7, OBSOLETE 4, REMOVE 1, SIMPLIFY 13
 
 This part covers the 6.0 slotting rows and tasks OP0-OP8 of the Phase 10 plan: guardrails, universe and keys, the Phase 4 and Phase 5 amendments, stream and REST data, the trigger vocabulary, scan features and the keyless scout. Most of the early lanes are already on origin/main: P0-2, P0-4, P0-5, Lane E (the L0 parts of OP6/OP7 with LE8-a/b) and all of OP0 (06583bd668, f49240632a). OP2 and the OP6-R/OP7-C corrections sit unmerged on origin/claude/p10-op2 (PR45) and origin/claude/p10-lane. The main simplification has three parts. First, the standing changes of the approved P17-P20 and P12-P13 amendments: no emulated arm64 or container legs, per-task pre-gate plus focused legs, one final train, mutants once on x86. Second, OP5's in-core TapeWriter and the recorder retirement are dropped, because the standalone recorders are permanent. Third, OP3/OP4 reuse what Phase 5 already delivers or delivers on PR216 (claude/p5-path-merge, not merged): the manual lock, the group-B exit reasons, the E14 slippage cap, and the ALL_TICKERS and aggTrade stream kinds with their strict decoders. OP4 still adds its own pieces: WarmBooks/DepthFact, WatchControl, TickTap, liquidations and StreamGap continuity. No OP task builds a second paper engine: PLAN intents go to Phase 5's PaperVenue (L5), in line with the user's «صلحها» for Phase 13. Every money limit, freshness bound, durability, authority (nothing trades without the brains), data-validation, OS-isolation and no-signed-request rule stays.
 
-Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, REMOVE 1, SIMPLIFY 17
+Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, SIMPLIFY 18
 
-### Items that change the plan (need the user's approval)
+### Items that change the plan (approved)
 
 **P10-EARLY/P10/6.0-HDR-GATE: 6.0 header: engineers in series on one tree, gate GREEN per task, one laptop gate slot** (plan 647-648, 667-668) -> **SIMPLIFY**
 - Why: A whole gate per task and the serial-tree rule are the costly part. The approved amendments already replaced them. The SLOT_COUNT sentence was about Lane E, which is merged.
@@ -362,6 +362,7 @@ Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, REMOVE 1, SIMPLIFY 17
 - Evidence: origin/claude/p5-path-merge src/trader_domain/market_models.py:142-143 (ALL_TICKERS, AGGREGATE_TRADE); diff lists stream_names.py, parse_stream.py, marketdata/subscriptions.py, ingest.py, market_ports.py; AGENTS PARALLEL WORK LAW 1.
 
 **P10-EARLY/P10/OP1: OP1 universe and authority corrections; Phase 10-11 key namespaces** (plan 758-793) -> **SIMPLIFY**
+- USER 2026-11-26: HOT-TAPE-KEPT-20261126: keep the tape.* keys the kept TapeWriter reads (tape.enabled, tape.hot_depth_symbols, tape.aggtrade_hot); no tape.retention_days (storage governor). Every other OP1 behaviour, test and mutation stays; start after PR216 merges.
 - Why: Everything is still needed and none of it is done. One change is required: the tape.* namespace has no keys left once OP5's TapeWriter is removed.
 - Change: Keep every behaviour, test and mutation. Remove tape.* from the namespace list. Start after PR216 merges, because PR216 changes keys.py (hot file, L14).
 - Protection that remains: active_set becomes HUMAN-only with AI reach NEVER, and set_active_universe/RISK_GOVERNOR are removed. The contract family decides eligibility, never the quote asset. Recording is never narrowed. No risk.limits meaning changes and no AI tool is added.
@@ -398,7 +399,8 @@ Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, REMOVE 1, SIMPLIFY 17
 - Evidence: origin/main src/trader_domain/rate_budget.py:10-16 (Lane.DATA); deploy/router/tape_recorder.py:17-20,140-142 (recorder polls the same 5m statistics); readme-answers PUBLIC-RECORDER-RAW-CLOCK-20261124; PLAN lane D I1 (2519-2520).
 - SKEPTIC CORRECTION (KEEP -> SIMPLIFY): Part of this item duplicates PR216, which is not merged. origin/claude/p5-path-merge already adds the /fapi/v1/openInterest and /dapi/v1/openInterest rows (market_endpoints.py:298-312), the TradeOpenInterest parse (parse_market_rest.py:97) and the shared fundingRate/fundingInfo quota of 500 requests per 5 min per IP (adapters/binance/funding_budget.py). Reuse them. fundingInfo MUST charge that same funding counter, or the shared exchange limit is double-spent. OP5 adds only the /futures/data openInterestHist, takerlongshortRatio and basis rows (dapi at weight 1, lane D I1), the fundingInfo row, a shared 1000-per-5-min pool counter and the poll plan. Everything else stays: the DATA lane, the 429/418 order, the 24 h weight-ledger simulation including the recorder's measured sweeps, the 'counter not shared' mutant, and keyless GET only.
 
-**P10-EARLY/P10/OP5-TAPE: OP5 TapeWriter (core and scout instances: forceOrder, OI/ratio/basis 5m, hot aggTrade, hot depth20, kline_1m for every pair; JSONL, gzip, retention), tape.* keys, cross-host dedupe** (plan 1024-1025 (tape.py), 1044-1048, 1060-1064, 1069, 1071, 1074 (dedupe and gap mutants)) -> **REMOVE**
+**P10-EARLY/P10/OP5-TAPE: OP5 TapeWriter (core and scout instances: forceOrder, OI/ratio/basis 5m, hot aggTrade, hot depth20, kline_1m for every pair; JSONL, gzip, retention), tape.* keys, cross-host dedupe** (plan 1024-1025 (tape.py), 1044-1048, 1060-1064, 1069, 1071, 1074 (dedupe and gap mutants)) -> **SIMPLIFY**
+- USER 2026-11-26: HOT-TAPE-KEPT-20261126 (the user rejected dropping it): Phase 10 keeps recording the raw data of hot symbols, so small-cap pumps outside the standalone recorder's top-50 set can be replayed. Core's TapeWriter keeps hot aggTrade and hot depth20@500ms (tape.hot_depth_symbols 10, tape.aggtrade_hot true) for hot and held symbols, and scout keeps kline_1m for every pair unless the standalone recorder already records it. A symbol and feed the standalone recorder already writes (top-50 live aggTrade, forceOrder, OI/ratio/basis 5m) is not written twice and its REST endpoints are not polled twice inside the shared IP limit. Retention follows the storage governor and NVMe free-space floor like the other recordings (no fixed 90-day prune). TapeView's stale-or-gapped-window WITHHOLD rule stays. The step 'retire the temporary /data/recorder' is obsolete: the standalone recorder is permanent (AUTOSTART). The gap goldens, the stale-tape test and the 'gap not logged' and 'stale tape used' mutants stay; the cross-host dedupe test and mutant stay only if core and scout both write one feed.
 - Why: It duplicates the permanent standalone recorders: liquidations from four venues, Binance OI/taker/basis 5m, depth snapshots, top-50 live aggTrades and Bybit/OKX ratios. The 1m klines for every pair come from the Binance archive mirror. P12's approved BT4 already dropped the in-core recorder. Retention becomes a recorder setting.
 - Change: Delete the TapeWriter, both instances, the tape.* keys, the 'dedupe across the two hosts' test and the 'dedupe without st' mutant. If a consumer later measures that the top-50 live recording plus per-day archive files are not enough for hot aggTrade or hot depth20 (OP14 O-3, BT17-BT19), the feed is added to the standalone recorder, as approved BT4 does, never as a core writer.
 - Protection that remains: No protection is lost: archival data stays recorded 24/7, auto-started and watched by MONITOR-ALERT-EARLY. Core never writes archive files, and Phase 12 keeps its no-look-ahead import rules.
@@ -455,7 +457,7 @@ Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, REMOVE 1, SIMPLIFY 17
 - Why: OP0 already delivered tests/architecture/rules/plans_static.py and test_plans_static.py on origin/main (f49240632a). OP4 only appends the PLN-11 scan_decode import rule with one violating fixture.
 - Added by the skeptic (missed by the draft).
 
-### Unchanged or already delivered (no approval needed)
+### Unchanged or already delivered
 
 | Item | Verdict | Note |
 |---|---|---|
@@ -479,7 +481,7 @@ Final verdicts: ALREADY_DONE 9, KEEP 10, OBSOLETE 4, REMOVE 1, SIMPLIFY 17
 | P10-EARLY/P10/OP7-XV: OP7 features add the cross-venue XV block (information only; it never opens a trade) | KEEP | Added by the skeptic (missed by the draft). |
 | P10-EARLY/P10/OP4-BOOK40: book.max_symbols default 25 to 40 (HUMAN key, bound 100 unchanged; Q5) | KEEP | Added by the skeptic (missed by the draft). |
 
-### Open questions raised by the reader
+### Open questions raised by the reader (settled by the approval note or left to the phase owner)
 
 - OP5: core's 5-minute polls of openInterestHist, taker ratio and basis share Binance's 1000-requests-per-5-minutes IP limit with the standalone recorder's sweeps of the same endpoints (deploy/router/tape_recorder.py:140-142). Measure the recorder's real usage first (P19 FN26-c), then fix core's poll cadence and the permanent reserve. This is a measurement, not a user question.
 - Hot aggTrade and hot depth20 for hot symbols outside the top 50 are no longer taped by core. OP14 (O-3, the 5 ms what-if) and BT17-BT19 should check whether the top-50 live recording plus per-day archive files are enough. If not, add the feed to the standalone recorder, as approved P12 BT4 does.
@@ -493,7 +495,7 @@ Sections 3 and 4 (plan lines 163-560) settle 39 design conflicts and describe wh
 
 Final verdicts: ALREADY_DONE 11, KEEP 43, OBSOLETE 10, REMOVE 1, SIMPLIFY 12
 
-### Items that change the plan (need the user's approval)
+### Items that change the plan (approved)
 
 **P10-DESIGN/K1: Total AI outage** (plan 168-179) -> **OBSOLETE**
 - Why: The winner and its effects stand. AI-HEALTH-PRODUCER-20261121 confirms that the AI_UNAVAILABLE gate blocks every risk-increasing intent, manual orders included. The definition of 'total outage' (FINAL or RISK role cannot be filled) was overtaken by AI-HEALTH-QUORUM-ONE (one healthy brain is enough) and AI-HEALTH-LOCAL-NOT-COUNTED (only external brains count).
@@ -581,6 +583,7 @@ Final verdicts: ALREADY_DONE 11, KEEP 43, OBSOLETE 10, REMOVE 1, SIMPLIFY 12
 - SKEPTIC CORRECTION (KEEP -> SIMPLIFY): plan_records.py (line 472) would redefine records that already exist on main: SurgeRecord (surge.py:187), ShortlistChange (scan_rank.py:335) and ScanSnapshot (scan_features.py:1670). Import and reuse them (single definition, no duplicate code). Reconcile ScanSummary and RegimeTransition with AR-S-16 scan_result and regime_state (see 4.2-STORE). Write only what is new: PlanEvent, ArmingRecord, TriggerLatency, ManageRecord, rule_specs.py, plan_ports.py and the Phase 3 appends (AggTradeEvent etc.; market_models.py StreamKind has none yet). Strict typed records stay.
 
 **P10-DESIGN/4.2-TAPE: tape.py TapeWriter/TapeView (core and scout tape)** (plan 486 (TapeWriter detail at 1044-1049)) -> **SIMPLIFY**
+- USER 2026-11-26: HOT-TAPE-KEPT-20261126 (the user rejected dropping it): Phase 10 keeps recording the raw data of hot symbols, so small-cap pumps outside the standalone recorder's top-50 set can be replayed. Core's TapeWriter keeps hot aggTrade and hot depth20@500ms (tape.hot_depth_symbols 10, tape.aggtrade_hot true) for hot and held symbols, and scout keeps kline_1m for every pair unless the standalone recorder already records it. A symbol and feed the standalone recorder already writes (top-50 live aggTrade, forceOrder, OI/ratio/basis 5m) is not written twice and its REST endpoints are not polled twice inside the shared IP limit. Retention follows the storage governor and NVMe free-space floor like the other recordings (no fixed 90-day prune). TapeView's stale-or-gapped-window WITHHOLD rule stays. The step 'retire the temporary /data/recorder' is obsolete: the standalone recorder is permanent (AUTOSTART).
 - Why: Archival recording duplicates the deployed standalone recorders. They already record: forceOrder on the routed path, COIN-M, 5m statistics, 5-min spreads, 20-level depth every 30 min and funding (tape_recorder.py); top-50 live aggTrade and Bybit/OKX ratios (public_market_recorder.py); Bybit/OKX liquidations; 1m klines through the daily mirror. The approved P12 BT3/BT4 import those and drop any in-core recorder.
 - Change: Drop TapeWriter in core and scout, and the tape.* keys. Feeds that are measured missing go into the standalone recorder (P12 BT4). Keep TapeView as core's in-memory windows (plan_eval RETENTION 4 h + 1 h) with as_of, quality and gaps, and keep the rule that a stale or gapped window WITHHOLDS the feature.
 - Protection that remains: No trade on stale or gapped data. A durable archive with verified batches by the recorders. Still no core.db writes from tape.
@@ -611,6 +614,7 @@ Final verdicts: ALREADY_DONE 11, KEEP 43, OBSOLETE 10, REMOVE 1, SIMPLIFY 12
 - Evidence: P12 approved rows BT-P12/BT3, BT-P12/BT4, BT-DESIGN/C1.
 
 **P10-DESIGN/4.4-P13: Hand-off to Phase 13** (plan 549-550) -> **SIMPLIFY**
+- USER 2026-11-26: HOT-TAPE-KEPT-20261126: the hot aggTrade and depth20 tape stays in the Phase 13 hand-off (pump replay, BT19 slippage calibration, BT22 pump report); SIMULATION fire records feed BT20 and SurgeRecords feed BT19 and BT22.
 - Why: LE9 is built once as BT20. The queue model consumes OP4's live AggTradeEvent (BT17-AGGTRADE-D19), not a core tape.
 - Change: SIMULATION fire records feed BT20. SurgeRecords feed the slippage calibration (BT19) and BT22's pump report. Drop 'hot aggTrade tape'.
 - Protection that remains: Honest fill realism from live data.
@@ -634,7 +638,7 @@ Final verdicts: ALREADY_DONE 11, KEEP 43, OBSOLETE 10, REMOVE 1, SIMPLIFY 12
 - Protection that remains: No stale plan fires after a restart gap. Recovery after restart through P5.
 - Evidence: .cache/p17-design/PLAN.md AMENDMENT SIMPLIFY-P17-P20 rows P19/FN25-S13b, P19/FN29-G1, P19/FN25-T3.
 
-### Unchanged or already delivered (no approval needed)
+### Unchanged or already delivered
 
 | Item | Verdict | Note |
 |---|---|---|
@@ -693,7 +697,7 @@ Final verdicts: ALREADY_DONE 11, KEEP 43, OBSOLETE 10, REMOVE 1, SIMPLIFY 12
 | P10-DESIGN/4.4-P18: Hand-off to Phase 18 (scout account and sockets) | KEEP | OS isolation. P18 keeps uid 1004 scout. |
 | P10-DESIGN/4.2-L0-PLANVOCAB-REST: plan_vocab parts listed in 4.2 that are not on origin/main: SpeedClass {BAR, FAST}, EntryS | KEEP | Added by the skeptic (missed by the draft). |
 
-### Open questions raised by the reader
+### Open questions raised by the reader (settled by the approval note or left to the phase owner)
 
 - K6(b): the 8 ms unloaded / 20 ms loaded budget from frame to bytes out (with 2 durable commits and the sbox hop) has never been measured on the router. Phase 5's native durable path took about 15 s from the judge to TX1 FULL (APPROVAL-VALIDITY-30S). Recommended default: OP13 measures the fast path natively first; if it cannot meet 20 ms with the commits kept durable, bring the numbers to the user. Never drop the durable commit.
 - Pump entries against P5 E14: main's execution/tools.py says 'MARKET is always a capped IOC, no switch'. PUMP-SLIPPAGE-3PCT and PUMP-NO-CAP-WHEN-SURE need a pump-only exception. Recommended: OP3 adds it on Codex's P5 files after PR216 merges (one writer per file).
@@ -709,7 +713,7 @@ This part covers the standing laws and gate of section 5, the 6.19 hand-offs, th
 
 Final verdicts: ALREADY_DONE 4, KEEP 49, OBSOLETE 27, SIMPLIFY 38
 
-### Items that change the plan (need the user's approval)
+### Items that change the plan (approved)
 
 **P10-CROSS/P10-CROSS/GATE-PER-TASK: THE GATE: whole gate GREEN at the end of every OP task** (plan 564-568) -> **SIMPLIFY**
 - Why: A whole x86 gate per task (OP0-OP18 plus each hardening adversary) repeats what the final train proves. The approved P17/P12/LE amendments replaced it with per-task focused legs.
@@ -866,6 +870,7 @@ Final verdicts: ALREADY_DONE 4, KEEP 49, OBSOLETE 27, SIMPLIFY 38
 - SKEPTIC CORRECTION (SIMPLIFY -> SIMPLIFY): The estimates and the measured-limit rule are fine, but 'the OP8 soak is run by the assistant after deploy' contradicts the draft's own GATE-PERF and RC-CPU, which measure the OP8 CPU and RSS natively on the phase test container. It also conflicts with AGENTS (no tests in trader-vps). The scout's new uid needs an image swap, which is the user's RouterOS act. Safer form: the acceptance soak (scout and core RSS, loop lag, live public streams) runs on the phase test container, which reaches the exchanges and has a 4-6 GiB memory-max. After the production deploy, only a passive read-only RSS reading is recorded as operating evidence. LR-7 item 8's '5/6 GiB' follows the same measured rule.
 
 **P10-CROSS/P10-CROSS/RC-DISK: Disk estimates: tape forceOrder, OI/ratio/basis, kline_1m all pairs, hot aggTrade, hot depth20; 90-day retention inside the 200 GiB Lab cap** (plan 2320-2331) -> **SIMPLIFY**
+- USER 2026-11-26: HOT-TAPE-KEPT-20261126: Phase 10-11 tapes what the deployed recorders do not: decision records in core.db, hot aggTrade and hot depth20 of hot and held symbols outside the recorder's set, kline_1m of every pair if not recorded. Disk follows the NVMe free-space floor and the storage governor.
 - Why: The deployed recorders already tape liquidations (four venues), 5m OI/taker statistics and the live top-50 aggTrades. A second copy from core would duplicate disk and REST load. Disk is now governed by the free-space floor.
 - Change: Phase 10-11 tapes only what the deployed recorders do not: decision records in core.db, hot depth20 for pinned symbols, kline_1m of every pair if not recorded. It reads the recorders' files for replay. Disk follows the NVMe free-space floor and storage-governor rule, not a fixed 90-day/200 GiB clock. The live aggTrade stream is pruned after the daily archive verifies that day.
 - Protection that remains: Free-space floor and reserve; no data loss; no duplicate polling.
@@ -1103,7 +1108,7 @@ Final verdicts: ALREADY_DONE 4, KEEP 49, OBSOLETE 27, SIMPLIFY 38
 - Why: Codex 01a187fc owns the phase 5-20 code and Claude revises plans only (PLANS-TOP-DOWN-CLAUDE-20261126), so hand-offs become addressed HANDOFF lines to the file owner, not lead-to-lead sends. The protection that remains is one writer per file and the open-branch diff check (PARALLEL WORK LAW 1).
 - Added by the skeptic (missed by the draft).
 
-### Unchanged or already delivered (no approval needed)
+### Unchanged or already delivered
 
 | Item | Verdict | Note |
 |---|---|---|
@@ -1161,7 +1166,7 @@ Final verdicts: ALREADY_DONE 4, KEEP 49, OBSOLETE 27, SIMPLIFY 38
 | P10-CROSS/P10-CROSS/COMPONENT-PHASE-EXIT: AMENDMENT COMPONENT-PHASE-EXIT-20261108: close every component obligation of the phase bef | KEEP | User rule; cheap when evidence is reused. |
 | P10-CROSS/P10-CROSS/AM3-SBOX-DECODER: AMENDMENT 3: sbox's market view decodes large documents incrementally with GIL yields (si- | ALREADY_DONE | Added by the skeptic (missed by the draft). |
 
-### Open questions raised by the reader
+### Open questions raised by the reader (settled by the approval note or left to the phase owner)
 
 - Router test container for Phases 10-11: ROUTER-PHASE-DEDICATED-TARGETS-20261124 maps only phases 5, 6 and 7. Recommended default: when Phase 5 closes, its test3 becomes the Phase 10-11 target, named in HANDOFF. This is a planning note, not a user question, unless three-job capacity changes.
 - TA-Lib form for Phase 10 (EXT-COMP-P10-TALIB): the recommended default is a test-only comparison oracle, as the user approved for Phases 12-13. It goes to the user with this revision; a runtime adapter would add a native ARM64 library to the image.

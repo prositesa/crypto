@@ -1,0 +1,36 @@
+{
+  "fixture_kind": "SYNTHETIC_DATA_NOT_AUTHORITY",
+  "request_outer": {
+    "v": 1,
+    "verb": "gate.write",
+    "payload": {
+      "request_id": "SYNTHETIC_E7_REQUEST",
+      "venue": "BINANCE",
+      "segment": "fapi",
+      "endpoint_id": "SYNTHETIC_E7_CANCEL",
+      "params": {
+        "symbol": "BTCUSDT",
+        "origClientOrderId": "SYNTHETIC_E7_CID"
+      },
+      "client_id": "SYNTHETIC_E7_CID",
+      "intent_id": null,
+      "envelope": null
+    }
+  },
+  "reply_outer": {
+    "v": 1,
+    "verb": "gate.write",
+    "payload": {
+      "request_id": "SYNTHETIC_E7_REQUEST",
+      "outcome": "REFUSED",
+      "sent": null,
+      "refusal": {
+        "code": "GUARD.ALLOWLIST",
+        "kind": "CATEGORICAL",
+        "retry_after_ms": null
+      },
+      "not_ready": null,
+      "fault_phase": null
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "head": "17822381fb92c86bb10d2ea0453a951322882905",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\verified-cp-17822381fb",
+  "context_reference": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+  "label": "DIAG-P5-VERIFIED-CP-178223-NB",
+  "target": "test3",
+  "test_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\verified-checkpoint-coalescing-r1\\adopted-source-association.json",
+  "review_sha256": "68ca6d54b1e217978f190745f2faaad61da34240ed79c405855fbe4d9bfca591",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-VERIFIED-CP-178223\\result.json",
+  "expected_source_changes": [
+    "src/trader/execution/protection.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/execution/test_protection.py"
+  ],
+  "expected_other_tracked_changes": [],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "review_scope_note": "SameintegratedC04f31 exact2associated178; actualfullPG9febGREEN10B/A0, originalrecorder+unchangedprotectionx86PASS2/28.7s707038 archived. No publicAPI/clock/SQL/deadline/newcapturechange; everychanged/uncertain/emergency/depth0terminalFULL retained. DIAGnotqualification.",
+  "resource_delta": "Actualbeforefc8 native9a5c firstreadlate300376ns atouter_algo_resultduplicatecheckpoint; effects/VERIFIEDnotcaptured, soeligiblepathcodeproofonly. Current_act ephemerallyreports actualcompleted directVERIFIED/full; only_algo_resultskipsimmediateunchangedduplicate; no storedsuccess/authoritymemo. Original5s6s and nativefill4695 bytes held. Actualloadobserver89476 firstSSH0 beforepreparation; no isolatedsavings/cureassumed."
+}

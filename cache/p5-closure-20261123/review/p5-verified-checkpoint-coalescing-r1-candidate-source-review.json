@@ -1,0 +1,105 @@
+{
+  "review": "Continuation of same integrated independent Phase5 financial/protection source review; finite two-file checkpoint coalescing delta only",
+  "created_at_utc": "2026-11-26T17:05:13.693885+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_head": null,
+  "adopted_source_review_complete": false,
+  "base_claim_docs": "002379b2e8a10bf7f40563cd3db29dcd5c429d6c",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-verified-checkpoint-coalescing-r1-candidate-source-review.json",
+  "canonical_report_path": "C:/Users/NSDAA/CRYPTO/.cache/p5-closure-20261123/review/p5-verified-checkpoint-coalescing-r1-candidate-source-review.json",
+  "reviewed_files": [
+    {
+      "path": "src/trader/execution/protection.py",
+      "before_sha256": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+      "after_sha256": "3c6df3077ab0902c17cc3e64c4adc02465507db810108fbd24bf9bb91f455dc8"
+    },
+    {
+      "path": "tests/unit/execution/test_protection.py",
+      "before_sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+      "after_sha256": "55813fdefdd5c3771c2512f499001af9efc0866d0c9112643e2afc3341ec1f81"
+    }
+  ],
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\manifest.json",
+    "sha256": "06ce9b52d891b462a5741a9fff813e3c5425c2574b3178e54055c70c2a309b20",
+    "bytes": 2109
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\candidate.patch",
+    "sha256": "20d8e0f54b6fa6f4fff7da17d6cba78bb026bc373dba8ae71148682f4c9312a6",
+    "bytes": 3516
+  },
+  "scope_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\scope-proof.json",
+    "sha256": "daa30f6efbf9e06d327989f7575b4c398dbfe6901bf78b9c60103419b85976b0",
+    "bytes": 2517
+  },
+  "branch_matrix": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\branch-matrix.json",
+    "sha256": "06b9e43c679fe8d2046f306a3c9f7253d9dc8bb33c7ff3bc0b2953ea4e87304b",
+    "bytes": 1638
+  },
+  "lesson": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\LESSON.txt",
+    "sha256": "e008b5fbf597fbb2d554daea6f233e867df5eabd1883b10361edf28820677d0c",
+    "bytes": 670
+  },
+  "static_status": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\static-status.json",
+    "sha256": "d9f24d77201dde8b5d7b213a4159ebc693f919d740a17f86523d7297522d80b6",
+    "bytes": 235
+  },
+  "independent_AST_scope": {
+    "only_changed_methods": [
+      "_act",
+      "_algo_result"
+    ],
+    "original_await_call_expressions_held": 126,
+    "only_changed_test": "test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "all_old_test_assertions_held": 223,
+    "added_causal_assertions": 1
+  },
+  "inherited_prior_source_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-pool-ledger-read-note-r1-candidate-source-review.json",
+    "sha256": "f825203ebce5cb8fec8301483a3de6b94dc9381c9b2ef818b106b8b767958215",
+    "bytes": 11694
+  },
+  "complete_assessment": {
+    "same_call_eligibility": "Only _algo_result consumes the new private _act bool. The two direct _verify branches return True only when that original awaited method returns ProtectionStatus.VERIFIED. All state assignments and original awaited call targets/arguments remain. No persistent verified flag, cached authority, captured Root, Store answer or extra Clock/SQL/task is introduced.",
+    "completed_verification_invariant": "Actual _verify PROTECTED sets VERIFIED, awaits retirement of previous stops, then awaits its original checkpoint before returning. Its final replacement path may also return VERIFIED after recursive replacement, but also awaits its own final checkpoint first. Ordinary CLOSING/FLAT _verify_close paths do not return VERIFIED without such a completed boundary. Any checkpoint, cancellation, read or retirement exception propagates before the bool can be True; sticky _checkpoint_failed handling remains unchanged.",
+    "same_state_and_concurrency": "The original public trade lock remains held through these paths. The caller mutates algo/progress and _act applies its alarm/refusal flags before _verify. After the successful final _verify checkpoint, only returns and the bool comparison occur before _algo_result decides to omit its immediate duplicate. There is no intervening state write or await. No new-state record is lost in that interval.",
+    "noneligible_paths": "Explicit _act emergency, immediate replacement, expiry-position and no-action paths return False, retaining the original _algo_result post-action checkpoint. UNKNOWN/FLAT/MISSING/PENDING verification results also return False even if they already checkpointed. The other original _act callers ignore the bool and retain their original checkpoint behavior. Partial liquidation/emergency, pending retries, due reads and replacement priority remain unchanged.",
+    "depth_and_final_boundaries": "_place_stop still decrements depth in finally. The original _protect checkpoint after that unwind remains at depth0, separate from the VERIFIED depth1 checkpoint. Initial pending, pre-write, cleanup/cancel, adjustment, event delivery, explicit verification, tick and terminal FULL/capture boundaries remain unchanged. _retire completes cancellation bookkeeping before its verifier checkpoint.",
+    "real_authority_and_currentness": "The existing _checkpoint owner still supplies actual native Store/capture/lease/currentness/read-budget/FULL/retirement semantics and refusal. A successful return means completion of that existing callback; it does not invent a native success for the existing unbound simulation path. The DATA recorder test provides no Store/adoption authority. Actual physical/canonical/money/freshness/position/real deadline acceptance remains native-source evidence owned by Root.",
+    "control_error_semantics": "Underlying awaits retain the same Task, arguments, errors and cancellation custody. _act changes only its private return from None to an ephemeral bool; all existing callers except the one conditional ignore it. No retry, deadline renewal, changed intent/expiry, extra mutation, or relaxed risk/financial predicate is added."
+  },
+  "causal_test": {
+    "existing_node": "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "oracle": "Original recorder observes actual Cover.status/depth at each original checkpoint call. Added one exact literal sequence: PENDING0, PENDING1, VERIFIED1 once, VERIFIED0. Original protected result, no duplicate system write and pre-write assertions remain.",
+    "meaning": "This is original Sim/ExecEngine DATA ordering evidence only. It distinguishes duplicate same-state checkpoint invocation without fabricating native Root, authority or a FULL receipt. All other test definitions and 223 original assertion ASTs are held; one causal assertion is added and no new test node is created.",
+    "mutant": {
+      "patch": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\nevermerge-unconditional-checkpoint.patch",
+        "sha256": "770d78a4506ff0ce30aa05e5b37a81113b1e277e11759c41c7abc476dccc6a69",
+        "bytes": 528
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\verified-checkpoint-coalescing-r1\\nevermerge-mutant.json",
+        "sha256": "ed9bf250741582aea5a345884f620e024ef31040f0079261b5b0ef9a34a16200",
+        "bytes": 826
+      },
+      "contract": "Restores only the original unconditional caller checkpoint while keeping candidate _act and the same recorder test. The exact sequence must detect its extra VERIFIED1 callback.",
+      "runtime": "UNRUN by reviewer; Root-owned x86 evidence required"
+    }
+  },
+  "evidence_limits": [
+    "Candidate author AST/roundtrip proofs are read and source-bound. Ruff and strict Mypy are NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED; no successful static or runtime result is inferred.",
+    "Previous fc8 native9a5c reached the outer _algo_result checkpoint with late_ns300376. That did not capture the prior effects or VERIFIED status. Source eligibility proof must not be described as an observed native VERIFIED checkpoint or measured savings.",
+    "The unchanged genuine native fill acceptance file remains source-bound at SHA46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560. Its exact current runtime, actual router load, original5s/6s budgets and full durable acceptance remain Root-owned.",
+    "Reviewer performed frozen CACHE reads, hashes and stdlib AST comparisons only: no Git, tracked edits, tests, product imports, static/workflow replay, sync, SSH/native, target or new subagent.",
+    "Exact adopted-head association remains pending. Prior reports stay immutable. No native cure/gain, gate/mutation qualification, all18 exit completion, merge/release/deploy or phase acceptance is certified."
+  ],
+  "disposition": "No concrete protection, money, currentness, cancellation, changed-state or FULL/lifecycle regression found in the exact two-file candidate. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY."
+}

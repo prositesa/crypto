@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P5-VERIFIED-CP-178223-XB",
+ "head": "17822381fb92c86bb10d2ea0453a951322882905",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-26T17:12:01.192736+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 307072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 84.3,
+   "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+   "files": 2736,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 28.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

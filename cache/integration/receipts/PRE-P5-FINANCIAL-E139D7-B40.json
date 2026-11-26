@@ -59,7 +59,15 @@
   "tracked_files": 2734,
   "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-26T13:23:35Z",
+  "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+ },
  "scope": {
   "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
   "delta": true,
@@ -109,10 +117,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P5-FINANCIAL-E139D7-B40: pytest-B"
+ ],
  "worktree_lock": "locked",
  "child_pid": 36156
 }

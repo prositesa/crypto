@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-INNER-COST-E139-X86-20261126",
+  "head": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T13:21:55.814911+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 299684,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 75.0,
+      "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+      "files": 2735,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.8,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 29.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-INNER-COST-E139-X86-20261126",
+ "label": "DIAG-P5-INNER-COST-E139-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-INNER-COST-E139-X86-20261126",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T13:21:52Z",
+  "head": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
+  "tree": "b9688ce3674b6952e07def719fcf20de83ddc5f0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "0ec0229252d961c7df446971c2a6e2ed2ed0a80134ad608b74d2a12c7482b322"
+ },
+ "after": {
+  "utc": "2026-11-26T13:23:43Z",
+  "head": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
+  "tree": "b9688ce3674b6952e07def719fcf20de83ddc5f0",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "0ec0229252d961c7df446971c2a6e2ed2ed0a80134ad608b74d2a12c7482b322"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-INNER-COST-E139-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 66124
+}

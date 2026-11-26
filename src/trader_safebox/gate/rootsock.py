@@ -123,42 +123,6 @@ def serve_table(
     return handle
 
 
-def serve_root_import(
-    importer: Callable[
-        [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
-    ],
-    clock: Clock,
-) -> ConnectionHandler:
-    """Only the explicit import verb has a producer; every other verb stays unavailable.
-
-    The import owner finishes its owned stage before returning. Received FDs are
-    closed BEFORE sending a result, so cleanup failure cannot become a clean ACK.
-    The Root retains its own descriptors/lock for independent final attestation.
-    """
-    if "vault.import_legacy" not in root_verbs():
-        raise ServerError("root import verb unavailable")
-
-    def handle(lease: AcceptedConnection) -> None:
-        owned: tuple[int, ...] = ()
-        try:
-            request, owned = read_import_request(lease, clock=clock)
-            if request.verb != "vault.import_legacy":
-                return
-            answer = importer(lease, request.payload, owned)
-            closing, owned = owned, ()
-            close_import_descriptors(closing)
-            send_answer(lease, request.verb, answer)
-        except (OSError, ValueError):
-            return
-        finally:
-            if owned:
-                closing, owned = owned, ()
-                close_import_descriptors(closing)
-        # The listener closes the lease/socket after this ONE import exchange.
-
-    return handle
-
-
 RootDescriptorOwner = Callable[
     [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
 ]
@@ -252,11 +216,14 @@ def serve_root_init(
 ) -> ConnectionHandler:
     """The explicit SI9 init verb (and the import verb when composed); nothing else.
 
-    Exactly one exchange per connection. The first frame of ``init`` must carry exactly three
-    read-only descriptors (INIT_INTENT, pins.json, INIT_BASIS, checked by the init owner); they
-    are closed on every malformed, cancelled or disconnected path, and BEFORE the answer is sent,
-    so a cleanup failure never becomes a clean BOUND receipt. No key descriptor, file service
-    or other verb exists here.
+    The only root maintenance handler of the explicit acts: the import verb is composed here
+    with the init owner (the bootstrap always passes both). The import owner finishes its owned
+    stage before returning; the Root retains its own descriptors/lock for independent final
+    attestation. Exactly one exchange per connection. The first frame of ``init`` must carry
+    exactly three read-only descriptors (INIT_INTENT, pins.json, INIT_BASIS, checked by the init
+    owner); they are closed on every malformed, cancelled or disconnected path, and BEFORE the
+    answer is sent, so a cleanup failure never becomes a clean BOUND receipt. No key descriptor,
+    file service or other verb exists here.
     """
     verbs = root_verbs()
     if "init" not in verbs or (importer is not None and "vault.import_legacy" not in verbs):

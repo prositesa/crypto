@@ -897,7 +897,8 @@ def serve_unrestored(
     """Run only the native root listener; leave every private state byte alone.
 
     The explicit Root acts composed here (import, SI9 init) are the only writers, each through
-    its own owner; the status word stays UNRESTORED, never READY.
+    its own owner; the import is composed only with the init owner. The status word stays
+    UNRESTORED, never READY.
     """
     root = Path(layout.root_address)
     if (
@@ -908,7 +909,7 @@ def serve_unrestored(
         or root.name != "root.sock"
     ):
         return 78
-    if import_owner is not None and type(import_owner) is not ImportOwner:
+    if import_owner is not None and (type(import_owner) is not ImportOwner or init_owner is None):
         return 78
     if init_owner is not None and type(init_owner) is not InitOwner:
         return 78
@@ -925,10 +926,8 @@ def serve_unrestored(
             listener.start_root_maintenance(
                 clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
             )
-        elif import_owner is None:
-            listener.start_root_maintenance(clock)
         else:
-            listener.start_root_maintenance(clock, import_owner=import_owner)
+            listener.start_root_maintenance(clock)
         _write_status(layout, "UNRESTORED", clock)
         while not stop.wait(FLUSH_EVERY_S):
             listener.refusals.flush()
@@ -957,18 +956,14 @@ def _unrestored_main(
     previous_term = signal.signal(signal.SIGTERM, terminate)
     previous_int = signal.signal(signal.SIGINT, terminate)
     try:
-        if init_owner is not None:
-            return serve_unrestored(
-                layout,
-                clock=clock,
-                stop=stop,
-                import_owner=import_owner,
-                init_owner=init_owner,
-                tls_owner=tls_owner,
-            )
-        if import_owner is None:
-            return serve_unrestored(layout, clock=clock, stop=stop)
-        return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
+        return serve_unrestored(
+            layout,
+            clock=clock,
+            stop=stop,
+            import_owner=import_owner,
+            init_owner=init_owner,
+            tls_owner=tls_owner,
+        )
     finally:
         signal.signal(signal.SIGTERM, previous_term)
         signal.signal(signal.SIGINT, previous_int)
@@ -980,18 +975,20 @@ def bootstrap_maintenance(
     init_owner: InitOwner | None = None,
     tls_owner: TlsInitOwner | None = None,
 ) -> int:
-    """The existing root-only path, never normal serve (the explicit acts' only listener)."""
-    if init_owner is not None:
-        return _unrestored_main(
-            production_layout(),
-            SystemClock(),
-            import_owner=import_owner,
-            init_owner=init_owner,
-            tls_owner=tls_owner,
-        )
-    if import_owner is None:
+    """The existing root-only path, never normal serve (the explicit acts' only listener).
+
+    The import owner is composed only with the init owner (``serve_unrestored`` refuses it
+    alone); without owners the root listener answers no verb.
+    """
+    if init_owner is None and import_owner is None:
         return _unrestored_main(production_layout(), SystemClock())
-    return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
+    return _unrestored_main(
+        production_layout(),
+        SystemClock(),
+        import_owner=import_owner,
+        init_owner=init_owner,
+        tls_owner=tls_owner,
+    )
 
 
 def _serve_main(layout: Layout, clock: Clock, seams: Seams) -> int:

@@ -1283,13 +1283,14 @@ class Listener:
         """SI9 STUCK root-only ownership, never a protected gate capability.
 
         ``init_owner`` (supplement 1c5aa56b C2) adds only the explicit init verb's closed
-        three-descriptor exchange to this same native root listener; it is never READY.
+        three-descriptor exchange to this same native root listener; it is never READY. The
+        import verb is composed only with it (``serve_root_init``); without owners the listener
+        answers no verb.
         """
         from trader_safebox.gate.rootsock import (  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
             ROOT_MODE,
             ROOT_SOCKET,
             serve_root,
-            serve_root_import,
             serve_root_init,
         )
 
@@ -1297,6 +1298,8 @@ class Listener:
             raise ServerError("maintenance import owner refused")
         if init_owner is not None and type(init_owner) is not InitOwner:
             raise ServerError("maintenance init owner refused")
+        if import_owner is not None and init_owner is None:
+            raise ServerError("maintenance import needs the init owner")
         if self._socket is not None:
             raise ServerError("already listening")
         owner = _MaintenanceRootOwner(self._address)
@@ -1318,11 +1321,7 @@ class Listener:
                 tls_initializer=None if tls_owner is None else tls_owner.handle,
             )
         else:
-            self._handler = (
-                serve_root({}, clock)
-                if import_owner is None
-                else serve_root_import(import_owner.handle, clock)
-            )
+            self._handler = serve_root({}, clock)
         try:
             self._socket = owner.open()
             self._thread = threading.Thread(

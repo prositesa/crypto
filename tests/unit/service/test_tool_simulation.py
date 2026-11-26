@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from typing import TYPE_CHECKING, cast
@@ -23,6 +23,7 @@ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.sim.exchange import SimExchange
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.adapters.sim.settings import SimCapital, SimSettings
+from trader.execution import engine as original_engine
 from trader.execution.engine import ExecStatus
 from trader.execution.protection import ProtectionStatus
 from trader.risk.clock_source import OwnedClockConfig
@@ -36,6 +37,7 @@ from trader.risk.memory_store import (
 from trader.store import core_database_settings
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
+from trader.sys.service import tool_simulation as original_simulation
 from trader.sys.service.tool_intake import ToolIntake
 from trader.sys.service.tool_simulation import (
     ConfiguredSimulationJob,
@@ -62,8 +64,9 @@ from trader_domain.tool_wire import decode_request as decode_tool_request
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Awaitable, Callable
+    from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
     from pathlib import Path
+    from typing import Any
 
     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader_domain.exec_ids import DispatchKey
@@ -125,6 +128,69 @@ class Plans:
             remainder_policy=self.remainder_policy,
             protection_deadline_mono_ns=deadline_ns,
         )
+
+
+@contextmanager
+def _original_simulation_return_observation(job: ConfiguredSimulationJob) -> Iterator[None]:
+    # NEVERMERGE: one selected original failure; no task, clock or source reads.
+
+    rows: list[str] = []
+
+    def note(stage: str, value: object) -> None:
+        if len(rows) < 16:
+            code = (
+                value.value if isinstance(value, original_engine.RiskCode) else type(value).__name__
+            )
+            rows.append(stage + ":" + code)
+
+    stored = original_engine.ExecEngine._stored
+    admit = original_simulation.ConfiguredSimulationJob.admit
+    commit = original_simulation._Admitted.commit
+    builder = original_engine.build_write_request
+
+    async def observed_stored(engine: Any, *args: Any, **kwargs: Any) -> Any:
+        result = await stored(engine, *args, **kwargs)
+        if engine is job.engine:
+            note("stored.return", result)
+        return result
+
+    @asynccontextmanager
+    async def observed_admit(owner: Any, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
+        async with admit(owner, *args, **kwargs) as actual:
+            if owner is job:
+                note("admit.approval", actual.approval)
+                note("admit.refusal", actual.refusal)
+            yield actual
+
+    def observed_commit(actual: Any, *args: Any, **kwargs: Any) -> Any:
+        result = commit(actual, *args, **kwargs)
+        if actual.owner is job:
+            note("commit.return", result)
+        return result
+
+    def observed_builder(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return builder(*args, **kwargs)
+        except original_engine.WriteBuildError as error:
+            # All original builder codes are fixed local literals. Preserve
+            # the same exception and record only its existing bounded code.
+            code = error.args[0] if error.args else None
+            rows.append(
+                "builder.error:"
+                + (code if type(code) is str and len(code) <= 128 else type(error).__name__)
+            ) if len(rows) < 16 else None
+            raise
+
+    with pytest.MonkeyPatch.context() as observation:
+        observation.setattr(original_engine.ExecEngine, "_stored", observed_stored)
+        observation.setattr(original_simulation.ConfiguredSimulationJob, "admit", observed_admit)
+        observation.setattr(original_simulation._Admitted, "commit", observed_commit)
+        observation.setattr(original_engine, "build_write_request", observed_builder)
+        try:
+            yield
+        except BaseException as original:
+            original.add_note("E18-SIM-ORIGINAL-RETURN " + " | ".join(rows))
+            raise
 
 
 @asynccontextmanager
@@ -251,7 +317,8 @@ async def simulation_case(
             protection_keys=KEYS,
         )
         try:
-            yield job, intent, source
+            with _original_simulation_return_observation(job):
+                yield job, intent, source
         finally:
             await job.close()
 

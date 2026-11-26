@@ -19,7 +19,7 @@ from trader.adapters.binance.parse_market_rest import parse_klines
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import Candle, CandleKind, CandleSource
 from trader_domain.clock import NS_PER_MS
-from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import to_decimal
 from trader_domain.lab_vocab import MAX_REF_CHARS
 from trader_domain.replay_events import (
@@ -54,20 +54,6 @@ UM_KLINE_HEADER = (
     "Number of trades",
     "Taker buy base asset volume",
     "Taker buy quote asset volume",
-    "Ignore",
-)
-CM_KLINE_HEADER = (
-    "Open time",
-    "Open",
-    "High",
-    "Low",
-    "Close",
-    "Volume",
-    "Close time",
-    "Base asset volume",
-    "Number of trades",
-    "Taker buy volume",
-    "Taker buy base asset volume",
     "Ignore",
 )
 AGG_TRADE_HEADER = (
@@ -121,9 +107,7 @@ class ArchiveCSVSchema:
             )
         if len(self.columns) != expected:
             raise ValueError("CSV header has the exact primary-documented column count")
-        allowed = (
-            (UM_KLINE_HEADER, CM_KLINE_HEADER) if self.kind in _KLINE_KINDS else (AGG_TRADE_HEADER,)
-        )
+        allowed = (UM_KLINE_HEADER,) if self.kind in _KLINE_KINDS else (AGG_TRADE_HEADER,)
         if self.columns not in allowed:
             raise UnsupportedArchiveLayoutError(
                 "unknown raw CSV header spelling/order; actual capture qualification required"
@@ -241,12 +225,6 @@ def iter_archive_lines(
     policy = AvailabilityPolicy.model_validate(policy)
     if archive.checksum or archive.kind is not schema.kind or type(family) is not ContractFamily:
         raise ValueError("CSV source identity and explicit listing family must match")
-    if archive.kind in _KLINE_KINDS:
-        expected = (
-            UM_KLINE_HEADER if archive.key.segment is ContractVenue.USD_M else CM_KLINE_HEADER
-        )
-        if schema.columns != expected:
-            raise ValueError("CSV volume units/header must match its actual Binance segment")
     iterator = iter(lines)
     try:
         first = next(iterator)

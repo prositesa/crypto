@@ -1,0 +1,2909 @@
+{
+  "format": "p5-hardening-proof-joins.v1",
+  "owner": "/root/p5_static_closure_current",
+  "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "append_only_to_prior_audit": true,
+  "prior_manifest_sha256": "4cc05b8301a2240fe30971189e1066aeafde7134c8a7ec3f29df0edc3fd63cf4",
+  "no_runtime_no_sync_no_source_edits": true,
+  "no_new_acceptance_conditions": true,
+  "joins": [
+    {
+      "id": "H1-N13-LOST-COMMIT",
+      "status": "EXISTING_N13_PRODUCER_AND_COMPONENT_PROOF_JOINED__EXACT_PRIMARY_RESTART_POST_COUNT_UNRESOLVED",
+      "resolved": [
+        "Original H1 current model deliberately permits two POSTs under one deterministic CID with one executed exposure; no product defect follows from this model alone.",
+        "Actual Recon N13 is not absent: real full pass sets n13_pending, awaits queries for surviving intent candidates before adoption/dispatch, incorporates actual found FILLED close, and clears pending in finally.",
+        "The original unit node asserts actual one emergency close on real SimExchange, pending held during its actual query, and no second N13 sweep. It is present unchanged in historical native21215 and whole50403 GREEN scopes.",
+        "Concrete service composition exists: NativeReconRuntime builds Recon+NativeLocalStateSource; RuntimeInputs._start_execution obtains source from actual ReconStartLane and binds original desks/execution before start. Current native surviving-intents reads are an owned actual Writer operation; not a stub inventory.",
+        "RuntimeInputs.require_entry→VenueStart.entry_refusal→ReconStartLane.entry_code→Recon.entry_code is a concrete callable path, not inferred from class-name similarity."
+      ],
+      "nodes": [
+        {
+          "path": "tests/hardening/h1/test_crash_matrix.py",
+          "line": 96,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532"
+        },
+        {
+          "path": "tests/hardening/h1/test_crash_matrix.py",
+          "line": 275,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532"
+        },
+        {
+          "path": "tests/unit/recon/test_recon.py",
+          "line": 749,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434"
+        },
+        {
+          "path": "tests/unit/recon/test_recon.py",
+          "line": 1013,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434"
+        },
+        {
+          "path": "tests/unit/service/test_native_recon_adoption.py",
+          "line": 952,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "cd0f6538c213539e7f1de5b75c40d96f92c45d6c43646f244fc6e6a3618a86ee"
+        }
+      ],
+      "call_chain": [
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 1406,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 2231,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 918,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "line": 1264,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6"
+        },
+        {
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "line": 1481,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6"
+        },
+        {
+          "path": "src/trader/sys/service/runtime_inputs.py",
+          "line": 1260,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "759ffb0ae7882ea2d8df02d93ac19d93d32b7edaadecd67ecd033f32f61a2126"
+        },
+        {
+          "path": "src/trader/sys/service/runtime_inputs.py",
+          "line": 1391,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "759ffb0ae7882ea2d8df02d93ac19d93d32b7edaadecd67ecd033f32f61a2126"
+        },
+        {
+          "path": "src/trader/sys/venues/start.py",
+          "line": 624,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "ad8c09e976fe12b4252df9b88a8db4618559b2d3c5148693a846cf2ae5e0abaf"
+        },
+        {
+          "path": "src/trader/sys/venues/start.py",
+          "line": 738,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "ad8c09e976fe12b4252df9b88a8db4618559b2d3c5148693a846cf2ae5e0abaf"
+        }
+      ],
+      "receipts": [
+        {
+          "label": "TRAIN8B-1f93b1503",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\TRAIN8B-1f93b1503.json",
+          "sha256": "8ebfdfe5c6ff5fa9ed32e15f87c08dfde14d2e5f19ceb2cbd976e53e6adc376b",
+          "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+          "state": null,
+          "exit": 0,
+          "scope": null,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "gate",
+            "--label",
+            "TRAIN8B-1f93b1503"
+          ],
+          "result_lines": [
+            "GREEN TRAIN8B-1f93b1503: strict checks passed; pytest-B {'passed': 50403, 'skipped': 1}; pytest-A {'passed': 50403, 'skipped': 1}; .cache/linux-gate/TRAIN8B-1f93b1503/run-0001"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "SHARD3R-ef714de8-B-s0-test2",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s0-test2.json",
+          "sha256": "b54bd751abea3b5a3ddebf0eede12c2a0aa18f5818ed978dc32b969d7dec70b3",
+          "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+          "state": null,
+          "exit": 0,
+          "scope": null,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "router-pytest",
+            "--leg",
+            "B",
+            "--target",
+            "test2",
+            "--label",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "--",
+            "tests/unit/risk",
+            "tests/unit/execution",
+            "tests/unit/domain",
+            "tests/architecture",
+            "tests/unit/store",
+            "tests/unit/binance_read",
+            "tests/unit/recon",
+            "tests/unit/transport",
+            "tests/unit/boundary",
+            "tests/unit/clock",
+            "tests/unit/position",
+            "tests/security"
+          ],
+          "result_lines": [
+            "GREEN SHARD3R-ef714de8-B-s0-test2: router pytest-B: strict checks passed; pytest-B {'passed': 21215}; .cache/linux-gate/SHARD3R-ef714de8-B-s0-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.json",
+          "sha256": "9e61399c624343b7bdcecb91c42b05d4b49902ef420a3529fe2e2ae5a3f38906",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "state": "TERMINAL",
+          "exit": 1,
+          "scope": {
+            "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+            "delta": true,
+            "leg": "B",
+            "required": [
+              "tests/architecture",
+              "tests/hardening",
+              "tests/unit/domain/test_encode_transition_once_per_job.py",
+              "tests/unit/paper",
+              "tests/unit/risk/test_paper_native_boundaries.py",
+              "tests/unit/risk/test_paper_native_context.py",
+              "tests/unit/risk/test_paper_native_inputs.py",
+              "tests/unit/service/test_native_paper_contract_prices.py",
+              "tests/unit/service/test_native_paper_economic_operation.py",
+              "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+              "tests/unit/service/test_native_paper_initial_state.py",
+              "tests/unit/service/test_native_paper_market_refresh.py",
+              "tests/unit/service/test_native_paper_nonflat_recovery.py",
+              "tests/unit/service/test_native_paper_operating_recovery.py",
+              "tests/unit/service/test_native_paper_order_records.py",
+              "tests/unit/service/test_native_paper_primary_observed.py",
+              "tests/unit/service/test_native_paper_query_lifecycle.py",
+              "tests/unit/service/test_native_paper_receiver_reads.py",
+              "tests/unit/service/test_native_paper_system_journal.py",
+              "tests/unit/service/test_observe_once_per_submit.py",
+              "tests/unit/service/test_paper_runtime.py",
+              "tests/unit/store/test_e4_paper.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+              "tests/unit/store/test_paper_primary_effect_index.py",
+              "tests/unit/store/test_paper_protection_checkpoint.py"
+            ],
+            "platform": "x86",
+            "x86_only_mutation_policy": []
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "--",
+            "tests/architecture",
+            "tests/hardening",
+            "tests/unit/domain/test_encode_transition_once_per_job.py",
+            "tests/unit/paper",
+            "tests/unit/risk/test_paper_native_boundaries.py",
+            "tests/unit/risk/test_paper_native_context.py",
+            "tests/unit/risk/test_paper_native_inputs.py",
+            "tests/unit/service/test_native_paper_contract_prices.py",
+            "tests/unit/service/test_native_paper_economic_operation.py",
+            "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+            "tests/unit/service/test_native_paper_initial_state.py",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "tests/unit/service/test_native_paper_nonflat_recovery.py",
+            "tests/unit/service/test_native_paper_operating_recovery.py",
+            "tests/unit/service/test_native_paper_order_records.py",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "tests/unit/service/test_native_paper_query_lifecycle.py",
+            "tests/unit/service/test_native_paper_receiver_reads.py",
+            "tests/unit/service/test_native_paper_system_journal.py",
+            "tests/unit/service/test_observe_once_per_submit.py",
+            "tests/unit/service/test_paper_runtime.py",
+            "tests/unit/store/test_e4_paper.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+            "tests/unit/store/test_paper_primary_effect_index.py",
+            "tests/unit/store/test_paper_protection_checkpoint.py"
+          ],
+          "result_lines": [
+            "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        }
+      ],
+      "deltas": [
+        {
+          "path": "tests/unit/recon/test_recon.py",
+          "before_head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "d56d53c9996e3c48f351d12c2755710826103de6eeb1ea7b6ad948b0e510ad3a",
+          "current_sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434",
+          "exact_bytes_unchanged": false,
+          "functions": [
+            {
+              "name": "test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile",
+              "before": {
+                "line": 731,
+                "ast_sha256": "0ba91b5d192851f2c817364e40aca19ca5fe68d2830b1834c83a7074b2425685"
+              },
+              "current": {
+                "line": 749,
+                "ast_sha256": "0ba91b5d192851f2c817364e40aca19ca5fe68d2830b1834c83a7074b2425685"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+              "before": null,
+              "current": {
+                "line": 1013,
+                "ast_sha256": "c5b98621affb2a76fe2210800d895f05f59ec251cb19b8949e21d005da978b68"
+              },
+              "same_AST": false
+            }
+          ]
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "before_head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "16770ecb4989433e33d7ce614d913a5cf5dbe4b70cbf2270b0ddd68beb3cfb2a",
+          "current_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296",
+          "exact_bytes_unchanged": false,
+          "functions": [
+            {
+              "name": "_n13",
+              "before": {
+                "line": 2098,
+                "ast_sha256": "cff2cb822dc41168dd0929d30753c7e0c1f99a17ef245561474e5a499fc76035"
+              },
+              "current": {
+                "line": 2231,
+                "ast_sha256": "3fa8528f107d221d6429bebd33c6c1e39866ceb63cc10853b2744b6d6c01adf4"
+              },
+              "same_AST": false
+            },
+            {
+              "name": "entries_allowed",
+              "before": {
+                "line": 867,
+                "ast_sha256": "0fe3d31ea5b87cd71d26644972e15378eec49284fb054eb5723475e85eea2acb"
+              },
+              "current": {
+                "line": 918,
+                "ast_sha256": "0fe3d31ea5b87cd71d26644972e15378eec49284fb054eb5723475e85eea2acb"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "entry_code",
+              "before": {
+                "line": 882,
+                "ast_sha256": "651db97d9bfdb9168c5d56232bc82fc6e2de79f820880d061de5a3fe4c9fb5d7"
+              },
+              "current": {
+                "line": 933,
+                "ast_sha256": "651db97d9bfdb9168c5d56232bc82fc6e2de79f820880d061de5a3fe4c9fb5d7"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_crash_matrix.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "current_sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "src/trader/sys/venues/start.py",
+          "before_head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "ad8c09e976fe12b4252df9b88a8db4618559b2d3c5148693a846cf2ae5e0abaf",
+          "current_sha256": "ad8c09e976fe12b4252df9b88a8db4618559b2d3c5148693a846cf2ae5e0abaf",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "entry_refusal",
+              "before": {
+                "line": 624,
+                "ast_sha256": "b29904bcf517305e25182641fc08239a9912f0d390ae1066d436dc1d07430635"
+              },
+              "current": {
+                "line": 624,
+                "ast_sha256": "b29904bcf517305e25182641fc08239a9912f0d390ae1066d436dc1d07430635"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "entry_code",
+              "before": {
+                "line": 738,
+                "ast_sha256": "58cde0d4a01b07157eea01e3c6e3b52ac3ab008eaa54f38c85f7b17e927b7eb3"
+              },
+              "current": {
+                "line": 738,
+                "ast_sha256": "58cde0d4a01b07157eea01e3c6e3b52ac3ab008eaa54f38c85f7b17e927b7eb3"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+          "current_sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "read_surviving_intents",
+              "before": {
+                "line": 1264,
+                "ast_sha256": "87fc8a6ac6729bd67c828b1d7c59a61f420dd53eed181b8160b92330b1eb6b5c"
+              },
+              "current": {
+                "line": 1264,
+                "ast_sha256": "87fc8a6ac6729bd67c828b1d7c59a61f420dd53eed181b8160b92330b1eb6b5c"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/runtime_inputs.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "759ffb0ae7882ea2d8df02d93ac19d93d32b7edaadecd67ecd033f32f61a2126",
+          "current_sha256": "759ffb0ae7882ea2d8df02d93ac19d93d32b7edaadecd67ecd033f32f61a2126",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "_start_execution",
+              "before": {
+                "line": 1260,
+                "ast_sha256": "4f42866cc9401c62c79be228df1f0a75a4ad7cc94f92cc4bdce0e6f8d0fb894b"
+              },
+              "current": {
+                "line": 1260,
+                "ast_sha256": "4f42866cc9401c62c79be228df1f0a75a4ad7cc94f92cc4bdce0e6f8d0fb894b"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "require_entry",
+              "before": {
+                "line": 1391,
+                "ast_sha256": "833e1c57157f172acf340bbb83e15c1438e272b04b1cc85c9caff1fda1f3567e"
+              },
+              "current": {
+                "line": 1391,
+                "ast_sha256": "833e1c57157f172acf340bbb83e15c1438e272b04b1cc85c9caff1fda1f3567e"
+              },
+              "same_AST": true
+            }
+          ]
+        }
+      ],
+      "smallest_unproved_fact": "No retained joined witness in this bounded evidence establishes PRIMARY losing its durable dispatch commit, restarting through the actual caller, and emitting exactly one POST under the original deterministic CID while N13 recovery is active. The proven N13 close is a system-close candidate; the H1 PRIMARY component explicitly permits a refused second POST.",
+      "why_not_closed_by_other_passes": "Neither same-CID/one-exposure model nor one-close N13 unit proves an unobserved different PRIMARY caller schedule. The newly added LGU unit is not falsely credited to the old whole receipt when absent there.",
+      "disposition": "Keep all existing N13 and ID/financial proofs. Root decides original acceptance interpretation from this exact distinction; no new guard/gate/source feature/run is proposed."
+    },
+    {
+      "id": "H2-CP-PWR-QUERY-FILLED",
+      "status": "NO_RESEND_PROVEN__EXACT_SENT_AFTER_BOOT_TO_QUERY_FILLED_JOIN_UNRESOLVED",
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+        "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+        "lines": [
+          1786,
+          1787,
+          2291,
+          2292,
+          2297
+        ]
+      },
+      "resolved": [
+        "Original CP-PWR actual pidfd SIGKILL test has one POST and fill in child, real same-store SENT survives, simulated new boot+minute clock jump returns UNKNOWN, never NOT_SENT, duplicate intent does not resend.",
+        "Existing filled-child witness uses parent venue across PIDs, native FULL OMS/Store record, actual query and same inode, one POST and two GETs; its fill is durably FILLED BEFORE kill. It positively proves retention, not a post-boot transition from only SENT."
+      ],
+      "nodes": [
+        {
+          "path": "tests/hardening/h2/test_kill_loop.py",
+          "line": 210,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467"
+        },
+        {
+          "path": "tests/hardening/h2/test_kill_loop.py",
+          "line": 253,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467"
+        },
+        {
+          "path": "tests/integration/execution/test_filled_kill.py",
+          "line": 84,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c"
+        },
+        {
+          "path": "tests/integration/execution/filled_core.py",
+          "line": 1,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "5512fa58aa9ccac00c8931ed6348509522e9636edfca35403599dba4ecf5c42c"
+        }
+      ],
+      "receipts": [
+        {
+          "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.json",
+          "sha256": "9e61399c624343b7bdcecb91c42b05d4b49902ef420a3529fe2e2ae5a3f38906",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "state": "TERMINAL",
+          "exit": 1,
+          "scope": {
+            "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+            "delta": true,
+            "leg": "B",
+            "required": [
+              "tests/architecture",
+              "tests/hardening",
+              "tests/unit/domain/test_encode_transition_once_per_job.py",
+              "tests/unit/paper",
+              "tests/unit/risk/test_paper_native_boundaries.py",
+              "tests/unit/risk/test_paper_native_context.py",
+              "tests/unit/risk/test_paper_native_inputs.py",
+              "tests/unit/service/test_native_paper_contract_prices.py",
+              "tests/unit/service/test_native_paper_economic_operation.py",
+              "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+              "tests/unit/service/test_native_paper_initial_state.py",
+              "tests/unit/service/test_native_paper_market_refresh.py",
+              "tests/unit/service/test_native_paper_nonflat_recovery.py",
+              "tests/unit/service/test_native_paper_operating_recovery.py",
+              "tests/unit/service/test_native_paper_order_records.py",
+              "tests/unit/service/test_native_paper_primary_observed.py",
+              "tests/unit/service/test_native_paper_query_lifecycle.py",
+              "tests/unit/service/test_native_paper_receiver_reads.py",
+              "tests/unit/service/test_native_paper_system_journal.py",
+              "tests/unit/service/test_observe_once_per_submit.py",
+              "tests/unit/service/test_paper_runtime.py",
+              "tests/unit/store/test_e4_paper.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+              "tests/unit/store/test_paper_primary_effect_index.py",
+              "tests/unit/store/test_paper_protection_checkpoint.py"
+            ],
+            "platform": "x86",
+            "x86_only_mutation_policy": []
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "--",
+            "tests/architecture",
+            "tests/hardening",
+            "tests/unit/domain/test_encode_transition_once_per_job.py",
+            "tests/unit/paper",
+            "tests/unit/risk/test_paper_native_boundaries.py",
+            "tests/unit/risk/test_paper_native_context.py",
+            "tests/unit/risk/test_paper_native_inputs.py",
+            "tests/unit/service/test_native_paper_contract_prices.py",
+            "tests/unit/service/test_native_paper_economic_operation.py",
+            "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+            "tests/unit/service/test_native_paper_initial_state.py",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "tests/unit/service/test_native_paper_nonflat_recovery.py",
+            "tests/unit/service/test_native_paper_operating_recovery.py",
+            "tests/unit/service/test_native_paper_order_records.py",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "tests/unit/service/test_native_paper_query_lifecycle.py",
+            "tests/unit/service/test_native_paper_receiver_reads.py",
+            "tests/unit/service/test_native_paper_system_journal.py",
+            "tests/unit/service/test_observe_once_per_submit.py",
+            "tests/unit/service/test_paper_runtime.py",
+            "tests/unit/store/test_e4_paper.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+            "tests/unit/store/test_paper_primary_effect_index.py",
+            "tests/unit/store/test_paper_protection_checkpoint.py"
+          ],
+          "result_lines": [
+            "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "QUAL-P5-COHERENT-3A67D2-A",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-COHERENT-3A67D2-A.json",
+          "sha256": "c89380b7948f98b1e41799062242a33dc7a585884d72e0b91d31dc7264660c45",
+          "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "state": "TERMINAL",
+          "exit": 0,
+          "scope": {
+            "base": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+            "delta": true,
+            "leg": "A",
+            "required": [
+              "tests/hardening/h2/test_real_child_kill_loop.py",
+              "tests/integration/execution"
+            ],
+            "platform": "x86",
+            "x86_only_mutation_policy": []
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "A",
+            "--label",
+            "QUAL-P5-COHERENT-3A67D2-A",
+            "--",
+            "tests/hardening/h2/test_real_child_kill_loop.py",
+            "tests/integration/execution"
+          ],
+          "result_lines": [
+            "GREEN QUAL-P5-COHERENT-3A67D2-A: pytest-A"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        }
+      ],
+      "deltas": [
+        {
+          "path": "tests/hardening/h2/test_kill_loop.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467",
+          "current_sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "tests/hardening/h2/cp_pwr_child.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "8a05beace42030284c68d646e08731caada2ad9ae4c33c55a37e3813cdd1c60a",
+          "current_sha256": "8a05beace42030284c68d646e08731caada2ad9ae4c33c55a37e3813cdd1c60a",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "tests/integration/execution/test_filled_kill.py",
+          "before_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c",
+          "current_sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "tests/integration/execution/filled_core.py",
+          "before_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "5512fa58aa9ccac00c8931ed6348509522e9636edfca35403599dba4ecf5c42c",
+          "current_sha256": "5512fa58aa9ccac00c8931ed6348509522e9636edfca35403599dba4ecf5c42c",
+          "exact_bytes_unchanged": true
+        }
+      ],
+      "smallest_unproved_fact": "The SAME parent venue retains the accepted fill while a child with only SENT durable state is killed within1s after send, a new boot chronology restarts it, and an actual venue QUERY/actual native settlement makes that dispatch FILLED with no NOT_SENT or second attempt.",
+      "why_not_closed": "Old CP-PWR creates a fresh parent-side SimVenue after child death and never queries it. Filled-child has actual retained venue/query but already FILLED before kill and same physical boot. Joining these separate facts would erase the required timing boundary.",
+      "disposition": "One exact original acceptance fact remains unproved; not a new requirement or hardware power-cut gate. E19 owner can locate any further existing matching evidence."
+    },
+    {
+      "id": "H2-RECORDED-STREAM-RECOVERY",
+      "status": "REAL_STREAM_BUFFER_AND_RECOVERY_PORT_PROOFS_JOINED__EXACT_OUTAGE_DEFAULT_BINDING_UNRESOLVED",
+      "resolved": [
+        "Actual BinanceUserStream is a subclass of RelayedUserStream, not an unimplemented producer. Real segment stream epoch/release semantics inherit from the shared relay owner.",
+        "Five existing user-stream nodes exercise buffering until real release, release races/order, gap starts new buffered epoch, and real loopback relay frames/gaps. PRE-T56 A/B select the entire actual module.",
+        "Recon.StreamControl is the release(epoch) Protocol; Recon.release_streams and successful FULL-run settlement call the actual mapped producer release. NativeReconRuntime passes the streams mapping to Recon. VenueRegistry concretely carries spec.stream→bundle.stream through staging and finalization.",
+        "The H2 power-cut recovery case positively proves clock gate/no-I/O, venue stop during outage, actual REST closure and release-after-reads. Its own Stream is an epoch-observing test port, so its limitation is not proof that real stream implementation is absent."
+      ],
+      "nodes": [
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "line": 343,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba"
+        },
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "line": 368,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba"
+        },
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "line": 393,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba"
+        },
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "line": 420,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba"
+        },
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "line": 797,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba"
+        },
+        {
+          "path": "tests/hardening/h2/test_power_cut.py",
+          "line": 82,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e"
+        }
+      ],
+      "call_chain": [
+        {
+          "path": "src/trader/adapters/binance/user_stream.py",
+          "line": 533,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "a3a986135bcc8d4489be2d16447faede57687d774d53677deaaa8cda5cde4964"
+        },
+        {
+          "path": "src/trader/adapters/base/user_stream.py",
+          "line": 126,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec"
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 430,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 1059,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "line": 1748,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+        },
+        {
+          "path": "src/trader/sys/service/recon_runtime.py",
+          "line": 1494,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6"
+        },
+        {
+          "path": "src/trader/sys/venues/registry.py",
+          "line": 732,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "7d3a495f1aa80e8e07b453ae4e199487d81ee0ecdb36ac4ea97a3f04d3177ab5"
+        },
+        {
+          "path": "src/trader/sys/venues/registry.py",
+          "line": 1138,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "7d3a495f1aa80e8e07b453ae4e199487d81ee0ecdb36ac4ea97a3f04d3177ab5"
+        }
+      ],
+      "receipts": [
+        {
+          "label": "PRE-T56-3079-A",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-T56-3079-A.json",
+          "sha256": "b7692ce14c5c584c8a080e659cd249adf4516feb4b85bd35bfae7dd8d9784bcf",
+          "head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "state": null,
+          "exit": 0,
+          "scope": {
+            "base": "e51544b90a25655c35fe04e01b3c1be2cd498bd1",
+            "delta": false,
+            "required": [
+              "tests/architecture",
+              "tests/contract/transport/test_lifecycle.py",
+              "tests/hardening",
+              "tests/safebox/approve",
+              "tests/safebox/attestd/test_production_inputs.py",
+              "tests/safebox/consent",
+              "tests/safebox/frozen",
+              "tests/safebox/gate",
+              "tests/safebox/guard",
+              "tests/safebox/test_bound_start.py",
+              "tests/safebox/test_charter.py",
+              "tests/safebox/test_existing_state_startup.py",
+              "tests/safebox/test_ledger_genesis.py",
+              "tests/safebox/test_root_initialization_transport.py",
+              "tests/safebox/test_unrestored_root_runtime.py",
+              "tests/safebox/vault/test_init_owner.py",
+              "tests/safebox/vault/test_state_binding.py",
+              "tests/safebox/vault/test_state_binding_custody.py",
+              "tests/unit/adapters/binance/test_recon_reads.py",
+              "tests/unit/adapters/binance/test_user_stream.py",
+              "tests/unit/deploy/test_account_operation_policy_projection.py",
+              "tests/unit/deploy/test_adv12_keyowner.py",
+              "tests/unit/deploy/test_adv12_pins.py",
+              "tests/unit/deploy/test_brain_child_census.py",
+              "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+              "tests/unit/deploy/test_brain_clock_observer.py",
+              "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+              "tests/unit/deploy/test_brain_helper_barrier.py",
+              "tests/unit/deploy/test_brain_image.py",
+              "tests/unit/deploy/test_brain_installation_owner.py",
+              "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+              "tests/unit/deploy/test_brain_runner_release_access.py",
+              "tests/unit/deploy/test_brain_runtime_policy.py",
+              "tests/unit/deploy/test_brain_status_cancel_native.py",
+              "tests/unit/deploy/test_brain_version_cold_start.py",
+              "tests/unit/deploy/test_brain_version_startup.py",
+              "tests/unit/deploy/test_brain_worker_parent_death.py",
+              "tests/unit/deploy/test_container_checks.py",
+              "tests/unit/deploy/test_entrypoint_static.py",
+              "tests/unit/deploy/test_image_channel_profile.py",
+              "tests/unit/deploy/test_image_context.py",
+              "tests/unit/deploy/test_image_registry_metadata.py",
+              "tests/unit/deploy/test_image_release_coupling.py",
+              "tests/unit/deploy/test_image_role_kernel_view.py",
+              "tests/unit/deploy/test_image_supervisor.py",
+              "tests/unit/deploy/test_safebox_init_custody.py",
+              "tests/unit/deploy/test_safebox_init_root.py",
+              "tests/unit/deploy/test_safebox_initialization.py",
+              "tests/unit/deploy/test_safebox_pair_client.py",
+              "tests/unit/deploy/test_safebox_proc_metadata.py",
+              "tests/unit/deploy/test_safebox_role.py",
+              "tests/unit/deploy/test_sbox_health.py",
+              "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+              "tests/unit/deploy/test_si9_native_controls.py",
+              "tests/unit/deploy/test_si9_route_b_controls.py",
+              "tests/unit/deploy/test_si9b_no_healthcheck.py",
+              "tests/unit/deploy/test_supervisor.py",
+              "tests/unit/deploy/test_wrappers_static.py",
+              "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+              "tests/unit/scaffold/test_linux_gate.py",
+              "tests/unit/scaffold/test_linux_gate_precondition.py",
+              "tests/unit/scaffold/test_linux_gate_retire.py",
+              "tests/unit/scaffold/test_linux_gate_retire_program.py",
+              "tests/unit/scaffold/test_linux_gate_router.py",
+              "tests/unit/scaffold/test_linux_gate_serial.py",
+              "tests/unit/scaffold/test_linux_si9_root_control.py",
+              "tests/unit/scaffold/test_lock.py",
+              "tests/unit/scaffold/test_root_namespace_view.py",
+              "tests/unit/scaffold/test_sync_state.py",
+              "tests/unit/test_laptop_consolidation.py"
+            ]
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "A",
+            "--label",
+            "PRE-T56-3079-A",
+            "--",
+            "tests/architecture",
+            "tests/contract/transport/test_lifecycle.py",
+            "tests/hardening",
+            "tests/safebox/approve",
+            "tests/safebox/attestd/test_production_inputs.py",
+            "tests/safebox/consent",
+            "tests/safebox/frozen",
+            "tests/safebox/gate",
+            "tests/safebox/guard",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_charter.py",
+            "tests/safebox/test_existing_state_startup.py",
+            "tests/safebox/test_ledger_genesis.py",
+            "tests/safebox/test_root_initialization_transport.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/safebox/vault/test_init_owner.py",
+            "tests/safebox/vault/test_state_binding.py",
+            "tests/safebox/vault/test_state_binding_custody.py",
+            "tests/unit/adapters/binance/test_recon_reads.py",
+            "tests/unit/adapters/binance/test_user_stream.py",
+            "tests/unit/deploy/test_account_operation_policy_projection.py",
+            "tests/unit/deploy/test_adv12_keyowner.py",
+            "tests/unit/deploy/test_adv12_pins.py",
+            "tests/unit/deploy/test_brain_child_census.py",
+            "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "tests/unit/deploy/test_brain_clock_observer.py",
+            "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+            "tests/unit/deploy/test_brain_helper_barrier.py",
+            "tests/unit/deploy/test_brain_image.py",
+            "tests/unit/deploy/test_brain_installation_owner.py",
+            "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+            "tests/unit/deploy/test_brain_runner_release_access.py",
+            "tests/unit/deploy/test_brain_runtime_policy.py",
+            "tests/unit/deploy/test_brain_status_cancel_native.py",
+            "tests/unit/deploy/test_brain_version_cold_start.py",
+            "tests/unit/deploy/test_brain_version_startup.py",
+            "tests/unit/deploy/test_brain_worker_parent_death.py",
+            "tests/unit/deploy/test_container_checks.py",
+            "tests/unit/deploy/test_entrypoint_static.py",
+            "tests/unit/deploy/test_image_channel_profile.py",
+            "tests/unit/deploy/test_image_context.py",
+            "tests/unit/deploy/test_image_registry_metadata.py",
+            "tests/unit/deploy/test_image_release_coupling.py",
+            "tests/unit/deploy/test_image_role_kernel_view.py",
+            "tests/unit/deploy/test_image_supervisor.py",
+            "tests/unit/deploy/test_safebox_init_custody.py",
+            "tests/unit/deploy/test_safebox_init_root.py",
+            "tests/unit/deploy/test_safebox_initialization.py",
+            "tests/unit/deploy/test_safebox_pair_client.py",
+            "tests/unit/deploy/test_safebox_proc_metadata.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py",
+            "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+            "tests/unit/deploy/test_si9_native_controls.py",
+            "tests/unit/deploy/test_si9_route_b_controls.py",
+            "tests/unit/deploy/test_si9b_no_healthcheck.py",
+            "tests/unit/deploy/test_supervisor.py",
+            "tests/unit/deploy/test_wrappers_static.py",
+            "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+            "tests/unit/scaffold/test_linux_gate.py",
+            "tests/unit/scaffold/test_linux_gate_precondition.py",
+            "tests/unit/scaffold/test_linux_gate_retire.py",
+            "tests/unit/scaffold/test_linux_gate_retire_program.py",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_linux_gate_serial.py",
+            "tests/unit/scaffold/test_linux_si9_root_control.py",
+            "tests/unit/scaffold/test_lock.py",
+            "tests/unit/scaffold/test_root_namespace_view.py",
+            "tests/unit/scaffold/test_sync_state.py",
+            "tests/unit/test_laptop_consolidation.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-T56-3079-A: pytest-A"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "PRE-T56-3079-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-T56-3079-B.json",
+          "sha256": "49125f99ded9198223a7a055718fc1316309a58801c012a0043b093a8fbf3023",
+          "head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "state": null,
+          "exit": 0,
+          "scope": {
+            "base": "e51544b90a25655c35fe04e01b3c1be2cd498bd1",
+            "delta": false,
+            "required": [
+              "tests/architecture",
+              "tests/contract/transport/test_lifecycle.py",
+              "tests/hardening",
+              "tests/safebox/approve",
+              "tests/safebox/attestd/test_production_inputs.py",
+              "tests/safebox/consent",
+              "tests/safebox/frozen",
+              "tests/safebox/gate",
+              "tests/safebox/guard",
+              "tests/safebox/test_bound_start.py",
+              "tests/safebox/test_charter.py",
+              "tests/safebox/test_existing_state_startup.py",
+              "tests/safebox/test_ledger_genesis.py",
+              "tests/safebox/test_root_initialization_transport.py",
+              "tests/safebox/test_unrestored_root_runtime.py",
+              "tests/safebox/vault/test_init_owner.py",
+              "tests/safebox/vault/test_state_binding.py",
+              "tests/safebox/vault/test_state_binding_custody.py",
+              "tests/unit/adapters/binance/test_recon_reads.py",
+              "tests/unit/adapters/binance/test_user_stream.py",
+              "tests/unit/deploy/test_account_operation_policy_projection.py",
+              "tests/unit/deploy/test_adv12_keyowner.py",
+              "tests/unit/deploy/test_adv12_pins.py",
+              "tests/unit/deploy/test_brain_child_census.py",
+              "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+              "tests/unit/deploy/test_brain_clock_observer.py",
+              "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+              "tests/unit/deploy/test_brain_helper_barrier.py",
+              "tests/unit/deploy/test_brain_image.py",
+              "tests/unit/deploy/test_brain_installation_owner.py",
+              "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+              "tests/unit/deploy/test_brain_runner_release_access.py",
+              "tests/unit/deploy/test_brain_runtime_policy.py",
+              "tests/unit/deploy/test_brain_status_cancel_native.py",
+              "tests/unit/deploy/test_brain_version_cold_start.py",
+              "tests/unit/deploy/test_brain_version_startup.py",
+              "tests/unit/deploy/test_brain_worker_parent_death.py",
+              "tests/unit/deploy/test_container_checks.py",
+              "tests/unit/deploy/test_entrypoint_static.py",
+              "tests/unit/deploy/test_image_channel_profile.py",
+              "tests/unit/deploy/test_image_context.py",
+              "tests/unit/deploy/test_image_registry_metadata.py",
+              "tests/unit/deploy/test_image_release_coupling.py",
+              "tests/unit/deploy/test_image_role_kernel_view.py",
+              "tests/unit/deploy/test_image_supervisor.py",
+              "tests/unit/deploy/test_safebox_init_custody.py",
+              "tests/unit/deploy/test_safebox_init_root.py",
+              "tests/unit/deploy/test_safebox_initialization.py",
+              "tests/unit/deploy/test_safebox_pair_client.py",
+              "tests/unit/deploy/test_safebox_proc_metadata.py",
+              "tests/unit/deploy/test_safebox_role.py",
+              "tests/unit/deploy/test_sbox_health.py",
+              "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+              "tests/unit/deploy/test_si9_native_controls.py",
+              "tests/unit/deploy/test_si9_route_b_controls.py",
+              "tests/unit/deploy/test_si9b_no_healthcheck.py",
+              "tests/unit/deploy/test_supervisor.py",
+              "tests/unit/deploy/test_wrappers_static.py",
+              "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+              "tests/unit/scaffold/test_linux_gate.py",
+              "tests/unit/scaffold/test_linux_gate_precondition.py",
+              "tests/unit/scaffold/test_linux_gate_retire.py",
+              "tests/unit/scaffold/test_linux_gate_retire_program.py",
+              "tests/unit/scaffold/test_linux_gate_router.py",
+              "tests/unit/scaffold/test_linux_gate_serial.py",
+              "tests/unit/scaffold/test_linux_si9_root_control.py",
+              "tests/unit/scaffold/test_lock.py",
+              "tests/unit/scaffold/test_root_namespace_view.py",
+              "tests/unit/scaffold/test_sync_state.py",
+              "tests/unit/test_laptop_consolidation.py"
+            ]
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "PRE-T56-3079-B",
+            "--",
+            "tests/architecture",
+            "tests/contract/transport/test_lifecycle.py",
+            "tests/hardening",
+            "tests/safebox/approve",
+            "tests/safebox/attestd/test_production_inputs.py",
+            "tests/safebox/consent",
+            "tests/safebox/frozen",
+            "tests/safebox/gate",
+            "tests/safebox/guard",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_charter.py",
+            "tests/safebox/test_existing_state_startup.py",
+            "tests/safebox/test_ledger_genesis.py",
+            "tests/safebox/test_root_initialization_transport.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/safebox/vault/test_init_owner.py",
+            "tests/safebox/vault/test_state_binding.py",
+            "tests/safebox/vault/test_state_binding_custody.py",
+            "tests/unit/adapters/binance/test_recon_reads.py",
+            "tests/unit/adapters/binance/test_user_stream.py",
+            "tests/unit/deploy/test_account_operation_policy_projection.py",
+            "tests/unit/deploy/test_adv12_keyowner.py",
+            "tests/unit/deploy/test_adv12_pins.py",
+            "tests/unit/deploy/test_brain_child_census.py",
+            "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "tests/unit/deploy/test_brain_clock_observer.py",
+            "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+            "tests/unit/deploy/test_brain_helper_barrier.py",
+            "tests/unit/deploy/test_brain_image.py",
+            "tests/unit/deploy/test_brain_installation_owner.py",
+            "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+            "tests/unit/deploy/test_brain_runner_release_access.py",
+            "tests/unit/deploy/test_brain_runtime_policy.py",
+            "tests/unit/deploy/test_brain_status_cancel_native.py",
+            "tests/unit/deploy/test_brain_version_cold_start.py",
+            "tests/unit/deploy/test_brain_version_startup.py",
+            "tests/unit/deploy/test_brain_worker_parent_death.py",
+            "tests/unit/deploy/test_container_checks.py",
+            "tests/unit/deploy/test_entrypoint_static.py",
+            "tests/unit/deploy/test_image_channel_profile.py",
+            "tests/unit/deploy/test_image_context.py",
+            "tests/unit/deploy/test_image_registry_metadata.py",
+            "tests/unit/deploy/test_image_release_coupling.py",
+            "tests/unit/deploy/test_image_role_kernel_view.py",
+            "tests/unit/deploy/test_image_supervisor.py",
+            "tests/unit/deploy/test_safebox_init_custody.py",
+            "tests/unit/deploy/test_safebox_init_root.py",
+            "tests/unit/deploy/test_safebox_initialization.py",
+            "tests/unit/deploy/test_safebox_pair_client.py",
+            "tests/unit/deploy/test_safebox_proc_metadata.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py",
+            "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+            "tests/unit/deploy/test_si9_native_controls.py",
+            "tests/unit/deploy/test_si9_route_b_controls.py",
+            "tests/unit/deploy/test_si9b_no_healthcheck.py",
+            "tests/unit/deploy/test_supervisor.py",
+            "tests/unit/deploy/test_wrappers_static.py",
+            "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+            "tests/unit/scaffold/test_linux_gate.py",
+            "tests/unit/scaffold/test_linux_gate_precondition.py",
+            "tests/unit/scaffold/test_linux_gate_retire.py",
+            "tests/unit/scaffold/test_linux_gate_retire_program.py",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_linux_gate_serial.py",
+            "tests/unit/scaffold/test_linux_si9_root_control.py",
+            "tests/unit/scaffold/test_lock.py",
+            "tests/unit/scaffold/test_root_namespace_view.py",
+            "tests/unit/scaffold/test_sync_state.py",
+            "tests/unit/test_laptop_consolidation.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-T56-3079-B: pytest-B"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.json",
+          "sha256": "9e61399c624343b7bdcecb91c42b05d4b49902ef420a3529fe2e2ae5a3f38906",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "state": "TERMINAL",
+          "exit": 1,
+          "scope": {
+            "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+            "delta": true,
+            "leg": "B",
+            "required": [
+              "tests/architecture",
+              "tests/hardening",
+              "tests/unit/domain/test_encode_transition_once_per_job.py",
+              "tests/unit/paper",
+              "tests/unit/risk/test_paper_native_boundaries.py",
+              "tests/unit/risk/test_paper_native_context.py",
+              "tests/unit/risk/test_paper_native_inputs.py",
+              "tests/unit/service/test_native_paper_contract_prices.py",
+              "tests/unit/service/test_native_paper_economic_operation.py",
+              "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+              "tests/unit/service/test_native_paper_initial_state.py",
+              "tests/unit/service/test_native_paper_market_refresh.py",
+              "tests/unit/service/test_native_paper_nonflat_recovery.py",
+              "tests/unit/service/test_native_paper_operating_recovery.py",
+              "tests/unit/service/test_native_paper_order_records.py",
+              "tests/unit/service/test_native_paper_primary_observed.py",
+              "tests/unit/service/test_native_paper_query_lifecycle.py",
+              "tests/unit/service/test_native_paper_receiver_reads.py",
+              "tests/unit/service/test_native_paper_system_journal.py",
+              "tests/unit/service/test_observe_once_per_submit.py",
+              "tests/unit/service/test_paper_runtime.py",
+              "tests/unit/store/test_e4_paper.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+              "tests/unit/store/test_paper_primary_effect_index.py",
+              "tests/unit/store/test_paper_protection_checkpoint.py"
+            ],
+            "platform": "x86",
+            "x86_only_mutation_policy": []
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "--",
+            "tests/architecture",
+            "tests/hardening",
+            "tests/unit/domain/test_encode_transition_once_per_job.py",
+            "tests/unit/paper",
+            "tests/unit/risk/test_paper_native_boundaries.py",
+            "tests/unit/risk/test_paper_native_context.py",
+            "tests/unit/risk/test_paper_native_inputs.py",
+            "tests/unit/service/test_native_paper_contract_prices.py",
+            "tests/unit/service/test_native_paper_economic_operation.py",
+            "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+            "tests/unit/service/test_native_paper_initial_state.py",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "tests/unit/service/test_native_paper_nonflat_recovery.py",
+            "tests/unit/service/test_native_paper_operating_recovery.py",
+            "tests/unit/service/test_native_paper_order_records.py",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "tests/unit/service/test_native_paper_query_lifecycle.py",
+            "tests/unit/service/test_native_paper_receiver_reads.py",
+            "tests/unit/service/test_native_paper_system_journal.py",
+            "tests/unit/service/test_observe_once_per_submit.py",
+            "tests/unit/service/test_paper_runtime.py",
+            "tests/unit/store/test_e4_paper.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+            "tests/unit/store/test_paper_primary_effect_index.py",
+            "tests/unit/store/test_paper_protection_checkpoint.py"
+          ],
+          "result_lines": [
+            "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        }
+      ],
+      "deltas": [
+        {
+          "path": "tests/unit/adapters/binance/test_user_stream.py",
+          "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba",
+          "current_sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "test_events_are_buffered_until_the_full_run_releases_their_epoch_in_order",
+              "before": {
+                "line": 343,
+                "ast_sha256": "54533098f7f469b52ba6dbb98f5da27b48192ce619c5932571b153e07c8f406d"
+              },
+              "current": {
+                "line": 343,
+                "ast_sha256": "54533098f7f469b52ba6dbb98f5da27b48192ce619c5932571b153e07c8f406d"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "test_a_frame_queued_while_release_runs_never_overtakes_the_buffer",
+              "before": {
+                "line": 368,
+                "ast_sha256": "a271548ab2e79a00ba50d9d9c131bdb9c036863cfffa1d49f45ce05be4baed5d"
+              },
+              "current": {
+                "line": 368,
+                "ast_sha256": "a271548ab2e79a00ba50d9d9c131bdb9c036863cfffa1d49f45ce05be4baed5d"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "test_events_released_before_a_gap_are_delivered_before_it",
+              "before": {
+                "line": 393,
+                "ast_sha256": "9020bcbdd2de871d90ac27e3f493fd96038c0422d3a88eb79b0a42ac2318b6e8"
+              },
+              "current": {
+                "line": 393,
+                "ast_sha256": "9020bcbdd2de871d90ac27e3f493fd96038c0422d3a88eb79b0a42ac2318b6e8"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch",
+              "before": {
+                "line": 420,
+                "ast_sha256": "67ae1e2451128f8e9ab8752b2baa1a608bf6faf4b85508af643e178e409b8325"
+              },
+              "current": {
+                "line": 420,
+                "ast_sha256": "67ae1e2451128f8e9ab8752b2baa1a608bf6faf4b85508af643e178e409b8325"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "test_si5_relay_loopback_delivers_fakebinance_frames_and_gaps",
+              "before": {
+                "line": 797,
+                "ast_sha256": "4a4096844b28e3acc71bf1ab53636302d37a914a1b72a835ae719eca9cbd4ba8"
+              },
+              "current": {
+                "line": 797,
+                "ast_sha256": "4a4096844b28e3acc71bf1ab53636302d37a914a1b72a835ae719eca9cbd4ba8"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/adapters/binance/user_stream.py",
+          "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "a3a986135bcc8d4489be2d16447faede57687d774d53677deaaa8cda5cde4964",
+          "current_sha256": "a3a986135bcc8d4489be2d16447faede57687d774d53677deaaa8cda5cde4964",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "src/trader/adapters/base/user_stream.py",
+          "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+          "current_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "release",
+              "before": {
+                "line": 172,
+                "ast_sha256": "fc7e808fbd4afb23134c33d1afb7cd8d1a9ea47a26b1acd23e21ff3277567b81"
+              },
+              "current": {
+                "line": 172,
+                "ast_sha256": "fc7e808fbd4afb23134c33d1afb7cd8d1a9ea47a26b1acd23e21ff3277567b81"
+              },
+              "same_AST": true
+            },
+            {
+              "name": "events",
+              "before": {
+                "line": 277,
+                "ast_sha256": "e8513d0e99da26caae916dd9f04218d0d6d0cec31398bec864971d7335487401"
+              },
+              "current": {
+                "line": 277,
+                "ast_sha256": "e8513d0e99da26caae916dd9f04218d0d6d0cec31398bec864971d7335487401"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/recon/recon.py",
+          "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "16770ecb4989433e33d7ce614d913a5cf5dbe4b70cbf2270b0ddd68beb3cfb2a",
+          "current_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296",
+          "exact_bytes_unchanged": false,
+          "functions": [
+            {
+              "name": "release_streams",
+              "before": {
+                "line": 1008,
+                "ast_sha256": "65ff9f9b95af80e5284a6bf052fa5ee3b378a23c01f27c8220923ecf7050c68f"
+              },
+              "current": {
+                "line": 1059,
+                "ast_sha256": "65ff9f9b95af80e5284a6bf052fa5ee3b378a23c01f27c8220923ecf7050c68f"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_power_cut.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "current_sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "exact_bytes_unchanged": true
+        }
+      ],
+      "smallest_unproved_fact": "An existing retained outage/restart witness must show which actual production composition passed this exact BinanceUserStream through registry/Recon stream maps and consumed its buffered events only after the post-outage FULL pass. The concrete producer and protocol calls themselves are established.",
+      "disposition": "Close the mistaken idea that real stream buffering/release has no actual code or tests. Remaining is a precise default-composition receipt join, not a request for new stream features or another H2 model."
+    },
+    {
+      "id": "H2-RECORDED-PAPER-KLINES",
+      "status": "ORIGINAL_H2_FUNCTIONAL_SUBJECT_GREEN__DURABLE_OUTAGE_PUBLICATION_FACT_UNRESOLVED",
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+        "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+        "lines": [
+          1792
+        ]
+      },
+      "resolved": [
+        "Original H2 recorded-klines functional contract already passes in B26: actual public GET history loader, actual adverse GapReplayCore, funding-before-stop, source bars, flat candidate and continuation/repeat refusal.",
+        "Do not invent an additional H2 test obligation merely to rerun this GREEN subject. It is distinct from whole-phase E15 startup/durable outage publication.",
+        "Concrete default PAPER restore is present: paper_service→PaperRuntime.restore_startup_risk→Source.restore_startup_state→paper_recovery physically joins existing durable financial/machine/protection state and commits STATE. This is actual S9, not an absent default E2E.",
+        "PaperVenue._restore calls restore_engine for saved native engines; PaperState supports format2/outage provenance. A format1 inverse refusing gap_replay=True does not prove outage state unsupported in current format2."
+      ],
+      "nodes": [
+        {
+          "path": "tests/hardening/h2/test_paper_gap.py",
+          "line": 96,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca"
+        },
+        {
+          "path": "tests/hardening/h2/test_paper_gap.py",
+          "line": 116,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca"
+        },
+        {
+          "path": "tests/hardening/h2/test_paper_gap.py",
+          "line": 138,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca"
+        },
+        {
+          "path": "tests/hardening/h2/test_paper_gap.py",
+          "line": 162,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca"
+        }
+      ],
+      "call_chain": [
+        {
+          "path": "src/trader/adapters/paper/gap_replay.py",
+          "line": 19,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5"
+        },
+        {
+          "path": "src/trader_domain/venue_gap.py",
+          "line": 133,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "4df07d3ee4ddf5515cd2376d3ca46755210cee7d348a5daa839084d756846580"
+        },
+        {
+          "path": "src/trader/adapters/paper/venue.py",
+          "line": 278,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00"
+        },
+        {
+          "path": "src/trader/sys/service/paper_runtime.py",
+          "line": 380,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227"
+        },
+        {
+          "path": "src/trader/sys/service/paper_financial_source.py",
+          "line": 5311,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150"
+        },
+        {
+          "path": "src/trader/sys/service/paper_recovery.py",
+          "line": 743,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499"
+        },
+        {
+          "path": "src/trader_domain/paper_ports.py",
+          "line": 162,
+          "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1"
+        }
+      ],
+      "receipts": [
+        {
+          "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.json",
+          "sha256": "9e61399c624343b7bdcecb91c42b05d4b49902ef420a3529fe2e2ae5a3f38906",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "state": "TERMINAL",
+          "exit": 1,
+          "scope": {
+            "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+            "delta": true,
+            "leg": "B",
+            "required": [
+              "tests/architecture",
+              "tests/hardening",
+              "tests/unit/domain/test_encode_transition_once_per_job.py",
+              "tests/unit/paper",
+              "tests/unit/risk/test_paper_native_boundaries.py",
+              "tests/unit/risk/test_paper_native_context.py",
+              "tests/unit/risk/test_paper_native_inputs.py",
+              "tests/unit/service/test_native_paper_contract_prices.py",
+              "tests/unit/service/test_native_paper_economic_operation.py",
+              "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+              "tests/unit/service/test_native_paper_initial_state.py",
+              "tests/unit/service/test_native_paper_market_refresh.py",
+              "tests/unit/service/test_native_paper_nonflat_recovery.py",
+              "tests/unit/service/test_native_paper_operating_recovery.py",
+              "tests/unit/service/test_native_paper_order_records.py",
+              "tests/unit/service/test_native_paper_primary_observed.py",
+              "tests/unit/service/test_native_paper_query_lifecycle.py",
+              "tests/unit/service/test_native_paper_receiver_reads.py",
+              "tests/unit/service/test_native_paper_system_journal.py",
+              "tests/unit/service/test_observe_once_per_submit.py",
+              "tests/unit/service/test_paper_runtime.py",
+              "tests/unit/store/test_e4_paper.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+              "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+              "tests/unit/store/test_paper_primary_effect_index.py",
+              "tests/unit/store/test_paper_protection_checkpoint.py"
+            ],
+            "platform": "x86",
+            "x86_only_mutation_policy": []
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "--",
+            "tests/architecture",
+            "tests/hardening",
+            "tests/unit/domain/test_encode_transition_once_per_job.py",
+            "tests/unit/paper",
+            "tests/unit/risk/test_paper_native_boundaries.py",
+            "tests/unit/risk/test_paper_native_context.py",
+            "tests/unit/risk/test_paper_native_inputs.py",
+            "tests/unit/service/test_native_paper_contract_prices.py",
+            "tests/unit/service/test_native_paper_economic_operation.py",
+            "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+            "tests/unit/service/test_native_paper_initial_state.py",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "tests/unit/service/test_native_paper_nonflat_recovery.py",
+            "tests/unit/service/test_native_paper_operating_recovery.py",
+            "tests/unit/service/test_native_paper_order_records.py",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "tests/unit/service/test_native_paper_query_lifecycle.py",
+            "tests/unit/service/test_native_paper_receiver_reads.py",
+            "tests/unit/service/test_native_paper_system_journal.py",
+            "tests/unit/service/test_observe_once_per_submit.py",
+            "tests/unit/service/test_paper_runtime.py",
+            "tests/unit/store/test_e4_paper.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+            "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+            "tests/unit/store/test_paper_primary_effect_index.py",
+            "tests/unit/store/test_paper_protection_checkpoint.py"
+          ],
+          "result_lines": [
+            "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        }
+      ],
+      "preserved_default_E2E_evidence": "../execution/rows.json and ../../p5-e2e-evidence-correction-20261126/evidence-table.json; default PAPER6ed is not reopened.",
+      "deltas": [
+        {
+          "path": "tests/hardening/h2/test_paper_gap.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "current_sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "src/trader/adapters/paper/gap_replay.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+          "current_sha256": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+          "exact_bytes_unchanged": true
+        },
+        {
+          "path": "src/trader_domain/venue_gap.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "4df07d3ee4ddf5515cd2376d3ca46755210cee7d348a5daa839084d756846580",
+          "current_sha256": "4df07d3ee4ddf5515cd2376d3ca46755210cee7d348a5daa839084d756846580",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "replay_gap",
+              "before": {
+                "line": 133,
+                "ast_sha256": "6c2af22bae2245b345557f49b2b31317bbddcdfe2fa58ce5dfb01add19068611"
+              },
+              "current": {
+                "line": 133,
+                "ast_sha256": "6c2af22bae2245b345557f49b2b31317bbddcdfe2fa58ce5dfb01add19068611"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/adapters/paper/venue.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00",
+          "current_sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "_restore",
+              "before": {
+                "line": 278,
+                "ast_sha256": "b87fda25e6eac9ec08a3e19480ca6588b1016d56d34c5f362cb79d9944d99955"
+              },
+              "current": {
+                "line": 278,
+                "ast_sha256": "b87fda25e6eac9ec08a3e19480ca6588b1016d56d34c5f362cb79d9944d99955"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/paper_runtime.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+          "current_sha256": "2d2c37d41ace3da860ac3caf9cd3f4373e7e3684d9e24349cec5ba92110f6227",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "restore_startup_risk",
+              "before": {
+                "line": 380,
+                "ast_sha256": "fb42dba99a8f23d81e43d922d3c046d16c735929204ec080c6813d6caa5ddfa3"
+              },
+              "current": {
+                "line": 380,
+                "ast_sha256": "fb42dba99a8f23d81e43d922d3c046d16c735929204ec080c6813d6caa5ddfa3"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/paper_financial_source.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+          "current_sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "restore_startup_state",
+              "before": {
+                "line": 5311,
+                "ast_sha256": "b8252f31fdc063bcf794b683909364327529c651dd0586126908c666d55f5613"
+              },
+              "current": {
+                "line": 5311,
+                "ast_sha256": "b8252f31fdc063bcf794b683909364327529c651dd0586126908c666d55f5613"
+              },
+              "same_AST": true
+            }
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/paper_recovery.py",
+          "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+          "before_sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499",
+          "current_sha256": "c4abfc7d3394f7056d2029c52b2e8911c49eae2b8c786c139dd1e70307775499",
+          "exact_bytes_unchanged": true,
+          "functions": [
+            {
+              "name": "prepare_operating_recovery",
+              "before": {
+                "line": 784,
+                "ast_sha256": "0a4ab1008141d65cb15a88ee7a14a98c05dbb76f1cfd15cbcf6f2a6836fbe028"
+              },
+              "current": {
+                "line": 784,
+                "ast_sha256": "0a4ab1008141d65cb15a88ee7a14a98c05dbb76f1cfd15cbcf6f2a6836fbe028"
+              },
+              "same_AST": true
+            }
+          ]
+        }
+      ],
+      "smallest_unproved_fact": "A retained actual startup witness links its last durable processed cut to a real recorded historical outage window, invokes loader+adverse replay, and atomically publishes the resulting candidate through the actual FULL PaperVenue/Source before readiness. Existing H2 publication control is restore_snapshot of a detached candidate, not an observed Writer commit.",
+      "why_not_absence_claim": "Concrete restore/factory/Protocol paths were inspected; this is absence of that exact joined receipt within this bounded evidence, not a claim that no implementation can exist or a new source assignment."
+    },
+    {
+      "id": "HSI7-APPLICABILITY",
+      "status": "SCOPE_JOIN_RESOLVED__NOT_56_EXTRA_P5_H5_MUTATIONS",
+      "authority": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+          "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+          "lines": [
+            2754,
+            3257,
+            3258,
+            3259,
+            3263
+          ]
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+          "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+          "lines": [
+            1815,
+            1816,
+            2128,
+            2300
+          ]
+        }
+      ],
+      "resolved": [
+        "si-design HSI7 is its own round of at least80 across safe-box/attestd/bench/sictl/P4fence/P5client; each named killing test. P5 H5 original row requires M5/F/H1-H4+gate mutations, not wholesale adoption of all future HSI7 labels or SI-V2 two-runs.",
+        "P5 itself explicitly depends on SI6 beforeE8 and SI7/8 aroundE16. Therefore applicable current safety/composition clauses remain Root native-H3/container/E8/E16 duties. Informative HSI7 ownership is not a waiver of those real P5 clauses.",
+        "All56 catalogue notes explicitly mark INFORMATIVE/owned HSI7/not run byP5H5. SI6=28,SI7=15,SI8=13. They must not be described as56 new missing H5 tests or56 current mutation kills.",
+        "The existing PRE-T56 A/B whole guard/consent/approve scopes actually pass. SI8 thirteen note-designated actual mutation test nodes exist and source deltas are joined below. A normal SI6/SI7 baseline test passing is not itself proof that an external mutant was applied/killed.",
+        "Old SI6 legB note mismatches remain bounded historic evidence questions; original P5 H5 quota is already met by40 realH1/H2/H4 mutants without them."
+      ],
+      "receipts": [
+        {
+          "label": "PRE-T56-3079-A",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-T56-3079-A.json",
+          "sha256": "b7692ce14c5c584c8a080e659cd249adf4516feb4b85bd35bfae7dd8d9784bcf",
+          "head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "state": null,
+          "exit": 0,
+          "scope": {
+            "base": "e51544b90a25655c35fe04e01b3c1be2cd498bd1",
+            "delta": false,
+            "required": [
+              "tests/architecture",
+              "tests/contract/transport/test_lifecycle.py",
+              "tests/hardening",
+              "tests/safebox/approve",
+              "tests/safebox/attestd/test_production_inputs.py",
+              "tests/safebox/consent",
+              "tests/safebox/frozen",
+              "tests/safebox/gate",
+              "tests/safebox/guard",
+              "tests/safebox/test_bound_start.py",
+              "tests/safebox/test_charter.py",
+              "tests/safebox/test_existing_state_startup.py",
+              "tests/safebox/test_ledger_genesis.py",
+              "tests/safebox/test_root_initialization_transport.py",
+              "tests/safebox/test_unrestored_root_runtime.py",
+              "tests/safebox/vault/test_init_owner.py",
+              "tests/safebox/vault/test_state_binding.py",
+              "tests/safebox/vault/test_state_binding_custody.py",
+              "tests/unit/adapters/binance/test_recon_reads.py",
+              "tests/unit/adapters/binance/test_user_stream.py",
+              "tests/unit/deploy/test_account_operation_policy_projection.py",
+              "tests/unit/deploy/test_adv12_keyowner.py",
+              "tests/unit/deploy/test_adv12_pins.py",
+              "tests/unit/deploy/test_brain_child_census.py",
+              "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+              "tests/unit/deploy/test_brain_clock_observer.py",
+              "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+              "tests/unit/deploy/test_brain_helper_barrier.py",
+              "tests/unit/deploy/test_brain_image.py",
+              "tests/unit/deploy/test_brain_installation_owner.py",
+              "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+              "tests/unit/deploy/test_brain_runner_release_access.py",
+              "tests/unit/deploy/test_brain_runtime_policy.py",
+              "tests/unit/deploy/test_brain_status_cancel_native.py",
+              "tests/unit/deploy/test_brain_version_cold_start.py",
+              "tests/unit/deploy/test_brain_version_startup.py",
+              "tests/unit/deploy/test_brain_worker_parent_death.py",
+              "tests/unit/deploy/test_container_checks.py",
+              "tests/unit/deploy/test_entrypoint_static.py",
+              "tests/unit/deploy/test_image_channel_profile.py",
+              "tests/unit/deploy/test_image_context.py",
+              "tests/unit/deploy/test_image_registry_metadata.py",
+              "tests/unit/deploy/test_image_release_coupling.py",
+              "tests/unit/deploy/test_image_role_kernel_view.py",
+              "tests/unit/deploy/test_image_supervisor.py",
+              "tests/unit/deploy/test_safebox_init_custody.py",
+              "tests/unit/deploy/test_safebox_init_root.py",
+              "tests/unit/deploy/test_safebox_initialization.py",
+              "tests/unit/deploy/test_safebox_pair_client.py",
+              "tests/unit/deploy/test_safebox_proc_metadata.py",
+              "tests/unit/deploy/test_safebox_role.py",
+              "tests/unit/deploy/test_sbox_health.py",
+              "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+              "tests/unit/deploy/test_si9_native_controls.py",
+              "tests/unit/deploy/test_si9_route_b_controls.py",
+              "tests/unit/deploy/test_si9b_no_healthcheck.py",
+              "tests/unit/deploy/test_supervisor.py",
+              "tests/unit/deploy/test_wrappers_static.py",
+              "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+              "tests/unit/scaffold/test_linux_gate.py",
+              "tests/unit/scaffold/test_linux_gate_precondition.py",
+              "tests/unit/scaffold/test_linux_gate_retire.py",
+              "tests/unit/scaffold/test_linux_gate_retire_program.py",
+              "tests/unit/scaffold/test_linux_gate_router.py",
+              "tests/unit/scaffold/test_linux_gate_serial.py",
+              "tests/unit/scaffold/test_linux_si9_root_control.py",
+              "tests/unit/scaffold/test_lock.py",
+              "tests/unit/scaffold/test_root_namespace_view.py",
+              "tests/unit/scaffold/test_sync_state.py",
+              "tests/unit/test_laptop_consolidation.py"
+            ]
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "A",
+            "--label",
+            "PRE-T56-3079-A",
+            "--",
+            "tests/architecture",
+            "tests/contract/transport/test_lifecycle.py",
+            "tests/hardening",
+            "tests/safebox/approve",
+            "tests/safebox/attestd/test_production_inputs.py",
+            "tests/safebox/consent",
+            "tests/safebox/frozen",
+            "tests/safebox/gate",
+            "tests/safebox/guard",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_charter.py",
+            "tests/safebox/test_existing_state_startup.py",
+            "tests/safebox/test_ledger_genesis.py",
+            "tests/safebox/test_root_initialization_transport.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/safebox/vault/test_init_owner.py",
+            "tests/safebox/vault/test_state_binding.py",
+            "tests/safebox/vault/test_state_binding_custody.py",
+            "tests/unit/adapters/binance/test_recon_reads.py",
+            "tests/unit/adapters/binance/test_user_stream.py",
+            "tests/unit/deploy/test_account_operation_policy_projection.py",
+            "tests/unit/deploy/test_adv12_keyowner.py",
+            "tests/unit/deploy/test_adv12_pins.py",
+            "tests/unit/deploy/test_brain_child_census.py",
+            "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "tests/unit/deploy/test_brain_clock_observer.py",
+            "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+            "tests/unit/deploy/test_brain_helper_barrier.py",
+            "tests/unit/deploy/test_brain_image.py",
+            "tests/unit/deploy/test_brain_installation_owner.py",
+            "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+            "tests/unit/deploy/test_brain_runner_release_access.py",
+            "tests/unit/deploy/test_brain_runtime_policy.py",
+            "tests/unit/deploy/test_brain_status_cancel_native.py",
+            "tests/unit/deploy/test_brain_version_cold_start.py",
+            "tests/unit/deploy/test_brain_version_startup.py",
+            "tests/unit/deploy/test_brain_worker_parent_death.py",
+            "tests/unit/deploy/test_container_checks.py",
+            "tests/unit/deploy/test_entrypoint_static.py",
+            "tests/unit/deploy/test_image_channel_profile.py",
+            "tests/unit/deploy/test_image_context.py",
+            "tests/unit/deploy/test_image_registry_metadata.py",
+            "tests/unit/deploy/test_image_release_coupling.py",
+            "tests/unit/deploy/test_image_role_kernel_view.py",
+            "tests/unit/deploy/test_image_supervisor.py",
+            "tests/unit/deploy/test_safebox_init_custody.py",
+            "tests/unit/deploy/test_safebox_init_root.py",
+            "tests/unit/deploy/test_safebox_initialization.py",
+            "tests/unit/deploy/test_safebox_pair_client.py",
+            "tests/unit/deploy/test_safebox_proc_metadata.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py",
+            "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+            "tests/unit/deploy/test_si9_native_controls.py",
+            "tests/unit/deploy/test_si9_route_b_controls.py",
+            "tests/unit/deploy/test_si9b_no_healthcheck.py",
+            "tests/unit/deploy/test_supervisor.py",
+            "tests/unit/deploy/test_wrappers_static.py",
+            "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+            "tests/unit/scaffold/test_linux_gate.py",
+            "tests/unit/scaffold/test_linux_gate_precondition.py",
+            "tests/unit/scaffold/test_linux_gate_retire.py",
+            "tests/unit/scaffold/test_linux_gate_retire_program.py",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_linux_gate_serial.py",
+            "tests/unit/scaffold/test_linux_si9_root_control.py",
+            "tests/unit/scaffold/test_lock.py",
+            "tests/unit/scaffold/test_root_namespace_view.py",
+            "tests/unit/scaffold/test_sync_state.py",
+            "tests/unit/test_laptop_consolidation.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-T56-3079-A: pytest-A"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "PRE-T56-3079-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-T56-3079-B.json",
+          "sha256": "49125f99ded9198223a7a055718fc1316309a58801c012a0043b093a8fbf3023",
+          "head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "state": null,
+          "exit": 0,
+          "scope": {
+            "base": "e51544b90a25655c35fe04e01b3c1be2cd498bd1",
+            "delta": false,
+            "required": [
+              "tests/architecture",
+              "tests/contract/transport/test_lifecycle.py",
+              "tests/hardening",
+              "tests/safebox/approve",
+              "tests/safebox/attestd/test_production_inputs.py",
+              "tests/safebox/consent",
+              "tests/safebox/frozen",
+              "tests/safebox/gate",
+              "tests/safebox/guard",
+              "tests/safebox/test_bound_start.py",
+              "tests/safebox/test_charter.py",
+              "tests/safebox/test_existing_state_startup.py",
+              "tests/safebox/test_ledger_genesis.py",
+              "tests/safebox/test_root_initialization_transport.py",
+              "tests/safebox/test_unrestored_root_runtime.py",
+              "tests/safebox/vault/test_init_owner.py",
+              "tests/safebox/vault/test_state_binding.py",
+              "tests/safebox/vault/test_state_binding_custody.py",
+              "tests/unit/adapters/binance/test_recon_reads.py",
+              "tests/unit/adapters/binance/test_user_stream.py",
+              "tests/unit/deploy/test_account_operation_policy_projection.py",
+              "tests/unit/deploy/test_adv12_keyowner.py",
+              "tests/unit/deploy/test_adv12_pins.py",
+              "tests/unit/deploy/test_brain_child_census.py",
+              "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+              "tests/unit/deploy/test_brain_clock_observer.py",
+              "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+              "tests/unit/deploy/test_brain_helper_barrier.py",
+              "tests/unit/deploy/test_brain_image.py",
+              "tests/unit/deploy/test_brain_installation_owner.py",
+              "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+              "tests/unit/deploy/test_brain_runner_release_access.py",
+              "tests/unit/deploy/test_brain_runtime_policy.py",
+              "tests/unit/deploy/test_brain_status_cancel_native.py",
+              "tests/unit/deploy/test_brain_version_cold_start.py",
+              "tests/unit/deploy/test_brain_version_startup.py",
+              "tests/unit/deploy/test_brain_worker_parent_death.py",
+              "tests/unit/deploy/test_container_checks.py",
+              "tests/unit/deploy/test_entrypoint_static.py",
+              "tests/unit/deploy/test_image_channel_profile.py",
+              "tests/unit/deploy/test_image_context.py",
+              "tests/unit/deploy/test_image_registry_metadata.py",
+              "tests/unit/deploy/test_image_release_coupling.py",
+              "tests/unit/deploy/test_image_role_kernel_view.py",
+              "tests/unit/deploy/test_image_supervisor.py",
+              "tests/unit/deploy/test_safebox_init_custody.py",
+              "tests/unit/deploy/test_safebox_init_root.py",
+              "tests/unit/deploy/test_safebox_initialization.py",
+              "tests/unit/deploy/test_safebox_pair_client.py",
+              "tests/unit/deploy/test_safebox_proc_metadata.py",
+              "tests/unit/deploy/test_safebox_role.py",
+              "tests/unit/deploy/test_sbox_health.py",
+              "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+              "tests/unit/deploy/test_si9_native_controls.py",
+              "tests/unit/deploy/test_si9_route_b_controls.py",
+              "tests/unit/deploy/test_si9b_no_healthcheck.py",
+              "tests/unit/deploy/test_supervisor.py",
+              "tests/unit/deploy/test_wrappers_static.py",
+              "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+              "tests/unit/scaffold/test_linux_gate.py",
+              "tests/unit/scaffold/test_linux_gate_precondition.py",
+              "tests/unit/scaffold/test_linux_gate_retire.py",
+              "tests/unit/scaffold/test_linux_gate_retire_program.py",
+              "tests/unit/scaffold/test_linux_gate_router.py",
+              "tests/unit/scaffold/test_linux_gate_serial.py",
+              "tests/unit/scaffold/test_linux_si9_root_control.py",
+              "tests/unit/scaffold/test_lock.py",
+              "tests/unit/scaffold/test_root_namespace_view.py",
+              "tests/unit/scaffold/test_sync_state.py",
+              "tests/unit/test_laptop_consolidation.py"
+            ]
+          },
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "PRE-T56-3079-B",
+            "--",
+            "tests/architecture",
+            "tests/contract/transport/test_lifecycle.py",
+            "tests/hardening",
+            "tests/safebox/approve",
+            "tests/safebox/attestd/test_production_inputs.py",
+            "tests/safebox/consent",
+            "tests/safebox/frozen",
+            "tests/safebox/gate",
+            "tests/safebox/guard",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_charter.py",
+            "tests/safebox/test_existing_state_startup.py",
+            "tests/safebox/test_ledger_genesis.py",
+            "tests/safebox/test_root_initialization_transport.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/safebox/vault/test_init_owner.py",
+            "tests/safebox/vault/test_state_binding.py",
+            "tests/safebox/vault/test_state_binding_custody.py",
+            "tests/unit/adapters/binance/test_recon_reads.py",
+            "tests/unit/adapters/binance/test_user_stream.py",
+            "tests/unit/deploy/test_account_operation_policy_projection.py",
+            "tests/unit/deploy/test_adv12_keyowner.py",
+            "tests/unit/deploy/test_adv12_pins.py",
+            "tests/unit/deploy/test_brain_child_census.py",
+            "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "tests/unit/deploy/test_brain_clock_observer.py",
+            "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+            "tests/unit/deploy/test_brain_helper_barrier.py",
+            "tests/unit/deploy/test_brain_image.py",
+            "tests/unit/deploy/test_brain_installation_owner.py",
+            "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+            "tests/unit/deploy/test_brain_runner_release_access.py",
+            "tests/unit/deploy/test_brain_runtime_policy.py",
+            "tests/unit/deploy/test_brain_status_cancel_native.py",
+            "tests/unit/deploy/test_brain_version_cold_start.py",
+            "tests/unit/deploy/test_brain_version_startup.py",
+            "tests/unit/deploy/test_brain_worker_parent_death.py",
+            "tests/unit/deploy/test_container_checks.py",
+            "tests/unit/deploy/test_entrypoint_static.py",
+            "tests/unit/deploy/test_image_channel_profile.py",
+            "tests/unit/deploy/test_image_context.py",
+            "tests/unit/deploy/test_image_registry_metadata.py",
+            "tests/unit/deploy/test_image_release_coupling.py",
+            "tests/unit/deploy/test_image_role_kernel_view.py",
+            "tests/unit/deploy/test_image_supervisor.py",
+            "tests/unit/deploy/test_safebox_init_custody.py",
+            "tests/unit/deploy/test_safebox_init_root.py",
+            "tests/unit/deploy/test_safebox_initialization.py",
+            "tests/unit/deploy/test_safebox_pair_client.py",
+            "tests/unit/deploy/test_safebox_proc_metadata.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py",
+            "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+            "tests/unit/deploy/test_si9_native_controls.py",
+            "tests/unit/deploy/test_si9_route_b_controls.py",
+            "tests/unit/deploy/test_si9b_no_healthcheck.py",
+            "tests/unit/deploy/test_supervisor.py",
+            "tests/unit/deploy/test_wrappers_static.py",
+            "tests/unit/scaffold/test_anyio_native_transport_controls.py",
+            "tests/unit/scaffold/test_linux_gate.py",
+            "tests/unit/scaffold/test_linux_gate_precondition.py",
+            "tests/unit/scaffold/test_linux_gate_retire.py",
+            "tests/unit/scaffold/test_linux_gate_retire_program.py",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_linux_gate_serial.py",
+            "tests/unit/scaffold/test_linux_si9_root_control.py",
+            "tests/unit/scaffold/test_lock.py",
+            "tests/unit/scaffold/test_root_namespace_view.py",
+            "tests/unit/scaffold/test_sync_state.py",
+            "tests/unit/test_laptop_consolidation.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-T56-3079-B: pytest-B"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "PRE-si8-2ab4-A",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-si8-2ab4-A.json",
+          "sha256": "d6464e21ae728dfd49ab3b3f400c788c276abb038c087fc488f52bef1b703d69",
+          "head": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+          "state": null,
+          "exit": 0,
+          "scope": null,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "A",
+            "--label",
+            "PRE-si8-2ab4-A",
+            "--",
+            "tests/architecture",
+            "tests/safebox/approve",
+            "tests/safebox/consent/test_sbx_si7.py",
+            "tests/safebox/frozen",
+            "tests/safebox/gate/test_ledger_sbx.py",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-si8-2ab4-A: pytest-A"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        },
+        {
+          "label": "PRE-si8-2ab4-B",
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-si8-2ab4-B.json",
+          "sha256": "5dd6cb4e47ef1212f4a475ee5b60e606c9d48bf371d8d03619dcd19600007a5b",
+          "head": "2ab432a65a23dc9fb0f77b55489b8b9e5380c4c8",
+          "state": null,
+          "exit": 0,
+          "scope": null,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "command": [
+            "scripts/linux_gate.py",
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "PRE-si8-2ab4-B",
+            "--",
+            "tests/architecture",
+            "tests/safebox/approve",
+            "tests/safebox/consent/test_sbx_si7.py",
+            "tests/safebox/frozen",
+            "tests/safebox/gate/test_ledger_sbx.py",
+            "tests/safebox/test_bound_start.py",
+            "tests/safebox/test_unrestored_root_runtime.py",
+            "tests/unit/deploy/test_safebox_role.py",
+            "tests/unit/deploy/test_sbox_health.py"
+          ],
+          "result_lines": [
+            "GREEN PRE-si8-2ab4-B: pytest-B"
+          ],
+          "claim": "Actual retained receipt; scope and result are held. Legacy state:null is not failure."
+        }
+      ],
+      "P5_native_scope_owner_reference": "../native-h3/rows.json container_runtime_hardening subcriteria and original SI0..5/E7,SI6/E8,SI7/8/E16,SI9/E19 relationships; HSI7 future whole-round is not silently appended toP5.",
+      "row_applicability": [
+        {
+          "id": "GATE-SI6-01",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_view_facts.py::test_mutation_a_deposit_is_held_back_until_classified_and_never_counted_as_pnl; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M17_deposit_counted_at_once KILLED)."
+        },
+        {
+          "id": "GATE-SI6-02",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_b1_does_not_fire_at_9_9s_and_fires_at_10s."
+        },
+        {
+          "id": "GATE-SI6-03",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_review_fixes.py::test_b1_asks_no_second_read_while_one_is_pending; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M20_b1a_second_read_while_pending KILLED). critic: receipt M20 is not this fault; plan mutant NEEDS_RUN, candidate test_backstops.py::test_b1_fires_after_exactly_one_confirming_read."
+        },
+        {
+          "id": "GATE-SI6-04",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_a_partial_cover_is_not_counted_as_covered."
+        },
+        {
+          "id": "GATE-SI6-05",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_places_a_market_stop_never_a_limit_or_a_partial_stop."
+        },
+        {
+          "id": "GATE-SI6-06",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_uses_s_star_not_the_declared_stop_when_s_star_is_tighter; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M04_b1_uses_declared_stop KILLED). critic: receipt killed by test_a_break_even_stop_cancelled_by_the_venue_gives_gps_at_the_entry[BINANCE]; the designated test_mutation_* node is not evidenced."
+        },
+        {
+          "id": "GATE-SI6-07",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_still_fires_on_expired_under_the_replace_lock."
+        },
+        {
+          "id": "GATE-SI6-08",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_never_resends_the_same_form_after_a_uniqueness_error."
+        },
+        {
+          "id": "GATE-SI6-09",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_every_firing_is_not_s1."
+        },
+        {
+          "id": "GATE-SI6-10",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status UNKNOWN; killing test tests/none mapped. critic: SI6R M05 (CoreStop.NONE out of S1) KILLED, killing test test_backstops.py::test_b1_a_with_no_core_stop_request_is_s1."
+        },
+        {
+          "id": "GATE-SI6-11",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_b3_one_partial_trim_restores_the_fit_rounded_up_to_the_step."
+        },
+        {
+          "id": "GATE-SI6-12",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b2_never_touches_a_foreign_position_or_another_venue; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M08_b2_scope_ignored KILLED)."
+        },
+        {
+          "id": "GATE-SI6-13",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b3_disabled_is_a_switch_and_on_by_default."
+        },
+        {
+          "id": "GATE-SI6-14",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b4_never_adds_margin_or_changes_leverage; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M11_b4_adds_not_blocked KILLED). critic: receipt M11 is a different fault; NEEDS_RUN on test_mutation_b4_never_adds_margin_or_changes_leverage."
+        },
+        {
+          "id": "GATE-SI6-15",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_mutation_stale_facts_are_never_reported_fresh."
+        },
+        {
+          "id": "GATE-SI6-16",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_view_facts.py::test_mutation_the_guard_lane_caps_binance_at_240_a_minute; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M16_guard_lane_cap_ignored KILLED)."
+        },
+        {
+          "id": "GATE-SI6-17",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_leverage_canary.py::test_mutation_g7_never_reads_the_envelopes_target_leverage."
+        },
+        {
+          "id": "GATE-SI6-18",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_leverage_canary.py::test_a_leverage_write_with_a_resting_entry_is_refused_setting_not_flat; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M18_resting_orders_dropped KILLED)."
+        },
+        {
+          "id": "GATE-SI6-19",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_leverage_canary.py::test_a_leverage_write_with_a_resting_entry_is_refused_setting_not_flat. critic: no current killing test (the candidate writes an increase)."
+        },
+        {
+          "id": "GATE-SI6-20",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_leverage_canary.py::test_a_foreign_account_config_update_gives_leverage_changed_and_a_position_read; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M15_foreign_leverage_categorical KILLED)."
+        },
+        {
+          "id": "GATE-SI6-21",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_g6k_a_fee_at_0_0025_refuses_kraken_entries_and_a_drill_fill_at_0_0005_clears."
+        },
+        {
+          "id": "GATE-SI6-22",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_mutation_kraken_fills_of_others_are_never_measured."
+        },
+        {
+          "id": "GATE-SI6-23",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_mutation_unknown_is_not_latched_human_only."
+        },
+        {
+          "id": "GATE-SI6-24",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_mutation_unknown_does_not_spread_to_all_venues."
+        },
+        {
+          "id": "GATE-SI6-25",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_kraken_not_connected_is_ignored_by_g2_and_relay_path."
+        },
+        {
+          "id": "GATE-SI6-26",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_bybit_5xx_for_1800s_blocks_only_bybit_then_an_off_read_clears_it; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M12_read_failed_keeps_off_3600s KILLED)."
+        },
+        {
+          "id": "GATE-SI6-27",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_mutation_a_401_is_not_transient; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M13_401_transient KILLED). critic: receipt killed by test_transport_failures_are_read_failed_and_auth_is_refused; test_mutation_a_401_is_not_transient not evidenced."
+        },
+        {
+          "id": "GATE-SI6-28",
+          "subplan": "SI6",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_a_second_on_after_the_tap_blocks_all_again; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M14_resume_survives_new_on KILLED)."
+        },
+        {
+          "id": "GATE-SI7-01",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status UNKNOWN; killing test tests/none mapped. critic: candidate test_acts.py::test_approvals_over_web_sock_are_bound_to_content_and_single_use."
+        },
+        {
+          "id": "GATE-SI7-02",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_mail_send_refuses_the_safe_box_marker_and_its_disguises."
+        },
+        {
+          "id": "GATE-SI7-03",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_start_and_key_activate_only_from_sbweb."
+        },
+        {
+          "id": "GATE-SI7-04",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_halt_cleared_without_his_act."
+        },
+        {
+          "id": "GATE-SI7-05",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_sanitizer_goldens_refuse."
+        },
+        {
+          "id": "GATE-SI7-06",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_every_mail_goes_to_the_one_recipient_with_the_phrase_first."
+        },
+        {
+          "id": "GATE-SI7-07",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_mutation_the_core_bucket_drawing_from_the_sbox_reserve."
+        },
+        {
+          "id": "GATE-SI7-08",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_a_safe_box_loosening_voids_the_lva."
+        },
+        {
+          "id": "GATE-SI7-09",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_consent_rebinding_written_outside_the_ceiling_set_transaction + tests/safebox/consent/test_consent_review.py::test_mutation_a_save_opens_exactly_one_transaction."
+        },
+        {
+          "id": "GATE-SI7-10",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_venue_stop_bybit_leaves_halt_false_and_live_on_true."
+        },
+        {
+          "id": "GATE-SI7-11",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_venue_stop_bybit_leaves_halt_false_and_live_on_true."
+        },
+        {
+          "id": "GATE-SI7-12",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_connect_his_stop_then_renew_stays_stopped."
+        },
+        {
+          "id": "GATE-SI7-13",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_a_first_connect_leaves_stopped."
+        },
+        {
+          "id": "GATE-SI7-14",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_his_stop_before_go_live_survives_go_live."
+        },
+        {
+          "id": "GATE-SI7-15",
+          "subplan": "SI7",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_start_and_key_activate_only_from_sbweb."
+        },
+        {
+          "id": "GATE-SI8-01",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_origin_check_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-02",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_frame_ancestors_missing (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-03",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_approval_on_get (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-04",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_cookie_without_httponly (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-05",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_source_allow_list_skipped (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-06",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_device_check_done_in_sbweb_instead_of_sbox (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-07",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_phrase_rendered_before_pairing (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-08",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_stack_size_removed_with_a_threaded_server (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-09",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_handshake_moved_back_into_accept (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-10",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_idle_eviction_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-11",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_idle_timeout_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-12",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_a_plaintext_secret_in_a_post_body (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        },
+        {
+          "id": "GATE-SI8-13",
+          "subplan": "SI8",
+          "original_kind": "UNKNOWN",
+          "P5_H5_new_mutant_requirement": false,
+          "existing_P5_safety_clauses": "Retain applicable original E8/E16/container requirements under Root native-H3 audit",
+          "historic_evidence_note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_a_sealed_secret_input_typed_password_or_spell_checked (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+        }
+      ],
+      "actual_SI8_in_suite_nodes": [
+        {
+          "id": "GATE-SI8-01",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_origin_check_removed",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_origin_check_removed",
+                "before": {
+                  "line": 67,
+                  "ast_sha256": "30b1bebb6a1bc30151f09ac1c3dd0be84462e1a8e6bf1be2729e61809e9905eb"
+                },
+                "current": {
+                  "line": 67,
+                  "ast_sha256": "30b1bebb6a1bc30151f09ac1c3dd0be84462e1a8e6bf1be2729e61809e9905eb"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-02",
+          "node": "tests/safebox/approve/test_mutations.py::test_frame_ancestors_missing",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_frame_ancestors_missing",
+                "before": {
+                  "line": 84,
+                  "ast_sha256": "4e76ccb369942a8e27d87b445e293f1bf0383f512a5926cad591fc1d452f4756"
+                },
+                "current": {
+                  "line": 84,
+                  "ast_sha256": "4e76ccb369942a8e27d87b445e293f1bf0383f512a5926cad591fc1d452f4756"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-03",
+          "node": "tests/safebox/approve/test_mutations.py::test_approval_on_get",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_approval_on_get",
+                "before": {
+                  "line": 94,
+                  "ast_sha256": "41d15e3d8c4b545645432190f07ba555029b787fe713e050c97aaf42ddceb2bd"
+                },
+                "current": {
+                  "line": 94,
+                  "ast_sha256": "41d15e3d8c4b545645432190f07ba555029b787fe713e050c97aaf42ddceb2bd"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-04",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_cookie_without_httponly",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_cookie_without_httponly",
+                "before": {
+                  "line": 112,
+                  "ast_sha256": "8d33b4fa5b093810b825f91b0bbbfb8efef986506af4bf0b5e59269f9f31cb9b"
+                },
+                "current": {
+                  "line": 112,
+                  "ast_sha256": "8d33b4fa5b093810b825f91b0bbbfb8efef986506af4bf0b5e59269f9f31cb9b"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-05",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_source_allow_list_skipped",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_source_allow_list_skipped",
+                "before": {
+                  "line": 135,
+                  "ast_sha256": "ff76fefc231708d36461596ce1e97515ba24ee61403cac65ccfb15d7922745d5"
+                },
+                "current": {
+                  "line": 135,
+                  "ast_sha256": "ff76fefc231708d36461596ce1e97515ba24ee61403cac65ccfb15d7922745d5"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-06",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_device_check_done_in_sbweb_instead_of_sbox",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_device_check_done_in_sbweb_instead_of_sbox",
+                "before": {
+                  "line": 159,
+                  "ast_sha256": "cabeb8a87b197003e93e761ddb2f2ad13f871a3c0ef2ccb9434f66900c7987aa"
+                },
+                "current": {
+                  "line": 159,
+                  "ast_sha256": "cabeb8a87b197003e93e761ddb2f2ad13f871a3c0ef2ccb9434f66900c7987aa"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-07",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_phrase_rendered_before_pairing",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_phrase_rendered_before_pairing",
+                "before": {
+                  "line": 184,
+                  "ast_sha256": "f3ef97081bac0a39fa601c7ad049bbe07b8ebb7264cd7badeff0223e0e9a9025"
+                },
+                "current": {
+                  "line": 184,
+                  "ast_sha256": "f3ef97081bac0a39fa601c7ad049bbe07b8ebb7264cd7badeff0223e0e9a9025"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-08",
+          "node": "tests/safebox/approve/test_mutations.py::test_stack_size_removed_with_a_threaded_server",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_stack_size_removed_with_a_threaded_server",
+                "before": {
+                  "line": 208,
+                  "ast_sha256": "27af1b7740277856275f8d19bc2199a7e655d709daffaa114062503ad3984ec7"
+                },
+                "current": {
+                  "line": 208,
+                  "ast_sha256": "27af1b7740277856275f8d19bc2199a7e655d709daffaa114062503ad3984ec7"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-09",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_handshake_moved_back_into_accept",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_handshake_moved_back_into_accept",
+                "before": {
+                  "line": 233,
+                  "ast_sha256": "3682f71997ed4bbeeec6c4dd6295254f1c5948141c7f5aa6f79cf8e14d51de09"
+                },
+                "current": {
+                  "line": 233,
+                  "ast_sha256": "3682f71997ed4bbeeec6c4dd6295254f1c5948141c7f5aa6f79cf8e14d51de09"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-10",
+          "node": "tests/safebox/approve/test_mutations.py::test_idle_eviction_removed",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_idle_eviction_removed",
+                "before": {
+                  "line": 272,
+                  "ast_sha256": "35169711cf8bfd72fcc82d8dd0b0aecde352815f7c2ecac4753beb4d287c0590"
+                },
+                "current": {
+                  "line": 272,
+                  "ast_sha256": "35169711cf8bfd72fcc82d8dd0b0aecde352815f7c2ecac4753beb4d287c0590"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-11",
+          "node": "tests/safebox/approve/test_mutations.py::test_the_idle_timeout_removed",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_the_idle_timeout_removed",
+                "before": {
+                  "line": 296,
+                  "ast_sha256": "ae09886c47beb4d2a9027cb9ff6b667f0d4de6272b0c63d6de5074ca7ec316f6"
+                },
+                "current": {
+                  "line": 296,
+                  "ast_sha256": "ae09886c47beb4d2a9027cb9ff6b667f0d4de6272b0c63d6de5074ca7ec316f6"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-12",
+          "node": "tests/safebox/approve/test_mutations.py::test_a_plaintext_secret_in_a_post_body",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_a_plaintext_secret_in_a_post_body",
+                "before": {
+                  "line": 315,
+                  "ast_sha256": "46e5b49df2fd5abc54dc8930a50580c7d67a9d75f25cdc9cc24bdb2c411e7a38"
+                },
+                "current": {
+                  "line": 315,
+                  "ast_sha256": "46e5b49df2fd5abc54dc8930a50580c7d67a9d75f25cdc9cc24bdb2c411e7a38"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        },
+        {
+          "id": "GATE-SI8-13",
+          "node": "tests/safebox/approve/test_mutations.py::test_a_sealed_secret_input_typed_password_or_spell_checked",
+          "delta": {
+            "path": "tests/safebox/approve/test_mutations.py",
+            "before_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+            "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+            "before_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "current_sha256": "b22585de06d90a0fa1c71decabd8c2e1edbfc34f71418c2c9d68199ca5e0baf0",
+            "exact_bytes_unchanged": true,
+            "functions": [
+              {
+                "name": "test_a_sealed_secret_input_typed_password_or_spell_checked",
+                "before": {
+                  "line": 335,
+                  "ast_sha256": "c9a5d544273a2f552e450d05f6d99710e8193709a87a595444c3b6009a4d7854"
+                },
+                "current": {
+                  "line": 335,
+                  "ast_sha256": "c9a5d544273a2f552e450d05f6d99710e8193709a87a595444c3b6009a4d7854"
+                },
+                "same_AST": true
+              }
+            ]
+          },
+          "historical_receipts": [
+            "PRE-T56-3079-A",
+            "PRE-T56-3079-B"
+          ],
+          "claim": "Actual in-suite mutation node selected by parent approve scope, not merely normal-case pass. Direct source/module differences must be retained; no current-head mutation rerun is inferred."
+        }
+      ],
+      "smallest_unproved_fact": "For any SI6/SI7 note that claims a particular externally applied mutant, exact matching original mutant+named killer+receipt still needs its own retained raw artifact before granting that mutation credit. No additional P5 H5 quota or broad80/twice gate follows.",
+      "disposition": "Root may remove56 blanket H5 remaining-count while retaining their informative evidence and actual P5 prerequisite clauses in the existing native/container rows."
+    },
+    {
+      "id": "H1-N13-EXACT-SURVIVOR-DELTA",
+      "status": "CURRENT_QUERY_AND_CID_LOOP_HELD__OWNED_ASYNC_INPUT_EXTENSION_PROVEN",
+      "base_receipt": "TRAIN8B-1f93b1503",
+      "source_path": "src/trader/recon/recon.py",
+      "current_source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "exact_function_unified_diff": "--- 1f93b15030cccb82c4adf0697a03daeb56a76a32\n\n+++ 26766481a05da8adcf4600dd5d749c8f2feebe12\n\n@@ -10,5 +10,10 @@\n\n         found: list[str] = []\n         letter = _BOOKS[self._book]\n-        for scope, key, family, intent in self._local.surviving_intents():\n+        survivors = (\n+            self._local.surviving_intents()\n+            if self._async_local is None\n+            else await self._async_local.read_surviving_intents()\n+        )\n+        for scope, key, family, intent in survivors:\n             if key not in keys or scope.book is not self._book:\n                 continue",
+      "same_query_CID_financial_loop_body_AST": true,
+      "actual_change": "Old _local.surviving_intents() is retained when async source absent; actual native async source awaits read_surviving_intents(). No candidate/CID generation, venue query, found-row validation, N13 pending/finally or order action loop change is hidden.",
+      "source_join": "src/trader/sys/service/recon_runtime.py1264 retains actual Writer survivor read; NativeReconRuntime1492/1501 passes concrete local owner; RuntimeInputs1268/1303 starts same actual source.",
+      "interpretation": "Existing N13 algorithm/component proof is retained, not invalidated by head. This does not alter the narrower unproved PRIMARY lost-commit/restart one-POST fact recorded in H1-N13-LOST-COMMIT.",
+      "append_to_sha256": "97329d46e7b36b3944e6f3e50cf0ad757442d1d79921cbc52940ded478ba2b2e"
+    }
+  ]
+}

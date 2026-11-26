@@ -7,13 +7,16 @@ qualify.py reuses run_receipted and the completed official pre-gate in one proce
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -111,7 +114,8 @@ def selected_scope(output: str, leg: str, *, native: bool = False) -> list[str]:
             for mutation in X86_ONLY_MUTATION_TESTS
         ):
             raise ReceiptRefusedError(
-                "NATIVE_SCOPE: broad parent includes x86-only mutations; reviewed expansion required"
+                "NATIVE_SCOPE: broad parent includes x86-only mutations; "
+                "reviewed expansion required"
             )
         return [path for path in paths if path not in X86_ONLY_MUTATION_TESTS]
     return paths
@@ -144,6 +148,132 @@ def checked_scope(args: list[str], required: list[str], *, native: bool = False)
         raise ReceiptRefusedError("SCOPE: missing tool-selected paths: " + " ".join(missing))
     if not required:
         raise ReceiptRefusedError("EMPTY_SCOPE: qualifier records empty leg A as NOT_REQUIRED")
+
+
+def _native_discovery(wt: Path, head: str) -> tuple[list[str], dict[str, Any]]:
+    """Read discovery DATA from the same frozen tree, without importing pytest/product."""
+    alternatives = git(
+        wt,
+        "ls-tree",
+        "--name-only",
+        head,
+        "--",
+        "pytest.ini",
+        ".pytest.ini",
+        "pytest.toml",
+        ".pytest.toml",
+        "tox.ini",
+        "setup.cfg",
+    ).stdout.splitlines()
+    if alternatives:
+        raise ReceiptRefusedError(
+            "NATIVE_SCOPE: competing frozen pytest configuration needs discovery review: "
+            + " ".join(alternatives)
+        )
+    config = git(wt, "show", f"{head}:pyproject.toml").stdout
+    settings = tomllib.loads(config).get("tool", {}).get("pytest", {}).get("ini_options", {})
+    configured = settings.get("python_files", ["test_*.py", "*_test.py"])
+    patterns = shlex.split(configured) if isinstance(configured, str) else configured
+    if not isinstance(patterns, list) or any(
+        not isinstance(pattern, str) or not pattern for pattern in patterns
+    ):
+        raise ReceiptRefusedError("NATIVE_SCOPE: invalid frozen python_files discovery patterns")
+    return patterns, {
+        "config": "pyproject.toml",
+        "sha256": hashlib.sha256(config.encode("utf-8")).hexdigest(),
+        "python_files": patterns,
+    }
+
+
+def _native_frontier(
+    wt: Path, head: str, parent: str, patterns: list[str]
+) -> tuple[list[str], list[str], list[dict[str, Any]]]:
+    """Open only the committed branch containing an existing exact policy exclusion."""
+    kept: list[str] = []
+    excluded: list[str] = []
+    opened: list[dict[str, Any]] = []
+
+    def visit(path: str) -> None:
+        entries = []
+        rows = git(wt, "ls-tree", "-z", f"{head}:{path}").stdout
+        for row in rows.split("\0"):
+            if not row:
+                continue
+            metadata, name = row.split("\t", 1)
+            mode, kind, oid = metadata.split(" ")
+            child = path + "/" + name
+            entries.append({"path": child, "mode": mode, "kind": kind, "oid": oid})
+            if child in X86_ONLY_MUTATION_TESTS:
+                if kind != "blob":
+                    raise ReceiptRefusedError(
+                        "NATIVE_SCOPE: exact x86-only file is not a frozen file: " + child
+                    )
+                excluded.append(child)
+            elif any(mutation.startswith(child + "/") for mutation in X86_ONLY_MUTATION_TESTS):
+                if kind != "tree":
+                    raise ReceiptRefusedError(
+                        "NATIVE_SCOPE: policy branch is not a frozen directory: " + child
+                    )
+                visit(child)
+            elif kind in ("tree", "commit") or (
+                name.endswith(".py") and any(fnmatch.fnmatchcase(name, p) for p in patterns)
+            ):
+                kept.append(child)
+        opened.append({"parent": path, "entries": entries})
+
+    visit(parent)
+    expected = {m for m in X86_ONLY_MUTATION_TESTS if m.startswith(parent + "/")}
+    if set(excluded) != expected:
+        raise ReceiptRefusedError(
+            "NATIVE_SCOPE: exact policy file absent from frozen parent: " + parent
+        )
+    return kept, excluded, opened
+
+
+def scope_plan(
+    wt: Path, output: str, leg: str, *, native: bool = False
+) -> tuple[list[str], dict[str, Any]]:
+    """One official selection plan for both qualifier argv and receipt validation."""
+    raw = selected_scope(output, leg)
+    head = git(wt, "rev-parse", "HEAD").stdout.strip()
+    tree = git(wt, "rev-parse", f"{head}^{{tree}}").stdout.strip()
+    required: list[str] = []
+    excluded: list[str] = []
+    expansions: list[dict[str, Any]] = []
+    discovery: dict[str, Any] | None = None
+    patterns: list[str] = []
+    for path in raw:
+        if native and path in X86_ONLY_MUTATION_TESTS:
+            excluded.append(path)
+            continue
+        if native and any(m.startswith(path + "/") for m in X86_ONLY_MUTATION_TESTS):
+            if discovery is None:
+                patterns, discovery = _native_discovery(wt, head)
+            frontier, removed, opened = _native_frontier(wt, head, path, patterns)
+            required.extend(frontier)
+            excluded.extend(removed)
+            expansions.append({"parent": path, "frontier": frontier, "opened": opened})
+        else:
+            required.append(path)
+    if native:
+        # Keep an overlapping directory once; it still covers every selected descendant.
+        required = list(dict.fromkeys(required))
+        required = [
+            path
+            for path in required
+            if not any(path.startswith(other + "/") for other in required if other != path)
+        ]
+    return required, {
+        "raw_required": raw,
+        "required": required,
+        "pregate_stdout_sha256": hashlib.sha256(output.encode("utf-8")).hexdigest(),
+        "source_head": head,
+        "source_tree": tree,
+        "expanded_parents": expansions,
+        "excluded": sorted(set(excluded)),
+        "discovery": discovery,
+        "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
+    }
 
 
 def command_leg(args: list[str]) -> str:
@@ -211,13 +341,14 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
                 "PREGATE: official pre-gate was not GREEN; raw output preserved"
             )
         native = args[0] == "router-pytest"
-        required = selected_scope(pre.stdout, leg, native=native)
+        required, plan = scope_plan(wt, pre.stdout, leg, native=native)
         checked_scope(args, required, native=native)
         scope = {
             "base": against,
             "delta": delta is not None,
             "leg": leg,
             "required": required,
+            "scope_plan": plan,
             "platform": "native" if native else "x86",
             "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
         }

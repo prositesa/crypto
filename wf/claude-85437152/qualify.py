@@ -298,7 +298,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         if pre.returncode:
             data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
         else:
-            paths = receipt.selected_scope(pre.stdout, args.leg, native=args.target != "x86")
+            paths, plan = receipt.scope_plan(
+                frozen, pre.stdout, args.leg, native=args.target != "x86"
+            )
+            data["scope_plan"] = plan
             data["required"] = paths
             data["scope_platform"] = "x86" if args.target == "x86" else "native"
             data["x86_only_mutation_policy"] = (

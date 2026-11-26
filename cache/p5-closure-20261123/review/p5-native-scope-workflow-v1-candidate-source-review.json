@@ -1,0 +1,128 @@
+{
+  "review": "Same integrated Phase5 independent source review; bounded shared-workflow native-scope delta only",
+  "created_at_utc": "2026-11-26T15:33:07.185974+00:00",
+  "status": "CLOSED0_CANDIDATE_WORKFLOW_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "canonical_adoption_complete": false,
+  "canonical_adoption_state": "HOLD until Root confirms all existing tool users terminal and evidence archived; no new readiness layer introduced",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-native-scope-workflow-v1-candidate-source-review.json",
+  "canonical_report_copy": "NOT_WRITTEN: Root explicitly requested no canonical writes for this task",
+  "packet_manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\manifest.json",
+    "sha256": "ccaf7fcd5e26302c7836fbf7eca917888edf38a3162116f2fb5262ed02758f44",
+    "bytes": 5496
+  },
+  "packet_zip": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\packet.zip",
+    "sha256": "f9e9481a2a0437613e58c282551e168c3b050933b64d4259b9cf737a95bdeda3",
+    "bytes": 42594
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\forward.patch",
+    "sha256": "03e24fb3ca8861ed7b623bb6ee02ef978dd293d28f871dc68736a5ab7e312c2e",
+    "bytes": 7724
+  },
+  "contracts": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\contracts.json",
+    "sha256": "ef2aa6d722bbfae3e402b6a211059d2056baaeeee4db9c5b63bfc2efbfd2e311",
+    "bytes": 6104
+  },
+  "candidate_and_baseline_files": {
+    "run_with_receipt.py": {
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "before_sha256": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0",
+      "candidate_sha256": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e",
+      "before_bytes": 13553,
+      "candidate_bytes": 18799,
+      "exact_inverse_pair_verified": true,
+      "canonical_still_equals_before": true
+    },
+    "qualify.py": {
+      "canonical": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "before_sha256": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+      "candidate_sha256": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+      "before_bytes": 17866,
+      "candidate_bytes": 17944,
+      "exact_inverse_pair_verified": true,
+      "canonical_still_equals_before": true
+    }
+  },
+  "independent_byte_association": {
+    "every_manifest_member_SHA_and_length_verified": true,
+    "both_canonical_tools_still_equal_original_before_bytes": true,
+    "actual_Git_or_canonical_adopted_head": null
+  },
+  "scope_assessment": {
+    "single_existing_exclusion": "X86_ONLY_MUTATION_TESTS is AST-identical and still contains only tests/hardening/h3/test_tripwire_mutations.py. The standalone selected_scope native broad-parent refusal and raw grammar are unchanged. No mutation reclassification or second exclusion is added.",
+    "source_of_required_paths": "scope_plan reads the original full raw PG-selected list through selected_scope with no rewrite. Only a selected ancestor of the existing exact exclusion is expanded. It reads committed immediate children from the same frozen head, opens only the branch containing that exclusion, retains all other sibling directories and discoverable Python files, and checks the expected exact excluded file was present.",
+    "actual_discovery_contract": "Current inspected frozen tree6a684bb84e757e2ea8006b004761fc185fddd016 uses only root pyproject.toml tool.pytest.ini_options and default test_*.py/*_test.py discovery. There is no custom file collector in the affected branch. Existing conftest marks by item.path, not initial selector, so explicit retained functional modules keep the same markers. Non-test helper modules and __init__.py are not promoted to explicit pytest modules.",
+    "configuration_handling": "The planner reads Python filename patterns from frozen pyproject TOML, accepting pytest args-style string or list, and refuses invalid element shapes or competing root pytest configs. The exact config hash and patterns are recorded. This is a committed standard-Python-discovery frontier, not an emulation of arbitrary future collection plugins or unseen config semantics; changed discovery inputs remain subject to the ordinary source/tool contract.",
+    "coverage_and_overlap": "Native overlap removal discards only selectors already covered by another retained parent. No retained parent can reintroduce the excluded policy branch because it is opened and the unchanged actual-argv guard refuses an ancestor of the policy. X86 required paths remain the original raw list without native exclusions.",
+    "same_plan_both_consumers": "qualify.main and run_receipted call the same scope_plan. Both record raw PG stdout SHA, frozen head/tree, full required list, exact exclusions, opened Git metadata and discovery config. The receipt path still checks the actual argv against the independently derived plan before the original child launch.",
+    "actual_argv_and_refusal": "checked_scope is AST-identical: node filters, -m/-k/ignore or non-allowed options remain refused; every required path must be covered, native arbitrary/broad policy-containing selectors remain refused, and empty required B remains refused. Empty A remains the original NOT_REQUIRED behavior. No manual expansion input, CLI flag, filtered PG or bypass is added.",
+    "frozen_source_lifetime": "Existing dirty/detached/source/expected identity checks, full pre-gate marker and error preservation, command-leg validation, lock/marker ownership, actual child/PID/wait, terminal receipt, archive and owned cleanup functions remain unchanged. Only the two existing call sites and stored scope_plan metadata change. No product source, task, Clock, deadline, router target, money or source authority is modified."
+  },
+  "independent_AST_scope": {
+    "run_with_receipt_changed_existing": [
+      "run_receipted"
+    ],
+    "run_with_receipt_new": [
+      "_native_discovery",
+      "_native_frontier",
+      "scope_plan"
+    ],
+    "qualify_changed_existing": [
+      "main"
+    ],
+    "other_original_functions_and_policy_AST_held": true,
+    "format_only_change": "Adjacent literals split an inherited long refusal string; its actual AST/string value is unchanged."
+  },
+  "saved_evidence_not_replayed": {
+    "metadata_controls": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\metadata-control-results.json",
+      "sha256": "e70c5188a91c4d84a2086e0816ed94c4e507e9912069efcb4d9e513f46f0808c",
+      "bytes": 4035
+    },
+    "metadata_result": "Author27PASS metadata-only controls, no product imports/collection/tests or qualifying credit; synthetic parser inputs are not PG results.",
+    "real_Git_frontier": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\real-git-frontier.json",
+      "sha256": "f9579b2b3338dab30c7f6f4f80730a43b14c966b20c0dcedc23874555a01ee60",
+      "bytes": 8287
+    },
+    "frontier_result": "Author source-bound read-only Git discovery35 files/34 covered; only pre-existing exact tripwire excluded. Reviewer read raw frontier, actual frozen config and collection-hook references; did not rerun controls or pytest.",
+    "ruff": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\static\\ruff-final.json",
+      "sha256": "61cc88ad7626d1f89f3ca51a3d4e31894fdc5af3539a87011bb989854698f03b",
+      "bytes": 438
+    },
+    "format": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\static\\format-final.json",
+      "sha256": "eba974947d285323326f3f4a78301d93d6e7e31f4e9bdc7349f516c82fe2a070",
+      "bytes": 421
+    },
+    "mypy_baseline": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\static\\mypy-before.json",
+      "sha256": "9f6bf522eba153807728d9b7884bc283f6df0b7ffe231433ba5b1f9ce5922ae4",
+      "bytes": 847
+    },
+    "mypy_candidate_completed": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-scope-workflow-20261126\\candidate-v1\\static\\mypy-no-cache.json",
+      "sha256": "5dc4073c9fb478153602fc5d06e97f45672182682686ea8d2afdecfd6e1495b5",
+      "bytes": 840
+    },
+    "mypy_status": "BASELINE_RED_2_NO_NEW_DIAGNOSTICS, NOT_GREEN. Canonical-before and candidate both report the same two qualify.before possibly-undefined diagnostics at shifted lines; intermediate cache/internal errors remain preserved, not successes."
+  },
+  "prior_financial_review_unchanged": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-codec-e139d7-source-association.json",
+    "sha256": "f2eef4156c66e8404e59a9c1ed7e6d550672eddd20a31301fa3a858ab9f3d893",
+    "bytes": 3118
+  },
+  "limits": [
+    "Reviewer edited only this new immutable Root CACHE JSON and performed read-only source, Git metadata, SHA and stdlib AST inspection. No product imports/tests, metadata-control rerun, static replay, sync, canonical writes, SSH/native, tracked edit, commit or subagent.",
+    "Source verdict applies only to exact candidate hashes and current ordinary frozen discovery context. Root still owns safe coordinated canonical adoption after current users finish and exact adopted-byte association.",
+    "Tool readiness does not qualify G0/native source, certify router performance or protection cure, waive baseline static failures, close all18 phase exits, or authorize final merge/release/deploy.",
+    "Existing G0, e139, financial and H3 evidence/reports remain separate and immutable; no duplicate full-source review or new per-step gate is introduced."
+  ],
+  "disposition": "No concrete scope-loss, source/argv/receipt/cleanup regression found in the exact two-file workflow proposal. CLOSED0_CANDIDATE_WORKFLOW_SOURCE_REVIEW_ONLY; canonical adoption remains HOLD."
+}

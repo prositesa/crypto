@@ -1,0 +1,133 @@
+{
+  "review": "Same integrated independent Phase5 financial source review; exact limited four-file candidate continuation",
+  "created_at_utc": "2026-11-26T16:13:15.166036+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_head": null,
+  "adopted_source_review_complete": false,
+  "base_claim": "13fc049dfb33b59c360fdce77fbf8f32eafd10cc",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-pool-ledger-read-note-r1-candidate-source-review.json",
+  "canonical_report_path": "C:/Users/NSDAA/CRYPTO/.cache/p5-closure-20261123/review/p5-pool-ledger-read-note-r1-candidate-source-review.json",
+  "reviewed_files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "before_sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9",
+      "after_sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "before_sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719",
+      "after_sha256": "a11cc3edf694423c639602d1bdca0582683d89d791d5bd6e92bdad99c72957d4"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "before_sha256": "a4982d6f479700ea61876f5e816d5835449e2509962b4fc3c2aa20427bba2ef0",
+      "after_sha256": "77a35290ef2c59834ee8f96dad7d23cc9cfd790e5be08d2bf88bd7750d67791c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "before_sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd",
+      "after_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560"
+    }
+  ],
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\manifest.json",
+    "sha256": "34e64ab28accb72ad9785021885c241fd913ec686ab439ca943d54ca3916dd58",
+    "bytes": 2773
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\candidate.patch",
+    "sha256": "fda0068130990a7754fdebc1d451be3a122e9c3544e8aeeedbceac2e8d08fb31",
+    "bytes": 5753
+  },
+  "scope_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\scope-proof.json",
+    "sha256": "bc0acefa01c08bc4098044c7ebf19986659606973e841a0ea57ba479fa87d06a",
+    "bytes": 8104
+  },
+  "immutability_graph": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-proposal-b103\\immutability-field-graph.json",
+    "sha256": "d3c72c06c0dd2d4dc6c894ae34629c67bbe6b59e6dd59d4f513f978a9cb61886",
+    "bytes": 10276
+  },
+  "static_status": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\static-status.json",
+    "sha256": "96e49f64162232b44a0e1daa640929916b8132e0002669d6e05adee3a2937e0c",
+    "bytes": 636
+  },
+  "lesson": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\LESSON.txt",
+    "sha256": "ee3636abf25aee1f5bb9bce088e32c169e3c0a057cb3288e76873f5682852e14",
+    "bytes": 651
+  },
+  "inherited_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-codec-e139d7-source-association.json",
+      "sha256": "f2eef4156c66e8404e59a9c1ed7e6d550672eddd20a31301fa3a858ab9f3d893",
+      "bytes": 3118
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-plan-fields-last-entry-r1-candidate-source-review.json",
+      "sha256": "c80757358ceb2b4119ec6b21fe8a7be521b818517f1207dee74fbf892d23033c",
+      "bytes": 10929
+    }
+  ],
+  "independent_source_scope": {
+    "before_files_equal_actual_Git_claim": true,
+    "changed_existing_definitions": {
+      "src/trader_domain/paper_financial.py": "PaperPoolLedger local model_config assignment only",
+      "tests/unit/paper/test_financial_schema_adapters.py": "existing test_derive_encodes_its_own_transition_and_policy_once_per_job",
+      "src/trader/store/repos/paper_protection.py": "read_check nested check only",
+      "tests/unit/service/test_native_paper_fill_protection.py": "_retain_guard_failure failure-row notes only"
+    },
+    "financial_whole_module_AST_exact_after_only_config_removed": true,
+    "other_old_definitions_AST_exact": true,
+    "new_test_nodes": 0,
+    "financial_assertions_before_after": [
+      28,
+      30
+    ],
+    "fill_assertions_before_after": [
+      15,
+      15
+    ],
+    "all_original_assertion_ASTs_preserved": true,
+    "all_original_await_ASTs_preserved": true
+  },
+  "complete_assessment": {
+    "local_instance_policy": "Only PaperPoolLedger overrides inherited revalidate_instances to subclass-instances. Normal Pydantic config inheritance retains frozen/strict/extra-forbid/finite settings. Exact already-constructed ledger DATA can be reused; subclass instances keep revalidation. Policy, Inputs, Cut and the global _Frozen policy remain unchanged. No model_construct, tolerance, new serializer, mutable DATA cache, authority memo or currentness waiver is added.",
+    "immutable_normal_producer": "The source-bound ledger graph reaches 10 classes/40 declared fields with frozen model hierarchy, tuples and scalar/Decimal leaves; no unknown or mutable container declaration. Actual _ledger still constructs every row through PaperPoolLedger with all original unit/nonnegative component validators. Existing normal frozen instance reuse does not require canceled donor/counterfeit fences.",
+    "real_financial_boundaries": "derive_financial still creates its new Cut through original strict model_validate_json on the complete declared field document. JSON input contains real object documents, so new PoolLedger construction and validators remain. The numbers traversal, canonical per-field serializer, external strict/canonical/lossless Cut decoder, cash units/dimensions/nonnegative checks, root/time/component bindings, funding/pool/reservation/flow checks and fresh input-copy constructors are AST-identical.",
+    "cached_adapter_behavior": "_codec_schema_adapter still selects and invokes the original fixed schema adapters; every call still validates its actual value and serializes the original data. The changed config avoids reconstructing exact immutable ledger instances in the previously discarded Python validation result. It changes no durable bytes, external parsing contract or stored publication checks.",
+    "read_budget_semantics": "read_check retains actual native owner/store health/audit connection and deadline validation. The exact original first predicate compares paper.owner.clock with the captured clock. A changed clock still raises the same RepositoryConflictError/code without reading monotonic time. Otherwise the one original monotonic_ns call is assigned to now_ns, followed by the same now_ns >= deadline_ns comparison against the same captured deadline. No clock is added, refreshed, restamped or extended, and no original error is masked or retried.",
+    "failure_evidence": "Only failure creates the same error and attaches fixed CLOCK_CHANGED or captured same-read now/deadline/late integer facts. These are original-branch facts, not a postfailure clock sample or an atomic whole-system snapshot. No SQL, timer, task, window or control logic is added.",
+    "collector_bounds": "The existing best-effort failure collector retains its traceback bounds, exception type and original error custody. It considers at most the first two direct error notes, forwards only the fixed prefix, and truncates each to192 characters. It does not traverse arbitrary causes, recompute facts, read Clock/SQL, print exception messages or retain traceback frames. A collector failure remains caught so it cannot replace the original Guard error. Missing/not-propagated direct notes remain unknown.",
+    "unchanged_integration": "All other physical SQL/audit/hash/Saved/current publication/ledger joins, pre-FULL and post-FULL origins, financial replay/FULL/rollback, concurrency/loan ownership and actual 5s/6s deadlines remain unchanged. Shared-tool adoption or readiness does not change these candidate product semantics."
+  },
+  "actual_test_assessment": {
+    "real_cached_adapter_spy": "Existing same derive test wraps the actual original cached adapter, forwarding annotation, input, strict flag, result and errors. It records only actual base PoolLedger input/result identities from reached tuple validation; it adds no synthetic authority or fake result. At least one real pool tuple validation must be reached and all observed exact ledgers must retain identity.",
+    "old_oracles_preserved": "All 28 prior financial assertion ASTs remain, including original encoding parity, actual once-transition/Policy/Cut, Saved identity, zero own-output TypeAdapter JSON parsing, real strict external decoding and noncanonical refusal. Two causal identity assertions are added. Every original Fill helper/test assertion (15), fixture body and two awaits remains AST-identical; only the existing failure metadata channel changes.",
+    "mutation": {
+      "patch": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\nevermerge-old-policy.patch",
+        "sha256": "44229fc01f9d12dc4651482b1b7f19bc099299ea20602f4485fbea63ee32afdd",
+        "bytes": 370
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\pool-ledger-instance-and-read-note-r1\\nevermerge-mutant.json",
+        "sha256": "70886e71d7d0e6df6d2798cca92a86a14fd8e79cd2c94234c23fc793abecea87",
+        "bytes": 823
+      },
+      "contract": "Restores the entire original financial module bytes c599bba6 while holding the other three candidate files. Same real cached-adapter identity assertion is the proposed causal discriminator.",
+      "runtime": "UNRUN by reviewer; Root-owned evidence required"
+    }
+  },
+  "evidence_limits": [
+    "AST source preparation is complete; Ruff and strict Mypy are NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED. The known unavailable sandbox route was not retried and no GREEN is inferred. Root owns actual source statics and normal exact-source PG.",
+    "Prior native b103 failed at actual read budget before FULL, archive prefix74304; valid-data work elimination alone has not cured the native path. Previous inclusive financial.propose220ms is not isolated PoolLedger cost and does not establish largest child, savings, numeric lateness or gain.",
+    "Reviewer performed source/contract reads, immutable file hashes and stdlib AST comparisons only; no tracked edits, runtime imports/tests, native/SSH, target, PG, source commits, sync or subagent.",
+    "Candidate only until exact adopted-head byte association. Prior source/tool reports remain immutable. This C0 is not native performance/deadline acceptance, full gate/mutation qualification, all18 exit closure or final merge/release/deploy."
+  ],
+  "disposition": "No concrete financial, external-input, immutable-alias, clock/error-custody or lifecycle regression found in the exact limited four-file proposal. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY."
+}

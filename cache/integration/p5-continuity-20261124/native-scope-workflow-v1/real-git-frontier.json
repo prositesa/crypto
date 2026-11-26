@@ -1,0 +1,215 @@
+{
+  "scope": "READ_ONLY_COMMITTED_GIT_METADATA_NOT_PYTEST_COLLECTION",
+  "plan": {
+    "raw_required": [
+      "tests/hardening"
+    ],
+    "required": [
+      "tests/hardening/h1",
+      "tests/hardening/h2",
+      "tests/hardening/h3/test_gate_adversary.py",
+      "tests/hardening/h3/test_secret_canary.py",
+      "tests/hardening/h3/test_spies.py",
+      "tests/hardening/h3/test_write_paths.py",
+      "tests/hardening/h4",
+      "tests/hardening/h5"
+    ],
+    "pregate_stdout_sha256": "77650a94d84d288feb23e81c2b41a698fb1d0fddd3369080ca6b070607e1c504",
+    "source_head": "6a684bb84e757e2ea8006b004761fc185fddd016",
+    "source_tree": "2b9209548bb9d11b3df7e62680bb98dd017e8261",
+    "expanded_parents": [
+      {
+        "parent": "tests/hardening",
+        "frontier": [
+          "tests/hardening/h1",
+          "tests/hardening/h2",
+          "tests/hardening/h3/test_gate_adversary.py",
+          "tests/hardening/h3/test_secret_canary.py",
+          "tests/hardening/h3/test_spies.py",
+          "tests/hardening/h3/test_write_paths.py",
+          "tests/hardening/h4",
+          "tests/hardening/h5"
+        ],
+        "opened": [
+          {
+            "parent": "tests/hardening/h3",
+            "entries": [
+              {
+                "path": "tests/hardening/h3/__init__.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "230a24d0039dab311b43fdc37c63e946859daa7a"
+              },
+              {
+                "path": "tests/hardening/h3/spies.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "b2723c959b307695bf863bc5253e418869f0f08c"
+              },
+              {
+                "path": "tests/hardening/h3/test_gate_adversary.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "574a79fbe38175ef079fdb133a4709a9729bc5da"
+              },
+              {
+                "path": "tests/hardening/h3/test_secret_canary.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "17482b99c42e39bf3a98888d624b0099a3705765"
+              },
+              {
+                "path": "tests/hardening/h3/test_spies.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "7a2cbaed42c27a83ed3a2f375d1d70582f95ab34"
+              },
+              {
+                "path": "tests/hardening/h3/test_tripwire_mutations.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "a02d88109c26ca005f6326fc6cad811ec5345a2c"
+              },
+              {
+                "path": "tests/hardening/h3/test_write_paths.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "540fc2939bf89e21f4abe34c4f007c74c46dc52e"
+              }
+            ]
+          },
+          {
+            "parent": "tests/hardening",
+            "entries": [
+              {
+                "path": "tests/hardening/__init__.py",
+                "mode": "100644",
+                "kind": "blob",
+                "oid": "367b8f67bf9f37754a4c7ae8a7d16cc0fd5f6e80"
+              },
+              {
+                "path": "tests/hardening/h1",
+                "mode": "040000",
+                "kind": "tree",
+                "oid": "5f9db64af05adae58329b593b148c102e54c32cc"
+              },
+              {
+                "path": "tests/hardening/h2",
+                "mode": "040000",
+                "kind": "tree",
+                "oid": "25b3ab7d498abef1afa3c2edc09984b44b8ac1c9"
+              },
+              {
+                "path": "tests/hardening/h3",
+                "mode": "040000",
+                "kind": "tree",
+                "oid": "afbdcb755407cd0e5456de68bbaec2867b9d2b36"
+              },
+              {
+                "path": "tests/hardening/h4",
+                "mode": "040000",
+                "kind": "tree",
+                "oid": "fc3a3a8970c9a4163bae6f2046979742f9dd7b61"
+              },
+              {
+                "path": "tests/hardening/h5",
+                "mode": "040000",
+                "kind": "tree",
+                "oid": "33ce753a1d177114ce30e2ec24f8d07ea2a9d7ed"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      "tests/hardening/h3/test_tripwire_mutations.py"
+    ],
+    "discovery": {
+      "config": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "python_files": [
+        "test_*.py",
+        "*_test.py"
+      ]
+    },
+    "x86_only_mutation_policy": [
+      "tests/hardening/h3/test_tripwire_mutations.py"
+    ]
+  },
+  "tracked_discoverable_Python_files": [
+    "tests/hardening/h1/test_concurrency.py",
+    "tests/hardening/h1/test_crash_matrix.py",
+    "tests/hardening/h1/test_gate_path.py",
+    "tests/hardening/h1/test_instances.py",
+    "tests/hardening/h1/test_mutations.py",
+    "tests/hardening/h1/test_paper.py",
+    "tests/hardening/h2/test_ejournal_tail.py",
+    "tests/hardening/h2/test_emergency_store.py",
+    "tests/hardening/h2/test_kill_loop.py",
+    "tests/hardening/h2/test_lying_flush.py",
+    "tests/hardening/h2/test_mutations.py",
+    "tests/hardening/h2/test_paper_gap.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/hardening/h2/test_real_child_kill_loop.py",
+    "tests/hardening/h2/test_safebox_boot.py",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_spies.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h4/test_divergences.py",
+    "tests/hardening/h4/test_drift_mutations.py",
+    "tests/hardening/h4/test_failed_reads.py",
+    "tests/hardening/h4/test_guard_backstop.py",
+    "tests/hardening/h5/fixtures/test_target.py",
+    "tests/hardening/h5/test_assembly_kills.py",
+    "tests/hardening/h5/test_clock_cap_kills.py",
+    "tests/hardening/h5/test_exec_kills.py",
+    "tests/hardening/h5/test_gate_kills.py",
+    "tests/hardening/h5/test_harness_self.py",
+    "tests/hardening/h5/test_hsuites_kills.py",
+    "tests/hardening/h5/test_mutation_round.py",
+    "tests/hardening/h5/test_patient_kills.py",
+    "tests/hardening/h5/test_protect_kills.py",
+    "tests/hardening/h5/test_recon_kills.py"
+  ],
+  "covered_files": [
+    "tests/hardening/h1/test_concurrency.py",
+    "tests/hardening/h1/test_crash_matrix.py",
+    "tests/hardening/h1/test_gate_path.py",
+    "tests/hardening/h1/test_instances.py",
+    "tests/hardening/h1/test_mutations.py",
+    "tests/hardening/h1/test_paper.py",
+    "tests/hardening/h2/test_ejournal_tail.py",
+    "tests/hardening/h2/test_emergency_store.py",
+    "tests/hardening/h2/test_kill_loop.py",
+    "tests/hardening/h2/test_lying_flush.py",
+    "tests/hardening/h2/test_mutations.py",
+    "tests/hardening/h2/test_paper_gap.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/hardening/h2/test_real_child_kill_loop.py",
+    "tests/hardening/h2/test_safebox_boot.py",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_spies.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h4/test_divergences.py",
+    "tests/hardening/h4/test_drift_mutations.py",
+    "tests/hardening/h4/test_failed_reads.py",
+    "tests/hardening/h4/test_guard_backstop.py",
+    "tests/hardening/h5/fixtures/test_target.py",
+    "tests/hardening/h5/test_assembly_kills.py",
+    "tests/hardening/h5/test_clock_cap_kills.py",
+    "tests/hardening/h5/test_exec_kills.py",
+    "tests/hardening/h5/test_gate_kills.py",
+    "tests/hardening/h5/test_harness_self.py",
+    "tests/hardening/h5/test_hsuites_kills.py",
+    "tests/hardening/h5/test_mutation_round.py",
+    "tests/hardening/h5/test_patient_kills.py",
+    "tests/hardening/h5/test_protect_kills.py",
+    "tests/hardening/h5/test_recon_kills.py"
+  ],
+  "only_uncovered_file": "tests/hardening/h3/test_tripwire_mutations.py",
+  "no_clean_frozen_qualification_claim": true
+}

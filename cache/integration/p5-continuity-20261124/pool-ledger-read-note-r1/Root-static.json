@@ -1,0 +1,95 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "src/trader_domain/paper_financial.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "src/trader/store/repos/paper_protection.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "-"
+    ],
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "src/trader/store/repos/paper_protection.py",
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "src/trader/store/repos/paper_protection.py",
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "exit": 0,
+    "stdout": "4 files already formatted\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "status": "FROZEN_LIMITED4_CACHE_CANDIDATE_AST_ONLY_NO_RUNTIME",
+  "base_claim_docs": "13fc049dfb33b59c360fdce77fbf8f32eafd10cc",
+  "product_baseline": "b103 actual native74304ad6/load33; no cure inferred",
+  "source_files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "before_sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9",
+      "after_sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe",
+      "frozen_path": "frozen/src/trader_domain/paper_financial.py"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "before_sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719",
+      "after_sha256": "a11cc3edf694423c639602d1bdca0582683d89d791d5bd6e92bdad99c72957d4",
+      "frozen_path": "frozen/tests/unit/paper/test_financial_schema_adapters.py"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "before_sha256": "a4982d6f479700ea61876f5e816d5835449e2509962b4fc3c2aa20427bba2ef0",
+      "after_sha256": "77a35290ef2c59834ee8f96dad7d23cc9cfd790e5be08d2bf88bd7750d67791c",
+      "frozen_path": "frozen/src/trader/store/repos/paper_protection.py"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "before_sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd",
+      "after_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+      "frozen_path": "frozen/tests/unit/service/test_native_paper_fill_protection.py"
+    }
+  ],
+  "patch_sha256": "fda0068130990a7754fdebc1d451be3a122e9c3544e8aeeedbceac2e8d08fb31",
+  "inverse_sha256": "2b9eeeb45f5c199cd2c9030dead9e17b0281e7b46b28e3786b36bb4611714df1",
+  "scope_proof_sha256": "bc0acefa01c08bc4098044c7ebf19986659606973e841a0ea57ba479fa87d06a",
+  "patch_roundtrip_sha256": "8a6bf023deca5c8c27ff42a89285fdeb4c00b156106df0ba064c5f5994360d03",
+  "nevermerge_old_policy_patch_sha256": "44229fc01f9d12dc4651482b1b7f19bc099299ea20602f4485fbea63ee32afdd",
+  "nevermerge_receipt_sha256": "70886e71d7d0e6df6d2798cca92a86a14fd8e79cd2c94234c23fc793abecea87",
+  "static_status_sha256": "96e49f64162232b44a0e1daa640929916b8132e0002669d6e05adee3a2937e0c",
+  "Ruff": "NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED",
+  "strict_Mypy": "NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED",
+  "Root_next": "Host statics/normal fullPG/exact review; existing x86 derive-once positive+old-policy mutant; then original failed protection-only native test3 with actual load. No author runtime or passed-clock replay.",
+  "root_tracked_status_at_release": "",
+  "Root_tracked_edits_Git_registration_commit_sync_runtime_SSH_new_agent": false,
+  "gain_cure_phase_credit": "UNPROVED_NONE"
+}

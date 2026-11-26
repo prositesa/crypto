@@ -359,12 +359,6 @@ class NativeHistory:
         else:
             return entry
 
-    def check_consumption(self, record: VersionStatusConsumptionRecordV1) -> None:
-        prefix = NativeHistory._current_prefix(self)
-        entry = prefix.consumed.get(record.source_event_id)
-        if entry is None or entry.record != record:
-            raise InstallationHistoryError
-
     def check_operation(self, intent: CurrentStatusIntent) -> VersionStatusConsumptionRecordV1:
         prefix = NativeHistory._current_prefix(self)
         intent.__post_init__()

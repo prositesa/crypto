@@ -54,6 +54,7 @@ for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 
         raw = g.runner(['git', '-C', str(ROOT), 'show', layer['head'] + ':' + row['path']]).stdout
         assert hashlib.sha256(raw).hexdigest() == row['sha256']
     verified_code_head = layer['head']
+additional_layers += ('p5_H3_functional_fixture_union', 'p5_autostart_skip_oracle_union', 'p5_full_digest_clock_order_union', 'p5_paper_boundary_union')
 for layer_key in additional_layers:
     layer = continuation.get(layer_key)
     if layer is None:
@@ -80,6 +81,7 @@ prefixes += ('| P5-H2-SHARED-DB-200-20261126 |', '- **P5 FIVE FINISHED SOURCE HU
 prefixes += ('| P5-H3-NATIVE-GATE-REUSE-20261126 |', '- **P5 ORIGINAL NATIVE HORIZON CODE CLAIM,', '- **P5 ONCE IN FULL TRANSITION VALIDATION DECISION,', '- **P5 CURRENT BOOTSTRAP RAW BUILD CLAIM,', '- **P5 B22 CURRENT FAILURE REUSE CLAIM,', '- **P5 B22 RELATED FIXTURE RETURN,')
 prefixes += ('- **P5 REAL CANARY AT POSITIVE READ DECISION,', '- **P5 DURABLE OUTCOME RECORDING DEADLINE DECISION,', '- **P5 ALREADY DELIVERED SERVICE SOURCE REUSE,', '- **P5 RETURNED OUTCOME HUNKS ADOPTED,', '- **P5 ONE REMAINING NATIVE CLASSIFICATION ADOPTION,')
 prefixes += ('- **P5 MINIMAL INSTALL REUSE AND REAL CLOCK RECOVERY,',)
+prefixes += ('- **P5 PAPER FACTS VALIDATE ONCE DECISION,', '- **P5 PAPER BOUNDARY ADOPTED / H3 ACTUAL TERMINAL,', '- **P5 PAPER BOUNDARY ACTUAL CONTROLS,', '- **P5 ACTUAL A546 / NATIVE VERIFICATION / H3 ADMIN,', '- **P5-H3-NATIVE-KEYED-WRITE-CANARY-20261126 CLAIM / actual prerequisites,')
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]
 assert not g.git(COORD, 'status', '--porcelain')

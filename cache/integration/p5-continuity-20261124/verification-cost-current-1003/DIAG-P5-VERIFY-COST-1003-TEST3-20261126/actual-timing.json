@@ -1,0 +1,166 @@
+{
+  "exception_messages_or_values": false,
+  "observer_error_types": [],
+  "overhead": "NOT_ISOLATED",
+  "response_plan_drops": 0,
+  "response_plans": [
+    {
+      "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+      "deadline_ns": 419243881722620,
+      "fault": "NONE",
+      "operation_mono_ns": 419241816977227,
+      "rtt_ns": 11772813,
+      "scheduled_deadline_gap_ns": 2052972580
+    }
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "timestamp_domains": "PERF_ONLY_FOR_ELAPSED_NEVER_SUBTRACT_FROM_ORIGINAL_MONO",
+  "venue_caller_intervals": {
+    "begin_stage": [
+      {
+        "elapsed_ns": 6983317,
+        "end_perf_ns": 419239867981968,
+        "original_returned": true,
+        "original_stage_deadline_ns": 419243881722620,
+        "start_perf_ns": 419239860998651,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "checkpoint": [
+      {
+        "elapsed_ns": 161408789,
+        "end_perf_ns": 419240029615475,
+        "original_returned": true,
+        "start_perf_ns": 419239868206686,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      },
+      {
+        "elapsed_ns": 117573419,
+        "end_perf_ns": 419240161493926,
+        "original_returned": true,
+        "start_perf_ns": 419240043920507,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      },
+      {
+        "elapsed_ns": 29934334,
+        "end_perf_ns": 419243888415279,
+        "original_returned": false,
+        "start_perf_ns": 419243858480945,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "finish_dispatch": [
+      {
+        "elapsed_ns": 902125661,
+        "end_perf_ns": 419243817064156,
+        "original_returned": true,
+        "start_perf_ns": 419242914938495,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "guard": [
+      {
+        "elapsed_ns": 4020967532,
+        "end_perf_ns": 419243889054793,
+        "original_returned": false,
+        "start_perf_ns": 419239868087261,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "persist": [
+      {
+        "elapsed_ns": 1041775504,
+        "end_perf_ns": 419242907913857,
+        "original_returned": true,
+        "start_perf_ns": 419241866138353,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "prepare": [
+      {
+        "elapsed_ns": 27886457,
+        "end_perf_ns": 419241851294605,
+        "original_returned": true,
+        "start_perf_ns": 419241823408148,
+        "sync_thread_cpu_ns": 27866814,
+        "sync_thread_cpu_start_ns": 49978575230,
+        "timer_valid": true
+      }
+    ],
+    "read_origin": [
+      {
+        "elapsed_ns": 96865531,
+        "end_perf_ns": 419239860338669,
+        "original_first_fill_mono_ns": 419238881722620,
+        "original_returned": true,
+        "start_perf_ns": 419239763473138,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "record_outcome": [
+      {
+        "elapsed_ns": 902057342,
+        "end_perf_ns": 419243817053116,
+        "original_returned": true,
+        "start_perf_ns": 419242914995774,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "response": [
+      {
+        "elapsed_ns": 416570,
+        "end_perf_ns": 419242908356161,
+        "original_returned": true,
+        "start_perf_ns": 419242907939591,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "retained": [
+      {
+        "elapsed_ns": 4127276082,
+        "end_perf_ns": 419243890727220,
+        "original_returned": false,
+        "start_perf_ns": 419239763451138,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "verify": [
+      {
+        "elapsed_ns": 69938040,
+        "end_perf_ns": 419243888437638,
+        "original_returned": false,
+        "start_perf_ns": 419243818499598,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ]
+  },
+  "venue_interval_call_cap_per_phase": 4,
+  "venue_interval_cpu_scope": "PREPARE_SYNC_INCLUSIVE_ONLY_ASYNC_CPU_UNMEASURED",
+  "venue_interval_drops": {
+    "begin_stage": 0,
+    "checkpoint": 0,
+    "finish_dispatch": 0,
+    "guard": 0,
+    "persist": 0,
+    "prepare": 0,
+    "read_origin": 0,
+    "record_outcome": 0,
+    "response": 0,
+    "retained": 0,
+    "verify": 0
+  },
+  "venue_interval_scope": "ELAPSED_INCLUDES_AWAIT_SCHEDULING_NESTED_NONADDITIVE",
+  "venue_interval_task_attribution": "RETAINED_CALL_WINDOW_NOT_EXCLUSIVE_CPU_ATTRIBUTION"
+}

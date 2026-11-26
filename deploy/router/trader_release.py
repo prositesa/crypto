@@ -67,7 +67,8 @@ _PREFIX_PROBE: Final = (
 CLI_INTAKE: Final = "cli-intake"
 # Closed provider table; Phase 8 extends exactly this set in the same hunk.
 CLI_PROVIDERS: Final = frozenset({"claude_cli"})
-# The builder's fixed gzip envelope, scripts/deploy/verify_claude_bundle.py GZIP_HEADER.
+# The builder's fixed gzip envelope; the root verifier's copy is
+# deploy/router/brain_cli_install.py GZIP_HEADER (bound by its intake-constants test).
 CLI_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
 CLI_PENDING: Final = "ROOT_INSTALL_PENDING"
 CLI_BUNDLE: Final = "bundle.tar.gz"

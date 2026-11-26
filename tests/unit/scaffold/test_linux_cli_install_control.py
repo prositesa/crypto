@@ -37,7 +37,7 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
         "source_sha256": inputs["source_sha256"],
         "source_files": 11,
         "payload_files": 5,
-        "fixture_sha256": "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e",
+        "fixture_sha256": "cd58c60667949f7120155705f29ea9d68ba580a638629df605ab8df8470386b1",
         "controls": [
             "actual_bin_root_0711_refused_for_install_and_list",
             "actual_provider_directory_0711_refused",
@@ -63,15 +63,13 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
             "actual_listing_differs_and_refused",
             "actual_concurrent_installer_busy_without_effect",
             "actual_staged_digest_mismatch_cleans_staging",
-            "actual_published_digest_mismatch_removes_only_recorded_tree",
+            "actual_staged_tree_measured_once_before_rename",
             "actual_planted_empty_target_never_replaced",
-            "actual_io_failure_removes_every_recorded_name_including_created_provider",
-            "actual_replaced_name_never_removed_and_reported_as_residue",
+            "actual_io_failure_removes_own_staging_and_keeps_created_provider",
+            "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
             "actual_cancellation_identity_preserved",
             "actual_cancellation_cleanup_debt_visible",
-            "actual_post_mkdir_unknown_identity_debt",
-            "actual_post_create_unknown_identity_debt",
-            "actual_postrename_cancellation_cleans_bound_inode",
+            "actual_postrename_cancellation_keeps_published_tree",
             "actual_unrelated_final_preserved",
             "actual_failed_close_keeps_original_and_retires_all_descriptors",
             "actual_clean_reinstall_after_refusals",
@@ -132,7 +130,7 @@ def test_cli_job_has_one_selector_one_leg_and_no_caller_arguments() -> None:
 def test_original_fixture_and_import_closure_are_full_byte_pins() -> None:
     source = _source()
     control.validate_source(source)
-    assert len(control.CONTROLS) == len(set(control.CONTROLS)) == 55
+    assert len(control.CONTROLS) == len(set(control.CONTROLS)) == 53
     tree = ast.parse(source[control.FIXTURE].decode("utf-8"))
     assert any(
         isinstance(n, ast.FunctionDef) and n.name == "_native_cli_install_main" for n in tree.body
@@ -314,10 +312,10 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
     assert control.FIXTURE == "tests/unit/deploy/test_brain_cli_install.py"
     assert control.SOURCE_PINS == {
         "tests/unit/deploy/test_brain_cli_install.py": (
-            "217ed2a8853946409038fe65463619f2020697c0be2ca7aaad9220cff618e34e"
+            "cd58c60667949f7120155705f29ea9d68ba580a638629df605ab8df8470386b1"
         ),
         "deploy/router/brain_cli_install.py": (
-            "00c29b13e4c6425e1fa4fd2ea0d2003cf543d35e92d07a7b9929c10036da271a"
+            "ab8fce52338a9b9a8ada13d7f307429d4abbf581acb6a1dffc51556122ea1734"
         ),
         "deploy/router/brain_root_policy.py": (
             "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
@@ -326,7 +324,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
             "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
         ),
         "deploy/router/trader_release.py": (
-            "18fa2f70f7ccbbe121882b379676633b6b994a434497131da4cdcce76eefd678"
+            "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"
         ),
         "deploy/router/brain_account_homes.py": (
             "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
@@ -387,15 +385,13 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
         "actual_listing_differs_and_refused",
         "actual_concurrent_installer_busy_without_effect",
         "actual_staged_digest_mismatch_cleans_staging",
-        "actual_published_digest_mismatch_removes_only_recorded_tree",
+        "actual_staged_tree_measured_once_before_rename",
         "actual_planted_empty_target_never_replaced",
-        "actual_io_failure_removes_every_recorded_name_including_created_provider",
-        "actual_replaced_name_never_removed_and_reported_as_residue",
+        "actual_io_failure_removes_own_staging_and_keeps_created_provider",
+        "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
         "actual_cancellation_identity_preserved",
         "actual_cancellation_cleanup_debt_visible",
-        "actual_post_mkdir_unknown_identity_debt",
-        "actual_post_create_unknown_identity_debt",
-        "actual_postrename_cancellation_cleans_bound_inode",
+        "actual_postrename_cancellation_keeps_published_tree",
         "actual_unrelated_final_preserved",
         "actual_failed_close_keeps_original_and_retires_all_descriptors",
         "actual_clean_reinstall_after_refusals",

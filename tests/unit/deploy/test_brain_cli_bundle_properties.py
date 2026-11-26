@@ -272,7 +272,6 @@ def test_original_contract_constants_are_literal_pinned() -> None:
                 "INTAKE_DIGEST",
                 "GZIP_TRUNCATED",
                 "INSTALL_NOT_ROOT",
-                "CLI_INSTALL_HANDOFF_HELD",
                 "BUNDLE_SIZE",
                 "TAR_DIGEST",
                 "ELF_HEADER",

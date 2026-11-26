@@ -1,16 +1,25 @@
-# Public market collector preparation
+# Public market collector
 
 Owner: Root Codex01a20925 / win-naji, CODEX-ORDER-DATA-THEN-P5-20261124.
-This branch is preparation; deployment and the actual endpoint/stream trial are pending.
+It runs on trader-vps: its live Binance top-50 trade recording held 816 MB compressed for
+2026-11-25 (measured read-only on 2026-11-26, ALL-TRADES-ALL-VENUES-20261126).
 
-`scripts/public_market_recorder.py` is a keyless standalone interim collector beside
-the existing tape recorder. It has no account, order, credential or paid endpoint.
-Like that interim recorder, its host timestamps describe receive time and pacing,
-and supply no execution clock or trading authority.
+`scripts/public_market_recorder.py` is a keyless standalone collector beside the
+existing tape recorder. Both are permanent: the product's hub never takes over
+their recording (HOT-TAPE-KEPT-20261126). It has no account, order, credential
+or paid endpoint. Like the tape recorder, its host timestamps describe receive
+time and pacing, and supply no execution clock or trading authority.
 
 - `select --inventory PATH` pins exactly fifty currently trading Binance USDT
   perpetuals by measured 24-hour quote volume. Existing inventories cannot be
-  replaced. Both the live subscription and the later archive job use that file.
+  replaced. The history archive job uses that file today. That is superseded:
+  trade history becomes the last 12 months of every listed USDT- and
+  USDC-margined perpetual contract on every venue with a public archive, and
+  older trade history is deleted once the downloaders stop fetching it
+  (HISTORY-ALL-SYMBOLS-12M, still to build). The live subscription still uses it
+  today; live recording is to get its own list of every listed USDT- and
+  USDC-margined perpetual contract per venue (ALL-TRADES-ALL-VENUES-20261126,
+  still to build).
   The previous approximate396GB measurement is not a measurement of a newly
   selected list; list its actual archives before starting the large download.
 - `ratios` captures current Bybit account ratios and OKX contract long/short and
@@ -25,15 +34,32 @@ and supply no execution clock or trading authority.
   and Bybit's public linear trades. Bybit taker base/quote amounts are computed
   from the documented taker side, with bounded trade-ID duplicate suppression.
   They are labelled **observed_live_stream**, accompanied by explicit gap rows;
-  they are not advertised as complete exchange archives. Full Binance daily
-  verification/gap repair, Deribit/DVOL and archive downloading remain to wire.
+  they are not advertised as complete exchange archives. Today Bybit keeps only
+  these 5-minute taker buckets, not the raw trades, and only for USDT linear
+  perpetuals. Full Binance daily verification/gap repair, Deribit/DVOL and
+  archive downloading remain to wire.
+- Live trades of every venue: the decision requires the live public trade stream
+  of every listed USDT- and USDC-margined perpetual contract on Binance USD-M,
+  Bybit, OKX and Kraken to be recorded 24/7 in compressed day files, with no
+  coin-margined, dated or spot contracts (ALL-TRADES-ALL-VENUES-20261126,
+  ALL-TRADES-SCOPE-PERPETUALS-20261126, COIN-M-REMOVED-20261127). Kraken is
+  already recorded by the tape recorder (every PF_ trade feed). Still to build
+  here: the separate live symbol list, the USDC-margined perpetuals (today the
+  selection takes only USDT perpetuals, and Bybit only USDT linear ones), raw
+  Bybit trades, the OKX trade stream, and a Binance subscription split over
+  several connections within 1,024 streams each. The owner measures one day
+  per venue first; the storage governor and the NVMe free-space floor apply, and
+  the owner asks the user when the floor comes near. A live trade file is the
+  only copy unless that symbol-day of that venue has its own verified archive
+  file; only then may it be pruned.
 
 UTC day folders contain verified immutable `.jsonl.gz` batches. Publication
 fsyncs and reads back a unique temporary file before linking the final name;
 existing bytes are retained. Progress follows durable data. A restart gap begins
 at the last saved stream timestamp. The reserve is the existing10% filesystem
-floor plus20GB; refusal deletes no history. Batch count/compaction and actual
-router throughput still require measurement before24/7 deployment.
+floor plus20GB; refusal deletes no history. Still open for the wider live
+recording: the one-day-per-venue measurement (compressed size, batch count and
+router load), AUTOSTART and the official deploy manifest and restart (below).
 
 Linux only. `--selftest` is an offline temporary-directory publication check.
 Meaningful unit checks include real compression/fsync/publication failure,

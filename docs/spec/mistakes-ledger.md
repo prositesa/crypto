@@ -2917,3 +2917,11 @@ The existing main-pointer publisher correctly refused mismatched literal continu
 ### Wrong durable event kind must be refused before schema decoding (2026-11-26)
 
 The original hostile completion test now passes prior ORPHANED then finds a real boundary bug: its intentionally different outbox event is parsed as PaperRiskEvent before the later pure kind check, yielding25ValidationErrors. Reject actual debt.kind != PAPER_RISK_EVENT_KIND first with the existing OUTBOX_CHANGED contract; preserve actual outbox/audit parsing and every later debt/financial check. Do not fabricate risk fields in a deliberately wrong-kind record or weaken the original expected refusal. The existing failing test is the regression and guards removal of this early validation; no new test or donor-subject fence.
+
+### Preserve actual response wait arguments before further latency changes (2026-11-26)
+
+The original product case also fails without diagnostic overlays. Retain original _response waitplan scalars in its existing sameTask caller before any more optimization: injectedfault vs actualdeadline is unresolved by committed_reply_lost alone. No new liveClock/query or test and no production fix from a guessed cause. Formatter atomic file replacement is ACL-denied even though directwrite is allowed; preserve failure and use existing stdin+inplace recipe, not permission changes.
+
+Existing Ruff rejected54fixturestatements before commit/runtime (8f547d17). Move only new response wrapper/closure into one local factory and keep one installation expression in the fixture; all prior moduleAST is exact after stripping the introduced nodes. No complexity suppression or tool change.
+
+Factoring only the wrapper left the original fixture at51statements, also refused beforecommit/runtime (649b14d1). Its original count is50; keep the original finish-call installation and the new response-call installation together in one local installer. Inverse expands only that installer to the original finish expression and removes only introduced metadata nodes; the whole original moduleAST is exact. Existing automated Ruff guard remains unchanged.

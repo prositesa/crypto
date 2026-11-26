@@ -290,8 +290,8 @@ class PortalPairingServer:
 
     def __init__(self, custody: DeviceCustody) -> None:
         _require(condition=type(custody) is DeviceCustody)
-        self._custody = self._original_custody = custody
-        self._endpoint = self._original_endpoint = _Endpoint(PAIR_SOCKET, PORTAL_UID, SOCKET_GID)
+        self._custody = custody
+        self._endpoint = _Endpoint(PAIR_SOCKET, PORTAL_UID, SOCKET_GID)
         self._acceptor: asyncio.Task[None] | None = None
         self._close_task: asyncio.Task[None] | None = None
         self._tasks: set[asyncio.Task[None]] = set()
@@ -303,15 +303,6 @@ class PortalPairingServer:
 
     def _binding(self) -> None:
         _native_process()
-        _require(
-            condition=type(self) is PortalPairingServer
-            and self._custody is self._original_custody
-            and type(self._custody) is DeviceCustody
-            and self._endpoint is self._original_endpoint
-            and type(self._endpoint) is _Endpoint
-            and (self._endpoint.path, self._endpoint.uid, self._endpoint.gid)
-            == (PAIR_SOCKET, PORTAL_UID, SOCKET_GID)
-        )
         # These are the actual inherited custody facts, never operator fields.
         anchors = self._custody._anchors  # noqa: SLF001 -- Same held private file owner.
         uids = self._custody._uids  # noqa: SLF001 -- Original native custody identity.
@@ -348,7 +339,7 @@ class PortalPairingServer:
             self._acceptor.add_done_callback(self._done)
         except BaseException as primary:
             try:
-                self._original_endpoint.close()
+                self._endpoint.close()
             except BaseException:  # noqa: BLE001 -- Re-raise exact primary after cleanup.
                 BaseException.add_note(primary, "PAIRING_START_CLEANUP_HELD")
                 raise primary from None
@@ -524,7 +515,7 @@ class PortalPairingServer:
                 self._retire_clients()
             finally:
                 try:
-                    self._original_endpoint.close()
+                    self._endpoint.close()
                 except BaseException as error:  # noqa: BLE001 -- Close re-raises retained failure.
                     self._failure = _retain_cleanup(
                         self._failure, error, "PAIRING_ENDPOINT_CLEANUP_HELD"

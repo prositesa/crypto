@@ -1,4 +1,0 @@
-===== snapshot
-===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rfEs --durations=15 tests/unit/ctl/test_native_quality_selective_forget.py tests/unit/ctl/test_native_quality_producer.py tests/unit/ctl/test_native_quality_operation_binding.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_market_source_wiring.py tests/unit/marketdata tests/unit/risk/test_market_source.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_collector.py tests/unit/risk/test_owned_account_source.py tests/unit/risk/test_stage_a.py tests/architecture tests/unit/boundary
-........................................................................ [  1%]

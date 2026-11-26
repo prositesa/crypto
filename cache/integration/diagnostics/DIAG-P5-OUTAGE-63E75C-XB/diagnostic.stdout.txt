@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness
+Timeout (0:02:00)!
+Thread 0x00007ba113fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ba128c0d6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ba12940e6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ba129c0f6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ba12a4106c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007ba134856380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/integration/service/test_p5_recorded_outage_recovery.py", line 466 in test_default_paper_replays_the_recorded_stop_before_restart_readiness
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_default_paper_replays_the_recorded_stop_before_restart_readiness _____
+src/trader/sys/service/paper_service.py:326: in _start
+    await runtime.restore_startup_risk(deadline_ns=deadline)
+src/trader/sys/service/paper_runtime.py:383: in restore_startup_risk
+    result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5396: in restore_startup_state
+    return await NativePaperFinancialSource.restore_operating_state(
+src/trader/sys/service/paper_financial_source.py:5540: in restore_operating_state
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:5736: in _restore_operating_owned
+    cut = await NativePaperFinancialSource._read_operating_recovery(self, pending)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:5713: in _read_operating_recovery
+    return NativePaperFinancialSource._issue_operating_cut(
+src/trader/sys/service/paper_financial_source.py:5611: in _issue_operating_cut
+    unit = operations.prepare(candidate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:788: in prepare_operating_recovery
+    facts = dict(recovery_book_facts(observed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_recovery.py:748: in recovery_book_facts
+    _joined_flat_census(observed)
+src/trader/sys/service/paper_recovery.py:161: in _joined_flat_census
+    _require_closed_obligations(observed)
+src/trader/sys/service/paper_recovery.py:120: in _require_closed_obligations
+    raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+
+The above exception was the direct cause of the following exception:
+tests/integration/service/test_p5_recorded_outage_recovery.py:466: in test_default_paper_replays_the_recorded_stop_before_restart_readiness
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/service/test_p5_recorded_outage_recovery.py:369: in scenario
+    restored = await restart.start_paper()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:318: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:469: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:482: in _observe_paper_service
+    runtime = await service.start()
+              ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:369: in start
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:338: in _start
+    raise NativePaperServiceRecoveryHeldError(str(failure)) from failure
+E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED
+E   H2-RECORDED-PAPER-KLINES {"partial_minute_coverage": "NOT_CLAIMED", "processed_ns": 1795730889935978509, "recorded_contract": [1795730940000, "82786.24", "82786.44", "81518.40", "82786.24", "0.004", 1795730999999, "1000", 4, "0", "0", "0"], "recorded_mark": [1795730940000, "82786.24", "82786.44", "81518.40", "82786.24", null, 1795730999999, null, null, null, null, null], "stop_trigger": "81518.60", "whole_bar_open_ms": 1795730940000, "whole_bar_stop_ms": 1795731000000}
+E   actual recorded GETs=[('/fapi/v1/klines', 'BTCUSDT', 1795730999999, 499)]
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness
+1 failed in 146.50s (0:02:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T22:06:27.732130+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 360192, "steps": {"snapshot": {"exit": 0, "seconds": 73.2, "tail": "{\"files\": 2738, \"directories\": 205, \"skipped\": 0}", "files": 2738, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 149.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness", "kind": "failed", "fingerprint": "c65863dfdad5e1f11cf6e19799ec57018d0737caf134685e4f884655a65a6a89", "lines": ["E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED", "E   H2-RECORDED-PAPER-KLINES {\"partial_minute_coverage\": \"NOT_CLAIMED\", \"processed_ns\": 1795730889935978509, \"recorded_contract\": [1795730940000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", \"0.004\", 1795730999999, \"1000\", 4, \"0\", \"0\", \"0\"], \"recorded_mark\": [1795730940000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", null, 1795730999999, null, null, null, null, null], \"stop_trigger\": \"81518", "E   actual recorded GETs=[('/fapi/v1/klines', 'BTCUSDT', 1795730999999, 499)]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness
+RED DIAG-P5-OUTAGE-63E75C-XB: pytest-B: 3 finding(s)

@@ -1,9 +1,0 @@
-===== snapshot
-===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_release_tool_cli.py tests/unit/deploy/test_si9b_no_healthcheck.py tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root
-........................................................................ [ 45%]
-........................................................................ [ 90%]
-................                                                         [100%]
-160 passed in 4.29s
-
-LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:50:56.195205+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 71856, "steps": {"snapshot": {"exit": 0, "seconds": 68.3, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 160}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

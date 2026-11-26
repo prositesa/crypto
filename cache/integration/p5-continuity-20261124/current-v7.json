@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "eda78f06baa27e0f4d9e8cad0fd455acd1740e37",
+  "p5_root_head": "63e75c7e28bda66e72bdd2f93225e6c3acec88cf",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -21121,7 +21121,7 @@
   },
   "p5_last_sync": {
     "status": "LOCK_HELD",
-    "session": 23591,
+    "session": 23547,
     "exit": 1,
     "preserved": true
   },
@@ -21939,7 +21939,7 @@
     "PAPERlocal: replace per-campaign actualGate-egress/categorical metrics with localengine/noLIVE-before-dispatch evidence, retaining LIVE guards",
     "P2 wholedevfile<=6s instead<=3s; actual5.40s, keepalltests/examples/tradingguards"
   ],
-  "p5_next": "Independent original CP-PWR/recorded-outage/OS proof packets in progress; two PAPER/P2 product decisions remain unanswered. Final whole train has not started. Never replace missing production connections with test-only consumers or fake Gate0/0.",
+  "p5_next": "Diagnose actual pre-ready nonflat recovery obligations from DIAG-P5-OUTAGE-63E75C-XB, repair lawful producer/join then replay; adopt/measure connected CP-PWRv2 and reviewed CSB10. Preserve existing STREAM/slot/container limits and both unanswered PAPER/P2 decisions; final whole train, merge/release/deploy stillOPEN.",
   "p5_final_source_review": {
     "head": "732e48b9a18b767d44430b0aa19987a6947296bf",
     "status": "CLOSED0_SOURCE_REVIEW_ONLY",
@@ -21959,18 +21959,50 @@
   "p5_independent_acceptance_proof_packets": {
     "CP_PWR_QUERY_FILLED": {
       "owner": "/root/p5_public_closure",
-      "path": ".cache/p5-cp-pwr-query-proof-20261127",
-      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+      "state": "V2_CONNECTED_CONSUMER_SOURCE_READY_UNRUN",
+      "manifest": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-cp-pwr-query-proof-20261127\\MANIFEST-v2.json",
+      "sha256": "8fb36df6ac5a067fc3dd68bb8c99d97c162fe25c38db7b6c046bcfbfdd895a8d",
+      "v1": "WITHDRAWN_BEFORE_RUNTIME_API_MISUSE_NOT_A_PRODUCTION_FAILURE"
     },
     "RECORDED_OUTAGE": {
       "owner": "/root/p5_static_closure_current",
-      "path": ".cache/p5-recorded-outage-proof-20261127",
-      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+      "state": "ACTUAL_LINUX_FIRST_FAILURE_DIAGNOSE_THREE_OBLIGATIONS_BEFORE_FIX",
+      "repair_area": ".cache/p5-recorded-outage-proof-20261127/repair-r1"
     },
-    "CSB5_CSB10_OS": {
+    "CSB10_OS": {
       "owner": "/root/p5_integrated_review",
-      "path": ".cache/p5-os-layout-proof-20261127",
-      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+      "state": "CLOSED0_SOURCE_READY_NATIVE_UNRUN_ROOT_NOT_ADOPTED",
+      "manifest_sha256": "c31cbe56ac2160d63d4b880b6c51e25d2706f8dd5fec77e5103f54cd1dd87498",
+      "review_sha256": "5b02a6c264830cd3f3bc9ffb70f1085b38ff646093e7f2724a2c5d1dcc63411b",
+      "root_infrastructure_claim": "63e75c7e docs/HANDOFF; overlapping oldP5/stoppedP6 owners acknowledged; normal sync23547 LOCK_HELD preserved",
+      "CSB5": "SOURCE_SLOT_CONSTRUCTOR_ABSENT; no fake test/waiver"
     }
+  },
+  "p5_current_new_acceptance_test": {
+    "head": "63e75c7e28bda66e72bdd2f93225e6c3acec88cf",
+    "path": "tests/integration/service/test_p5_recorded_outage_recovery.py",
+    "sha256": "7d69c36904cdb756a68def5bf76c7945f3bb567750822733fbfe09e3f9e23ca4",
+    "development_Linux_Ruff": "GREEN; format AST identical",
+    "functional_scope": "ORIGINAL_H2_RECORDED_PAPER_OUTAGE_BEFORE_READY"
+  },
+  "p5_latest_original_outage": {
+    "label": "DIAG-P5-OUTAGE-63E75C-XB",
+    "head": "63e75c7e28bda66e72bdd2f93225e6c3acec88cf",
+    "target": "x86",
+    "outcomes": {
+      "failed": 1
+    },
+    "pytest_seconds": 146.5,
+    "runner_seconds": 149.5,
+    "identity": "CLEAN_HEAD_AND_STATUS_BEFORE_AFTER_DIAGNOSTIC_NOT_QUALIFYING",
+    "archive_sha256": "54a51668e379af9b58d976acb6c0c29a0ea120c9c016a79d0c52284ee36a9c9f",
+    "actual_first_failure": "paper_recovery._require_closed_obligations line120: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED before READY",
+    "which_predicate": "UNKNOWN between actual pending_effects/unresolved_dispatches/cash_holds; no speculative guard removal",
+    "recorded_GETs": [
+      "/fapi/v1/klines BTCUSDT end1795730999999 limit499"
+    ],
+    "gap_replay_cure_claim": false,
+    "owned_container_absent": true,
+    "owned_frozen_source_removed": true
   }
 }

@@ -1,7 +1,0 @@
-===== snapshot
-===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners
-.                                                                        [100%]
-1 passed in 5.67s
-
-LINUX-GATE-RESULT {"started_utc": "2026-11-24T04:05:19.432453+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 189908, "steps": {"snapshot": {"exit": 0, "seconds": 67.2, "tail": "{\"files\": 2601, \"directories\": 209, \"skipped\": 0}", "files": 2601, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 7.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

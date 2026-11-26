@@ -1,7 +1,0 @@
-===== snapshot
-===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_cli_release_transport.py tests/unit/deploy/test_image_portal_bootstrap.py tests/unit/deploy/test_release_tool_cli.py::test_actual_intake_path_hands_explicit_request_to_original_root_port tests/unit/deploy/test_image_release_coupling.py::test_actual_release_declaration_includes_original_portal_module_after_core
-.......................................                                  [100%]
-39 passed in 2.07s
-
-LINUX-GATE-RESULT {"started_utc": "2026-11-24T05:27:59.971022+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94864, "steps": {"snapshot": {"exit": 0, "seconds": 74.2, "tail": "{\"files\": 2611, \"directories\": 209, \"skipped\": 0}", "files": 2611, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 39}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

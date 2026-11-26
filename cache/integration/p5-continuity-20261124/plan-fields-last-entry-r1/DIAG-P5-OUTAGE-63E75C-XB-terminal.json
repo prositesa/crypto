@@ -1,0 +1,69 @@
+{
+  "label": "DIAG-P5-OUTAGE-63E75C-XB",
+  "head": "63e75c7e28bda66e72bdd2f93225e6c3acec88cf",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-OUTAGE-63E75C-XB",
+    "head": "63e75c7e28bda66e72bdd2f93225e6c3acec88cf",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness"
+    ],
+    "started_utc": "2026-11-26T22:06:27.732130+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 360192,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 73.2,
+        "tail": "{\"files\": 2738, \"directories\": 205, \"skipped\": 0}",
+        "files": 2738,
+        "directories": 205,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 149.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/integration/service/test_p5_recorded_outage_recovery.py::test_default_paper_replays_the_recorded_stop_before_restart_readiness",
+              "kind": "failed",
+              "fingerprint": "c65863dfdad5e1f11cf6e19799ec57018d0737caf134685e4f884655a65a6a89",
+              "lines": [
+                "E   trader.sys.service.paper_recovery.NativePaperRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",
+                "E   trader.sys.service.paper_service.NativePaperServiceRecoveryHeldError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",
+                "E   H2-RECORDED-PAPER-KLINES {\"partial_minute_coverage\": \"NOT_CLAIMED\", \"processed_ns\": 1795730889935978509, \"recorded_contract\": [1795730940000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", \"0.004\", 1795730999999, \"1000\", 4, \"0\", \"0\", \"0\"], \"recorded_mark\": [1795730940000, \"82786.24\", \"82786.44\", \"81518.40\", \"82786.24\", null, 1795730999999, null, null, null, null, null], \"stop_trigger\": \"81518",
+                "E   actual recorded GETs=[('/fapi/v1/klines', 'BTCUSDT', 1795730999999, 499)]"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "10741753d95389d9ea2433caf83c4c5b66e876bc3cced999bf7c1c82e1731bd0",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-OUTAGE-63E75C-XB.zip",
+  "archive_sha256": "54a51668e379af9b58d976acb6c0c29a0ea120c9c016a79d0c52284ee36a9c9f",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\p5-recorded-outage-63e75c-20261127",
+  "qualified": false
+}

@@ -2980,3 +2980,8 @@ LinkFacts/already-read verdict DATA. Preserve short-circuit UNKNOWN, same Clock 
 predicate/read counts, exact awaits, caps and original errors; add no timers or
 freshness waiver. Static-only GREEN does not identify the missing runtime cause.
 Root owns one composed original-case batch; repair only its actual first fault.
+
+
+### Preserve full test tails while resolving a diagnostic merge (2026-11-26)
+
+RootW only: DOTALL endmarker regex truncated an uncommitted mergeddiagnostic testtail; originalRuff refused unusedimports beforecommit/runtime. Preserveall3Gitstages anduseoriginalgitmerge-file -L plusfixedmarkerindices, not a regex thatcanconsume laterlines. WholeoriginalmoduleAST inverse now provesonly current3deadlinecontrolnodes and6lineguardcatch changed; currentcontrolnodes moveonly toexistinginstaller to satisfy existing50statementlimit without suppression/assertionloss. Preservedbadcandidate andbothsourceproofs are under remaining-first-fault-20261126/observer. Originalnormaltest/assertiontail remains exact and badcandidate neverran. ExistingstagedRuff andwhole-moduleinversecheck are the automated safeguards; no additionalproductfence/newgate.

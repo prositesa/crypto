@@ -222,7 +222,7 @@ def test_tape_only_reload_physically_joins_old_and_preserves_five_xv_and_seven_p
     siblings = rig.siblings()
     old = os.pidfd_open(pid)
     try:
-        result = helper.restart(pid, rig.paths, wait_s=WAIT_S)
+        result = helper.restart(rig.paths, wait_s=WAIT_S)
         assert result.old_pid == pid
         assert result.new_pid != pid
         assert select.select([old], [], [], 0)[0]
@@ -233,14 +233,16 @@ def test_tape_only_reload_physically_joins_old_and_preserves_five_xv_and_seven_p
         os.close(old)
 
 
-def test_wrong_actual_pid_refuses_before_signalling_or_starting(rig: Rig) -> None:
+def test_wrong_actual_pid_in_lock_refuses_before_signalling_or_starting(rig: Rig) -> None:
     tape = rig.tape()
     wrong = rig.spawn(
         [str(rig.python), "-I", str(rig.paths.recorder / "xv_tops.py"), "--venue", "binance"]
     )
     rig.workers.observe(lambda rows: any(row["pid"] == wrong for row in rows))
+    # The live tape keeps its FLOCK; only the PID line it wrote now names another live process.
+    rig.paths.lock.write_text(f"{wrong}\n", encoding="ascii")
     with pytest.raises(helper.RestartRefusedError, match="standalone tape owner"):
-        helper.restart(wrong, rig.paths, wait_s=WAIT_S)
+        helper.restart(rig.paths, wait_s=WAIT_S)
     assert_live([tape, wrong])
     assert not rig.command_pids
 
@@ -254,7 +256,7 @@ def test_prelock_actual_tape_refuses_without_signal_and_can_acquire_its_lock_lat
         pid = rig.tape(TAPE_BEFORE_LOCK=str(path))
         try:
             with pytest.raises(FileNotFoundError):
-                helper.restart(pid, rig.paths, wait_s=WAIT_S)
+                helper.restart(rig.paths, wait_s=WAIT_S)
             assert_live([pid])
             assert not rig.command_pids
         finally:
@@ -271,7 +273,7 @@ def test_term_timeout_keeps_actual_old_tape_and_does_not_start_replacement(rig: 
         # The subject is this operational bound; the real peer ignores TERM.
         # Functional setup and physical fixture cleanup retain the shared wait.
         with pytest.raises(helper.RestartRefusedError, match="did not physically exit"):
-            helper.restart(pid, rig.paths, wait_s=TIMEOUT_SUBJECT_S)
+            helper.restart(rig.paths, wait_s=TIMEOUT_SUBJECT_S)
         assert_live([pid])
         assert not rig.command_pids
     finally:
@@ -282,11 +284,11 @@ def test_term_timeout_keeps_actual_old_tape_and_does_not_start_replacement(rig: 
             os.close(descriptor)
 
 
-def test_concurrent_same_pid_reloads_produce_one_actual_new_owner(rig: Rig) -> None:
-    pid = rig.tape()
+def test_concurrent_reloads_produce_one_actual_new_owner(rig: Rig) -> None:
+    rig.tape()
     siblings = rig.siblings()
     with ThreadPoolExecutor(max_workers=2) as executor:
-        pending = [executor.submit(helper.restart, pid, rig.paths, wait_s=WAIT_S) for _ in range(2)]
+        pending = [executor.submit(helper.restart, rig.paths, wait_s=WAIT_S) for _ in range(2)]
         results = []
         refusals = []
         for job in pending:
@@ -303,14 +305,14 @@ def test_concurrent_same_pid_reloads_produce_one_actual_new_owner(rig: Rig) -> N
 def test_nonzero_original_start_with_live_same_session_child_joins_child_before_error(
     rig: Rig,
 ) -> None:
-    pid = rig.tape()
+    rig.tape()
     script = rig.paths.recorder / "start-recorder.sh"
     child_pid = rig.paths.recorder / "held-child.pid"
     script.write_text(
         f"#!/bin/sh\nsleep 300 &\nprintf '%s' $! > '{child_pid}'\nexit 7\n", encoding="utf-8"
     )
     with pytest.raises(helper.RestartRefusedError, match="did not report"):
-        helper.restart(pid, rig.paths, wait_s=WAIT_S)
+        helper.restart(rig.paths, wait_s=WAIT_S)
     child = int(child_pid.read_text(encoding="utf-8"))
     try:
         descriptor = os.pidfd_open(child)
@@ -327,13 +329,13 @@ def test_nonzero_original_start_with_live_same_session_child_joins_child_before_
 def test_help_is_metadata_only_and_needs_no_runtime_pid() -> None:
     result = run_owned([sys.executable, "-I", str(COMMAND), "--help"], timeout_s=WAIT_S)
     assert result.returncode == 0, result.stderr
-    assert "freshly observed actual tape worker PID" in result.stdout
+    assert "/data/tape/.lock" in result.stdout
 
 
 def test_initial_start_pidfd_failure_joins_real_same_session_different_group_child(
     rig: Rig, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    pid = rig.tape()
+    rig.tape()
     code = """import json,os,signal,socket
 child=os.fork()
 if child==0:
@@ -371,7 +373,7 @@ while True:signal.pause()
     monkeypatch.setattr(os, "pidfd_open", refuse_initial)
     try:
         with pytest.raises(OSError, match="initial startup pidfd allocation refused"):
-            helper.restart(pid, rig.paths, wait_s=WAIT_S)
+            helper.restart(rig.paths, wait_s=WAIT_S)
         assert failed
         assert len(retained) == 1
         assert select.select(retained, [], [], 0)[0] == retained

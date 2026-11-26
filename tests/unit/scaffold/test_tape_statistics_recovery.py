@@ -1,4 +1,5 @@
-"""Existing tape producer: retained-window recovery, durable gaps and single-writer controls."""
+"""Existing tape producer: retained-window recovery, durable gaps and single-writer controls,
+plus the COIN-M filter of the all-market liquidation stream and the perpetual-only depth poll."""
 
 from __future__ import annotations
 
@@ -15,16 +16,17 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, NoReturn, Self
 
 import pytest
+import websockets
 from deploy.router import tape_recorder as tape
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import AsyncIterator, Iterator
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 NOW = 1_800_000_000_000
@@ -32,6 +34,24 @@ DAY_MS = 86_400_000
 PERIOD_MS = 300_000
 RECOVERY_START = NOW - 29 * DAY_MS
 OLD_LAST = NOW - 33 * DAY_MS
+# Raw all-market liquidation frames in the shape measured in the router's liquidations/um on
+# 2026-11-27: "o.st" is 1 for USD-M (dated USD-M contracts too) and 2 for COIN-M.
+USDM_FRAME = (
+    '{"e":"forceOrder","E":1795651820156,"o":{"s":"SAHARAUSDT","S":"SELL","o":"LIMIT",'
+    '"f":"IOC","q":"10","p":"0.1","ap":"0.1","X":"FILLED","l":"10","z":"10",'
+    '"T":1795651819148,"ps":"BOTH","st":1}}'
+)
+DATED_USDM_FRAME = (
+    '{"e":"forceOrder","E":1795651820157,"o":{"s":"BTCUSDT_270326","S":"BUY","o":"LIMIT",'
+    '"f":"IOC","q":"0.01","p":"90000","ap":"90000","X":"FILLED","l":"0.01","z":"0.01",'
+    '"T":1795651819149,"ps":"BOTH","st":1}}'
+)
+COIN_M_FRAME = (
+    '{"e":"forceOrder","E":1795651820158,"o":{"s":"BTCUSD_PERP","S":"SELL","o":"LIMIT",'
+    '"f":"IOC","q":"3","p":"89000","ap":"89000","X":"FILLED","l":"3","z":"3",'
+    '"T":1795651819150,"ps":"BOTH","st":2}}'
+)
+LOBSTER = "\u9f99\u867eUSDT"  # a listed USD-M perpetual with a non-ASCII name
 
 
 class Peer:
@@ -61,7 +81,7 @@ class Peer:
                 owner.calls.append((metric, start, end, status))
                 owner.request_symbols.append(symbol)
                 owner.events.append("request:" + metric)
-                if symbol == owner.block_symbol and metric == "openInterestHist":
+                if symbol == owner.block_symbol and metric == "takerlongshortRatio":
                     owner.blocked.set()
                     if not owner.release.wait(WAIT_S):
                         self.send_error(504, "test barrier was not released")
@@ -96,14 +116,6 @@ class Peer:
     def row(self, metric: str, symbol: str, timestamp: int) -> dict[str, object]:
         if not self.published_rows:
             return {"timestamp": timestamp, "symbol": "BTCUSDT", "value": "12.5"}
-        if metric == "openInterestHist":
-            return {
-                "symbol": symbol,
-                "sumOpenInterest": "12.5",
-                "sumOpenInterestValue": "125.0",
-                "CMCCirculatingSupply": "1000.0",
-                "timestamp": timestamp,
-            }
         if metric == "takerlongshortRatio":
             return {
                 "buySellRatio": "1.0",
@@ -207,7 +219,7 @@ def test_actual_http400_response_is_closed_and_status_headers_are_preserved(
     monkeypatch.setattr(urllib.request, "urlopen", request_error)
     try:
         status, body, headers = tape.http_get(
-            "/futures/data/openInterestHist",
+            "/futures/data/takerlongshortRatio",
             {
                 "symbol": "BTCUSDT",
                 "period": "5m",
@@ -231,9 +243,7 @@ def test_actual_http400_response_is_closed_and_status_headers_are_preserved(
 def test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen(
     peer: Peer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    files = {
-        (metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")
-    }
+    files = {("taker_ratio", "BTCUSDT"): seed("taker_ratio", OLD_LAST)}
     files["basis", "BTCUSDT"] = seed("basis", NOW - 2 * PERIOD_MS)
     before = {key: saved.path.read_bytes() for key, saved in files.items()}
     real_fsync = os.fsync
@@ -248,15 +258,17 @@ def test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen(
     assert all(saved.last == NOW - PERIOD_MS for saved in files.values())
     assert all(saved.path.read_bytes().startswith(before[key]) for key, saved in files.items())
     gaps = sorted((tmp_path / "futures_data/recovery_gaps").glob("*.jsonl"))
-    assert len(gaps) == 2
+    assert len(gaps) == 1
     for path in gaps:
         row = json.loads(path.read_bytes())
         assert (row["from_ms"], row["to_ms"]) == (OLD_LAST + 1, RECOVERY_START)
         assert row["reason"] == "backfill_policy_window"
         assert row["documented_window_start_ms"] == NOW - 30 * DAY_MS
         assert row["entire_interval_proven_unavailable"] is False
-        metric = "openInterestHist" if row["metric"] == "open_interest" else "takerlongshortRatio"
-        assert peer.events.index("fsync:" + str(path)) < peer.events.index("request:" + metric)
+        assert row["metric"] == "taker_ratio"
+        assert peer.events.index("fsync:" + str(path)) < peer.events.index(
+            "request:takerlongshortRatio"
+        )
     assert all(code == 200 for _metric, _start, _end, code in peer.calls)
     assert (
         min(start for metric, start, _end, _code in peer.calls if metric != "basis")
@@ -276,8 +288,8 @@ def test_actual_http_stale_recovery_preserves_prefix_gap_order_and_reopen(
 def test_gap_fsync_failure_admits_no_http_or_new_rows(
     failure: str, peer: Peer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    oi = seed("open_interest", OLD_LAST)
-    prefix = oi.path.read_bytes()
+    taker = seed("taker_ratio", OLD_LAST)
+    prefix = taker.path.read_bytes()
     real_fsync = os.fsync
 
     def fsync(fd: int) -> None:
@@ -288,18 +300,16 @@ def test_gap_fsync_failure_admits_no_http_or_new_rows(
 
     monkeypatch.setattr(os, "fsync", fsync)
     with pytest.raises(OSError, match="gap custody unavailable"):
-        poll({("open_interest", "BTCUSDT"): oi})
+        poll({("taker_ratio", "BTCUSDT"): taker})
     assert peer.calls == []
-    assert oi.last == OLD_LAST
-    assert oi.path.read_bytes() == prefix
+    assert taker.last == OLD_LAST
+    assert taker.path.read_bytes() == prefix
 
 
 def test_reserve_refusal_cannot_admit_stale_recovery_request(
     peer: Peer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    files = {
-        (metric, "BTCUSDT"): seed(metric, OLD_LAST) for metric in ("open_interest", "taker_ratio")
-    }
+    files = {("taker_ratio", "BTCUSDT"): seed("taker_ratio", OLD_LAST)}
     files["basis", "BTCUSDT"] = seed("basis", NOW - PERIOD_MS)
     monkeypatch.setattr(
         tape,
@@ -310,14 +320,13 @@ def test_reserve_refusal_cannot_admit_stale_recovery_request(
     )
     assert poll(files) == 0
     assert peer.calls == []
-    assert files["open_interest", "BTCUSDT"].last == OLD_LAST
     assert files["taker_ratio", "BTCUSDT"].last == OLD_LAST
 
 
 def test_metric_fsync_failure_holds_progress_and_actual_reopen_deduplicates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    saved = seed("open_interest", OLD_LAST)
+    saved = seed("taker_ratio", OLD_LAST)
     with monkeypatch.context() as broken:
 
         def fail(_fd: int) -> None:
@@ -327,7 +336,7 @@ def test_metric_fsync_failure_holds_progress_and_actual_reopen_deduplicates(
         with pytest.raises(OSError, match="metric fsync failed"):
             saved.append([{"timestamp": NOW - PERIOD_MS}])
         assert saved.last == OLD_LAST
-    reopened = tape.MetricFile("open_interest", "BTCUSDT")
+    reopened = tape.MetricFile("taker_ratio", "BTCUSDT")
     assert reopened.last == NOW - PERIOD_MS
     body = reopened.path.read_bytes()
     assert reopened.append([{"timestamp": NOW - PERIOD_MS}]) == 0
@@ -337,11 +346,15 @@ def test_metric_fsync_failure_holds_progress_and_actual_reopen_deduplicates(
 def test_current_cursor_does_not_publish_a_recovery_gap(peer: Peer, tmp_path: Path) -> None:
     files = {
         (metric, "BTCUSDT"): seed(metric, NOW - 2 * PERIOD_MS)
-        for metric in ("open_interest", "taker_ratio", "basis")
+        for metric in ("taker_ratio", "basis")
     }
-    assert poll(files) == 3
+    assert poll(files) == 2
     assert not (tmp_path / "futures_data/recovery_gaps").exists()
     assert all(start == NOW - 2 * PERIOD_MS + 1 for _metric, start, _end, _code in peer.calls)
+    assert [metric for metric, _start, _end, _code in peer.calls] == [
+        "takerlongshortRatio",
+        "basis",
+    ]
 
 
 def test_priority_sweep_records_both_before_waiting_for_other_symbols(
@@ -354,7 +367,7 @@ def test_priority_sweep_records_both_before_waiting_for_other_symbols(
             metric, NOW - 2 * PERIOD_MS if metric == "basis" else OLD_LAST, symbol=symbol
         )
         for symbol in inventory
-        for metric in ("open_interest", "taker_ratio", "basis")
+        for metric in ("taker_ratio", "basis")
     }
     peer.block_symbol = "AAAUSDT"
     peer.published_rows = True
@@ -366,11 +379,7 @@ def test_priority_sweep_records_both_before_waiting_for_other_symbols(
     def assert_progress(
         symbols: tuple[str, ...], timestamp: int, *, durable: bool, all_metrics: bool = False
     ) -> None:
-        metrics = (
-            ("open_interest", "taker_ratio", "basis")
-            if all_metrics
-            else ("open_interest", "taker_ratio")
-        )
+        metrics = ("taker_ratio", "basis") if all_metrics else ("taker_ratio",)
         for symbol in symbols:
             for metric in metrics:
                 path = seeded[metric, symbol].path
@@ -477,3 +486,125 @@ def test_actual_help_cli_creates_no_recorder_data(argument: str, tmp_path: Path)
     assert result.returncode == 0
     assert "usage: tape_recorder.py" in result.stdout
     assert list(tmp_path.iterdir()) == []
+
+
+def test_all_market_liquidation_filter_drops_only_coin_m_frames() -> None:
+    assert tape.not_coin_m(json.loads(USDM_FRAME))
+    assert tape.not_coin_m(json.loads(DATED_USDM_FRAME))
+    assert not tape.not_coin_m(json.loads(COIN_M_FRAME))
+    # Frames without the marker, or of another shape, are written as received.
+    assert tape.not_coin_m({"e": "forceOrder", "o": {"s": "SAHARAUSDT"}})
+    assert tape.not_coin_m({"result": None, "id": 1})
+    assert tape.not_coin_m([json.loads(COIN_M_FRAME)])
+
+
+def test_liquidation_stream_writes_usdm_rows_unchanged_and_drops_coin_m(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    frames = [COIN_M_FRAME, USDM_FRAME, DATED_USDM_FRAME]
+    connected: list[str] = []
+
+    async def scenario() -> None:
+        stop = asyncio.Event()
+
+        class Socket:
+            async def __aenter__(self) -> Self:
+                return self
+
+            async def __aexit__(self, *_exc: object) -> bool:
+                return False
+
+            def __aiter__(self) -> AsyncIterator[str]:
+                return self.receive()
+
+            async def receive(self) -> AsyncIterator[str]:
+                for frame in frames:
+                    yield frame
+                stop.set()
+
+        def connect(url: str, **_options: object) -> Socket:
+            connected.append(url)
+            return Socket()
+
+        monkeypatch.setattr(websockets, "connect", connect)
+        await asyncio.wait_for(
+            tape.record_stream("um", lambda: tape.UM_LIQUIDATIONS, stop, keep=tape.not_coin_m),
+            WAIT_S,
+        )
+
+    asyncio.run(scenario())
+    assert connected == [tape.UM_LIQUIDATIONS]
+    rows = [
+        line
+        for path in sorted((tmp_path / "liquidations" / "um").glob("*.jsonl"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    # Each USD-M row is byte-identical to the row written before the filter existed.
+    assert rows == [
+        json.dumps({"rt": NOW, "m": json.loads(frame)}, separators=(",", ":"))
+        for frame in (USDM_FRAME, DATED_USDM_FRAME)
+    ]
+    gaps = [
+        line
+        for path in sorted((tmp_path / "liquidations" / "um-gaps").glob("*.jsonl"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    # The dropped COIN-M frame still proves the connection was up: the start gap closes at it.
+    assert gaps == [json.dumps({"from": NOW, "to": NOW})]
+
+
+def test_depth_polls_only_perpetuals_with_an_encoded_symbol(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    requested: list[str] = []
+    opened: list[tape.DayFiles] = []
+    listing = {
+        "symbols": [
+            {"symbol": "BTCUSDT", "status": "TRADING", "contractType": "PERPETUAL"},
+            {"symbol": "BTCUSDT_261225", "status": "TRADING", "contractType": "CURRENT_QUARTER"},
+            {"symbol": LOBSTER, "status": "TRADING", "contractType": "PERPETUAL"},
+            {"symbol": "OLDUSDT", "status": "SETTLING", "contractType": "PERPETUAL"},
+        ]
+    }
+
+    class Tracked(tape.DayFiles):
+        def __init__(self, folder: Path) -> None:
+            super().__init__(folder)
+            opened.append(self)
+
+    async def scenario() -> None:
+        stop = asyncio.Event()
+
+        async def get_json(url: str) -> object:
+            requested.append(url)
+            if url.endswith("/fapi/v1/exchangeInfo"):
+                return listing
+            if sum("/fapi/v1/depth?" in seen for seen in requested) == 2:
+                stop.set()
+            return {"E": 7, "T": 8, "bids": [["1", "2"]], "asks": [["3", "4"]]}
+
+        monkeypatch.setattr(tape, "get_json", get_json)
+        await asyncio.wait_for(tape.poll_depth(stop), WAIT_S)
+
+    monkeypatch.setattr(tape, "DayFiles", Tracked)
+    monkeypatch.setattr(tape, "DEPTH_EVERY_S", 0.01)
+    try:
+        asyncio.run(scenario())
+    finally:
+        for files in opened:
+            files.close()
+    depth = [url for url in requested if "/fapi/v1/depth?" in url]
+    assert all(url.isascii() for url in depth)
+    assert [urllib.parse.parse_qs(urllib.parse.urlsplit(url).query) for url in depth] == [
+        {"symbol": ["BTCUSDT"], "limit": ["20"]},
+        {"symbol": [LOBSTER], "limit": ["20"]},
+    ]
+    rows = [
+        json.loads(line)
+        for path in sorted((tmp_path / "depth" / "um").glob("*.jsonl"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+    ]
+    assert [(row["s"], row["b"], row["a"]) for row in rows] == [
+        ("BTCUSDT", [["1", "2"]], [["3", "4"]]),
+        (LOBSTER, [["1", "2"]], [["3", "4"]]),
+    ]

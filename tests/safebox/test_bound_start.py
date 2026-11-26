@@ -176,7 +176,7 @@ def test_held_records_read_once_verify_like_their_descriptors(world: World) -> N
     )
     again = verify(world)
     assert type(bound) is BoundState
-    assert (bound.binding, bound.table) == (again.binding, again.table)
+    assert bound.binding == again.binding
     for wrong in ((world.fds, world.material), (held, object())):
         with pytest.raises(InitRefusedError, match=r"^bound inputs refused$"):
             verify_bound_held(

@@ -400,10 +400,9 @@ def decode_status_reply(raw: bytes) -> StatusOutput | StatusRefused:
 
 
 # Explicit version2 DATA only. The old request/reply codecs remain version1-only;
-# no generic request router, native binding or execution consumer is added here.
+# no generic request router, native binding or execution consumer is added here. attestd only
+# encodes the version2 reply; its consumer (trader_harness) keeps its own decoder.
 _CURRENT_REQUEST: Final = _REQUEST - {"session_id"}
-_CURRENT_OUTPUT: Final = _OUTPUT - {"session_id"}
-_CURRENT_REFUSED: Final = _REFUSED - {"session_id"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -544,55 +543,6 @@ def encode_status_reply_v2(value: StatusOutputV2 | StatusRefusedV2) -> bytes:
             }
         )
     return _json(row)
-
-
-def decode_status_reply_v2(raw: bytes) -> StatusOutputV2 | StatusRefusedV2:
-    from trader_safebox.attestd.helper_client import HelperError, decode_terminal  # noqa: PLC0415 -- Original lazy validator avoids import cycle.
-
-    row = _object(raw)
-    if type(row.get("version")) is not str or row["version"] != "2":
-        raise StatusProtocolError("invalid current STATUS reply version")
-    kind = row.get("type")
-    if (kind == "account.status.output" and set(row) != _CURRENT_OUTPUT) or (
-        kind == "account.status.refused" and set(row) != _CURRENT_REFUSED
-    ):
-        raise StatusProtocolError("invalid current STATUS reply schema")
-    if type(kind) is not str or kind not in {"account.status.output", "account.status.refused"}:
-        raise StatusProtocolError("invalid current STATUS reply type")
-    request = AccountStatusRequestV2(
-        _text(row["account_id"], _ACCOUNT),
-        _text(row["operation_id"], _SHA),
-        _text(row["context_sha256"], _SHA),
-    )
-    provider = _text(row["provider_id"], _TOKEN)
-    uid = _count(row["runner_uid"], _MAX_NS)
-    if kind == "account.status.refused":
-        value: StatusOutputV2 | StatusRefusedV2 = StatusRefusedV2(
-            provider, uid, request, cast("str", row["code"])
-        )
-    else:
-        if type(row["terminal"]) is not dict:
-            raise StatusProtocolError("invalid current STATUS terminal schema")
-        try:
-            terminal = decode_terminal(cast("dict[str, object]", row["terminal"]))
-        except HelperError:
-            raise StatusProtocolError("invalid current STATUS terminal") from None
-        value = StatusOutputV2(
-            provider,
-            uid,
-            request,
-            _text(row["cli_version"], _TOKEN),
-            _text(row["tree_sha256"], _SHA),
-            terminal,
-            cast("str | None", row["output_stop"]),
-            _count(row["stdout_bytes"], STDOUT_CAP),
-            _count(row["stderr_bytes"], STDERR_CAP),
-            _text(row["stdout_sha256"], _SHA),
-            _text(row["stderr_sha256"], _SHA),
-        )
-    if encode_status_reply_v2(value) != raw:
-        raise StatusProtocolError("invalid current STATUS reply encoding")
-    return value
 
 
 @dataclass(frozen=True, slots=True)

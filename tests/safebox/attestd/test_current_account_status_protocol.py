@@ -9,6 +9,7 @@ from typing import Literal
 
 import pytest
 
+from tests.safebox.attestd.status_reply_v2 import decode_status_reply_v2
 from trader_safebox.attestd import status_protocol as status
 from trader_safebox.attestd.helper_client import TerminalReceipt
 from trader_safebox.attestd.protocol import decode_request
@@ -91,8 +92,8 @@ def test_reply_roundtrip_uses_exact_v2_fields_with_original_terminal_data(kind: 
     assert "session_id" not in row
     assert row["operation_id"] == _request().operation_id
     assert row["context_sha256"] == _request().context_sha256
-    assert status.decode_status_reply_v2(raw) == value
-    assert status.encode_status_reply_v2(status.decode_status_reply_v2(raw)) == raw
+    assert decode_status_reply_v2(raw) == value
+    assert status.encode_status_reply_v2(decode_status_reply_v2(raw)) == raw
     assert raw == _canonical(row)
     assert hashlib.sha256(raw).hexdigest() == _GOLDEN[kind]
     with pytest.raises(status.StatusProtocolError):
@@ -153,7 +154,7 @@ def test_replies_are_closed_canonical_bounded_and_unambiguous(kind: Kind, fault:
         row["session_id"] = _SESSION
         raw = _canonical(row)
     with pytest.raises(status.StatusProtocolError):
-        status.decode_status_reply_v2(raw)
+        decode_status_reply_v2(raw)
 
 
 @pytest.mark.parametrize(
@@ -176,7 +177,7 @@ def test_output_reuses_original_scalar_bounds_and_refuses_authority_fields(
     row = json.loads(status.encode_status_reply_v2(_output()))
     row[field] = value
     with pytest.raises(status.StatusProtocolError):
-        status.decode_status_reply_v2(_canonical(row))
+        decode_status_reply_v2(_canonical(row))
 
 
 @pytest.mark.parametrize("fault", ["bool", "nonterminal", "cleanup", "extra", "failure"])
@@ -194,7 +195,7 @@ def test_terminal_metadata_must_remain_the_original_closed_receipt_shape(fault: 
     else:
         terminal["type"] = "helper.failure"
     with pytest.raises(status.StatusProtocolError):
-        status.decode_status_reply_v2(_canonical(row))
+        decode_status_reply_v2(_canonical(row))
 
 
 def test_old_version1_exact_bytes_models_and_codecs_remain_unchanged() -> None:
@@ -222,7 +223,7 @@ def test_old_version1_exact_bytes_models_and_codecs_remain_unchanged() -> None:
     old_reply = status.encode_status_reply(refused)
     assert status.decode_status_reply(old_reply) == refused
     with pytest.raises(status.StatusProtocolError):
-        status.decode_status_reply_v2(old_reply)
+        decode_status_reply_v2(old_reply)
 
 
 def test_encode_revalidates_mutated_request_output_and_terminal_data() -> None:

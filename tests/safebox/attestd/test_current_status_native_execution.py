@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.safebox.attestd.status_reply_v2 import decode_status_reply_v2
 from tests.safebox.attestd.test_account_status_operation import (
     AccountsData,
     IdentityData,
@@ -65,7 +66,6 @@ from trader_safebox.attestd.status_protocol import (
     StatusRefused,
     StatusRefusedV2,
     _object,
-    decode_status_reply_v2,
     encode_status_reply_v2,
     validate_status_binding_v2,
 )

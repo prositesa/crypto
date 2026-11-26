@@ -345,23 +345,14 @@ class Workers:
         self.own(process.pid)
         return process
 
-    def restart_archive(self, target_pid: int | None = None) -> subprocess.CompletedProcess[str]:
-        return self.restart("archive", target_pid)
+    def restart_archive(self) -> subprocess.CompletedProcess[str]:
+        return self.restart("archive")
 
-    def restart(self, mode: str, target_pid: int | None = None) -> subprocess.CompletedProcess[str]:
+    def restart(self, mode: str) -> subprocess.CompletedProcess[str]:
+        # The script finds its own worker; no PID is passed (manifest restart argv).
         assert mode in {"archive", "liquidations"}
-        if target_pid is None:
-            with self.condition:
-                stopped = {row["pid"] for row in self.events if row["event"] == "stopped"}
-                active = [
-                    row
-                    for row in self.events
-                    if row["event"] == "ready" and row["mode"] == mode and row["pid"] not in stopped
-                ]
-                assert len(active) == 1, self.events
-                target_pid = active[0]["pid"]
         return run_owned(
-            ["/bin/sh", str(SCRIPT), "restart", mode, str(target_pid)],
+            ["/bin/sh", str(SCRIPT), "restart", mode],
             env=self.env,
             timeout_s=WAIT_S,
         )
@@ -557,8 +548,10 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         )
         if row["mode"] != "reconcile":
             assert args[args.index("--root") + 1] == str(expected_root)
-        if row["mode"] not in {"deribit", "liquidations"}:
+        if row["mode"] in {"live", "archive", "reconcile"}:
             assert args[args.index("--inventory") + 1] == str(workers.inventory)
+        else:
+            assert "--inventory" not in args  # These workers never read the inventory.
         if row["mode"] == "archive":
             assert args[args.index("--initial-plan") + 1] == str(
                 workers.recorder / "aggTrades-seed-plan.json"
@@ -653,7 +646,7 @@ def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: W
     workers.foreground("archive")
     original = workers.ready(frozenset({"archive"}))[0]
     with ThreadPoolExecutor(max_workers=2) as executor:
-        requests = [executor.submit(workers.restart_archive, original["pid"]) for _ in range(2)]
+        requests = [executor.submit(workers.restart_archive) for _ in range(2)]
         results = [request.result(timeout=WAIT_S) for request in requests]
     assert all(result.returncode in {0, 1} for result in results), [
         (result.stdout, result.stderr) for result in results
@@ -722,9 +715,7 @@ def test_concurrent_liquidations_restarts_keep_one_collector_under_original_supe
     workers.foreground("liquidations")
     original = workers.ready(frozenset({"liquidations"}))[0]
     with ThreadPoolExecutor(max_workers=2) as executor:
-        requests = [
-            executor.submit(workers.restart, "liquidations", original["pid"]) for _ in range(2)
-        ]
+        requests = [executor.submit(workers.restart, "liquidations") for _ in range(2)]
         results = [request.result(timeout=WAIT_S) for request in requests]
     assert all(result.returncode in {0, 1} for result in results), [
         (result.stdout, result.stderr) for result in results
@@ -853,7 +844,7 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
         assert foreign.stdout.readline() == "held\n"
         workers.foreground("archive")
         workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
-        result = workers.restart_archive(foreign.pid)
+        result = workers.restart_archive()
         assert result.returncode == 1
         assert "refused" in result.stderr
         assert "worker retired" not in result.stdout
@@ -862,7 +853,7 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
         workers.stop()
 
 
-def test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collector_lock(
+def test_liquidations_restart_refuses_foreign_lock_holder_and_preserves_its_real_collector_lock(
     workers: Workers,
 ) -> None:
     workers.install()
@@ -874,7 +865,7 @@ def test_liquidations_restart_refuses_foreign_pid_and_preserves_its_real_collect
         assert foreign.stdout.readline() == "held\n"
         workers.foreground("liquidations")
         workers.observe(lambda rows: any(row["event"] == "duplicate" for row in rows))
-        result = workers.restart("liquidations", foreign.pid)
+        result = workers.restart("liquidations")
         assert result.returncode == 1
         assert "refused" in result.stderr
         assert "worker retired" not in result.stdout
@@ -934,7 +925,7 @@ def test_archive_restart_refuses_inaccessible_target_history_directory(workers: 
     try:
         try:
             directory.chmod(0)
-            result = workers.restart_archive(original["pid"])
+            result = workers.restart_archive()
             assert result.returncode == 1
             assert "refused" in result.stderr
             assert "worker retired" not in result.stdout
@@ -961,7 +952,7 @@ def test_archive_restart_refuses_prelock_target_without_claiming_retirement(
         before_lock = next(row for row in rows if row["event"] == "before-history-lock")
         target = os.pidfd_open(before_lock["pid"])
         try:
-            result = workers.restart_archive(before_lock["pid"])
+            result = workers.restart_archive()
             assert result.returncode == 1
             assert "refused" in result.stderr
             assert "worker retired" not in result.stdout
@@ -974,6 +965,57 @@ def test_archive_restart_refuses_prelock_target_without_claiming_retirement(
         assert ready["pid"] == before_lock["pid"]
         assert ready["attempt"] == 1
         assert_held(workers.data / "archive/manifests/public-history/history.lock")
+
+
+def test_archive_restart_refuses_a_second_same_command_process_without_signalling_either(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.foreground("archive")
+    original = workers.ready(frozenset({"archive"}))[0]
+    gate_path = workers.root / "twin-before-history-lock.lock"
+    with gate_path.open("a", encoding="utf-8") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        # Same uid and the exact worker argv, outside the supervisor: the worker is ambiguous.
+        twin = subprocess.Popen(
+            [
+                sys.executable,
+                "-I",
+                str(workers.recorder / "public_market_history.py"),
+                "loop",
+                "--root",
+                str(workers.data / "archive"),
+                "--inventory",
+                str(workers.inventory),
+                "--initial-plan",
+                str(workers.recorder / "aggTrades-seed-plan.json"),
+            ],
+            env={**workers.env, "FAKE_BEFORE_HISTORY_LOCK_GATE": str(gate_path)},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            start_new_session=True,
+        )
+        try:
+            workers.observe(
+                lambda rows: any(
+                    row["event"] == "before-history-lock" and row["pid"] == twin.pid for row in rows
+                )
+            )
+            result = workers.restart_archive()
+            assert result.returncode == 1
+            assert "refused" in result.stderr
+            assert "exactly one running archive worker" in result.stderr
+            assert "worker retired" not in result.stdout
+            assert twin.poll() is None
+            assert not any(row["event"] == "stopped" for row in workers.events)
+        finally:
+            retire_foreign_holder(twin)
+            fcntl.flock(gate, fcntl.LOCK_UN)
+    assert workers.ready(frozenset({"archive"}))[0]["pid"] == original["pid"]
+    assert_held(workers.data / "archive/manifests/public-history/history.lock")
 
 
 def test_restart_rejects_other_modes_before_touching_their_workers(workers: Workers) -> None:

@@ -26,7 +26,13 @@ WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 NIGHT = int(dt.datetime(2026, 1, 3, 22, tzinfo=dt.UTC).timestamp() * 1000)
 DAY = "2026-01-01"
 STAMP = int(dt.datetime(2026, 1, 1, 12, tzinfo=dt.UTC).timestamp() * 1000)
-AREA = "ratios/okx/long_short/BTC/5m"
+# Each writer catches up to its own durable frontier: the 'ratios' worker on its
+# five-minute series (seeded with the cursor it writes today, before a catchup),
+# the 'history' worker on a period the 'ratios' worker does not poll.
+WRITERS: dict[str, tuple[str, dict[str, Any]]] = {
+    "latest": ("5m", {"latest": 3_000_000, "checked_ms": 1}),
+    "history": ("1H", {"latest": 3_000_000, "before": 0, "complete": True}),
+}
 
 
 def _room(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -62,34 +68,36 @@ class Pages:
         return {"data": [[str(stamp), "0.5027000001"] for stamp in reversed(stamps[-500:])]}
 
 
-def _seed(root: Path) -> Path:
-    recorder.Journal(root).publish(AREA, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
-    cursor = root / "progress/history" / (AREA + ".json")
-    recorder.publish_bytes(
-        cursor, recorder.canonical({"latest": 3_000_000, "before": 0, "complete": True})
-    )
+def _spec(writer: str) -> recorder.Ratio:
+    return recorder.Ratio("okx", "BTC", "long_short", WRITERS[writer][0])
+
+
+def _seed(root: Path, writer: str) -> Path:
+    area = _spec(writer).area
+    recorder.Journal(root).publish(area, [{"ts": 3_000_000, "data": ["3000000", "0.50"]}])
+    cursor = root / "progress" / writer / (area + ".json")
+    recorder.publish_bytes(cursor, recorder.canonical(WRITERS[writer][1]))
     return cursor
 
 
-def _catch_up(root: Path, peer: Pages) -> None:
+def _catch_up(root: Path, peer: Pages, writer: str) -> None:
     asyncio.run(
         recorder._record_ratio(
-            recorder.Journal(root),
-            peer,
-            recorder.Ratio("okx", "BTC", "long_short", "5m"),
-            history=True,
+            recorder.Journal(root), peer, _spec(writer), history=writer == "history"
         )
     )
 
 
+@pytest.mark.parametrize("writer", sorted(WRITERS))
 def test_downtime_larger_than_three_pages_walks_to_durable_frontier(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    writer: str,
 ) -> None:
     _room(monkeypatch)
-    cursor = _seed(tmp_path)
+    cursor = _seed(tmp_path, writer)
     peer = Pages()
-    _catch_up(tmp_path, peer)
+    _catch_up(tmp_path, peer, writer)
     state = json.loads(cursor.read_bytes())
     assert len(peer.before) == 4
     assert peer.before[0] is None
@@ -100,17 +108,20 @@ def test_downtime_larger_than_three_pages_walks_to_durable_frontier(
     assert state["complete"] is True
     assert state["latest"] == peer.stamps[-1]
     assert "catchup" not in state
-    assert {row["ts"] for row in _rows(tmp_path / AREA)} == set(peer.stamps)
+    assert "gaps" not in state
+    assert {row["ts"] for row in _rows(tmp_path / _spec(writer).area)} == set(peer.stamps)
 
 
+@pytest.mark.parametrize("writer", sorted(WRITERS))
 @pytest.mark.parametrize("stop", ["before_cursor", "after_cursor", "second_cursor"])
 def test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     stop: str,
+    writer: str,
 ) -> None:
     _room(monkeypatch)
-    cursor = _seed(tmp_path)
+    cursor = _seed(tmp_path, writer)
     real = recorder.publish_bytes
     writes = 0
 
@@ -127,25 +138,26 @@ def test_interrupted_catchup_keeps_frontier_and_resumes_actual_saved_page(
     with monkeypatch.context() as patch:
         patch.setattr(recorder, "publish_bytes", interrupted)
         with pytest.raises(OSError, match="controlled stop"):
-            _catch_up(tmp_path, Pages())
+            _catch_up(tmp_path, Pages(), writer)
     saved = json.loads(cursor.read_bytes())
     assert saved["latest"] == 3_000_000
     if stop == "before_cursor":
-        assert saved["complete"] is True
+        # The seeded cursor is untouched: no catchup and its original completion.
+        assert saved == WRITERS[writer][1]
         assert "catchup" not in saved
     else:
         assert saved["complete"] is False
         assert saved["catchup"]["frontier"] == 3_000_000
     peer = Pages(last=1710)
-    _catch_up(tmp_path, peer)
+    _catch_up(tmp_path, peer, writer)
     if stop != "before_cursor":
         assert peer.before[0] == saved["catchup"]["before"]
         assert json.loads(cursor.read_bytes())["latest"] == 1510 * 300_000
-        _catch_up(tmp_path, peer)
+        _catch_up(tmp_path, peer, writer)
     state = json.loads(cursor.read_bytes())
     assert state["complete"] is True
     assert state["latest"] == peer.stamps[-1]
-    assert {row["ts"] for row in _rows(tmp_path / AREA)} == set(peer.stamps)
+    assert {row["ts"] for row in _rows(tmp_path / _spec(writer).area)} == set(peer.stamps)
 
 
 def test_retention_exhaustion_never_claims_an_unbridged_history_gap_complete(
@@ -153,14 +165,44 @@ def test_retention_exhaustion_never_claims_an_unbridged_history_gap_complete(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _room(monkeypatch)
-    cursor = _seed(tmp_path)
+    cursor = _seed(tmp_path, "history")
     with pytest.raises(ValueError, match="did not reach durable frontier"):
-        _catch_up(tmp_path, Pages(first=500))
+        _catch_up(tmp_path, Pages(first=500), "history")
     saved = json.loads(cursor.read_bytes())
     assert saved["latest"] == 3_000_000
     assert saved["complete"] is False
     assert saved["gap"] == "durable_frontier_not_available"
     assert saved["catchup"]["before"] == 500 * 300_000 - 1
+
+
+def test_retention_exhaustion_keeps_the_missing_five_minute_range_and_keeps_recording(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _room(monkeypatch)
+    cursor = _seed(tmp_path, "latest")
+    with pytest.raises(ValueError, match="did not reach durable frontier"):
+        _catch_up(tmp_path, Pages(first=500), "latest")
+    saved = json.loads(cursor.read_bytes())
+    missing = [{"after_ms": 3_000_000, "before_ms": 500 * 300_000}]
+    assert saved["latest"] == 1510 * 300_000
+    assert saved["complete"] is False
+    assert saved["gap"] == "durable_frontier_not_available"
+    assert saved["gaps"] == missing
+    assert "catchup" not in saved
+    # The next poll records the newer rows in one request and keeps the missing range.
+    peer = Pages(first=500, last=1520)
+    _catch_up(tmp_path, peer, "latest")
+    state = json.loads(cursor.read_bytes())
+    assert peer.before == [None]
+    assert state["complete"] is True
+    assert state["latest"] == 1520 * 300_000
+    assert state["gaps"] == missing
+    assert "gap" not in state
+    assert {row["ts"] for row in _rows(tmp_path / _spec("latest").area)} == {
+        3_000_000,
+        *peer.stamps,
+    }
 
 
 def test_directory_links_are_durable_parent_first_before_file_publication(
@@ -539,14 +581,16 @@ class CataloguePeer:
                 value = {"data": {"contract": ["BTC"]}}
             elif venue == "bybit":
                 self.metrics += 1
+                # A newest page holds the earlier rows too, so it reaches the frontier.
                 value = {
                     "result": {
                         "list": [
                             {
-                                "timestamp": str(STAMP + self.metrics),
+                                "timestamp": str(STAMP + number),
                                 "buyRatio": "0.51",
                                 "sellRatio": "0.49",
                             }
+                            for number in range(self.metrics, 0, -1)
                         ]
                     }
                 }

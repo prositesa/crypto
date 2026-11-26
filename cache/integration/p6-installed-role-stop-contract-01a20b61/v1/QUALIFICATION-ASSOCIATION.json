@@ -1,0 +1,55 @@
+{
+  "head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "original_qualifier_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-ROLE-3158-A-20261126\\result.json",
+  "status": "RED",
+  "pregate_exit": 0,
+  "required_A": [
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+    "tests/unit/scaffold/test_linux_brain_approved_control.py",
+    "tests/unit/scaffold/test_linux_brain_cli_control.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "gate_exit": 1,
+  "actual_outcomes": {
+    "failed": 11,
+    "passed": 1428
+  },
+  "deselected": 0,
+  "skips": {},
+  "failed_ids": [
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]",
+    "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants"
+  ],
+  "new_genuine_control": {
+    "path": "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+    "one_collected_function": true,
+    "covered_in_original_A9": true,
+    "passed": true,
+    "no_native_Root_credit": true,
+    "not_replayed": true
+  },
+  "actual_dependency": "4 stale ROLE-oracle AST literals in Gate +two unowned consumer testfiles; no author edits beyond3",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-ROLE-3158-A-20261126.zip",
+  "archive_sha256": "3815974cad1245a82609cbf534411b017ded7b41d08507f0fb81db03eb19992d",
+  "archive_members": 12,
+  "archive_CRC_unique": true,
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "owned_freeze_removed": true,
+  "assertion_scope": "18 total checks retained; 17 original assertions AST exact and one expected exit78\u2192exact0",
+  "native13918_actual_first_cause": "UNKNOWN",
+  "native_phase_accepted": false
+}

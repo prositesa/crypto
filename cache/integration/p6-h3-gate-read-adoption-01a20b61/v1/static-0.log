@@ -1,0 +1,59 @@
+too-many-statements: Too many statements (51 > 50)
+    --> scripts\linux_gate.py:3110:9
+     |
+3108 |             raise InfraError("installed-role uncertainty marker changed")
+3109 |
+3110 |     def retire(  # noqa: C901, PLR0912, PLR0913 -- One native fence/retirement scope for the closed cases.
+     |         ^^^^^^
+3111 |         self,
+3112 |         scope: _RootRoleScope,
+     |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+    --> scripts\linux_gate.py:5026:5
+     |
+5026 | def _role_prepare_courier(
+     |     ^^^^^^^^^^^^^^^^^^^^^
+5027 |     staging: Path,
+5028 |     pack: Path,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> scripts\linux_gate.py:9344:5
+     |
+9344 | def _root_role_case(
+     |     ^^^^^^^^^^^^^^^
+9345 |     module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope,
+9346 |     *, app_python: Path | None = None
+     |
+
+complex-structure: `_root_role_case` is too complex (13 > 12)
+    --> scripts\linux_gate.py:9344:5
+     |
+9344 | def _root_role_case(
+     |     ^^^^^^^^^^^^^^^
+9345 |     module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope,
+9346 |     *, app_python: Path | None = None
+     |
+
+complex-structure: `run_installed_role` is too complex (14 > 12)
+    --> scripts\linux_si9_root_control.py:1980:5
+     |
+1980 | def run_installed_role(  # noqa: PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.
+     |     ^^^^^^^^^^^^^^^^^^
+1981 |     *, metadata: bool = False, adv12: bool = False, gate_read: bool = False,
+1982 |     app_python: Path | None = None,
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> scripts\linux_si9_root_control.py:2027:101
+     |
+2025 |         info = os.fstat(payload)
+2026 |         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
+2027 |         payload_names = (ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata or gate_read else ROLE_PAYLOAD_NAMES)
+     |                                                                                                     ^^^^^^^^^^^^^^^
+2028 |         require(set(_role_directory_entries(payload)) == payload_names)
+2029 |         artifacts = {
+     |
+
+Found 6 errors.

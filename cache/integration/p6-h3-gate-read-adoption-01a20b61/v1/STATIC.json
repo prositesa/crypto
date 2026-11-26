@@ -1,0 +1,40 @@
+{
+  "AST": 4,
+  "Ruff": "GREEN",
+  "format": "GREEN",
+  "normal_strict_Mypy": "GREEN4",
+  "format_AST_held": true,
+  "initial_STATIC_RED": "finite-dispatch complexity and formatting only; logs retained",
+  "commands": [
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/service/paper_gate_native_controls.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py"
+    ],
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/service/paper_gate_native_controls.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py"
+    ],
+    [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-installed-gate-read-adoption-01a20b61\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\mypy-cache",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/service/paper_gate_native_controls.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py"
+    ]
+  ]
+}

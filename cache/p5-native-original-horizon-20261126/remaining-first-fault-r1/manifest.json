@@ -1,0 +1,114 @@
+{
+  "scope": "ONE bounded existing failure-classification measurement; no product repair",
+  "files": [
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "base_label": "root",
+      "base_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+      "base_head": "7fd05f6fc235998eadb95eeea23d34137f160c90",
+      "before_sha256": "69c470d38297ad851f0082aa49fb9c658517b3f1c18f2574d1fb9ab17fb2efe2",
+      "candidate_sha256": "7d38a0a09ac2e99c9a2045bc6d1146b4876bdf05b314b4436ac6fd92bc36d56a",
+      "actual_base_file_unchanged": true,
+      "changed_defs": [
+        "_live_actual_manual_canaries"
+      ],
+      "added_defs": [
+        "_actual_manual_canary_refusal"
+      ],
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "base_label": "observer",
+      "base_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+      "base_head": "be74971dc894951696837b3a930b110237924415",
+      "before_sha256": "c99b638bd96156a49728831fa657dcf54fe4b84fb7a0790256c27616b87290d2",
+      "candidate_sha256": "0a0cd815173e7f6c9acd882f10f4998e529c9217bb9f0a69ecdb4b2bae7d9b40",
+      "actual_base_file_unchanged": true,
+      "changed_defs": [
+        "_FiniteDiagnostic.guard"
+      ],
+      "added_defs": [],
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "native_before_archive": "37da23b0eada2295892e0335843ad9f3c41effc5f92d7935dbc068332b9a34a9",
+  "product_runtime_executed": false,
+  "observer_adoption_rule": "Root ordinary-merges current productce into W then contextually applies only guard catch; never whole-file old overlay",
+  "candidate_composite_review_only": true,
+  "patch_sha256": "524568c9fbbac70929bd2f71b5e41c1fa7654e3e9b09890a97112b17ebc58d6d",
+  "root_patch_sha256": "c438d1cca0fae08255f067dd9a577d643b7ac4c12b2095bde45d87312077f26a",
+  "observer_patch_sha256": "436e2dc9d9b39475f58348002d1350a9052cd0ddb493213036a97990311cde0e",
+  "static_report_sha256": "a3971cec8a25184d833d74173aa5af3cab6e443cf90f06e0d9c8eceb257c4586",
+  "before_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "candidate_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "canary_proofs": {
+    "original_call_site_counts": {
+      "case.paper.owner.clock.monotonic_ns": {
+        "before": 1,
+        "after": 1
+      },
+      "hub._publisher._links.link_facts": {
+        "before": 2,
+        "after": 2
+      },
+      "hub._publisher.run_pass": {
+        "before": 1,
+        "after": 1
+      },
+      "hub.view.verdict": {
+        "before": 1,
+        "after": 1
+      },
+      "hub.view.global_verdict": {
+        "before": 1,
+        "after": 1
+      },
+      "asyncio.sleep": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "original_arrival_predicate_ast_equal": true,
+    "classification_only_in_assert_message": true,
+    "original_symbol_then_global_short_circuit_preserved": true,
+    "failure_recheck_clock_query_evaluation": false,
+    "unread_symbol_or_global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED",
+    "deadline_assert_same_original_clock_read_latched_as_now": true
+  },
+  "guard_custody_proofs": {
+    "original_await_statement_ast_identical": true,
+    "original_await_call_count": 1,
+    "success_tail_ast_identical": true,
+    "exception_type": "Exception matching Guard.run_due swallowing boundary",
+    "bare_reraise_same_original_error": true,
+    "uses_existing_observe_fault_safe_boundary": true,
+    "uses_existing_failed_call_tag_and_cap": true,
+    "existing_failed_call_ast_identical": true,
+    "new_timer_or_task_or_query": false
+  },
+  "preserved_failure_evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\outcome-recording-deadline-20261126\\native-actual-failures\\index.json",
+      "sha256": "521d816e08896e619816e23c2e8770f93bbb44c8c587638525fa8e1f65c0321b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\outcome-recording-deadline-20261126\\native-actual-failures\\case-1.txt",
+      "sha256": "846fe3c6f43c4ec52a82edc445592c047c928ccd9e93aef44f44e1a5a3b7cf97"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\outcome-recording-deadline-20261126\\native-actual-failures\\case-2.txt",
+      "sha256": "950a7894b9860c12760db11d1426fa57f15e8b80799fae0dc9719c792f1f1b39"
+    }
+  ],
+  "qualifying": false,
+  "runtime_executed": false
+}

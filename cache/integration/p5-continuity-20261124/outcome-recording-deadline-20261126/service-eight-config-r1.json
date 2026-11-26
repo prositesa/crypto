@@ -1,0 +1,30 @@
+{
+  "head": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "context_reference": "cb4d53635a65e57f2dccd05a4ed004ce9ad50a50",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "label": "DIAG-P5-SERVICE-EIGHT-CE056E-B-R1",
+  "target": "x86",
+  "test_sha256": "4c6ae60a9848a60a6c2802f97165717cc3fd7330fe0e31f9d4a2a023e82730d8",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-ce056-association.json",
+  "review_sha256": "7a09b0a08ea205ccfeafafd7ca8d2d4b7d2817907f96ecca691f5d0e89594024",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-OUTCOME-DEADLINE-CE056E\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "src/trader/sys/service/paper_protection_source.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_admin_composition.py::test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read",
+    "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+    "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+    "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+    "tests/unit/service/test_operating_reader.py::test_operating_reader_reaches_no_brain_vault_or_socket",
+    "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "tests/unit/service/test_selfcheck.py::test_selfcheck_validates_metadata_without_opening_content",
+    "tests/unit/service/test_selfcheck.py::test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor"
+  ]
+}

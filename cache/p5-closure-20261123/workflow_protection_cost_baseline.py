@@ -4,6 +4,7 @@ All receipts, Gate execution, archives and cleanup use the one shared toolchain.
 Configuration is saved once after the actual source/review/full-static delivery.
 """
 from datetime import datetime, timezone
+import ast
 from pathlib import Path
 import argparse
 import hashlib
@@ -46,6 +47,24 @@ def docker_capacity(out,phase):
     save(out/(phase+'.json'),{'utc':datetime.now(timezone.utc).isoformat(),'rows':rows,'global_running':len(rows),'root_family_or_unknown':count})
     assert len(rows)<6 and count<4,'Measured Root4/global6 Docker capacity refused'
 
+def checked_nodes(source, head, nodes):
+    """Reject stale explicit pytest names from exact Git bytes before any run effect."""
+    verified=[]
+    for node in nodes:
+        parts=node.split('::')
+        if len(parts)==1:
+            continue
+        raw=guard.runner(['git','-C',str(source),'show',head+':'+parts[0]]).stdout
+        scope=ast.parse(raw.decode('utf-8'),filename=parts[0]).body
+        for selected in parts[1:]:
+            name=selected.split('[',1)[0]
+            matches=[value for value in scope if isinstance(value,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)) and value.name==name]
+            if len(matches)!=1:
+                raise ValueError('STALE_PYTEST_SELECTOR: '+node)
+            scope=matches[0].body
+        verified.append(node)
+    return verified
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('mode',choices=('prepare','run','finish'))
@@ -81,6 +100,9 @@ def main():
         assert hashlib.sha256(review_bytes).hexdigest()==config['review_sha256']
         pg=json.loads(Path(config['pg_result']).read_text(encoding='utf-8'))
         assert pg['head']==head and pg['exit']==0
+        nodes=config.get('nodes',[NODE])
+        assert nodes and all(n.startswith('tests/') and not n.startswith('-') for n in nodes)
+        selector_names=checked_nodes(source,head,nodes)
         out.mkdir(parents=True,exist_ok=False)
         # Preserve the exact reviewed bytes before a later successor report updates its name.
         (out/'review-evidence.json').write_bytes(review_bytes)
@@ -95,9 +117,7 @@ def main():
         before=wf.receipt.ident(frozen)
         assert before['head']==head and before['detached'] and not before['status_porcelain']
         tools={str(CANON/'_wf/claude-85437152'/name):hashlib.sha256((CANON/'_wf/claude-85437152'/name).read_bytes()).hexdigest() for name in ('qualify.py','pregate.py','run_with_receipt.py')}
-        nodes=config.get('nodes',[NODE])
-        assert nodes and all(n.startswith('tests/') and not n.startswith('-') for n in nodes)
-        save(out/'plan.json',{'config':config,'config_sha256':hashlib.sha256(raw).hexdigest(),'head':head,'label':label,'target':target,'before':before,'source':str(source),'source_state':state,'source_code_equals_frozen_head':True,'frozen':str(frozen),'tools':tools,'scope':'DIAGNOSTIC_NOT_QUALIFYING','node':NODE,'nodes':nodes,'router_reason':'Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification.'})
+        save(out/'plan.json',{'config':config,'config_sha256':hashlib.sha256(raw).hexdigest(),'head':head,'label':label,'target':target,'before':before,'source':str(source),'source_state':state,'source_code_equals_frozen_head':True,'frozen':str(frozen),'tools':tools,'scope':'DIAGNOSTIC_NOT_QUALIFYING','node':NODE,'nodes':nodes,'selector_names_verified_before_freeze':selector_names,'router_reason':'Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification.'})
     elif args.mode=='run':
         plan=json.loads((out/'plan.json').read_text(encoding='utf-8'))
         assert plan['config_sha256']==hashlib.sha256(raw).hexdigest()

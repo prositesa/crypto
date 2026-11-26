@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (56 > 50)
+   --> tests\unit\service\test_native_paper_fill_protection.py:720:5
+    |
+719 | @pytest.fixture
+720 | def protection_cause(
+    |     ^^^^^^^^^^^^^^^^
+721 |     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+722 | ) -> Iterator[list[dict[str, Any]]]:
+    |
+
+Found 1 error.

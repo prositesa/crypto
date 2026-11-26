@@ -1,0 +1,197 @@
+{
+  "created_utc": "2026-11-26T04:33:21.705390+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "SOURCE3_RETURN_AND_ACTUAL_A9_RED_ASSOCIATED_IMPORTER_PIN_DEPENDENCY_OPEN",
+  "retained_source_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\integrated-stop-oracle-source-read-3158359.json",
+    "sha256": "df2fc4cf53f521919e3fe112afa62c7e81255c9c42abe37b9ba59a3b2b99e234"
+  },
+  "source_body_or_control_replayed": false,
+  "source_return": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\SOURCE-RETURN.json",
+    "sha256": "31b99cbaaae873ad5508cf639074b6bd4156f4b9818fed007c83f8a9ef3a3c3d"
+  },
+  "actual_returned_head": "f6403df82772e5e20dd2fb113304eaad32d9e575",
+  "actual_returned_tree": "33c03bcbe7c638d75208343e3314001d56933396",
+  "tested_code_head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "actual_files": {
+    "tests/unit/deploy/test_safebox_role.py": "213e1963c633e8954f49f4fcc4bfefd1112568911d85420fd8bac9e436e89612",
+    "scripts/linux_si9_root_control.py": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079",
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py": "09a7bb356beb6e82c9a99725b545abd6b9304c008285d1e39396dc45c9f233e5"
+  },
+  "independent_final_Git_checks": {
+    "local_HEAD_tree_clean_match_return": true,
+    "code_to_return_only_docs3": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "all3_source_bytes_and_modes_exact_tested3158": true
+  },
+  "assertion_scope": "18 retained total assertions:17 original assert ASTs unchanged plus exactly one expected clean-stop78->0; not a claim that all18 assertion ASTs are unchanged.",
+  "actual_qualification": {
+    "qualifier_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-ROLE-3158-A-20261126\\result.json",
+      "sha256": "c8cfec82bee49f2b1402ee63fa86e99dbc260aa5cc40d5558c83287648a3d0f9"
+    },
+    "status": "RED",
+    "exit": 1,
+    "gate_exit": 1,
+    "pregate_exit": 0,
+    "Mypy_stdout": "Success: no issues found in 3 source files\n",
+    "Mypy_source": {
+      "head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+      "base": "d13450912708bf717db7c271deeaf466a20f0134",
+      "merge_base": "d13450912708bf717db7c271deeaf466a20f0134",
+      "files": [
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_safebox_role.py",
+        "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py"
+      ],
+      "exit": 0,
+      "grade": "STATIC_MYPY_REPORT"
+    },
+    "required_A": [
+      "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "required_B_actual_count": 11,
+    "known_architecture_B": "HOLD_NOT_RUN",
+    "raw_outcomes": {
+      "failed": 11,
+      "passed": 1428
+    },
+    "deselected": 0,
+    "skips": {},
+    "actual_pytest_seconds": 27.19,
+    "step_seconds": 29.0,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "receipt_state": "TERMINAL",
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt_exit": 1,
+    "source_before_after_exact_except_utc": true,
+    "owned_frozen_removed_reported": true,
+    "owned_frozen_exists_at_review": false,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-ROLE-3158-A-20261126.zip",
+    "archive_sha256": "3815974cad1245a82609cbf534411b017ded7b41d08507f0fb81db03eb19992d",
+    "archive_unique_count": 12,
+    "CRC_bad": null,
+    "all_member_bytes_read": true,
+    "members": [
+      {
+        "name": "workflow/pregate.process.json",
+        "bytes": 49,
+        "sha256": "8a520b650d33206d092086be2000bed2f23eecf9c4366a5631b337e634b94075"
+      },
+      {
+        "name": "workflow/pregate.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "workflow/pregate.stdout.txt",
+        "bytes": 3319,
+        "sha256": "1a488845fc4c2438fb95c2173bc2b2cb0b7e6de760212b80b728d05c40707973"
+      },
+      {
+        "name": "workflow/source.json",
+        "bytes": 1868,
+        "sha256": "716f05a3999771e022f9926a1f66b1850d9b500371e27726a5103af8cc2829c8"
+      },
+      {
+        "name": "linux-gate/receipt.json",
+        "bytes": 2350,
+        "sha256": "6a6d26b5d3aa09fdee29db4a7f76febb91df186ab5d8c1e03b0802af766ff124"
+      },
+      {
+        "name": "linux-gate/run-0001/pytest-A.log",
+        "bytes": 29592,
+        "sha256": "50a0e7ad3c33f888a6294ea9bb151493beec21e007f617c86c024a0d26717169"
+      },
+      {
+        "name": "linux-gate/run-0001/summary.json",
+        "bytes": 11778,
+        "sha256": "92389cce483e999102951b180de0de583e64ff99bb82176993921caf08405f5c"
+      },
+      {
+        "name": "receipts/QUAL-P6-ROLE-3158-A-20261126.json",
+        "bytes": 2350,
+        "sha256": "6a6d26b5d3aa09fdee29db4a7f76febb91df186ab5d8c1e03b0802af766ff124"
+      },
+      {
+        "name": "receipts/QUAL-P6-ROLE-3158-A-20261126.pregate.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "receipts/QUAL-P6-ROLE-3158-A-20261126.pregate.stdout.txt",
+        "bytes": 3319,
+        "sha256": "1a488845fc4c2438fb95c2173bc2b2cb0b7e6de760212b80b728d05c40707973"
+      },
+      {
+        "name": "receipts/QUAL-P6-ROLE-3158-A-20261126.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "receipts/QUAL-P6-ROLE-3158-A-20261126.stdout.txt",
+        "bytes": 31252,
+        "sha256": "7dd75df42654a6502ee6b560d6970843ecb30b1ac992d225abec5005abc5cf24"
+      }
+    ]
+  },
+  "new_genuine_control": {
+    "path": "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+    "actual_outcome": "PASS within original A9",
+    "basis": "One source-pinned collected test function; explicitly first required CLI file, no failure ID from that file, zero skipped/deselected/other outcomes. No separate DIAG or healthy test replay.",
+    "meaning": "Genuine ordinaryUID1000 original oracle refusal/raw256 +closedFD2 preservation/FDs+reap; no nativeRoot/IMAGE positive credit."
+  },
+  "source_scope_findings": [],
+  "integration_dependency_OPEN": {
+    "kind": "Required imported ROLE_ORACLE_AST consumers remain old07 while fixture/SI9 now47.",
+    "actual_failed_ids": [
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]",
+      "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_linux_gate_router_pins_its_subject_constants",
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_linux_si9_root_control_pins_its_subject_constants"
+    ],
+    "old_expected": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+    "actual_current": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+    "consumer_literals": {
+      "scripts/linux_gate.py": [
+        9851
+      ],
+      "tests/unit/scaffold/test_linux_gate_router.py": [
+        2642,
+        4286
+      ],
+      "tests/unit/scaffold/test_linux_si9_root_control.py": [
+        2134
+      ]
+    },
+    "source_owner_scope": "Three consumer paths are outside author source3 lease and remain unedited by courier/reviewer; Root owner coordination required.",
+    "meaning": "This real required A9 result stays RED11/1428PASS; no coherent current full qualification/native acceptance is inferred from the new control pass or source-only review."
+  },
+  "limits": {
+    "original_native13918_first_cause": "UNKNOWN",
+    "new_build_target_native_or_reviewer_tests": 0,
+    "phase_default_image_App_initialization_PAPER_acceptance": false,
+    "per_slice_execution_gate_created": false,
+    "original_RED_and_prior_source_read_immutable": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-SERVICE-EIGHT-CE056E-B-R1",
+  "head": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T04:29:36.275254+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 252332,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 82.6,
+      "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}",
+      "files": 2732,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.2,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 44.2,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 8
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

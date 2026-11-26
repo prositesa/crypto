@@ -1,0 +1,115 @@
+{
+  "state": "EXPLICIT_RETURN_FROZEN_COHERENT_SOURCE6",
+  "assistant": "Codex /root/p6_native_courier",
+  "session": "01a20b61",
+  "machine": "win-naji",
+  "returned_to": "RootP6/executor exclusively",
+  "writer_stopped": true,
+  "head": "e3b4a12044c8bb1f5ebb9e7002fa482511758bb7",
+  "tree": "1ee9d63439a98d56a8561efb0efd7e4df64f9892",
+  "tested_code": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "tested_tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+  "branch": "codex/p6-role-oracle-consumer-pins-01a20b61",
+  "source_sha256": {
+    "tests/unit/deploy/test_safebox_role.py": "213e1963c633e8954f49f4fcc4bfefd1112568911d85420fd8bac9e436e89612",
+    "scripts/linux_si9_root_control.py": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079",
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py": "09a7bb356beb6e82c9a99725b545abd6b9304c008285d1e39396dc45c9f233e5",
+    "scripts/linux_gate.py": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+    "tests/unit/scaffold/test_linux_gate_router.py": "ead290bb151685d32f215780d4f106c0871f17148a10049e5192d30496b468c3",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "dd91817345e60fa0a3d4f67622eb0c436efbb4e7a94001f93c6fc08dc68cb426"
+  },
+  "docs_only_after_tested_code": true,
+  "source_context": {
+    "base": "f6403df82772e5e20dd2fb113304eaad32d9e575",
+    "coherent_qualification_base": "d13450912708bf717db7c271deeaf466a20f0134",
+    "claim": "76133a6b990c55d8af6d04b43087680d5e5d253f",
+    "claim_sync": "67054 terminal1 LOCK_HELD",
+    "changed_paths": {
+      "scripts/linux_gate.py": {
+        "before_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+        "after_sha256": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+        "literal_rows": 1,
+        "inverse_byte_exact": true
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "before_sha256": "e5a915bfdee4f21c41d0a0c60ee8954f11a90181b870d3fc246ee9ea4bf2d32b",
+        "after_sha256": "ead290bb151685d32f215780d4f106c0871f17148a10049e5192d30496b468c3",
+        "literal_rows": 2,
+        "inverse_byte_exact": true
+      },
+      "tests/unit/scaffold/test_linux_si9_root_control.py": {
+        "before_sha256": "112c307633b1085701f314538ea04f5024add32b9fccc05179eed8c0413ca448",
+        "after_sha256": "dd91817345e60fa0a3d4f67622eb0c436efbb4e7a94001f93c6fc08dc68cb426",
+        "literal_rows": 1,
+        "inverse_byte_exact": true
+      }
+    },
+    "old_literal": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+    "actual_computed_literal": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+    "Source3158_original3_files_byte_exact": [
+      "tests/unit/deploy/test_safebox_role.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py"
+    ],
+    "total_cohort_paths": 6,
+    "only_four_literal_rows_changed": true,
+    "no_H3_or_B6_P7_fixture_logic_schema_deadline_guard_change": true,
+    "old_A9_RED11_PASS1428_preserved": true
+  },
+  "claim_sync": "67054 terminal1 LOCK_HELD",
+  "static": {
+    "AST": 3,
+    "Ruff": "GREEN",
+    "format": "GREEN",
+    "normal_strict_Mypy": "GREEN3",
+    "held_original3_static_reused": true
+  },
+  "qualification": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-ROLE-B346-A-20261126\\result.json",
+    "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+    "base": "d13450912708bf717db7c271deeaf466a20f0134",
+    "status": "GREEN",
+    "full_pregate_exit": 0,
+    "required_A": [
+      "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "outcomes": {
+      "passed": 1439
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "pytest_seconds": 26.56,
+    "step_seconds": 28.4,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-ROLE-B346-A-20261126.zip",
+    "archive_sha256": "07d32b2742b8b8a29c6b698ae4b458e7f6d21c3ab0ae5668ad1fc009011818a4",
+    "archive_members": 12,
+    "archive_CRC_unique": true,
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true,
+    "old3158_RED11_PASS1428": "preserved exact3815974c; no relabel",
+    "old13918_actual_first_cause": "UNKNOWN",
+    "native_or_phase_acceptance": false
+  },
+  "full_pregate": {
+    "exit": 0,
+    "Mypy": 6,
+    "fence": 0,
+    "B18": "known-HYG HOLD"
+  },
+  "review_source3158": "df2fc4cf53f521919e3fe112afa62c7e81255c9c42abe37b9ba59a3b2b99e234",
+  "review_four_literals": "9675b6e5c66bb75bb2942a60b645cb6ef6c191568d0cb988e924f4e4baa1fb13",
+  "old3158_RED": "11FAIL/1428PASS preserved exact archive3815974c",
+  "native13918_first_cause": "UNKNOWN",
+  "all_source6_outside348_174_build_inputs": true,
+  "new_build_or_native": false,
+  "whole_B_phase_acceptance_release": "OPEN"
+}

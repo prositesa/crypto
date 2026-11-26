@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-11-26T04:37:31.799800+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "EXISTING_INTEGRATED_SOURCE_CONSUMER_FOUR_LITERAL_DELTA_READ_COMPLETE_RUNTIME_PENDING",
+  "actual_CODE": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "base": "f6403df82772e5e20dd2fb113304eaad32d9e575",
+  "qualification_base": "d13450912708bf717db7c271deeaf466a20f0134",
+  "findings": [],
+  "retained_original_source_and_RED_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\integrated-stop-oracle-return-A9-red-association-f640.json",
+    "sha256": "90250255f80d8dd80d4418008e22b770ff4b2240f25540dc556135f92ccc08ef"
+  },
+  "source_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\consumer-pins-successor\\SOURCE-CONTEXT.json",
+    "sha256": "8fba7fd0a01d9702e501fafb7d99a4dc5a4b0db22a185137cf4d7c4a5e0c1714"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\consumer-pins-successor\\STATIC.json",
+    "sha256": "1a3e6d9afcd4ed6b884cc14d5e668548f1307ee37d320a4cc151a1d5ec68bef7"
+  },
+  "independent_literal_byte_proofs": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+      "after_sha256": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+      "old_count": 1,
+      "current_count": 1,
+      "expected_literal_changes": 1,
+      "whole_bytes_inverse_exact": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "e5a915bfdee4f21c41d0a0c60ee8954f11a90181b870d3fc246ee9ea4bf2d32b",
+      "after_sha256": "ead290bb151685d32f215780d4f106c0871f17148a10049e5192d30496b468c3",
+      "old_count": 2,
+      "current_count": 2,
+      "expected_literal_changes": 2,
+      "whole_bytes_inverse_exact": true
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "before_sha256": "112c307633b1085701f314538ea04f5024add32b9fccc05179eed8c0413ca448",
+      "after_sha256": "dd91817345e60fa0a3d4f67622eb0c436efbb4e7a94001f93c6fc08dc68cb426",
+      "old_count": 1,
+      "current_count": 1,
+      "expected_literal_changes": 1,
+      "whole_bytes_inverse_exact": true
+    }
+  },
+  "actual_derived_oracle_AST_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+  "original3158_source3_byte_and_mode_held": true,
+  "meaning": "Closes the four stale importer pin expressions in source; original fixture17exact+1stop0/18asserts and bounded oracle diagnostic bodies are not re-reviewed/replayed. All closed grammar/assertion count/waitstatus0/otherGate/H3/B6/P7/deadline/lifecycle bodies remain exact.",
+  "actual_qualification": "ONE original current coherent6 full pre-gate/tool-selected A82910 running per owner; no result or GREEN assigned here. Prior3158 A9 RED11/1428PASS remains immutable.",
+  "ownership": "Claim76133/onepresync67054 terminalLOCK and actualGateownertransitione764 reported by Root/courier; no new review approval prerequisite or source ownership inferred.",
+  "actions": "Git/JSON/byte metadata only; ignored review artifact. No source edit, tests, build/native/target/network or sync."
+}

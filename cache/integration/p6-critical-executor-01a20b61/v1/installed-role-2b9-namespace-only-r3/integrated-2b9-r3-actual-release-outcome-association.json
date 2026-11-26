@@ -1,0 +1,116 @@
+{
+  "created_utc": "2026-11-26T04:38:49.204188+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "EXISTING_INTEGRATED_REVIEW_ACTUAL_2B9_ADMINISTRATIVE_RELEASE_AND_OWNED_CLEANUP_ASSOCIATED",
+  "findings": [],
+  "retained_R3_context_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\integrated-2b9-r3-remaining-context-association.json",
+    "sha256": "f3941fc1696e042b7aa3e0bf4c821599c6af02212b8c814d6e0029cd0c597408"
+  },
+  "inspection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\ACTUAL-SUCCESS-INSPECTION.json",
+    "sha256": "71752bb059134b06a1aa658f87873924c6de546825ed79437b194294cf7d2c28"
+  },
+  "operation_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\one-output\\RESULT.json",
+    "sha256": "6a2c0bfd8c14f84de9dd129cf7e60804dc89eec9fbe64486081ba242d776c321"
+  },
+  "official_owned_cleanup": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\OFFICIAL-OWNED-CLEANUP.json",
+    "sha256": "3d5cce87996c3ba474594d634b48a19da4f82defe89e091c4b26d350dca7ca0f"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-SBOX-ROLE-D134-2B9-NAMESPACE-R3-20261126.zip",
+    "sha256": "9eb2d3c3b016c640ea9f7733041689cde90cc0a432c8e39fd588121a6e69a0af",
+    "unique_members": 11,
+    "CRC_bad_member": null,
+    "all_member_bytes_read": true,
+    "raw_DISPOSITION_COMPLETE_result_equals_inspection_actual_success": true
+  },
+  "actual_scope": "Only failed installed-role2b9 owned namespace release, sourceD134; no new private target observation, source/body/control/verifier/native replay by reviewer.",
+  "actual_outcome": {
+    "fresh_namespace_entries_including_marker": 2424,
+    "namespace_entries_removed": 2423,
+    "namespace_removed": true,
+    "namespace_progress": {
+      "all_required_directory_syncs_confirmed": true,
+      "confirmed_directory_syncs": 392,
+      "confirmed_mutation_return_lower_bound": 2423,
+      "in_flight": "NONE",
+      "pending_durability": false
+    },
+    "after_namespace_prefixes_and_DATA": {
+      "DATA_not_owned_or_restored": true,
+      "DATA_readonly_metadata": [
+        66304,
+        22549396,
+        16872,
+        1000,
+        1000,
+        6,
+        4096,
+        1795659859304477089,
+        1795659861384462526
+      ],
+      "lock_record_unchanged": true,
+      "original_role_births_basis": "IMMUTABLE_ACTUAL_R2_PRE_AND_POST_PREPARATION_READS; NOT_REMOTE_RECORD_PREREQUISITE_AFTER_OWN_PARTIAL",
+      "prefixes_absent": {
+        "/opt/bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/sbox-bootstrap": {
+          "state": "ABSENT"
+        },
+        "/opt/wheels": {
+          "state": "ABSENT"
+        },
+        "/run/sbox-local": {
+          "state": "ABSENT"
+        },
+        "/run/trader-image-control": {
+          "state": "ABSENT"
+        },
+        "/run/trader-sbox-channel": {
+          "state": "ABSENT"
+        },
+        "/usr/local/lib/trader-vps": {
+          "state": "ABSENT"
+        }
+      }
+    },
+    "source_tool_identity": {
+      "decision_consumed": true,
+      "evidence_error_types": [],
+      "exit": 0,
+      "head": "d13450912708bf717db7c271deeaf466a20f0134",
+      "initiating_error_type": null,
+      "native_invocation": "RETURNED",
+      "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+      "source_held": true,
+      "tool_source_held": true
+    },
+    "prior_partial_preserved": true,
+    "no_remaining_count_by_subtraction": true,
+    "historical_directory_syncs_confirmed": 241,
+    "historical_debt_elapsed_ns": 886711892
+  },
+  "timing_scope": {
+    "namespace_call_elapsed_ns_including_resource_recheck_and_final_context": 2347835347,
+    "interpretation": "Aggregate labeled scope includes resource recheck/final context; it is not a new standalone final2s timing estimate, p99 or performance guarantee. Original timer transitions/guards were source-held, not increased."
+  },
+  "cleanup": {
+    "original_q_cleanup_reported": true,
+    "owned_frozen_removed_reported": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+    "owned_frozen_exists_at_review": false,
+    "archive_and_success_pins_match": true
+  },
+  "limits": {
+    "original_failed_native_exit_still": 3,
+    "original_case_is_still_FAILED": true,
+    "native_App_CP4_initialization_PAPER_default_boot_release_phase_credit": false,
+    "R3_source_resolution_not_execution_grant": true,
+    "no_review_or_approval_gate_created": true,
+    "no_reviewer_runtime_target_source_Git_or_sync_actions": true
+  }
+}

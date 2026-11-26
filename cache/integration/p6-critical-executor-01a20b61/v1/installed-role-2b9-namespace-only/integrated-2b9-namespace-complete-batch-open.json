@@ -1,0 +1,69 @@
+{
+  "created_utc": "2026-11-26T04:29:35.213900+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "COMPLETE_CHANGED_CONTEXT_BATCH_WITH_HOST_PRIMARY_PRESERVATION_OPEN",
+  "scope": "Current installed-role2b9 namespace-only cleanup changed-context/API/host read, original held namespace/debt/geometry/runner bodies reused. No new per-slice execution gate.",
+  "source_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only\\CONTEXT-PROOF.json",
+    "sha256": "e67a0e2ad07f28e77143c29b4b32ed248b326e4915a19035933762c3d39ba862"
+  },
+  "source_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only\\SOURCES.json",
+    "sha256": "f60e93dd02b18d01f4a0631745549104309dd87a75800700f036bf3d9c8340f1"
+  },
+  "expected": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only\\EXPECTED.json",
+    "sha256": "2d61cb8ff28602aab4d4039425f9c9c8b3fd9f03eb3f4b7e42b873e01f3ec73f"
+  },
+  "actual_facts": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-readonly\\public-facts.json",
+    "sha256": "5f3d217e7c195bc060c960891edf1aab54d94f02025afe15646891401c275a31"
+  },
+  "expected_role_context_equals_actual_facts_object": true,
+  "case": {
+    "head": "d13450912708bf717db7c271deeaf466a20f0134",
+    "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+    "dev": 19,
+    "ino": 23074765,
+    "owner_pid": 7803,
+    "owner_birth": 39865477
+  },
+  "findings": [
+    {
+      "id": "P2-LOCK-STAT-JSON-BOUNDARY",
+      "severity": "P2",
+      "at": "SOURCES.json resources.observe line19",
+      "actual_source": "probe.runner_lock returns read_record stat tuple9, while EXPECTED.role_context.lock_record_metadata.stat is JSONlist9; direct whole dict equality always rejects an unchanged valid lock.",
+      "producer_reported_actual": "Original ONE refused CURRENT_ROLE_LOCK_RECORD_CHANGED in PRECHECK with mutations0/sync0/markerPRESENT; archivebd0f20e7f99296f019f5ff4260dc6b7fb2cfe77390c9e0bbaf778e2af54dce7d. Raw archive not independently consumed in this source record.",
+      "resolution": "R2 normalizes only lock stat to list; every ordered full9 integer and all other state/public/SHA/incident fields retained.",
+      "successor_context_proof": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r2\\CONTEXT-PROOF.json",
+        "sha256": "4748369dfae72074b1cf5441c23c091d6ba3bcc02d00708a5dadc1e14f49c8c4"
+      },
+      "source_inverse_AST_independently_exact": true,
+      "other_source_modules_byte_held": true,
+      "status": "RESOLVED_IN_R2_SOURCE_ONLY_NO_NEW_EFFECT_OR_PASS_INFERRED"
+    },
+    {
+      "id": "P2-HOST-FINALLY-PRIMARY",
+      "severity": "P2",
+      "at": "dispose_2b9_namespace_once.py:87-92",
+      "host_source": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only\\dispose_2b9_namespace_once.py",
+        "sha256": "6587f7b13ea821a7a023e5eb0f3c7d6ed54e796e94ca7be2dd50968507abd222"
+      },
+      "actual_failure_path": "An initiating check_target/assembly/link.remote exception propagates into finally. q.receipt.ident, save or q.archive_logs there can raise and replace it; the first secondary can also prevent independent remaining evidence capture.",
+      "observed_occurrence": "NOT_CLAIMED; static concrete failure path. The observed first attempt returned code1 and kept its actual refusal.",
+      "required_scope_of_repair": "Narrow first-error/prior-cause preservation and independent source/tool/result/archive attempts. No transport/timer/profile/namespace guard change or new native/control replay required by this record.",
+      "status": "OPEN_AT_THIS_SOURCE_READ"
+    }
+  ],
+  "remaining_batch_checks": {
+    "new_resources": "Only seven observed absences + full9 held/named DATA readonly equality + original lock/public record equality before namespace deletion; no Prefix/DATA mutation APIs. JSON tuple conversions for DATA/public record stat are correct.",
+    "API": "Core slot None is only stored/unused in this selected original coordinator; resources opens no independent FD and borrows owner parents. Runner original pre/post guard/prepare/current context/marker-last/debt30/final2 interfaces retained.",
+    "expected": "Full role_context equals actual public-facts object hash5f3d; no oldE694/Core15/P7 facts substituted.",
+    "host": "Same original boundTool/check_target current-call W/closed targettest/codec32000 atuse/source+tool identity checks; ONE output directory and decision consumption; no automatic retry.",
+    "actual_effects": "No new effect from reviewer. R2 successor execution status not assigned."
+  },
+  "actions": "Read JSON/source/AST only, write this ignored review artifact, notify Root/sole executor. No source changes/tests/target/verifier/network/signals/cleanup/sync or execution grant."
+}

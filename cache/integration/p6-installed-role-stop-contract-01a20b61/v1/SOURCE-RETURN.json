@@ -1,0 +1,70 @@
+{
+  "state": "EXPLICIT_RETURN_FROZEN_SOURCE3_IMPORTER_PIN_DEPENDENCY_OPEN",
+  "returned_paths": [
+    "tests/unit/deploy/test_safebox_role.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py"
+  ],
+  "returned_head": "f6403df82772e5e20dd2fb113304eaad32d9e575",
+  "returned_tree": "33c03bcbe7c638d75208343e3314001d56933396",
+  "tested_CODE_head": "3158359348c9a33bb1c3bbe3379ecf200d70b4c0",
+  "files": {
+    "tests/unit/deploy/test_safebox_role.py": "213e1963c633e8954f49f4fcc4bfefd1112568911d85420fd8bac9e436e89612",
+    "scripts/linux_si9_root_control.py": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079",
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py": "09a7bb356beb6e82c9a99725b545abd6b9304c008285d1e39396dc45c9f233e5"
+  },
+  "code_to_return_docs3_only": true,
+  "writer_stopped": true,
+  "claim_sync": "de954/25640 terminal1 LOCK_HELD",
+  "static": "AST/Ruff/format/normal strict Mypy3 GREEN",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\integrated-stop-oracle-source-read-3158359.json",
+    "sha256": "df2fc4cf53f521919e3fe112afa62c7e81255c9c42abe37b9ba59a3b2b99e234",
+    "findings": []
+  },
+  "assertion_scope": "18 total;17originalassertASTexact+1expected78\u21920",
+  "original_full_pregate_exit": 0,
+  "required_A": [
+    "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+    "tests/unit/scaffold/test_linux_brain_approved_control.py",
+    "tests/unit/scaffold/test_linux_brain_cli_control.py",
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+    "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "tests/unit/scaffold/test_linux_gate_retire.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "qualification": {
+    "status": "RED",
+    "outcomes": {
+      "failed": 11,
+      "passed": 1428
+    },
+    "new_genuine_control_passed": true,
+    "pytest_seconds": 27.19,
+    "step_seconds": 29.0,
+    "archive_sha256": "3815974cad1245a82609cbf534411b017ded7b41d08507f0fb81db03eb19992d",
+    "archive_members": 12,
+    "source_held": true,
+    "owned_freeze_removed": true
+  },
+  "consumer_dependency_open": {
+    "scripts/linux_gate.py": [
+      9851
+    ],
+    "tests/unit/scaffold/test_linux_gate_router.py": [
+      2642,
+      4286
+    ],
+    "tests/unit/scaffold/test_linux_si9_root_control.py": [
+      2134
+    ]
+  },
+  "unowned_consumer_paths_edited": false,
+  "diagnostic_or_positive_native_replay": false,
+  "new_native_SSH_target_build": 0,
+  "build348_174_inputs_changed": false,
+  "native13918_first_cause": "UNKNOWN",
+  "original_ROOT_image_or_phase_acceptance": false
+}

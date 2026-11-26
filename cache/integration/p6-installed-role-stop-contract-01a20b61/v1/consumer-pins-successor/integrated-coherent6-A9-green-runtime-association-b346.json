@@ -1,0 +1,111 @@
+{
+  "created_utc": "2026-11-26T04:46:18.056197+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "COHERENT6_CONSUMER_PIN_DEPENDENCY_RESOLVED_IN_ACTUAL_REQUIRED_A9_SOURCE_RETURN_PENDING",
+  "findings": [],
+  "actual_CODE": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "actual_tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+  "base": "d13450912708bf717db7c271deeaf466a20f0134",
+  "retained_new_literal_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\consumer-pins-successor\\integrated-four-literal-consumer-source-read-b346.json",
+    "sha256": "9675b6e5c66bb75bb2942a60b645cb6ef6c191568d0cb988e924f4e4baa1fb13"
+  },
+  "retained_original3_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\integrated-stop-oracle-source-read-3158359.json",
+    "sha256": "df2fc4cf53f521919e3fe112afa62c7e81255c9c42abe37b9ba59a3b2b99e234"
+  },
+  "retained_original3158_RED_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\integrated-stop-oracle-return-A9-red-association-f640.json",
+    "sha256": "90250255f80d8dd80d4418008e22b770ff4b2240f25540dc556135f92ccc08ef"
+  },
+  "source_body_and_old_raw_replayed": false,
+  "actual_qualifier_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-ROLE-B346-A-20261126\\result.json",
+    "sha256": "e439c65d32d6b5b05997e446a7e43cc7a8dc72f72cc4b110d196615cc9adede0"
+  },
+  "owner_qualification_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-installed-role-stop-contract-01a20b61\\v1\\consumer-pins-successor\\QUALIFICATION-ASSOCIATION.json",
+    "sha256": "916bdf5090cfbaac7f3b8d0d8e0db5d3177c4ac95efb1fe5d1bc5b011bcee06a"
+  },
+  "actual_runtime": {
+    "status": "GREEN",
+    "outcomes": {
+      "passed": 1439
+    },
+    "deselected": 0,
+    "skips": {},
+    "failures": [],
+    "pytest_seconds": 26.56,
+    "step_seconds": 28.4,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "actual_required_A": [
+      "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+      "tests/unit/scaffold/test_linux_brain_approved_control.py",
+      "tests/unit/scaffold/test_linux_brain_cli_control.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_retire.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py"
+    ],
+    "leg_launched": true,
+    "receipt_state": "TERMINAL",
+    "receipt_exit": 0,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before_after_equal_except_utc": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-ROLE-B346-A-20261126.zip",
+    "archive_sha256": "07d32b2742b8b8a29c6b698ae4b458e7f6d21c3ab0ae5668ad1fc009011818a4",
+    "unique_members": 12,
+    "CRC_bad_member": null,
+    "all_member_bytes_read": true,
+    "archived_summary_sha256": "c3d6c840ad652a1f1f057ceb306f58c5540dec092239625173967c22b4a177de",
+    "archived_receipt_sha256": "06e9301826f3ff2408b2d88d9cfe58ce0a2a0c8177c046cc08a409dbfb8ab02f",
+    "owned_frozen_removed_reported": true,
+    "owned_frozen_exists_at_review": false
+  },
+  "actual_full_original_pregate": {
+    "exit": 0,
+    "Mypy_report_source": {
+      "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+      "base": "d13450912708bf717db7c271deeaf466a20f0134",
+      "merge_base": "d13450912708bf717db7c271deeaf466a20f0134",
+      "files": [
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/deploy/test_safebox_role.py",
+        "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py"
+      ],
+      "exit": 0,
+      "grade": "STATIC_MYPY_REPORT"
+    },
+    "Mypy_stdout": "Success: no issues found in 6 source files\n",
+    "Mypy_stdout_pin": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-b346b4e457-biyyoi4a\\stdout.txt",
+      "sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62"
+    },
+    "fence_net_new": 0,
+    "fence_shim": 0,
+    "tool_selected_B_count": 18,
+    "tool_selected_A_count": 9,
+    "whole_B": "NOT_RUN_OR_GREEN_BY_THIS_A_QUALIFICATION; known architecture/other real debt retained."
+  },
+  "resolved_integration_debt": {
+    "scope": "Four stale old07 ROLE-oracle pin literals in actual Gate and two importer testfiles now exact computed47; original3 source bodies byte-held.",
+    "before": "3158 original A9 RED11/1428PASS remains archived3815974c, not relabeled.",
+    "after": "B346 original required A9 GREEN1439/zeroother proves the coherent6 consumer context at its actual current input.",
+    "new_genuine_oracle_diagnostic": "Included in actual A9; no separate DIAG/native or healthy body replay by reviewer.",
+    "no_causal_native_claim": "This is not proof of first cause of old13918, which remainsUNKNOWN."
+  },
+  "pending_final_association": {
+    "explicit_new_RETURN": "Not yet read/claimed; courier documentation return still pending. Later actual docs/source-head byte association only, no test/body replay."
+  },
+  "limits": {
+    "native_Root_IMAGE_initialization_App_CP4_PAPER_default_boot_release_phase_acceptance": false,
+    "review_or_new_gate_on_execution": false,
+    "new_reviewer_product_test_build_target_signal_cleanup_sync": false
+  }
+}

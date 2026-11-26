@@ -1,0 +1,651 @@
+{
+  "dev": 19,
+  "ino": 23074765,
+  "native_boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+  "native_namespaces": {
+    "format": "linux-gate.native-namespace-view.v1",
+    "mandatory": {
+      "mnt": {
+        "dev": 4,
+        "ino": 4026533653
+      },
+      "pid": {
+        "dev": 4,
+        "ino": 4026533655
+      },
+      "user": {
+        "dev": 4,
+        "ino": 4026533305
+      }
+    },
+    "time_interface": {
+      "paths": [
+        "ns/time",
+        "ns/time_for_children",
+        "timens_offsets"
+      ],
+      "state": "LSTAT_ABSENT"
+    }
+  },
+  "public_records": {
+    "uncertainty": {
+      "public": {
+        "format": "linux-gate.role-uncertainty.v1",
+        "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+      },
+      "sha256": "dd2f7d47a8e57be5c1cb790f6e93cd6369979ffbfd03959a319487b5b314dcd5",
+      "stat": [
+        19,
+        23074785,
+        33060,
+        0,
+        0,
+        1,
+        127,
+        1795664660747345802,
+        1795664660747345802
+      ],
+      "state": "READ"
+    }
+  },
+  "role_context": {
+    "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+    "case_or_actor_processes": [],
+    "case_owner_after": {
+      "7803": {
+        "pid": 7803,
+        "state": "ABSENT_AT_READ"
+      }
+    },
+    "case_owner_before": {
+      "7803": {
+        "pid": 7803,
+        "state": "ABSENT_AT_READ"
+      }
+    },
+    "data_before_provenance": "original precondition-census: directory1000:1000:0750/ACLabsent; historical dev/ino UNRECORDED",
+    "data_metadata": {
+      "stat": [
+        66304,
+        22549396,
+        16872,
+        1000,
+        1000,
+        6,
+        4096,
+        1795659859304477089,
+        1795659861384462526
+      ],
+      "state": "PRESENT",
+      "symlink": false
+    },
+    "effects": false,
+    "format": "p6.installed-role-public-observation.v1",
+    "lock_acquired": false,
+    "lock_record_metadata": {
+      "public": {
+        "leader_start": 39865477,
+        "pgid": 7803,
+        "pid": 7803,
+        "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+      },
+      "record_run_is_incident": true,
+      "sha256": "964935820dea703c27c5ab06de32fd0f086139a54c7523e4f21cb39dc849bc37",
+      "stat": [
+        66304,
+        23728252,
+        33152,
+        1000,
+        1000,
+        1,
+        139,
+        1795664660557347323,
+        1795664660557347323
+      ],
+      "state": "READ"
+    },
+    "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+        "mnt": {
+          "dev": 4,
+          "ino": 4026533653
+        },
+        "pid": {
+          "dev": 4,
+          "ino": 4026533655
+        },
+        "user": {
+          "dev": 4,
+          "ino": 4026533305
+        }
+      },
+      "time_interface": {
+        "paths": [
+          "ns/time",
+          "ns/time_for_children",
+          "timens_offsets"
+        ],
+        "state": "LSTAT_ABSENT"
+      }
+    },
+    "observer_ancestry_after": {
+      "pid1_boundary": 1,
+      "processes": [
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [
+              0
+            ],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7853,
+          "pid": 7853,
+          "pidfd_terminal": false,
+          "ppid": 7852,
+          "session": 7853,
+          "start_ticks": 40065796,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [
+              0
+            ],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7850,
+          "pid": 7852,
+          "pidfd_terminal": false,
+          "ppid": 7850,
+          "session": 7850,
+          "start_ticks": 40065795,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7850,
+          "pid": 7850,
+          "pidfd_terminal": false,
+          "ppid": 69,
+          "session": 7850,
+          "start_ticks": 40065787,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 1,
+          "pid": 69,
+          "pidfd_terminal": false,
+          "ppid": 1,
+          "session": 1,
+          "start_ticks": 1952192,
+          "state": "OBSERVED"
+        }
+      ],
+      "state": "OBSERVED_AT_READ"
+    },
+    "observer_ancestry_before": {
+      "pid1_boundary": 1,
+      "processes": [
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [
+              0
+            ],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7853,
+          "pid": 7853,
+          "pidfd_terminal": false,
+          "ppid": 7852,
+          "session": 7853,
+          "start_ticks": 40065796,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [
+              0
+            ],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7850,
+          "pid": 7852,
+          "pidfd_terminal": false,
+          "ppid": 7850,
+          "session": 7850,
+          "start_ticks": 40065795,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 7850,
+          "pid": 7850,
+          "pidfd_terminal": false,
+          "ppid": 69,
+          "session": 7850,
+          "start_ticks": 40065787,
+          "state": "OBSERVED"
+        },
+        {
+          "credentials": {
+            "Gid": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "Groups": [],
+            "Uid": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "pgid": 1,
+          "pid": 69,
+          "pidfd_terminal": false,
+          "ppid": 1,
+          "session": 1,
+          "start_ticks": 1952192,
+          "state": "OBSERVED"
+        }
+      ],
+      "state": "OBSERVED_AT_READ"
+    },
+    "prefix_metadata": {
+      "/opt/bootstrap": {
+        "state": "ABSENT"
+      },
+      "/opt/sbox-bootstrap": {
+        "state": "ABSENT"
+      },
+      "/opt/wheels": {
+        "state": "ABSENT"
+      },
+      "/run/sbox-local": {
+        "state": "ABSENT"
+      },
+      "/run/trader-image-control": {
+        "state": "ABSENT"
+      },
+      "/run/trader-sbox-channel": {
+        "state": "ABSENT"
+      },
+      "/usr/local/lib/trader-vps": {
+        "state": "ABSENT"
+      }
+    },
+    "records": {
+      "bootstrap-owner.json": {
+        "public": {
+          "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+          "dev": 19,
+          "format": "linux-gate.role-bootstrap-owner.v1",
+          "ino": 23074765,
+          "namespaces": {
+            "format": "linux-gate.native-namespace-view.v1",
+            "mandatory": {
+              "mnt": {
+                "dev": 4,
+                "ino": 4026533653
+              },
+              "pid": {
+                "dev": 4,
+                "ino": 4026533655
+              },
+              "user": {
+                "dev": 4,
+                "ino": 4026533305
+              }
+            },
+            "time_interface": {
+              "paths": [
+                "ns/time",
+                "ns/time_for_children",
+                "timens_offsets"
+              ],
+              "state": "LSTAT_ABSENT"
+            }
+          },
+          "pgid": 7803,
+          "pid": 7803,
+          "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+          "session": 7803,
+          "start_ticks": 39865477
+        },
+        "sha256": "bdf55abe4a580a0ece6be5e6ad034d92c66c5432750a65da77366ff4a30588f4",
+        "stat": [
+          19,
+          23074771,
+          33060,
+          0,
+          0,
+          1,
+          543,
+          1795664656367380849,
+          1795664656367380849
+        ],
+        "state": "READ"
+      },
+      "owner.json": {
+        "public": {
+          "leader_start": 39865477,
+          "pgid": 7803,
+          "pid": 7803,
+          "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+        },
+        "sha256": "d632c6e36e894bacb7cfe551290cb5ea92ec2a4c7a7f5eb205c7a3fb2eadce5d",
+        "stat": [
+          19,
+          23074784,
+          33060,
+          0,
+          0,
+          1,
+          132,
+          1795664660557347323,
+          1795664660557347323
+        ],
+        "state": "READ"
+      },
+      "prefix-0.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            32508800
+          ],
+          "path": "/usr/local/lib/trader-vps"
+        },
+        "sha256": "49bd9dc0379215a9d77e03ded7a5e7536a4be7ddfe4dbfd6521d29da5b6fb48a",
+        "stat": [
+          19,
+          23074786,
+          33060,
+          0,
+          0,
+          1,
+          106,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefix-1.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            32508801
+          ],
+          "path": "/opt/wheels"
+        },
+        "sha256": "8a3fd2ade63bb034f23b3e210e16e93bceed59d4bed972aa0f714a4af846d1d6",
+        "stat": [
+          19,
+          23074787,
+          33060,
+          0,
+          0,
+          1,
+          92,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefix-2.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            32508802
+          ],
+          "path": "/opt/bootstrap"
+        },
+        "sha256": "0b8e68c77c30ef6350900db8d1da0a147f939be71e8ccffc78a4fc5ed350b05e",
+        "stat": [
+          19,
+          23074788,
+          33060,
+          0,
+          0,
+          1,
+          95,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefix-3.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            32639831
+          ],
+          "path": "/opt/sbox-bootstrap"
+        },
+        "sha256": "c7305d37d776ee36274f2bae50b4f17287facb20c7c5279d7914c24cba66f407",
+        "stat": [
+          19,
+          23074789,
+          33060,
+          0,
+          0,
+          1,
+          100,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefix-4.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            35522891
+          ],
+          "path": "/run/sbox-local"
+        },
+        "sha256": "cb3bf2e675ae9563e1ac8fccb6b3fee5d37091178137288edaf75bc6171f5591",
+        "stat": [
+          19,
+          23074790,
+          33060,
+          0,
+          0,
+          1,
+          96,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefix-5.json": {
+        "public": {
+          "format": "linux-gate.role-created-prefix.v1",
+          "identity": [
+            19,
+            35522892
+          ],
+          "path": "/run/trader-image-control"
+        },
+        "sha256": "c2abf1f3d4f7c423baf9394560493b865c23acc3c5cb11cac19eb0d5790c2d01",
+        "stat": [
+          19,
+          23074791,
+          33060,
+          0,
+          0,
+          1,
+          106,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "prefixes.json": {
+        "public": {
+          "format": "linux-gate.role-prefix-ownership.v1",
+          "prefixes": {
+            "/opt/bootstrap": {
+              "dev": 19,
+              "ino": 32508802
+            },
+            "/opt/sbox-bootstrap": {
+              "dev": 19,
+              "ino": 32639831
+            },
+            "/opt/wheels": {
+              "dev": 19,
+              "ino": 32508801
+            },
+            "/run/sbox-local": {
+              "dev": 19,
+              "ino": 35522891
+            },
+            "/run/trader-image-control": {
+              "dev": 19,
+              "ino": 35522892
+            },
+            "/usr/local/lib/trader-vps": {
+              "dev": 19,
+              "ino": 32508800
+            }
+          }
+        },
+        "sha256": "60505e93302220c8ca6544b6ff8ddb2bb1157afbe05873cb329813625e5ad9a6",
+        "stat": [
+          19,
+          23074792,
+          33060,
+          0,
+          0,
+          1,
+          344,
+          1795664661687338281,
+          1795664661687338281
+        ],
+        "state": "READ"
+      },
+      "uncertainty.json": {
+        "public": {
+          "format": "linux-gate.role-uncertainty.v1",
+          "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+        },
+        "sha256": "dd2f7d47a8e57be5c1cb790f6e93cd6369979ffbfd03959a319487b5b314dcd5",
+        "stat": [
+          19,
+          23074785,
+          33060,
+          0,
+          0,
+          1,
+          127,
+          1795664660747345802,
+          1795664660747345802
+        ],
+        "state": "READ"
+      }
+    },
+    "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+    "source_head": "d13450912708bf717db7c271deeaf466a20f0134",
+    "staging_dev": 19,
+    "staging_ino": 23074765,
+    "unobserved_processes": []
+  },
+  "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+  "source_head": "d13450912708bf717db7c271deeaf466a20f0134",
+  "target": "test"
+}

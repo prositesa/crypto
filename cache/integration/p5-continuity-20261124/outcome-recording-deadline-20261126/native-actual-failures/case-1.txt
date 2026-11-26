@@ -1,0 +1,170 @@
+_______________ test_delayed_fill_reaches_durable_cover_or_flat ________________
+tests/unit/service/test_native_paper_fill_protection.py:151: in test_delayed_fill_reaches_durable_cover_or_flat
+    delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
+tests/unit/service/test_native_paper_market_delivery.py:1533: in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_delivery.py:1492: in run
+    saved = await case.financial.refresh_market(
+src/trader/sys/service/paper_financial_source.py:2201: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2293: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2532: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3884: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3810: in _observe_reception
+    await runtime.require_native_protection().protect_primary(
+src/trader/sys/service/paper_protection.py:236: in protect_primary
+    await asyncio.shield(retained)
+src/trader/sys/service/paper_protection.py:282: in _run
+    raise InvalidCommit("PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED")  # noqa: TRY301 -- Preserve real retained failure until physical retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x0000ffffe57af160 [Thread-31] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc3fff160 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/writer_thread.py", line 323 in call
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/repos/paper.py", line 2513 in _publish_native_decision
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/native_paper.py", line 2668 in publish
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/sys/service/paper_runtime.py", line 568 in <lambda>
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/sys/service/paper_runtime.py", line 552 in _run
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/sys/service/paper_runtime.py", line 465 in <lambda>
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffc37ef160 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffe5fbf160 [store-writer_0] (most recent call first):
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader_domain/canonical_json.py", line 159 in canonical_sha256
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader_domain/risk_records.py", line 160 in content_hash
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader_domain/risk_replay.py", line 1152 in checked_answer
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader_domain/risk_replay.py", line 1247 in _replay_checked
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader_domain/risk_replay.py", line 1308 in _decode_replayed_context
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/replay_scope.py", line 130 in original
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/replay_scope.py", line 191 in _job_decode
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/replay_scope.py", line 139 in _decode_replayed_context
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/memory_store.py", line 1249 in _replayed_context
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/paper_config.py", line 366 in _executable_context
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/risk/paper_config.py", line 1714 in check_executable
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/repos/paper.py", line 2248 in publish
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/repos/paper.py", line 2511 in publish_job
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffe67cf160 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffe6fdf160 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffe77ef160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffe7fff160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffffecf54160 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/marketdata/state.py", line 275 in publish
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/marketdata/publisher.py", line 460 in run_pass
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/marketdata/session.py", line 889 in _run_publisher
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/marketdata/session.py", line 1455 in job
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/src/trader/marketdata/session.py", line 478 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/tests/unit/service/test_native_paper_market_delivery.py", line 1533 in test_delayed_primary_fill_is_observed_and_protected_before_market_ack
+  File "/data/test-runs/DIAG-P5-OUTCOME-DEADLINE-CE056E-NB-20261126T042211Z/B/work/tests/unit/service/test_native_paper_fill_protection.py", line 151 in test_delayed_fill_reaches_durable_cover_or_flat
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

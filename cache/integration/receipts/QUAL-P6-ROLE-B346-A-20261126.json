@@ -1,0 +1,66 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-ROLE-B346-A-20261126",
+ "label": "QUAL-P6-ROLE-B346-A-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P6-ROLE-B346-A-20261126",
+  "--",
+  "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+  "tests/unit/scaffold/test_linux_brain_approved_control.py",
+  "tests/unit/scaffold/test_linux_brain_cli_control.py",
+  "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+  "tests/unit/scaffold/test_linux_gate_precondition.py",
+  "tests/unit/scaffold/test_linux_gate_retire.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_linux_trade_portal_control.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T04:37:20Z",
+  "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2896,
+  "tracked_index_sha256": "dc23a37943c25fa620c7955db0d9e25b7726243d59104b32fbeba8012672386c"
+ },
+ "after": {
+  "utc": "2026-11-26T04:38:36Z",
+  "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2896,
+  "tracked_index_sha256": "dc23a37943c25fa620c7955db0d9e25b7726243d59104b32fbeba8012672386c"
+ },
+ "scope": {
+  "base": "d13450912708bf717db7c271deeaf466a20f0134",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_installed_role_oracle_diagnostic.py",
+   "tests/unit/scaffold/test_linux_brain_approved_control.py",
+   "tests/unit/scaffold/test_linux_brain_cli_control.py",
+   "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+   "tests/unit/scaffold/test_linux_gate_precondition.py",
+   "tests/unit/scaffold/test_linux_gate_retire.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-ROLE-B346-A-20261126: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 310252
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "deadline_ns": 402698814240679,
+    "global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED",
+    "links": [
+      {
+        "advanced": true,
+        "before_canary_mono_ns": 402676004648558,
+        "last_canary_mono_ns": 402698710595035,
+        "name": "fstream/public",
+        "phase": "LIVE"
+      },
+      {
+        "advanced": true,
+        "before_canary_mono_ns": 402675462350524,
+        "last_canary_mono_ns": 402697746255245,
+        "name": "fstream/market",
+        "phase": "LIVE"
+      }
+    ],
+    "observed_mono_ns": 402698823175148,
+    "scope": "LAST_ORIGINAL_LOOP_READ_NOT_FAILURE_RECHECK",
+    "symbol": {
+      "book_judged": true,
+      "codes": [
+        "NTC.STALE_MARKET_DATA"
+      ],
+      "complete": true,
+      "excluded": false,
+      "gate_open": false,
+      "inputs": [
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "silence_ms",
+              57
+            ],
+            [
+              "limit_ms",
+              3000
+            ]
+          ],
+          "kind": "CONNECTION",
+          "reasons": [],
+          "state": "FRESH",
+          "status": "PASS"
+        },
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "age_ms",
+              1022
+            ],
+            [
+              "limit_ms",
+              4000
+            ]
+          ],
+          "kind": "MARK",
+          "reasons": [],
+          "state": "FRESH",
+          "status": "PASS"
+        },
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "silence_ms",
+              56
+            ],
+            [
+              "limit_ms",
+              24690
+            ],
+            [
+              "rate_milli",
+              486
+            ],
+            [
+              "local_update_id",
+              11781065283323
+            ],
+            [
+              "proof_age_ms",
+              35237
+            ],
+            [
+              "rest_update_id",
+              11781065283015
+            ]
+          ],
+          "kind": "BOOK_TOP",
+          "reasons": [],
+          "state": "FRESH",
+          "status": "PASS"
+        },
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "deviation_cbps",
+              270
+            ]
+          ],
+          "kind": "PRICE",
+          "reasons": [],
+          "state": "FRESH",
+          "status": "PASS"
+        },
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "resyncs",
+              0
+            ],
+            [
+              "mismatch_streak",
+              0
+            ],
+            [
+              "verify_age_ms",
+              56
+            ]
+          ],
+          "kind": "BOOK",
+          "reasons": [],
+          "state": "FRESH",
+          "status": "PASS"
+        },
+        {
+          "complete": true,
+          "evidence": [
+            [
+              "frames",
+              3
+            ]
+          ],
+          "kind": "CANDLES",
+          "reasons": [
+            "MD-05.CLOCK_UNUSABLE"
+          ],
+          "state": "UNKNOWN",
+          "status": "UNKNOWN"
+        }
+      ],
+      "own_state": "UNKNOWN",
+      "provisional": false,
+      "reasons": [
+        "MD-05.CLOCK_UNUSABLE"
+      ],
+      "state": "UNKNOWN"
+    }
+  }
+]

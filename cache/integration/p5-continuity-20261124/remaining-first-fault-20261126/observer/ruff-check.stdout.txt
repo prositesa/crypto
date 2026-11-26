@@ -1,0 +1,150 @@
+unused-import: [*] `trader_domain.canonical_json.loads_strict` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:30:42
+   |
+28 | from trader.sys.service import paper_protection_records as records_module
+29 | from trader.sys.service import paper_protection_source as source_module
+30 | from trader_domain.canonical_json import loads_strict
+   |                                          ^^^^^^^^^^^^
+31 | from trader_domain.exec_ids import DispatchPurpose
+32 | from trader_domain.exec_journal import DispatchRecord
+   |
+help: Remove unused import: `trader_domain.canonical_json.loads_strict`
+   |
+29 | from trader.sys.service import paper_protection_source as source_module
+   - from trader_domain.canonical_json import loads_strict
+30 | from trader_domain.exec_ids import DispatchPurpose
+   |
+
+unused-import: [*] `trader_domain.exec_ids.DispatchPurpose` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:31:36
+   |
+29 | from trader.sys.service import paper_protection_source as source_module
+30 | from trader_domain.canonical_json import loads_strict
+31 | from trader_domain.exec_ids import DispatchPurpose
+   |                                    ^^^^^^^^^^^^^^^
+32 | from trader_domain.exec_journal import DispatchRecord
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+   |
+help: Remove unused import: `trader_domain.exec_ids.DispatchPurpose`
+   |
+30 | from trader_domain.canonical_json import loads_strict
+   - from trader_domain.exec_ids import DispatchPurpose
+31 | from trader_domain.exec_journal import DispatchRecord
+   |
+
+unused-import: [*] `trader_domain.exec_journal.DispatchRecord` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:32:40
+   |
+30 | from trader_domain.canonical_json import loads_strict
+31 | from trader_domain.exec_ids import DispatchPurpose
+32 | from trader_domain.exec_journal import DispatchRecord
+   |                                        ^^^^^^^^^^^^^^
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+   |
+help: Remove unused import: `trader_domain.exec_journal.DispatchRecord`
+   |
+31 | from trader_domain.exec_ids import DispatchPurpose
+   - from trader_domain.exec_journal import DispatchRecord
+32 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+   |
+
+unused-import: [*] `trader_domain.exec_plan.ProtectionPlan` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:33:37
+   |
+31 | from trader_domain.exec_ids import DispatchPurpose
+32 | from trader_domain.exec_journal import DispatchRecord
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+   |                                     ^^^^^^^^^^^^^^
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+35 | from trader_domain.risk_money import LiquidationStatus
+   |
+help: Remove unused import: `trader_domain.exec_plan.ProtectionPlan`
+   |
+32 | from trader_domain.exec_journal import DispatchRecord
+   - from trader_domain.exec_plan import ProtectionPlan, plan_protection
+33 + from trader_domain.exec_plan import plan_protection
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+   |
+
+unused-import: [*] `trader_domain.outcomes.OutcomeClass` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:34:60
+   |
+32 | from trader_domain.exec_journal import DispatchRecord
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+   |                                                            ^^^^^^^^^^^^
+35 | from trader_domain.risk_money import LiquidationStatus
+36 | from trader_domain.venue_models import (
+   |
+help: Remove unused import: `trader_domain.outcomes.OutcomeClass`
+   |
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+   - from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+34 + from trader_domain.outcomes import ClassifiedWriteOutcome
+35 | from trader_domain.risk_money import LiquidationStatus
+   |
+
+unused-import: [*] `trader_domain.risk_money.LiquidationStatus` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:35:38
+   |
+33 | from trader_domain.exec_plan import ProtectionPlan, plan_protection
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+35 | from trader_domain.risk_money import LiquidationStatus
+   |                                      ^^^^^^^^^^^^^^^^^
+36 | from trader_domain.venue_models import (
+37 |     AlgoRequest,
+   |
+help: Remove unused import: `trader_domain.risk_money.LiquidationStatus`
+   |
+34 | from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
+   - from trader_domain.risk_money import LiquidationStatus
+35 | from trader_domain.venue_models import (
+   |
+
+unused-import: [*] `tests.unit.service.test_native_paper_initial_state.InitialInputs` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:48:68
+   |
+46 |     from types import CodeType, FrameType
+47 |
+48 |     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+   |                                                                    ^^^^^^^^^^^^^
+49 |     from trader.execution.system import SystemReport
+50 |     from trader.store.repos.paper_protection import PaperProtectionOrigin
+   |
+help: Remove unused import: `tests.unit.service.test_native_paper_initial_state.InitialInputs`
+   |
+47 |
+   -     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+48 |     from trader.execution.system import SystemReport
+   |
+
+unused-import: [*] `trader.store.repos.paper_protection.PaperProtectionOrigin` imported but unused
+  --> tests\unit\service\test_native_paper_fill_protection.py:50:53
+   |
+48 |     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+49 |     from trader.execution.system import SystemReport
+50 |     from trader.store.repos.paper_protection import PaperProtectionOrigin
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^
+51 |
+52 | initial_inputs = delivery.initial_inputs
+   |
+help: Remove unused import: `trader.store.repos.paper_protection.PaperProtectionOrigin`
+   |
+49 |     from trader.execution.system import SystemReport
+   -     from trader.store.repos.paper_protection import PaperProtectionOrigin
+50 |
+   |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\unit\service\test_native_paper_fill_protection.py:720:5
+    |
+719 | @pytest.fixture
+720 | def protection_cause(
+    |     ^^^^^^^^^^^^^^^^
+721 |     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+722 | ) -> Iterator[list[dict[str, Any]]]:
+    |
+
+Found 9 errors.
+[*] 8 fixable with the `--fix` option.

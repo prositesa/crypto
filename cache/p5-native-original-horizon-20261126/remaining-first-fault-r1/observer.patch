@@ -1,0 +1,17 @@
+diff --git a/tests/unit/service/test_native_paper_fill_protection.py b/tests/unit/service/test_native_paper_fill_protection.py
+index 135fe444a9affc45bc49ebd65d5c7a93c66e0468..1500b53c28d2a5d029c90cd402ca3c6289ad1b8f 100644
+--- a/tests/unit/service/test_native_paper_fill_protection.py
++++ b/tests/unit/service/test_native_paper_fill_protection.py
+@@ -528,7 +528,11 @@ class _FiniteDiagnostic:
+                 self._native.append(row)
+ 
+     async def guard(self, owner: Guard, job: GuardJob) -> GuardResult:
+-        result = await self.original_guard(owner, job)
++        try:
++            result = await self.original_guard(owner, job)
++        except Exception as error:
++            self.observe(self.failed_call, "guard.run", error)
++            raise
+         self.observe(
+             lambda: self._append(
+                 {

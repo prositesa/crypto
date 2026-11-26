@@ -2881,3 +2881,8 @@ Existing format guard rejected the first line wrap before commit/runtime (3cc994
 ### P5-H2-NO-INVENTED-PER-CYCLE-SETTLEMENT-GATE-20261126
 
 Root assigned a per-cycle zero-reservation/RELEASED condition to the original real-child200 H2 loop, although the original kill-loop contract explicitly preserves SENT/UNKNOWN and its uncertainty until reconciliation. That created an invented native-absence-producer prerequisite and wasted a bounded candidate generation. Read the original plan and existing invariant first; retain the original packet124c unadopted/unrun and correct the same source, preserving real reservations and hardlimits. Whole-phase reconciliation remains required separately; do not force it into every H2 cycle or fabricate absence. Existing exact-oracle/source-diff custody and required integrated review retain each candidate; semantic plan interpretation remains an explicit coordinator review duty, not a reason to add a new workflow gate.
+
+
+### P5-MANUAL-PROFILING-OUTSIDE-ACCEPTANCE-20261126
+
+Five diagnostic wrapper functions were named test_ and collected by every ordinary affected leg, each replaying an existing acceptance scenario solely with timing/profile/stack observers. This inflated runtime and mixed observer failures with acceptance. Actual AST identifies all five direct original-test calls, and their own docstrings disclaim acceptance. Rename only their equal-width collection prefix to diag_; preserve all code, assertions and original acceptance cases. Default pytest test_ collection is the automated boundary; old wrappers remain explicitly callable helpers and original failure receipts stay retained. Whole-byte inverse and all-other-AST equality prove scope. Do not add skips or relax a product/phase gate.

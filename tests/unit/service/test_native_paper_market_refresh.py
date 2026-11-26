@@ -617,7 +617,7 @@ def test_actual_market_initial_read_observer_loss_retains_read_work_until_barrie
     asyncio.run(scenario())
 
 
-def test_actual_positive_rtt_market_call_cost_diagnostic(
+def diag_actual_positive_rtt_market_call_cost_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
@@ -633,7 +633,7 @@ def test_actual_positive_rtt_market_call_cost_diagnostic(
         assert _CALL_ONLY_COST_PROBE is False
 
 
-def test_actual_positive_rtt_market_copy_contributor_diagnostic(
+def diag_actual_positive_rtt_market_copy_contributor_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
@@ -651,7 +651,7 @@ def test_actual_positive_rtt_market_copy_contributor_diagnostic(
         assert actor_cases._COPY_CONTRIBUTOR_PROBE is False
 
 
-def test_actual_positive_rtt_market_stack_location_diagnostic(
+def diag_actual_positive_rtt_market_stack_location_diagnostic(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

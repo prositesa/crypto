@@ -1893,7 +1893,7 @@ def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) 
     )
 
 
-def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.
+def diag_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.
     """Local completed-call inclusive timing DATA; overhead cannot qualify performance."""
     monitor = sys.monitoring
     untouched_tools = tuple(monitor.get_tool(index) for index in range(6))
@@ -2094,7 +2094,7 @@ def test_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
         )
 
 
-def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> None:
+def diag_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> None:
     """Diagnostic overhead is explicit; this cannot qualify performance or acceptance."""
     assert sys.getprofile() is None
     assert threading.getprofile() is None

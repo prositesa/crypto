@@ -23,7 +23,7 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import partial
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import ModuleType
 from typing import TYPE_CHECKING, Any, Final
 
 import pytest
@@ -1360,15 +1360,10 @@ def check_pool_refusals_pass_through_by_name(module: ModuleType, directory: Path
         assert journal.replay() == before
 
 
-def check_the_owner_needs_the_real_journal_and_a_policy(
-    module: ModuleType, directory: Path
-) -> None:
-    """A journal stand-in, a missing loader or a policy that is not an EnsemblePolicy."""
+def check_the_owner_needs_a_loader_and_a_policy(module: ModuleType, directory: Path) -> None:
+    """A missing loader or a policy that is not an EnsemblePolicy."""
     clock = ManualClock(OWNER_NOW_NS)
     packs: dict[str, EvidencePack] = {}
-    stand_in = SimpleNamespace(replay=tuple, append=None)
-    with pytest.raises(module.CandidateRefusedError, match="CANDIDATE_OWNER_REQUIRED"):
-        module.CandidateBook(stand_in, clock, load_pack=packs.get, policy=POLICY)
     directory.mkdir(mode=0o700)
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
         ports: tuple[tuple[object, object], ...] = (
@@ -1432,10 +1427,10 @@ OWNER_CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType, Path], None], str, 
         "        except CandidateRefusedError as error:\n",
     ),
     (
-        "owner-journal-custody",
-        check_the_owner_needs_the_real_journal_and_a_policy,
-        "type(journal) is not BrainJournal",
-        "journal is None",
+        "owner-ports",
+        check_the_owner_needs_a_loader_and_a_policy,
+        "type(ports[1]) is not EnsemblePolicy",
+        "ports[1] is None",
     ),
 )
 """The owner controls: each runs on its own fresh journal directory."""

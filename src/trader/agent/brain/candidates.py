@@ -62,7 +62,7 @@ are offered. The gate policy is injected, not journaled: a replay under another 
 changes a verdict is refused, never rewritten (journaling the gate policy with the cycle is left
 to a later slice).
 
-THE OWNER (``CandidateBook``) holds the custody of the real ``BrainJournal`` (``ForecastPool``'s
+THE OWNER (``CandidateBook``) holds the ``BrainJournal`` (``ForecastPool``'s
 pattern): ``persist(cycle_id)`` replays the journal, runs the kernel, validates every new record
 BEFORE the first append and appends them at the injected clock's time, never before the cycle's
 finish; ``recover()`` does it for every finished cycle in journal order, records a refused one (a
@@ -86,7 +86,6 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from trader.agent.brain.debate import counters_after
-from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pool import PoolRefusedError, _cycle, _matches, _results
 from trader_domain.brain_ensemble import (
     Candidate,
@@ -107,7 +106,6 @@ from trader_domain.brain_records import (
     CycleStartedRecordV2,
     GateVerdict,
     JournalEntry,
-    read_entry,
 )
 from trader_domain.brain_targets import DAY_MS
 from trader_domain.canonical_json import canonical_bytes
@@ -116,6 +114,7 @@ from trader_domain.market_quality import VerdictStatus
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+    from trader.agent.brain.journal import BrainJournal
     from trader.agent.brain.pool import _Cycle
     from trader_domain.brain_pack import EvidencePack
     from trader_domain.clock import Clock
@@ -519,11 +518,7 @@ class CandidateBook:
         policy: EnsemblePolicy,
     ) -> None:
         ports: tuple[object, object] = (load_pack, policy)
-        if (
-            type(journal) is not BrainJournal
-            or not callable(ports[0])
-            or type(ports[1]) is not EnsemblePolicy
-        ):
+        if not callable(ports[0]) or type(ports[1]) is not EnsemblePolicy:
             raise CandidateRefusedError("CANDIDATE_OWNER_REQUIRED")
         self.journal, self.clock = journal, clock
         self._load, self._policy = load_pack, policy
@@ -535,7 +530,7 @@ class CandidateBook:
         (the module docstring's HISTORY CUT). A refused cycle (a late one included) does not
         stop the walk: ``last_refusal`` is then the walk's last refusal, None when none was
         refused. The walk covers the whole history (the module docstring's THE OWNER)."""
-        entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+        entries = self.journal.replay()
         ids = tuple(
             entry.record.cycle_id
             for entry in entries
@@ -549,7 +544,7 @@ class CandidateBook:
     def persist(self, cycle_id: str) -> CandidateRun:
         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
         try:
-            entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+            entries = self.journal.replay()
             plan = candidate_plan(entries, cycle_id, load_pack=self._load, policy=self._policy)
             pending = () if plan.complete else plan.pending(at_utc_ns=self._now(plan))
             # Every new record is validated BEFORE the first append.

@@ -1,9 +1,14 @@
 """B8 read views: the brain.status, brain.scoreboard, brain.calibration and brain.log projections.
 
 ``status_view``, ``scoreboard_view``, ``calibration_view`` and ``log_view`` are a pure kernel over
-the journal's entries (no I/O, no clock, no settings, no socket): the composition replays the
-journal (``BrainJournal.replay``) and hands the entries in; the private admin listener
-(``brain_adminwire`` READ_VERBS) renders the result. Wiring into the listener is not here.
+the journal's entries (no I/O, no clock, no settings, no socket). The entries are the ones the
+journal already verified (``BrainJournal.replay``): their records are read as they are, never
+re-parsed or re-chained here. ``status_view`` takes its provider tiles from the provider book's
+maintained snapshot (``ProviderBook.snapshot()``) instead of folding the provider rows again. The
+private admin listener (``brain_adminwire`` READ_VERBS) renders the result. Wiring into the
+listener is not here: the composition serves the views from the maintained projections plus the
+journal tail, never a full replay per request (brain plan AMENDMENT SIMPLIFY-P9-20261126,
+P9-CORE/B8-READVIEWS).
 
 Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
 
@@ -39,10 +44,10 @@ Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
   shown. Both kinds are still read and checked (id conflicts and unknown cycles refuse the view).
   Rows are the records themselves: structured fields only (``brain_records`` keeps no AI free
   text in these kinds).
-* status: the latest provider-book transition per (provider, account) with its M§80 tile
-  (``brain_status.book_display``), the as_of of the newest score, weight and calibration
-  snapshot, the visible PREDICTION rows of the log (no CANDIDATE or DECISION count: see log)
-  and the cycle counts. ``cycles_started`` counts the CYCLE_STARTED boundaries at or before
+* status: the provider book's last native row per (provider, account), in the book's order,
+  with its M§80 tile (``brain_status.book_display``), the as_of of the newest score, weight and
+  calibration snapshot, the visible PREDICTION rows of the log (no CANDIDATE or DECISION count:
+  see log) and the cycle counts. ``cycles_started`` counts the CYCLE_STARTED boundaries at or before
   ``as_of_ms``; ``cycles_skipped`` the distinct cycles skipped whole (CYCLE_SKIPPED with symbol
   None) and ``symbols_skipped`` the distinct (cycle, symbol) skips, both at their boundary at or
   before ``as_of_ms``. CYCLE_FINISHED and CYCLE_ABORTED carry no exchange time, so they count
@@ -58,9 +63,8 @@ Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
   CYCLE_ABORTED (``trader_domain.brain_records``, not released here; owner Root/Codex).
   ``cycles_finished`` and ``cycles_aborted`` count distinct started cycles; an end
   naming a cycle without CYCLE_STARTED is refused (``READ_CYCLE_END_UNKNOWN``). PROVIDER_STATE
-  transitions carry no exchange time either and no input to bound them: they are NOT filtered
-  by ``as_of_ms``; they are taken from the whole journal in the authenticated hash-chain order
-  of the entries (the entries must link), which is the order the journal wrote them.
+  transitions carry no exchange time either and no input to bound them: the tiles are NOT
+  filtered by ``as_of_ms``; they are the book's snapshot as given.
 
 Selection is by content: any two records of one key and one ``as_of_ms`` (or one id) that
 differ refuse the view (``ReadViewRefusedError``) instead of picking one. A repeat is the same
@@ -93,7 +97,6 @@ from trader_domain.brain_records import (
     RecordKind,
     ScoreRecord,
     WeightSnapshotRecord,
-    read_entry,
 )
 from trader_domain.brain_scoring import quantised
 from trader_domain.brain_status import book_display
@@ -291,22 +294,15 @@ def _started(records: Sequence[JournalRecord]) -> dict[str, int]:
 
 
 def _journal(entries: Sequence[JournalEntry]) -> _Journal:
-    """The native records of linked entries, each started cycle's boundary and the receipts."""
+    """The records of the journal's verified entries (read as they are, never re-parsed or
+    re-chained), each started cycle's boundary and the receipts."""
     if type(entries) not in {tuple, list}:
         raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
     records: list[JournalRecord] = []
-    previous: str | None = None
     for entry in entries:
         if type(entry) is not JournalEntry:
             raise ReadViewRefusedError("READ_ENTRIES_REQUIRED")
-        try:
-            native = read_entry(entry.line())
-        except (TypeError, ValueError):
-            raise ReadViewRefusedError("READ_ENTRY_REFUSED") from None
-        if previous is not None and native.prev_hash != previous:
-            raise ReadViewRefusedError("READ_CHAIN_BROKEN")
-        previous = native.record_hash
-        records.append(native.record)
+        records.append(entry.record)
     cycle_answered: dict[str, int] = {}
     receipts: dict[str, tuple[str, int]] = {}
     for row in records:
@@ -549,11 +545,13 @@ def log_view(
     return LogView(as_of_ms=as_of, rows=tuple(rows[-limit:]), visible=len(rows))
 
 
-def _providers(journal: _Journal) -> tuple[ProviderTile, ...]:
-    latest: dict[tuple[str, str], ProviderStateRecord] = {}
-    for record in journal.records:
-        if type(record) is ProviderStateRecord:
-            latest[(record.provider_id.value, record.account_id or "")] = record
+def _providers(snapshot: Sequence[ProviderStateRecord]) -> tuple[ProviderTile, ...]:
+    """One tile per row of the provider book's snapshot (``ProviderBook.snapshot()``), in its
+    order."""
+    if type(snapshot) not in {tuple, list}:
+        raise ReadViewRefusedError("READ_PROVIDERS_REQUIRED")
+    if any(type(record) is not ProviderStateRecord for record in snapshot):
+        raise ReadViewRefusedError("READ_PROVIDERS_REQUIRED")
     return tuple(
         ProviderTile(
             provider_id=record.provider_id,
@@ -564,7 +562,7 @@ def _providers(journal: _Journal) -> tuple[ProviderTile, ...]:
             disabled_reason=record.disabled_reason,
             consecutive_faults=record.consecutive_faults,
         )
-        for record in (latest[key] for key in sorted(latest))
+        for record in snapshot
     )
 
 
@@ -626,13 +624,20 @@ def _ended(
     return len(ended)
 
 
-def status_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> StatusView:
-    """brain.status at ``as_of_ms`` (exchange time); provider tiles in chain order.
+def status_view(
+    entries: Sequence[JournalEntry],
+    *,
+    as_of_ms: int,
+    providers: Sequence[ProviderStateRecord],
+) -> StatusView:
+    """brain.status at ``as_of_ms`` (exchange time); ``providers`` is the provider book's
+    maintained snapshot (``ProviderBook.snapshot()``), one tile per row in its order.
 
     Raises:
         ReadViewRefusedError: an input is missing or refused, or two records contradict.
     """
     as_of = _as_of(as_of_ms)
+    tiles = _providers(providers)
     journal = _journal(entries)
     started = {cycle for cycle, boundary in journal.cycles.items() if boundary <= as_of}
     cells = _cells(journal, as_of)
@@ -642,7 +647,7 @@ def status_view(entries: Sequence[JournalEntry], *, as_of_ms: int) -> StatusView
     skips = _skips(journal, as_of)
     return StatusView(
         as_of_ms=as_of,
-        providers=_providers(journal),
+        providers=tiles,
         cycles_started=len(started),
         cycles_skipped=sum(1 for _, symbol in skips if symbol is None),
         symbols_skipped=sum(1 for _, symbol in skips if symbol is not None),

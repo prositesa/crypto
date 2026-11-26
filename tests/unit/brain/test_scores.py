@@ -1179,21 +1179,21 @@ def test_the_owners_append_their_own_kinds_once(tmp_path: Path) -> None:
 
 
 @linux_journal
-def test_an_owner_needs_the_real_journal_and_refuses_without_a_line(tmp_path: Path) -> None:
+def test_an_owner_needs_callable_ports_and_refuses_without_a_line(tmp_path: Path) -> None:
     from trader.agent.brain.journal import BrainJournal  # noqa: PLC0415 - Linux only
 
     given = world([Answer(A)])
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
     clock = ManualClock(NOW_NS)
-    with pytest.raises(scores.ScoreRefusedError, match="SCORE_OWNER_REQUIRED"):
-        scores.ScoreBook(object(), clock, load_pack=given.packs.get, policy=policy)  # type: ignore[arg-type]
     with BrainJournal.open(directory, clock, state_digest=state_digest) as journal:
         for record in given.records:
             journal.append(record)
         size = len(journal.replay())
         with pytest.raises(scores.ScoreRefusedError, match="SCORE_OWNER_REQUIRED"):
             scores.WeightBook(journal, clock, load_pack=given.packs.get, policy=None)  # type: ignore[arg-type]
+        with pytest.raises(scores.ScoreRefusedError, match="SCORE_OWNER_REQUIRED"):
+            scores.ScoreBook(journal, clock, load_pack=None, policy=policy)  # type: ignore[arg-type]
         missing = scores.WeightBook(journal, clock, load_pack=lambda _sha: None, policy=policy)
         run = missing.publish(ready_ms(0))
         assert (run.reason, run.record_hashes) == ("SCORE_ORIGINAL_PACK_UNAVAILABLE", ())
@@ -1205,14 +1205,3 @@ def test_an_owner_needs_the_real_journal_and_refuses_without_a_line(tmp_path: Pa
         )
         assert unsound.publish(ready_ms(0)).reason == "SCORE_POLICY_REQUIRED"
         assert len(journal.replay()) == size
-
-
-def test_an_owner_refuses_a_journal_stand_in_on_any_host() -> None:
-    """Runs everywhere: without the journal module loaded nothing can be the real owner."""
-    with pytest.raises(scores.ScoreRefusedError, match="SCORE_OWNER_REQUIRED"):
-        scores.ScoreBook(
-            SimpleNamespace(replay=tuple, append=None),  # type: ignore[arg-type]
-            ManualClock(NOW_NS),
-            load_pack=lambda _sha: None,
-            policy=policy,
-        )

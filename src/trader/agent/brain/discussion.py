@@ -74,8 +74,6 @@ from typing import Final
 
 from trader_domain.brain_catalog import FAMILY_OF, LOCAL_ROLES, ProviderFamily, ProviderId, Role
 from trader_domain.brain_ensemble import (
-    DEFAULT_ADVISOR_TIMEOUT_S,
-    DEFAULT_FINAL_TIMEOUT_S,
     SECOND_MS,
     Candidate,
     DiscussionOutcome,
@@ -117,14 +115,6 @@ ROUND_1: Final = 1
 ROUND_2: Final = 2
 ROUND_FINAL: Final = 3
 """The discussion rounds as ``brain_ids.request_id_of`` numbers them (3 is the moderator)."""
-
-ROUND_1_DEADLINE_S: Final = DEFAULT_ADVISOR_TIMEOUT_S
-ROUND_2_DEADLINE_S: Final = DEFAULT_ADVISOR_TIMEOUT_S
-FINAL_DEADLINE_S: Final = DEFAULT_FINAL_TIMEOUT_S
-ROUND_DEADLINES_S: Final[Mapping[int, int]] = MappingProxyType(
-    {ROUND_1: ROUND_1_DEADLINE_S, ROUND_2: ROUND_2_DEADLINE_S, ROUND_FINAL: FINAL_DEADLINE_S}
-)
-"""Brain plan task B9: "round 1 150 s, round 2 150 s, FINAL 210 s"."""
 
 LATE_AFTER_NEXT_CYCLE_S: Final = 300
 """Brain plan task B9: "still open at t0_next + 300 s ends NO_DECISION LATE"."""

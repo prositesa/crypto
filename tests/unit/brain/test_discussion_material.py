@@ -46,14 +46,10 @@ from tests.unit.brain.pack_builders import ACCOUNT, JsonObject, changed, forecas
 from trader.agent.brain import discussion
 from trader.agent.brain.discussion import (
     DEFAULT_DRIFT_SIGMA,
-    FINAL_DEADLINE_S,
     LATE_AFTER_NEXT_CYCLE_S,
     PEER_ANSWERS_FIELD,
     PEER_INSTRUCTION,
     PEER_THESIS_MAX_CHARS,
-    ROUND_1_DEADLINE_S,
-    ROUND_2_DEADLINE_S,
-    ROUND_DEADLINES_S,
     VISIBILITY,
     CandidatePlan,
     PeerQuote,
@@ -1040,8 +1036,8 @@ def test_a_drift_number_that_is_not_a_positive_decimal_in_range_is_refused(
 
 
 def test_the_deadlines_are_those_of_the_plan() -> None:
-    assert (ROUND_1_DEADLINE_S, ROUND_2_DEADLINE_S, FINAL_DEADLINE_S) == (150, 150, 210)
-    assert dict(ROUND_DEADLINES_S) == {1: 150, 2: 150, 3: 210}
+    """Brain plan task B9: round 1 and round 2 150 s and FINAL 210 s are the configurable
+    ``EnsemblePolicy`` timeouts the debate uses; late is the next cycle plus 300 s."""
     assert LATE_AFTER_NEXT_CYCLE_S == 300
     policy = brain_ensemble.DEFAULT_ENSEMBLE_POLICY
     assert (policy.advisor_timeout_s, policy.final_timeout_s) == (150, 210)

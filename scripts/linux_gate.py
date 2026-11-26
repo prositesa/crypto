@@ -2590,6 +2590,7 @@ class RouterJob:
                 "si9-fd3",
                 "sbox-installed-role",
                 "sbox-installed-metadata",
+                "sbox-installed-gate-read",
                 "cli-installed",
                 "core-trade",
                 "core-trade-portal",
@@ -2615,6 +2616,7 @@ class RouterJob:
         if self.root_control in {
             "sbox-installed-role",
             "sbox-installed-metadata",
+            "sbox-installed-gate-read",
             "cli-installed",
             "core-trade",
             "core-trade-portal",
@@ -3105,11 +3107,12 @@ class _RootRoleFence:
         ):
             raise InfraError("installed-role uncertainty marker changed")
 
-    def retire(  # noqa: C901, PLR0912, PLR0913 -- One native fence/retirement scope for the closed cases.
+    def retire(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One native fence/retirement scope for the closed cases.
         self,
         scope: _RootRoleScope,
         *,
         metadata: bool = False,
+        gate_read: bool = False,
         release: bool = False,
         cli: bool = False,
         brain_cli: bool = False,
@@ -3154,7 +3157,17 @@ class _RootRoleFence:
             except FileNotFoundError:
                 continue
             raise InfraError("installed-role global prefixes are not proven retired")
-        if metadata:
+        if gate_read:
+            if scope.directory is None:
+                raise InfraError("installed Gate scope retired")
+            _trade_portal_control_module()._data_module().prove_restored(scope.directory)  # noqa: SLF001 -- Original retained DATA inode restoration witness.
+            try:
+                Path("/run/trader-sbox").lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("installed Gate prefix is not proven retired")
+        if metadata or gate_read:
             try:
                 Path("/run/trader-sbox-channel").lstat()
             except FileNotFoundError:
@@ -5013,12 +5026,13 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
     )
 
 
-def _role_prepare_courier(
+def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed Gate-read purpose.
     staging: Path,
     pack: Path,
     cache: Path,
     *,
     metadata: bool = False,
+    gate_read: bool = False,
     cli: bool = False,
     core_trade: bool = False,
     trade_portal: bool = False,
@@ -5047,7 +5061,7 @@ def _role_prepare_courier(
     else:
         artifacts = (
             _role_fresh_artifacts(source, cache, metadata=True)
-            if metadata
+            if metadata or gate_read
             else _role_fresh_artifacts(source, cache)
         )
     payload = staging / "payload.tar.gz"
@@ -5076,6 +5090,8 @@ def _role_prepare_courier(
         if core_trade
         else "linux-gate.cli-installed-payload.v1"
         if cli
+        else "linux-gate.sbox-gate-read-payload.v1"
+        if gate_read
         else "linux-gate.sbox-metadata-payload.v1"
         if metadata
         else "linux-gate.sbox-role-payload.v1",
@@ -5121,7 +5137,7 @@ def _role_prepare_courier(
             "format": "trader.sbox-role-artifacts.v2",
             "source_head": head,
             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
-            + (7 if metadata else 3),
+            + (7 if metadata or gate_read else 3),
         },
         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
@@ -6532,7 +6548,12 @@ class _InstalledRoleControl(Protocol):
     ControlError: type[Exception]
 
     def run_installed_role(
-        self, *, metadata: bool = False, adv12: bool = False
+        self,
+        *,
+        metadata: bool = False,
+        adv12: bool = False,
+        gate_read: bool = False,
+        app_python: Path | None = None,
     ) -> dict[str, Any]: ...
 
     def _role_parent(self, path: Path) -> int: ...
@@ -7881,6 +7902,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
     {
         "sbox-installed-role",
         "sbox-installed-metadata",
+        "sbox-installed-gate-read",
         "sbox-installed-adv12",
         "cli-installed",
         "core-trade",
@@ -9009,6 +9031,8 @@ def _role_courier_inputs(
         if job.root_control == "core-trade"
         else _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
         if job.root_control == "cli-installed"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
+        if job.root_control == "sbox-installed-gate-read"
         else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
         if job.root_control == "sbox-installed-metadata"
         else _role_prepare_courier(staging, pack, _root_role_cache())
@@ -9026,6 +9050,7 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the 
     if not release and job.root_control not in {
         "sbox-installed-role",
         "sbox-installed-metadata",
+        "sbox-installed-gate-read",
         "cli-installed",
         "core-trade",
         "core-trade-portal",
@@ -9323,8 +9348,13 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
-def _root_role_case(
-    module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
+def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
+    module: _InstalledRoleControl,
+    case: str,
+    fence: _RootRoleFence,
+    scope: _RootRoleScope,
+    *,
+    app_python: Path | None = None,
 ) -> dict[str, Any]:
     if case == "core-trade-portal":
         report = cast("dict[str, Any]", _trade_portal_control_module().run())
@@ -9353,6 +9383,9 @@ def _root_role_case(
     elif case == RELEASE_NATIVE_CASE:
         report = module.run_native_release()
         fence.retire(scope, release=True)
+    elif case == "sbox-installed-gate-read":
+        report = module.run_installed_role(gate_read=True, app_python=app_python)
+        fence.retire(scope, gate_read=True)
     elif case == "sbox-installed-metadata":
         report = module.run_installed_role(metadata=True)
         fence.retire(scope, metadata=True)
@@ -9367,6 +9400,21 @@ def _root_role_case(
     return report
 
 
+def _root_role_cached_app(key: str) -> Path:
+    """Only reuse the original complete official App venv; never build/install."""
+    if venv_key(ROOT) != key:
+        raise InfraError("Gate App venv key differs from the actual source locks")
+    home = Path(ROUTER_VENVS) / validate_venv_key(key)
+    if _read_json_object(home / VENV_MARKER) != venv_marker(key, sys.version.split()[0]):
+        raise InfraError("Gate requires the existing complete official cached App venv")
+    python = home / "bin/python"
+    if not python.is_file() or not os.access(python, os.X_OK):
+        raise InfraError("Gate cached App interpreter is unavailable")
+    # Root availability is not child access proof: the actual ServiceSpec-dropped
+    # exec/import and exact child UID facts are required by this native case.
+    return python
+
+
 def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original native custody/dispatch/cleanup lifetime.
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
@@ -9379,6 +9427,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
         not in {
             "sbox-installed-role",
             "sbox-installed-metadata",
+            "sbox-installed-gate-read",
             "cli-installed",
             "core-trade",
             "core-trade-portal",
@@ -9433,7 +9482,13 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             pins["linux_cli_install_control.py"] = hashlib.sha256(
                 (ROOT / "scripts/linux_cli_install_control.py").read_bytes()
             ).hexdigest()
-        report = _root_role_case(module, job.root_control, fence, scope)
+        report = (
+            _root_role_case(
+                module, job.root_control, fence, scope, app_python=_root_role_cached_app(_key)
+            )
+            if job.root_control == "sbox-installed-gate-read"
+            else _root_role_case(module, job.root_control, fence, scope)
+        )
         result = {
             "machine": os.uname().machine,
             "root_control": report,
@@ -9813,11 +9868,12 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
     *,
     metadata: bool = False,
     adv12: bool = False,
+    gate_read: bool = False,
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
     report = result.get("root_control")
-    if metadata and adv12:
+    if (metadata and adv12) or (gate_read and (metadata or adv12)):
         return failure
     if not isinstance(report, dict) or result.get("complete") is not True:
         return failure
@@ -9875,6 +9931,39 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
             oracle_assertions=15,
         )
         expected["removed_prefixes"] = [
+            "/run/trader-sbox-channel",
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ]
+    if gate_read:
+        if not _trade_portal_control_module().valid_data_window(report.get("data_window")):
+            return failure
+        expected["data_window"] = report["data_window"]
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-gate-read.v1",
+            case="sbox-installed-gate-read",
+            payload_files=8,
+        )
+        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+            expected.pop(name)
+        expected["gate_read"] = {
+            "server": {"mode": "serve", "uid": [1010] * 3, "gid": [1010] * 3},
+            "ordinary": {"mode": "ordinary", "uid": [1000] * 3, "policy_read": "REFUSED"},
+            "core": {
+                "mode": "core",
+                "uid": [1001] * 3,
+                "outcome": "NOT_READY",
+                "reason": "KEY_MISSING",
+                "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
+            },
+            "revoked": {"mode": "revoked", "uid": [1001] * 3, "policy_read": "REFUSED"},
+        }
+        expected["removed_prefixes"] = [
+            "/run/trader-sbox",
             "/run/trader-sbox-channel",
             "/run/trader-image-control",
             "/run/sbox-local",
@@ -12466,6 +12555,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             result or {},
             counts["role_inputs"],
             metadata=job.root_control == "sbox-installed-metadata",
+            gate_read=job.root_control == "sbox-installed-gate-read",
             adv12=job.root_control == "sbox-installed-adv12",
         )
     )
@@ -12496,6 +12586,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
                 if job.root_control == BRAIN_CLI_NATIVE_CASE
                 else "NATIVE_RELEASE_PARTIAL_HOLD_COMPONENT_ONLY"
                 if job.root_control == RELEASE_NATIVE_CASE
+                else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
+                if job.root_control == "sbox-installed-gate-read"
                 else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-metadata"
                 else "INSTALLED_ARM_ADV12_COMPONENT_ONLY"
@@ -12528,6 +12620,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     if job.root_control in {
         "sbox-installed-role",
         "sbox-installed-metadata",
+        "sbox-installed-gate-read",
         "cli-installed",
         "core-trade",
         "core-trade-portal",
@@ -12630,6 +12723,7 @@ def _parser() -> argparse.ArgumentParser:
             "si9-fd3",
             "sbox-installed-role",
             "sbox-installed-metadata",
+            "sbox-installed-gate-read",
             "cli-installed",
             "core-trade",
             "core-trade-portal",

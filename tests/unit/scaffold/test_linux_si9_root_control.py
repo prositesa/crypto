@@ -2273,3 +2273,54 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
         )
         == control.ROLE_REQUIRED_SOURCE
     )
+
+
+@pytest.mark.parametrize("fault", ["handoff", "primary"])
+def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    """Real own-FD/kernel writes; the ordinary UID refusal stays a refusal, never Root credit."""
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Only this new mechanical control needs the functional wait.
+
+    assert os.geteuid() != 0
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    prefix = control._OwnedPrefix(parent, "owned-gate")
+    timer = control._timer(FUNCTIONAL_JOURNAL_WAIT_MS // 1000)
+    real_close = os.close
+    injected = OSError(errno.EIO, "owned close DATA")
+    directory_closes = 0
+
+    def close(fd: int) -> None:
+        nonlocal directory_closes
+        directory = stat.S_ISDIR(os.fstat(fd).st_mode)
+        real_close(fd)  # An ambiguous close can have physically retired its descriptor.
+        if directory:
+            directory_closes += 1
+            if directory_closes == (1 if fault == "handoff" else 2):
+                raise injected
+
+    try:
+        prefix.create()
+        before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+        with monkeypatch.context() as patch:
+            patch.setattr("scripts.linux_si9_root_control.os.close", close)
+            with pytest.raises(OSError if fault == "handoff" else control.ControlError) as caught:
+                control._role_gate_copy(prefix, {"nested/public.py": b"public DATA"}, timer)
+        assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
+        assert not select.select([timer], [], [], 0)[0]
+        target = tmp_path / "owned-gate/nested/public.py"
+        if fault == "handoff":
+            assert caught.value is injected
+            assert not target.exists()
+        else:
+            assert caught.value.__cause__ is injected
+            assert "SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED" in caught.value.__notes__
+            assert target.read_bytes() == b"public DATA"
+            assert (
+                target.stat().st_uid == os.geteuid()
+            )  # Actual original UID guard refused this file.
+        assert directory_closes == 2
+    finally:
+        prefix.close()
+        real_close(timer)
+        real_close(parent)

@@ -2622,6 +2622,15 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
             ("prefixes", ("ABSENT",)),
             ("uids_role", ("ABSENT",)),
         ),
+        "sbox-installed-gate-read": (
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_metadata", ("ABSENT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
         "sbox-installed-adv12": (
             ("adv12_mounts", ("ABSENT",)),
             ("adv12_production", ("ABSENT",)),

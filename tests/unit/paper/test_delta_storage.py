@@ -324,12 +324,13 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
     audit: list[Statement] = [
         *sync,  # job 1, the venue's read
         ("publish", anchor, (old,), 1),
-        *sync,  # job 2, the commit
+        ("publish", anchor, (old,), 1),  # job 2: off-loop transition normalization
+        *sync,  # job 3, the commit
         ("", tip, (), 1),
         ("", insert, (), -1),
         ("authored", one_row, (new,), 1),
         ("publish", anchor, (new,), 1),
-        ("", cached, (old,), 1),  # job 3, the install read: the replay of the new row
+        ("", cached, (old,), 1),  # job 4, the install read: the replay of the new row
         ("", after, (old, batch), 1),
         ("", after, (new, batch), 0),
         ("", event, (new,), 1),  # its outbox event's binding to that row
@@ -340,10 +341,12 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
     ]
     assert readers == 0
     prefix = [s for s in statements if s[0]]
-    assert work.prefix_calls == {"authored": 1, "publish": 3}
+    assert work.prefix_calls == {"authored": 1, "publish": 4}
     if native_prefix:
         assert work.verified == [("authored", new), ("replay", new)]
         assert prefix == [
+            ("publish", version, (), 1),
+            ("publish", anchor, (new - 1,), 1),
             ("publish", version, (), 1),
             ("publish", anchor, (new - 1,), 1),
             ("authored", version, (), 1),

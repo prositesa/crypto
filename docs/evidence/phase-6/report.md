@@ -1,3 +1,5 @@
+Current 2026-11-26: the carrier adopts H3 tested CODEe9f4 over b346/A9 GREEN1439. Original nativeB346 installed-role passed18 with namespacegone/ownedfrozenremoved, archive8d738b23/19CRC; IMAGE/init/slot flags remain false. Native942c Core-Hub-Portal/restart/SSE/24h evidence and saved host replay88e93 are retained; originalD134receipt3 remains FAILED and its2b9 custody is released9eb2/3d5c. H3 B1 GREEN173/1dc63 is separate from retainedA947 A8 RED2+1438, not a union qualification; actualH3 native remains UNRUN and bounded Gate/SI9 adoption is temporarily exclusive to P5 viae457. P6-02 PR203/206 source reconciliation is closed by e5c31. Build174 inputs stay2d850; changed Gate348 belongs to current source context. Next original metadata/adv12/default-image acceptance requires the actual current context. Whole P5/default/PAPER durable-restart, QA/mutations/exits17, final train/review/merge/deploy/startup remain OPEN. All lower dated entries preserve their original history.
+
 Current 2026-11-26: native942c Core→Hub→Portal subject completed successfully on the dedicated test target: actual all-table/selected reads, Portal restarts2, Hub restart1, revocation survived restart, real5s/1s DefaultCA/watch/cancel, role/FD retirement, DATA restoration and original namespace removal. Original Gate/wrapper exit1 is retained: Windows host metadata analysis raised os.WIFSIGNALED AttributeError AFTER native success. The portable host consumer SOURCE2d578/CODE5134 now validates the unchanged saved report/full result with original942c context and empty findings (HOST_REPLAY88e93); Linux ownchild/status matrix1PASS/.32s/a1adc872 preserves exact Linux C-int semantics. This is reuse of native942c, not a fresh native/current-head or whole-phase qualification. Native archive65f9d46d/16CRC+allbytes and originalwrapper1 remain immutable; official owned frozen cleanupadf009 completed. Carrier adoption includes only the two host/test paths and documentation, with unchanged348/174 BUILD2d850 inputs. Current affected qualification is pending; HYG4bc01 is still separate and the complete P5-owned lifecycle.read_queries producer bundle is requested for the held fifth consumer. Whole P5/default/PAPER durable/restart, current wholeQA/mutations/applicable exits/projects/finaltrain/review/merge/officialdeploy/startup/memory remain OPEN. No provider sign-in/capture/account probe P6 gate, calendar soak/p99 or additional P6 name approval is introduced.
 
 All lower dated entries retain their original source and outcome history; superseded next-step descriptions are not the current execution state.
@@ -172,17 +174,17 @@ The retained effective audit is `.cache/p6-full-closure/canary-schedule-20261113
 
 | Exit | Requirement | Current disposition |
 |---|---|---|
-| P6-01 | ط·آ§ط¸â€‍ط·آ§ط·آ¹ط·ع¾ط¸â€¦ط·آ§ط·آ¯ ط·آ¹ط¸â€‍ط¸â€° ط¸â€¦ط·آ³ط·آ§ط·آ± Phase5 ط·آ§ط¸â€‍ط¸ئ’ط·آ§ط¸â€¦ط¸â€‍ ط¸ث†ط·آ§ط¸â€‍ط·ع¾ط·آ´ط·ط›ط¸ظ¹ط¸â€‍ ط·آ§ط¸â€‍ط·آ§ط¸ظ¾ط·ع¾ط·آ±ط·آ§ط·آ¶ط¸ظ¹ | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-02 | ط·آ§ط¸â€‍ط¸â€¦ط·ع¾ط·آ·ط¸â€‍ط·آ¨ ط·آ§ط¸â€‍ط·آ¹ط·آ§ط¸â€¦203 ط¸ث†ط·ع¾ط¸â€¦ط¸ئ’ط¸ظ¹ط¸â€  ط·آ­ط·آ§ط¸ث†ط¸ظ¹ط·آ§ط·ع¾ ط·آ§ط¸â€‍ط·آ§ط·آ®ط·ع¾ط·آ¨ط·آ§ط·آ±206 | Delivered PR203/206 merge prerequisites; retained acceptance reused, final-source reconciliation pending. |
-| P6-03 | Core/Market SchemaFact ط·آ§ط¸â€‍ط·آ£ط·آµط¸â€‍ط¸ظ¹ ط¸ث†ط·آ±ط·آ¨ط·آ· retained startup | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-04 | ط·آ¨ط¸ث†ط·آ§ط·آ¨ط·آ© ط¸â€¦ط·آ¨ط¸ئ’ط·آ±ط·آ© ط·آ­ط¸â€ڑط¸ظ¹ط¸â€ڑط¸ظ¹ط·آ©: HTTP/HTTPSط·إ’ pairingط·إ’ CSRF/revokeط·إ’ health/private reads | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-05 | market SSE +ط¸ث†ط·آ§ط·آ¬ط¸â€،ط·آ© Trade READ-ONLY ط¸ث†ط·آ¨ط¸ظ¹ط·آ§ط¸â€ ط·آ§ط·ع¾24h | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-06 | ط·آ¢ط¸â€‍ط¸ظ¹ط·آ§ط·ع¾ ط·آ§ط¸â€‍ط¸â€¦ط·آ²ط¸ث†ط¸â€کط·آ¯: HUMAN TESTط·إ’ automatic canary/debtط·إ’ current STATUS/private projection | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-01 | الاعتماد على مسار Phase5 الكامل والتشغيل الافتراضي | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-02 | المتطلب العام203 وتمكين حاويات الاختبار206 | SOURCE RECONCILIATION CLOSED: delivered PR203/206 ancestors verified at d134/e5c31 and inherited unchanged; whole phase remains OPEN. |
+| P6-03 | Core/Market SchemaFact الأصلي وربط retained startup | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-04 | بوابة مبكرة حقيقية: HTTP/HTTPS، pairing، CSRF/revoke، health/private reads | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-05 | market SSE +واجهة Trade READ-ONLY وبيانات24h | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-06 | آليات المزوّد: HUMAN TEST، automatic canary/debt، current STATUS/private projection | OPEN; retained bounded evidence is not whole-phase acceptance. |
 | P6-07 | VERSION/cohort/schema compatibility +native release observation | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-08 | Root/Core/SafeBox native rolesط·إ’ ط·آ§ط¸â€‍ط·آµط¸ث†ط·آ±ط·آ© ط¸ث†ط·آ§ط¸â€‍ط·ع¾ط·آ±ط¸ئ’ط¸ظ¹ط·آ¨ ط¸ث†ط·آ§ط¸â€‍ط·آ¥ط·آµط·آ¯ط·آ§ط·آ± | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-09 | ط·آ¥ط·آ¶ط·آ§ط¸ظ¾ط·آ§ط·ع¾ GitHub ط·آ§ط¸â€‍ط¸â€¦ط·آ®ط·ع¾ط·آ§ط·آ±ط·آ© ط¸ث†ط·آ§ط¸â€‍ط·آ§ط·آ³ط·ع¾ط¸ظ¾ط·آ§ط·آ¯ط·آ© ط·آ§ط¸â€‍ط¸â€¦ط·آ·ط¸â€‍ط¸ث†ط·آ¨ط·آ© ط¸â€¦ط¸â€ ط¸â€،ط·آ§ | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-10 | ط·آ§ط¸â€‍ط¸â€ ط·آ§ط¸â€ڑط¸â€‍ ط·آ§ط¸â€‍ط¸â€ ط¸â€،ط·آ§ط·آ¦ط¸ظ¹ ط¸ث†ط·آ§ط¸â€‍ط¸â€ڑط·آ¨ط¸ث†ط¸â€‍ ط·آ§ط¸â€‍ط¸â€¦ط·آ³ط·ع¾ط¸â€ڑط¸â€‍ ط·آ§ط¸â€‍ط¸â€¦ط·ع¾ط¸ئ’ط·آ§ط¸â€¦ط¸â€‍ | OPEN; retained bounded evidence is not whole-phase acceptance. |
-| P6-11 | ط¸â€ ط·آ´ط·آ±/ط·ع¾ط·آ´ط·ط›ط¸ظ¹ط¸â€‍ ط·آ§ط¸â€‍ط¸â€ ط·آ³ط·آ®ط·آ© ط·آ§ط¸â€‍ط¸â€¦ط·آ¹ط·ع¾ط¸â€¦ط·آ¯ط·آ© ط¸ث†ط·ع¾ط¸ث†ط·آ«ط¸ظ¹ط¸â€ڑط¸â€،ط·آ§ ط¸ث†ط¸â€¦ط·آ²ط·آ§ط¸â€¦ط¸â€ ط·ع¾ط¸â€،ط·آ§ | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-08 | Root/Core/SafeBox native roles، الصورة والتركيب والإصدار | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-09 | إضافات GitHub المختارة والاستفادة المطلوبة منها | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-10 | الناقل النهائي والقبول المستقل المتكامل | OPEN; retained bounded evidence is not whole-phase acceptance. |
+| P6-11 | نشر/تشغيل النسخة المعتمدة وتوثيقها ومزامنتها | OPEN; retained bounded evidence is not whole-phase acceptance. |
 
 ## Current STATUS and canary recovery
 

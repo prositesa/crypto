@@ -166,10 +166,10 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
     [
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
+        "/static/app.0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2.json",
+        "/static/PROVENANCE.57f2e138410782d4172052bc555ced56f318da36950a1bcbc9ff1576c26f0e3a.json",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "HEAD"])

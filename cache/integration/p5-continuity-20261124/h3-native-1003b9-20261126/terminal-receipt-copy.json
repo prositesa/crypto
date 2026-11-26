@@ -1,0 +1,43 @@
+{
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-H3-GATE-1003B9-NATIVE",
+  "label": "DIAG-P5-H3-GATE-1003B9-NATIVE",
+  "command": [
+    "scripts/linux_gate.py",
+    "router-pytest",
+    "--target",
+    "test3",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P5-H3-GATE-1003B9-NATIVE",
+    "--root-control",
+    "sbox-installed-gate-read"
+  ],
+  "before": {
+    "utc": "2026-11-26T09:15:52Z",
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+  },
+  "after": {
+    "utc": "2026-11-26T09:17:55Z",
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+    "GREEN DIAG-P5-H3-GATE-1003B9-NATIVE: sbox-installed-gate-read component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-GATE-1003B9-NATIVE\\run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 151356
+}

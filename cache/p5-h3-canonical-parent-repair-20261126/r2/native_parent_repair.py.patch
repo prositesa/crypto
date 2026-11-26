@@ -1,0 +1,162 @@
+--- before/native_parent_repair.py
++++ native_parent_repair.py
+@@ -1,4 +1,3 @@
+-# ruff: noqa: INP001, T201 -- Standalone Root-only metadata CLI with structured stdout.
+ """Prospective test3 metadata operation; author never executes this native program."""
+ 
+ from __future__ import annotations
+@@ -379,6 +378,10 @@
+ PROC_GROUP_FIELDS = 4
+ BAD_MODE = 0o777
+ IMAGE_MODE = 0o755
++EXPECTED_BAD_PARENTS = {
++    "/usr": {"dev": 21, "ino": 1705640, "from_mode": "0777", "to_mode": "0755"},
++    "/usr/local": {"dev": 21, "ino": 1705641, "from_mode": "0777", "to_mode": "0755"},
++}
+ ARGC = 3
+ FIELDS = (
+     "st_dev",
+@@ -459,7 +462,7 @@
+     return absent
+ 
+ 
+-def run(phase: str, ack: str) -> dict[str, Any]:  # noqa: PLR0915 -- One held-flock/FD/fchmod/retirement lifetime.
++def run(phase: str, ack: str) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One original lease/FD/two-parent effect/retirement lifetime.
+     needed(phase in {"observe", "restore"}, "PHASE")
+     needed(
+         (phase == "observe" and ack == "-")
+@@ -556,14 +559,22 @@
+         opened("/usr/local/lib", local, "lib")
+         opened("/opt", root, "opt")
+         opened("/run", root, "run")
+-        for path in PARENTS[1:]:
++        for path in PARENTS:
+             info = os.fstat(entries[path][0])
+             needed((info.st_uid, info.st_gid) == (0, 0), "FOREIGN_PARENT_OWNER:" + path)
+-            allowed = {IMAGE_MODE, BAD_MODE} if path == "/usr" else {IMAGE_MODE}
++            allowed = {IMAGE_MODE, BAD_MODE} if path in EXPECTED_BAD_PARENTS else {IMAGE_MODE}
+             needed(stat.S_IMODE(info.st_mode) in allowed, "UNPROVED_PARENT_MODE:" + path)
+-        needed(
+-            (os.fstat(usr).st_dev, os.fstat(usr).st_ino) == (21, 1705640), "MEASURED_USR_REPLACED"
+-        )
++        for path, expected in EXPECTED_BAD_PARENTS.items():
++            info = os.fstat(entries[path][0])
++            needed(
++                (info.st_dev, info.st_ino) == (expected["dev"], expected["ino"]),
++                "MEASURED_PARENT_REPLACED:" + path,
++            )
++        observed_bad = {
++            path: expected
++            for path, expected in EXPECTED_BAD_PARENTS.items()
++            if stat.S_IMODE(entries[path][3]["st_mode"]) == BAD_MODE
++        }
+         recheck()
+         parent_state = {
+             "lease_metadata": entries["lock"][3],
+@@ -576,6 +587,8 @@
+             "image_sha256": IMAGE_SHA256,
+             "image_proof_sha256": IMAGE_PROOF_SHA256,
+             "parents": {path: entries[path][3] for path in PARENTS},
++            "approved_measured_bad_set": EXPECTED_BAD_PARENTS,
++            "expected_bad_set": observed_bad,
+         }
+         state_digest = hashlib.sha256(canonical(parent_state)).hexdigest()
+         absent = namespace_absent(timer)
+@@ -595,7 +608,12 @@
+         if phase == "restore":
+             needed(state_digest == ack, "ROOT_ACK_STATE_CHANGED")
+             needed(absent, "ORIGINAL_NAMESPACE_NOT_RETIRED")
+-            needed(stat.S_IMODE(os.fstat(usr).st_mode) == BAD_MODE, "ONLY_MEASURED_BAD_USR")
++            needed(bool(observed_bad), "NO_CURRENT_MEASURED_BAD_PARENT")
++            for path in observed_bad:
++                needed(
++                    stat.S_IMODE(os.fstat(entries[path][0]).st_mode) == BAD_MODE,
++                    "ONLY_MEASURED_BAD_PARENT:" + path,
++                )
+             record = json.loads(lock_bytes or b"{}")
+             needed(type(record) is dict, "LEASE_RECORD_DATA")
+             if record:
+@@ -611,40 +629,49 @@
+             needed(namespace_absent(timer), "ORIGINAL_NAMESPACE_REAPPEARED")
+             recheck()
+             _role_active(timer)
+-            before = entries["/usr"][3]
+-            before_atime = os.fstat(usr).st_atime_ns
+-            os.fchmod(usr, IMAGE_MODE)
+-            result["effects"].append(
+-                {
+-                    "path": "/usr",
+-                    "dev": 21,
+-                    "ino": 1705640,
+-                    "from_mode": "0777",
+-                    "to_mode": "0755",
+-                    "fchmod_completed": True,
+-                    "fsync_completed": False,
+-                }
+-            )
+-            print(
+-                "CANONICAL-PARENT-EFFECT " + canonical(result["effects"][-1]).decode("ascii"),
+-                flush=True,
+-            )
+-            _role_active(timer)
+-            os.fsync(usr)
+-            result["effects"][-1]["fsync_completed"] = True
+-            after = metadata(os.fstat(usr))
+-            needed(stat.S_IMODE(after["st_mode"]) == IMAGE_MODE, "RESTORED_MODE")
+-            needed(
+-                all(
+-                    after[key] == value
+-                    for key, value in before.items()
+-                    if key not in {"st_mode", "st_ctime_ns"}
+-                ),
+-                "NONMODE_ATTRIBUTE_CHANGED",
+-            )
+-            needed(os.fstat(usr).st_atime_ns == before_atime, "PARENT_ATIME_CHANGED")
+-            entries["/usr"] = (usr, root, "usr", after)
+-            recheck()
++            for path, expected in observed_bad.items():
++                _role_active(timer)
++                recheck()
++                fd, parent_fd, basename, before = entries[path]
++                info = os.fstat(fd)
++                needed(
++                    (info.st_dev, info.st_ino, info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
++                    == (expected["dev"], expected["ino"], 0, 0, BAD_MODE),
++                    "FRESH_MEASURED_BAD_PARENT:" + path,
++                )
++                before_atime = info.st_atime_ns
++                os.fchmod(fd, IMAGE_MODE)
++                result["effects"].append(
++                    {
++                        "path": path,
++                        "dev": expected["dev"],
++                        "ino": expected["ino"],
++                        "from_mode": "0777",
++                        "to_mode": "0755",
++                        "fchmod_completed": True,
++                        "fsync_completed": False,
++                    }
++                )
++                print(
++                    "CANONICAL-PARENT-EFFECT " + canonical(result["effects"][-1]).decode("ascii"),
++                    flush=True,
++                )
++                _role_active(timer)
++                os.fsync(fd)
++                result["effects"][-1]["fsync_completed"] = True
++                after = metadata(os.fstat(fd))
++                needed(stat.S_IMODE(after["st_mode"]) == IMAGE_MODE, "RESTORED_MODE:" + path)
++                needed(
++                    all(
++                        after[key] == value
++                        for key, value in before.items()
++                        if key not in {"st_mode", "st_ctime_ns"}
++                    ),
++                    "NONMODE_ATTRIBUTE_CHANGED:" + path,
++                )
++                needed(os.fstat(fd).st_atime_ns == before_atime, "PARENT_ATIME_CHANGED:" + path)
++                entries[path] = (fd, parent_fd, basename, after)
++                recheck()
+             witness(timer)
+             owner_absent(timer)
+             needed(namespace_absent(timer), "POST_NAMESPACE_REAPPEARED")

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-VERIFY-COST-1003-X86-20261126",
+ "label": "DIAG-P5-VERIFY-COST-1003-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-VERIFY-COST-1003-X86-20261126",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T09:14:19Z",
+  "head": "3a73d83eb33c0bf6830bd80622b8609e143e8c44",
+  "tree": "4e1d492ba4d314138642ead0a8a8bb9ba03d8e62",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "4dbe4cd6ad79e1fdab97aa5e030115bcc9d516e43215bbe0ae51178eef63df1a"
+ },
+ "after": {
+  "utc": "2026-11-26T09:16:21Z",
+  "head": "3a73d83eb33c0bf6830bd80622b8609e143e8c44",
+  "tree": "4e1d492ba4d314138642ead0a8a8bb9ba03d8e62",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "4dbe4cd6ad79e1fdab97aa5e030115bcc9d516e43215bbe0ae51178eef63df1a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-VERIFY-COST-1003-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 772616
+}

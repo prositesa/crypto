@@ -1,0 +1,48 @@
+{
+  "decision": "P5-RESTORE-MEASURED-IMAGE-PARENT-MODES-20261126",
+  "authority": "Root delegated test-container repair",
+  "observed_state": "be722ca49d40472f24f611f4083e951e9f9e91d9890caa4323ed3c9fe1000cad",
+  "ack": {
+    "format": "p5.canonical-image-parent-root-ack.v1",
+    "action": "fchmod-only-TWO-measured-parents-/usr-and-/usr/local-0777-to-image-0755",
+    "approved_measured_bad_set": {
+      "/usr": {
+        "dev": 21,
+        "ino": 1705640,
+        "from_mode": "0777",
+        "to_mode": "0755"
+      },
+      "/usr/local": {
+        "dev": 21,
+        "ino": 1705641,
+        "from_mode": "0777",
+        "to_mode": "0755"
+      }
+    },
+    "expected_bad_set": {
+      "/usr": {
+        "dev": 21,
+        "from_mode": "0777",
+        "ino": 1705640,
+        "to_mode": "0755"
+      },
+      "/usr/local": {
+        "dev": 21,
+        "from_mode": "0777",
+        "ino": 1705641,
+        "to_mode": "0755"
+      }
+    },
+    "target": "test3",
+    "run": "DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640",
+    "observation_sha256": "10aa70d3ba7137358aa290a5d1b22fb8bf5021bd1e51d40994e61e409eb3ca43",
+    "parent_state_sha256": "be722ca49d40472f24f611f4083e951e9f9e91d9890caa4323ed3c9fe1000cad",
+    "image_sha256": "bd45de8ef26c94aa18c7ab685bcf4187323a955d4b14b58479bfb1d0937f5f6b",
+    "image_proof_sha256": "c07109d8553ce8a24a722594ffff809490ff9b85bb22b0eab32f3641f8ae3d92",
+    "native_case_accepted": false,
+    "phase_accepted": false
+  },
+  "scope": "Only actual inode21/1705640 and21/1705641 Root0777\u2192image0755; preserve other metadata and original guard; no RouterOS/production effect",
+  "source_sha256": "4a2cb2eeb3b925f7371d6f1cb207e0db367603b7afb14337ff239fe04b5f04f7",
+  "native_sha256": "a6e81f706cc68bccf560216ccc6ed2973396ad47a483d5730e55256893fc12e1"
+}

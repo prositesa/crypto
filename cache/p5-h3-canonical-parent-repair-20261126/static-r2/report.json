@@ -1,0 +1,33 @@
+{
+  "source_only": true,
+  "target_operations_executed": false,
+  "files": [
+    {
+      "path": "canonical_parent_repair.py",
+      "ast": true,
+      "format_exit": 0,
+      "ruff_exit": 0,
+      "sha256": "1abf19278d9986576caa7e5a5328ca872c718f006b5ec44be9d4a8810980a9b7"
+    },
+    {
+      "path": "native_parent_repair.py",
+      "ast": true,
+      "format_exit": 0,
+      "ruff_exit": 1,
+      "sha256": "e7790a470701df9cf687759b101a76ff5fe77a81038eaa86a591839d51f0a809"
+    }
+  ],
+  "mypy_exit": 1,
+  "mypy_args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--no-incremental",
+    "--cache-dir",
+    "nul",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-canonical-parent-repair-20261126\\canonical_parent_repair.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-canonical-parent-repair-20261126\\native_parent_repair.py"
+  ]
+}

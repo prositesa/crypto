@@ -1,0 +1,45 @@
+self-assigning-variable: Self-assignment of variable `BAD_MODE`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:380:1
+    |
+378 | RECORD_LIMIT = 4096
+379 | PROC_GROUP_FIELDS = 4
+380 | BAD_MODE = BAD_MODE
+    | ^^^^^^^^
+381 | IMAGE_MODE = IMAGE_MODE
+382 | ARGC = 3
+    |
+
+undefined-name: Undefined name `BAD_MODE`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:380:12
+    |
+378 | RECORD_LIMIT = 4096
+379 | PROC_GROUP_FIELDS = 4
+380 | BAD_MODE = BAD_MODE
+    |            ^^^^^^^^
+381 | IMAGE_MODE = IMAGE_MODE
+382 | ARGC = 3
+    |
+
+self-assigning-variable: Self-assignment of variable `IMAGE_MODE`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:381:1
+    |
+379 | PROC_GROUP_FIELDS = 4
+380 | BAD_MODE = BAD_MODE
+381 | IMAGE_MODE = IMAGE_MODE
+    | ^^^^^^^^^^
+382 | ARGC = 3
+383 | FIELDS = (
+    |
+
+undefined-name: Undefined name `IMAGE_MODE`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:381:14
+    |
+379 | PROC_GROUP_FIELDS = 4
+380 | BAD_MODE = BAD_MODE
+381 | IMAGE_MODE = IMAGE_MODE
+    |              ^^^^^^^^^^
+382 | ARGC = 3
+383 | FIELDS = (
+    |
+
+Found 4 errors.

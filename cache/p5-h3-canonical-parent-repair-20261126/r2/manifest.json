@@ -1,0 +1,70 @@
+{
+  "status": "FROZEN_R2_SOURCE_ONLY_EXACT_TWO_PARENT_METADATA_REPAIR",
+  "files": {
+    "canonical_parent_repair.py": "4a2cb2eeb3b925f7371d6f1cb207e0db367603b7afb14337ff239fe04b5f04f7",
+    "native_parent_repair.py": "a6e81f706cc68bccf560216ccc6ed2973396ad47a483d5730e55256893fc12e1"
+  },
+  "before_sha256": {
+    "canonical_parent_repair.py": "1abf19278d9986576caa7e5a5328ca872c718f006b5ec44be9d4a8810980a9b7",
+    "native_parent_repair.py": "43b658fd6d19c582496e47a28f7cbfc48272844830b717a710b68e500139c010"
+  },
+  "actual_first_refusal_facts": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-canonical-parent-repair-20261126\\actual-observe\\actual-refusal-facts.json",
+    "sha256": "717a7735e367d445572d2add1b226b1e03dd3de50b48b0ab922b8cd4bee41dd9",
+    "original_effects": []
+  },
+  "closed_bad_map": {
+    "/usr": {
+      "dev": 21,
+      "ino": 1705640,
+      "from_mode": "0777",
+      "to_mode": "0755"
+    },
+    "/usr/local": {
+      "dev": 21,
+      "ino": 1705641,
+      "from_mode": "0777",
+      "to_mode": "0755"
+    }
+  },
+  "unchanged_original_helpers": {
+    "count": 17,
+    "embedded_bytes_sha256": "4fa09343b12a6d03610231959b677f53e25082aeb0b301c89187679e6b6626be",
+    "all_other_native_helpers_AST_held": true,
+    "original_role_parent_guard": "UNCHANGED"
+  },
+  "root_ack": {
+    "action": "fchmod-only-TWO-measured-parents-/usr-and-/usr/local-0777-to-image-0755",
+    "approved_measured_bad_set": "Fixed BOTH paths/dev/inode/from0777/to0755",
+    "expected_bad_set": "Only currently777 members of that exact approved map from a fresh actual observation; initial measured state hasTWO. New exact Root ACK required after any partial effect; no blind retry."
+  },
+  "effects": "One callsite iterates only fresh observed_bad from fixed map; fresh held FD/named full metadata recheck, exact inode/uid0/gid0/mode777 before each fchmod0755+same FD fsync. Every captured nonmode attribute except unavoidable kernel ctime and separatelychecked atime held. No chown/utime/new paths/recursive chmod/rebuild/guard edit.",
+  "partial": "Each fchmod return recorded and flushed before later deadline/fsync/postcondition; false fsync status or first completed effect survives refusal. No rollback/fake completion. Known snapshot metadata is not claimed a new read after a deadline refusal.",
+  "postcondition": "Only after all actual effects complete: original unchanged _role_parent on /usr/local/lib,/opt,/run, current boot/ns/lease/deadowner/namespaceabsence/rechecks; all original6 paths must be0755.",
+  "deadlines": "Original latched _timer(2) exactly once and unchanged original120s transport; no extension or renewal.",
+  "budget": {
+    "status": "GENERATED_LOCALLY_NOT_INVOKED",
+    "target": "test3",
+    "native_source_bytes": 34207,
+    "native_source_sha256": "a6e81f706cc68bccf560216ccc6ed2973396ad47a483d5730e55256893fc12e1",
+    "observe_remote_command_utf8_bytes": 13615,
+    "observe_windows_argv_utf16_units_including_nul": 13891,
+    "prospective_restore_argv_units_for_actual64hex_ack": 13954,
+    "windows_command_limit": 32767,
+    "native_timer_seconds": 2,
+    "native_timer_contract": "original _timer armed once; original _role_active throughout; no renewal",
+    "transport_timeout_seconds": 120,
+    "original_transport_timeout_unchanged": true,
+    "target_operations_executed": false
+  },
+  "statics": {
+    "AST": "PASS2",
+    "Ruff": "PASS2",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-canonical-parent-repair-20261126\\r2\\source-check.json",
+    "global_Mypy": "Not run per task; no internal-error chase."
+  },
+  "native_target_calls": 0,
+  "tracked_files_changed": 0,
+  "old_leaf_and_refusal_untouched": true,
+  "limits": "Root alone invokes first fresh observe and writes exact ACK before any restore. Environment metadata repair only, no historical drift-cause/casepass/CP4/phase claim."
+}

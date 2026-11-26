@@ -1,0 +1,40 @@
+{
+  "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-A",
+  "head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T08:25:37.146887+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 455292,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 59.6,
+      "tail": "{\"files\": 2734, \"directories\": 206, \"skipped\": 0}",
+      "files": 2734,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.0,
+      "tail": ""
+    },
+    "pytest-A": {
+      "exit": 0,
+      "seconds": 1660.4,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 546
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

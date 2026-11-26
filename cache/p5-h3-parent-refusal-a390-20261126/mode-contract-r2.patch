@@ -1,0 +1,93 @@
+--- refused-source-1e52.py
++++ admin_source_only_mode_contract_r2.py
+@@ -21,10 +21,11 @@
+ from typing import Any
+ 
+ SHA_HEX_SIZE = 64
++EXTRACT_ARGUMENTS = 5
+ OUT = Path(__file__).resolve().parent
+ FROZEN = Path("C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/DIAG-P5-H3-GATE-A39083-NATIVE")
+ RUN = "DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640"
+-EVIDENCE = OUT / "admin-source-only"
++EVIDENCE = OUT / "admin-source-only-mode-contract-r2"
+ 
+ NATIVE = r"""
+ import fcntl, hashlib, importlib.util, json, os, select, stat, sys, time, re
+@@ -53,6 +54,7 @@
+ }
+ PACK = "cf968018abfd1d17bf36303246b9b55ecb362577f33778d2faaae52b9353f744"
+ PAYLOAD = "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4"
++EXTRACT_MODES = __EXTRACT_MODES__
+ __ORIGINAL_HELPERS__
+ phase, acked, program, view = sys.argv[1:]
+ 
+@@ -230,6 +232,7 @@
+     expected_files = top - {"source", "payload"}
+     expected_directories = {"source", "payload"}
+     sizes = {}
++    expected_modes = {}
+     if binding is not None:
+         require(
+             binding["pack_sha256"] == PACK
+@@ -249,6 +252,7 @@
+                 relative = prefix + "/" + name
+                 expected_files.add(relative)
+                 sizes[relative] = row["size"]
++                expected_modes[relative] = EXTRACT_MODES[prefix]
+                 above = relative.rpartition("/")[0]
+                 while above:
+                     expected_directories.add(above)
+@@ -273,10 +277,26 @@
+         else:
+             require(stat.S_ISREG(values[2]) and values[5] == 1, "SOURCE_FILE")
+             if name in sizes:
+-                require(
+-                    values[6] == sizes[name] and stat.S_IMODE(values[2]) == 0o444,
+-                    "BOUND_SOURCE_SIZE_MODE",
++                matches = (
++                    values[6] == sizes[name] and stat.S_IMODE(values[2]) == expected_modes[name]
+                 )
++                if not matches:
++                    # One existing-row metadata observation, then original refusal.
++                    # No extra read, contents, clock, source/path value or retry.
++                    print(
++                        "A390-ADMIN-BOUND-ROW-REFUSAL "
++                        + canonical(
++                            {
++                                "relative_path": name,
++                                "actual_mode": oct(stat.S_IMODE(values[2])),
++                                "actual_size": values[6],
++                                "expected_mode": oct(expected_modes[name]),
++                                "expected_size": sizes[name],
++                            }
++                        ).decode("ascii"),
++                        flush=True,
++                    )
++                require(matches, "BOUND_SOURCE_SIZE_MODE")
+     if "uncertainty.json" not in names:
+         require(view == "remaining" and not entries, "MARKER_LAST_RESIDUE")
+     active()
+@@ -531,7 +551,22 @@
+     helpers.append(ast.unparse(native_reader))
+     for name in ["_role_file_bytes", "_role_close", "_role_active", "_role_uid_preabsence"]:
+         helpers.append(segment(ctl_raw, name).replace("_OwnedPrefix.identity_of", "identity"))
+-    return NATIVE.replace("__ORIGINAL_HELPERS__", "\n\n".join(helpers))
++    modes = {}
++    for node in ast.walk(ast.parse(gate._ROOT_ROLE_START)):  # noqa: SLF001 -- The original admitted extractor's two actual mode arguments.
++        if (
++            isinstance(node, ast.Call)
++            and isinstance(node.func, ast.Name)
++            and node.func.id == "unpack"
++            and len(node.args) == EXTRACT_ARGUMENTS
++        ):
++            target = ast.literal_eval(node.args[1])
++            if target in {"source", "payload"}:
++                modes[target] = ast.literal_eval(node.args[4])
++    if set(modes) != {"source", "payload"}:
++        raise ValueError("ORIGINAL_EXTRACT_MODE_CONTRACT_REQUIRED")
++    return NATIVE.replace("__EXTRACT_MODES__", repr(modes)).replace(
++        "__ORIGINAL_HELPERS__", "\n\n".join(helpers)
++    )
+ 
+ 
+ def load_gate() -> ModuleType:

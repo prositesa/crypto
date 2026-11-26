@@ -1,0 +1,34 @@
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `INP001`, `T201`)
+ --> scripts\native_parent_repair.py:1:1
+  |
+1 | # ruff: noqa: INP001, T201 -- Standalone Root-only metadata CLI with structured stdout.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | """Prospective test3 metadata operation; author never executes this native program."""
+  |
+help: Remove unused `noqa` directive
+  |
+  - # ruff: noqa: INP001, T201 -- Standalone Root-only metadata CLI with structured stdout.
+1 +
+2 | """Prospective test3 metadata operation; author never executes this native program."""
+  |
+
+complex-structure: `run` is too complex (15 > 12)
+   --> scripts\native_parent_repair.py:466:5
+    |
+466 | def run(phase: str, ack: str) -> dict[str, Any]:  # noqa: PLR0915 -- One held-flock/FD/fchmod/retirement lifetime.
+    |     ^^^
+467 |     needed(phase in {"observe", "restore"}, "PHASE")
+468 |     needed(
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> scripts\native_parent_repair.py:466:5
+    |
+466 | def run(phase: str, ack: str) -> dict[str, Any]:  # noqa: PLR0915 -- One held-flock/FD/fchmod/retirement lifetime.
+    |     ^^^
+467 |     needed(phase in {"observe", "restore"}, "PHASE")
+468 |     needed(
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

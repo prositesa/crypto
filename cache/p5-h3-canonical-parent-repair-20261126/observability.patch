@@ -1,0 +1,12 @@
+--- a/native_parent_repair.py
++++ b/native_parent_repair.py
+@@ -669,6 +669,9 @@
+                     "phase": phase,
+                     "exception_type": type(error).__name__,
+                     "effects": result.get("effects", []),
++                    "observed_parents": {
++                        path: entries[path][3] for path in PARENTS if path in entries
++                    },
+                     "native_case_accepted": False,
+                     "phase_accepted": False,
+                 }

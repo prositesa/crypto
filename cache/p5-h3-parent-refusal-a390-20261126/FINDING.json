@@ -1,0 +1,52 @@
+{
+  "state": "MEASURED_FIRST_REFUSAL_SOURCE0_ROOT_READONLY_RECIPE_READY_NO_GUESSED_REPAIR",
+  "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "actual_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-H3-GATE-A39083-NATIVE.zip",
+  "archive_sha256": "93e156bcb8388df019fd93cd5d8df6079b644b33c6b5d41fda524d2612f41aab",
+  "archive_members": 5,
+  "original_exit": 3,
+  "source_sha256": {
+    "scripts/linux_gate.py": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+    "scripts/linux_si9_root_control.py": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066"
+  },
+  "creation": {
+    "dev": 21,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 27792726,
+    "run": "DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640"
+  },
+  "measured_first_failure": {
+    "path": "scripts/linux_si9_root_control.py::_role_parent",
+    "predicate": "meta.st_mode & 0o022 == 0",
+    "requested_parent": "UNRECORDED",
+    "actual_ancestor_mode_uid_gid": "UNRECORDED"
+  },
+  "source_proof": {
+    "constructor_stage": "_RolePrefixes first parent/preabsence loop, before _OwnedPrefix objects/create and all DATA/child/listener calls",
+    "effect_limits": "Source path proves original case did not enter Gate/DATA/child producer; current owner/marker/namespace/global OS facts remain UNKNOWN until original guarded read. No cleanup inferred from control flow."
+  },
+  "cleanup_contract": {
+    "original_api": "scripts.linux_gate.root_role_clean_command(run, dev, ino, actual_census_sha256)",
+    "requirements": "Original boot/PID/namespace owner physically retired; uncertainty marker absent; exact existing canonical namespace-census matching SHA and full native census; original2s timer and all root/inode/FD checks.",
+    "known_limitation": "Original case exception skips success-only census creation. Original _root_role_namespace_census refuses uncertainty; _root_role_initial_owner binds current PID and is not a post-mortem parser. Do not clear marker/create a fake success census/retry zero SHA."
+  },
+  "recipe": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-parent-refusal-a390-20261126\\read_owned_facts.py",
+    "sha256": "a85dc8539a6703df6fac467daf28e5ff84ca4707fff856697a9f4541c6b06768",
+    "Root_command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-parent-refusal-a390-20261126\\read_owned_facts.py"
+    ],
+    "fixed_native_sha256": "6a216965f5fd9b0a419ef3a69569ebd6a5d4cda430ff435c22030e68550f1ad6",
+    "host_AST": "PASS",
+    "native_literal_AST": "PASS",
+    "no_target_execution_by_author": true,
+    "actual_native_effects": "Read-only original parent guard/Scope/public-owner reads and native pidfd metadata; original2s timer, explicit test3 and creation21/27792726. No signals/permission/source/census/marker/file mutation."
+  },
+  "remaining": "Root measures current actual missing owner/namespace/parent facts through this recipe before any repair or recovery decision. Actual first unsafe-parent cause and safe cleanup not yet established. Frozen source untouched.",
+  "tracked_source_edits": 0,
+  "runtime_tests_gates_SSH_sync": "NONE_BY_AUTHOR"
+}

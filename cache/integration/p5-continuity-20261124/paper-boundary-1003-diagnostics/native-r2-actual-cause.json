@@ -1,0 +1,109 @@
+{
+  "first_guard_failure": [
+    {
+      "exception_type": "InvalidCommit",
+      "frames": [
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "captured_guard",
+          "line": 119
+        },
+        {
+          "file": "guard.py",
+          "function": "_run",
+          "line": 323
+        },
+        {
+          "file": "protection.py",
+          "function": "protect",
+          "line": 740
+        },
+        {
+          "file": "protection.py",
+          "function": "_protect",
+          "line": 761
+        },
+        {
+          "file": "protection.py",
+          "function": "_place_stop",
+          "line": 805
+        },
+        {
+          "file": "protection.py",
+          "function": "_place_stop_once",
+          "line": 880
+        },
+        {
+          "file": "protection.py",
+          "function": "_stop_report",
+          "line": 915
+        },
+        {
+          "file": "protection.py",
+          "function": "_algo_result",
+          "line": 944
+        },
+        {
+          "file": "protection.py",
+          "function": "_act",
+          "line": 995
+        },
+        {
+          "file": "protection.py",
+          "function": "_verify",
+          "line": 1069
+        },
+        {
+          "file": "protection.py",
+          "function": "_join",
+          "line": 1029
+        },
+        {
+          "file": "protection.py",
+          "function": "_position",
+          "line": 780
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "positions",
+          "line": 1456
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_read",
+          "line": 1568
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_read_scope",
+          "line": 1430
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "protection_stage",
+          "line": 233
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_stage_current",
+          "line": 264
+        }
+      ],
+      "kind": "original_failed_call",
+      "phase": "guard.run"
+    }
+  ],
+  "row_cap": 12,
+  "rows": [
+    {
+      "kind": "plan",
+      "result_type": "ProtectionPlan"
+    },
+    {
+      "kind": "submit",
+      "purpose": "PROTECT_STOP",
+      "venue_fixed_classification": "UNRECORDED",
+      "venue_outcome_class": "ACCEPTED"
+    }
+  ]
+}

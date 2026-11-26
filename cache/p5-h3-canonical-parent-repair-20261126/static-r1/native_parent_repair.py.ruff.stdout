@@ -1,0 +1,431 @@
+implicit-namespace-package: File `.cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:1:1
+
+unused-import: [*] `time` imported but unused
+  --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:13:8
+   |
+11 | import stat
+12 | import sys
+13 | import time
+   |        ^^^^
+14 | from pathlib import Path
+15 | from typing import TYPE_CHECKING, Any, Mapping
+   |
+help: Remove unused import: `time`
+   |
+12 | import sys
+   - import time
+13 | from pathlib import Path
+   |
+
+deprecated-import: [*] Import from `collections.abc` instead: `Mapping`
+  --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:15:1
+   |
+13 | import time
+14 | from pathlib import Path
+15 | from typing import TYPE_CHECKING, Any, Mapping
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | if TYPE_CHECKING:
+   |
+help: Import from `collections.abc`
+   |
+14 | from pathlib import Path
+   - from typing import TYPE_CHECKING, Any, Mapping
+15 + from typing import TYPE_CHECKING, Any
+16 + from collections.abc import Mapping
+17 |
+   |
+
+line-too-long: Line too long (16080 > 100)
+  --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:38:101
+   |
+37 | …
+38 | …d; the gate cannot judge the tree."""\n\n\nclass U… binding refused")\n    return raw.strip()\n'
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 | …S102
+   |
+
+undefined-name: Undefined name `_role_active`
+  --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:91:5
+   |
+90 | def owner_absent(timer: int) -> None:
+91 |     _role_active(timer)
+   |     ^^^^^^^^^^^^
+92 |     try:
+93 |         fd = os.pidfd_open(OWNER_PID)
+   |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:102:9
+    |
+100 |             os.close(fd)
+101 |     for path in Path("/proc").iterdir():
+102 |         _role_active(timer)
+    |         ^^^^^^^^^^^^
+103 |         if not path.name.isdecimal():
+104 |             continue
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4096` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:110:28
+    |
+108 |             continue
+109 |         fields = raw.rpartition(b") ")[2].split()
+110 |         needed(len(raw) <= 4096 and len(fields) >= 4, "PROC_GROUP_DATA")
+    |                            ^^^^
+111 |         needed(fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP_NUMBERS")
+112 |         needed(OWNER_PID not in (int(fields[2]), int(fields[3])), "ORIGINAL_GROUP_OR_SESSION_LIVE")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:110:52
+    |
+108 |             continue
+109 |         fields = raw.rpartition(b") ")[2].split()
+110 |         needed(len(raw) <= 4096 and len(fields) >= 4, "PROC_GROUP_DATA")
+    |                                                    ^
+111 |         needed(fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP_NUMBERS")
+112 |         needed(OWNER_PID not in (int(fields[2]), int(fields[3])), "ORIGINAL_GROUP_OR_SESSION_LIVE")
+    |
+
+undefined-name: Undefined name `_role_uid_preabsence`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:113:5
+    |
+111 |         needed(fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP_NUMBERS")
+112 |         needed(OWNER_PID not in (int(fields[2]), int(fields[3])), "ORIGINAL_GROUP_OR_SESSION_LIVE")
+113 |     _role_uid_preabsence(frozenset({1000, 1001, 1010}))
+    |     ^^^^^^^^^^^^^^^^^^^^
+114 |     _role_active(timer)
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:114:5
+    |
+112 |         needed(OWNER_PID not in (int(fields[2]), int(fields[3])), "ORIGINAL_GROUP_OR_SESSION_LIVE")
+113 |     _role_uid_preabsence(frozenset({1000, 1001, 1010}))
+114 |     _role_active(timer)
+    |     ^^^^^^^^^^^^
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:118:5
+    |
+117 | def witness(timer: int) -> None:
+118 |     _role_active(timer)
+    |     ^^^^^^^^^^^^
+119 |     needed(
+120 |         _root_role_boot_id(Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii"))
+    |
+
+undefined-name: Undefined name `_root_role_boot_id`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:120:9
+    |
+118 |     _role_active(timer)
+119 |     needed(
+120 |         _root_role_boot_id(Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii"))
+    |         ^^^^^^^^^^^^^^^^^^
+121 |         == BOOT,
+122 |         "BOOT_CHANGED",
+    |
+
+undefined-name: Undefined name `_native_namespace_view`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:124:12
+    |
+122 |         "BOOT_CHANGED",
+123 |     )
+124 |     needed(_native_namespace_view() == NAMESPACES, "NAMESPACE_CHANGED")
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+125 |     _role_active(timer)
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:125:5
+    |
+123 |     )
+124 |     needed(_native_namespace_view() == NAMESPACES, "NAMESPACE_CHANGED")
+125 |     _role_active(timer)
+    |     ^^^^^^^^^^^^
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:129:5
+    |
+128 | def namespace_absent(timer: int) -> bool:
+129 |     _role_active(timer)
+    |     ^^^^^^^^^^^^
+130 |     scope = _RootRoleScope(RUN)
+131 |     try:
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:136:5
+    |
+134 |     finally:
+135 |         scope.close()
+136 |     _role_active(timer)
+    |     ^^^^^^^^^^^^
+137 |     return absent
+    |
+
+too-many-statements: Too many statements (116 > 50)
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:140:5
+    |
+140 | def run(phase: str, ack: str) -> dict[str, Any]:
+    |     ^^^
+141 |     needed(phase in {"observe", "restore"}, "PHASE")
+142 |     needed(
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:157:9
+    |
+156 |     def opened(path: str, parent: int | None, name: str, *, regular: bool = False) -> int:
+157 |         _role_active(timer)
+    |         ^^^^^^^^^^^^
+158 |         flags = (
+159 |             os.O_RDONLY
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:165:13
+    |
+163 |         )
+164 |         before = (
+165 |             os.stat(name, follow_symlinks=False)
+    |             ^^^^^^^
+166 |             if parent is None
+167 |             else os.stat(name, dir_fd=parent, follow_symlinks=False)
+    |
+help: Replace with `Path(...).stat()`
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:182:9
+    |
+181 |     def recheck() -> None:
+182 |         _role_active(timer)
+    |         ^^^^^^^^^^^^
+183 |         for path, (fd, parent, name, before) in entries.items():
+184 |             named = (
+    |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:185:17
+    |
+183 |         for path, (fd, parent, name, before) in entries.items():
+184 |             named = (
+185 |                 os.stat(name, follow_symlinks=False)
+    |                 ^^^^^^^
+186 |                 if parent is None
+187 |                 else os.stat(name, dir_fd=parent, follow_symlinks=False)
+    |
+help: Replace with `Path(...).stat()`
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:193:9
+    |
+191 |             )
+192 |         needed(os.pread(entries["lock"][0], 4097, 0) == lock_bytes, "LEASE_BYTES_CHANGED")
+193 |         _role_active(timer)
+    |         ^^^^^^^^^^^^
+194 |
+195 |     try:
+    |
+
+undefined-name: Undefined name `_timer`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:197:17
+    |
+195 |     try:
+196 |         # Same original administrative kernel deadline, armed once, never renewed.
+197 |         timer = _timer(2)
+    |                 ^^^^^^
+198 |         owned.append(timer)
+199 |         root = opened("/", None, "/")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4096` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:222:33
+    |
+220 |             and (info.st_uid, info.st_gid) in {(0, 0), (1000, 1000)}
+221 |             and not info.st_mode & 0o022
+222 |             and info.st_size <= 4096,
+    |                                 ^^^^
+223 |             "LEASE_METADATA",
+224 |         )
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o777` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:274:59
+    |
+272 |             needed(state_digest == ack, "ROOT_ACK_STATE_CHANGED")
+273 |             needed(absent, "ORIGINAL_NAMESPACE_NOT_RETIRED")
+274 |             needed(stat.S_IMODE(os.fstat(usr).st_mode) == 0o777, "ONLY_MEASURED_BAD_USR")
+    |                                                           ^^^^^
+275 |             record = json.loads(lock_bytes or b"{}")
+276 |             needed(type(record) is dict, "LEASE_RECORD_DATA")
+    |
+
+undefined-name: Undefined name `group_alive`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:284:24
+    |
+282 |                     "LEASE_RECORD_OWNER",
+283 |                 )
+284 |             needed(not group_alive(record), "LEASE_GROUP_LIVE")
+    |                        ^^^^^^^^^^^
+285 |             owner_absent(timer)
+286 |             witness(timer)
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:289:13
+    |
+287 |             needed(namespace_absent(timer), "ORIGINAL_NAMESPACE_REAPPEARED")
+288 |             recheck()
+289 |             _role_active(timer)
+    |             ^^^^^^^^^^^^
+290 |             before = entries["/usr"][3]
+291 |             before_atime = os.fstat(usr).st_atime_ns
+    |
+
+print: `print` found
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:304:13
+    |
+302 |                 }
+303 |             )
+304 |             print(
+    |             ^^^^^
+305 |                 "CANONICAL-PARENT-EFFECT " + canonical(result["effects"][-1]).decode("ascii"),
+306 |                 flush=True,
+    |
+help: Remove `print`
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:308:13
+    |
+306 |                 flush=True,
+307 |             )
+308 |             _role_active(timer)
+    |             ^^^^^^^^^^^^
+309 |             os.fsync(usr)
+310 |             result["effects"][-1]["fsync_completed"] = True
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o755` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:312:54
+    |
+310 |             result["effects"][-1]["fsync_completed"] = True
+311 |             after = metadata(os.fstat(usr))
+312 |             needed(stat.S_IMODE(after["st_mode"]) == 0o755, "RESTORED_MODE")
+    |                                                      ^^^^^
+313 |             needed(
+314 |                 all(
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:328:17
+    |
+326 |             needed(namespace_absent(timer), "POST_NAMESPACE_REAPPEARED")
+327 |             for path in ("/usr/local/lib", "/opt", "/run"):
+328 |                 _role_active(timer)
+    |                 ^^^^^^^^^^^^
+329 |                 fd = _role_parent(Path(path))
+330 |                 _role_close((fd,))
+    |
+
+undefined-name: Undefined name `_role_parent`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:329:22
+    |
+327 |             for path in ("/usr/local/lib", "/opt", "/run"):
+328 |                 _role_active(timer)
+329 |                 fd = _role_parent(Path(path))
+    |                      ^^^^^^^^^^^^
+330 |                 _role_close((fd,))
+331 |             _role_active(timer)
+    |
+
+undefined-name: Undefined name `_role_close`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:330:17
+    |
+328 |                 _role_active(timer)
+329 |                 fd = _role_parent(Path(path))
+330 |                 _role_close((fd,))
+    |                 ^^^^^^^^^^^
+331 |             _role_active(timer)
+332 |             recheck()
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:331:13
+    |
+329 |                 fd = _role_parent(Path(path))
+330 |                 _role_close((fd,))
+331 |             _role_active(timer)
+    |             ^^^^^^^^^^^^
+332 |             recheck()
+333 |             result["after_parents"] = {path: entries[path][3] for path in PARENTS}
+    |
+
+undefined-name: Undefined name `_role_active`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:338:9
+    |
+336 |             recheck()
+337 |             witness(timer)
+338 |         _role_active(timer)
+    |         ^^^^^^^^^^^^
+339 |     except BaseException as error:
+340 |         failure = error
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:339:12
+    |
+337 |             witness(timer)
+338 |         _role_active(timer)
+339 |     except BaseException as error:
+    |            ^^^^^^^^^^^^^
+340 |         failure = error
+341 |         print(
+    |
+
+print: `print` found
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:341:9
+    |
+339 |     except BaseException as error:
+340 |         failure = error
+341 |         print(
+    |         ^^^^^
+342 |             "CANONICAL-PARENT-REFUSED "
+343 |             + canonical(
+    |
+help: Remove `print`
+
+undefined-name: Undefined name `_role_close`
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:357:13
+    |
+355 |         try:
+356 |             # Closing our held FD drops only our own flock; never explicitly unlock another holder.
+357 |             _role_close(tuple(reversed(owned)))
+    |             ^^^^^^^^^^^
+358 |         except BaseException as close_error:
+359 |             if failure is not None:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:370:29
+    |
+369 | if __name__ == "__main__":
+370 |     needed(len(sys.argv) == 3, "ARGV")
+    |                             ^
+371 |     report = run(sys.argv[1], sys.argv[2])
+372 |     print("CANONICAL-PARENT-REPORT " + canonical(report).decode("ascii"), flush=True)
+    |
+
+print: `print` found
+   --> .cache\p5-h3-canonical-parent-repair-20261126\native_parent_repair.py:372:5
+    |
+370 |     needed(len(sys.argv) == 3, "ARGV")
+371 |     report = run(sys.argv[1], sys.argv[2])
+372 |     print("CANONICAL-PARENT-REPORT " + canonical(report).decode("ascii"), flush=True)
+    |     ^^^^^
+help: Remove `print`
+
+Found 40 errors.
+[*] 2 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

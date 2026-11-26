@@ -1,0 +1,176 @@
+{
+ "machine": "aarch64",
+ "root_control": {
+  "format": "linux-gate.root-control.sbox-installed-gate-read.v1",
+  "case": "sbox-installed-gate-read",
+  "root_uid": [
+   0,
+   0,
+   0
+  ],
+  "root_gid": [
+   0,
+   0,
+   0
+  ],
+  "root_pid": 18854,
+  "machine": "aarch64",
+  "python_version": "3.14.8",
+  "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+  "source_files": 2733,
+  "package_files": 162,
+  "payload_files": 8,
+  "source_before_after_held": true,
+  "cleanup": "COMPLETE",
+  "removed_prefixes": [
+   "/run/trader-sbox",
+   "/run/trader-sbox-channel",
+   "/run/trader-image-control",
+   "/run/sbox-local",
+   "/opt/sbox-bootstrap",
+   "/opt/bootstrap",
+   "/opt/wheels",
+   "/usr/local/lib/trader-vps"
+  ],
+  "runtime_fixture_precreated": true,
+  "product_runtime_creation_accepted": false,
+  "slot_or_initialization_accepted": false,
+  "final_arm_image_accepted": false,
+  "gate_read": {
+   "server": {
+    "gid": [
+     1010,
+     1010,
+     1010
+    ],
+    "mode": "serve",
+    "uid": [
+     1010,
+     1010,
+     1010
+    ]
+   },
+   "ordinary": {
+    "mode": "ordinary",
+    "policy_read": "REFUSED",
+    "uid": [
+     1000,
+     1000,
+     1000
+    ]
+   },
+   "core": {
+    "mode": "core",
+    "outcome": "NOT_READY",
+    "reason": "KEY_MISSING",
+    "uid": [
+     1001,
+     1001,
+     1001
+    ],
+    "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND"
+   },
+   "revoked": {
+    "mode": "revoked",
+    "policy_read": "REFUSED",
+    "uid": [
+     1001,
+     1001,
+     1001
+    ]
+   }
+  },
+  "data_window": {
+   "before": {
+    "stat": {
+     "dev": 66304,
+     "ino": 27661461,
+     "uid": 1000,
+     "gid": 1000,
+     "mode": 16872,
+     "ctime_ns": 1795683351057738430
+    },
+    "disposition": "LEGACY",
+    "xattr_names": [],
+    "entry_count": 3,
+    "entry_metadata_sha256": "355b4fd761d98755eca354f4e2e985a5060c8531b08fb9c31f253db8f690a06b",
+    "reader_witness": null
+   },
+   "after": {
+    "dev": 66304,
+    "ino": 27661461,
+    "uid": 1000,
+    "gid": 1000,
+    "mode": 16872,
+    "ctime_ns": 1795684669737202945
+   },
+   "ownership_window_applied": true,
+   "entries_preserved": true,
+   "restored": true,
+   "ctime_changed": true
+  }
+ },
+ "root_control_source": {
+  "linux_gate.py": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+  "linux_si9_root_control.py": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066"
+ },
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "files": 2733
+  },
+  "root-control": {
+   "exit": 0
+  },
+  "snapshot-after": {
+   "exit": 0,
+   "files": 2733
+  }
+ },
+ "router": {
+  "run": "DIAG-P5-H3-GATE-1003B9-NATIVE--role-6c9c510a0a446bed374aca60627b2863",
+  "stale_lock": ""
+ },
+ "verdict": "GREEN",
+ "qualification": "NATIVE_GATE_READ_PREREQUISITE_ONLY",
+ "findings": [],
+ "pack": {
+  "files": 2733,
+  "directories": 206,
+  "skipped": 0,
+  "refused": {},
+  "role_inputs": {
+   "binding_sha256": "c2f99ea6053732a2ea5fe8434ccf9673f51bf35a216dd2c75ec08b6ffd5602ba",
+   "source_pack_sha256": "88409789b239ddd3bcb70954e9f907fc3820e3f37acd70e78bf70e3c33b79a6d",
+   "payload_pack_sha256": "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4",
+   "source_files": 2733,
+   "sidecar_files": 8,
+   "current_producer": {
+    "format": "trader.sbox-role-artifacts.v2",
+    "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "input_files": 169
+   },
+   "retained_arm_wheel_sha256": {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+    "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+   },
+   "head": "1003b97e36598c513947184a17bd862cc5beb930",
+   "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+   "package_files": 162
+  }
+ },
+ "run": "\\scratch\\linux-gate-installed-role\\DIAG-P5-H3-GATE-1003B9-NATIVE--role-6c9c510a0a446bed374aca60627b2863",
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "namespace_removed": true,
+ "pytest_leg_accepted": false,
+ "phase_accepted": false
+}

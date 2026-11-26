@@ -1,0 +1,36 @@
+{
+  "status": "SOURCE_ONLY_READY_FOR_ROOT_REVIEW_AND_LATER_EXPLICIT_INVOKE",
+  "target_operations_executed": false,
+  "closed_paths": [
+    "/",
+    "/usr",
+    "/usr/local",
+    "/usr/local/lib",
+    "/opt",
+    "/run"
+  ],
+  "only_mutation": "os.fchmod(held /usr FD,0755), then same directory fsync; dev21/ino1705640/root0:0/mode0777 required",
+  "preserved_attributes": "Full FD/lstat equality before effect; after effect all captured fields except mode and unavoidable kernel ctime remain equal; atime separately checked. No chown/utime/recursive chmod.",
+  "lease": "Existing /data/test-runs/.runner.lock O_RDONLY + O_NOFOLLOW + EX|NB, bytes/stat/path/FD rechecked; no create/truncate/write/explicit unlock",
+  "witness": "Exact actual-owned-facts boot and native namespaces; original PID/birth bound, original owner/group and UID1000/1001/1010 absence required for restore",
+  "namespace": "Original _RootRoleScope must report owned nonce namespace ABSENT before effect and again afterward; no caller boolean substitute",
+  "deadline": "Original _timer(2) armed exactly once per explicit invocation, original latched _role_active; no wait loop or renewed budget; unchanged RouterLink120s transport",
+  "readonly_refusal_projection": "Only existing entries metadata for closed six paths, no newread orclock; all preimage AST unchanged after removing this one dict field",
+  "helpers": "All17 exact original helper ASTs independently byte-hash associated; original _role_parent/require unchanged",
+  "root_ack": "Actual canonical observe report plus exact Root-created ACK binds physical parent/lease state digest, deployed image and image-header proof; no fabricated approval or historical culprit",
+  "execution_order": "Root controls dispatch; wait original native89612 terminal before observe; restore requires actual reviewed fresh observation/ACK and dead role namespace/processes. Author never invokes check_target/RouterLink/remote.",
+  "call_inventory": [
+    "fcntl.flock",
+    "os.close",
+    "os.fchmod",
+    "os.fstat",
+    "os.fsync",
+    "os.getresgid",
+    "os.getresuid",
+    "os.open",
+    "os.pidfd_open",
+    "os.pread",
+    "os.stat",
+    "os.uname"
+  ]
+}

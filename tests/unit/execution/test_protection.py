@@ -44,6 +44,7 @@ from trader.execution.protection import (
     PINNED_PRICE_PROTECT,
     PINNED_WORKING_TYPE,
     CloseRole,
+    Cover,
     LoosenPolicy,
     ProtectionDesk,
     ProtectionError,
@@ -54,7 +55,8 @@ from trader.execution.protection import (
     trailing_request,
 )
 from trader.execution.system import SystemStatus
-from trader_domain.canonical_json import loads_strict
+from trader.sys.service import paper_protection_records as records_module
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import AlgoStatus
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import (
@@ -487,11 +489,24 @@ def test_desk_refuses_a_foreign_key_table() -> None:
         ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=object())  # type: ignore[arg-type]
 
 
-def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() -> None:
+def test_checkpoint_data_port_observes_actual_cover_before_any_system_write(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """DATA ordering only; this recorder proves no native Store/adoption authority."""
     rig = filled_rig()
     seen: list[tuple[str, int, bool]] = []
     states: list[tuple[ProtectionStatus, int]] = []
+    canonical_images: list[bool] = []
+    own_json_parses = 0
+    cover_adapter = records_module._COVER
+    original_json = cover_adapter.validate_json
+
+    def counted_json(data: str | bytes | bytearray, **kwargs: Any) -> Cover:
+        nonlocal own_json_parses
+        own_json_parses += 1
+        return original_json(data, **kwargs)
+
+    monkeypatch.setattr(cover_adapter, "validate_json", counted_json)
 
     class Recorder:
         async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
@@ -499,6 +514,10 @@ def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() ->
             cover = desk.cover(trade_id)
             seen.append((trade_id, len(rig.executed("submit_algo")), cover.algo is not None))
             states.append((cover.status, cover.depth))
+            raw = records_module.cover_bytes(cover)
+            canonical_images.append(
+                raw == canonical_bytes(loads_strict(cover_adapter.dump_json(cover)))
+            )
 
     rig.desk._bind_native_checkpoint(Recorder())
     assert protect(rig) is ProtectionStatus.VERIFIED
@@ -512,6 +531,8 @@ def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() ->
         (ProtectionStatus.VERIFIED, 1),
         (ProtectionStatus.VERIFIED, 0),
     ]
+    assert len(canonical_images) == len(states) and all(canonical_images), canonical_images
+    assert own_json_parses == 0
 
 
 def test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write() -> None:

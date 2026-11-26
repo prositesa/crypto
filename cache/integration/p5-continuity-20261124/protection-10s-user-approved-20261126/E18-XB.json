@@ -1,0 +1,45 @@
+{
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "target": "x86",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "expected_source_changes": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "scripts/linux_uid_peer_fixture.py",
+    "src/trader/adapters/sim/exchange.py",
+    "src/trader/config/keys.py",
+    "src/trader/execution/two_leg.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/guard/backstops.py"
+  ],
+  "expected_test_changes": [
+    "tests/integration/service/test_socket_linux.py",
+    "tests/unit/config/test_protection_keys.py",
+    "tests/unit/execution/test_two_leg.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_tool_simulation.py"
+  ],
+  "expected_other_tracked_changes": [
+    "config/settings/defaults.export.toml"
+  ],
+  "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-TEN-SECOND-MANIFEST-30A76B\\result.json",
+  "label": "DIAG-P5-E18-SEALED-SIM-30A76B-XB",
+  "nodes": [
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-e18-input-fix-v5-candidate-source-review.json",
+  "review_sha256": "eae9caaabfa91543f036e9da2be2468b06fd9419062e74eb53b805f7ad3589a6",
+  "reason": "E18 actualfourSIMfailures repaired, native UID proof Root input trust repaired and literaloraclepin corrected. Test affected SIM/PAPER/intake consumers and actual UID/DAC node plus original runner paired regression modules. Changed10s settings are used naturally, no overrides. No full B40/default E2E replay and no whole phase credit."
+}

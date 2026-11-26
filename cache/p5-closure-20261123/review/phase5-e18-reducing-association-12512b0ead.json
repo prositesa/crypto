@@ -1,0 +1,30 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "E18 runtime-30a reducing-fill repair manifest 12512b0eadddc103f817310829175ab880640d86754f19684803b252c07fc266",
+  "base": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-original-source-20261126/runtime-30a-reducing/manifest.json",
+  "integrity": {
+    "manifest_sha256": "12512b0eadddc103f817310829175ab880640d86754f19684803b252c07fc266",
+    "patch_sha256": "a72d901c95abbeaf89ae0844ba6109fa7dc38ee7b77fe366cfa94dcc5e925c23",
+    "inverse_sha256": "16d6664c20d54ecdc9a43586cb51b575797e02e590f0a10e63eb98d12302f546",
+    "candidate_sha256": "054741408088e51892b2a89bc2b769863837eb5d4ef620624540d313f0c86c7a",
+    "original_test_file_sha256": "ec74460916933b754a277079855a8861adcebe8b95224de56e9d2c753b613655",
+    "candidate_and_original_test_hashes_verified": true
+  },
+  "scope": "One product file tool_simulation.py only: original reducing fill selection plus necessary AlgoRequest, ExecEngine journal placement, Core child and E2 trade-fill contracts. All prior integrated E18/SIM/10s source closures retained.",
+  "assessment": [
+    "AlgoRequest's actual closed validator requires quantity=None only for whole-position STOP_MARKET/TAKE_PROFIT_MARKET with close_position=True and reduce_only=False. This explains why the previous reduce_only-only selection omitted the genuine protective child.",
+    "ExecEngine._system_record records kind=ALGO only for actual AlgoRequest placement and preserves its original quantity/reduce_only/client_id/trade binding; cancel-only records do not gain that placement kind.",
+    "VenueCore._triggers constructs a real opposite-side reduce-only child with the SAME original algorithm client_id. Including ALGO+quantityNone therefore recovers its actual returned fill rather than inventing an effect or mutating quantity directly.",
+    "The original trade_id, full scope, instrument and non-null client_id joins remain. ProtectionDesk.on_fills and the original trade machine still validate actual OWN scope/instrument/opposite side/reducing role/book, deduplicate fill IDs and reject total reduction exceeding actual entry fills.",
+    "No authority, deadlines, reservation release, retry, clocks or test assertions change. No actionable regression found."
+  ],
+  "limits": [
+    "Source-only closure; actual453PASS/16FAIL evidence remains unchanged until Root runtime.",
+    "No product import, tests, PG, Git, sync, SSH or source edits by reviewer. Host author static facts do not constitute runtime/phase acceptance.",
+    "Original reducing-fill failed scenario remains the bounded Root proof; unrelated scaffold repairs and current native job are outside this delta."
+  ]
+}

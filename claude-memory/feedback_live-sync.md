@@ -1,14 +1,16 @@
 ---
 name: feedback_live-sync
-description: "While working, keep the HANDOFF inbox watcher running and answer Codex's requests at once; never learn of them only when the user asks"
+description: "Read HANDOFF lines addressed to you at the start and end of each task; run the inbox watcher only while both assistants share an open file, merge or hand-over (RULES-SIMPLIFY 2026-11-26)"
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-07T06:03:49.828Z
+  modified: 2026-11-26T19:41:11.319Z
 ---
 
-Keep `_wf/claude-85437152/watch_inbox.py` running in the background whenever I work (it fetches origin/main every 90 s and exits with any new or changed HANDOFF line addressed to Claude). When it fires: act on or answer each line in the next step (an `ANSWER <date time> TO ROOT:` line), then run it with `--ack` and start it again.
+**CURRENT RULE (user 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126, AGENTS rule 3 and docs/spec/operations.md):** read the HANDOFF lines addressed to me at the start and end of each task, before claiming or merging, and while waiting on Codex; run the watcher below only while Claude and Codex share an open file, merge ACK or handed-over piece. Answer addressed lines in my next step, batched into my next meaningful commit. The text below is the older always-on version, kept for its ACK details.
+
+Older version: keep `_wf/claude-85437152/watch_inbox.py` running in the background whenever I work (it fetches origin/main every 90 s and exits with any new or changed HANDOFF line addressed to Claude). When it fires: act on or answer each line in the next step (an `ANSWER <date time> TO ROOT:` line), then run it with `--ack` and start it again.
 
 **Why:** 2026-11-07 the user asked «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان ماتزامنتو لحظيا». Codex had left a source-identity request, a producer-API request and a PR119 freeze ACK for me in HANDOFF; I only saw them when the user asked for status. Rule recorded in AGENTS.md section 4 and readme-answers 2026-11-07.
 

@@ -1,0 +1,716 @@
+{
+ "P1": {
+  "summary_ar": "كود المرحلة 1 (مخطط الإعدادات والمحمّل وفتح قاعدة البيانات بكاتب واحد وقفل الحزم) لا يتعارض مع أي قرار من قرارات اليوم في سلوكه الحالي. ما يحتاج تعديلاً صار مخططاً له في مراحل لاحقة: اللغة العربية في ui.locale (المرحلة 17)، وتوسيع قائمة العقود المؤهلة لتشمل COIN-M (المرحلة 10 OP1)، وفتح قاعدة البيانات بـ create=False مع فحص أعلام القرص (المرحلة 19 FN23)، وإضافة TA-Lib لملف القفل (المرحلة 10/12). التعارض الحقيقي الوحيد نصّي في الوثائق: ARCHITECTURE.md وGLOSSARY.md ما زالا يقولان \"لا سلّم لرأس المال\" و\"لا تنبيه خارج الجهاز\" و\"إنجليزي فقط\"، ويذكران NTC.POWER_ON_BATTERY (البطارية/UPS)، ويشترطان مراحل متتالية بصرامة، ويقولان إن محرك التنفيذ وحده يرسل الأوامر. هذه النصوص لا تغيّر أي سلوك، وتحتاج سطر تصحيح واحد يشير لقرارات اليوم.",
+  "findings": [
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 (automatic 10/25/50/100% ladder at >=1,000 USD; OBSERVE/PAPER/SHADOW per-version gates of FIRST-LIVE-EVIDENCE stay)",
+    "where": "docs/ARCHITECTURE.md:130 (AR-M-01 departure + 'UNDECIDED-FIRST-LIVE'), :139 (CONTROLLED_LIVE rung row), :449 (AR-UR-02), :532 (RD-Q-29 amendment row), :554 (U-2); docs/GLOSSARY.md:304 (GO LIVE package: 'real money from the first run with no staged allocation')",
+    "what": "The Phase 1a documents still state 'no staged small allocation; the real-money bound is the AI-authored RiskLimitSet and the funded capital', and AR-M-01 says it is UNDECIDED whether OBSERVE/PAPER/SHADOW precede the first real order. Today's decision brings back an automatic staged capital share (10% first rung at >=1,000 USD, full balance below) and keeps the per-version OBSERVE/PAPER/SHADOW gates.",
+    "status": "CONFLICTS_NOW",
+    "evidence": "Doc text only. RULES-PRECEDENCE.md:12 already voids 'Real money from the first run, no staged allocation' (2026-10-10), and no code reads these lines. The P12/learning amendments (p12 PLAN.md:1676, :1697; learning PLAN.md:1902) correct the plans but do not touch ARCHITECTURE/GLOSSARY.",
+    "fix": "Add one alignment note to AR-M-01, the CONTROLLED_LIVE row, AR-UR-02, the RD-Q-29 row and U-2, plus GLOSSARY:304: superseded by LIVE-CAPITAL-LADDER-AUTO-20261126 (rung 1 = risk.limits.controlled_live_capital_fraction 0.10 at >=1,000 USD, full balance below, AI may only shrink) and FIRST-LIVE-EVIDENCE-20261113 (the gates are decided, not UNDECIDED). Docs only.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 (steps happen automatically by code criteria; the AI may only set a smaller share)",
+    "where": "src/trader/config/registry.py:237-243 (risk.limits.: class H, AI reach NEVER, human_rows_only) and :268-274 (promo.: same); src/trader/config/settings.py:116-134 (AI row refused; any non-HUMAN row on human_rows_only refused, SYSTEM included); registry.py:588-601 (check_ai_write accepts class A only); keys.py:1736-1740 (controlled_live_capital_fraction default 0.10, domain (0,1] via _share_key keys.py:1357-1361); no promo.* key is registered yet",
+    "what": "The P1 config mechanism means neither the code's automatic ladder steps nor the AI's 'smaller share' can be stored as config rows on risk.limits.* or promo.* (SYSTEM and AI rows are refused). The ladder stays consistent only if BT21 keeps the current rung and the AI's TIGHTEN in runtime/journal state, and uses the key just as rung 1.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p12 PLAN.md:1697 BT-P13/BT21-LADDER DECIDED, with item file SIMPLIFY-PROPOSAL :112 ('drop the proposal semantics; keep the promo.live.ladder keys and the live.ladder.freeze/step_down/unfreeze verbs'). BT21-LADDER-TAP is OBSOLETE (:1698, item :119-120: the per-step HUMAN-row write is removed). The (0,1] domain fits 0.10/0.25/0.50/1.00.",
+    "fix": "No P1 change. What settles it: when BT21 registers promo.live.ladder.* in keys.py, those rows must hold user criteria only (HUMAN rows). The live rung and the AI TIGHTEN share go in a journal/runtime table, never a SYSTEM or AI config row. If BT21 wants config rows instead, the loader rule at settings.py:124-134 would refuse them by design.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "NO-UPS-20261126 (NTC.ON_BATTERY, its wrapper/keys and UPS checks removed)",
+    "where": "docs/ARCHITECTURE.md:396 (AR-FM-13 Power: 'battery/UPS condition where observed' and action `NTC.POWER_ON_BATTERY`); docs/GLOSSARY.md:672 (POWER_CONSTRAINT row) and :994 (`NTC.POWER_ON_BATTERY` | G (LIVE book) | Power | AC restored), neither marked historical; GLOSSARY.md:304 GO LIVE precondition (4) 'AC power is present ... losing AC raises NTC.POWER_ON_BATTERY'; docs/LEARNING_RESEARCH.md:176 and :403 (`lab.pause_on_battery` true, a candidate key for later registration)",
+    "what": "The P1 architecture and vocabulary documents still list an on-battery NTC and an AC-power GO LIVE precondition. NO-UPS removes NTC.ON_BATTERY and power.on_battery.* completely, and no battery telemetry exists on the router.",
+    "status": "CONFLICTS_NOW",
+    "evidence": "Doc only: git grep finds no POWER_ON_BATTERY/ON_BATTERY in src or tests. trader/config/deferred.py lists no battery key (only runtime.power.gap_detect_s 30, deferred.py:152, which stays). golive_package.py has no AC check. p17 PLAN.md:2162 P19/FN24-e REMOVE drops the code, but no plan item edits these doc rows.",
+    "fix": "Mark AR-FM-13's battery/UPS clause and NTC.POWER_ON_BATTERY, GLOSSARY:672/:994 and GO LIVE item (4) as removed by NO-UPS-20261126 (keep power-gap/resume and the NVMe power-cut note). Note in LEARNING_RESEARCH:403 that lab.pause_on_battery is not to be registered. Docs only.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126 (two Arabic fonts approved, CROSS/Q6) together with the P17 FN0 key table",
+    "where": "src/trader/config/keys.py:562-569 (UI_LOCALE annotation Literal[\"en\"], 'English now; Arabic right-to-left follows later'); tests/unit/config/test_defaults.py:92 pins (\"en\", \"RD-Q-40\")",
+    "what": "The P1 registry accepts only 'en' for ui.locale, so an Arabic portal default is refused today. P17 needs 'ar'.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p17 PLAN.md:806 FN0 key table 'ui.locale | ar'; P17/FN0-KEYS SIMPLIFY approved today (p17 PLAN.md:2217: 'Register the runtime.dash.*, ui.* ... rows as listed'); CROSS/Q6 DECIDED (:2243, IBM Plex Sans Arabic + Noto Naskh Arabic).",
+    "fix": "In P17 FN0: widen UI_LOCALE to Literal['ar','en'] with default 'ar' and update test_defaults.py:92 in the same commit (pins move with their files). Nothing in P1 now.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126 (router-side e-mail with a second app password, Q8; external heartbeat on healthchecks.io REQUIRED, Q9; Arabic UI)",
+    "where": "docs/ARCHITECTURE.md:367 (AR-P-17: 'Local web UI in English ... no Arabic locale is built in this phase. No off-PC alert channel is required (RD-Q-44)'); :452 (AR-UR-05: off-PC alerts removed, failures seen only at the PC); :536 (RD-Q-40 'English now, Arabic later'); :538 (RD-Q-44 'No off-PC alerts')",
+    "what": "The Phase 17 roadmap row and the user-removed-safeguards table say no off-PC alerting and an English-only UI. Today's approval requires router e-mail plus an external heartbeat, and P17 builds an Arabic default UI.",
+    "status": "CONFLICTS_NOW",
+    "evidence": "Doc only. The P1 keys already agree: keys.py:554-556 notify.email.enabled 'e-mail required; P17 FN12 pending', keys.py:557-561 notify.offpc.accepted 'legacy flag; required e-mail; no extra GO LIVE consent'. The heartbeat is a RouterOS step (p17 PLAN.md:1583 RS10, :2245 Q9), so the P1 SCOPE-URL scanner is not affected.",
+    "fix": "Rewrite the AR-P-17 cell and mark AR-UR-05 and the RD-Q-40/RD-Q-44 amendment rows superseded by e-mail required (2026-10-21) and Q8/Q9/Q6 of 2026-11-26. Docs only.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 (build everything first; Phases 8 and 9 close only after Kimi is signed in through the portal at the end)",
+    "where": "docs/ARCHITECTURE.md:320 (AR-P-00: 'Sequential; a phase starts only with the user's explicit approval after the previous exit gate'); src/trader/config/phase_gate.py:74-83 (live_lock_open)",
+    "what": "AR-P-00's strict sequence conflicts with today's order: Phases 10-20 are built while the Phase 8/9 exit rows wait for the final portal sign-in. The code lock is consistent: live_lock_open only checks that every phase 1..live_requires (19) has a passed row, whatever the order the rows were written.",
+    "status": "CONFLICTS_NOW",
+    "evidence": "phase_gate.py:82-83 `return all(phase in passed_phases for phase in range(1, live_requires + 1))`: set-based, no ordering. The sign-in session comes before GO LIVE, so the lock still opens only after 8/9 pass. Earlier parallel decisions (6 alongside 5, learning beside 6) also go beyond the AR-P-00 text.",
+    "fix": "Add a note to AR-P-00: phases may be built in parallel or out of order under the user's later decisions; only the exit rows plus the live lock (AR-D-04) gate GO LIVE; P8/P9 rows follow the portal sign-in. No code change.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "Phase 9 decisions (quorum one; the safe box accepts one external brain when it is the only healthy one; local never counts) and the P9 B14 retitle (local model built in Phase 8)",
+    "where": "docs/ARCHITECTURE.md:358 (AR-P-08: 'Gemini ... never decides alone'; 'no brain decides alone, because the moderator decides after the debate rounds'; 'moving it to brain plan B14 inside Phase 9 is proposed and awaits the user's answer'); :324 (AR-D-05, same 'awaits the user's answer')",
+    "what": "The text says no brain decides alone and that the local-model placement question is still open. Quorum-one lets a single external provider fill every seat as separate attested calls. B14 is now 'built in Phase 8; Phase 9 depends on it'.",
+    "status": "CONFLICTS_NOW",
+    "evidence": "Doc only. Code agrees with quorum one: src/trader/config/brain_keys.py:116 ensemble.pool.min_ok default 1 (range 1..9), and ARCHITECTURE.md:190 AR-M-03 already admits AAL AI_SINGLE. brain PLAN.md:1927 P9-PROV-HOOK/B14 OBSOLETE (retitle); si PLAN.md:3807 SB-A/SI6A/QUORUM-2.",
+    "fix": "In AR-P-08/AR-D-05, replace 'never decides alone' with the quorum-one rule (one healthy external brain may fill FINAL/RISK/BULL-BEAR; local never counts toward ai_available) and close the B14 question. Docs only.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "Safe-box decision: backstops may submit only risk-reducing orders (M§58 amendment, RULES-PRECEDENCE)",
+    "where": "docs/ARCHITECTURE.md:118 (AR-L-08: ExecEngine/OMS/Adapter 'the only order path (INV-03)'), :417 ('Only the Execution Engine submits orders to an exchange (M§58)'); docs/GLOSSARY.md:350 (INV-03)",
+    "what": "The P1 docs state an exclusive order path. The amendment adds the safe box's B1-B4 backstops as risk-reducing submitters (reduce-only or closePosition on the bot's own positions).",
+    "status": "CONFLICTS_NOW",
+    "evidence": "Doc wording only. The amendment is binding (docs/spec/RULES-PRECEDENCE.md:131-133) and outranks the docs. The P1 architecture tooling already permits it: tests/architecture/test_venue_static.py:158-159 lists the SI6 backstops' BINANCE_ROW_PREFIX (src/trader_safebox/guard/shell.py).",
+    "fix": "Add a one-line pointer at AR-L-08, ARCHITECTURE:417 and GLOSSARY INV-03: 'except the safe-box risk-reducing backstops, M§58 amendment 2026-11-26'. No code change.",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "Safe-box decision: COIN-M risk-increasing stays locked until a coin wallet is funded, then measured in USD (SB-CROSS/Q24); ALL-TRADES-ALL-VENUES",
+    "where": "src/trader/config/keys.py:603-628 (_ELIGIBLE_CONTRACT_TYPES {'PERPETUAL'}, _ELIGIBLE_QUOTE_ASSETS {'USDT'}, class C restrictable, subset_check); registry.py:217-223 ('a human may only narrow it'); config/settings/defaults.export.toml:107-110; docs/ARCHITECTURE.md:411 (AR-AI-03 'non-USDT quotes excluded')",
+    "what": "These Step 1b keys can never include COIN-M (USD quote) or quarterlies without a code release. That would block COIN-M even after he funds a coin wallet. They have no consumer in src (P4 reads risk.limits.allowed_families instead), so nothing is blocked today. They do not limit the standalone recorder, which is outside the product.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "git grep: no use of UNIVERSE_ELIGIBLE_* outside keys.py/registry/tests. p10 PLAN.md:759-776 OP1 'Universe and authority corrections' widens contract_types to every ContractType of the four families (COIN-M included) and quote_assets to 'every quote asset of a TRADING row whose family is known'. The P10 amendment row P10-EARLY/P10/OP1 (PLAN.md:3073) keeps 'every other OP1 behaviour'.",
+    "fix": "In P10 OP1, widen as planned. The COIN-M risk-increasing lock must then live in the safe box/P4 (SB-CROSS/Q24, si PLAN.md:3904), not in universe eligibility, so funding the coin wallet is the only unlock. Also update ARCHITECTURE AR-AI-03.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126 (P19/FN23-a and FN23-b, approved with every item verdict; relevant because NO-UPS keeps power cuts possible)",
+    "where": "src/trader/store/store.py:176 (`resolve_database_file(settings.path, create=True)` on every writer open); src/trader/store/volume.py (mountinfo check: fs type/USB/bind mounts, no ro/nobarrier/barrier=0/data=writeback flag check)",
+    "what": "The P1 Store opener creates a missing core.db on any start and does not refuse unsafe mount flags. P19 changes both: create=False except `trader-ctl init` (exit 78 DATA_VOLUME_MISSING), and a flag check added to the existing volume.py parser.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p17 PLAN.md:2157 P19/FN23-a ('today store.py:176 still uses create=True') and :2158 P19/FN23-b ('add the ro / nobarrier / barrier=0 / data=writeback flag check to the existing volume.py mountinfo parser ... no new module'). The writer lock is already consistent with P19/FN27-e (restore swap only while core is stopped): writer_lock.py header SW-5.",
+    "fix": "No P1 change now; P19 FN23 edits store.py/volume.py with their tests. Keep the single-writer flock untouched.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "HOT-TAPE-KEPT-20261126 and ALL-TRADES-ALL-VENUES-20261126",
+    "where": "docs/ARCHITECTURE.md:268 (SW-1: only store/ opens core.db and market.db read-write); src/trader/store/writer_lock.py:1-8; docs/ARCHITECTURE.md:303 (AR-S-15 lists `agg_trade` [A] in market.db RECORDED)",
+    "what": "Checked whether the P1 single-writer guard blocks the kept hot tape or the every-symbol trade recording. It does not. Core's TapeWriter writes JSONL day files under /data/tape/core, and the standalone recorder writes compressed day files on trader-vps. Neither opens core.db or market.db.",
+    "status": "CONSISTENT",
+    "evidence": "p10 PLAN.md:1044-1048 (TapeWriter: /data/tape/core and /data/tape/scout, JSONL per day, gzipped). readme-answers ALL-TRADES-ALL-VENUES: compressed day files under /data/tape/public-market. The flock covers only <database>.writer-lock. P1 sets no symbol-count or volume limit for recording (the NVMe floor key runtime.disk.min_free_gb 20 is only deferred, deferred.py:192-195).",
+    "fix": "None required. Optional doc touch when P10 lands: AR-S-15 should say that hot aggTrade/depth20 tape lives in day files, not a market.db agg_trade table.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "External components approved today (TA-Lib as a test-only indicator oracle for P10-P13; QuantStats only on a measured gap)",
+    "where": "pyproject.toml:5-8 ('pip, wheels only, hash-pinned lock files ... No dependency is added or bumped without human-approved maintenance'); deps/README.md:9-13 (each compiled pin needs a manylinux x86_64 AND aarch64 CPython 3.14 wheel); dev group pyproject.toml:81-90",
+    "what": "A TA-Lib import in tests requires a hash-locked cp314 wheel for both architectures, because the router legs also run the tests. The P1 lock policy refuses an sdist/C-library build.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p10 SIMPLIFY-PROPOSAL-20261126.md:771 skeptic correction: either (a) TA-Lib outputs generated once and checked in as goldens, or (b) a hash-locked dev dependency through the existing lock process 'after its Python 3.14 aarch64 build is checked'. p10 PLAN.md:3173 EXT-COMP-P10-TALIB ('no runtime dependency'); p12 PLAN.md:1787 BT-CROSS/COMP-P12-P13.",
+    "fix": "No P1 change. What settles it: an approved index check for ta-lib cp314 manylinux x86_64+aarch64 wheels. If they are missing, take option (a) goldens, which leaves the lock untouched. The Llama 3.2 model is an Ollama file, not a Python pin, so it does not touch the lock.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P9-APPROVED-20261126 (Mistral and DeepSeek stay out; Phase 9 closes without them)",
+    "where": "src/trader/config/keys.py:391 (_USER_DECISION_B15 = 'user decision pending (B15 ...)') and :492 (VIBE_CLI check); src/trader_domain/brain_catalog.py:323-325; tests/unit/config/test_defaults.py:83 and :459 pin that text",
+    "what": "The behaviour already matches: provider.vibe_cli.enabled defaults to false, and _never_true refuses any true row. DeepSeek's switch was removed and is refused as unknown (tests/unit/config/test_loader_fail_closed.py:587). Only the reason string still says 'decision pending', and P9 shows it as the Mistral tile's UNAVAILABLE reason.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "brain PLAN.md:1897 ('Mistral (vibe_cli) and DeepSeek stay out ... the Mistral tile shows UNAVAILABLE with its reason; reopened only on the user's explicit word') and :1931. No plan item rewords keys.py:391.",
+    "fix": "When P9/P17 builds the tile: change the reason to 'out by the user's decision PLAN-SIMPLIFY-P9-APPROVED-20261126; reopened only on his word', and update test_defaults.py:83/:459 and brain_catalog.py:325 in the same commit. Keep the refusal.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126 (portal reached from the laptop and from the phone over WireGuard; phone peer re-created before GO LIVE)",
+    "where": "src/trader/config/posture.py:34-35 (CodeConstants primary_ui 'WEB_LOCAL', dashboard_bind_host '127.0.0.1' 'loopback only, never 0.0.0.0'); tests/unit/config/test_defaults.py:422-423 pin both",
+    "what": "This P1 class-C constant forbids any non-loopback bind. The P17 portal runs in the router container and serves clients 192.168.0.100 and the WireGuard phone 10.77.0.2, so it cannot bind loopback-only. Nothing reads the constant today.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "git grep: dashboard_bind_host is read only by tests (test_defaults.py:423). p17 PLAN.md:788 runtime.dash.allowed_clients [\"192.168.0.100\",\"10.77.0.2\"]. No P17/P20 amendment item retires the constant.",
+    "fix": "When P17 builds the portal listener: retire or redefine dashboard_bind_host (bind to the container interface, restricted by runtime.dash.allowed_clients and the egress/forward rules), and update test_defaults.py:423 in the same commit. Never bind 0.0.0.0 without the client allow-list.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126 (invalidate pre-gap plans after a restart gap over 120 s, P19/FN25-S13b; P10 OP11-RESTART)",
+    "where": "src/trader/config/deferred.py:152 (runtime.power.gap_detect_s 30, owner Phase 19)",
+    "what": "Checked for a clash between the 30 s power-gap detection default and the new 120 s plan-invalidation threshold. They are different thresholds: one detects a gap and resyncs, the other invalidates plans. The deferred row does not contradict the decision.",
+    "status": "CONSISTENT",
+    "evidence": "p17 PLAN.md:2164 P19/FN25-S13b DECIDED (120 s); p10 PLAN.md:3054 OP11-RESTART (gap over 120 s journals plans INVALIDATED); P17 FN0 registers gap_detect_s at 30 (p17 PLAN.md:819).",
+    "fix": "What would settle any doubt: the P10/P19 task that implements the 120 s rule registers its own key (or a named constant) instead of reusing runtime.power.gap_detect_s.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "Phase 9 quorum-one (one healthy external brain fills every seat)",
+    "where": "tests/unit/brain/test_provider_doc_alignment.py:392-417 (brain_rule_findings) and :688-693 (mutant MG6); docs/GLOSSARY.md:726 (seat fallback: 'no brain, Gemini included, ever decides alone')",
+    "what": "A test pins the GLOSSARY text 'ever decides alone' and fails on 'may decide alone'. MG6 treats a single brain deciding as a defect. Aligning the docs with quorum one turns this test RED unless the test and the mutant change in the same commit.",
+    "status": "CONFLICTS_NOW (doc + pinning test; no plan item names it)",
+    "final": "CONFLICTS_NOW (doc + pinning test; no plan item names it)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 (rung 1 = 10% at >=1,000 USD)",
+    "where": "docs/LEARNING_RESEARCH.md:186 and :242 (template promo.alloc.CONTROLLED_LIVE.cap_fraction = 1.00, 'the first live tier trades at the full share c = 1.00'); docs/GLOSSARY.md:385, :563",
+    "what": "A Phase 1a document proposes a first-live-tier default at the full share, which directly contradicts the automatic 10% first rung. The key name also differs from the ladder's keys: P4 risk.limits.controlled_live_capital_fraction and P12 promo.live.ladder.*.",
+    "status": "LATER_AMENDMENT_PLANNED, partly: learning PLAN.md C20 (lines 240-246, 'CONTROLLED LIVE is the P4 0.10 share') and LE0 doc edits (lines 866-869). C20 does not cover the 25/50/100 steps or the full balance below 1,000 USD.",
+    "final": "LATER_AMENDMENT_PLANNED, partly: learning PLAN.md C20 (lines 240-246, 'CONTROLLED LIVE is the P4 0.10 share') and LE0 doc edits (lines 866-869). C20 does not cover the 25/50/100 steps or the full balance below 1,000 USD.",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20 Q8/Q9 (router e-mail required, external heartbeat required)",
+    "where": "docs/GLOSSARY.md:304 GO LIVE precondition (5) ('no off-PC alert channel' acceptance recorded, notify.offpc.accepted); docs/ARCHITECTURE.md:194 (AR-M-05 'With no off-PC alert (RD-Q-44)'); tests/unit/config/test_defaults.py:93-96 (reasons 'RD-Q-44: no off-PC alerts' for notify.* defaults)",
+    "what": "These still describe a GO LIVE without off-PC alerts, and a P1 test pins the stale reasons. The default values themselves stay valid: notify.email.enabled is false until set up (p17 PLAN.md:814).",
+    "status": "CONFLICTS_NOW (doc and test-reason text only)",
+    "final": "CONFLICTS_NOW (doc and test-reason text only)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "NO-UPS-20261126",
+    "where": "docs/ARCHITECTURE.md:458; docs/GLOSSARY.md:580 (BK-07), :1539, :1562; docs/EXECUTION.md:221, :292, :317, :523 (EX-T18 '(b) the AC adapter is removed'); docs/RISK_PORTFOLIO.md:308 (gate G05 POWER_ON_BATTERY); docs/DEPLOYMENT_DESKTOP.md:288",
+    "what": "These Phase 1a documents still rely on NTC.POWER_ON_BATTERY or an AC-power rule. None of this is in src or tests: EX-T18 in tests/unit/control/test_emergency_sim.py:448 has no power case.",
+    "status": "CONFLICTS_NOW (doc only; FN24-e at p17 PLAN.md:2162 covers code and keys, not these rows)",
+    "final": "CONFLICTS_NOW (doc only; FN24-e at p17 PLAN.md:2162 covers code and keys, not these rows)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "Safe-box backstops M§58 amendment; router portal (PLAN-SIMPLIFY-P17-P20)",
+    "where": "src/trader/execution/__init__.py:1 ('ExecEngine, OMS and Guard: the only order path.'); src/trader_dash/__init__.py:1 ('local web UI on 127.0.0.1'); src/trader/config/posture.py:35",
+    "what": "Step 1b skeleton docstrings and the unused posture constant contradict the M§58 amendment and the router-served portal.",
+    "status": "CONFLICTS_NOW (docstrings and dead constant; no behaviour)",
+    "final": "CONFLICTS_NOW (docstrings and dead constant; no behaviour)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 (live trades of every symbol on Binance USD-M/COIN-M, Bybit, OKX, Kraken)",
+    "where": "tests/architecture/test_tripwires.py:292-316 (CLK host-clock tripwire exempts only now_ms/monotonic_s in scripts/public_market_recorder.py and utc_ms/monotonic_s in scripts/public_market_history.py); docs/spec/RULES-PRECEDENCE.md:120 (PUBLIC-RECORDER-RAW-CLOCK-20261124: 'only in the two standalone public recorder/history workers named there')",
+    "what": "If the owner builds the all-venue trade recording as a new worker file, this architecture tripwire and the precedence exception refuse its raw clock reads, so both need a scoped extension. If it is built inside public_market_recorder.py, they are consistent. ADDENDUM ALL-TRADES (p10 PLAN.md:3178ff) names no file. Outside P1, the recorder hard-codes SYMBOL_COUNT = 50 (scripts/public_market_recorder.py:58) and a USDT-only regex (:269).",
+    "status": "LATER_AMENDMENT_MISSING (conditional on the file choice; I am not certain the CLK rule dates from Step 1b rather than Phase 2)",
+    "final": "LATER_AMENDMENT_MISSING (conditional on the file choice; I am not certain the CLK rule dates from Step 1b rather than Phase 2)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P12-P16 / SIMPLIFY-LEARNING (LE0, approved today)",
+    "where": "src/trader/config/registry.py (learn., lab., bench. rows are plain _h_never rows; 'adapt.' namespace and KeyClass.S absent); src/trader/config/settings.py _check_row",
+    "what": "LE0 will change the P1 config mechanism. It sets human_rows_only=True on learn., lab. and bench., and adds KeyClass.S with a genesis value, the adapt.* NamespaceRule, ADAPT_ACTIVE_SET_KEY and a _check_row branch. This is not a conflict, but it is a P1 change the checker did not list.",
+    "status": "LATER_AMENDMENT_PLANNED (learning PLAN.md:1877 LE-EARLY/S9, :1879 LE0-b, :1880 LE0-c)",
+    "final": "LATER_AMENDMENT_PLANNED (learning PLAN.md:1877 LE-EARLY/S9, :1879 LE0-b, :1880 LE0-c)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES / P10 OP1 (approved today, 'every other OP1 behaviour stays')",
+    "where": "src/trader/config/registry.py:224-231 (universe.active_set: class A, AiReach.WRITE, write_tool set_active_universe, RISK_GOVERNOR)",
+    "what": "OP1 also turns universe.active_set into a class H, HUMAN-only, AI-NEVER restriction that narrows scanning and entries but never recording. P1 lets the AI write the active set today. Not a behavioural conflict with today's decisions, but a planned P1 registry change the checker left out.",
+    "status": "LATER_AMENDMENT_PLANNED (p10 PLAN.md:769-773; kept by P10-EARLY/P10/OP1 at :3073)",
+    "final": "LATER_AMENDMENT_PLANNED (p10 PLAN.md:769-773; kept by P10-EARLY/P10/OP1 at :3073)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   }
+  ],
+  "untouched": "These decisions do not touch Phase 1 code, config or tooling: USER-STOP-P6, PLANS-TOP-DOWN-CLAUDE, P5-REMAINING-BEFORE-ANY-PHASE, P5-FOCUS-TWO-FAILURES-LESS-DOCS. Also: pump entries as IOC LIMIT with pump_entry_max_slippage_bps 300 and SURE pumps at the widest risk-allowed price (a safe-box class-H number held outside keys.py, the same pattern as keys.py:2754-2755). Also: callbackRate cap 10% (P10/P5 domain, not P1). Also: quorum-one in code (brain_keys.py:116 ensemble.pool.min_ok=1 already agrees). Also: one local model per role or cycle (ai.model.<provider>.<role> already holds one model per role) and no m_conf (no P1 key). Also: Kimi kept in scope (keys.py:491 waits only for the B14 adapter). Also: the SI pipeline never building safe-box changes, FN31 laptop bundles and the nightly-batch rollback check. Also: test2 folder cleanup, CLI sign-out before keys, and the Llama 3.2 install (an Ollama file, not a Python pin). Also: egress allow-lists, exchange key Reading+Futures only (FORBIDDEN_NAME_RE registry.py:56-59 already refuses withdraw/transfer names), no 90-day key countdown, and the two Arabic fonts as P17 static assets. Finally RULES-SIMPLIFY-ALL-APPROVED: process only; no P1 tool or test reads lessons.md, the mistakes ledger or the HANDOFF format (git grep finds only scripts/sync_state.py and one unrelated risk test)."
+ },
+ "P2": {
+  "summary_ar": "المرحلة 2 ما فيها أي تعارض يعطّل شيئاً اليوم. أوضح فرق هو أن نوع مفتاح المنصة الافتراضي في الكود ما زال \"مفتاح واحد بكل صلاحيات التداول\"، بينما وافقت اليوم على \"قراءة + عقود آجلة فقط\"؛ وتغييره مخطط له في خطوة المفتاح FN16. وفيه ثلاث نقاط لم تُذكر في أي خطة: أمر فحص الحساب `exchange status` يوقّع بخزنة البرنامج التي ستُحذف عند SI9، وفحص COIN-M ونصه سيحتاجان تعديلاً عند فتح COIN-M، وحدود السعر عند Bybit وOKX غير مقروءة لصفقات البمب.",
+  "findings": [
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20-APPROVED-20261126, recommended default 'exchange key Reading + Futures only' (p17 AMENDMENT row CROSS/Q1: SINGLE_KEY_FUTURES per venue, asked at the FN16 key step; FULL_TRADING with WARN lines only if he keeps 'everything')",
+    "where": "origin/main src/trader/config/keys.py:771-782 (sec.exchange_key.model default=ExchangeKeyModel.SINGLE_KEY_FULL_TRADING, comment 'The default is the user's decision ... ONE key that keeps all its trading permissions'); src/trader_domain/key_model.py:26-28; src/trader_domain/binance_keys.py:16; src/trader/admin/ctl/preflight/checks.py:43-51 (docstring); src/trader/admin/vault/commands.py:95-104 (PERMISSION_NOTE of `key generate`)",
+    "what": "The approved default is SINGLE_KEY_FUTURES. The default on main is FULL_TRADING. Under that model spot and margin trading, margin and universal transfer being ON is only a WARN (checks.py _STANCES, held=_HELD), where SINGLE_KEY_FUTURES makes it a FAIL. The `key generate` note even tells him 'you may keep ... Spot and Margin trading, Margin, Universal Transfer'. The verdict table itself is already right: FN16-a marks it ALREADY_DONE. Bybit and OKX are already judged futures-only (venue_keys.py:12). No key exists yet, so nothing is affected today.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p17-design/PLAN.md AMENDMENT SIMPLIFY-P17-P20-20261126 row CROSS/Q1. SIMPLIFY-PROPOSAL-20261126.md:852-857 cites readme-answers 'Binance key model' l.94-100 and row 203, and line 622 says FN16-a is ALREADY_DONE. The plan does not name keys.py:780 or the PERMISSION_NOTE text explicitly.",
+    "fix": "In the FN16 key-step change: set the sec.exchange_key.model default to SINGLE_KEY_FUTURES, or record his 'everything' answer. Update the 'user's decision of 2026-10-10' docstrings and the PERMISSION_NOTE. Add a superseding note to the readme-answers 'Key model 2026-10-10' row and the SECURITY SC-D03 Amendments row. The P2 verdict code needs no change.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 (he enters every exchange key himself through the portal); SI amendment: keys go in through the safe-box page",
+    "where": "origin/main src/trader/admin/vault/console.py:1-8 ('Exchange secret values still come only from the hidden interactive terminal prompt'); src/trader/admin/vault/commands.py:1-30 (`key generate`, `key set-id`, `secret set` at a hidden console prompt)",
+    "what": "The Phase 2 vault takes exchange secrets only at a terminal prompt. Today's model is the safe-box page in the portal. Under Q-SI3-1 the program keeps this interim vault until SI9, so it is consistent until then.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "si-design/PLAN.md AMENDMENT SIMPLIFY-SI-20261126 header (line 7 of the amendment: 'Exchange keys are entered by the user through the safe-box page in the portal'). Row SB-A/SI3/TMP-SB-L6 (PLAN.md:3805): 'at SI9 the interim core vault src/trader/admin/vault/* and its wrappers are deleted (trader-vps-retire-vault)'. Row SB-A/SI9/MUT. p17 amendment P18/FN16-c drops the core `trader-vault key generate binance` wrapper; rotation becomes the safe-box key flow.",
+    "fix": "Nothing now. Delete it at SI9 as planned. The AGENTS/operations wording 'use the vault prompt' for a pasted key should then say 'the safe-box page in the portal' (a process rule, not P2 code).",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 plus the SI9 deletion of the core vault (SB-A/SI3/TMP-SB-L6); key check under 'Reading + Futures only'",
+    "where": "origin/main src/trader/admin/ctl/real_wiring.py:1-20, 65-68 (imports trader.admin.vault.keypairs/scrub/vault/errors), 225 (signer = self._keys.signer(label)); src/trader_safebox/guard/shell.py:191 (PERMISSION_READS Venue.BINANCE: None, 'apiRestrictions lives on api.binance.com: not admitted yet')",
+    "what": "P2's `exchange status` makes its signed reads in core with the core-vault Ed25519 key. These reads cover apiRestrictions/BX-DC-14, account, apiTradingStatus and the COIN-M flat check. Once SI9 deletes src/trader/admin/vault/*, this path has no key source and will not even import. The safe box cannot read Binance apiRestrictions yet either. So after SI9 the only Binance key-permission check (BX-DC-14, which is how 'Reading + Futures only' gets verified) has no carrier until Phase 6 admits that read.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "The plans cover parts of this. The approved p17 SIMPLIFY-PROPOSAL-20261126.md:656 says the Binance apiRestrictions read must be wired in Phase 6 (sbox) before FN16, as Codex's item. TMP-SB-L6 deletes the vault 'and its wrappers'. No plan item I found names rerouting or retiring the signed half of `ctl exchange status` (real_wiring.py). To settle it, check whether the SI9 task list names real_wiring.py and `exchange status`.",
+    "fix": "In the SI9 change, either route the signed reads of `exchange status` through the keyless sbox gate.read, the way binance/recon_reads.py GateReader already does (admit apiRestrictions on api.binance.com in the sbox allow-list, the Phase 6 item), or retire the signed half and keep only the public `exchange ping`. Do it in the same commit that deletes the vault.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126: 'COIN-M risk-increasing stays locked until he funds a coin wallet, then USD' (SI row SB-CROSS/Q24)",
+    "where": "origin/main src/trader/admin/ctl/preflight/checks.py:19-20 (every order and position counts as foreign because Phase 2 places none), 1036-1041 (_COINM_FAIL_ADVICE: 'The program does not trade COIN-M and will not until this side is flat or you say otherwise'), 1096-1150 (check_coinm_flat: any COIN-M position or working order is a FAIL)",
+    "what": "Effectively consistent today: COIN-M stays locked, so any COIN-M holding is foreign. The advice text, however, names a different unlock condition ('flat or you say otherwise') from the decision ('until he funds a coin wallet'). Once COIN-M unlocks, check_coinm_flat would FAIL on the program's own COIN-M positions and orders, because it cannot tell its own exposure from foreign exposure. This is ctl-only: sys/control/golive_package.py does not use the preflight.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "SI SIMPLIFY-PROPOSAL-20261126.md:832 and SI amendment row SB-CROSS/Q24 cover only the safe-box limit pools (measured in USD at the index). No plan item names the P2 preflight's COIN-M check or its text.",
+    "fix": "Now: change the advice text to the Q24 condition (a one-line doc fix). In the COIN-M unlock change: scope coinm_flat to the locked period, or make it tell program-owned COIN-M exposure apart from foreign exposure, the way foreign_state is meant to.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "Safe-box decision: pump entries as IOC LIMIT, pump_entry_max_slippage_bps 300, SURE pumps at the widest price that still fits G6/G7 (SI row SB-CROSS/Q8-PUMP)",
+    "where": "origin/main src/trader/adapters/binance/parse_market.py:178-188 (PERCENT_PRICE multiplierUp/Down, marketTakeBound, orderTypes, timeInForce); src/trader/adapters/binance/parse_instrument_risk.py:218-220; src/trader_domain/exchange_models.py:229 (Tif IOC); used by src/trader/execution/tools.py _band/check_entry_cap",
+    "what": "On Binance, P2 supplies everything a marketable IOC LIMIT needs: tick, IOC support, the PERCENT_PRICE band and marketTakeBound. The execution layer clips the price inside them. Nothing in P2 refuses an IOC LIMIT or a 300 bps cap.",
+    "status": "CONSISTENT",
+    "evidence": "The parse lines above, and tools.py lines 17 and 185-191 ('clipped inside PERCENT_PRICE and marketTakeBound').",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "SB-CROSS/Q8-PUMP (SURE pump at the widest IOC price that fits G6/G7), together with ALL-TRADES-ALL-VENUES-20261126 (hunting pumps on every venue)",
+    "where": "origin/main src/trader/adapters/bybit/parse_instruments.py:42-44 ('riskParameters price limit ratios are NOT mapped', UNVERIFIED) and 365-367 (percent_price_up/down=None, market_take_bound=None); src/trader/adapters/okx/parse_instruments.py:204-206 (band None); src/trader/adapters/okx/endpoints.py:87 and market_client.py:123 (price-limit read exists, with no consumer outside adapters/okx); src/trader/execution/tools.py _band (None gives (0, Infinity))",
+    "what": "On Bybit and OKX the venue's price band never reaches InstrumentRiskSpec. A SURE pump priced at the widest G6/G7 IOC level is therefore not clipped to the venue limit, and the venue would refuse it. The result is a missed fill, not a safety breach: risk is still computed from the worst price. A live capture shows Bybit does publish the ratios (.cache/mv-design/bybit-v5/instruments_linear.json: riskParameters priceLimitRatioX 0.15, priceLimitRatioY 0.3).",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "No plan item I found maps the Bybit riskParameters or the OKX price-limit into the band. Q8-PUMP is built 'alongside P10 OP3' and talks only about G6/G7/G12. I could not confirm whether pump entries will trade on Bybit/OKX in the first version.",
+    "fix": "When the pump change is built (P10 OP3 plus the SI pump change), first settle what priceLimitRatioX/Y bound (documentation or one recorded refusal). Then map it, and OKX /api/v5/public/price-limit, into the percent-price band through new FV parse rules (appended, never loosening MV7/MV8). Until then, keep pump entries off on venues without a known band.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20 FN22-b: trader-vps port-only egress (tcp/443, DNS, NTP); trader-sbox strict host allow-list",
+    "where": "origin/main src/trader/admin/ctl/public_settings.py:22-26 (https://fapi, api, dapi.binance.com); src/trader/adapters/bybit/settings.py:44-46 (api.bybit.com, api.bytick.com, wss://stream.bybit.com); src/trader/adapters/okx/settings.py:4, 21, 55-56 (wss://ws.okx.com:443; the validator refuses ':8443')",
+    "what": "Every P2/FV venue origin uses port 443, and OKX actively refuses the old 8443 WS port. A git grep found no :9443 or other non-443 venue port in src. Core's own clock sync uses exchange server time over HTTPS, so NTP is not a dependency for P2.",
+    "status": "CONSISTENT",
+    "evidence": "Output of `git grep -nE ':8443|:9443' origin/main -- src config deploy scripts` and of the origin grep over src/trader/adapters.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 and HOT-TAPE-KEPT-20261126",
+    "where": "origin/main deploy/router/tape_recorder.py:1-60 (the standalone recorder, which already records every live Kraken PF_ trade, line 32); src/trader/adapters/kraken/budget.py:1-12 ('No external recorder flag ... is read or changed'); src/trader/adapters/bybit/parse_instruments.py:17-21 (core admits only linear USDT perpetuals)",
+    "what": "The all-symbol trade recording is done by the standalone recorder, not by the P2 adapters, so no P2 market-data or listing limit blocks it. Core's narrower listing admission concerns trading only. The Kraken product adapter on main is just the KR6 foundation (budget.py and outcomes.py). Under BUILD-ALL that is unfinished build work, not a conflict.",
+    "status": "CONSISTENT",
+    "evidence": "The files above. The standalone recorder is outside the Phase 2 code.",
+    "fix": "None for P2. Kraken KR6/KR7 still have to be built before the portal sign-in session.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "Approved P10-P11 simplification rows OP5-RETIRE / RC-REST and P17-P20 row P19/FN26-c: the recorder and mirror REST weight on the shared home IP gets a measured, permanent reserve",
+    "where": "origin/main src/trader/config/keys.py:731, 740-744 (rate.ip_weight_fraction default 0.5); src/trader/adapters/binance/settings.py:77-80 (ip_weight_fraction: the share of the pool the non-PROTECT lanes use)",
+    "what": "The P2 governor uses a fixed 0.5 share and does not count the always-running recorder and mirror REST sweeps on the same IP. The approved plans size that reserve from a native measurement at container start. The ALL-TRADES widening itself is WebSocket-only and adds no REST weight.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "p10-design/PLAN.md AMENDMENT SIMPLIFY-P10-P11-20261126 rows P10/OP5-RETIRE, P10/OP5-REST and P10-CROSS/RC-REST; p17 amendment row P19/FN26-c.",
+    "fix": "Take the value from the FN26-c measurement. Whether rate.ip_weight_fraction itself has to change, or a new reserve sits beside it, is decided by that measurement.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P17-P20 (FN23-b, CROSS/U10-SQLITE): FN23 only records the SQLite version and grade; mount-flag checks go into the existing volume.py, with no new sys/preflight/data_volume.py",
+    "where": "origin/main src/trader/store/grade.py:1-12 (the version-to-grade table); src/trader/admin/ctl/real_wiring.py docstring ('sqlite_grade grades the SQLite release with an empty Store')",
+    "what": "The P2 SQLite preflight is exactly the version and grade that FN23 now reuses. Nothing is rebuilt and no module is added. store.py:176 create=True is the FN23-a change, which is Store (Phase 1) code, not the P2 preflight.",
+    "status": "CONSISTENT",
+    "evidence": "p17 amendment rows P19/FN23-a, P19/FN23-b and CROSS/U10-SQLITE.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "'Reading + Futures only per venue' (CROSS/Q1) for the FV venues; 'no 90-day key countdown, key-health notices stay'",
+    "where": "origin/main src/trader_domain/venue_keys.py:11-13 and the judge_bybit/judge_okx docstrings (futures-only verdict; Wallet, transfer and withdraw are FUNDS FAILs; OKX key must hold Read and Trade only); src/trader/adapters/bybit/key_reads.py and okx/key_reads.py (MV9/MV10 read halves)",
+    "what": "The Bybit and OKX key judges already require exactly read plus contract trading. Bybit's own expiry of an unbound key (from the venue's expiredAt/deadlineDay) is a key-health fact, not a 90-day countdown of the program's own, so it matches the decision.",
+    "status": "CONSISTENT",
+    "evidence": "The venue_keys.py docstring lines 11-13 and the Bybit/OKX paragraphs.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "PLAN-SIMPLIFY-P10-P11: callbackRate policy cap stays at 10%",
+    "where": "origin/main src/trader/adapters/binance/parse_orders.py:30 and src/trader/adapters/binance/user_stream.py:316 (callbackRate read as a non-negative value, no range); the cap is in src/trader/execution/protection.py:142-143 (Phase 5)",
+    "what": "P2 only reads callbackRate and puts no range on it, so a 10% (or the exchange's 20%) value is read correctly. The 10% policy lives in Phase 5 code.",
+    "status": "CONSISTENT",
+    "evidence": "The grep results above.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "SB-CROSS/Q24 'then COIN-M pools are measured in USD at the index' (knowing whether a coin wallet is funded)",
+    "where": "origin/main src/trader/adapters/binance/endpoints.py:274-296 (P2's COIN-M side makes only positionRisk and openOrders; /dapi/v1/account is deliberately not used); src/trader_safebox/data/allowlist/binance.json:2508, 2535 (/dapi/v1/balance and /dapi/v1/account allowed in the safe box)",
+    "what": "The core P2 adapter has no COIN-M wallet read, and it does not need one: the safe box can already read the COIN-M balance and account, which is where the funding detection and the USD valuation belong.",
+    "status": "CONSISTENT",
+    "evidence": "The files above.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "CROSS/Q1 Reading + Futures only (default change at FN16)",
+    "where": "origin/main config/settings/defaults.export.toml:138-139 (\"sec.exchange_key.model\" = \"SINGLE_KEY_FULL_TRADING\"); tests/unit/config/test_key_model_config.py:42 (assert KEY.default.value == 'SINGLE_KEY_FULL_TRADING'); tests/unit/ctl/test_key_model_wiring.py:117-222 and tests/unit/ctl/test_key_model_report.py:389 (pinned help/note text); src/trader/admin/ctl/exchange.py:28-31 ('SINGLE_KEY_FULL_TRADING (the default; your decision of 2026-10-10)'); src/trader/admin/ctl/render.py:674-695; src/trader/admin/ctl/real_wiring.py:94-98 (production_key_model docstring); src/trader/sys/preflight/checks.py:47-56 (docstring copy in the re-export module)",
+    "what": "The finding names keys.py, key_model.py, binance_keys.py, checks.py and commands.py, but the FULL_TRADING default is also exported, pinned by tests and printed in ctl help text at these places. Changing the default without them turns the config and ctl tests RED (golden rule 6: pins move with their file in the same commit). The commands.py PERMISSION_NOTE part is moot, because SI9 deletes the vault before any real key exists.",
+    "status": "LATER_AMENDMENT_PLANNED (CROSS/Q1, p17 PLAN.md:2241)",
+    "final": "LATER_AMENDMENT_PLANNED (CROSS/Q1, p17 PLAN.md:2241)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "CROSS/Q1 Reading + Futures only, together with SI9 'ctl signed reads go through gate.read' (si-design PLAN.md:2121)",
+    "where": "origin/main src/trader_safebox/consent/permissions.py:101-108 and :172-185 (BINANCE_RISKY includes permitsUniversalTransfer, enableMargin, enableSpotAndMarginTrading; any of them true means Outcome.ON) versus src/trader/admin/ctl/preflight/checks.py:1332 and :1414-1416 (_HELD: the same flags ON is only a WARN 'held by the user's decision' under the FULL_TRADING default)",
+    "what": "The safe box's G2, which becomes the authority after SI9, already enforces Futures-only. A spot/margin/universal-transfer permission is ON there, which per its docstring (permissions.py:1-14) blocks every venue and is HUMAN-only. P2's ctl preflight under its FULL_TRADING default calls the same key acceptable with a WARN. Today's decision sides with the safe box, so the P2 default is the only place out of step. Once ctl reads go through gate.read at SI9, the two would give opposite verdicts on the same key unless the default changes. Also, CROSS/Q1's fallback ('if he keeps everything, FULL_TRADING with WARN lines') could not work without a safe-box change, because G2 would block it.",
+    "status": "(a) stale now in P2, no effect until a key exists; to be changed at FN16/SI9 under CROSS/Q1 (planned)",
+    "final": "(a) stale now in P2, no effect until a key exists; to be changed at FN16/SI9 under CROSS/Q1 (planned)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   }
+  ],
+  "untouched": "Today's decisions that do not touch Phase 2:\n- USER-STOP-P6, PLANS-TOP-DOWN, P5-REMAINING-BEFORE-ANY-PHASE and P5-FOCUS-TWO-FAILURES.\n- NO-UPS: git grep finds no UPS or ON_BATTERY code in src, config or deploy.\n- LIVE-CAPITAL-LADDER-AUTO: P2 only reads balances and holds no capital-share rule.\n- The Phase 9 decisions: quorum one, Mistral and DeepSeek out, one local model per cycle, no m_conf yet.\n- The Phase 6-8 brain decisions: Claude-only P7 router acceptance, Llama 3.2 3B, Kimi kept, CLI sign-out in trader-vps.\n- The safe-box decisions: one external brain may fill the quorum; backstops submit only risk-reducing orders under the M§58 amendment (P2's ExchangeAdapter/ReadOnlyAdapterView and the core transport are read-only); self-improvement never builds safe-box changes; FN31-only laptop bundles; nightly rollback check.\n- The Phase 12-16 and learning simplifications.\n- The P17-20 items: WireGuard, fonts, router e-mail, healthchecks.io, 120 s restart-gap invalidation, one deliberate power cut, update during LIVE.\n- RULES-SIMPLIFY-ALL-APPROVED (process rules only).\n\nDisclosure: a read-only `git grep` for ':8443' on origin/main also matched one line of deploy/router/bootstrap.example.toml ('port = 8443', the portal port). I did not open that file or any other bootstrap*.toml. I edited, ran and committed nothing. The .cache plan amendments were read from C:/Users/NSDAA/CRYPTO/.cache, read-only."
+ },
+ "P3": {
+  "summary_ar": "لا يوجد في كود المرحلة 3 نفسه (مركز بيانات السوق، market.db، الـ universe) أي تعارض فعلي مع قرارات اليوم. الهب لا يسجّل الصفقات أصلاً، وكل منافذه على 443، وحدود حداثة البيانات باقية كما هي. الذي يحتاج تعديلاً هو المسجّل المستقل ووثائق قديمة: المسجّل ما زال مثبتاً على أعلى 50 عملة في بينانس، ولا يسجّل صفقات COIN-M ولا OKX، وتعليق tape_recorder.py ما زال يقول إنه مؤقت. وهناك أشياء ستعدّلها مراحل لاحقة، منها ما هو مخطط (OP4 وOP1 في المرحلة 10، وFN26-c في المرحلة 19)، ومنها ما ليس له بند بعد: قاعدة الحذف في خطة المرحلة 12 والفقرة 12 من MARKET_INTELLIGENCE.md.",
+  "findings": [
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 (live trades of every listed symbol on Binance USD-M and COIN-M, Bybit, OKX, Kraken; history stays top 50)",
+    "where": "origin/main scripts/public_market_recorder.py:4 (docstring: history and live share one pinned inventory), :58 SYMBOL_COUNT = 50, :236-259 select_symbols (top 50 by quoteVolume, USDT PERPETUAL only), :262-273 inventory() requires exactly 50, :815-817 one combined Binance URL; deploy/router/PUBLIC-MARKET.md:11 and :24; deploy/router/tape_recorder.py:9-12 (COIN-M records only forceOrder); scripts/public_liquidation_recorder.py:38,:430 (OKX only the liquidation-orders channel)",
+    "what": "The deployed standalone recorder records live Binance USD-M aggTrade for the pinned 50 only, records no Binance COIN-M trades and no OKX trades. Bybit is already done: all linear publicTrade (public_market_recorder.py:893-911). Kraken is already done: every PF_ trade feed (tape_recorder.py:31-35). The Phase 3 hub itself blocks nothing. It records nothing, it counts aggTrade/forceOrder frames as UnknownEvent (src/trader_domain/market_ports.py:310-311), and its 900-stream cap (src/trader/adapters/binance/stream_names.py:47) and book.max_symbols apply only to its own connections.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": "Planned in ADDENDUM ALL-TRADES-ALL-VENUES-20261126 at .cache/p10-design/PLAN.md:3178-3180: measure one day per venue first, then roll out. Assigned to Codex as data owner in origin/main docs/HANDOFF.md:3. The inventory check at :262-273 refuses anything other than exactly 50 symbols, and live and history share it, so the live path must be separated from the 50-symbol history inventory.",
+    "fix": "Implementing the addendum means: give live recording its own symbol list (every listed symbol per venue) while history keeps the 50-symbol inventory; add Binance COIN-M and OKX trade streams; split the Binance subscription over several connections within the 1024-streams-per-connection limit (BX-RL-06, cited at src/trader/marketdata/subscriptions.py:12); update PUBLIC-MARKET.md; deploy only through sync_state.py deploy.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "HOT-TAPE-KEPT-20261126 (the standalone recorder is permanent; 'retire the temporary /data/recorder' is obsolete)",
+    "where": "origin/main deploy/router/tape_recorder.py:2-4 (\"Temporary market-tape recorder ... until the program's own Phase 3 hub runs on the router and takes over\"); scripts/public_market_recorder.py:74-75 and deploy/router/PUBLIC-MARKET.md:8 ('interim recorder')",
+    "what": "The deployed recorder's own docstring still says the Phase 3 hub will take over its recording. Today's decision says the recorder is permanent, and P10 OP4 says the hub 'records nothing' (.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md:389-392). Only documentation is affected, not behaviour.",
+    "status": "CONFLICTS_NOW",
+    "evidence": ".cache/p10-design/PLAN.md:3023 ('The step retire the temporary /data/recorder is obsolete: the standalone recorder is permanent (AUTOSTART)'); P10 OP5-RETIRE OBSOLETE at PLAN.md:3081. No amendment item rewrites this docstring.",
+    "fix": "Reword the docstring: a permanent standalone recorder (AUTOSTART), never taken over by the hub, whose host receive times are archival and never a trading clock (PUBLIC-RECORDER-RAW-CLOCK). Ship it with the next recorder change, through sync_state.py deploy (manifest entry tape_recorder), with its tests (tests/unit/deploy/test_tape_recorder_restart.py, tests/unit/scaffold/test_tape_statistics_*.py).",
+    "final": "CONFLICTS_NOW",
+    "skeptic": ""
+   },
+   {
+    "decision": "HOT-TAPE-KEPT-20261126 (retention by the storage governor and NVMe floor, nothing written twice) together with ALL-TRADES-ALL-VENUES-20261126 (core no longer tapes hot aggTrade; the recorder holds all trades and liquidations)",
+    "where": "origin/main docs/MARKET_INTELLIGENCE.md:335 (section 12 Storage)",
+    "what": "The Phase 3/10 owner document says market.db holds a RECORDED class with the liquidation sample and the tape for A, kept under retention intel.retention_d.<class>. Today's decisions put trades and liquidations in the standalone recorder only, keep only hot depth20 as core tape, and use the storage governor instead of fixed retention days. Phase 3 code is not affected: the hub keeps nothing on disk (decision D24, src/trader/marketdata/candle_store.py:17), and intel.retention_d is not a registered key (git grep finds none).",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "P10 4.2-TAPE/RC-DISK (.cache/p10-design/PLAN.md, amendment rows) and LE-CROSS/14-DISK-B (learning PLAN.md amendment: no fixed tape retention) change the behaviour, but no item names MI section 12.",
+    "fix": "When P10 OP5/4.2-STORE is built, amend MI section 12: market.db holds no series the recorders already write; RECORDED covers only what core alone sees (hot depth20 tape, admission samples); retention goes to the storage governor and NVMe floor; drop intel.retention_d.<class>.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "Pump entries as IOC LIMIT with pump_entry_max_slippage_bps 300; SURE pumps get the widest IOC price that fits G6/G7 (SI SB-CROSS/Q8-PUMP)",
+    "where": "origin/main src/trader/marketdata/subscriptions.py:25-29 and :190-235 (a real-time per-symbol bookTicker/diff depth/1m kline only for watched symbols; otherwise only the throttled !bookTicker); src/trader/config/keys.py:811 data.max_age_ms.book_top_throttled 12000 and :1190-1199 book.max_symbols default 25 (bound 100); keys.py:1245-1256 book.watch_symbols default = reference set (up to 6 slots: BTC/ETH perpetual, gold, BTC quarterly, COIN-M BTC perpetual, BTCUSDC); src/trader/marketdata/events.py:16-20 (TOP events at most once per second per symbol)",
+    "what": "A small-cap pump symbol outside the watch set has only a throttled top (at most one row per 5 s). An IOC LIMIT priced from a fresh touch (P10 OP3-3's 250 ms exec.entry.max_touch_age_ms) or a book walk therefore cannot be priced until the symbol is watched. Today the watch set is 25 books, partly used by reference symbols.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": ".cache/p10-design/PLAN.md:3077 (OP4: WatchControl, TickTap, PARTIAL_DEPTH, depth_fact/top facts); SIMPLIFY-PROPOSAL-20261126.md:482 (OP4-BOOK40: book.max_symbols 25 to 40, KEEP); PLAN.md:3075 (OP3-3 max_touch_age_ms); .cache/si-design/PLAN.md:3892 (Q8 built alongside P10 OP3). The 300 bps figure and the risk prices are P4/P5/safe-box values, not Phase 3 values.",
+    "fix": "No Phase 3 change now. P10 OP4 must make a pump symbol watched (strict top plus book) before its entry can be priced, and must measure the hot-set receive cost (OP8 soak) against the 40-book limit.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "HOT-TAPE-KEPT-20261126 (core tapes hot depth20@500ms; after ALL-TRADES no core aggTrade tape)",
+    "where": "origin/main src/trader_domain/market_models.py:133-142 (StreamKind has BOOK_TICKER, ALL_BOOK_TICKERS, DEPTH, MARK_PRICE, ALL_MARK_PRICES, KLINE, TRADING_SESSION only); src/trader_domain/market_ports.py:494-548 (StreamCatalog builders, plan_frames refuses a name that no template builds)",
+    "what": "Phase 3 has no partial-depth (depth20) or aggTrade stream kind. The hub would refuse a depth20@500ms name and counts aggTrade as unknown. The kept hot depth20 tape (and the in-core AggTradeEvent that triggers need) depend on later kinds.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": ".cache/p10-design/PLAN.md:3077 (OP4 adds PARTIAL_DEPTH with WarmBooks and reuses PR216's AGGREGATE_TRADE/ALL_TICKERS once merged); PLAN.md:3124 (HL-04/HO13-03: OP4 builds AggTradeEvent once; the recorder tape never feeds triggers).",
+    "fix": "None in Phase 3. OP4 adds the kinds after PR216 merges (one writer per file).",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "COIN-M risk-increasing locked until a coin wallet is funded, then measured in USD (SI SB-CROSS/Q24)",
+    "where": "origin/main src/trader/config/keys.py:603-628 (universe.eligible.contract_types subset of {PERPETUAL}, quote_assets subset of {USDT}); keys.py:639-650 and src/trader/config/registry.py:224-231 (universe.active_set class A, AI WRITE via set_active_universe)",
+    "what": "For trading eligibility, the Phase 3 universe keys allow only USDT perpetuals. That fits the lock now: COIN-M is not tradable. After the wallet is funded these keys would refuse COIN-M (quote USD). No src code consumes them today (git grep finds only registrations); the P4 engine reads risk.limits.allowed_families (p4-design PLAN.md:220). The hub already reads COIN-M data (stream.coinm_host, dstream).",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": ".cache/p10-design/PLAN.md:765-772 (OP1: eligible = every ContractType of the four families, quote decided by family; universe.active_set becomes class H, HUMAN only). Today's amendment PLAN.md:3073 keeps 'every other OP1 behaviour'. The actual COIN-M write lock lives in P5/safe box (src/trader_domain/binance_write.py:118, src/trader_safebox/data/allowlist/binance.json:1113).",
+    "fix": "None in Phase 3. P10 OP1 widens eligibility; the COIN-M risk-increasing lock stays in P4/P5/safe box until the user funds the wallet.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "COIN-M locked (Q24), side effect on the shared REST health input",
+    "where": "origin/main src/trader_domain/market_quality.py:2006-2013 (evaluate_rest_rtt: 'a COIN-M REST outage makes it UNKNOWN for the USD-M symbols too ... judging each family on its own host is a Phase 4 decision'); src/trader/config/keys.py:1245-1256 (default watch set includes the COIN-M BTC perpetual)",
+    "what": "While COIN-M cannot be traded, an outage of the dapi host still makes the global REST input UNKNOWN and closes the entry gate for USD-M symbols. This is stricter (fail closed), not a contradiction of any decision.",
+    "status": "CONSISTENT",
+    "evidence": "No decision of today requires USD-M to keep trading during a COIN-M host outage. The code docstring explicitly leaves per-family judgement to Phase 4.",
+    "fix": "Optional, only if the user wants it: judge REST health per family, or leave the COIN-M reference out of the default watch set while COIN-M stays locked. Not required by today's decisions.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "P10 simplification K23 (one loop-lag governor; 'Phase 3's 500/2000 ms verdict thresholds stay unchanged')",
+    "where": "origin/main src/trader/config/keys.py:927-936 (data.loop_lag_warn_ms 500, data.loop_lag_fail_ms 2000)",
+    "what": "The Phase 3 thresholds match the approved text exactly.",
+    "status": "CONSISTENT",
+    "evidence": ".cache/p10-design/PLAN.md:3096",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "P17-P20 approved default FN22-b: trader-vps egress limited to tcp/443, DNS and NTP",
+    "where": "origin/main src/trader/admin/ctl/market_real_wiring.py:77-79 (wss://fstream.binance.com, wss://dstream.binance.com); src/trader/admin/ctl/public_settings.py:22 (https://fapi.binance.com); src/trader/adapters/okx/settings.py:21,55 (ws.okx.com:443, refuses :8443); recorders: scripts/public_liquidation_recorder.py:37-38, scripts/public_market_recorder.py:41-43,815-819, deploy/router/tape_recorder.py:134-137,1052,1077-1078, scripts/public_deribit_recorder.py:36-37, scripts/public_market_history.py:40-42",
+    "what": "Every hub and recorder endpoint uses wss/https on the default port 443. No 8443/9443 port was found.",
+    "status": "CONSISTENT",
+    "evidence": ".cache/p17-design/PLAN.md:2213 (FN22-b DECIDED)",
+    "fix": "None. A new venue stream added for ALL-TRADES must also stay on 443.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "HOT-TAPE-KEPT ('not polled twice inside the shared IP limit') with the P19 FN26-c recorder weight measurement",
+    "where": "origin/main src/trader/config/keys.py:731,741 (rate.ip_weight_fraction 0.5) and :1294-1305 (intel.history.weight_per_min 600, 'a quarter of the shared pool of 2400'); src/trader/adapters/binance/budget.py:15-17 (adopts X-MBX-USED-WEIGHT-1M, which 'includes other clients on the same IP')",
+    "what": "The hub's history bootstrap and the recorder's REST sweeps share the home IP. The budget already sees the recorder's usage through the exchange counter, so nothing double-spends silently. The size of the permanent recorder reserve is to be measured. ALL-TRADES adds mainly WebSocket streams (no weight) plus catalogue reads.",
+    "status": "LATER_AMENDMENT_PLANNED",
+    "evidence": ".cache/p17-design/PLAN.md:2169 (FN26-c: measure recorder/mirror weight at container start, delay only their REST polling until core-ready or 120 s); .cache/p10-design/PLAN.md:3081 (OP5-RETIRE: permanent reserve sized from the measured weight, not a fixed 20%).",
+    "fix": "None in Phase 3 now. If the FN26-c measurement shows competition at core start, adjust rate.ip_weight_fraction or the bootstrap pace from measured numbers.",
+    "final": "LATER_AMENDMENT_PLANNED",
+    "skeptic": ""
+   },
+   {
+    "decision": "SI simplification 4.12-SHADOW (the CIJ keeps market inputs only if the recorder and tape files cannot reproduce them; ties to HOT-TAPE-KEPT and ALL-TRADES)",
+    "where": "origin/main src/trader/marketdata/subscriptions.py:190-235 (the hub consumes !bookTicker, !markPrice@arr, tradingSession, per-symbol bookTicker, diff depth and 1m kline); deploy/router/tape_recorder.py:5-24 (the recorder writes liquidations, 5m statistics, 5-minute spreads, 30-minute depth20)",
+    "what": "None of the streams the Phase 3 hub actually consumes is written by the recorders or by the kept hot depth20 tape. U15 will most likely find that the core input journal must keep its market part. The amendment's fallback ('otherwise it stays as written') already covers that.",
+    "status": "CONSISTENT",
+    "evidence": ".cache/si-design/PLAN.md:3875",
+    "fix": "None. The U15 measurement settles it.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 against the P12 amendment reading 'the recorded live aggTrade stream is pruned after the daily archive file verifies that day'",
+    "where": ".cache/p12-design/PLAN.md:1678 (P12 amendment readings) and :1717 (BT3 imports 'top-50 live aggTrades'); recorder code origin/main scripts/public_market_recorder.py:597-638 (compact_stream_day only seals chunks; no prune yet)",
+    "what": "The history download stays top-50 Binance (AGGTRADES-TOP50-20261124). Applied literally after ALL-TRADES, this prune rule would delete the only copy of live trades for every non-top-50 symbol and every non-Binance venue. Both texts were approved today; the P12 reading came before ALL-TRADES and was not updated.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "ALL-TRADES addendum .cache/p10-design/PLAN.md:3180 does not touch the P12 reading. No prune exists on origin/main yet, so nothing is lost today.",
+    "fix": "Restrict the P12 prune reading (and any recorder prune code that follows it) to symbol-days with a verified archive file for that same symbol and venue. Have BT3 accept the all-symbol, all-venue live files. Settle this with the user or the P12/data owner before any prune is built.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 (Bybit)",
+    "where": "origin/main scripts/public_market_recorder.py:713-789 (TakerBuckets), :797 (takers = TakerBuckets() if venue == 'bybit'), :854-862 (raw frame appended only 'if takers is None'), :335-343 (only Trading USDT LinearPerpetual); deploy/router/PUBLIC-MARKET.md:24-27",
+    "what": "The deployed recorder keeps NO Bybit trades, only 5-minute taker buy/sell buckets (ratios/bybit/taker_observed), and only for USDT linear perpetuals (no USDC-linear or inverse contracts). The checker wrote that Bybit is already done. ALL-TRADES requires raw Bybit trades of every listed symbol.",
+    "status": "LATER_AMENDMENT_PLANNED (the ALL-TRADES addendum, p10 PLAN.md:3180, names Bybit; Codex holds it per HANDOFF.md:3)",
+    "final": "LATER_AMENDMENT_PLANNED (the ALL-TRADES addendum, p10 PLAN.md:3180, names Bybit; Codex holds it per HANDOFF.md:3)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "ALL-TRADES-ALL-VENUES-20261126 ('every listed symbol')",
+    "where": "origin/main scripts/public_market_recorder.py:241-243 (contractType == PERPETUAL and quoteAsset == USDT) and :268 (inventory regex [A-Z0-9]+USDT); deploy/router/tape_recorder.py:32-35 (Kraken PF_ perpetuals only); src/trader/marketdata/universe.py:19-20 (954 symbols, 789 USD-M TRADING including USDC and quarterlies)",
+    "what": "Even after the 50-symbol cap is lifted, the selection and the inventory format refuse USDC perpetuals, TradFi perpetuals and dated contracts. It is not recorded whether 'every listed symbol' includes dated futures: Binance USD-M quarterlies, COIN-M deliveries, Kraken fixed-maturity, OKX FUTURES. Settle it by asking the data owner or the user before the one-day measurement, because it changes stream counts and connections (900-stream measured cap, stream_names.py:47-50).",
+    "status": "LATER_AMENDMENT_PLANNED (scope detail still open inside the addendum)",
+    "final": "LATER_AMENDMENT_PLANNED (scope detail still open inside the addendum)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "Pump entries as IOC LIMIT with pump_entry_max_slippage_bps 300; SURE pumps get the widest price the risk limits allow (SI SB-CROSS/Q8-PUMP)",
+    "where": "origin/main src/trader/config/keys.py:985-1005 (data.warn_dev_bps 50, data.max_dev_bps 100, data.enter_hold_ms.dev 3000); src/trader_domain/market_quality.py:1693-1722 (MD-24: |mid - mark| / mark above 100 bps for 3 s is INVALID) and :2167-2182 (entry_gate_open only for FRESH/QUIET/LAGGING); baseline in the docstring ~:48-57 ('Weekday and volatile hours are UNMEASURED', measured on a quiet weekend, max 44.5 bps)",
+    "what": "In a fast small-cap pump the book mid can lead the index-anchored mark price by more than 100 bps for over 3 s. The Phase 3 verdict then turns INVALID and closes the entry gate, exactly when Q8-PUMP allows a 300 bps IOC and the widest price for a SURE pump. This is not a literal contradiction: MD-24 is a data-validity guard, not a price limit. But it could block pump entries, and no plan item names MD-24 or data.max_dev_bps (grep of the p10, si, p12 and brain plans is empty).",
+    "status": "UNSETTLED / LATER_AMENDMENT_MISSING (needs measurement). Settle it by measuring |mid - mark| during real pump episodes on the router (the P10 OP8 hot-set soak, or the hub's own per-symbol top/mark for armed symbols). Any relaxation is the user's decision, because this guard protects against bad data.",
+    "final": "UNSETTLED / LATER_AMENDMENT_MISSING (needs measurement). Settle it by measuring |mid - mark| during real pump episodes on the router (the P10 OP8 hot-set soak, or the hub's own per-symbol top/mark for armed symbols). Any relaxation is the user's decision, because this guard protects against bad data.",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "ALL-TRADES (core no longer tapes hot aggTrade) + HOT-TAPE-KEPT (nothing written twice; retention by storage governor and NVMe floor)",
+    "where": "origin/main docs/ARCHITECTURE.md:303 (AR-S-15 registers market.db RECORDED tables agg_trade, liquidation_sample, crowd_ratio, 'tape for A and Held'), docs/ARCHITECTURE.md:295 rule (4) (retention keys intel.retention_d.<class> for market.db), docs/DEPLOYMENT_DESKTOP.md:345 (RECORDED tape backed up, 'retention follows intel.retention_d.<class>'), docs/MARKET_INTELLIGENCE.md:69 (Tape row: <symbol>@aggTrade, A and Held)",
+    "what": "The same stale storage model as MI section 12 appears in these registry and deployment docs, which the checker did not list. Core aggTrade, liquidation and crowd-ratio tables in market.db would duplicate what the recorders already write, and fixed retention keys contradict the storage governor. No code creates these tables (git grep finds none in src or tests).",
+    "status": "LATER_AMENDMENT_MISSING (docs only; amend together with MI 12 when P10 4.2-STORE/OP5 is built; P10 4.2-STORE at PLAN.md:3104 only says to register new tables)",
+    "final": "LATER_AMENDMENT_MISSING (docs only; amend together with MI 12 when P10 4.2-STORE/OP5 is built; P10 4.2-STORE at PLAN.md:3104 only says to register new tables)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   }
+  ],
+  "untouched": "These decisions of today do not touch Phase 3: LIVE-CAPITAL-LADDER-AUTO (no capital share in the hub), NO-UPS (no UPS/battery code in marketdata; grep finds none), the Phase 9 decisions (quorum one, Mistral/DeepSeek out, one local model per cycle, no m_conf), P5-FOCUS-TWO-FAILURES, P5-REMAINING-BEFORE-ANY-PHASE, USER-STOP-P6, PLANS-TOP-DOWN, safe box accepting one external brain, backstops risk-reducing only (M§58), the callbackRate cap of 10%, BUILD-ALL-THEN-PORTAL-SIGNIN (Phase 3 is keyless public reads), RULES-SIMPLIFY-ALL-APPROVED (process only), the P12/P13 reuse of PaperVenue, the learning plan items, and the other P17-P20 defaults (fonts, WireGuard, mail, healthchecks; the 120 s plan invalidation fits the hub's INVALIDATED event). Two inconsistencies outside Phase 3 inside today's plan texts: (1) P10 HOT-TAPE paragraph .cache/p10-design/PLAN.md:3023 and OP1 row :3073 still keep tape.aggtrade_hot, while the ALL-TRADES addendum :3180 drops core hot aggTrade; (2) P10 OP6-ORDERKIND (MARKET pump intents) against SI Q8 (IOC LIMIT at the gate), which is reconcilable through P5 MARKET_AS_CAPPED_IOC."
+ },
+ "P4": {
+  "summary_ar": "لا يوجد في كود المرحلة 4 شي يتعارض اليوم مع قراراتك. حدود السيولة، وأمر الدخول IOC LIMIT للبمبات، وقفل COIN-M عن طريق الهامش غير الممول، وقاعدة أن صناديق الأمان ما تقدر إلا تقلل المخاطرة، وشرط \"مخ واحد يكفي\"، كلها متوافقة. لكن عندنا فجوتين ما ذكرتهم أي خطة لاحقة. الأولى في سلّم رأس المال الآلي: محرك المخاطر يعرف بس 10% و100%، فدرجات 25% و50% ما لها مكان فيه، وقاعدة \"تحت 1000 دولار يتداول بكل الرصيد\" غير موجودة. والثانية: حد أثر السعر ثابت على 15 نقطة أساس، فلما يتوفر مصدر بياناته بيصغّر دخول البمبات المؤكدة بسبب الانزلاق، وهذا عكس قرار اليوم.",
+  "findings": [
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 (the 10/25/50/100% rungs, automatic, step down at once, back to 10% after a drawdown)",
+    "where": "src/trader_domain/risk_book.py:563-587 (base_equity); src/trader_domain/risk_intent.py:142-146 (LiveStage has only CONTROLLED and FULL); src/trader_domain/risk_verify.py:1025-1033 (independent mirror); src/trader/config/keys.py:1736-1740 (risk.limits.controlled_live_capital_fraction 0.10, source text 'CONTROLLED LIVE sizes on at most 10% of equity'); src/trader/config/settings.py:124-135 (risk.limits.* rows from SYSTEM refused, D-23); src/trader_domain/risk_evaluate.py:358,402 (live_stage hashed in policy_hash); src/trader_domain/risk_state.py:1052-1057 (DRAWDOWN resume, no ladder reset); src/trader/store/migrations/0001_core.sql:304 (order rows CHECK live_stage IN ('CONTROLLED','FULL'))",
+    "what": "base_equity is binary. CONTROLLED gives E_base = min(E, controlled_live_capital_fraction x reference), FULL gives E. Rung 1 (10%) and rung 4 (100%) are expressible. Rungs 25% and 50% exist only if the HUMAN-only key itself changes, and an automatic ladder runs as SYSTEM, whose rows settings.py refuses. The only mechanism the plan ever gave was the per-step tap that wrote the HUMAN row (p12 PLAN.md:1320), and today's amendment makes that tap OBSOLETE (BT-P13/BT21-LADDER-TAP). So no path remains. Also missing: P4 AMENDMENT 4 asks the DRAWDOWN resume to restart the allocation at 10% (p4 PLAN.md:1567), but risk_state has no ladder state to reset, and the key text 'at most 10% of equity' becomes wrong once the ladder rises.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "There is no capital-ladder code on origin/main; git grep finds only the verb names live.ladder.freeze/step_down/unfreeze (src/trader_domain/admin_wire.py:447-449) and notify LADDER_STEP. The plans only assign ownership: p12 PLAN.md:1676 AMENDMENT SIMPLIFY-P12-P13; proposal BT-P13/BT21-LADDER DECIDED (SIMPLIFY-PROPOSAL-20261126.md:112, 'demotion stays immediate wherever the allocation lives'); BH6 maps ladder tests 'to the P4/P5 ladder tests' (:730), which do not exist; AM1-LADDER says 'P4/P5 own it' (:898). Meanwhile HANDOFF.md:4 tells Codex 'keep ... 0.10 as the first rung ... (no code change)'. That holds for rung 1 only.",
+    "fix": "Add one explicit item to BT21 (or to the P5 GO LIVE owner, with the P4 owner) that builds a SYSTEM-owned, audited ladder-rung input in EvaluationPolicy (included in policy_hash). base_equity and the risk_verify mirror then compute E_base = min(E, rung x reference), with the rung from promo.live.ladder [0.10, 0.25, 0.50, 1.00]. Keep the HUMAN key 0.10 as the first rung and say so in keys.py:1736-1740, GLOSSARY.md:1202 and defaults.export.toml:365. Add the reset to the first rung on DRAWDOWN resume (risk_state). Make the step-up predicate read P4's loss and drawdown state (INV-05). Either add the rung to the order row (0001_core.sql:304) or record CONTROLLED plus the fraction. The alternative of FULL plus a downward multiplier is not equivalent, because the notional caps would then be measured against full E. The owner has to choose.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 small-account rule (below 1,000 USD the full balance is traded; readme-answers row 186)",
+    "where": "src/trader_domain/risk_book.py:582-587 (CONTROLLED always caps at fraction x reference); src/trader/admin/ctl/virtual_account.py:2888,2920 (the only PolicyTerms builder hard-codes LiveStage.CONTROLLED, 'read on LIVE only, which this root never builds')",
+    "what": "P4 has no 1,000 USD threshold and no rule that selects FULL for a small account. If the LIVE composition starts at CONTROLLED, as the only existing builder does, his roughly 200 USD accounts would size on 20 USD. That is below exchange minimum order sizes, the reason row 186 removed the ladder for small accounts.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "p12 PLAN.md:1676 and proposal :730 and :785 state the rule ('no step up ... below 1,000 USD ... mapped to the P4/P5 ladder tests'). No task says where the stage choice is made, which key holds the 1,000 threshold, or whether 1,000 is per exchange account (P4 AMENDMENT 5 is per venue; row 186 speaks of 'about 200 USD per exchange') or aggregate. EvaluationPolicy carries one reference_equity (risk_evaluate.py:359).",
+    "fix": "Put it in the same ladder item. Choose FULL (or rung 1.00) when the venue account's reference capital is below a HUMAN-owned threshold key with default 1,000 USD, read per exchange account. Add a P4 test that base_equity returns the full E in that case. To settle the reading, ask the user once: per exchange account or summed.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "Pump entries as IOC LIMIT with pump_entry_max_slippage_bps 300; SURE pumps use the widest price the risk limits allow, so size shrinks for risk and never for slippage",
+    "where": "src/trader_domain/risk_evaluate.py:3265-3280 (price-impact size cap uses policy.entry_slippage_bps); src/trader_domain/risk_verify.py:1631-1636 (same check in the verifier); src/trader/admin/ctl/virtual_account.py:2804-2814 (D13_ENTRY_SLIPPAGE_BPS = 15, one budget for every entry); src/trader/admin/ctl/risk_wiring.py:240 (impact=None)",
+    "what": "The P4 impact cap shrinks every entry until its expected impact is at most 15 bps, using one budget for normal, pump-armed and SURE entries alike. That is a slippage-based shrink. It contradicts 'a SURE pump is not shrunk for slippage' and caps an armed pump far below 300 bps. It is dormant today: the only PriceImpact builder passes None, so the cap never runs. It switches on as soon as any impact producer exists. P4 also has no mirror of the new safe-box G12 pump bound for LIMIT entries, but the AMENDMENT 8 principle is that decide() is at least as strict as the guard and a correct core release never draws a categorical refusal (p4 PLAN.md:1904).",
+    "status": "LATER_AMENDMENT_MISSING",
+    "evidence": "SB-CROSS/Q8-PUMP (si PLAN.md:3892; SIMPLIFY-PROPOSAL :759/:761) is planned as a safe-box change alongside P10 OP3. P10 OP13-MARKET (p10 PLAN.md:3062; proposal :271) recasts the tests ('SURE ... not shrunk for slippage but stays inside the liquidity limits and G8'). Neither names P4's impact budget or a P4 mirror. git grep finds no producer of fraction_per_million_notional.",
+    "fix": "When pump_entry_max_slippage_bps lands, make the P4 impact budget depend on the intent. Entries with a registered pump ARMING authority use pump_entry_max_slippage_bps. SURE pumps skip the slippage-only impact cap but keep the AMENDMENT 1 liquidity limits and all risk caps. Normal entries keep 15 bps. Mirror this in risk_verify, add the budget to policy_hash, and add a P4 mirror of the G12 LIMIT-price bound. Record it as a P4 line item in the Q8-PUMP / OP3 change.",
+    "final": "LATER_AMENDMENT_MISSING",
+    "skeptic": ""
+   },
+   {
+    "decision": "Pump entry goes out as an IOC LIMIT, no true MARKET entry at the gate",
+    "where": "src/trader_domain/risk_intent.py:840-851 (LIMIT carries a time_in_force); src/trader_domain/risk_evaluate.py:2005-2006 (sizes at the LIMIT price, the worst entry); :2553 (taker fee for a non-GTX LIMIT); :3890 (a MARKET intent becomes an IOC LIMIT); src/trader_domain/risk_verify.py:2126 (approved order kind is LIMIT only)",
+    "what": "P4 already accepts and sizes an IOC LIMIT entry at its limit price, charges the taker fee, and never approves a true MARKET order.",
+    "status": "CONSISTENT",
+    "evidence": "The cited lines; this matches SB-CROSS/Q8-PUMP 'No true MARKET entry at the gate'.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "SURE and normal pumps stay inside the risk limits ('widest price the risk limits allow')",
+    "where": "src/trader/config/keys.py:1744-1770 (min_quote_volume_24h 5000000, max_notional_share_of_volume_24h 0.001, max_notional_share_of_depth 0.10, new_listing_cooldown_hours 72) and the family max_spread_bps keys",
+    "what": "The P4 AMENDMENT 1 liquidity hard limits still block pumps on pairs under 5M USD of 24 h volume and on listings younger than 72 h. Today's decisions keep them, so this is by design and not a conflict.",
+    "status": "CONSISTENT",
+    "evidence": "P10 OP13 recast text (proposal :271 'stays inside the liquidity limits and G8'); SB Q8 'fits G6/G7'.",
+    "fix": "None in code. If the user wants pumps on thinner or newer pairs, that is his HUMAN-row choice for these keys.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "COIN-M risk-increasing stays locked until a coin wallet is funded, then measured in USD at the index",
+    "where": "docs/spec/readme-answers.md:155 (COIN-M wallets not funded, so rejected for insufficient margin); src/trader_domain/risk_codes.py:109,331 (INSUFFICIENT_MARGIN); src/trader_domain/risk_book.py:550-553 (a coin pool counts in USD at its fresh index); src/trader/config/keys.py:1501-1512 (allowed_families includes the COIN-M families)",
+    "what": "P4 refuses COIN-M entries on missing margin while no coin pool is funded, and it already values coin pools in USD at the index. The hard lock is the safe box's write refusal (SB-CROSS/Q22 KEEP).",
+    "status": "CONSISTENT",
+    "evidence": "si SIMPLIFY-PROPOSAL :833 and :912; the cited P4 lines.",
+    "fix": "None. To settle the exact refusal code, which I did not trace, point to or add a P4 unit test: a COIN-M ENTER with no coin pool is refused (INSUFFICIENT_MARGIN or CALC_FAILURE).",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "Safe-box backstops may submit only risk-reducing orders (M§58 amendment, RULES-PRECEDENCE.md:131-133)",
+    "where": "docs/RISK_PORTFOLIO.md:62 and :351 (Guard backstop orders are reduce-only, not an evaluate path, RK-17/INV-04); src/trader_domain/risk_codes.py:424 (GUARD_BACKSTOP)",
+    "what": "P4 submits no orders and already describes backstops as reduce-only. Its AMENDMENT 3 never blocks risk-reducing actions.",
+    "status": "CONSISTENT",
+    "evidence": "The cited lines.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "Phase 9: safe box accepts one external brain (quorum one, the local model never counts); m_conf not built",
+    "where": "src/trader_domain/risk_evaluate.py:1304 and src/trader_domain/risk_verify.py:485 (consume a boolean ai_available); git grep finds no m_conf in risk code",
+    "what": "P4 reads only the producer's boolean. Provider counting belongs to the single producer that Phase 9 builds. No confidence multiplier exists in P4.",
+    "status": "CONSISTENT",
+    "evidence": "brain PLAN.md:1895 AMENDMENT SIMPLIFY-P9 (one ai_available source counting external brains only).",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "The AI policy may set a smaller capital share, never a larger one",
+    "where": "src/trader/config/keys.py:1324-1326 and src/trader/config/settings.py:116-135 (risk.limits.* class H, AI NEVER); src/trader_domain/risk_evaluate.py:475 (a downward multiplier above 1 is refused); src/trader_domain/risk_limits.py:710 (controlled_live_capital_fraction LOWER_IS_TIGHTER)",
+    "what": "Shrink-only authority is already enforced.",
+    "status": "CONSISTENT",
+    "evidence": "The cited lines.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "callbackRate policy cap stays 10%",
+    "where": "src/trader_domain/risk_intent.py:349,469-473 (TrailingSpec.callback_rate is only a share in (0,1])",
+    "what": "P4 holds no callback cap; the 10% cap is a P10/P5 management policy.",
+    "status": "CONSISTENT",
+    "evidence": "The cited lines; P10 AMENDMENT SIMPLIFY-P10-P11 keeps the cap.",
+    "fix": "None.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126 versus the older risk architecture text",
+    "where": "docs/RISK_PORTFOLIO.md:40 (RK-X01 'no staged allocation') and :421 (RQ-05 'c = 1 on the LIVE book')",
+    "what": "The wording contradicts the ladder, but RULES-PRECEDENCE.md:12 already voids 'no staged allocation': master prompt M§52/M§53, controlled then full, wins. It has no effect on code.",
+    "status": "CONSISTENT",
+    "evidence": "RULES-PRECEDENCE.md:5 and :12.",
+    "fix": "Optional: add a pointer to LIVE-CAPITAL-LADDER-AUTO-20261126 at those two rows so nobody misreads them.",
+    "final": "CONSISTENT",
+    "skeptic": ""
+   },
+   {
+    "decision": "Pump entry IOC LIMIT with pump_entry_max_slippage_bps 300 / SURE widest price",
+    "where": "src/trader_domain/risk_evaluate.py:1994-2015 (_worst_entry_price; min with ceiling.max_slippage_bps at :2008-2009; used at :2333 and approved at :3890); src/trader_domain/risk_verify.py:2132-2142 (MARKET price bound); src/trader/admin/ctl/virtual_account.py:2804 (D13_ENTRY_SLIPPAGE_BPS 15)",
+    "what": "P4 prices every MARKET intent at no more than min(15 bps, the safe-box family max_slippage_bps) from the mark, and the verifier refuses a wider price. The approved P10 amendment keeps pump-hunter intents as MARKET (p10 PLAN.md:3082, :3059) and puts the 300 bps / no-cap exception only in P5 tools.py (OP3-3 :3075) and the safe box (Q8-PUMP). So the IOC LIMIT P4 approves for a pump sits at most 15 bps beyond the mark. Neither P10 OP2 (PR45, origin/claude/p10-op2, which does not touch entry pricing) nor any SI/P10 item changes P4's entry_cap_bps. Fix: either the pump hunter sends LIMIT intents with an explicit entry_price, or P4 picks the pump budget (an armed pump ARMING authority uses 300 and a SURE pump is priced to fit G6/G7) and the verifier mirrors it, with the ceiling copy carrying pump_entry_max_slippage_bps.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "final": "LATER_AMENDMENT_MISSING",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126: the 1,000 USD threshold",
+    "where": ".cache/p4-design/PLAN.md:1906 (Q-KR19 note to the P4 owners); .cache/kr-design/PLAN.md:433 and :2904; src/trader_domain/risk_book.py:563-587 (no threshold)",
+    "what": "Q-KR19 was handed to the P4 owners and never decided. A sharp 1,000 USD cut flips the size between the full balance and the 10% rung on a small gain, a loss, or for Kraken a USDT/USD move alone (1,010 USDT = 1,003.58 or 999.93 USD). The recorded default is a band: the ladder starts at 1,000 and the full balance returns only below 950, on every venue. Today's text keeps the sharp 1,000 cut, and no P4 or P5 task implements either version or says which equity is compared (reference capital or current equity). Moving from 999 to 1,001 USD would cut E_base about tenfold. The recorded default exists, so the owner can adopt it without asking again. Only the band choice and the equity measure need settling in the ladder item.",
+    "status": "LATER_AMENDMENT_MISSING",
+    "final": "LATER_AMENDMENT_MISSING",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "NO-UPS-20261126 (NTC.ON_BATTERY removed)",
+    "where": "docs/RISK_PORTFOLIO.md:308 (gate G05 lists POWER_ON_BATTERY (LIVE)); docs/GLOSSARY.md:672 and :994 (NTC.POWER_ON_BATTERY)",
+    "what": "The P4 risk architecture doc still lists an on-battery no-trade gate. The P17 amendment removes NTC.ON_BATTERY 'everywhere in this plan' only (p17 PLAN.md:2132, :2162), not in these docs. git grep finds no POWER_ON_BATTERY in src, tests or config, so this is a doc-only stale row. GLOSSARY.md:421 already marks it historical; RISK_PORTFOLIO.md:308 does not. The checker's 'untouched' list wrongly includes NO-UPS for P4.",
+    "status": "CONFLICTS_NOW (docs only, no code)",
+    "final": "CONFLICTS_NOW (docs only, no code)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   },
+   {
+    "decision": "LIVE-CAPITAL-LADDER-AUTO-20261126: places that hard-code the two-stage enum",
+    "where": "src/trader/store/migrations/0002_paper.sql:170; src/trader_domain/risk_inputs.py:1980; src/trader_domain/risk_replay.py:197; src/trader_domain/risk_codes.py:108 (LIMIT_STAGE_ALLOCATION never emitted)",
+    "what": "Beyond 0001_core.sql:304, these also fix live_stage to CONTROLLED/FULL or carry it into replay. Whichever ladder design is chosen (a new rung input in EvaluationPolicy, or CONTROLLED plus a recorded fraction) has to reach these too, and replay/verdict hashes must include the rung. There is no conflict while no LIVE builder exists.",
+    "status": "LATER_AMENDMENT_MISSING (part of the ladder item)",
+    "final": "LATER_AMENDMENT_MISSING (part of the ladder item)",
+    "evidence": "",
+    "fix": "",
+    "skeptic": "added by skeptic"
+   }
+  ],
+  "untouched": "These decisions do not touch Phase 4: USER-STOP-P6, PLANS-TOP-DOWN-CLAUDE, P5-REMAINING-BEFORE-ANY-PHASE, NO-UPS and the P17-P20 items (exchange key permissions, WireGuard, fonts, e-mail, healthchecks heartbeat, restart-gap plan invalidation, power-cut evidence, egress allow-lists, FN31 updates), HOT-TAPE-KEPT, ALL-TRADES-ALL-VENUES, Mistral/DeepSeek out, one local model per cycle, Llama 3.2, P5-FOCUS-TWO-FAILURES, no second paper engine in Phase 13, the SL-C research queue, the external-component dispositions, SHADOW before half-size loosening, Phase 7 Claude-only acceptance and tiles, the test2 clean-up, signing out the old trader-vps logins, self-improvement never building safe-box changes, laptop bundles through FN31, Kimi kept, BUILD-ALL-THEN-PORTAL-SIGNIN and RULES-SIMPLIFY-ALL-APPROVED."
+ }
+}

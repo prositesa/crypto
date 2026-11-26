@@ -1,0 +1,46 @@
+{
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "target": "x86",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "expected_source_changes": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "scripts/linux_uid_peer_fixture.py",
+    "src/trader/adapters/sim/exchange.py",
+    "src/trader/config/keys.py",
+    "src/trader/execution/two_leg.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/guard/backstops.py"
+  ],
+  "expected_test_changes": [
+    "tests/integration/service/test_socket_linux.py",
+    "tests/unit/config/test_protection_keys.py",
+    "tests/unit/execution/test_two_leg.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_tool_simulation.py"
+  ],
+  "expected_other_tracked_changes": [
+    "config/settings/defaults.export.toml"
+  ],
+  "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-TEN-SECOND-MANIFEST-30A76B\\result.json",
+  "label": "DIAG-P5-PROTECTION10-30A76B-XB",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/config/test_protection_keys.py",
+    "tests/safebox/frozen",
+    "tests/unit/execution/test_protection.py::test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window",
+    "tests/unit/execution/test_protection_closes.py::test_a_later_deadline_in_the_trade_record_is_pulled_back_to_first_fill_plus_keys",
+    "tests/unit/execution/test_two_leg.py::test_an_unverified_stop_closes_both_at_the_verify_deadline",
+    "tests/unit/execution/test_two_leg.py::test_a_stop_answered_not_sent_is_placed_again_inside_the_deadline"
+  ],
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-protection-10s-association-8ddf46d245.json",
+  "review_sha256": "731f7e58b49e6f96f777a1ee5d80252797230a1f6e0b16e8b57b458388e1cc70",
+  "reason": "User changed the original protection cap5s to10s. Original real failed fill case must observe actual10000setting and durable completion; changed default/fallback plus existing absolute/no-renew/expiry safety controls only. Not whole acceptance."
+}

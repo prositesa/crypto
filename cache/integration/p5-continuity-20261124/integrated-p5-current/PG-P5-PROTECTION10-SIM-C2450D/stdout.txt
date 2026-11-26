@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 5763ab371014427c2da17557d21dc91221653fc9 merge-base 5763ab371, HEAD c2450d72d, 14 changed files (9 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-c2450d72d2-fi8dr6u3
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=c2450d72d2
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - safe-box MANIFEST (TW1): missing rows [], rows without file [], wrong sha256 {'src/trader_safebox/guard/backstops.py': 'e71a8aeff6cd6c88073b4c72271affacd698a5094d98b76cea11ca66c0ad8d51'}

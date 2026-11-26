@@ -12,7 +12,7 @@ Index only (loaded every session). Current status, owners and next steps: docs/H
 - [Fix, don't just record](feedback_fix-dont-just-record.md) — defects the hardening finds are fixed by the finder (claim, own branch, review, gates), not only logged for another owner
 - [Share Docker slots](feedback_docker-slot-share.md) — at most 4 of 6 gate slots for me; 2026-11-06 my 3 gates starved Codex's smoke runs ~2.5 h
 - [Errors become rules](feedback_errors-become-rules.md) — every defect class found gets one rule in AGENTS.md section 4 in the same commit as its fix; diagnose before fixing
-- [Live sync with Codex](feedback_live-sync.md) — live coordination when other assistants work; the later SOLO-NO-CLAUDE-POLL exception suspends watcher/poll/ACK while they are stopped
+- [Live sync with Codex](feedback_live-sync.md) — read lines addressed to me at task start/end; watcher only while Claude and Codex share an open file, merge or hand-over (2026-11-26)
 - [Never archive sessions](feedback_never-archive-sessions.md) — never archive, clear or delete any conversation/session, and never offer to (user 2026-11-09)
 - [Question over-engineering](feedback_question-overengineering.md) — challenge a costly check's premise before optimizing it; proportionate protection on a home router
 - [Build all, then portal sign-in](feedback_build-all-then-portal.md) — build every provider (Kimi too) first; he enters all subscriptions and exchange keys via the portal at the end

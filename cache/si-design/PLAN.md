@@ -3906,3 +3906,11 @@ Part A: SI0-SI8 are delivered on main; SI9 (the trader-sbox container and switch
 | SB-CROSS/U1 | OBSOLETE | SI10 uses measured native durations and the measured capacity instead of a factor. |
 | SB-CROSS/U9 | OBSOLETE | Settled by the FN30 image build check 'import compression.zstd'. |
 | SB-CROSS/U28 | REMOVE | Drop the verification step and record the case as closed by the flat-only rule. |
+
+### ADDENDUM PHASE-1-4-GAPS-20261126 (user 2026-11-26: «اي أضفها وعدلها ونظفها تماما مع ازاله تامه لكل شي غلط»)
+
+A read-only check of the closed Phases 1-4 against the 2026-11-26 decisions (four checkers and four skeptics) found no behaviour that breaks today, but these gaps that no plan item covered. They are binding items of this plan; the code change lands with the phase that builds the feature, under one writer per file. Details and line references: .cache/claude-85437152/phase-1-4-check-20261126/findings.json.
+
+1. SI9 and `exchange status`: Phase 2's ctl `exchange status` signs its reads (apiRestrictions, account, apiTradingStatus, the COIN-M flat check) with the core vault key that SI9 deletes. In the same commit that deletes src/trader/admin/vault/*, route those signed reads through the keyless sbox gate.read (as binance/recon_reads.py GateReader does; admit apiRestrictions on api.binance.com) or retire the signed half and keep only the public `exchange ping`.
+2. COIN-M (Q24): the preflight advice text names the wrong unlock condition; it becomes 'COIN-M stays locked for risk-increasing orders until you fund a coin wallet'. In the COIN-M unlock change, scope check_coinm_flat to the locked period or let it tell program-owned COIN-M exposure apart from foreign exposure. When P10 OP1 widens universe eligibility, the lock lives in the safe box and P4, never in eligibility.
+3. Exchange key model (CROSS/Q1): at the FN16 key step the default sec.exchange_key.model becomes SINGLE_KEY_FUTURES (Reading + Futures only) unless the user keeps 'everything'; change keys.py, key_model.py, binance_keys.py, the export defaults, the ctl help text and their pinned tests in one commit. The user enters the key on the safe-box page of the portal (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).

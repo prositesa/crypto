@@ -1,0 +1,10 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 30a76b6a8ab24b3758a64506966d63128269d129 merge-base 30a76b6a8, HEAD bd488ad98, 4 changed files (1 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-bd488ad98d-zzaolqq0
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=bd488ad98d
+PREGATE RED:
+ - mypy --strict:
+  src\trader\sys\service\tool_simulation.py:42: error: Module "trader_domain.exec_journal" has no attribute "JournalOrderKind"  [attr-defined]
+  Found 1 error in 1 file (checked 1 source file)

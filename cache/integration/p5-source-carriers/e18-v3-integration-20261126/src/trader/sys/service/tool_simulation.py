@@ -39,6 +39,7 @@ from trader.store.journal_db import DbJournal
 from trader.store.migrate import require_full
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_journal import JournalOrderKind
 from trader_domain.exec_machine import (
     TERMINAL,
     EvidenceSource,
@@ -587,7 +588,12 @@ class ConfiguredSimulationJob:
                     and own.trade_id == trade_id
                     and own.scope == order.scope
                     and own.instrument == order.key
-                    and own.reduce_only
+                    and (
+                        own.reduce_only
+                        # A stored whole-position conditional has no quantity
+                        # or reduceOnly flag; its real triggered child reduces.
+                        or (own.kind is JournalOrderKind.ALGO and own.quantity is None)
+                    )
                     and own.client_id is not None
                 }
                 owned = tuple(

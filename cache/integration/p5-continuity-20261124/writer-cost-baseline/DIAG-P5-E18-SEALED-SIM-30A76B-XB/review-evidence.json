@@ -1,0 +1,114 @@
+{
+  "review": "Same integrated independent E18 privileged source review; v4-to-v5 F3/F4 delta only",
+  "created_at_utc": "2026-11-26T19:08:45.909865+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_delta_source_review_complete": true,
+  "adopted_head": null,
+  "claim": "77bc6432cd3d47f71f4f28b357095ca5b452bc0d",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-e18-input-fix-v5-candidate-source-review.json",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\input-fix-v5\\manifest.json",
+    "sha256": "ffa5f4cec2ecee9f4c31ab5533b955233df44623fc7b3e87e248a0aa03f47047",
+    "bytes": 3378
+  },
+  "exact_delta_patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\input-fix-v5\\v4-to-v5.patch",
+    "sha256": "b2fdf94f7d9b082076c14f38cc3767ed42180ec2b4aab811a485782c9656e993",
+    "bytes": 2885
+  },
+  "source_controls": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e18-native-uid-proof-20261126\\input-fix-v5\\source-controls.json",
+    "sha256": "85f0b1ad4a4c1bd4e729b20e7ea9e0c3458db20c3bac5d36db27c6e7bee35a46",
+    "bytes": 864
+  },
+  "prior_v4_review_inherited": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-e18-input-fix-v4-candidate-source-review.json",
+    "sha256": "fcbe1751f4d79a575c09bd65c495eb07847acdffc38174de317b392e543d3fc4",
+    "bytes": 11125
+  },
+  "older_v1_findings_preserved": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-e18-native-uid-v1-candidate-source-review.json",
+    "sha256": "0a221bc32a7f205628ec962ccfb0f245262478a2524a692c53d61529a00f6a6f",
+    "bytes": 18558
+  },
+  "reviewed_file_hashes": [
+    {
+      "path": "scripts/linux_gate.py",
+      "v4_sha256": "ce0a8baea8de0c1b621225db7e63bd7ad32e14c372fd353f0dc691b4ce41d95f",
+      "candidate_sha256": "f1875c6afdd305c6805180a833602ae7c4800a75eda2c6337feaba99409215dc",
+      "changed_from_v4": true
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "v4_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+      "candidate_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+      "changed_from_v4": false
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "v4_sha256": "3c5de99ddce2c6cd16ef38477e2a3c0d71c69f235441fa60190c1301c97ba123",
+      "candidate_sha256": "0b731c9f3b524b14a9b34d7f13125b90aa189adea474e4547e2da91ebb74fd94",
+      "changed_from_v4": true
+    },
+    {
+      "path": "tests/integration/service/test_socket_linux.py",
+      "v4_sha256": "f2f03dc92ffdd5ba674baca8496562102eebed74f2f641185ac68af1abb79e62",
+      "candidate_sha256": "f2f03dc92ffdd5ba674baca8496562102eebed74f2f641185ac68af1abb79e62",
+      "changed_from_v4": false
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "v4_sha256": "795cab857955a1133040a6e98008833fa713422501de85b19238dd078b3bd5b1",
+      "candidate_sha256": "30780fe02ed2b069660263b38d0154de8b90f895058ae9637ac6f07c6d9deb3d",
+      "changed_from_v4": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "v4_sha256": "f7f1ca86cdedb2a246d50905ba2a3bc59570ff3b7f0572eae3727b478d992774",
+      "candidate_sha256": "f7f1ca86cdedb2a246d50905ba2a3bc59570ff3b7f0572eae3727b478d992774",
+      "changed_from_v4": false
+    }
+  ],
+  "independent_scope_proof": {
+    "all_six_v4_and_candidate_SHA_verified": true,
+    "all_named_proof_artifact_SHA_verified": true,
+    "only_changed_definitions": {
+      "scripts/linux_gate.py": "_e18_selected",
+      "scripts/linux_si9_root_control.py": "e18_prepare",
+      "tests/unit/scaffold/test_linux_gate.py": "test_uid_fixture_preserves_every_original_spec_field_except_bootstrap"
+    },
+    "other_three_files_byte_identical_to_v4": true,
+    "all_other_function_class_ASTs_identical_to_v4": true,
+    "nonfunction_changes": "Adds fixed E18_NODE constant and renames the minimum preparation constant; removes only duplicated preparation upper-cap constants."
+  },
+  "resolved_findings": [
+    {
+      "id": "F1",
+      "status": "RESOLVED_IN_SOURCE_INHERITED_V4_RUNTIME_UNRUN",
+      "assessment": "The v4 fixed Root/run Core-readable inputs replace the tester-private native work path; v5 leaves this implementation byte/AST-held."
+    },
+    {
+      "id": "F2",
+      "status": "RESOLVED_IN_SOURCE_INHERITED_V4_RUNTIME_UNRUN",
+      "assessment": "Root-controlled source/courier/locked offline dependencies, system Core-I-S-B entry, actual permanent UID1001/group1004 drop and owned cleanup remain unchanged. No cached tester venv or test-module execution is restored."
+    },
+    {
+      "id": "F3",
+      "status": "RESOLVED_IN_V5_SOURCE_RUNTIME_UNRUN",
+      "assessment": "Preparation no longer applies the unrelated21900s broker cap to the original native24000/45600s job budgets. Its one timer takes the already selected existing ROUTER_BUDGETS value; the original outer timeout is already running and is neither renewed nor extended. Docker caller remains bounded by the unchanged original bootstrap broker validation. No wire caller can supply a lifetime, and the original Core30s child/readiness caps and ordinary broker limits are untouched."
+    },
+    {
+      "id": "F4",
+      "status": "RESOLVED_IN_V5_SOURCE_RUNTIME_UNRUN",
+      "assessment": "The resource predicate keeps explicit node qualification. Only the exact new E18 node or whole target file/selected ancestors enable preparation; the existing unrelated socketpair node is now False. No paths, collection flags or acceptance predicates change. The paired existing test adds the four literal node/file/parent expectations without a new test node."
+    }
+  ],
+  "disposition": "No open concrete defect in the exact F3/F4 corrective delta. Same v4 Root execution-input, transport/source/wheel custody, lock, descendant retirement, namespace/FD and real service boundary assessment is inherited without rereview. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY.",
+  "static_and_runtime_limits": [
+    "Author reports complete-source compile6. First Ruff found3 style issues and the final equivalent correction was not rerun by author; this report does not infer final Ruff/Mypy GREEN. Root owns actual statics and official Linux runtime.",
+    "No UID/DAC, install, image/init/slot, Root purpose, SDK, Risk/provider, phase, native timing or cure credit is granted. Exact adopted-head byte association remains pending.",
+    "Reviewer read only the exact v4-to-v5 delta and verified SHA/AST scope; no source edits, imports, tests, PG, SSH/native, Git, sync, new framework or helper agent. Only this immutable Root CACHE report was written.",
+    "All earlier immutable reviews, including v1 and v4 first findings, remain untouched. No new test/guard/readiness layer or broad audit is requested."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "User-authorized protection 10s default delta, manifest 8ddf46d2455ec5623f0e329c25bec691712d97366cfafcd3470cbc2d8b7e3b6d",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "decision": "P5-PROTECTION-VERIFY-10S-20261126; explicit user instruction to increase protection verification to10 seconds",
+  "packet": ".cache/p5-native-original-horizon-20261126/protection-verify-10s-r1/manifest.json",
+  "integrity": {
+    "manifest_sha256": "8ddf46d2455ec5623f0e329c25bec691712d97366cfafcd3470cbc2d8b7e3b6d",
+    "forward_sha256": "3e07167ff5740917b797f362134c89e244111e1477b7d1012e80310d9badc0cd",
+    "inverse_sha256": "6802cd5c7f0752178c75324c0608e4c780cd563ac0abdbf925126b6faa250c1a",
+    "frozen_seven_hashes_verified": true,
+    "root_adopted_seven_hashes_verified": true,
+    "mismatches": 0
+  },
+  "scope": "Seven frozen files only against the pre-adoption Root source, plus actual first-fill/caller-bound and Settings override consumers. Prior E18 IR01-IR06 closures and SIM2 source C0 d7ead169173bede0de75c51edecb61fb71f39f7440754d58b1b2f573387ecab6 retained.",
+  "assessment": [
+    "Only canonical protect.verify_deadline_ms default, exported mirror and TwoLeg ExecKeys fallback change5000 to10000. Actual default test values and native loaded-setting assertion pin10000; two-leg test doc literal follows the key.",
+    "First-fill absolute deadlines are not renewed. ProtectionDesk._bounded retains min(existing deadline, original first fill+configured interval); native checkpoint validation retains exact original first-fill deadline. Native handoff remains min(original caller deadline, sign cutoff, stage deadline, original first-fill interval), and read wait is independently capped.",
+    "Previously persisted cover/leg deadlines remain retained. Two-leg _deadline_for is unchanged and returns the existing saved deadline unless its existing stop-loss lifecycle explicitly starts a new interval.",
+    "Report/handoff/freshness and independent safe-box5s budgets are unchanged. Safe-box backstops.py changes only stale documentation; VERIFY_DEADLINE_NS remains5*NS_PER_SECOND.",
+    "Settings applies defaults only when no row supplies the key. A persisted explicit HUMAN5000 remains an actual override; this patch performs no migration or silent row rewrite. Final deployment must disposition any such row through the existing official configuration path.",
+    "No new actionable source finding."
+  ],
+  "source_sha256": {
+    "config/settings/defaults.export.toml": "99f3c45462f716a00efc37ea73a56a4e25cb3988ed26d2db2dce64ec0adaf538",
+    "src/trader/config/keys.py": "970759e5e0961d3498efb3b03009dd00c2316f440c7752dba00e3c597e2bb77c",
+    "src/trader/execution/two_leg.py": "8ae067c974b52d9629b52a83531e9f4f72a5c6370d825b86b9786bf5e3a5d768",
+    "src/trader_safebox/guard/backstops.py": "e71a8aeff6cd6c88073b4c72271affacd698a5094d98b76cea11ca66c0ad8d51",
+    "tests/unit/config/test_protection_keys.py": "e3d6c8e83b74306052f41f9f956c8974eb82ffb08167fedb661776e9573352f2",
+    "tests/unit/execution/test_two_leg.py": "a94bd2e28c262b3220004a56bbb369066e612f70b9bdc097b87636bcf01fd304",
+    "tests/unit/service/test_native_paper_fill_protection.py": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47"
+  },
+  "limits": [
+    "Source-only closure. No tests, imports, PG, Git, sync, SSH or source edits by reviewer.",
+    "Prior native failure remains failure. Exact coherent checks, runtime/native qualification and deployment remain Root-owned; no runtime cure or acceptance inferred."
+  ]
+}

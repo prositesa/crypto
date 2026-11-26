@@ -1,0 +1,192 @@
+{
+  "label": "DIAG-P5-E18-SEALED-SIM-30A76B-XB",
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0]",
+    "failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_busy_target_names_its_own_lock"
+  ],
+  "started_utc": "2026-11-26T19:43:08.448115+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 336344,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 27.8,
+      "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}",
+      "files": 2745,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 43.2,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 16,
+          "passed": 453
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+            "kind": "failed",
+            "fingerprint": "d4dfc9280e47084a073607f990613d276d8b10dde56cc910d02e0ba3740c0e3e",
+            "lines": [
+              "E   AssertionError: assert Decimal('0') == Decimal('0.006')",
+              "E    +  where Decimal('0') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPE",
+              "E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>",
+              "E    +  and   Decimal('0.006') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: ",
+              "E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0]",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_busy_target_names_its_own_lock",
+            "kind": "failed",
+            "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17",
+            "lines": [
+              "E   KeyError: 'deps/lock-manifest.json'"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

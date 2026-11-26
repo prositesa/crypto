@@ -1,0 +1,435 @@
+Looking in links: /run/si5-e18-tool-fixture/inputs/wheels
+Processing /run/si5-e18-tool-fixture/inputs/wheels/alembic-1.20.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 12))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/annotated_types-0.8.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 15))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/anyio-4.15.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 18))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 22))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 27))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/h11-0.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 31))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpcore2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 34))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/httpx2-2.13.1-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 37))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/idna-3.20-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 40))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/mako-1.4.3-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 43))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 47))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pycparser-3.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 51))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic-2.13.5-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 54))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/pydantic_core-2.46.5-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 58))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/sqlalchemy-2.1.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 63))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/truststore-0.10.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 67))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 70))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/typing_inspection-0.4.4-py3-none-any.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 73))
+Processing /run/si5-e18-tool-fixture/inputs/wheels/websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /run/si5-e18-tool-fixture/inputs/code/deps/locks/core.lock (line 77))
+Installing collected packages: websockets, typing-inspection, typing-extensions, truststore, sqlalchemy, pydantic-core, pydantic, pycparser, markupsafe, mako, idna, httpx2, httpcore2, h11, cryptography, cffi, anyio, annotated-types, alembic
+
+Successfully installed alembic-1.20.0 annotated-types-0.8.0 anyio-4.15.1 cffi-2.1.1 cryptography-50.0.2 h11-0.16.0 httpcore2-2.13.1 httpx2-2.13.1 idna-3.20 mako-1.4.3 markupsafe-3.0.4 pycparser-3.0 pydantic-2.13.5 pydantic-core-2.46.5 sqlalchemy-2.1.3 truststore-0.10.4 typing-extensions-4.16.0 typing-inspection-0.4.4 websockets-17.2
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_tool_simulation.py tests/unit/service/test_paper_brain_authority.py tests/integration/service/test_tool_intake.py tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py
+....F................................................................... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+..............................................................FFFF....FF [ 61%]
+..FFFFF...FF............................................................ [ 76%]
+........................................................................ [ 92%]
+......................F.......F......                                    [100%]
+=================================== FAILURES ===================================
+____ test_later_unique_partial_and_reducing_fills_advance_same_actual_cover ____
+tests/unit/service/test_tool_simulation.py:458: in test_later_unique_partial_and_reducing_fills_advance_same_actual_cover
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_tool_simulation.py:454: in scenario
+    assert cover.trade.reduced_quantity == cover.trade.filled_quantity
+E   AssertionError: assert Decimal('0') == Decimal('0.006')
+E    +  where Decimal('0') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')).reduced_quantity
+E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')) = Cover(binding=TradeBinding(trade=TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.001'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.AI: 'AI'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTCUSDT', authority_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, declared_stop=Decimal('81518.6'), worst_entry_price=Decimal('82760'), target_leverage=1, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='9177c6a70c74dd9236730cc051d6d1f789ea5d7f03c8bf1082507404d37167b8', facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42'), remainder_policy=<RemainderPolicy.KEEP_UNTIL_EXPIRY: 'KEEP_UNTIL_EXPIRY'>), trade=TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), price=Decimal('82760'), commission=Decimal('0.0413800'), commission_asset='USDT', realized_pnl=Decimal('0E-7'), event_time_ms=1791619201000, ownership=<Ownership.OWN: 'OWN'>), VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-2', order_id='SIM-USD_M:BTCUSDT-1', client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.005'), price=Decimal('82760'), commission=Decimal('0.0827600'), commission_asset='USDT', realized_pnl=Decimal('0E-7'), event_time_ms=1791619201001, ownership=<Ownership.OWN: 'OWN'>)), deadline_mono_ns=15000000000, status=<ProtectionStatus.VERIFIED: 'VERIFIED'>, algo=AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.AI: 'AI'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTCUSDT', authority_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, declared_stop=Decimal('81518.6'), worst_entry_price=Decimal('82760'), target_leverage=1, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='9177c6a70c74dd9236730cc051d6d1f789ea5d7f03c8bf1082507404d37167b8', facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42'), client_id='stpS0067196MJ3MSCRN30N201SZVHYZN', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('81518.60'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=5000000000, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', state=<AlgoState.ACKED: 'ACKED'>, algo_id='ALGO-USD_M:BTCUSDT-2', child_order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, last_source=<EvidenceSource.REST: 'R'>, last_timed_source=<EvidenceSource.REST: 'R'>, last_exchange_ms=1791619201000, last_observed_mono_ns=10000000000, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None), attempt=0, retired=(), extras=(), closes={}, closing=None, close_owed=None, close_owed_after_ns=0, close_refused=False, cancel_attempts={}, cancels_owed={}, breach_since_mono_ns=None, last_algo_progress_mono_ns=10000000000, whole_refused=False, depth=0, retry_pending=False, alarms=[], incidents=[]).trade
+E    +  and   Decimal('0.006') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')).filled_quantity
+E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')) = Cover(binding=TradeBinding(trade=TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.001'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.AI: 'AI'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTCUSDT', authority_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, declared_stop=Decimal('81518.6'), worst_entry_price=Decimal('82760'), target_leverage=1, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='9177c6a70c74dd9236730cc051d6d1f789ea5d7f03c8bf1082507404d37167b8', facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42'), remainder_policy=<RemainderPolicy.KEEP_UNTIL_EXPIRY: 'KEEP_UNTIL_EXPIRY'>), trade=TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', entry_client_ids=('entS00AAZMHYN9Z741PVB3BFSV744M9Z',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.006'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'), ('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-2')), first_fill_mono_ns=10000000000, protection_deadline_mono_ns=15000000000, protection_verified_mono_ns=10001000000, last_reconcile_mono_ns=10001000000, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=0, slippage_bps=None, verification_latency_ns=0, reduced_quantity=Decimal('0')), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), price=Decimal('82760'), commission=Decimal('0.0413800'), commission_asset='USDT', realized_pnl=Decimal('0E-7'), event_time_ms=1791619201000, ownership=<Ownership.OWN: 'OWN'>), VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-2', order_id='SIM-USD_M:BTCUSDT-1', client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.005'), price=Decimal('82760'), commission=Decimal('0.0827600'), commission_asset='USDT', realized_pnl=Decimal('0E-7'), event_time_ms=1791619201001, ownership=<Ownership.OWN: 'OWN'>)), deadline_mono_ns=15000000000, status=<ProtectionStatus.VERIFIED: 'VERIFIED'>, algo=AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.AI: 'AI'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTCUSDT', authority_ref='dec_T0N4VA5DTE7D24TMH8F032NM30', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, declared_stop=Decimal('81518.6'), worst_entry_price=Decimal('82760'), target_leverage=1, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='9177c6a70c74dd9236730cc051d6d1f789ea5d7f03c8bf1082507404d37167b8', facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42'), client_id='stpS0067196MJ3MSCRN30N201SZVHYZN', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('81518.60'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=5000000000, entry_client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', state=<AlgoState.ACKED: 'ACKED'>, algo_id='ALGO-USD_M:BTCUSDT-2', child_order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, last_source=<EvidenceSource.REST: 'R'>, last_timed_source=<EvidenceSource.REST: 'R'>, last_exchange_ms=1791619201000, last_observed_mono_ns=10000000000, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None), attempt=0, retired=(), extras=(), closes={}, closing=None, close_owed=None, close_owed_after_ns=0, close_refused=False, cancel_attempts={}, cancels_owed={}, breach_since_mono_ns=None, last_algo_progress_mono_ns=10000000000, whole_refused=False, depth=0, retry_pending=False, alarms=[], incidents=[]).trade
+__________ test_a_router_leg_runs_in_order_and_removes_its_directory ___________
+tests/unit/scaffold/test_linux_gate_router.py:1366: in test_a_router_leg_runs_in_order_and_removes_its_directory
+    assert _main(argv, fake, monkeypatch) == EXIT_GREEN
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+______ test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0] ______
+tests/unit/scaffold/test_linux_gate_router.py:1416: in test_the_run_directory_is_removed_when_the_run_fails
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+______ test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1] ______
+tests/unit/scaffold/test_linux_gate_router.py:1416: in test_the_run_directory_is_removed_when_the_run_fails
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+______ test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2] ______
+tests/unit/scaffold/test_linux_gate_router.py:1416: in test_the_run_directory_is_removed_when_the_run_fails
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+________ test_an_incomplete_router_result_is_an_infrastructure_failure _________
+tests/unit/scaffold/test_linux_gate_router.py:1459: in test_an_incomplete_router_result_is_an_infrastructure_failure
+    assert _main(["router-gate", "--label", LABEL], _FakeRouter(result), monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800] _
+tests/unit/scaffold/test_linux_gate_router.py:1493: in test_a_router_run_is_judged_by_the_strict_rules_of_the_gate
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == EXIT_RED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run] _
+tests/unit/scaffold/test_linux_gate_router.py:1493: in test_a_router_run_is_judged_by_the_strict_rules_of_the_gate
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == EXIT_RED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1] _
+tests/unit/scaffold/test_linux_gate_router.py:1493: in test_a_router_run_is_judged_by_the_strict_rules_of_the_gate
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == EXIT_RED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files] _
+tests/unit/scaffold/test_linux_gate_router.py:1493: in test_a_router_run_is_judged_by_the_strict_rules_of_the_gate
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == EXIT_RED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_______ test_both_complete_legs_on_the_router_are_green_only_on_aarch64 ________
+tests/unit/scaffold/test_linux_gate_router.py:1506: in test_both_complete_legs_on_the_router_are_green_only_on_aarch64
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_GREEN
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor _
+tests/unit/scaffold/test_linux_gate_router.py:1523: in test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_GREEN
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+__________ test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run ___________
+tests/unit/scaffold/test_linux_gate_router.py:1617: in test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run
+    _main(["router-gate", "--label", LABEL], fake, monkeypatch)
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+__________ test_a_run_whose_name_never_came_back_is_left_to_the_sweep __________
+tests/unit/scaffold/test_linux_gate_router.py:1627: in test_a_run_whose_name_never_came_back_is_left_to_the_sweep
+    assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+_ test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0] _
+tests/unit/scaffold/test_linux_gate_router.py:3046: in test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it
+    assert _main([*argv[:1], "--label", LABEL, *argv[1:]], fake, monkeypatch) == code
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+____________________ test_a_busy_target_names_its_own_lock _____________________
+tests/unit/scaffold/test_linux_gate_router.py:3102: in test_a_busy_target_names_its_own_lock
+    assert _main(argv, fake, monkeypatch) == EXIT_INFRA
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_router.py:1358: in _main
+    return gate.main(argv)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6360: in main
+    return _dispatch(args)
+           ^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6316: in _dispatch
+    return router_main(label, job)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6160: in router_main
+    run, result, removed, counts = _router_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:5160: in _router_run
+    inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:6397: in _e18_courier
+    manifest = json.loads(source["deps/lock-manifest.json"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'deps/lock-manifest.json'
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_a_busy_target_names_its_own_lock
+16 failed, 453 passed in 41.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T19:43:08.448115+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 336344, "steps": {"snapshot": {"exit": 0, "seconds": 27.8, "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}", "files": 2745, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 43.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 16, "passed": 453}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover", "kind": "failed", "fingerprint": "d4dfc9280e47084a073607f990613d276d8b10dde56cc910d02e0ba3740c0e3e", "lines": ["E   AssertionError: assert Decimal('0') == Decimal('0.006')", "E    +  where Decimal('0') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPE", "E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>", "E    +  and   Decimal('0.006') = TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: ", "E    +    where TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0]", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_a_busy_target_names_its_own_lock", "kind": "failed", "fingerprint": "585d32fca81a2c30ea86cbb0a0ac8b18c8fcaae725c4fec3e6402098d774bc17", "lines": ["E   KeyError: 'deps/lock-manifest.json'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake0-kinds0]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake1-kinds1]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv0-steps0-passed 3 tests, fewer than 15800]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv3-steps3-step pytest-B did not run]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv4-steps4-step install-B failed with exit 1]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate[argv5-steps5-step tree-A failed with exit 1: unpacked 2 files]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_router_gate_runs_the_full_suite_in_leg_b_and_judges_leg_a_by_its_own_floor
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it[argv1-test3-result1-0]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_busy_target_names_its_own_lock
+RED DIAG-P5-E18-SEALED-SIM-30A76B-XB: pytest-B: 17 finding(s)

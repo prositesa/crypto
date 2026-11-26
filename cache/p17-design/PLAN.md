@@ -2251,3 +2251,10 @@ NO-UPS-20261126 («الغيها تماما»): no UPS is bought or supported. Re
 | CROSS/U10-REPRO | SIMPLIFY | FN30 adopts the deterministic derivation pattern of scripts/router_test_image.py and router_autostart_image.py. Two no-cache Docker builds are needed only if a full base rebuild is unavoidable. |
 | CROSS/U10-SQLITE | OBSOLETE | FN23 only records the version and grade. |
 | CROSS/U10-ARCHIVE-COPY | SIMPLIFY | Add mirror.py to the deploy manifest instead of a one-off SSH diff. |
+
+### ADDENDUM PHASE-1-4-GAPS-20261126 (user 2026-11-26: «اي أضفها وعدلها ونظفها تماما مع ازاله تامه لكل شي غلط»)
+
+A read-only check of the closed Phases 1-4 against the 2026-11-26 decisions (four checkers and four skeptics) found no behaviour that breaks today, but these gaps that no plan item covered. They are binding items of this plan; the code change lands with the phase that builds the feature, under one writer per file. Details and line references: .cache/claude-85437152/phase-1-4-check-20261126/findings.json.
+
+1. Portal listener: posture.py dashboard_bind_host '127.0.0.1' (loopback only) and the trader_dash docstring contradict a portal served from the router to the laptop and the phone. FN2 redefines it: bind the container interface, restricted by runtime.dash.allowed_clients and the forward/egress rules; never 0.0.0.0 without the client allow-list; update test_defaults.py in the same commit.
+2. Arabic and alerts: FN0 widens ui.locale to Literal['ar','en'] with default 'ar' and moves the test_defaults.py pin with it; the notify.* default reasons citing 'RD-Q-44: no off-PC alerts' are rewritten to the approved router e-mail and external heartbeat (Q8/Q9) in the same commit.

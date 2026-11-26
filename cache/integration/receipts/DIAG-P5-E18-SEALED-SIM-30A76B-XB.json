@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-SEALED-SIM-30A76B-XB",
+ "label": "DIAG-P5-E18-SEALED-SIM-30A76B-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-E18-SEALED-SIM-30A76B-XB",
+  "--",
+  "tests/unit/service/test_tool_simulation.py",
+  "tests/unit/service/test_paper_brain_authority.py",
+  "tests/integration/service/test_tool_intake.py",
+  "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T19:40:58Z",
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "tree": "cd17ae793efc38d33d3f82499d7eaf23cb1f010e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "a97f46b58c15181f5cb0733e024f4db3cbe78764643902668f077b42da5a47d0"
+ },
+ "after": {
+  "utc": "2026-11-26T19:44:21Z",
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "tree": "cd17ae793efc38d33d3f82499d7eaf23cb1f010e",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "a97f46b58c15181f5cb0733e024f4db3cbe78764643902668f077b42da5a47d0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-E18-SEALED-SIM-30A76B-XB: pytest-B: 17 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 687712
+}

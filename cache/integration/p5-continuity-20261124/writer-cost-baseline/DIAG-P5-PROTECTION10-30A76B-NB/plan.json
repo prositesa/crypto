@@ -1,0 +1,81 @@
+{
+  "config": {
+    "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "target": "test3",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+    "expected_source_changes": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "scripts/linux_uid_peer_fixture.py",
+      "src/trader/adapters/sim/exchange.py",
+      "src/trader/config/keys.py",
+      "src/trader/execution/two_leg.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/guard/backstops.py"
+    ],
+    "expected_test_changes": [
+      "tests/integration/service/test_socket_linux.py",
+      "tests/unit/config/test_protection_keys.py",
+      "tests/unit/execution/test_two_leg.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "tests/unit/service/test_paper_brain_authority.py",
+      "tests/unit/service/test_tool_simulation.py"
+    ],
+    "expected_other_tracked_changes": [
+      "config/settings/defaults.export.toml"
+    ],
+    "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-TEN-SECOND-MANIFEST-30A76B\\result.json",
+    "label": "DIAG-P5-PROTECTION10-30A76B-NB",
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-protection-10s-association-8ddf46d245.json",
+    "review_sha256": "731f7e58b49e6f96f777a1ee5d80252797230a1f6e0b16e8b57b458388e1cc70",
+    "reason": "Original failed ARM64 first-fill protection case now uses user-approved10000ms setting and unchanged fixed original deadline/min-caller and durable FULL checks. Exact30a source x86 GREEN292. Dedicated test3 only; readonly router load must be sampled before dispatch. Component acceptance, not phase closure."
+  },
+  "config_sha256": "f5f87543ca36ee8d4c6d310893113c0d27faa61f1c616031651c8b6a8dc3a5c4",
+  "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "label": "DIAG-P5-PROTECTION10-30A76B-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T19:44:07Z",
+    "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "tree": "cd17ae793efc38d33d3f82499d7eaf23cb1f010e",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "a97f46b58c15181f5cb0733e024f4db3cbe78764643902668f077b42da5a47d0"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T19:44:02Z",
+    "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "tree": "cd17ae793efc38d33d3f82499d7eaf23cb1f010e",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "a97f46b58c15181f5cb0733e024f4db3cbe78764643902668f077b42da5a47d0"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PROTECTION10-30A76B-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

@@ -1,0 +1,157 @@
+{
+  "label": "DIAG-P5-OWN-FULL-1444FB-NB",
+  "actual_cause": {
+    "first_guard_failure": [
+      {
+        "cover_at_exception_unwind": {
+          "cover_deadline_mono_ns": 454973771286172,
+          "depth": 0,
+          "entry_to_stop_window_ns": 4652902570,
+          "first_fill_mono_ns": 454968771286172,
+          "status": "VERIFIED",
+          "trade_deadline_mono_ns": 454973771286172,
+          "trade_state": "OPEN_PROTECTED",
+          "verified_mono_ns": 454973424188742
+        },
+        "exception_type": "RepositoryConflictError",
+        "frames": [
+          {
+            "file": "test_native_paper_fill_protection.py",
+            "function": "captured_guard",
+            "line": 149
+          },
+          {
+            "file": "guard.py",
+            "function": "_run",
+            "line": 323
+          },
+          {
+            "file": "protection.py",
+            "function": "protect",
+            "line": 740
+          },
+          {
+            "file": "protection.py",
+            "function": "_protect",
+            "line": 762
+          },
+          {
+            "file": "protection.py",
+            "function": "_checkpoint",
+            "line": 669
+          },
+          {
+            "file": "paper_protection_records.py",
+            "function": "checkpoint_protection",
+            "line": 398
+          },
+          {
+            "file": "paper_financial_source.py",
+            "function": "checkpoint_protection_for",
+            "line": 2691
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "checkpoint_protection",
+            "line": 863
+          },
+          {
+            "file": "writer_thread.py",
+            "function": "run",
+            "line": 328
+          },
+          {
+            "file": "thread.py",
+            "function": "run",
+            "line": 86
+          },
+          {
+            "file": "thread.py",
+            "function": "run",
+            "line": 73
+          },
+          {
+            "file": "writer_thread.py",
+            "function": "_admitted_work",
+            "line": 146
+          },
+          {
+            "file": "writer_thread.py",
+            "function": "_work",
+            "line": 127
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "<lambda>",
+            "line": 863
+          },
+          {
+            "file": "paper.py",
+            "function": "_publish_native_protection_checkpoint",
+            "line": 2901
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "publish_checkpoint",
+            "line": 1322
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "check_checkpoint",
+            "line": 648
+          },
+          {
+            "file": "test_native_paper_fill_protection.py",
+            "function": "counted_origin",
+            "line": 347
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "_protection_origin_at",
+            "line": 436
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "read_items",
+            "line": 124
+          },
+          {
+            "file": "connection.py",
+            "function": "check_read_budget",
+            "line": 574
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "check",
+            "line": 166
+          }
+        ],
+        "kind": "original_failed_call",
+        "phase": "guard.run",
+        "physical_read_notes": [
+          "PAPER_PROTECTION_READ_BUDGET now_ns=454973839530674 deadline_ns=454973771286172 late_ns=68244502"
+        ]
+      }
+    ],
+    "row_cap": 12,
+    "rows": [
+      {
+        "kind": "plan",
+        "result_type": "ProtectionPlan"
+      },
+      {
+        "kind": "submit",
+        "purpose": "PROTECT_STOP",
+        "venue_fixed_classification": "UNRECORDED",
+        "venue_outcome_class": "ACCEPTED"
+      }
+    ]
+  },
+  "duplicate_renderings": 1,
+  "nondata_source_renderings": [
+    {
+      "line": 193,
+      "source_code_or_truncated_rendering": true
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+  "p5_root_head": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -338,7 +338,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+  "p5_current_root_code_head": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21823,6 +21823,76 @@
     "review_sha256": "02271b8caac15470c8e3f1c917fa82ee12df512f0b5fc8fcac18cc1cfc29c383",
     "whole_AST_exact_to_frozen": true,
     "host_Ruff": "GREEN3",
+    "runtime": "NOT_RUN"
+  },
+  "p5_protection10s_SIM_union": {
+    "base": "5763ab371014427c2da17557d21dc91221653fc9",
+    "head": "c2450d72d2109720eafb0db30ed9075c66a41307",
+    "paths": [
+      {
+        "path": "config/settings/defaults.export.toml",
+        "sha256": "99f3c45462f716a00efc37ea73a56a4e25cb3988ed26d2db2dce64ec0adaf538"
+      },
+      {
+        "path": "src/trader/adapters/sim/exchange.py",
+        "sha256": "0f75644b2e2fdc8dafae7ee535c26e111ff14737edcafb788a0c03e0c3c6aa77"
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "sha256": "970759e5e0961d3498efb3b03009dd00c2316f440c7752dba00e3c597e2bb77c"
+      },
+      {
+        "path": "src/trader/execution/two_leg.py",
+        "sha256": "8ae067c974b52d9629b52a83531e9f4f72a5c6370d825b86b9786bf5e3a5d768"
+      },
+      {
+        "path": "src/trader_safebox/guard/backstops.py",
+        "sha256": "e71a8aeff6cd6c88073b4c72271affacd698a5094d98b76cea11ca66c0ad8d51"
+      },
+      {
+        "path": "tests/integration/service/test_socket_linux.py",
+        "sha256": "673295df5b080ba69cb963ce67d0352fa270b21b7872a1c1ce307e2c6d3edc8b"
+      },
+      {
+        "path": "tests/unit/config/test_protection_keys.py",
+        "sha256": "e3d6c8e83b74306052f41f9f956c8974eb82ffb08167fedb661776e9573352f2"
+      },
+      {
+        "path": "tests/unit/execution/test_two_leg.py",
+        "sha256": "a94bd2e28c262b3220004a56bbb369066e612f70b9bdc097b87636bcf01fd304"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47"
+      },
+      {
+        "path": "tests/unit/service/test_tool_simulation.py",
+        "sha256": "ec74460916933b754a277079855a8861adcebe8b95224de56e9d2c753b613655"
+      }
+    ],
+    "deadline_review_path": ".cache\\p5-closure-20261123\\review\\phase5-protection-10s-association-8ddf46d245.json",
+    "deadline_review_sha256": "731f7e58b49e6f96f777a1ee5d80252797230a1f6e0b16e8b57b458388e1cc70",
+    "SIM_review_sha256": "d7ead169173bede0de75c51edecb61fb71f39f7440754d58b1b2f573387ecab6",
+    "host_Ruff": "GREEN9",
+    "runtime": "NOT_RUN",
+    "persisted_explicit5000": "Existing user setting remains; official deployment must apply approved10000 through existing settings path if present."
+  },
+  "p5_protection10s_original_native_case": {
+    "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "passed": 1,
+    "seconds": 101.66,
+    "archive_sha256": "3221e84eaf859d455e39ba6d89cf5ee321ca18d3933b258cfef64dece1e12399",
+    "owned_cleanup": true,
+    "load_samples": 20,
+    "all_ssh_exit0": true,
+    "qualification": false
+  },
+  "p5_E18_reducing_source": {
+    "head": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
+    "base": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "path": "src/trader/sys/service/tool_simulation.py",
+    "sha256": "054741408088e51892b2a89bc2b769863837eb5d4ef620624540d313f0c86c7a",
+    "review_sha256": "3f956991985650c1cbf1d83f9045241a44a1c27cfbe6f643e2949188b2b6d2b8",
     "runtime": "NOT_RUN"
   }
 }

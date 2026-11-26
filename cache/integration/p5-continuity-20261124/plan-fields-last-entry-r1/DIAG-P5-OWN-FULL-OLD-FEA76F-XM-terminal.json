@@ -1,0 +1,68 @@
+{
+  "label": "DIAG-P5-OWN-FULL-OLD-FEA76F-XM",
+  "head": "fea76f2e2fd3d5e4238b137d4f4461c3b0570a4f",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-OWN-FULL-OLD-FEA76F-XM",
+    "head": "fea76f2e2fd3d5e4238b137d4f4461c3b0570a4f",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "started_utc": "2026-11-26T19:22:00.246143+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 299764,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 70.0,
+        "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}",
+        "files": 2745,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 30.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+              "kind": "failed",
+              "fingerprint": "3ba8f7a0a1bffc5a9209c9eee7fd23b5a68a5c47517c1175f070d008cf4c65de",
+              "lines": [
+                "E   AssertionError: ((2, 2), (2, 2), (2, 2))",
+                "E   assert False",
+                "E    +  where False = any(<generator object test_delayed_fill_reaches_durable_cover_or_flat.<locals>.<genexpr> at 0x?>)"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "e243ce893c5833839f1cd0ae2a91c240c20430607c47934786fba45382d4bbab",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-OWN-FULL-OLD-FEA76F-XM.zip",
+  "archive_sha256": "0aa960f175fbe13057abae8793c6003fce1931c80669bc1feaebc540d6040672",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\p5-own-full-origin-old-20261126",
+  "qualified": false
+}

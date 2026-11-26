@@ -1,0 +1,45 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "Runtime-1444 SIM repair manifest 0864640bd9501ee6a7b91f14df782abec61da62d5d8baac17b95e7b3ef8de6bf",
+  "base": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-original-source-20261126/runtime-1444-repairs/manifest.json",
+  "prior_closures_reused": [
+    "E18 v4 IR01-IR06 source closure / 4ac213fab1599aa0799548191405277f01097b0c659558b9a06ae1086647bc31",
+    "Host style association and PG-ab1 six-file source association",
+    "Separately supplied UID6 source closure eae9caaa; not rereviewed here"
+  ],
+  "integrity": {
+    "manifest_sha256": "0864640bd9501ee6a7b91f14df782abec61da62d5d8baac17b95e7b3ef8de6bf",
+    "patch_sha256": "a8c00e75576e82d087ee89d37c2d252faa97146a7046520ec1414a278df5b6a0",
+    "inverse_sha256": "982da72e3d860ff3c80d1f6df6a73eef68e861321dec4bac6f6859ddce8dd430",
+    "both_candidate_hashes_verified": true,
+    "affected_unchanged_consumer_hashes_verified": 4,
+    "mismatches": 0
+  },
+  "source_sha256": {
+    "src/trader/adapters/sim/exchange.py": "0f75644b2e2fdc8dafae7ee535c26e111ff14737edcafb788a0c03e0c3c6aa77",
+    "tests/unit/service/test_tool_simulation.py": "ec74460916933b754a277079855a8861adcebe8b95224de56e9d2c753b613655"
+  },
+  "scope": "Only the actual two-file runtime-1444 repair and its liquidation metadata/matching contracts; no phase audit or repeat of prior E18 review.",
+  "assessment": [
+    "SimExchange._position now obtains the actual VenueCore liquidation status and price in one call. The VenuePosition price and supplementary status therefore describe the same synchronous core snapshot.",
+    "positions propagates status only after the real fetch of one explicitly requested instrument. Key=None/multi reads retain None; deadline/fault reads do not invoke fetch and retain None; flat and unsupported/unknown calculations preserve the Core's None. No None-price to healthy-NONE inference is introduced.",
+    "Actual VenueCore.liquidation_result distinguishes PRICE, proven supported NONE, and unknown/flat None. VenueResult already supports this supplementary metadata and ProtectionDesk forwards it into the existing strict planning contract.",
+    "The two supplied book events now cross the resting buy limit by the actual profile tick, matching VenueCore's strict maker comparison. The later main event advances real ManualClock chronology by 1ms through SimExchange.observe; no production deadline or protection deadline is changed.",
+    "All original test assertions and matching/Risk/ExecEngine/ProtectionDesk algorithms remain; no actionable regression found."
+  ],
+  "consumer_sha256": {
+    "src/trader_domain/venue_core.py": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+    "src/trader_domain/venue_models.py": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee",
+    "src/trader/execution/protection.py": "3c6df3077ab0902c17cc3e64c4adc02465507db810108fbd24bf9bb91f455dc8",
+    "src/trader/sys/service/tool_simulation.py": "e719188ce0106e4e028be3d8118e2ecb7e34a94db5ff6e71703ad988d345dc89"
+  },
+  "limits": [
+    "Source-only closure. No product imports, runtime/tests, PG, Git, sync, SSH, source edits or agents.",
+    "Actual runtime-1444 40PASS/4FAIL evidence remains unchanged; this review grants no passing runtime credit.",
+    "Author AST/Ruff/format preparation is separate. Root owns coherent checks, native proof and phase acceptance."
+  ]
+}

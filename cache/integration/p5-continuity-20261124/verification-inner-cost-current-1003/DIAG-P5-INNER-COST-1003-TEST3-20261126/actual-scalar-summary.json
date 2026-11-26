@@ -1,0 +1,466 @@
+{
+  "outer_ms": {
+    "begin_stage": [
+      7.517
+    ],
+    "checkpoint": [
+      168.298,
+      173.51
+    ],
+    "finish_dispatch": [
+      956.974
+    ],
+    "guard": [
+      4020.332
+    ],
+    "persist": [
+      1062.459
+    ],
+    "prepare": [
+      25.286
+    ],
+    "read_origin": [
+      71.084
+    ],
+    "record_outcome": [
+      956.899
+    ],
+    "response": [
+      0.439
+    ],
+    "retained": [
+      4101.43
+    ],
+    "verify": [
+      0.109
+    ]
+  },
+  "outer_drops": {
+    "begin_stage": 0,
+    "checkpoint": 0,
+    "finish_dispatch": 0,
+    "guard": 0,
+    "persist": 0,
+    "prepare": 0,
+    "read_origin": 0,
+    "record_outcome": 0,
+    "response": 0,
+    "retained": 0,
+    "verify": 0
+  },
+  "observer_errors": [],
+  "inner": {
+    "persist": {
+      "status": "OBSERVING_LOCAL_SEGMENTS",
+      "events": 64,
+      "drops": 0,
+      "capped": false,
+      "observer_errors": 0,
+      "unreached_or_uncaptured": [
+        "codec.cover_bytes",
+        "journal.check_system_origin",
+        "journal.origin_history"
+      ],
+      "rows": [
+        {
+          "phase": "writer.work",
+          "thread": 1,
+          "calls": 5,
+          "wall_ms": 986.029,
+          "cpu_ms": 788.858,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "repository.sync",
+          "thread": 1,
+          "calls": 5,
+          "wall_ms": 103.611,
+          "cpu_ms": 90.09,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "repository.consume",
+          "thread": 1,
+          "calls": 5,
+          "wall_ms": 86.524,
+          "cpu_ms": 73.269,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "source.prepare_economic_commit",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 30.508,
+          "cpu_ms": 30.499,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "writer.work",
+          "thread": 3,
+          "calls": 1,
+          "wall_ms": 0.817,
+          "cpu_ms": 0.817,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "writer.begin_commit_control",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 1.386,
+          "cpu_ms": 0.98,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "repository.commit_pending",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 450.24,
+          "cpu_ms": 363.117,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "codec.encode_transition_full",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 36.702,
+          "cpu_ms": 36.553,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "financial.propose",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 279.511,
+          "cpu_ms": 203.638,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "risk.publish_pending",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 3.249,
+          "cpu_ms": 3.249,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "event.to_bytes",
+          "thread": 1,
+          "calls": 3,
+          "wall_ms": 0.637,
+          "cpu_ms": 0.638,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "risk.verify",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 59.694,
+          "cpu_ms": 54.189,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "event.from_bytes",
+          "thread": 1,
+          "calls": 2,
+          "wall_ms": 50.69,
+          "cpu_ms": 49.573,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "codec.protection_journal_full",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 38.873,
+          "cpu_ms": 37.839,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        }
+      ]
+    },
+    "record_outcome": {
+      "status": "OBSERVING_LOCAL_SEGMENTS",
+      "events": 64,
+      "drops": 0,
+      "capped": false,
+      "observer_errors": 0,
+      "unreached_or_uncaptured": [
+        "financial.propose",
+        "repository.commit_pending",
+        "source.prepare_economic_commit"
+      ],
+      "rows": [
+        {
+          "phase": "codec.cover_bytes",
+          "thread": 1,
+          "calls": 1,
+          "wall_ms": 5.793,
+          "cpu_ms": 5.133,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "writer.work",
+          "thread": 2,
+          "calls": 8,
+          "wall_ms": 943.678,
+          "cpu_ms": 756.698,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "repository.sync",
+          "thread": 2,
+          "calls": 2,
+          "wall_ms": 173.286,
+          "cpu_ms": 154.258,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "repository.consume",
+          "thread": 2,
+          "calls": 2,
+          "wall_ms": 167.896,
+          "cpu_ms": 148.948,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "codec.protection_journal_full",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 37.842,
+          "cpu_ms": 37.695,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "journal.check_system_origin",
+          "thread": 2,
+          "calls": 2,
+          "wall_ms": 463.495,
+          "cpu_ms": 355.816,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "journal.origin_history",
+          "thread": 2,
+          "calls": 2,
+          "wall_ms": 299.045,
+          "cpu_ms": 236.381,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "event.from_bytes",
+          "thread": 2,
+          "calls": 6,
+          "wall_ms": 26.789,
+          "cpu_ms": 24.061,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "codec.encode_transition_full",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 36.071,
+          "cpu_ms": 36.035,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "writer.begin_commit_control",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 0.846,
+          "cpu_ms": 0.629,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "risk.publish_pending",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 26.439,
+          "cpu_ms": 26.198,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "event.to_bytes",
+          "thread": 2,
+          "calls": 3,
+          "wall_ms": 1.432,
+          "cpu_ms": 1.432,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        },
+        {
+          "phase": "risk.verify",
+          "thread": 2,
+          "calls": 1,
+          "wall_ms": 22.436,
+          "cpu_ms": 22.276,
+          "open_unknown": 0,
+          "invalid_timer": 0,
+          "unmatched_ends": 0
+        }
+      ]
+    }
+  },
+  "cause": {
+    "first_guard_failure": [
+      {
+        "exception_type": "InvalidCommit",
+        "frames": [
+          {
+            "file": "test_native_paper_fill_protection.py",
+            "function": "captured_guard",
+            "line": 632
+          },
+          {
+            "file": "guard.py",
+            "function": "_run",
+            "line": 323
+          },
+          {
+            "file": "protection.py",
+            "function": "protect",
+            "line": 740
+          },
+          {
+            "file": "protection.py",
+            "function": "_protect",
+            "line": 761
+          },
+          {
+            "file": "protection.py",
+            "function": "_place_stop",
+            "line": 805
+          },
+          {
+            "file": "protection.py",
+            "function": "_place_stop_once",
+            "line": 880
+          },
+          {
+            "file": "protection.py",
+            "function": "_stop_report",
+            "line": 915
+          },
+          {
+            "file": "protection.py",
+            "function": "_algo_result",
+            "line": 944
+          },
+          {
+            "file": "protection.py",
+            "function": "_act",
+            "line": 995
+          },
+          {
+            "file": "test_native_paper_fill_protection.py",
+            "function": "call",
+            "line": 548
+          },
+          {
+            "file": "protection.py",
+            "function": "_verify",
+            "line": 1069
+          },
+          {
+            "file": "protection.py",
+            "function": "_join",
+            "line": 1029
+          },
+          {
+            "file": "protection.py",
+            "function": "_position",
+            "line": 780
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "positions",
+            "line": 1456
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "_read",
+            "line": 1568
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "_read_scope",
+            "line": 1430
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "protection_stage",
+            "line": 233
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "_stage_current",
+            "line": 264
+          }
+        ],
+        "kind": "original_failed_call",
+        "phase": "guard.run"
+      }
+    ],
+    "row_cap": 12,
+    "rows": [
+      {
+        "kind": "plan",
+        "result_type": "ProtectionPlan"
+      },
+      {
+        "kind": "submit",
+        "purpose": "PROTECT_STOP",
+        "venue_fixed_classification": "UNRECORDED",
+        "venue_outcome_class": "ACCEPTED"
+      }
+    ]
+  }
+}

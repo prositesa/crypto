@@ -45,7 +45,15 @@
   "tracked_files": 2733,
   "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
  },
- "after": null,
+ "after": {
+  "utc": "2026-11-26T09:57:49Z",
+  "head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+ },
  "scope": {
   "base": "a390832caf01cbc054afe9358566611cf9f258d2",
   "delta": true,
@@ -81,10 +89,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 285804
 }

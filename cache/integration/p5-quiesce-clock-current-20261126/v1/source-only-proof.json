@@ -1,0 +1,47 @@
+{
+  "exact_existing_source": "1003b97e36598c513947184a17bd862cc5beb930",
+  "observed_root_head": "ca6fc771814f6645ab2afd42bda5b0132fa6bb9f",
+  "current_pins": {
+    "tests/unit/service/test_native_paper_initial_state.py": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362",
+    "tests/unit/service/test_native_paper_receiver_reads.py": "548b5dbd58508e399b64827c498c18110e12b59a52ecf58a60d8d9fc50c246be",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py": "a96e7e62279545fe539a4e79d64aa5c076ab560e53c2a088c587f7894f272159",
+    "tests/unit/service/test_native_paper_read_data.py": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+    "tests/unit/service/test_native_paper_system_journal.py": "d106d0a94e6b53bba9b52c1fdb38fe781cbfe32935fd0f99914e3f0e374db37e",
+    "src/trader/sys/service/paper_funding.py": "eee66b267b2169549cf940e3c08410240ca7d7d7611888310e0207d027696e91",
+    "src/trader/sys/service/paper_financial_source.py": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/memory_store.py": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad",
+    "src/trader/admin/ctl/clock_service.py": "e3af21d3cd4c2325bd86ec7ed7fb967c7fb31755b8b9c09fee2a1c089e5ce16e",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c"
+  },
+  "candidate_target": "tests/unit/service/test_native_paper_initial_state.py",
+  "candidate_sha256": "a214d6bc217322c8caf19301fe38e35b38d3de393e5015feb5cba578b339edfe",
+  "patch_sha256": "9744225a789466f7adf92266044968717743cd08e14c4ece0f53d572fd855547",
+  "all_other_top_level_definition_asts_held": [
+    "InitialCase",
+    "_returned_root_flags",
+    "observe_original_setup_failure",
+    "initial_inputs",
+    "actual_initial_case",
+    "physical_census",
+    "fresh_public_peer_then_quiet",
+    "test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+    "hold_original_publish",
+    "wait_entered",
+    "test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper",
+    "test_actual_missing_actor_never_publishes_reconciled_state",
+    "test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continues",
+    "test_cancelled_s9_observer_retains_actual_worker_before_full_and_no_state_ack",
+    "test_actual_local_state_tamper_refuses_before_full_and_original_continues"
+  ],
+  "all_existing_assert_asts_held": true,
+  "receiver_target_whole_file_unchanged": true,
+  "new_call_kinds": [
+    "len",
+    "tuple"
+  ],
+  "candidate_calls_no_new_clock_capture_projection_refresh_or_guard": true,
+  "changes": "Only existing failed immutable locals serialization and exact ClockBracketRead narrowing, invoked by existing failure-only diagnostic after original exception.",
+  "tracked_source_edits": false,
+  "runtime_native_tests": false
+}

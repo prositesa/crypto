@@ -1,0 +1,125 @@
+{
+  "grade": "BOUNDED_DIAGNOSTIC_ONLY",
+  "python": "3.14.8",
+  "overflow": false,
+  "catch_ns": 942927427,
+  "events": [
+    [
+      "DRAIN",
+      "START",
+      139259193004928,
+      425017
+    ],
+    [
+      "BOOTSTRAP",
+      "START",
+      139259193004928,
+      279080036
+    ],
+    [
+      "FUNDING_REFRESH",
+      "START",
+      139259193004928,
+      281729142
+    ],
+    [
+      "OWNED_POINT",
+      "START",
+      139259193004928,
+      281754618
+    ],
+    [
+      "OWNED_POINT",
+      "RETURN",
+      139259193004928,
+      282090691
+    ],
+    [
+      "HISTORY_IO",
+      "START",
+      139259193004928,
+      282195979
+    ],
+    [
+      "FAKE_HISTORY_GATE",
+      "START",
+      139258694178496,
+      284895986
+    ],
+    [
+      "MARK_READ",
+      "START",
+      139259193004928,
+      683391523
+    ],
+    [
+      "MARK_READ",
+      "RETURN",
+      139259193004928,
+      683418694
+    ],
+    [
+      "MARK_READ",
+      "START",
+      139259193004928,
+      884248810
+    ],
+    [
+      "MARK_READ",
+      "RETURN",
+      139259193004928,
+      884272360
+    ],
+    [
+      "DRAIN",
+      "RETURN",
+      139259193004928,
+      884317597
+    ],
+    [
+      "FAKE_HISTORY_GATE",
+      "RETURN",
+      139258694178496,
+      884410394
+    ],
+    [
+      "HISTORY_IO",
+      "RETURN",
+      139259193004928,
+      885628021
+    ],
+    [
+      "OWNED_POINT",
+      "START",
+      139259193004928,
+      885636393
+    ]
+  ],
+  "point": {
+    "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
+    "thread": 139259193004928,
+    "call": 2,
+    "clause_line": 145,
+    "clause_index": 1,
+    "stored": {
+      "source_is_binance": true,
+      "selection_stable": false,
+      "usable_membership_stable": true,
+      "state_reasons_stable": false,
+      "before_usable": false,
+      "after_usable": false,
+      "before_offset_present": false,
+      "offsets_equal": true,
+      "before_sample_age_ns": null,
+      "after_sample_age_ns": null
+    },
+    "actual_returned_root_delta": {
+      "root_delta_complete": false
+    }
+  },
+  "cut": {
+    "grade": "UNKNOWN",
+    "reason": "no exact failed cut"
+  },
+  "limits": "observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"
+}

@@ -1,0 +1,57 @@
+______________ test_genuine_receiver_owned_read_lifetime[quiesce] ______________
+tests/unit/service/test_native_paper_receiver_reads.py:713: in test_genuine_receiver_owned_read_lifetime
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_receiver_reads.py:567: in scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:711: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:508: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:114: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:352: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:552: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:296: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4402: in bootstrap
+    await origin.funding.refresh(
+src/trader/sys/service/paper_funding.py:340: in refresh
+    after = _point(origin)
+            ^^^^^^^^^^^^^^
+src/trader/sys/service/paper_funding.py:153: in _point
+    raise PaperFundingUnavailableError("PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE")
+E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":942927427,"events":[["DRAIN","START",139259193004928,425017],["BOOTSTRAP","START",139259193004928,279080036],["FUNDING_REFRESH","START",139259193004928,281729142],["OWNED_POINT","START",139259193004928,281754618],["OWNED_POINT","RETURN",139259193004928,282090691],["HISTORY_IO","START",139259193004928,282195979],["FAKE_HISTORY_GATE","START",139258694178496,284895986],["MARK_READ","START",139259193004928,683391523],["MARK_READ","RETURN",139259193004928,683418694],["MARK_READ","START",139259193004928,884248810],["MARK_READ","RETURN",139259193004928,884272360],["DRAIN","RETURN",139259193004928,884317597],["FAKE_HISTORY_GATE","RETURN",139258694178496,884410394],["HISTORY_IO","RETURN",139259193004928,885628021],["OWNED_POINT","START",139259193004928,885636393]],"point":{"grade":"MATCHED_ORIGINAL_FAILED_FRAME","thread":139259193004928,"call":2,"clause_line":145,"clause_index":1,"stored":{"source_is_binance":true,"selection_stable":false,"usable_membership_stable":true,"state_reasons_stable":false,"before_usable":false,"after_usable":false,"before_offset_present":false,"offsets_equal":true,"before_sample_age_ns":null,"after_sample_age_ns":null},"actual_returned_root_delta":{"root_delta_complete":false}},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}

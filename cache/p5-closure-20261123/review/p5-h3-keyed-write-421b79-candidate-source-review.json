@@ -1,0 +1,111 @@
+{
+  "review": "SAME integrated independent Phase5 review extension; exact bounded H3 keyed native Gate-write source4 CACHE proposal",
+  "created_at_utc": "2026-11-26T10:08:21.530862+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_source_review_complete": false,
+  "adopted_head": null,
+  "candidate_code_base": "1003b97e36598c513947184a17bd862cc5beb930",
+  "candidate_docs_baseline": "2fd43822cd98b4b487cf98c05e594d8530312c2e",
+  "claim": "421b79a2609d03d10c4711610f6df5432db08d99",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-h3-keyed-write-421b79-candidate-source-review.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-h3-keyed-write-421b79-candidate-source-review.json",
+  "reviewed_files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "baseline_sha256": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+      "candidate_sha256": "6053afd571cf79b1fd403e9b0a8913fd2f04955f1eed8f1bd648486efc344916"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "baseline_sha256": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066",
+      "candidate_sha256": "fe8b7742afeeb1daa52b10d660921b839d208aa6049f700556877455a22e14aa"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "baseline_sha256": "30e2beb8a63320102363a79485b7d5a19d2f202205c725c35087df288331083f",
+      "candidate_sha256": "daa466be71374199632a2ea19be484ed1c707c85636f957a175599eefc8ccb4d"
+    },
+    {
+      "path": "tests/unit/service/paper_gate_native_write_controls.py",
+      "baseline_sha256": null,
+      "candidate_sha256": "4635b0789a2e2ad10e63201513835a044a0da1c2a2d0e7f903ccf651f33b659a"
+    }
+  ],
+  "prior_financial_source_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+    "sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a"
+  },
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\manifest.json",
+    "sha256": "aba96b6d6d8fe8b66f095ec12eef40fbab0eedf5aa3bf630b9059ac4f60a87a7"
+  },
+  "delivery": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\DELIVERY.json",
+    "sha256": "827e731845f8630729fcb52d63b9da00796b418d3776e29731a75c65d597413f"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\source4.patch",
+    "sha256": "b2f7adbae44b90cfd24490f4561c6a18ef7e6a6d16b277b35c19292137ae988c"
+  },
+  "contract": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\CONTRACT.md",
+    "sha256": "84d4c511d9b656ee2148635bbc5ace38432dd2fa6ae4e188f04a01e6995b2df9"
+  },
+  "source_contract_basis": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\source-basis.json",
+    "sha256": "9f09d0d7be920e87aac589371ad2c7a3705e1de5cc4333f5fd61a54998eb84df"
+  },
+  "outside_body_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\outside-body-proof.json",
+    "sha256": "9c20c83ff3c46b74a8fb587310063193fc5deccff35f054aa3fc4e160aa7c39b"
+  },
+  "boundary_assessment": [
+    "The raw Core endpoint control and SignedVenueClient are distinct original boundaries. The actual SDK write checks the missing software live lock before profile/socket activity and must still raise SBOX_SOFTWARE_LOCK_MISSING. The candidate creates no SoftwareAdmission, healthy flag, initialized slot or accepted phase list.",
+    "Original peers.toml admits actual UID1001 to gate.write. Listener/Admission obtains its real SO_PEERCRED and maps the original fixed peer policy. NativeGateWriteProfile remains expected-peer DATA; the positive raw AF_UNIX control does not pretend that this profile or SDK admission passed.",
+    "The actual existing RiskIncreasingRefused is used, not a permissive test guard. It admits only the original NEW-placement reduceOnly/closePosition branch with compatible optional envelope, and refuses new risk, amendment/cancel/settings. The positive is a fixed reduceOnly SELL MARKET request; this is SI5 signer-endpoint evidence, not a populated SI6 financial-view or emergency/LIVE orchestration proof.",
+    "Only actual UID1010 constructs a real VaultKey/derived FileKeys/FileVault through their public constructors, stores the original public synthetic API id/HMAC canary with the actual vault batch, and loads signing material through KeyManager/VaultKeys. Original Secret/master wipe operations are used. No StaticKeys, reducing guard double, private reserve or injected peer is used as native authority.",
+    "All Gate egress hosts are mapped by the original rehearsal Origins to the TLS loopback. The original Connector validates a generated test CA/hostname certificate. Original TimeProbe and ExchangeClocks perform the real GET time read and derive its sample; a risk-reducing initial HOLD invokes that probe and the original wait_known, rather than injecting a ready clock or sample.",
+    "The actual GateWrite/Journal/Ledger/dispatcher/sender pools/allowlist/framing/signing operate on the real socket. The loopback independently validates the API header, HMAC of the actual query/body, exact own client id, reduceOnly flag and current timestamp before returning200. The actual physical journal must be SENT and the actual ledger chain verifies.",
+    "No production or provider credential is used. These fixed public H3 test values and a local TLS exchange model are not a provider sign-in, paid request, production venue call or real financial fill."
+  ],
+  "positive_and_negative_oracles": {
+    "positive": "Exact SENT200 with matching request id, actual independently verified signature, one physical control POST, actual time endpoint reached, same journal SENT and audit verification; success cannot be established by zero extra POST alone.",
+    "ordinary_and_1012": "Real setpriv UID/GID1000 and1012 with cleared groups/capabilities send fresh otherwise-valid raw frames. Each requires actual closed-at-accept behavior, EACCES when opening the real private vault path, and independent actual PEER_REFUSED_AT_ACCEPT UID ledger rows. No synthetic peer or absence-as-permission oracle is used.",
+    "five_attacks": "Wrong segment/endpoint request envelope, smuggled timestamp and a write row through gate.read each require their actual GUARD.ALLOWLIST reply. A noncanonical Unicode representation and oversized frame require actual connection closure at their framing boundaries. The server separately confirms no second POST.",
+    "envelope_precision": "The attack named envelope changes the segment versus endpoint id; it is an allowlist/request-envelope mismatch. It is not evidence for initialized SI6 Guard-envelope authorization.",
+    "canary": "Raw/hex/percent/base64 forms of the original public canaries are checked in replies/native logs, private persisted vault/journal/audit/TLS-state files, and actual process cmdline/environ. Auth-bearing Seen request objects remain in the UID1010 server and are not returned or archived.",
+    "canary_scope_limits": "process_canary refers to argv/environment, not all process memory or every native surface. The Binance path actually uses API id and HMAC secret; the additional unused passphrase pattern is not passphrase-signing evidence. No all-venue/all-write-path/cross-PID web.sock or whole-H3 canary claim follows."
+  },
+  "caller_and_lifetime_assessment": [
+    "The new fixed sbox-installed-gate-write purpose uses the original Role courier and artifact guard/current-source builder association. It requires the exact new helper plus its fixed actual support modules; inspected runtime import closure is included in the protected readable cohort. No arbitrary source or test argument route is added.",
+    "Gate read/write/metadata modes are mutually exclusive. The legacy roles/read branch is retained. Original fresh artifact validation, current packet binding, App cache lookup, actual DATA window, child owner, prefix copy/FD cleanup and final fence predicates are unchanged for this extension.",
+    "Original IMAGE/ServiceSpec drops produce real1010/1001 identities; explicit real1000/1012 negatives use setpriv with no supplementary groups or capabilities. UID1012 is added to the actual preabsence census around DATA activation. Private keyed state/vault directories are created mode0700 by UID1010.",
+    "The raw client verifies server UID1010 and preserves one absolute original settings-based deadline across connect/send/receive for each separate request. The whole purpose remains under original180s operation and2s containment timers. No product clock or5s/6s horizon is renewed.",
+    "The same original c55 lifetime primitives provide bounded line capture, pidfds and waitpid. Completed children are recorded reaped before success assertions. Failures independently attempt every remaining child/FD and publisher/role close; original outer child/DATA/prefix recovery still refuses unconfirmed retirement.",
+    "Server ExitStack stops the actual Listener and read/write pools before TLS server and Journal/Ledger retirement; keys are dropped/wiped. The original retained publisher/policy and role owners are closed independently. No unresolved resource is counted as a successful receipt.",
+    "The closed result grammar reports NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY and actual fixed native facts. The one CLI scaffold addition proves the explicit test3 selection and preserves prior target/closed-command assertions."
+  ],
+  "static_and_runtime_status": {
+    "author_AST_Ruff": "GREEN4 source-only; not rerun by reviewer",
+    "author_Mypy": "INTERNAL_ERROR2_NOT_GREEN, actual original stderr/version2.4.0 retained. No typecheck GREEN or waiver is inferred.",
+    "Mypy_record": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\keyed-write-421b79\\mypy-initial.json",
+      "sha256": "0ec5020c63ff50d536a2f0bb8902ea6a69b70a756f04852d54889742ae03b073"
+    },
+    "author_runtime_build_target": "NOT_RUN / NOT_RUN / NOT_CONTACTED",
+    "prior_gate_read": "Root reports original1003 GateRead prerequisite GREEN7ad1 and original environment/parents restored755ef28; these remain prior input evidence, not new keyed-write acceptance.",
+    "current_financial_source": "Remains1003. No pending financial performance repair is included or reviewed here."
+  },
+  "verified_preservation": "Exact candidate hashes and three existing-file baselines match the actual1003 code. Original artifact/current packet/App/DATA grammar, child/prefix and physical cleanup bodies are AST-held; complete outside-body proof is pinned. No prior12-path or codec4 review was repeated.",
+  "future_context_association": "Root must associate these exact four candidate byte hashes with the actual future clean adopted commit. This report makes no guessed adopted-head claim and creates no additional per-slice approval or readiness layer.",
+  "limits": [
+    "Source-only component review; actual Linux full pre-gate/typecheck and original native execution remain Root-owned/unproved",
+    "No software admission/initialized or confirmed active slot/fullSI6 populated view/emergency or LIVE end-to-end proof",
+    "No cross-PID-namespace web.sock1012, CP4, wholeH3, complete mutation/write-path/canary, final ARM image or phase acceptance",
+    "Prior financial1003/C05a7b and broader phase/final train/merge/release/deploy obligations are unchanged and OPEN"
+  ],
+  "reviewer_actions": "Read the complete exact helper/shared-script patch and actual constructors, peer policy/admission, SDK refusal, guard, vault key, real time probe/TLS/support closure and child/cleanup contracts. Only stdlib source/hash/AST association and this cache JSON publication. No tracked SRC writes, product imports/tests/runtime/build/target/SSH, PG/static rerun, sync/probe/new reviewer or cancelled donor fence.",
+  "disposition": "No concrete source safety defect found in this exact bounded four-file proposal. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY with Mypy unresolved and actual adopted-head/runtime association pending. No H3/financial/phase acceptance granted."
+}

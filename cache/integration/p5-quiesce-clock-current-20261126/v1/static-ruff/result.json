@@ -1,0 +1,30 @@
+{
+  "scope": "CACHE_ONLY_STATIC_NOT_OFFICIAL_PREGATE_OR_RUNTIME",
+  "checks": [
+    {
+      "name": "ruff",
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_initial_state.py",
+        "-"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "args": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_initial_state.py",
+        "-"
+      ],
+      "exit": 0
+    }
+  ],
+  "exit": 0
+}

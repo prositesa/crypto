@@ -1,0 +1,633 @@
+{
+  "exception_messages_or_values": false,
+  "inner_async_waits_exception_tails": "UNKNOWN_UNMEASURED",
+  "inner_cpu_scope": "ACTIVE_SAME_THREAD_SEGMENTS_NESTED_NONADDITIVE",
+  "inner_first_windows": {
+    "persist": {
+      "async_waits_exceptions_late_tails": "UNKNOWN_UNMEASURED",
+      "capped": false,
+      "drops": 0,
+      "event_cap": 1024,
+      "events": 64,
+      "observer_errors": 0,
+      "other_tasks_threads_using_same_codes": "POSSIBLE_NO_TASK_ATTRIBUTION",
+      "overhead": "NOT_ISOLATED",
+      "rows": [
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "writer.work",
+          "resumes": 0,
+          "returns": 5,
+          "segments": 5,
+          "starts": 5,
+          "thread_cpu_ns": 194479925,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 213449539,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "repository.sync",
+          "resumes": 0,
+          "returns": 5,
+          "segments": 5,
+          "starts": 5,
+          "thread_cpu_ns": 26238538,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 26354201,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "repository.consume",
+          "resumes": 0,
+          "returns": 5,
+          "segments": 5,
+          "starts": 5,
+          "thread_cpu_ns": 21425022,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 21545287,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "source.prepare_economic_commit",
+          "resumes": 2,
+          "returns": 1,
+          "segments": 3,
+          "starts": 1,
+          "thread_cpu_ns": 8165132,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 8161468,
+          "yields": 2
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "writer.work",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 272784,
+          "thread_sequence": 3,
+          "unmatched_ends": 0,
+          "wall_ns": 273429,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "writer.begin_commit_control",
+          "resumes": 1,
+          "returns": 1,
+          "segments": 2,
+          "starts": 1,
+          "thread_cpu_ns": 394745,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 11044190,
+          "yields": 1
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "repository.commit_pending",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 86107685,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 93288628,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "codec.encode_transition_full",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 7847085,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 7841573,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "financial.propose",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 43587920,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 43858248,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "risk.publish_pending",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 1022307,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 1022885,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "event.to_bytes",
+          "resumes": 0,
+          "returns": 3,
+          "segments": 3,
+          "starts": 3,
+          "thread_cpu_ns": 197112,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 197149,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "risk.verify",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 16946755,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 17064589,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "event.from_bytes",
+          "resumes": 0,
+          "returns": 2,
+          "segments": 2,
+          "starts": 2,
+          "thread_cpu_ns": 14975813,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 14977260,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "codec.protection_journal_full",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 11168094,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 11170135,
+          "yields": 0
+        }
+      ],
+      "scope": "ACTIVE_SEGMENTS_ONLY_NESTED_INCLUSIVE_NONADDITIVE",
+      "status": "OBSERVING_LOCAL_SEGMENTS",
+      "threads": [
+        {
+          "native_id": 22,
+          "sequence": 1
+        },
+        {
+          "native_id": 15,
+          "sequence": 2
+        },
+        {
+          "native_id": 21,
+          "sequence": 3
+        }
+      ],
+      "unreached_or_uncaptured": [
+        "codec.cover_bytes",
+        "journal.check_system_origin",
+        "journal.origin_history"
+      ],
+      "window_perf_ns": [
+        5554828929247,
+        5555056616563
+      ]
+    },
+    "record_outcome": {
+      "async_waits_exceptions_late_tails": "UNKNOWN_UNMEASURED",
+      "capped": false,
+      "drops": 0,
+      "event_cap": 1024,
+      "events": 64,
+      "observer_errors": 0,
+      "other_tasks_threads_using_same_codes": "POSSIBLE_NO_TASK_ATTRIBUTION",
+      "overhead": "NOT_ISOLATED",
+      "rows": [
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "codec.cover_bytes",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 1509568,
+          "thread_sequence": 1,
+          "unmatched_ends": 0,
+          "wall_ns": 1509543,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "writer.work",
+          "resumes": 0,
+          "returns": 8,
+          "segments": 8,
+          "starts": 8,
+          "thread_cpu_ns": 189216074,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 233626349,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "repository.sync",
+          "resumes": 0,
+          "returns": 2,
+          "segments": 2,
+          "starts": 2,
+          "thread_cpu_ns": 40464555,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 40593016,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "repository.consume",
+          "resumes": 0,
+          "returns": 2,
+          "segments": 2,
+          "starts": 2,
+          "thread_cpu_ns": 38668962,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 38798280,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "codec.protection_journal_full",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 10356082,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 10356007,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "journal.check_system_origin",
+          "resumes": 0,
+          "returns": 2,
+          "segments": 2,
+          "starts": 2,
+          "thread_cpu_ns": 86349140,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 99209862,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "journal.origin_history",
+          "resumes": 0,
+          "returns": 2,
+          "segments": 2,
+          "starts": 2,
+          "thread_cpu_ns": 58827621,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 71677442,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "event.from_bytes",
+          "resumes": 0,
+          "returns": 6,
+          "segments": 6,
+          "starts": 6,
+          "thread_cpu_ns": 7434840,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 7435374,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "codec.encode_transition_full",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 7635446,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 7632486,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "writer.begin_commit_control",
+          "resumes": 1,
+          "returns": 1,
+          "segments": 2,
+          "starts": 1,
+          "thread_cpu_ns": 415725,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 31505631,
+          "yields": 1
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "risk.publish_pending",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 8624928,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 8747645,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "event.to_bytes",
+          "resumes": 0,
+          "returns": 3,
+          "segments": 3,
+          "starts": 3,
+          "thread_cpu_ns": 654264,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 654398,
+          "yields": 0
+        },
+        {
+          "invalid_timer": 0,
+          "open_unknown": 0,
+          "phase": "risk.verify",
+          "resumes": 0,
+          "returns": 1,
+          "segments": 1,
+          "starts": 1,
+          "thread_cpu_ns": 6689424,
+          "thread_sequence": 2,
+          "unmatched_ends": 0,
+          "wall_ns": 6699314,
+          "yields": 0
+        }
+      ],
+      "scope": "ACTIVE_SEGMENTS_ONLY_NESTED_INCLUSIVE_NONADDITIVE",
+      "status": "OBSERVING_LOCAL_SEGMENTS",
+      "threads": [
+        {
+          "native_id": 15,
+          "sequence": 1
+        },
+        {
+          "native_id": 22,
+          "sequence": 2
+        }
+      ],
+      "unreached_or_uncaptured": [
+        "financial.propose",
+        "repository.commit_pending",
+        "source.prepare_economic_commit"
+      ],
+      "window_perf_ns": [
+        5555060740182,
+        5555297489206
+      ]
+    }
+  },
+  "inner_later_unmeasured_calls": {
+    "persist": 0,
+    "record_outcome": 0
+  },
+  "inner_other_task_overlap": "POSSIBLE_NO_EXCLUSIVE_TASK_ATTRIBUTION",
+  "inner_transaction_scope": "BEGIN_COMMIT_CONTROL_INCLUSIVE_NOT_FSYNC",
+  "inner_windows_per_phase": 1,
+  "observer_error_types": [],
+  "overhead": "NOT_ISOLATED",
+  "response_plan_drops": 0,
+  "response_plans": [
+    {
+      "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+      "deadline_ns": 5558931556418,
+      "fault": "NONE",
+      "operation_mono_ns": 5554806547437,
+      "rtt_ns": 3544850,
+      "scheduled_deadline_gap_ns": 4121464131
+    }
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "timestamp_domains": "PERF_ONLY_FOR_ELAPSED_NEVER_SUBTRACT_FROM_ORIGINAL_MONO",
+  "venue_caller_intervals": {
+    "begin_stage": [
+      {
+        "elapsed_ns": 1696234,
+        "end_perf_ns": 5554129021183,
+        "original_returned": true,
+        "original_stage_deadline_ns": 5558931556418,
+        "start_perf_ns": 5554127324949,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "checkpoint": [
+      {
+        "elapsed_ns": 51539677,
+        "end_perf_ns": 5554180650021,
+        "original_returned": true,
+        "start_perf_ns": 5554129110344,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      },
+      {
+        "elapsed_ns": 34222741,
+        "end_perf_ns": 5554219154480,
+        "original_returned": true,
+        "start_perf_ns": 5554184931739,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      },
+      {
+        "elapsed_ns": 84559238,
+        "end_perf_ns": 5555392438838,
+        "original_returned": true,
+        "start_perf_ns": 5555307879600,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      },
+      {
+        "elapsed_ns": 57465564,
+        "end_perf_ns": 5555449947899,
+        "original_returned": true,
+        "start_perf_ns": 5555392482335,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "finish_dispatch": [
+      {
+        "elapsed_ns": 238172793,
+        "end_perf_ns": 5555297534819,
+        "original_returned": true,
+        "start_perf_ns": 5555059362026,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "guard": [
+      {
+        "elapsed_ns": 1397466849,
+        "end_perf_ns": 5555526530846,
+        "original_returned": true,
+        "start_perf_ns": 5554129063997,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "persist": [
+      {
+        "elapsed_ns": 237173272,
+        "end_perf_ns": 5555056665096,
+        "original_returned": true,
+        "start_perf_ns": 5554819491824,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "prepare": [
+      {
+        "elapsed_ns": 6915507,
+        "end_perf_ns": 5554815432552,
+        "original_returned": true,
+        "start_perf_ns": 5554808517045,
+        "sync_thread_cpu_ns": 6833163,
+        "sync_thread_cpu_start_ns": 14573214684,
+        "timer_valid": true
+      }
+    ],
+    "read_origin": [
+      {
+        "elapsed_ns": 14777583,
+        "end_perf_ns": 5554127115291,
+        "original_first_fill_mono_ns": 5553931556418,
+        "original_returned": true,
+        "start_perf_ns": 5554112337708,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "record_outcome": [
+      {
+        "elapsed_ns": 238133655,
+        "end_perf_ns": 5555297529641,
+        "original_returned": true,
+        "start_perf_ns": 5555059395986,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "response": [
+      {
+        "elapsed_ns": 192183,
+        "end_perf_ns": 5555056869813,
+        "original_returned": true,
+        "start_perf_ns": 5555056677630,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "retained": [
+      {
+        "elapsed_ns": 1414690701,
+        "end_perf_ns": 5555527020317,
+        "original_returned": true,
+        "start_perf_ns": 5554112329616,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ],
+    "verify": [
+      {
+        "elapsed_ns": 94445390,
+        "end_perf_ns": 5555392457694,
+        "original_returned": true,
+        "start_perf_ns": 5555298012304,
+        "sync_thread_cpu_ns": null,
+        "timer_valid": true
+      }
+    ]
+  },
+  "venue_interval_call_cap_per_phase": 4,
+  "venue_interval_cpu_scope": "PREPARE_SYNC_INCLUSIVE_ONLY_ASYNC_CPU_UNMEASURED",
+  "venue_interval_drops": {
+    "begin_stage": 0,
+    "checkpoint": 1,
+    "finish_dispatch": 0,
+    "guard": 0,
+    "persist": 0,
+    "prepare": 0,
+    "read_origin": 0,
+    "record_outcome": 0,
+    "response": 0,
+    "retained": 0,
+    "verify": 0
+  },
+  "venue_interval_scope": "ELAPSED_INCLUDES_AWAIT_SCHEDULING_NESTED_NONADDITIVE",
+  "venue_interval_task_attribution": "RETAINED_CALL_WINDOW_NOT_EXCLUSIVE_CPU_ATTRIBUTION"
+}

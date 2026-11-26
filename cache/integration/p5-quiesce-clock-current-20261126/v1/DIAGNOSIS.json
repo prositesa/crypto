@@ -1,0 +1,59 @@
+{
+  "status": "FIRST_ACTUAL_FAILURE_PINNED_LOWER_CLOCK_CAUSE_UNDERDETERMINED",
+  "failed_id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+  "retained_gate": {
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "passed": 3429,
+    "failed": 10,
+    "seconds": 5769.4,
+    "archive_sha256": "2327ab79d485bf1020d01e8ef9bff32f1ce0387c255abeae60689740ae8ec311",
+    "clean_owned_removed": true
+  },
+  "actual_boundary": [
+    "scenario enters _active_case",
+    "actual_initial_case startup",
+    "NativePaperRuntime.start",
+    "NativePaperFinancialSource.bootstrap",
+    "NativePaperFunding.refresh after actual funding HTTP history",
+    "_point original second read rejects selection_stable"
+  ],
+  "unreached": [
+    "_active_case yielded",
+    "actual_setting_chain",
+    "PRIMARY submit",
+    "receiver.open/verify",
+    "held physical Writer read",
+    "source.quiesce_economic",
+    "loan/retirement/no-effect assertions"
+  ],
+  "proven": [
+    "Original first owned-point read returned before funding history.",
+    "After actual history completes both projected endpoint offsets are None and usable=false; no sample is selected.",
+    "state_reasons_stable=false is definitionally required when no selected sample exists; it is not evidence of changed reasons or producer generation.",
+    "The first failing condition is projected.selection_stable; source BINANCE check passed.",
+    "The exception precedes receiver/quiesce subject. No timeout/loan budget failed."
+  ],
+  "not_proven": [
+    "Whether held snapshot is INVALIDATED or NO_SAMPLE.",
+    "Whether all actual samples fail SAMPLES_STALE, CLOCK_STEPPED, or both.",
+    "Native mono/UTC/mono bracket width or actual wall-clock step.",
+    "Whether any automatic real clock producer mutation occurred between the two points.",
+    "Root pointer movement or market-only publication is not the failed clause."
+  ],
+  "missing_retained_fields": [
+    "OffsetEstimate.state/reasons/samples_usable/samples_held",
+    "held.snapshot.invalidated/sample anchors/actual age policy",
+    "actual ClockBracketRead three scalars",
+    "already-computed sample_usable_intervals_ns and selected_sample_index"
+  ],
+  "minimal_next_proposal": "Cache-only failed-locals-only.patch extends existing failure-only test helper. Root must explicitly lease initial_state helper hunk before tracked adoption; then official changed-source preparation and one original quiesce case can retain exact failed sample cause, without replaying wholeB or passing native clock invalidation.",
+  "fixture_or_product_fix": "NONE justified yet; defer until actual missing immutable facts exist. A forced refresh, sleep, bigger wait, fake Clock, swallowed error, widened freshness/step bounds, or guarded retry would guess/change the real predicate.",
+  "preserve": [
+    "Original functional FJW waits and producer lifecycle",
+    "All receiver real ownership/resources/no-effect/expiry oracles",
+    "All actual clock freshness/sample/bracket predicates",
+    "All original code/test bodies apart from existing failure serialization candidate",
+    "Original RED raw/summary and native invalidation PASS reuse"
+  ],
+  "startup_normal_sync": "TERMINAL LOCK_HELD; no bypass"
+}

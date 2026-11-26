@@ -1,0 +1,59 @@
+--- a/tests/unit/service/test_native_paper_initial_state.py
++++ b/tests/unit/service/test_native_paper_initial_state.py
+@@ -63,6 +63,7 @@
+ from trader_domain.clock import (
+     NS_PER_MS,
+     NS_PER_S,
++    ClockBracketRead,
+     OffsetBracketObservation,
+     OffsetEstimate,
+     SystemClock,
+@@ -124,10 +125,12 @@
+     """Only immutable locals of the actual failed original frame; no recapture."""
+     held = frame.f_locals.get("held")
+     projected = frame.f_locals.get("projected")
++    bracket = frame.f_locals.get("bracket")
+     before, after = frame.f_locals.get("before"), frame.f_locals.get("after")
+     if (
+         type(held) is not ClockSourceView
+         or type(projected) is not OffsetBracketObservation
++        or type(bracket) is not ClockBracketRead
+         or type(before) is not OffsetEstimate
+         or type(after) is not OffsetEstimate
+     ):
+@@ -143,6 +146,35 @@
+         "offsets_equal": before.offset_ns == after.offset_ns,
+         "before_sample_age_ns": before.sample_age_ns,
+         "after_sample_age_ns": after.sample_age_ns,
++        "before_state": before.state.value,
++        "before_reasons": tuple(reason.value for reason in before.reasons),
++        "before_samples_usable": before.samples_usable,
++        "before_samples_held": before.samples_held,
++        "after_state": after.state.value,
++        "after_reasons": tuple(reason.value for reason in after.reasons),
++        "after_samples_usable": after.samples_usable,
++        "after_samples_held": after.samples_held,
++        "snapshot_invalidated": held.snapshot.invalidated,
++        "snapshot_sample_count": len(held.snapshot.samples),
++        "max_sample_age_s": held.snapshot.policy.max_sample_age_s,
++        "drift_bound_ppm": held.snapshot.policy.drift_bound_ppm,
++        "bracket_host_utc_ns": bracket.host_utc_ns,
++        "bracket_mono_before_ns": bracket.monotonic_before_ns,
++        "bracket_mono_after_ns": bracket.monotonic_after_ns,
++        "bracket_width_ns": bracket.monotonic_after_ns - bracket.monotonic_before_ns,
++        "selected_sample_index": projected.selected_sample_index,
++        "sample_usable_intervals_ns": projected.sample_usable_intervals_ns,
++        # Already copied snapshot inputs are bounded by its original policy (at most64).
++        # This failure-only projection performs no read, refresh, retry or clock call.
++        "sample_anchors": tuple(
++            {
++                "utc_ns": sample.anchor_utc_ns,
++                "mono_ns": sample.anchor_mono_ns,
++                "rtt_ns": sample.rtt_ns,
++                "uncertainty_ns": sample.uncertainty_ns,
++            }
++            for sample in held.snapshot.samples
++        ),
+     }
+ 
+ 

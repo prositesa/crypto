@@ -82,6 +82,24 @@ def protected_hash(path: Path) -> str:
 # This second purpose uses DATA identity, never a provider/account/approval declaration.
 ROLE_CASE = "sbox-installed-role"
 METADATA_CASE = "sbox-installed-metadata"
+GATE_WRITE_CASE = "sbox-installed-gate-write"
+GATE_WRITE_FORMAT = "linux-gate.root-control.sbox-installed-gate-write.v1"
+GATE_WRITE_PAYLOAD_FORMAT = "linux-gate.sbox-gate-write-payload.v1"
+GATE_WRITE_HELPER = "tests/unit/service/paper_gate_native_write_controls.py"
+GATE_WRITE_SUPPORT = frozenset(
+    {
+        "tests/contract/__init__.py",
+        "tests/contract/venue/__init__.py",
+        "tests/contract/venue/binance_venue.py",
+        "tests/contract/venue/faults.py",
+        "tests/contract/venue/fixtures.py",
+        "tests/contract/venue/wire_facts.py",
+        "tests/safebox/__init__.py",
+        "tests/safebox/gate/__init__.py",
+        "tests/safebox/gate/fakes.py",
+        "tests/safebox/gate/loopback.py",
+    }
+)
 GATE_READ_CASE = "sbox-installed-gate-read"
 GATE_READ_FORMAT = "linux-gate.root-control.sbox-installed-gate-read.v1"
 GATE_READ_PAYLOAD_FORMAT = "linux-gate.sbox-gate-read-payload.v1"
@@ -192,7 +210,7 @@ def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def role_payload_document(
-    raw: bytes, *, metadata: bool = False, gate_read: bool = False
+    raw: bytes, *, metadata: bool = False, gate_read: bool = False, gate_write: bool = False
 ) -> dict[str, Any]:
     """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
@@ -212,11 +230,13 @@ def role_payload_document(
             "artifacts",
         }
     )
-    require(not (metadata and gate_read))
+    require(sum((metadata, gate_read, gate_write)) <= 1)
     require(
         body["format"]
         == (
-            GATE_READ_PAYLOAD_FORMAT
+            GATE_WRITE_PAYLOAD_FORMAT
+            if gate_write
+            else GATE_READ_PAYLOAD_FORMAT
             if gate_read
             else (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT)
         )
@@ -225,7 +245,7 @@ def role_payload_document(
     sources, artifacts = body["source_files"], body["artifacts"]
     require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
     require(set(sources) >= ROLE_REQUIRED_SOURCE)
-    if gate_read:
+    if gate_read or gate_write:
         require(
             {
                 GATE_READ_HELPER,
@@ -238,6 +258,8 @@ def role_payload_document(
             }
             <= set(sources)
         )
+    if gate_write:
+        require({GATE_WRITE_HELPER, *GATE_WRITE_SUPPORT} <= set(sources))
     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
     source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
     require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
@@ -246,7 +268,7 @@ def role_payload_document(
         and set(artifacts)
         == (
             ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
-            if metadata or gate_read
+            if metadata or gate_read or gate_write
             else ROLE_PAYLOAD_NAMES
         )
     )
@@ -1047,7 +1069,9 @@ def _role_gate_data() -> ModuleType:
     return module
 
 
-def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: int) -> None:
+def _role_gate_cohort(
+    source: dict[str, bytes], prefixes: _RolePrefixes, timer: int, *, gate_write: bool = False
+) -> None:
     """Readable Root-owned current source, no pip, venv creation or alternate package."""
     root = prefixes.prefixes["/opt/sbox-bootstrap"]
     selected = {
@@ -1057,6 +1081,7 @@ def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: 
         or name
         in {
             GATE_READ_HELPER,
+            *({GATE_WRITE_HELPER, *GATE_WRITE_SUPPORT} if gate_write else set()),
             "tests/unit/config/support.py",
             "tests/__init__.py",
             "tests/unit/__init__.py",
@@ -1110,7 +1135,7 @@ def _role_gate_copy(root: _OwnedPrefix, selected: dict[str, bytes], timer: int) 
 
 
 def _gate_read_oracle(
-    work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path
+    work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path, *, gate_write: bool = False
 ) -> dict[str, Any]:
     """Actual original IMAGE/ServiceSpec plus the fixed stdlib native component."""
     _role_active(timer)
@@ -1126,7 +1151,9 @@ def _gate_read_oracle(
     sys.modules[image_name] = image
     try:
         exec(compile(image_raw, str(image_path), "exec"), image.__dict__)  # noqa: S102 -- Actual owned installed IMAGE, same original loader contract.
-        helper_path = Path("/opt/sbox-bootstrap/core-source") / GATE_READ_HELPER
+        helper_path = Path("/opt/sbox-bootstrap/core-source") / (
+            GATE_WRITE_HELPER if gate_write else GATE_READ_HELPER
+        )
         helper_raw = _role_source_data(helper_path)
         helper_spec = importlib.util.spec_from_file_location(helper_name, helper_path)
         if helper_spec is None:
@@ -1620,7 +1647,11 @@ def _role_cleanup(
 
 
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admitted resource lifecycle, independent retirement in finally.
-    *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+    *,
+    metadata: bool = False,
+    gate_read: bool = False,
+    gate_write: bool = False,
+    app_python: Path | None = None,
 ) -> dict[str, Any]:
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
@@ -1634,8 +1665,9 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
     require(base.parent == Path("/scratch/linux-gate-installed-role"))
     require(work == base / "source/work")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
-    require(not (metadata and gate_read))
-    if gate_read and (app_python is None or not app_python.is_absolute()):
+    require(sum((metadata, gate_read, gate_write)) <= 1)
+    gate_subject = gate_read or gate_write
+    if gate_subject and (app_python is None or not app_python.is_absolute()):
         raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")
     gate_facts: dict[str, Any] = {}
     window: Any = None
@@ -1655,6 +1687,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
             _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT),
             metadata=metadata,
             gate_read=gate_read,
+            gate_write=gate_write,
         )
         payload = os.open(
             "payload",
@@ -1665,7 +1698,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
         payload_names = (
             ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
-            if metadata or gate_read
+            if metadata or gate_subject
             else ROLE_PAYLOAD_NAMES
         )
         require(set(_role_directory_entries(payload)) == payload_names)
@@ -1680,13 +1713,15 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
         package_files = _role_package_census(source, artifacts)
         _role_uid_preabsence()
         owner = _RoleChildren()
-        prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_read)
-        if gate_read:
+        prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_subject)
+        if gate_subject:
             data_window_module = _role_gate_data()
             data_window_module.retirement_capabilities()
             # Original P6 required CAP_CHOWN + CAP_KILL; the first is checked above.
             require(int(data_window_module._proc_fields(os.getpid())["CapEff"], 16) & (1 << 5))  # noqa: SLF001 -- Original fixed native CapEff fact, no Root approval from receipt DATA.
-            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+            _role_uid_preabsence(
+                frozenset({1000, 1001, ROLE_UID, *({1012} if gate_write else set())})
+            )
             window = data_window_module.DataWindow.fixed(sys.modules[__name__])
             _role_write(
                 directory,
@@ -1695,7 +1730,9 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
                 0o444,
                 timer,
             )
-            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+            _role_uid_preabsence(
+                frozenset({1000, 1001, ROLE_UID, *({1012} if gate_write else set())})
+            )
             window.activate()
 
         def record_created(raw: str, prefix: _OwnedPrefix) -> None:
@@ -1726,7 +1763,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
         _role_write(directory, "prefixes.json", encoded, 0o444, timer)
         os.mkdir("tmp", mode=0o700, dir_fd=directory)
         _role_copy_cohort(source, prefixes, artifacts, timer)
-        if metadata or gate_read:
+        if metadata or gate_subject:
             _role_write(
                 prefixes.prefixes["/opt/sbox-bootstrap"].fd,
                 METADATA_ARTIFACT,
@@ -1734,14 +1771,18 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
                 0o444,
                 timer,
             )
-        if gate_read:
-            _role_gate_cohort(source, prefixes, timer)
+        if gate_subject:
+            _role_gate_cohort(source, prefixes, timer, gate_write=gate_write)
         else:
             _role_install(base, prefixes, timer)
         prefixes.check_parents()
-        if gate_read:
+        if gate_subject:
             gate_facts = _gate_read_oracle(
-                work, timer, prefixes.prefixes[METADATA_PREFIX], cast("Path", app_python)
+                work,
+                timer,
+                prefixes.prefixes[METADATA_PREFIX],
+                cast("Path", app_python),
+                gate_write=gate_write,
             )
         elif metadata:
             _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
@@ -1766,7 +1807,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
     finally:
         signals.retiring = True
         try:
-            if gate_read:
+            if gate_subject:
                 primary = sys.exception()
                 try:
                     removed = _role_cleanup(prefixes, owner, (payload, directory), window)
@@ -1805,12 +1846,12 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admit
         "slot_or_initialization_accepted": False,
         "final_arm_image_accepted": False,
     }
-    if gate_read:
+    if gate_subject:
         require(window is not None)
         result.update(
-            format=GATE_READ_FORMAT,
-            case=GATE_READ_CASE,
-            gate_read=gate_facts,
+            format=GATE_WRITE_FORMAT if gate_write else GATE_READ_FORMAT,
+            case=GATE_WRITE_CASE if gate_write else GATE_READ_CASE,
+            **({"gate_write": gate_facts} if gate_write else {"gate_read": gate_facts}),
             data_window=window.report(),
         )
         for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):

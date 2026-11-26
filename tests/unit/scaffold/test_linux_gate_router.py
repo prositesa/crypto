@@ -3124,6 +3124,10 @@ def test_the_router_commands_take_the_target_and_default_to_test() -> None:
     assert gate._router_job_of(parse([*gate_read, "--target", "test3"])) == RouterJob(
         "pytest", "A", (), "sbox-installed-gate-read", "test3"
     )
+    gate_write = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-gate-write"]
+    assert gate._router_job_of(parse([*gate_write, "--target", "test3"])) == RouterJob(
+        "pytest", "A", (), "sbox-installed-gate-write", "test3"
+    )
     for command in ("router-inner", "router-clean", "router-role-inner"):
         with pytest.raises(SystemExit):  # the router side reads its target from the job only
             parse([command, "--run", RUN, "--target", "test2"])

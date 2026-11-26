@@ -2037,6 +2037,7 @@ class RouterJob:
                 "sbox-installed-role",
                 "sbox-installed-metadata",
                 "sbox-installed-gate-read",
+                "sbox-installed-gate-write",
             }
             or self.mode != "pytest"
             or self.args
@@ -2050,6 +2051,7 @@ class RouterJob:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
+            "sbox-installed-gate-write",
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -3911,7 +3913,13 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
 
 
 def _role_prepare_courier(
-    staging: Path, pack: Path, cache: Path, *, metadata: bool = False, gate_read: bool = False
+    staging: Path,
+    pack: Path,
+    cache: Path,
+    *,
+    metadata: bool = False,
+    gate_read: bool = False,
+    gate_write: bool = False,
 ) -> dict[str, Any]:
     """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
@@ -3919,7 +3927,7 @@ def _role_prepare_courier(
         _role_fresh_artifacts(
             source, cache, metadata=True, packet=_role_gate_current_packet(source, cache)
         )
-        if gate_read
+        if gate_read or gate_write
         else (
             _role_fresh_artifacts(source, cache, metadata=True)
             if metadata
@@ -3946,8 +3954,10 @@ def _role_prepare_courier(
     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
         raise InfraError("installed-role actual Git identity refused")
     document = {
-        "format": "linux-gate.sbox-gate-read-payload.v1"
-        if gate_read
+        "format": "linux-gate.sbox-gate-write-payload.v1"
+        if gate_write
+        else "linux-gate.sbox-gate-read-payload.v1"
+        if gate_read or gate_write
         else (
             "linux-gate.sbox-metadata-payload.v1" if metadata else "linux-gate.sbox-role-payload.v1"
         ),
@@ -3983,7 +3993,7 @@ def _role_prepare_courier(
             "format": "trader.sbox-role-artifacts.v2",
             "source_head": head,
             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
-            + (7 if metadata or gate_read else 3),
+            + (7 if metadata or gate_read or gate_write else 3),
         },
         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
@@ -5148,7 +5158,12 @@ class _InstalledRoleControl(Protocol):
     def _role_gate_data(self) -> Any: ...  # noqa: ANN401 -- Same dynamically loaded stdlib resource helper.
 
     def run_installed_role(
-        self, *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+        self,
+        *,
+        metadata: bool = False,
+        gate_read: bool = False,
+        gate_write: bool = False,
+        app_python: Path | None = None,
     ) -> dict[str, Any]: ...
 
 
@@ -5249,7 +5264,9 @@ def _router_role_run(
         ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
     )
     inputs = (
-        _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
+        _role_prepare_courier(staging, pack, _root_role_cache(), gate_write=True)
+        if job.root_control == "sbox-installed-gate-write"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
         if job.root_control == "sbox-installed-gate-read"
         else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
         if job.root_control == "sbox-installed-metadata"
@@ -5521,7 +5538,12 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single
     job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
     if (
         job.root_control
-        not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-gate-read"}
+        not in {
+            "sbox-installed-role",
+            "sbox-installed-metadata",
+            "sbox-installed-gate-read",
+            "sbox-installed-gate-write",
+        }
         or job.mode != "pytest"
         or job.args
     ):
@@ -5547,13 +5569,15 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
         report = (
-            module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
+            module.run_installed_role(gate_write=True, app_python=_root_role_cached_app(_key))
+            if job.root_control == "sbox-installed-gate-write"
+            else module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
             if job.root_control == "sbox-installed-gate-read"
             else module.run_installed_role(metadata=True)
             if job.root_control == "sbox-installed-metadata"
             else module.run_installed_role()
         )
-        if job.root_control == "sbox-installed-gate-read":
+        if job.root_control in {"sbox-installed-gate-read", "sbox-installed-gate-write"}:
             fence.retire(scope, gate_read=True)
         elif job.root_control == "sbox-installed-metadata":
             fence.retire(scope, metadata=True)
@@ -5816,6 +5840,7 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict gramm
     *,
     metadata: bool = False,
     gate_read: bool = False,
+    gate_write: bool = False,
 ) -> list[str]:
     """DATA grammar only; native Source/image/transport custody remains separately required."""
     failure = ["the closed installed ARM control did not provide exact native component evidence"]
@@ -5878,7 +5903,7 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict gramm
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
-    if gate_read:
+    if gate_read or gate_write:
         if not _role_gate_valid_data_window(report.get("data_window")):
             return failure
         expected["data_window"] = report["data_window"]
@@ -5911,6 +5936,54 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict gramm
             "/opt/wheels",
             "/usr/local/lib/trader-vps",
         ]
+    if gate_write:
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-gate-write.v1",
+            case="sbox-installed-gate-write",
+        )
+        expected.pop("gate_read")
+        expected["gate_write"] = {
+            "server": {"mode": "serve-keyed", "uid": [1010] * 3, "gid": [1010] * 3},
+            "core": {
+                "mode": "core-keyed",
+                "uid": [1001] * 3,
+                "positive": "SENT_200",
+                "software_lock": "SBOX_SOFTWARE_LOCK_MISSING",
+                "attacks": {
+                    "envelope": "GUARD.ALLOWLIST",
+                    "smuggled_auth": "GUARD.ALLOWLIST",
+                    "write_as_read": "GUARD.ALLOWLIST",
+                    "noncanonical_unicode": "CLOSED_NONCANONICAL",
+                    "oversize": "CLOSED_FRAME_CAP",
+                },
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "ordinary": {
+                "mode": "uid-negative",
+                "uid": [1000] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "adversary": {
+                "mode": "uid-negative",
+                "uid": [1012] * 3,
+                "socket": "CLOSED_AT_ACCEPT",
+                "vault_read": "EACCES",
+                "process_canary": "ABSENT",
+            },
+            "complete": {
+                "mode": "complete-keyed",
+                "posts": 1,
+                "signed": "VERIFIED",
+                "time": "PROBED",
+                "journal": "SENT",
+                "audit": "VERIFIED",
+                "forbidden_uids": [1000, 1012],
+                "canary": "ABSENT",
+            },
+        }
     if _role_canonical(report) != _role_canonical(expected):
         return failure
     steps = result.get("steps")
@@ -5977,6 +6050,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
         counts["role_inputs"],
         metadata=job.root_control == "sbox-installed-metadata",
         gate_read=job.root_control == "sbox-installed-gate-read",
+        gate_write=job.root_control == "sbox-installed-gate-write",
     )
     if not removed:
         findings.append("the owned namespace was not proven retired")
@@ -5989,7 +6063,9 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "qualification": "UNQUALIFIED"
             if findings
             else (
-                "NATIVE_GATE_READ_PREREQUISITE_ONLY"
+                "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-gate-write"
+                else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
                 if job.root_control == "sbox-installed-gate-read"
                 else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-metadata"
@@ -6017,6 +6093,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-gate-read",
+        "sbox-installed-gate-write",
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -6111,6 +6188,7 @@ def _parser() -> argparse.ArgumentParser:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-gate-read",
+            "sbox-installed-gate-write",
         ),
         default="",
     )

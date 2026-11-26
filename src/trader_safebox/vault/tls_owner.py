@@ -19,7 +19,7 @@ from trader_safebox.vault.init_owner import (
     SBOX_UID,
     TARGET,
     held_metadata,
-    verify_bound_state,
+    verify_bound_held,
 )
 from trader_safebox.vault.tls_ca import TlsCa, TlsCaError, TlsCertificates, TlsInitRequest
 
@@ -112,14 +112,10 @@ class TlsInitOwner:
             ):
                 raise TlsCaError("TLS_INIT_INTENT")
             keys = derive_intake(intake)
-            bound = verify_bound_state(
-                descriptors, keys, state=TARGET, uid=SBOX_UID, clock=self._clock
-            )
+            # The three descriptors are read once; Root rechecks its own retained descriptors
+            # through publication.
+            bound = verify_bound_held(held, keys, state=TARGET, uid=SBOX_UID, clock=self._clock)
             result = TlsCa(bound.vault, self._clock).initialize(request)
-            # Root retains/rechecks its own three descriptors through publication.
-            held_after = held_metadata(descriptors)
-            if held_after != held:
-                raise TlsCaError("TLS_INIT_METADATA_CHANGED")
             return encode_result(request, result)
         finally:
             keys = None

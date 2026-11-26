@@ -365,6 +365,19 @@ def verify_bound_state(
     if type(keys) is not FileKeys:
         raise InitRefusedError("bound inputs refused")
     held = held_metadata(descriptors, owner=owner, paths=paths)
+    return verify_bound_held(held, keys, state=state, uid=uid, clock=clock)
+
+
+def verify_bound_held(
+    held: HeldInit, keys: FileKeys, *, state: Path, uid: int, clock: Clock
+) -> BoundState:
+    """``verify_bound_state`` for held records its caller already read once (``held_metadata``).
+
+    The same verifier without a second read of the three descriptors: the existing vault (every
+    entry authenticates), the existing sbox.db and the held facts must agree, else STUCK.
+    """
+    if type(held) is not HeldInit or type(keys) is not FileKeys:
+        raise InitRefusedError("bound inputs refused")
     vault = FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
     vault.check()
     # An absent sbox.db is a refusal (the lstat's FileNotFoundError), never a created ledger.

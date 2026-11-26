@@ -33,6 +33,7 @@ from trader_safebox.vault.init_owner import (
     InitRefusedError,
     held_metadata,
     initialize,
+    verify_bound_held,
     verify_bound_state,
 )
 from trader_safebox.vault.secret import Secret
@@ -164,6 +165,26 @@ def test_a_matching_authenticated_binding_is_verified(world: World) -> None:
     assert type(bound) is BoundState
     assert bound.binding == binding_for(INTENT, row.sha256)
     assert set(bound.table.pins) == {"sbgk", "bench"}
+
+
+def test_held_records_read_once_verify_like_their_descriptors(world: World) -> None:
+    """The TLS init reads its three descriptors once and verifies those held records."""
+    initialized(world)
+    held = held_metadata(world.fds, owner=OWNER, paths=world.paths)
+    bound = verify_bound_held(
+        held, world.material, state=world.state, uid=os.getuid(), clock=ManualClock(9)
+    )
+    again = verify(world)
+    assert type(bound) is BoundState
+    assert (bound.binding, bound.table) == (again.binding, again.table)
+    for wrong in ((world.fds, world.material), (held, object())):
+        with pytest.raises(InitRefusedError, match=r"^bound inputs refused$"):
+            verify_bound_held(
+                *wrong,  # Deliberate invalid DATA.
+                state=world.state,
+                uid=os.getuid(),
+                clock=ManualClock(9),
+            )
 
 
 def test_an_existing_state_without_a_binding_is_stuck(

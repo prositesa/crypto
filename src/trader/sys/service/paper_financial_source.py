@@ -3921,8 +3921,6 @@ class NativePaperFinancialSource:
         if economic is None or actor is not economic.records or task is None:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_EFFECT_OWNER_REQUIRED")
         owner, _engine, methods = _economic_actor(economic, source=self)
-        before = owner.repository._capture_root()
-        machine = methods["_snapshot"](actor)
         now = origin.clock.monotonic_ns()
         if type(deadline_ns) is not int or now >= deadline_ns:
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_EFFECT_HORIZON_REQUIRED")
@@ -3930,17 +3928,26 @@ class NativePaperFinancialSource:
         paper = _paper(binding)
         original = PaperRepository._native_primary_effects
         async with asyncio.timeout((deadline - now) / 1_000_000_000):
-            result = await paper.owner.run(lambda writer: original(paper, writer, machine))
-        _economic_bound(self)
-        _economic_actor(economic, source=self)
-        if (
-            asyncio.current_task() is not task
-            or _financial_root_changed(owner.repository, before)
-            or methods["_snapshot"](actor) is not machine
-            or origin.clock.monotonic_ns() >= deadline
-        ):
-            raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_EFFECT_RETURN_CHANGED")
-        return result
+            # The physical read must see one admitted financial/machine publication.
+            # Its original deadline also bounds waiting for admission; no query retries.
+            async with owner.repository.admission(RiskBook.PAPER):
+                _economic_bound(self)
+                _economic_actor(economic, source=self)
+                before = owner.repository._capture_root()
+                machine = methods["_snapshot"](actor)
+                result = await paper.owner.run(lambda writer: original(paper, writer, machine))
+                _economic_bound(self)
+                _economic_actor(economic, source=self)
+                if (
+                    asyncio.current_task() is not task
+                    or _financial_root_changed(owner.repository, before)
+                    or methods["_snapshot"](actor) is not machine
+                    or origin.clock.monotonic_ns() >= deadline
+                ):
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+                    )
+                return result
 
     def primary_observed_state(
         self, actor: object, record: DispatchRecord, evidence: OrderEvidence

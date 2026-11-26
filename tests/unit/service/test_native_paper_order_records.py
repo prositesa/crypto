@@ -685,20 +685,56 @@ def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
     rig = initial[0]
     path = "/fapi/v1/ticker/24hr"
     previous = rig.futures.routes.get(path)
+    universe = _declared_universe_payloads(rig.futures.server_time_ms())
 
     def statistics(message: Recorded) -> Reply:
         assert message.method == "GET"
-        assert message.query == {"symbol": "BTCUSDT"}
+        assert message.query in ({"symbol": "BTCUSDT"}, {})
         closed = rig.futures.server_time_ms()
-        return json_reply(
-            {
-                "symbol": "BTCUSDT",
-                "quoteVolume": str(827800 * 24 * 60),
-                "lastPrice": str(82750 + closed // 60_000 % 71),
-                "openTime": closed - 24 * 60 * 60 * 1000,
-                "closeTime": closed,
-            }
+        btc: dict[str, object] = {
+            "symbol": "BTCUSDT",
+            "quoteVolume": str(827800 * 24 * 60),
+            "lastPrice": str(82750 + closed // 60_000 % 71),
+            "openTime": closed - 24 * 60 * 60 * 1000,
+            "closeTime": closed,
+        }
+        if message.query:
+            return json_reply(btc)
+        # The optional display owner uses the same public endpoint without a symbol.
+        # Its actual response is an array with the full ticker schema, not the
+        # five-field single-symbol statistics object used by the risk collector.
+        prices = {"BTCUSDT": cast("str", btc["lastPrice"])}
+        prices.update(
+            (symbol, cast("str", mark["p"]))
+            for (symbol, tag), (_top, mark) in universe.items()
+            if tag == 1
         )
+        rows: list[dict[str, object]] = []
+        for symbol, price in prices.items():
+            rows.append(
+                {
+                    **btc,
+                    "symbol": symbol,
+                    "priceChange": "0",
+                    "priceChangePercent": "0",
+                    "weightedAvgPrice": price,
+                    "lastPrice": price,
+                    "lastQty": "10",
+                    "openPrice": price,
+                    "highPrice": price,
+                    "lowPrice": price,
+                    "volume": str(10 * 24 * 60),
+                    "quoteVolume": (
+                        btc["quoteVolume"]
+                        if symbol == "BTCUSDT"
+                        else format(Decimal(price) * (10 * 24 * 60), "f")
+                    ),
+                    "firstId": 1,
+                    "lastId": 24 * 60,
+                    "count": 24 * 60,
+                }
+            )
+        return json_reply(rows)
 
     rig.futures.route(path, statistics)
     try:

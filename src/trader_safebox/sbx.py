@@ -254,9 +254,6 @@ class Seams:
     bound_state: BoundState | None = None
     tls_owner: TlsInitOwner | None = None
     """The actual native bound bootstrap context; never a release confirmation."""
-    held_pins: PinTable | None = None
-    """SI9: Root's held pin table from its read-only descriptor (the daemon never opens the Root
-    0400 path); in PA-2 key mode it replaces the trust-folder read. None: unchanged behaviour."""
 
 
 def guard_seams(base: Seams, config: GuardConfig) -> Seams:
@@ -708,13 +705,7 @@ def _listeners(  # noqa: PLR0913 - every part explicit
 ) -> list[Listener]:
     """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
     pins = (
-        (
-            seams.held_pins
-            if seams.held_pins is not None
-            else load_pins(layout.trust, security_event=lambda _code: None)
-        )
-        if PEER_AUTH == "key"
-        else None
+        load_pins(layout.trust, security_event=lambda _code: None) if PEER_AUTH == "key" else None
     )
     listeners: list[Listener] = []
     root_handler = serve_root(_root_table(seams, consent, web), clock)
@@ -1037,7 +1028,6 @@ def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None)
         portal_public_ca=tls.public_certificate,
         bound_state=bound,
         tls_owner=tls_owner,
-        held_pins=bound.table,
     )
     return _serve_main(production_layout(), clock, seams)
 

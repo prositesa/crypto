@@ -84,7 +84,7 @@ def test_root_pin_rows_mirror_the_safebox_parser() -> None:
 def test_root_and_daemon_agree_on_genuine_complete_pins(pins: dict[str, object]) -> None:
     raw = canonical({"format": 1, "pins": pins, "seq": 0})
     try:
-        peerauth.require_init_pins(peerauth.parse_held_pins(raw), peer_auth="uid")
+        peerauth.require_init_pins(peerauth.parse_held_pins(raw))
     except peerauth.PeerAuthError:
         daemon = False
     else:

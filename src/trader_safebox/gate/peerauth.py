@@ -292,16 +292,14 @@ def parse_held_pins(data: bytes) -> PinTable:
     return _parse_pins(data, _HELD_PEERS)
 
 
-def require_init_pins(table: PinTable, *, peer_auth: str = PEER_AUTH) -> None:
+def require_init_pins(table: PinTable) -> None:
     """Genuine complete pins for an explicit init, else PeerAuthError (never a partial table).
 
     Both ADV-12 identities are required in their own containers, nonzero and distinct from each
-    other and from every other pin. PA-1 needs no PA-2 peer row; PA-2 needs every offered peer
-    pinned too. A refused (changed-key) peer is never complete.
+    other and from every other pin. The image-pinned PA-1 needs no PA-2 peer row (no PA-2 init
+    completeness is built: SB-A/SI9/PEER-PINS). A refused (changed-key) peer is never complete.
     """
-    if type(table) is not PinTable or type(peer_auth) is not str or table.refused:
-        raise PeerAuthError("init pins refused")
-    if peer_auth not in PEER_AUTH_MODES:
+    if type(table) is not PinTable or table.refused:
         raise PeerAuthError("init pins refused")
     keys = [pin.key for pin in table.pins.values()]
     for peer_id in INIT_PIN_IDS:
@@ -313,12 +311,6 @@ def require_init_pins(table: PinTable, *, peer_auth: str = PEER_AUTH) -> None:
             or keys.count(pin.key) != 1
         ):
             raise PeerAuthError("init pins refused")
-    if peer_auth == "key":
-        for container, peer_ids in CONTAINER_PEERS.items():
-            for peer_id in peer_ids:
-                pin = table.pins.get(peer_id)
-                if pin is None or pin.container != container or pin.key == _ZERO_KEY:
-                    raise PeerAuthError("init pins refused")
 
 
 def _pins_bytes(table: PinTable) -> bytes:

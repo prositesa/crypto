@@ -70,7 +70,6 @@ def test_the_genuine_table_parses_and_is_complete_for_pa1() -> None:
         "sbgk": Pin("trader-sbox", SBGK),
         "bench": Pin("trader-workshop", BENCH),
     }
-    require_init_pins(held, peer_auth="uid")
     require_init_pins(held)  # the image-pinned PEER_AUTH is "uid"
 
 
@@ -121,35 +120,22 @@ def test_incomplete_or_ambiguous_pins_never_allow_an_init(
     pins: dict[str, tuple[str, str]],
 ) -> None:
     with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(pins), peer_auth="uid")
+        require_init_pins(held(pins))
 
 
 def test_a_refused_changed_key_peer_is_never_complete() -> None:
     with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(GENUINE, frozenset({"core"})), peer_auth="uid")
-    require_init_pins(held(GENUINE), peer_auth="uid")  # the causal control
+        require_init_pins(held(GENUINE, frozenset({"core"})))
+    require_init_pins(held(GENUINE))  # the causal control
 
 
-def test_pa2_needs_every_actual_pinned_peer_row_and_pa1_none() -> None:
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(GENUINE), peer_auth="key")
-    partial = dict(PA2)
-    del partial["attestd"]
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held({**GENUINE, **partial}), peer_auth="key")
-    require_init_pins(held({**GENUINE, **PA2}), peer_auth="key")
-    require_init_pins(held({**GENUINE, **PA2}), peer_auth="uid")
-
-
-@pytest.mark.parametrize("mode", ["", "UID", "keys"])
-def test_an_unknown_mode_is_refused(mode: str) -> None:
-    with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins(held(GENUINE), peer_auth=mode)
+def test_pa1_needs_no_pa2_peer_row() -> None:
+    require_init_pins(held({**GENUINE, **PA2}))
 
 
 def test_only_an_actual_pin_table_is_judged() -> None:
     with pytest.raises(PeerAuthError, match=r"^init pins refused$"):
-        require_init_pins({"sbgk": SBGK, "bench": BENCH}, peer_auth="uid")  # type: ignore[arg-type]
+        require_init_pins({"sbgk": SBGK, "bench": BENCH})  # type: ignore[arg-type]
 
 
 def test_the_original_pins_and_offer_parsers_never_accept_adv12_rows() -> None:

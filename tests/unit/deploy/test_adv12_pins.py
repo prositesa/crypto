@@ -131,7 +131,7 @@ def test_bytes_are_the_existing_format1_table_and_complete_for_init() -> None:
     )
     assert not raw.endswith(b"\n")
     table = peerauth.parse_held_pins(raw)
-    peerauth.require_init_pins(table, peer_auth="uid")
+    peerauth.require_init_pins(table)
     assert peerauth._pins_bytes(table) == raw
     assert table.seq == 1
     assert set(state.parse_init_pins(raw)) == {"sbgk", "bench"}

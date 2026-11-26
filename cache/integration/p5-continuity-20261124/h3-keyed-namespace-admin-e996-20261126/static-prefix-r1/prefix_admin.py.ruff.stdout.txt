@@ -1,0 +1,61 @@
+implicit-namespace-package: File `prefix_admin.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> prefix_admin.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> prefix_admin.py:3:1
+   |
+ 1 |   """Root-only e996 prefix ADMIN proposal. Author never invokes main/RouterLink."""
+ 2 |
+ 3 | / import argparse
+ 4 | | import base64
+ 5 | | import hashlib
+ 6 | | import importlib.util
+ 7 | | import json
+ 8 | | from pathlib import Path
+ 9 | | import re
+10 | | import shlex
+11 | | import stat
+12 | | import sys
+13 | | from typing import Any
+14 | | import zlib
+   | |___________^
+15 |
+16 |   OUT = Path(__file__).resolve().parent
+   |
+help: Organize imports
+   |
+7  | import json
+   - from pathlib import Path
+8  | import re
+9  | import shlex
+10 | import stat
+11 | import sys
+12 + import zlib
+13 + from pathlib import Path
+14 | from typing import Any
+   - import zlib
+15 |
+   |
+
+exec-builtin: Use of `exec` detected
+   --> prefix_admin.py:179:5
+    |
+177 |     gate: Any = importlib.util.module_from_spec(spec)
+178 |     sys.modules[spec.name] = gate
+179 |     exec(compile(raw, str(path), "exec"), gate.__dict__)
+    |     ^^^^
+180 |     link = gate.RouterLink.default("test3")
+181 |     gate.check_target(link, evidence)
+    |
+
+print: `print` found
+   --> prefix_admin.py:218:5
+    |
+216 |         result["census_sha256"] = hashlib.sha256(canonical(state)).hexdigest()
+217 |         result["entries"] = len(state["entries"])
+218 |     print(json.dumps(result, indent=2))
+    |     ^^^^^
+help: Remove `print`
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

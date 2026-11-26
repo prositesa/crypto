@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+  "p5_root_head": "62eb73a25bce7e1f5f8799bfd87d3549a8c39981",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -197,7 +197,7 @@
   "p5_runtime_source": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
   "p5_current_diagnostics": {
     "head": "1003b97e36598c513947184a17bd862cc5beb930",
-    "all_terminal": true,
+    "all_terminal": false,
     "scope": "DIAGNOSTIC_NOT_QUALIFYING_CURRENT_BATCH_ONLY",
     "rows": [
       {
@@ -324,6 +324,17 @@
         "receipt_sha256": "22646bfcb57f8cf9fdcda6b6fd3893b7a7f2b34705d2cc9f89fff56613d81d77",
         "archive_sha256": "0d3e3b67239dd9b26c5d24f9266cc20d09d217162bad3c8df5a1fd275b231343",
         "qualification": false
+      },
+      {
+        "label": "DIAG-P5-HIST-PROTECTION-FED00E-TEST3-20261126",
+        "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+        "state": "TERMINAL",
+        "exit": 1,
+        "first_boundary": "MANUAL_PEER_CANARY_READINESS_BEFORE_GUARD",
+        "archive_sha256": "27118e6c62fcf7cdf2410bf6f80877cfae655bb9c9a6201af3fb87c2accc0f29",
+        "frozen_removed": true,
+        "performance_after": "INDETERMINATE",
+        "qualification": false
       }
     ],
     "old_history": {
@@ -334,7 +345,15 @@
     "qualifying_legs_separate": "A23 terminal546PASS/e90b; B26 terminal3429PASS10FAIL/2327; exact original results retained",
     "native_test_verdict": null,
     "native_busy_freeze_preserved": true,
-    "active": null
+    "active": {
+      "label": "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+      "session": 2593,
+      "observer": 33614,
+      "source": "69a5fdedb32a551c77b65752af6b328c4618b443",
+      "target": "test3",
+      "state": "RUNNING",
+      "qualification": false
+    }
   },
   "p5_live_runtime_jobs": 1,
   "p5_current_A66": {

@@ -1,0 +1,37 @@
+{
+  "status": "GREEN_NATIVE_KEYED_GATE_COMPONENT_ONLY",
+  "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+  "original_judge_findings": [],
+  "source_held": true,
+  "original_namespace_removed": true,
+  "actual_prefixes_removed": [
+    "/run/trader-sbox",
+    "/run/trader-sbox-channel",
+    "/run/trader-image-control",
+    "/run/sbox-local",
+    "/opt/sbox-bootstrap",
+    "/opt/bootstrap",
+    "/opt/wheels",
+    "/usr/local/lib/trader-vps"
+  ],
+  "real_kernel_UIDs": [
+    1010,
+    1001,
+    1000,
+    1012
+  ],
+  "positive": "actual signedTLS POST200/HMAC+TimeProbe/SENT journal+audit",
+  "real_attacks": {
+    "envelope": "GUARD.ALLOWLIST",
+    "noncanonical_unicode": "CLOSED_NONCANONICAL",
+    "oversize": "CLOSED_FRAME_CAP",
+    "smuggled_auth": "GUARD.ALLOWLIST",
+    "write_as_read": "GUARD.ALLOWLIST"
+  },
+  "canary": "ABSENT",
+  "DATA_restored_and_entries_preserved": true,
+  "product_runtime_creation_accepted": false,
+  "slot_or_initialization_accepted": false,
+  "final_arm_image_accepted": false,
+  "whole_H3_or_phase_accepted": false
+}

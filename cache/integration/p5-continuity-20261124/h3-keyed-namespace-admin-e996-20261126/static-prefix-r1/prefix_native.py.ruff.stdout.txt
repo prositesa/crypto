@@ -1,0 +1,320 @@
+implicit-namespace-package: File `prefix_native.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> prefix_native.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> prefix_native.py:3:1
+   |
+ 1 |   """Closed e996 ADMIN census/disposal only; never native acceptance or production code."""
+ 2 |
+ 3 | / import fcntl
+ 4 | | import hashlib
+ 5 | | import importlib.util
+ 6 | | import json
+ 7 | | import os
+ 8 | | from pathlib import Path
+ 9 | | import select
+10 | | import stat
+11 | | import sys
+12 | | from typing import Any
+   | |______________________^
+13 |
+14 |   RUN = "DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3"
+   |
+help: Organize imports
+   |
+7  | import os
+   - from pathlib import Path
+8  | import select
+9  | import stat
+10 | import sys
+11 + from pathlib import Path
+12 | from typing import Any
+   |
+
+any-type: Dynamically typed expressions (typing.Any) are disallowed in `load_gate`
+  --> prefix_native.py:70:20
+   |
+70 | def load_gate() -> Any:
+   |                    ^^^
+71 |     source = Path("/scratch/linux-gate-installed-role") / RUN / "source/work/scripts/linux_gate.py"
+72 |     raw = source.read_bytes()
+   |
+
+exec-builtin: Use of `exec` detected
+  --> prefix_native.py:78:5
+   |
+76 |     module = importlib.util.module_from_spec(spec)
+77 |     sys.modules[spec.name] = module
+78 |     exec(compile(raw, str(source), "exec"), module.__dict__)
+   |     ^^^^
+79 |     return module
+   |
+
+private-member-access: Private member accessed: `_root_role_module`
+  --> prefix_native.py:88:15
+   |
+86 |     require(os.getresuid() == os.getresgid() == (0, 0, 0), "ROOT")
+87 |     require(not gate.this_target_problems(gate.target_hostname("test3")), "TARGET")
+88 |     control = gate._root_role_module()
+   |               ^^^^^^^^^^^^^^^^^^^^^^
+89 |     timer = control._timer(2)
+90 |     scope = None
+   |
+
+private-member-access: Private member accessed: `_timer`
+  --> prefix_native.py:89:13
+   |
+87 |     require(not gate.this_target_problems(gate.target_hostname("test3")), "TARGET")
+88 |     control = gate._root_role_module()
+89 |     timer = control._timer(2)
+   |             ^^^^^^^^^^^^^^
+90 |     scope = None
+91 |     fds: list[int] = []
+   |
+
+private-member-access: Private member accessed: `_role_active`
+   --> prefix_native.py:99:9
+    |
+ 98 |     def active() -> None:
+ 99 |         control._role_active(timer)
+    |         ^^^^^^^^^^^^^^^^^^^^
+100 |
+101 |     def directory(name: str, parent: int | None = None) -> int:
+    |
+
+private-member-access: Private member accessed: `_role_file_bytes`
+   --> prefix_native.py:111:15
+    |
+109 |     def record(name: str, expected_sha: str, cap: int = 16384) -> dict[str, Any]:
+110 |         active()
+111 |         raw = control._role_file_bytes(scope.directory, name, cap)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+112 |         require(hashlib.sha256(raw).hexdigest() == expected_sha, "ORIGINAL_" + name)
+113 |         value = json.loads(raw)
+    |
+
+private-member-access: Private member accessed: `_root_role_boot_id`
+   --> prefix_native.py:120:13
+    |
+118 |         active()
+119 |         require(
+120 |             gate._root_role_boot_id(
+    |             ^^^^^^^^^^^^^^^^^^^^^^^
+121 |                 Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii")
+122 |             )
+    |
+
+private-member-access: Private member accessed: `_root_role_native_namespaces`
+   --> prefix_native.py:126:17
+    |
+124 |             "BOOT",
+125 |         )
+126 |         require(gate._root_role_native_namespaces() == NS, "NAMESPACE_VIEW")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 |         try:
+128 |             pidfd = os.pidfd_open(PID)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4096` with a constant variable
+   --> prefix_native.py:146:33
+    |
+144 |             except (FileNotFoundError, ProcessLookupError):
+145 |                 continue
+146 |             require(len(raw) <= 4096, "PROC_STAT_SIZE")
+    |                                 ^^^^
+147 |             fields = raw.rpartition(b") ")[2].split()
+148 |             require(len(fields) >= 4 and fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> prefix_native.py:148:36
+    |
+146 |             require(len(raw) <= 4096, "PROC_STAT_SIZE")
+147 |             fields = raw.rpartition(b") ")[2].split()
+148 |             require(len(fields) >= 4 and fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP")
+    |                                    ^
+149 |             require(PID not in (int(fields[2]), int(fields[3])), "OWNER_SESSION_LIVE")
+150 |         control._role_uid_preabsence(frozenset({1000, 1001, 1010, 1012}))
+    |
+
+private-member-access: Private member accessed: `_role_uid_preabsence`
+   --> prefix_native.py:150:9
+    |
+148 |             require(len(fields) >= 4 and fields[2].isdigit() and fields[3].isdigit(), "PROC_GROUP")
+149 |             require(PID not in (int(fields[2]), int(fields[3])), "OWNER_SESSION_LIVE")
+150 |         control._role_uid_preabsence(frozenset({1000, 1001, 1010, 1012}))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |         active()
+    |
+
+private-member-access: Private member accessed: `_RootRoleScope`
+   --> prefix_native.py:154:17
+    |
+153 |     try:
+154 |         scope = gate._RootRoleScope(RUN)
+    |                 ^^^^^^^^^^^^^^^^^^^
+155 |         require(scope.directory is not None, "NAMESPACE_ABSENT")
+156 |         require(identity(os.fstat(scope.directory))[:2] == (DEV, INO), "NAMESPACE_CREATION")
+    |
+
+private-member-access: Private member accessed: `_role_file_bytes`
+   --> prefix_native.py:188:29
+    |
+186 |         finally:
+187 |             os.close(binding_fd)
+188 |         marker = json.loads(control._role_file_bytes(scope.directory, "uncertainty.json", 4096))
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^
+189 |         require(
+190 |             marker == {"format": "linux-gate.role-uncertainty.v1", "run": RUN},
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4096` with a constant variable
+   --> prefix_native.py:235:36
+    |
+233 |         )
+234 |         lock_bytes = os.pread(lock, 4097, 0)
+235 |         require(len(lock_bytes) <= 4096, "LEASE_SIZE")
+    |                                    ^^^^
+236 |         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+237 |         parent = control._role_parent(Path("/run"))
+    |
+
+private-member-access: Private member accessed: `_role_parent`
+   --> prefix_native.py:237:18
+    |
+235 |         require(len(lock_bytes) <= 4096, "LEASE_SIZE")
+236 |         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+237 |         parent = control._role_parent(Path("/run"))
+    |                  ^^^^^^^^^^^^^^^^^^^^
+238 |         fds.append(parent)
+239 |         runtime = directory("trader-sbox", parent)
+    |
+
+private-member-access: Private member accessed: `_role_parent`
+   --> prefix_native.py:287:24
+    |
+285 |                 if name == PREFIX:
+286 |                     continue
+287 |                 held = control._role_parent(Path(name).parent)
+    |                        ^^^^^^^^^^^^^^^^^^^^
+288 |                 try:
+289 |                     try:
+    |
+
+too-many-statements: Too many statements (56 > 50)
+   --> prefix_native.py:298:13
+    |
+296 |                     os.close(held)
+297 |
+298 |         def capture() -> dict[str, Any]:
+    |             ^^^^^^^
+299 |             custody()
+300 |             owner_dead()
+    |
+
+private-member-access: Private member accessed: `_role_gate_data`
+   --> prefix_native.py:302:13
+    |
+300 |             owner_dead()
+301 |             other_prefixes_absent()
+302 |             control._role_gate_data().prove_restored(scope.directory)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^
+303 |             data_meta = identity(os.fstat(data))
+304 |             require(
+    |
+
+print: `print` found
+   --> prefix_native.py:420:13
+    |
+418 |         encoded = canonical(state)
+419 |         if phase == "census":
+420 |             print("E996-PREFIX-ADMIN-CENSUS " + encoded.decode("ascii"), flush=True)
+    |             ^^^^^
+421 |         else:
+422 |             require(hashlib.sha256(encoded).hexdigest() == acked, "ACKED_CENSUS_CHANGED")
+    |
+help: Remove `print`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> prefix_native.py:487:25
+    |
+485 |                         os.close(child)
+486 |             custody()
+487 |             require(not os.listdir(runtime), "PREFIX_RESIDUE")
+    |                         ^^^^^^^^^^
+488 |             os.rmdir("trader-sbox", dir_fd=parent)
+489 |             prefix_removed = True
+    |
+help: Replace with `Path(...).iterdir()`
+
+print: `print` found
+   --> prefix_native.py:495:13
+    |
+493 |                 "FINAL_LEASE_CHANGED",
+494 |             )
+495 |             print(
+    |             ^^^^^
+496 |                 "E996-PREFIX-ADMIN-DISPOSED "
+497 |                 + canonical(
+    |
+help: Remove `print`
+
+print: `print` found
+   --> prefix_native.py:512:9
+    |
+510 |             )
+511 |     except BaseException as error:
+512 |         print(
+    |         ^^^^^
+513 |             "E996-PREFIX-ADMIN-REFUSED "
+514 |             + canonical(
+    |
+help: Remove `print`
+
+print: `print` found
+   --> prefix_native.py:529:13
+    |
+527 |         primary = sys.exception()
+528 |         if removed:
+529 |             print(
+    |             ^^^^^
+530 |                 "E996-PREFIX-ADMIN-PROGRESS "
+531 |                 + canonical(
+    |
+help: Remove `print`
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> prefix_native.py:549:20
+    |
+547 |             try:
+548 |                 scope.close()
+549 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+550 |                 errors.append(error)
+551 |         try:
+    |
+
+private-member-access: Private member accessed: `_role_close`
+   --> prefix_native.py:552:13
+    |
+550 |                 errors.append(error)
+551 |         try:
+552 |             control._role_close((timer,))
+    |             ^^^^^^^^^^^^^^^^^^^
+553 |         except BaseException as error:
+554 |             errors.append(error)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> prefix_native.py:553:16
+    |
+551 |         try:
+552 |             control._role_close((timer,))
+553 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+554 |             errors.append(error)
+555 |         if errors:
+    |
+
+Found 28 errors.
+[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

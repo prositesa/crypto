@@ -1,0 +1,57 @@
+implicit-namespace-package: File `source_admin.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> source_admin.py:1:1
+
+line-too-long: Line too long (198 > 100)
+   --> source_admin.py:178:101
+    |
+176 | …
+177 | …
+178 | …t/sbox-bootstrap", "/run/sbox-local", "/run/trader-image-control", "/run/trader-sbox-channel", "/run/trader-sbox"):
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+179 | …
+180 | …
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> source_admin.py:197:101
+    |
+195 | …RED")
+196 | …
+197 | …, info.st_gid) == (66304, 27661461, stat.S_IFDIR | 0o750, 1000, 1000), "DATA_RESTORED_IDENTITY")
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+198 | …
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> source_admin.py:301:101
+    |
+299 |     else:
+300 |         require(
+301 |             all(name in top or name.startswith(("source/", "payload/", "tmp/")) for name in entries),
+    |                                                                                                     ^
+302 |             "REMAINING_LEXICAL_SCOPE",
+303 |         )
+    |
+
+line-too-long: Line too long (144 > 100)
+   --> source_admin.py:610:101
+    |
+608 | …
+609 | …
+610 | …BEFORE_NAME='trade-portal-data-before.json'\nBEFORE_MODE=0o444\nMAX_METADATA=128*1024\n"
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+611 | …
+612 | …
+    |
+
+print: `print` found
+   --> source_admin.py:857:5
+    |
+855 |     with (evidence / (args.phase + "-report.json")).open("x", encoding="utf-8") as file:
+856 |         json.dump(record, file, indent=2)
+857 |     print(json.dumps(record, indent=2))
+    |     ^^^^^
+help: Remove `print`
+
+Found 6 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

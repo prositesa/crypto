@@ -37,6 +37,11 @@ producer is `scripts/deploy/build_pinned_cli_bundle.py`; the duplicate
 Copilot and Kimi rows and `verify_pinned_cli_bundle.py` remain subject to actual two-build and
 installation acceptance. Sections 1-9 below record the earlier baseline and its findings.
 
+Audit 2026-11-27 (P8-1 to P8-3): `build_pinned_cli_bundle.py` is now the one CLI builder of
+every provider row (agy and Grok joined it), and `verify_pinned_cli_bundle.py` is retired: the
+root verifier is PR217 `brain_cli_install.verify_bundle` with one approval row per provider.
+See `report.md`, "Audit consolidation, 2026-11-27".
+
 Review follow-up on `e00c5a189`: `_stdin_of` now takes the fixture's run kind. Only a call using
 `PromptVia.STDIN` gets PROMPT; status/version get empty bytes, matching original
 `attestd.execution._collect` and `SCHEMALESS_KIND_NAMES`. The replay's observed input digest

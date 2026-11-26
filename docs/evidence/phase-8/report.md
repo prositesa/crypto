@@ -7,6 +7,42 @@ required gates, integrated review, verified merges and deployment still apply; f
 and 6 and formal Phase 7 acceptance remain prerequisites. No whole-phase or main-merge claim
 follows from the component evidence below.
 
+## Audit consolidation, 2026-11-27
+
+The branch audit `.cache/claude-85437152/branch-audit-p6-p11-20261127/REPORT.md` (P8-1 to P8-9)
+applied AMENDMENT SIMPLIFY-P6-P7-P8-20261126 row P6-BRAIN/B10/CLI-BUNDLES (ONE bundle format,
+ONE laptop builder, ONE root verifier/installer) to this lane. The sections below are history
+wherever they name a retired tool.
+
+- `scripts/deploy/build_pinned_cli_bundle.py` is the one CLI builder. Its closed table has the
+  single-member rows kimi_cli, codex_cli, copilot_cli and now agy_cli 1.4.10 (the archive and
+  binary pins of "Official Linux-arm64 artifact prerequisite" below; the real archive header was
+  re-read on 2026-11-27: one REGTYPE `antigravity` member, mode 0755, GNU magic, 18 zero end
+  blocks), and the grok_cli row with the four-member decoded layout only. By source
+  comparison (same manifest keys and values, the same canonical tar and gzip code), the Kimi,
+  Codex, Copilot and decoded Grok bundle bytes are unchanged; this is not yet re-measured by a
+  build. The agy bundle now uses the
+  common single-member manifest (no vendor_sha512 or source_manifest_sha256 field), so its
+  recorded 62,403,262-byte bundle identity below no longer applies and its two-build must be
+  rerun with this builder (P7-CLOSURE/B10-TWOBUILD: rerun when the builder changes).
+- Retired, bytes kept in Git history: the agy builder `build_cli_bundle.py` and its qualifier
+  `scripts/qualify_agy_artifact.py`, `build_grok_bundle.py` with its three-member default mode
+  (P8-6), the laptop verifiers `verify_agy_bundle.py`, `verify_pinned_cli_bundle.py` and
+  `verify_grok_bundle.py` (P8-3; the root verifier is PR217 `brain_cli_install.verify_bundle`
+  with one approval row per provider), the unconsumed Ollama server qualifier
+  `qualify_ollama_server_artifact.py` (P8-5; its archive check returns as the Ollama server row
+  of the one builder when B14 LOCAL-SERVICE is built) and the `pyproject.toml` mypy target
+  change to 3.14 that only that qualifier needed (P8-9).
+- The installer format hunk `hunks/installer-formats/` was prepared against the installer from
+  before P7-S2 and is dropped (P8-4). The provider-row layout extension is re-derived on the
+  P7-S2 installer carried by PR217, coordinated with its owner (one writer per file).
+- Kept for the B14 model-store decision (P8-3): `build_ollama_model_bundle.py` and
+  `verify_ollama_model_bundle.py` with `hunks/local-model-store/`. Either the one root
+  verifier/installer gains a model layout row, or the B10 row records that the model store
+  keeps exactly this one verifier.
+- No test ran on Windows for this change; the static tools and the pre-gate ran, and the
+  focused Linux legs are the next step.
+
 ## Current source and evidence, 2026-11-17
 
 The reviewed product source is `51bf648831ef15eedf353887a9c1b49bca06bca8` on

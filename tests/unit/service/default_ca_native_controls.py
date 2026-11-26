@@ -446,24 +446,6 @@ def _connected_worker(operation: tls._Job) -> dict[str, int]:
         _sleep_tick(operation.deadline_ns)
 
 
-def _observe(events: list[dict[str, str | int]], event: str, mono_ns: int) -> None:
-    # Bound the existing public report; Owner marks overflow unmeasured.
-    if len(events) >= 32:
-        raise NativeControlRefusedError("OBSERVATION_REPORT_FULL")
-    events.append({"event": event, "mono_ns": mono_ns})
-
-
-def _timing_report(owner: tls.Owner, events: list[dict[str, str | int]]) -> dict[str, object]:
-    """Raw endpoints only; owner watch duration is not TLS issuance or CPU time."""
-    seen = {row["event"] for row in events}
-    return {
-        "format": "trader.portal-tls-observations.v1",
-        "events": events,
-        "unmeasured": [event for event in tls.OBSERVATION_EVENTS if event not in seen],
-        "recording_failed": owner.observation_failed,
-    }
-
-
 def _production_budgets(owner: tls.Owner) -> dict[str, int | None]:
     """Actual configured policy, independent of measurement/acceptance claims."""
     return {
@@ -475,7 +457,6 @@ def _production_budgets(owner: tls.Owner) -> dict[str, int | None]:
 def _save_cancel_report(
     cancelling: tls._Job,
     socket_facts: dict[str, int] | None,
-    observations: dict[str, object],
     owner: tls.Owner,
 ) -> None:
     status = cancelling.wait_status
@@ -490,7 +471,6 @@ def _save_cancel_report(
         "wait_status": status,
         "owner_cleanup_complete": True,
         "root_tls_absent": True,
-        "observations": observations,
         "terminal_mono_ns": kernel.NativeClock.mono_ns(),
         "production_budgets": _production_budgets(owner),
     }
@@ -541,7 +521,6 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
     owner = None
     clock = kernel.NativeClock()
     started = clock.mono_ns()
-    observations: list[dict[str, str | int]] = []
 
     try:
         run = kernel.SafeDirectory(OWNER_HOME / "run", 0)
@@ -572,11 +551,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "EXPLICIT_NONE_MUST_HOLD_BEFORE_EFFECTS",
         )
         unqualified.close()
-        owner = tls.Owner(
-            kernel,
-            supervisor,
-            observe=partial(_observe, observations),
-        )
+        owner = tls.Owner(kernel, supervisor)
         supervisor.bind_portal_tls(owner)
         supervisor.listen(1005)
         cancelling, socket_facts = None, None
@@ -597,9 +572,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "ORIGINAL_OWNER_CLEANUP_UNCONFIRMED",
         )
         if cancelling is not None:
-            _save_cancel_report(
-                cancelling, socket_facts, _timing_report(owner, observations), owner
-            )
+            _save_cancel_report(cancelling, socket_facts, owner)
             return 0
         current = tls.current_generation(kernel, clock)
         if current is None:
@@ -617,7 +590,6 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "terminal_mono_ns": clock.mono_ns(),
             "caps": caps,
             "calendar_not_elapsed": True,
-            "observations": _timing_report(owner, observations),
             "production_budgets": _production_budgets(owner),
             "installed_image_accepted": False,
         }

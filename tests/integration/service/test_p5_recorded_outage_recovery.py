@@ -237,7 +237,7 @@ def _at_readiness(parent: ProductionExecutionBootstrap) -> Iterator[list[PaperSa
         assert tuple(monitor.get_tool(index) for index in range(6)) == tools
 
 
-async def _seed_protected_position(
+async def _seed_protected_position(  # noqa: PLR0915 -- Keep independent functional phases, original horizons and failure timing together.
     owner: ProductionExecutionBootstrap,
     service: NativePaperService,
     controlled: crossing._CrossingPeer,
@@ -248,19 +248,27 @@ async def _seed_protected_position(
     document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.0003"}
     document["time_in_force"] = "GTC"
     intent = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
-    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-    settings = await owner.prepare_paper_settings(intent, deadline_ns=deadline)
+    wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    settings_started = clock.monotonic_ns()
+    settings = await owner.prepare_paper_settings(
+        intent, deadline_ns=settings_started + wait_ns
+    )
     assert settings.verdict is SettingsVerdict.READY
-    result = await owner.submit_paper(intent, deadline_ns=deadline)
+    settings_finished = clock.monotonic_ns()
+    # Settings returned. Submit is a new public action with its own FJW30;
+    # neither action's nested reads or original product deadlines are renewed.
+    result = await owner.submit_paper(intent, deadline_ns=settings_finished + wait_ns)
     assert result.code is None
     assert result.order_state is OrderState.ACKED
+    submit_finished = clock.monotonic_ns()
     execution = service._execution
     runtime = service.runtime
     assert execution is not None
     assert runtime is not None
     paper = runtime._paper
     assert paper is not None
-    initial = await paper.native_flat_history(deadline_ns=deadline)
+    initial = await paper.native_flat_history(deadline_ns=submit_finished + wait_ns)
+    capture_finished = clock.monotonic_ns()
     (saved,) = initial.latest
     assert saved is not None
     (engine,) = saved.transition.state.engines
@@ -269,10 +277,14 @@ async def _seed_protected_position(
     assert limit is not None
     controlled.arm(limit, engine.profile.price_tick)
     dispatch = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
-    # This only observes the original production market/receiver/Guard tasks.
-    # No refresh, fill, checkpoint, ACK or protection result is supplied by the test.
+    observation_started = clock.monotonic_ns()
+    observation_deadline = observation_started + wait_ns
+    # This observes the original production market/receiver/Guard tasks only.
+    # The product's first-fill protection deadline remains unchanged.
     while True:
-        assert clock.monotonic_ns() < deadline, "the real public crossing did not become protected"
+        assert clock.monotonic_ns() < observation_deadline, (
+            "the real public crossing did not become protected within its observation FJW30"
+        )
         record = execution._records.order(dispatch)
         covers = runtime.require_native_protection()._owner.desk.covers()
         if (
@@ -281,9 +293,47 @@ async def _seed_protected_position(
             and len(covers) == 1
             and covers[0].status is ProtectionStatus.VERIFIED
         ):
-            pending = await execution._records.pending_primary_effects(deadline_ns=deadline)
-            if not pending:
-                return paper
+            break
+        await asyncio.sleep(_POLL_SECONDS)
+    protected = clock.monotonic_ns()
+    # A separate readonly operation starts AFTER FILLED/VERIFIED. Give it FJW30,
+    # once; preserve this exact horizon for every read while observing closure.
+    effects_deadline = protected + wait_ns
+    timing = {
+        "settings_ms": (settings_finished - settings_started) / NS_PER_MS,
+        "submit_ms": (submit_finished - settings_finished) / NS_PER_MS,
+        "saved_read_ms": (capture_finished - submit_finished) / NS_PER_MS,
+        "protection_observation_ms": (protected - observation_started) / NS_PER_MS,
+        "old_shared_deadline_remaining_ms":
+            (settings_started + wait_ns - protected) / NS_PER_MS,
+        "effects_window_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+    }
+    print("P5-SEED-EFFECT-READ-START " + json.dumps(timing, sort_keys=True))  # noqa: T201 -- One bounded real phase timing; no IDs/payloads or performance claim.
+    effects_started = clock.monotonic_ns()
+    while True:
+        assert clock.monotonic_ns() < effects_deadline, (
+            "actual effect closure exceeded its original observation FJW30", timing
+        )
+        read_started = clock.monotonic_ns()
+        try:
+            pending = await execution._records.pending_primary_effects(
+                deadline_ns=effects_deadline
+            )
+        except BaseException as error:  # noqa: BLE001 -- Keep the original READ error; add measured functional phase times only.
+            failed = clock.monotonic_ns()
+            note = {
+                **timing,
+                "read_started_remaining_ms": (effects_deadline - read_started) / NS_PER_MS,
+                "this_read_elapsed_ms": (failed - read_started) / NS_PER_MS,
+                "effects_phase_elapsed_ms": (failed - effects_started) / NS_PER_MS,
+                "read_failed_remaining_ms": (effects_deadline - failed) / NS_PER_MS,
+            }
+            BaseException.add_note(
+                error, "P5-SEED-EFFECT-READ-FAIL " + json.dumps(note, sort_keys=True)
+            )
+            raise
+        if not pending:
+            return paper
         await asyncio.sleep(_POLL_SECONDS)
 
 

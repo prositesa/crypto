@@ -1,0 +1,279 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate] tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]
+...F...                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified _
+tests/unit/service/test_native_paper_primary_effect_receiver.py:750: in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+    asyncio.run(_receiver_scenario(initial_inputs, monkeypatch))
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:717: in _receiver_scenario
+    await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:717: in <lambda>
+    await paper.owner.run(lambda writer: _hostile_rows(paper, writer, debts))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:650: in _hostile_rows
+    _hostile_full(journal, writer, publication, debts[0], case)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:629: in _hostile_full
+    journal.primary_effects_pending(writer, publication)
+src/trader/store/repos/paper_risk.py:3288: in primary_effects_pending
+    completed = self._primary_effect_completions(writer, head)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3343: in _primary_effect_completions
+    debt.event_id, PaperRiskEvent.from_bytes(canonical_bytes(debt.payload))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:441: in from_bytes
+    return once_by_bytes_detached(
+src/trader_domain/financial_job_scope.py:109: in once_by_bytes_detached
+    return build()
+           ^^^^^^^
+src/trader/store/repos/paper_risk.py:436: in parse
+    return _paper_risk_event_from_bytes_full(kind, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:450: in _paper_risk_event_from_bytes_full
+    value = cls.model_validate_json(data, strict=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 25 validation errors for PaperRiskEvent
+E   base_sha256
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   checkpoint
+E     Extra inputs are not permitted [type=extra_forbidden, input_value={'events': [], 'expected_...3, 'wire_fault': 'NONE'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   delta
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   paper_money_codec
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_DERIVED_DECIMAL_V1', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   revision
+E     Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   scope
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='{"book":"PAPER","segment...","venue_id":"BINANCE"}', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   storage
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_TRANSITION_DELTA_V1', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   transition_sha256
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='594e240f9ad54ee7d87f947a...fe6ccdbc3532764d49b6149', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+E   format
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   operation
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   parent_publication_id
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   policy_sha256
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   economic_event_id
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   economic_audit_sequence
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   economic_cut_sha256
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   risk_codec
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   risk_json
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   risk_payload_sha256
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   risk_audit_sequences
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   dispatch_previous_sha256
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   dispatch_json
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   order_previous_sha256
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   order_json
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   order_evidence_json
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+E   plan_origin_json
+E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]
+E       For further information visit https://errors.pydantic.dev/2.13/v/missing
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"approval_present": true, "data_unknown": false, "decision": "APPROVED", "kind": "UNIT", "protection_approval_present": false, "reason_codes": []}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE", "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY", "handled_global_mask_restored": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "UNIT", "offset": 768, "packet_calc": {"account_data_unknown": false, "account_rows": [{"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 452426050, "venue": "BINANCE"}], "accounts_overflow": false, "decision_data_unknown": false, "derived_hash_present": true, "gate_codes": [], "gate_note_codes": ["GUARD_FACTS_PAPER", "GUARD_PAPER_SBOX_UNAVAILABLE", "INTEGRITY_EXPLICITLY_INACTIVE"], "gate_notes_overflow": false, "gate_open": true, "gate_report_present": true, "guard_age": {"in_limit": true, "maximum_ns": 10000000000, "point_values_complete": true, "signed_age_ns": 452426050}, "guard_present": true, "limit_set_hash_present": true, "native_paper_guard_exact": true, "packet_calc_unknown": false, "packet_derived_present": false, "packet_limits_present": true, "packet_policy_present": true, "policy_gate_codes": [], "policy_gate_codes_overflow": false, "policy_gate_present": true, "policy_hash_present": true, "stage_a_exact": true, "stage_a_present": true, "unclassified_note_count": 0}, "packet_market": {"depth_present": true, "depth_signed_age_ns": 17949573, "global_quality_signed_age_ns": 277237650, "global_quality_state": "OK", "last_price_present": true, "last_price_signed_age_ns": 23250820, "liquidity_source": "MARKET_VIEW", "mark_signed_age_ns": 708821991, "max_price_age_ns": 4000000000, "now_utc_ns": 1795658234779250820, "packet_market_unknown": false, "symbol_quality_codes": [], "symbol_quality_signed_age_ns": 277234113, "symbol_quality_state": "FRESH", "top_present": true, "top_signed_age_ns": 219448525, "volume_present": true, "volume_signed_age_ns": 23250820}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 1604, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "COMMITTED", "offset": 146, "parent_increase_original_is": null, "parent_role": "settle", "return_site": 1359, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["fresh_helper_return", 145551384], ["conservation_return", 150149881], ["fault_observer_armed", 564824582], ["before_intake", 564875445], ["original_decide_enter", 565655915], ["funding_capture_enter", 612471173], ["intake_return", 1807202281], ["preparation_exit", 3453290174]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_WORK_LIFETIME {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000079f3e17fa6c0 [Thread-263] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e0ff96c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e1ffb6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e27fc6c0 [store-writer_0] (most recent call first):
+  File "<string>", line 1 in <lambda>
+  File "/work/src/trader_domain/paper_money.py", line 30 in paper_decimal_text
+  File "/work/src/trader_domain/paper_financial.py", line 477 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 480 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 480 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 489 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 480 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 483 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 489 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 483 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 489 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 483 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 480 in _numbers
+  File "/work/src/trader_domain/paper_financial.py", line 542 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 583 in _decode_financial_full
+  File "/work/src/trader_domain/paper_financial.py", line 574 in <lambda>
+  File "/work/src/trader_domain/financial_job_scope.py", line 77 in once_by_bytes
+  File "/work/src/trader_domain/paper_financial.py", line 574 in decode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2131 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader/store/repos/paper_risk.py", line 3683 in capture_source
+  File "/work/src/trader/store/repos/paper.py", line 3964 in apply
+  File "/work/src/trader/store/repos/paper.py", line 3976 in apply_job
+  File "/work/src/trader/store/writer_thread.py", line 127 in _work
+  File "/work/src/trader/store/writer_thread.py", line 146 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e3fff6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3f0d9d6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e37fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3e2ffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3f159e6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000079f3fc2cb380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_primary_effect_receiver.py", line 750 in test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+1 failed, 6 passed in 108.82s (0:01:48)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T01:54:55.228643+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 382964, "steps": {"snapshot": {"exit": 0, "seconds": 71.0, "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}", "files": 2732, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 111.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified", "kind": "failed", "fingerprint": "a37f136f6d0c4f5a37a5e0c750291874ac204d7d2631fa3bacb8de83b4c5596a", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 25 validation errors for PaperRiskEvent", "E   base_sha256", "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   checkpoint", "E     Extra inputs are not permitted [type=extra_forbidden, input_value={'events': [], 'expected_...3, 'wire_fault': 'NONE'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   delta", "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   paper_money_codec", "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_DERIVED_DECIMAL_V1', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   revision", "E     Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   scope", "E     Extra inputs are not permitted [type=extra_forbidden, input_value='{\"book\":\"PAPER\",\"segment...\",\"venue_id\":\"BINANCE\"}', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   storage", "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_TRANSITION_DELTA_V1', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   transition_sha256", "E     Extra inputs are not permitted [type=extra_forbidden, input_value='594e240f9ad54ee7d87f947a...fe6ccdbc3532764d49b6149', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden", "E   format", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   operation", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   parent_publication_id", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   policy_sha256", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   economic_event_id", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   economic_audit_sequence", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   economic_cut_sha256", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   risk_codec", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   risk_json", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   risk_payload_sha256", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   risk_audit_sequences", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   dispatch_previous_sha256", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   dispatch_json", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   order_previous_sha256", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   order_json", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   order_evidence_json", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing", "E   plan_origin_json", "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]", "E       For further information visit https://errors.pydantic.dev/2.13/v/missing"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified
+RED DIAG-P5-B32-SEVEN-3A67D2-B: pytest-B: 2 finding(s)

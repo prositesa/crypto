@@ -1,0 +1,24 @@
+{
+  "shared_validator_from_existing_actual_kernel_body": true,
+  "callsite_actual_arguments": {
+    "kernel_guard": [
+      "processes",
+      "ancestry_before",
+      "ancestry_after",
+      "unobserved",
+      "present_verifier_rows(chain_before)",
+      "readonly_rows"
+    ],
+    "guard": [
+      "fresh['actor_group_session_processes_at_read']",
+      "fresh['observer_ancestry_before']",
+      "fresh['observer_ancestry_after']",
+      "fresh['unobserved_processes_at_read']",
+      "present_verifier_rows(chain_before)",
+      "owned_readonly_invocation_rows(self.expected)"
+    ]
+  },
+  "original_casegroup_nonroot_unknown_and_fresh_pidfd_matching": "unchanged",
+  "predicate_actual_native_control_reused": "7b68",
+  "no_PIDchase_or_exception_by_number": true
+}

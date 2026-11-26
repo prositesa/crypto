@@ -1,0 +1,39 @@
+{
+  "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "context_reference": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-B32-H2-3a67d2.json",
+  "review_sha256": "5b0fd93410e5340f0ae495da2e0c9779381d4ffac5e7c0cdc48973f0953c77cd",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-COHERENT-3A67D2\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_financial_source.py"
+  ],
+  "expected_test_changes": [
+    "tests/hardening/h2/test_real_child_kill_loop.py",
+    "tests/integration/execution/h2_simulation_campaign.py",
+    "tests/integration/execution/h2_simulation_child.py",
+    "tests/integration/execution/h2_simulation_venue.py",
+    "tests/unit/paper/test_delta_storage.py",
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_inputs.py",
+    "tests/unit/service/test_native_paper_market_refresh.py",
+    "tests/unit/service/test_native_paper_order_records.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+    "tests/unit/service/test_native_paper_primary_observed.py",
+    "tests/unit/service/test_paper_runtime.py",
+    "tests/unit/store/test_paper_commit_admission_placement.py"
+  ],
+  "label": "DIAG-P5-B32-SEVEN-3A67D2-B",
+  "target": "x86",
+  "nodes": [
+    "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+    "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+    "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]"
+  ],
+  "scope_note": "Only actual7 prior B32 failures after coherent source/oracle repairs; original qualifying A2 runs independently including required200. This targeted diagnostic is not qualifying and cannot replace mandatory tool-selected B19/native/wholephase. No passed original case manually replayed."
+}

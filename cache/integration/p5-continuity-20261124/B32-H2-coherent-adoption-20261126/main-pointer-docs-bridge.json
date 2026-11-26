@@ -1,0 +1,25 @@
+{
+  "state": "REFUSED_BEFORE_MAIN_WRITE",
+  "reason": "literal source layer base990 vs prior code089; actual Git proves bridge docs-only",
+  "resolved": "normalized continuation source-base only, original evidence retained",
+  "next": "republish after all current runtime terminals; do not block required checks",
+  "proof": {
+    "command": [
+      "git",
+      "-C",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+      "diff",
+      "--name-only",
+      "089478911c9c99f3e3d70ca769b10c239fdfb91d",
+      "990e61e1881c03ac6d710b91aa4d5a75ecbb7373",
+      "--",
+      ".",
+      ":(exclude)docs/**"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "ancestry": true
+  },
+  "original_base": "990e61e1881c03ac6d710b91aa4d5a75ecbb7373",
+  "code_base": "089478911c9c99f3e3d70ca769b10c239fdfb91d"
+}

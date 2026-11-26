@@ -1,0 +1,20 @@
+{
+  "base": "2e5abaada22b5beb5b0bdca5c58bbf11e65acdfc",
+  "head": "644d1de4faf251db3cfafbf919baa36b3612d179",
+  "product_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "ordinary_merge": true,
+  "overlay_only": [
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py"
+  ],
+  "outside_three_nonDocs_equals_product": true,
+  "overlay_hashes": {
+    "src/trader/sys/service/paper_financial_source.py": "4a88084928118bd6b32a23c098f4353b34b29e00187d6a69641a4c5692faf8dc",
+    "tests/unit/service/test_native_paper_fill_protection.py": "5d891de83a3644c12214b85a4842d5746c5425ec13f7911aec7951515fd89854",
+    "tests/unit/service/test_native_paper_market_refresh.py": "bab415a6f773b82faab77c9671b6544a380acad0410f61609a30c492a114ad6b"
+  },
+  "original_native5s": "RED",
+  "new_runtime": false,
+  "merge_into_product": false
+}

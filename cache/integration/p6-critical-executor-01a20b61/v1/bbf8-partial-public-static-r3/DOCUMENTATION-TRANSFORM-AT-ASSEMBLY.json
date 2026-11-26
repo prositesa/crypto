@@ -1,0 +1,338 @@
+{
+  "probe": {
+    "input_sha256": "ea8af00fbb5ba6d690c02b9b84917e30d4e9174c79d92cd7b92945a3a78fb655",
+    "output_sha256": "d16f78bd7ddf6597123f79f977d3f65140e068db9b3e092f80f2ea504ea196ca",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Fixed public P6 custody observation; no signal, lock, mutation or disposition."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "public_projection",
+        "line": 70,
+        "text": "Validate actual producer nested types; unknown payloads are never printed."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "read_record",
+        "line": 96,
+        "text": "Only a caller's fixed public record; real stable named/held FD checks."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "stat_leaf",
+        "line": 128,
+        "text": "Closed literal path metadata only: no following links, no file content."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "proc_numbers",
+        "line": 171,
+        "text": "Discard process comm; output only actual numeric custody fields."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "process_from_held",
+        "line": 190,
+        "text": "The real held pidfd and proc directory must still refer to one live PID."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "observer_ancestry",
+        "line": 238,
+        "text": "Numeric at-read self/parent chain, each linked to its real held pidfd."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "begin_capture_timer",
+        "line": 257,
+        "text": "Borrow the actual outer timer unchanged, or own the original standalone2s timer."
+      }
+    ],
+    "preserved": [
+      {
+        "name": "ObservationRefusedError",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "core": {
+    "input_sha256": "ca9913e8c0426b638da843454f4702b81742f82c3af2d7ac7bb3810efa01e4a1",
+    "output_sha256": "adf0b83df762f8b7c2378121b12957470891a1e6f76998bcdd8fc64e27e3319c",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Metadata-only retirement of the five recorded P6 case prefixes.\n\nThis module does not acquire authority: the coordinator owns the existing lock,\nsource/boot/namespace/dead-owner checks and actual Root capability checks. It\nsupplies already-verified parent descriptors and the original public records.\nNo private file payload, symlink target, xattr value or existing DATA subtree is\nread here. Only the exact five born prefixes may be traversed or removed.\n\nThe traversal is the metadata-only contract of the original\nlinux_trade_portal_data.retire_fresh_prefix, without descendant chown/chmod.\n_OwnedPrefix._walk is deliberately not reused: it reads file payload hashes.\n"
+      },
+      {
+        "kind": "ClassDef",
+        "name": "_ClosedPrefixLinks",
+        "line": 57,
+        "text": "Real names in ONE born prefix; retain O_PATH, never file payloads."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "close_owned",
+        "line": 153,
+        "text": "Consume only owned FDs once; retain the initiating exception/prior cause."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "Prefix",
+        "line": 212,
+        "text": "Mechanics over real caller-owned FDs; no native UID assertion is made."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "legacy_inventory",
+        "line": 373,
+        "text": "Original _inventory six-field rows and JSON bytes; only own born names excluded."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "restore_data_fd",
+        "line": 402,
+        "text": "Restore only the held original DATA inode after its caller proves five gone."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "FixedResources",
+        "line": 420,
+        "text": "Closed five-prefix adapter over caller-held verified '/', '/run', '/data' FDs."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "preflight",
+        "line": 245,
+        "text": "Refuse a foreign entry anywhere before the first removal of this tree."
+      }
+    ],
+    "preserved": [
+      {
+        "name": "RetirementRefusedError",
+        "reason": "sole-body"
+      },
+      {
+        "name": "ParentLease",
+        "reason": "decorated"
+      },
+      {
+        "name": "_no_active",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "namespace": {
+    "input_sha256": "ca34600c29a48be0d1097db77d5f1295a4e4a58ccfe15f761e150f0c0db0f8b4",
+    "output_sha256": "0ea5eed34fb47bf08c16ed78de086d0d02982a5bf65440844e1cdb402024ce2e",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Metadata-only installed-role namespace removal; caller retains the marker."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "NamespaceProgress",
+        "line": 17,
+        "text": "Closed public lower bounds; an uncertain syscall never becomes a census."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "capture",
+        "line": 51,
+        "text": "Original CLEAN kinds/ownership/device/nlink guards, without any content read."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "PreparedDebt",
+        "line": 79,
+        "text": "Physical full9 observations after this preparation's successful directory syncs."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "settle_prior_debt",
+        "line": 99,
+        "text": "No namespace mutations; finish historical directory debt within the caller's live30s."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "remove_entries",
+        "line": 143,
+        "text": "Whole preflight first; every unlink/rmdir rechecks its held/named identity."
+      }
+    ],
+    "preserved": [
+      {
+        "name": "NamespaceRefusedError",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "coordinator": {
+    "input_sha256": "ac7e3553f6180ed90935335843c8a058bdc113a9e94c869d61624536b8758f80",
+    "output_sha256": "9c6f5be9f6ce1d227b14b5af1757b6de8848910ee84deae3050f195975b3adda",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "One fixed failed-case disposition, never the original case's success path."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "verifier_row_matches",
+        "line": 32,
+        "text": "Only a live pidfd-associated process, projected into actual W numeric fields."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "verifier_rows_for_context",
+        "line": 41,
+        "text": "Actual W numeric fields; no synthetic Groups, status normalization or arbitrary PID list."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "admitted_verifier_rows",
+        "line": 52,
+        "text": "Admission only within existing resource30; later boundaries use live chain+owned timers."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "verifier_chain_snapshot",
+        "line": 61,
+        "text": "Recheck the COMPLETE chain: absent stays absent, live matches all producer fields."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "process_projection",
+        "line": 89,
+        "text": "At-read numeric lifetime exclusion, never a trusted-infrastructure claim."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "stat_tuple",
+        "line": 111,
+        "text": "Same nine producer values across native tuple and decoded JSON-list boundaries."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "arm_namespace_timer",
+        "line": 115,
+        "text": "Never renew an expired resource lifetime into the original final2s phase."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "FixedDisposition",
+        "line": 128,
+        "text": "Retain real FDs/flock and only the progress this invocation performed."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "kernel_guard",
+        "line": 202,
+        "text": "Final live facts remain checkable after original namespace records are removed."
+      }
+    ],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "geometry": {
+    "input_sha256": "950da145ac1ed6961949a895516c4d19674d29c8347be79d9e9e65be3bdb583b",
+    "output_sha256": "e32ba39b9722c1b90323aa9b5b4b0a0830e2579ec2c09f4f9d8b6943aaac7343",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Read-only namespace geometry and restored-DATA metadata; no retirement authority."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "observe_namespace",
+        "line": 25,
+        "text": "Use the ORIGINAL N1 capture; expose topology only, never captured names or payloads."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "observe_restored_data",
+        "line": 64,
+        "text": "Original public data_before record, same DATA FD and original legacy inventory."
+      }
+    ],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "resources": {
+    "input_sha256": "882de3d5894fe4e657e00ced1b62490061648518ff623904ebaebe4bf8fb4fe1",
+    "output_sha256": "3438190e5e351f5c259200b6b0563855f0383b3e7518f473c292b8967fa03870",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Remaining PUBLIC/default-ca resources; prior absences never become removals."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "require_absent_names",
+        "line": 17,
+        "text": "Observe absence through held parents; never open or recreate an absent leaf."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "sync_directory",
+        "line": 27,
+        "text": "Unconditional own-directory sync, with fresh post-active full9 validation."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "flush_absent_parent",
+        "line": 40,
+        "text": "Settle an observed-absence parent's historical debt, without visiting leaves."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "check_parent_edges",
+        "line": 46,
+        "text": "Recheck the real fixed-parent chain retained by the caller."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "active_with_parent_edges",
+        "line": 54,
+        "text": "Carry fixed named ancestry through the original delegated effect checks."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "DurablePrefix",
+        "line": 62,
+        "text": "Original metadata/hardlink plan; same-directory fsync before every rmdir."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "CurrentResources",
+        "line": 172,
+        "text": "Thirteen measured prior absences and two current recorded present roots."
+      }
+    ],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "runner": {
+    "input_sha256": "aa590ed916541aaafdc4192eb0fb7e0c6273b9209a6be39fadb81e8f0c4a7d51",
+    "output_sha256": "aa590ed916541aaafdc4192eb0fb7e0c6273b9209a6be39fadb81e8f0c4a7d51",
+    "removed": [],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  }
+}

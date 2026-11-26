@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-B32-SEVEN-3A67D2-B",
+ "label": "DIAG-P5-B32-SEVEN-3A67D2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-B32-SEVEN-3A67D2-B",
+  "--",
+  "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+  "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+  "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+  "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]"
+ ],
+ "before": {
+  "utc": "2026-11-26T01:54:45Z",
+  "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "tree": "59915dad9a88710720643ab961db02c353e7c097",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "b0679ab269accca4d63f879f6e793cfdac8b1b6d51a722ab37e6a9cedcbbf483"
+ },
+ "after": {
+  "utc": "2026-11-26T01:57:59Z",
+  "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "tree": "59915dad9a88710720643ab961db02c353e7c097",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "b0679ab269accca4d63f879f6e793cfdac8b1b6d51a722ab37e6a9cedcbbf483"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-B32-SEVEN-3A67D2-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 309972
+}

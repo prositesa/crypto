@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-OTHER-KIND-10BE44-B",
+ "label": "DIAG-P5-OTHER-KIND-10BE44-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-OTHER-KIND-10BE44-B",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+ ],
+ "before": {
+  "utc": "2026-11-26T02:04:19Z",
+  "head": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "tree": "614215ef7af24bfaea218325d8191b0a39e492bf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "a78a098c1ca9e5cc4942194953c1057344952b7d87db4fecf4d1ff1afe943e7b"
+ },
+ "after": {
+  "utc": "2026-11-26T02:07:14Z",
+  "head": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "tree": "614215ef7af24bfaea218325d8191b0a39e492bf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "a78a098c1ca9e5cc4942194953c1057344952b7d87db4fecf4d1ff1afe943e7b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-OTHER-KIND-10BE44-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 138508
+}

@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-OTHER-KIND-10BE44-B",
+  "head": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T02:04:23.079944+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 313628,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 93.7,
+      "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}",
+      "files": 2732,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 74.8,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

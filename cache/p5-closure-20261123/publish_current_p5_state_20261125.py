@@ -38,6 +38,8 @@ additional_layers += ('p5_B15_remaining_reporting_union', 'p5_B15_liquidity_orac
 additional_layers += ('p5_peer_schema_fixture_union',)
 additional_layers += ('p5_verified_pair_digest_union',)
 additional_layers += ('p5_manual_diagnostic_collection_union',)
+additional_layers += ('p5_B32_three_oracle_union', 'p5_B32_H2_coherent_repair_union', 'p5_H2_default_collection_union')
+additional_layers += ('p5_other_kind_boundary_union',)
 for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union', 'p5_B55_three_lane_union', 'p5_store_invalidation_union'):
     layer = continuation.get(layer_key)
     if layer is None:
@@ -70,6 +72,7 @@ prefixes += ('- **P5 IOC PLANNER REPAIR DECISION,',)
 prefixes += ('- **P5 OUTBOX PURE DECODE DECISION,',)
 prefixes += ('- **P5 E19 REAL CHILD CLAIM,', '- **P5 EXTERNAL BBO PEER DECISION,', '- **P5 IOC ACK/TERMINAL DECISION,', '- **P5 RECOVERY JOIN REPAIR CLAIM,', '- **P5 RECOVERY JOIN MEASURED DISPOSITION,', '- **P5 CONSTRUCTED EVENT REPLAY DECISION,')
 prefixes += ('- **P5 B55 REAL SOURCE DECISIONS,', '- **P5 PRODUCER REPAIR DECISIONS,', '- **PAPER LOCAL OPERATING USER DECISION,', '| P5-INVALIDATION-PRODUCER-CACHE-20261125 |', '| P5-NATIVE-OPERATING-PRODUCERS-CACHE-20261125 |')
+prefixes += ('| P5-H2-SHARED-DB-200-20261126 |', '- **P5 FIVE FINISHED SOURCE HUNKS RETURN TO P6,', '- **P5 MANUAL COST DIAGNOSTICS CLAIM,')
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]
 assert not g.git(COORD, 'status', '--porcelain')

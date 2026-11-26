@@ -410,9 +410,62 @@ def test_corrupt_live_source_is_cached_refused_and_repaired_on_actual_stat_chang
         assert worker.poll()["status"] == "REFUSED"
         assert worker.poll()["status"] == "REFUSED"
         assert parsed == [path]
+        assert not list(config.output_root.rglob("receipt-*.json"))
+        assert not list(config.output_root.rglob("missing-*.jsonl.gz"))
         path.write_bytes(good)
         assert worker.poll()["job_counts"] == {"MATCHED": 1}
         assert parsed == [path, path]
+
+
+def test_live_chunk_whose_content_differs_from_its_digest_name_is_refused(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    path = _chunk(config, [_live()])
+    path.rename(path.with_name("0" * 64 + ".jsonl.gz"))
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        refused = worker.poll()
+        assert refused["status"] == "REFUSED"
+        assert "chunk digest differs" in refused["error"]
+    assert not list(config.output_root.rglob("receipt-*.json"))
+
+
+def test_open_and_unsealed_receive_days_are_not_indexed_and_day_waits_for_next_receive_day(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    day, today = "2024-04-08", reconcile.utc_day(NIGHT)
+    trade = STAMP + 98 * reconcile.DAY_MS
+    assert (reconcile.utc_day(trade), today) == (day, "2024-04-10")
+    archives.append(_archive(config, day=day, count=2))
+    closed = _chunk(config, [_live(trade=trade)], receive_day=day)
+    late = [_live(aggregate=2, trade=trade, receive=trade + reconcile.DAY_MS)]
+    unsealed = _chunk(config, late, receive_day="2024-04-09")
+    current = _chunk(config, [_live(aggregate=3, trade=NIGHT)], receive_day=today)
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        waiting = worker.poll()
+        assert waiting["status"] == "OK"
+        assert (waiting["indexed_files"], waiting["changed_files"]) == (1, 1)
+        assert waiting["processed"] == []
+        assert waiting["job_counts"] == {}
+        unsealed.unlink()  # The recorder's seal replaces the closed day's chunks.
+        sealed = _chunk(config, late, receive_day="2024-04-09", sealed=True, members=True)
+        reconciled = worker.poll()
+        assert (reconciled["indexed_files"], reconciled["changed_files"]) == (2, 1)
+        assert reconciled["job_counts"] == {"MATCHED": 1}
+        receipt = json.loads(Path(reconciled["processed"][0]["receipt"]).read_bytes())
+        assert [row["path"] for row in receipt["live_files"]] == [str(closed), str(sealed)]
+        assert receipt["counts"]["matched"] == 2
+        indexed = worker.db.execute("SELECT count(*) FROM files WHERE path=?", (str(current),))
+        assert indexed.fetchone()[0] == 0
+        assert worker.poll()["processed"] == []
 
 
 def test_standalone_isolated_loop_loads_actual_adjacent_history_without_core_imports(

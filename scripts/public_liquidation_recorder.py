@@ -1,6 +1,8 @@
 """Free public Bybit/OKX liquidations beside the existing Binance/Kraken tape.
 
-Bybit covers its published linear and inverse contract streams. OKX explicitly
+Bybit covers its published linear contract streams. Coin-margined (inverse)
+contracts are not recorded (COIN-M-REMOVED-20261127): no Bybit inverse stream, and
+coin-margined OKX swap/futures rows are dropped before writing. OKX explicitly
 publishes only a subset of liquidations; neither reconnects nor this recorder can
 reconstruct events missed while disconnected. Raw payloads, receive timestamps,
 subscription observations and gaps remain available for honest downstream use.
@@ -36,7 +38,7 @@ LOG = logging.getLogger("public-liquidations")
 BYBIT_HTTP = "https://api.bybit.com/v5/market/instruments-info"
 BYBIT_WS = "wss://stream.bybit.com/v5/public/"
 OKX_WS = "wss://ws.okx.com/ws/v5/public"
-BYBIT_CATEGORIES = ("linear", "inverse")
+BYBIT_CATEGORIES = ("linear",)
 OKX_PRODUCTS = ("SWAP", "FUTURES", "MARGIN", "OPTION")
 MAX_ARGS_BYTES = 21_000
 MAX_SYMBOLS = 20_000
@@ -265,19 +267,14 @@ class PublicHTTP:
                 raise
 
 
-def bybit_instrument(value: object, category: str) -> str | None:
+def bybit_instrument(value: object) -> str | None:
     row = mapping(value)
     symbol = row.get("symbol")
     if not isinstance(symbol, str) or SYMBOL.fullmatch(symbol) is None:
         raise ValueError("invalid public Bybit contract symbol")
     if row.get("status") != "Trading":
         return None
-    allowed = (
-        ("LinearPerpetual", "LinearFutures")
-        if category == "linear"
-        else ("InversePerpetual", "InverseFutures")
-    )
-    if row.get("contractType") not in allowed:
+    if row.get("contractType") not in ("LinearPerpetual", "LinearFutures"):
         raise ValueError("Bybit contract type differs from requested category")
     return symbol
 
@@ -294,7 +291,7 @@ async def bybit_catalogue(http: GET, category: str) -> list[str]:
         if result.get("category") != category:
             raise ValueError("Bybit public instrument category differs")
         for value in sequence(result.get("list")):
-            symbol = bybit_instrument(value, category)
+            symbol = bybit_instrument(value)
             if symbol is not None:
                 symbols.add(symbol)
             if len(symbols) > MAX_SYMBOLS:
@@ -402,6 +399,25 @@ def liquidation_frame(spec: Subscription, frame: Record) -> list[int]:
     return timestamps
 
 
+def okx_coin_margined(row: Record) -> bool:
+    """An OKX inverse swap or future: it quotes USD and settles in the coin.
+
+    BTC-USD-SWAP and BTC-USD-250328 are coin-margined; BTC-USDT-SWAP and
+    BTC-USDC-250328 are not. Margin and option rows are not classified here.
+    """
+    quote = row["instId"].split("-")[1:2]
+    return row["instType"] in ("SWAP", "FUTURES") and quote == ["USD"]
+
+
+def okx_recorded(frame: Record) -> Record | None:
+    """A validated frame without coin-margined rows; None when nothing else remains."""
+    rows = sequence(frame.get("data"))
+    kept = [row for row in rows if not okx_coin_margined(mapping(row))]
+    if rows and not kept:
+        return None
+    return frame if len(kept) == len(rows) else {**frame, "data": kept}
+
+
 class PublicRefusalError(ConnectionError):
     """A public subscription refusal receives conservative reconnect pacing."""
 
@@ -507,6 +523,12 @@ async def session(spec: Subscription, socket: Socket, emit: Emit, clock: Clock) 
                         "liquidation data preceded its subscription acknowledgement"
                     )
                 timestamps = liquidation_frame(spec, frame)
+                if spec.venue == "okx":
+                    recorded = okx_recorded(frame)
+                    if recorded is None:
+                        continue  # Coin-margined rows only: not recorded (COIN-M-REMOVED).
+                    if recorded is not frame:
+                        frame, timestamps = recorded, liquidation_frame(spec, recorded)
                 await emit(
                     spec.area,
                     observation(

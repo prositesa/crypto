@@ -167,31 +167,11 @@ def test_external_ratio_symbols_cannot_escape_journal(symbol: str) -> None:
         recorder.Ratio("okx", symbol, "taker", "5m")
 
 
-def test_top_fifty_are_current_usdt_perpetuals_ranked_by_actual_quote_volume(
-    tmp_path: Path,
-) -> None:
-    instruments = [
-        {
-            "symbol": f"C{i}USDT",
-            "status": "TRADING",
-            "contractType": "PERPETUAL",
-            "quoteAsset": "USDT",
-        }
-        for i in range(60)
-    ]
-    instruments.append(
-        {
-            "symbol": "EXPIRYUSDT",
-            "status": "TRADING",
-            "contractType": "CURRENT_QUARTER",
-            "quoteAsset": "USDT",
-        }
-    )
-    tickers = [{"symbol": f"C{i}USDT", "quoteVolume": str(i + 1)} for i in range(60)]
-    tickers.append({"symbol": "EXPIRYUSDT", "quoteVolume": "9999999999999"})
-    peer = PublicPeer([{"symbols": instruments}, tickers])
-    selected = asyncio.run(recorder.select_symbols(peer))
-    assert selected["symbols"] == [f"C{i}USDT" for i in range(59, 9, -1)]
+def test_pinned_inventory_requires_fifty_distinct_usdt_symbols(tmp_path: Path) -> None:
+    selected: dict[str, Any] = {
+        "schema": 1,
+        "symbols": [f"C{i}USDT" for i in range(59, 9, -1)],
+    }
     path = tmp_path / "symbols.json"
     recorder.publish_bytes(path, recorder.canonical(selected))
     assert recorder.inventory(path) == selected["symbols"]
@@ -255,6 +235,130 @@ def test_cursor_never_advances_when_actual_data_publication_refuses(
     with pytest.raises(RuntimeError, match="1 public ratio jobs failed"):
         asyncio.run(recorder.ratios(tmp_path, once=True, history=False))
     assert not list(tmp_path.rglob("*.json"))
+
+
+@pytest.mark.parametrize(
+    ("venue", "symbol", "period"), [("okx", "BTC", "5m"), ("bybit", "BTCUSDT", "5min")]
+)
+def test_handed_over_five_minute_history_leaves_newer_rows_to_the_latest_worker(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    venue: str,
+    symbol: str,
+    period: str,
+) -> None:
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio(venue, symbol, "long_short", period)
+    cursor = tmp_path / "progress/history" / (spec.area + ".json")
+    state = {"latest": 3_000_000, "before": 0, "complete": True, "handed_over": True}
+    recorder.publish_bytes(cursor, recorder.canonical(state))
+    peer = PublicPeer([])
+    asyncio.run(recorder._record_ratio(recorder.Journal(tmp_path), peer, spec, history=True))
+    assert peer.calls == []
+    assert not list(tmp_path.rglob("*.jsonl.gz"))
+    assert json.loads(cursor.read_bytes()) == state
+
+
+@pytest.mark.parametrize("latest_frontier", [True, False])
+def test_one_five_minute_catchup_bridges_to_the_latest_worker_frontier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, latest_frontier: bool
+) -> None:
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+    journal = recorder.Journal(tmp_path)
+    cursor = tmp_path / "progress/history" / (spec.area + ".json")
+    recorder.publish_bytes(
+        cursor, recorder.canonical({"latest": 600_000, "before": 0, "complete": True})
+    )
+    if latest_frontier:
+        recorder.publish_bytes(
+            tmp_path / "progress/latest" / (spec.area + ".json"),
+            recorder.canonical({"latest": 900_000, "checked_ms": 1}),
+        )
+    page = {"data": [["900000", "1.25"], ["600000", "1.20"]]}
+    peer = PublicPeer([page, page])
+    asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+    state = json.loads(cursor.read_bytes())
+    assert state["complete"] is True
+    assert state["latest"] == 900_000
+    assert state.get("handed_over", False) is latest_frontier
+    assert {row["ts"] for row in _rows(tmp_path / spec.area)} == {600_000, 900_000}
+    # Only without a 'ratios' frontier does a later night catch up again.
+    asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+    assert [call[2] for call in peer.calls] == [{"ccy": "BTC", "period": "5m"}] * (
+        1 if latest_frontier else 2
+    )
+
+
+def test_resumed_five_minute_catchup_finishes_before_its_bridge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+    journal = recorder.Journal(tmp_path)
+    cursor = tmp_path / "progress/history" / (spec.area + ".json")
+    pending = {"frontier": 300_000, "before": 599_999, "latest": 900_000}
+    recorder.publish_bytes(
+        cursor,
+        recorder.canonical({"latest": 300_000, "complete": False, "catchup": pending}),
+    )
+    recorder.publish_bytes(
+        tmp_path / "progress/latest" / (spec.area + ".json"),
+        recorder.canonical({"latest": 900_000, "checked_ms": 1}),
+    )
+    peer = PublicPeer(
+        [{"data": [["300000", "1.15"]]}, {"data": [["900000", "1.25"], ["600000", "1.20"]]}]
+    )
+    asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+    state = json.loads(cursor.read_bytes())
+    assert state["complete"] is True
+    assert state["latest"] == 900_000
+    assert "handed_over" not in state
+    # The next catchup starts with the 'ratios' frontier present and bridges.
+    asyncio.run(recorder._record_ratio(journal, peer, spec, history=True))
+    assert json.loads(cursor.read_bytes())["handed_over"] is True
+    assert [call[2] for call in peer.calls] == [
+        {"ccy": "BTC", "period": "5m", "end": "599999"},
+        {"ccy": "BTC", "period": "5m"},
+    ]
+
+
+def test_latest_worker_reads_one_page_when_it_reaches_its_frontier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+    cursor = tmp_path / "progress/latest" / (spec.area + ".json")
+    recorder.publish_bytes(cursor, recorder.canonical({"latest": 600_000, "checked_ms": 1}))
+    peer = PublicPeer([{"data": [["900000", "1.25"], ["600000", "1.21"], ["300000", "1.20"]]}])
+    asyncio.run(recorder._record_ratio(recorder.Journal(tmp_path), peer, spec, history=False))
+    assert [call[2] for call in peer.calls] == [{"ccy": "BTC", "period": "5m"}]
+    # The frontier bucket is written again: OKX revises its newest value.
+    assert [row["ts"] for row in _rows(tmp_path / spec.area)] == [900_000, 600_000]
+    state = json.loads(cursor.read_bytes())
+    assert state["latest"] == 900_000
+    assert state["complete"] is True
+    assert "catchup" not in state
+
+
+def test_incomplete_five_minute_history_still_backfills_older_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _room(monkeypatch)
+    monkeypatch.setattr(recorder, "now_ms", lambda: 22 * 3_600_000)
+    spec = recorder.Ratio("okx", "BTC", "long_short", "5m")
+    peer = PublicPeer([{"data": [["600000", "1.25"], ["300000", "1.20"]]}, {"data": []}])
+    asyncio.run(recorder._record_ratio(recorder.Journal(tmp_path), peer, spec, history=True))
+    assert [call[2] for call in peer.calls] == [
+        {"ccy": "BTC", "period": "5m"},
+        {"ccy": "BTC", "period": "5m", "end": "299999"},
+    ]
+    assert {row["ts"] for row in _rows(tmp_path / spec.area)} == {300_000, 600_000}
+    state = json.loads((tmp_path / "progress/history" / (spec.area + ".json")).read_bytes())
+    assert state["complete"] is True
 
 
 def test_gzip_serialization_failure_keeps_buffer_for_retry(

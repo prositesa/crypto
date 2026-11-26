@@ -1,9 +1,9 @@
 """Free public market recording for the router; no account or trading requests.
 
 Each published batch is an independently verified gzip file under its UTC day.
-History and live recording use the same pinned Binance symbol inventory. Records
-retain exchange payloads; overlapping REST pages are intentionally deduplicated
-by their source timestamp by downstream readers, never silently discarded here.
+Live recording reads the pinned Binance symbol inventory. Records retain exchange
+payloads; overlapping REST pages are intentionally deduplicated by their source
+timestamp by downstream readers, never silently discarded here.
 """
 
 from __future__ import annotations
@@ -38,21 +38,14 @@ import websockets
 
 LOG = logging.getLogger("public-market")
 HOSTS = {
-    "binance": "https://fapi.binance.com",
     "bybit": "https://api.bybit.com",
     "okx": "https://www.okx.com",
 }
-PERIOD_MS = {
-    "5m": 300_000,
-    "5min": 300_000,
-    "15min": 900_000,
-    "30min": 1_800_000,
-    "1h": 3_600_000,
-    "1H": 3_600_000,
-    "4h": 14_400_000,
-    "1d": 86_400_000,
-    "1D": 86_400_000,
-}
+PERIODS = frozenset({"5m", "5min", "15min", "30min", "1h", "1H", "4h", "1d", "1D"})
+# The five-minute period of each venue that the 'ratios' worker polls. The
+# 'history' worker backfills it and bridges to the 'ratios' worker's coverage with
+# one catchup; after that only the 'ratios' worker writes its newer rows.
+LATEST_PERIODS = {"okx": "5m", "bybit": "5min"}
 NAME = re.compile(r"[A-Za-z0-9_-]+\Z")
 FLOOR_EXTRA_BYTES = 20 * 10**9
 SYMBOL_COUNT = 50
@@ -233,32 +226,6 @@ class PublicHTTP:
         return value
 
 
-async def select_symbols(http: PublicGET) -> dict[str, Any]:
-    instruments = mapping(await http.get("binance", "/fapi/v1/exchangeInfo"))
-    eligible = {
-        row["symbol"]
-        for row in instruments["symbols"]
-        if row["status"] == "TRADING"
-        and row["contractType"] == "PERPETUAL"
-        and row["quoteAsset"] == "USDT"
-    }
-    tickers = sequence(await http.get("binance", "/fapi/v1/ticker/24hr"))
-    ranked = sorted(
-        (row for row in tickers if row["symbol"] in eligible),
-        key=lambda row: Decimal(row["quoteVolume"]),
-        reverse=True,
-    )[:SYMBOL_COUNT]
-    if len(ranked) != SYMBOL_COUNT or len({row["symbol"] for row in ranked}) != SYMBOL_COUNT:
-        raise ValueError("exactly fifty distinct live USDT perpetuals required")
-    return {
-        "schema": 1,
-        "selected_ms": now_ms(),
-        "selection": "24h quoteVolume; TRADING USDT perpetual",
-        "symbols": [row["symbol"] for row in ranked],
-        "quote_volumes": {row["symbol"]: row["quoteVolume"] for row in ranked},
-    }
-
-
 def inventory(path: Path) -> list[str]:
     value = json.loads(path.read_bytes())
     symbols = value["symbols"]
@@ -284,7 +251,7 @@ class Ratio:
         if (
             self.venue not in ("bybit", "okx")
             or self.metric not in ("long_short", "taker")
-            or self.period not in PERIOD_MS
+            or self.period not in PERIODS
             or NAME.fullmatch(self.symbol) is None
             or (self.venue == "bybit" and self.metric != "long_short")
         ):
@@ -359,7 +326,8 @@ async def ratio_catalogue(
     if venue in (None, "okx"):
         response = mapping(await http.get("okx", "/api/v5/rubik/stat/trading-data/support-coin"))
         coins = sequence(mapping(response["data"])["contract"])
-        periods = ("5m", "1H", "1D") if history else ("5m",)
+        latest = LATEST_PERIODS["okx"]
+        periods = (latest, "1H", "1D") if history else (latest,)
         specs.extend(
             Ratio("okx", coin, metric, period)
             for period in periods
@@ -368,7 +336,8 @@ async def ratio_catalogue(
         )
     if venue in (None, "bybit"):
         symbols = await bybit_symbols(http)
-        bybit_periods = ("5min", "15min", "30min", "1h", "4h", "1d") if history else ("5min",)
+        latest = LATEST_PERIODS["bybit"]
+        bybit_periods = (latest, "15min", "30min", "1h", "4h", "1d") if history else (latest,)
         specs.extend(
             Ratio("bybit", symbol, "long_short", period)
             for period in bybit_periods
@@ -397,13 +366,66 @@ def _ratio_state(path: Path) -> dict[str, Any]:
         return {}
 
 
+def _five_minute_handover(
+    progress: Path, spec: Ratio, state: dict[str, Any], *, history: bool, fresh: bool
+) -> tuple[bool, bool]:
+    """Return (skip, bridge) for a 'history' run of the series.
+
+    Only the five-minute series the 'ratios' worker polls is affected. Once it is
+    handed over, the 'ratios' worker alone writes its newer rows (and repairs its own
+    outages), so another catchup would fetch and write them a second time. A fresh
+    catchup that starts while the 'ratios' worker already holds a durable frontier
+    bridges both coverages and hands the series over.
+    """
+    if not history or spec.period != LATEST_PERIODS[spec.venue]:
+        return False, False
+    if state.get("handed_over", False):
+        return True, False
+    return False, fresh and "latest" in _ratio_state(progress / "latest" / (spec.area + ".json"))
+
+
+def _missed(
+    state: dict[str, Any], frontier: int, pending: dict[str, Any], peak: int, *, history: bool
+) -> dict[str, Any]:
+    state = {
+        **state,
+        "checked_ms": now_ms(),
+        "complete": False,
+        "gap": "durable_frontier_not_available",
+    }
+    if history:
+        return state
+    # The exchange no longer serves the rows after the 'ratios' worker's durable
+    # frontier. Keep that missing range on record and record newer rows from the
+    # peak on: a stuck catchup would stop the live five-minute series.
+    missing = {"after_ms": frontier, "before_ms": pending["before"] + 1}
+    state = {**state, "latest": peak, "gaps": [*sequence(state.get("gaps", [])), missing]}
+    state.pop("catchup", None)
+    return state
+
+
+def _caught_up(state: dict[str, Any], peak: int, *, bridge: bool) -> dict[str, Any]:
+    state = {**state, "latest": peak, "checked_ms": now_ms(), "complete": True}
+    if bridge:
+        state["handed_over"] = True
+    state.pop("catchup", None)
+    state.pop("gap", None)
+    return state
+
+
 async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, history: bool) -> None:
-    cursor_path = (
-        journal.root / "progress" / ("history" if history else "latest") / (spec.area + ".json")
-    )
+    progress = journal.root / "progress"
+    cursor_path = progress / ("history" if history else "latest") / (spec.area + ".json")
     state = _ratio_state(cursor_path)
     pending = mapping(state["catchup"]) if "catchup" in state else None
-    catchup = history and (state.get("complete", False) or pending is not None)
+    # Each worker walks back to its own durable frontier: 'history' once its backfill
+    # is complete, 'ratios' once it holds one (after an outage longer than one page).
+    catchup = (
+        bool(state.get("complete", False) or pending is not None) if history else "latest" in state
+    )
+    skip, bridge = _five_minute_handover(
+        progress, spec, state, history=history, fresh=catchup and pending is None
+    )
     frontier = state.get("latest", 0)
     before = (
         pending.get("before")
@@ -414,7 +436,7 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
     )
     while True:
         hour = dt.datetime.fromtimestamp(now_ms() / 1000, dt.UTC).hour
-        if history and not (hour >= NIGHT_BEGIN_UTC or hour < NIGHT_END_UTC):
+        if skip or (history and not (hour >= NIGHT_BEGIN_UTC or hour < NIGHT_END_UTC)):
             return
         rows = await spec.page(http, before=before)
         if before is not None and any(row["ts"] > before for row in rows):
@@ -427,23 +449,17 @@ async def _record_ratio(journal: Journal, http: PublicGET, spec: Ratio, *, histo
         if catchup:
             peak = max(latest, pending.get("latest", frontier) if pending else frontier)
             if not rows and pending is not None and peak > frontier:
-                state = {
-                    **state,
-                    "checked_ms": now_ms(),
-                    "complete": False,
-                    "gap": "durable_frontier_not_available",
-                }
+                state = _missed(state, frontier, pending, peak, history=history)
                 await asyncio.to_thread(publish_bytes, cursor_path, canonical(state), replace=True)
                 raise ValueError("ratio catchup did not reach durable frontier")
             if oldest is None or oldest <= frontier:
-                state = {**state, "latest": peak, "checked_ms": now_ms(), "complete": True}
-                state.pop("catchup", None)
-                state.pop("gap", None)
+                state = _caught_up(state, peak, bridge=bridge)
                 finished = True
             else:
                 before = oldest - 1
                 pending = {"frontier": frontier, "before": before, "latest": peak}
                 state = {**state, "catchup": pending, "checked_ms": now_ms(), "complete": False}
+                finished = False
         elif history:
             if oldest is None:
                 state = {**state, "checked_ms": now_ms(), "complete": True}
@@ -937,13 +953,15 @@ def selftest() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=("select", "ratios", "history", "live"))
+    parser.add_argument("mode", nargs="?", choices=("ratios", "history", "live"))
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--root", type=Path, default=Path("/data/tape/public-market"))
     parser.add_argument(
-        "--inventory", type=Path, default=Path("/data/recorder/market-symbols.json")
+        "--inventory",
+        type=Path,
+        default=Path("/data/recorder/market-symbols.json"),
+        help="pinned symbol inventory; read by live only",
     )
-    parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     if os.name != "posix":
         parser.error("Linux only")
@@ -953,10 +971,6 @@ def main() -> int:
     if args.mode is None:
         parser.error("a recording mode is required")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    if args.mode == "select":
-        publish_bytes(args.inventory, canonical(asyncio.run(select_symbols(PublicHTTP()))))
-        print(args.inventory.read_text(encoding="utf-8"))
-        return 0
     with take_lock(args.root, args.mode):
         loop = asyncio.SelectorEventLoop()
         task: asyncio.Task[None] | None = None
@@ -964,7 +978,7 @@ def main() -> int:
             job = (
                 live(args.root, inventory(args.inventory))
                 if args.mode == "live"
-                else ratios(args.root, once=args.once, history=args.mode == "history")
+                else ratios(args.root, once=False, history=args.mode == "history")
             )
             task = loop.create_task(job)
             for sig in (signal.SIGINT, signal.SIGTERM):

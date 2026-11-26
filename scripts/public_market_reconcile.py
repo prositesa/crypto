@@ -663,51 +663,6 @@ def load_indexed_live(
     return counts, indexed.snapshots
 
 
-def load_live(
-    db: sqlite3.Connection,
-    paths: list[Path],
-    symbol: str,
-    day: str,
-    issues: PackedRows,
-    check: Callable[[], None],
-) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    counts = live_counts()
-    snapshots: list[dict[str, Any]] = []
-    for path in paths:
-        before = fingerprint(path)
-        barrier = verification_barrier(path, before, check)
-        digest = file_sha(path, check)
-        plain_digest = hashlib.sha256()
-        with gzip.open(path, "rb") as source:
-            for index, body in enumerate(lines(source)):
-                if index % CAPACITY_ROWS == 0:
-                    check()
-                plain_digest.update(body)
-                current_symbol, record, receive = live_record(body)
-                observe_live(
-                    db,
-                    LiveRecord(path, current_symbol, record, receive, body),
-                    symbol,
-                    day,
-                    issues,
-                    counts,
-                )
-        chunk_name = path.name.removesuffix(".jsonl.gz")
-        if SHA.fullmatch(chunk_name) and plain_digest.hexdigest() != chunk_name:
-            raise RefusedError("original live journal chunk digest differs")
-        if fingerprint(path) != before:
-            raise RefusedError("live file changed while reading; reconcile a fresh snapshot")
-        snapshots.append(
-            {
-                "path": str(path),
-                "stat": before,
-                "sha256": digest,
-                "verified_after_ctime_ns": barrier,
-            }
-        )
-    return counts, snapshots
-
-
 @dataclass(frozen=True)
 class Request:
     archive_path: Path
@@ -717,11 +672,11 @@ class Request:
     day: str
     output_root: Path
     observed_ms: int
+    indexed_live: IndexedLive
     check: Callable[[], None] = continue_job
-    indexed_live: IndexedLive | None = None
 
 
-def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- Transactional publication lifetime, with cleanup on every exit.
+def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Transactional publication lifetime, with cleanup on every exit.
     """Compare actual fields/IDs and publish an additive, immutable snapshot receipt.
 
     Pass every relevant retained live file, including any late receive partition.
@@ -771,24 +726,21 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                     stack.callback(additions.close)
                     issues = PackedRows(folder, "issues", r.check)
                     stack.callback(issues.close)
-                    if r.indexed_live is None:
-                        counts, snapshots = load_live(db, paths, r.symbol, r.day, issues, r.check)
-                    else:
-                        snapshots = r.indexed_live.snapshots
-                        if sorted(Path(item["path"]) for item in snapshots) != paths or any(
-                            fingerprint(Path(item["path"])) != item["stat"]
-                            or not sealed(item, item["stat"])
-                            for item in snapshots
-                        ):
-                            raise RefusedError("indexed source snapshot changed")
-                        counts, snapshots = load_indexed_live(
-                            db,
-                            r.indexed_live,
-                            r.symbol,
-                            r.day,
-                            issues,
-                            r.check,
-                        )
+                    snapshots = r.indexed_live.snapshots
+                    if sorted(Path(item["path"]) for item in snapshots) != paths or any(
+                        fingerprint(Path(item["path"])) != item["stat"]
+                        or not sealed(item, item["stat"])
+                        for item in snapshots
+                    ):
+                        raise RefusedError("indexed source snapshot changed")
+                    counts, snapshots = load_indexed_live(
+                        db,
+                        r.indexed_live,
+                        r.symbol,
+                        r.day,
+                        issues,
+                        r.check,
+                    )
                     for (wire,) in db.execute(
                         "SELECT wire FROM official WHERE day=? AND seen=0 ORDER BY length(id),id",
                         (r.day,),
@@ -826,9 +778,7 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: C901, PLR0912, P
                         "schema": 1,
                         "owner": OWNER,
                         "scope": "explicit_input_snapshot",
-                        "live_scope": "symbol_business_day_projection"
-                        if r.indexed_live is not None
-                        else "whole_input_files",
+                        "live_scope": "symbol_business_day_projection",
                         "observed_ms": r.observed_ms,
                         "symbol": r.symbol,
                         "business_day": r.day,
@@ -888,15 +838,31 @@ def night(stamp: int) -> bool:
     return hour >= NIGHT_BEGIN or hour < NIGHT_END
 
 
-def live_files(root: Path) -> list[Path]:
+def raw_chunk(path: Path) -> bool:
+    """A recorder chunk; the recorder later merges a closed day into sealed.jsonl.gz."""
+    name = path.name
+    return name.endswith(".jsonl.gz") and SHA.fullmatch(name.removesuffix(".jsonl.gz")) is not None
+
+
+def live_files(root: Path, today: str) -> tuple[list[Path], str]:
+    """Every published file of each settled receive day, and the first unsettled day.
+
+    A receive day settles once it is closed and the recorder has sealed its raw
+    chunks into one sealed.jsonl.gz, which it does after midnight. Indexing the
+    chunks first would decode every record twice (chunk, then sealed file) and
+    count each chunk against MAX_FILES. Chunks still present a day later (a seal
+    that failed) are indexed as they are, so no closed day is withheld for long.
+    """
+    yesterday = (dt.date.fromisoformat(today) - dt.timedelta(days=1)).isoformat()
     folder = root / "trades" / "binance"
     try:
         folder.lstat()
     except FileNotFoundError:
-        return []
+        return [], today
     if folder.is_symlink() or any(parent.is_symlink() for parent in folder.parents):
         raise RefusedError("live root symlink refused")
     paths: list[Path] = []
+    settled = today
     for receive_folder in sorted(folder.iterdir()):
         if receive_folder.name.startswith("."):
             continue
@@ -904,19 +870,26 @@ def live_files(root: Path) -> list[Path]:
             raise RefusedError("unexpected live receive partition")
         if dt.date.fromisoformat(receive_folder.name).isoformat() != receive_folder.name:
             raise RefusedError("invalid receive partition name")
-        for path in sorted(receive_folder.iterdir()):
-            if path.name.startswith("."):
-                continue
-            if path.name != "sealed.jsonl.gz" and not (
-                path.name.endswith(".jsonl.gz")
-                and SHA.fullmatch(path.name.removesuffix(".jsonl.gz"))
-            ):
-                raise RefusedError(f"unknown published live file, preserved: {path}")
-            fingerprint(path)
-            paths.append(path)
-            if len(paths) > MAX_FILES:
-                raise RefusedError("live file inventory exceeds bounded job size")
-    return paths
+        if receive_folder.name >= today:
+            continue  # Open receive day: raw chunks only.
+        files = sorted(receive_folder.iterdir())
+        if receive_folder.name == yesterday and any(raw_chunk(path) for path in files):
+            settled = yesterday  # Closed, but the recorder has not sealed it yet.
+            continue
+        receive_day_files(files, paths)
+    return paths, settled
+
+
+def receive_day_files(files: list[Path], paths: list[Path]) -> None:
+    for path in files:
+        if path.name.startswith("."):
+            continue
+        if path.name != "sealed.jsonl.gz" and not raw_chunk(path):
+            raise RefusedError(f"unknown published live file, preserved: {path}")
+        fingerprint(path)
+        paths.append(path)
+        if len(paths) > MAX_FILES:
+            raise RefusedError("live file inventory exceeds bounded job size")
 
 
 def dated_archive(row: Archive, symbols: tuple[str, ...]) -> tuple[str, str, str] | None:
@@ -1085,8 +1058,8 @@ class Scheduler:
             raise PausedError("live file changed during indexing; rediscover next poll")
         return digest, groups
 
-    def _refresh(self, scratch: sqlite3.Connection) -> tuple[set[str], int]:
-        paths = live_files(self.config.live_root)
+    def _refresh(self, scratch: sqlite3.Connection) -> tuple[set[str], int, str]:
+        paths, settled = live_files(self.config.live_root, utc_day(self.clock()))
         self.db.execute("DELETE FROM current_files")
         self.db.executemany("INSERT INTO current_files VALUES(?)", ((str(path),) for path in paths))
         self.db.commit()
@@ -1140,7 +1113,7 @@ class Scheduler:
             "WHERE m.symbol=jobs.symbol AND m.day=jobs.day)"
         )
         self.db.commit()
-        return decoded, changed
+        return decoded, changed, settled
 
     def _catalogue(self) -> tuple[dict[tuple[str, str, str], Archive], int]:
         rows: dict[tuple[str, str, str], Archive] = {}
@@ -1247,13 +1220,16 @@ class Scheduler:
         scratch: sqlite3.Connection,
         decoded: set[str],
         catalogue: dict[tuple[str, str, str], Archive],
+        settled: str,
     ) -> list[dict[str, Any]]:
         processed: list[dict[str, Any]] = []
         groups = self.db.execute(
             "SELECT DISTINCT symbol,day FROM members ORDER BY day,symbol"
         ).fetchall()
         for symbol, day in groups:
-            if day >= utc_day(self.clock()):
+            # Trades of day D received after midnight sit in receive day D+1, so D is
+            # reconciled once, after receive day D+1 has settled (closed and sealed).
+            if (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat() >= settled:
                 continue
             self._check()
             snapshots = self._snapshots(symbol, day)
@@ -1291,8 +1267,8 @@ class Scheduler:
                             day,
                             self.config.output_root,
                             self.clock(),
-                            self._check,
                             self._indexed(scratch, symbol, day, snapshots),
+                            self._check,
                         )
                     )
                     status, receipt = result["status"], result["receipt"]
@@ -1368,14 +1344,14 @@ class Scheduler:
                     "business TEXT,receive INTEGER,raw BLOB)"
                 )
                 scratch.execute("CREATE INDEX record_group ON records(symbol,day)")
-                decoded, changed = self._refresh(scratch)
+                decoded, changed, settled = self._refresh(scratch)
                 errors = self.db.execute(
                     "SELECT path,error FROM files WHERE error!='' ORDER BY path LIMIT ?",
                     (self.config.max_jobs,),
                 ).fetchall()
                 if errors:
                     raise RefusedError(f"live input index refused: {errors}")  # noqa: TRY301 -- Persist a visible poll refusal; unchanged invalid sources remain cached.
-                processed = self._run_jobs(scratch, decoded, catalogue)
+                processed = self._run_jobs(scratch, decoded, catalogue, settled)
             status, error = "OK", ""
         except PausedError as exc:
             status, error = "PAUSED", str(exc)
@@ -1480,14 +1456,8 @@ def loop_cli(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("once", "loop"), nargs="?", default="once")
-    parser.add_argument("--archive", type=Path)
-    parser.add_argument("--identity", type=Path, help="JSON with key,size,modified,etag")
-    parser.add_argument("--live", type=Path, action="append", default=[])
-    parser.add_argument("--symbol")
-    parser.add_argument("--day")
+    parser.add_argument("command", choices=("loop",))
     parser.add_argument("--output-root", type=Path, required=True)
-    parser.add_argument("--observed-ms", type=int)
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--archive-root", type=Path)
     parser.add_argument("--inventory", type=Path)
@@ -1496,35 +1466,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-jobs", type=int, default=SYMBOL_COUNT)
     parser.add_argument("--poll-once", action="store_true")
     args = parser.parse_args(argv)
-    if args.command == "loop":
-        if (
-            any(item is None for item in (args.live_root, args.archive_root, args.inventory))
-            or args.poll_seconds <= 0
-        ):
-            parser.error(
-                "loop requires --live-root --archive-root --inventory and positive --poll-seconds"
-            )
-        return loop_cli(args)
-    if any(
-        item is None
-        for item in (args.archive, args.identity, args.symbol, args.day, args.observed_ms)
+    if (
+        any(item is None for item in (args.live_root, args.archive_root, args.inventory))
+        or args.poll_seconds <= 0
     ):
-        parser.error("once requires --archive --identity --symbol --day --observed-ms")
-    value = read_json(args.identity)
-    row = Archive(value["key"], uint(value["size"]), value["modified"], value["etag"])
-    report = reconcile_day(
-        Request(
-            args.archive,
-            row,
-            tuple(args.live),
-            args.symbol,
-            args.day,
-            args.output_root,
-            args.observed_ms,
+        parser.error(
+            "loop requires --live-root --archive-root --inventory and positive --poll-seconds"
         )
-    )
-    print(canonical(report).decode())
-    return int(report["status"] not in {"MATCHED", "FILLED"})
+    return loop_cli(args)
 
 
 if __name__ == "__main__":

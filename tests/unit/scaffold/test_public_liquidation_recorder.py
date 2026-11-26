@@ -133,10 +133,8 @@ class CataloguePeer:
         return self.replies[category, cursor]
 
 
-@pytest.mark.parametrize("category", ["linear", "inverse"])
-def test_catalogue_pages_keep_all_live_contracts_without_top50_or_quote_filter(
-    category: str,
-) -> None:
+def test_catalogue_pages_keep_all_live_contracts_without_top50_or_quote_filter() -> None:
+    category = "linear"
     first = catalogue(category, ["BTCUSDT", "BTCUSDC", "牛来USDT"], "page2")
     first["result"]["list"].append({"symbol": "OLDUSD", "status": "Settled"})
     peer = CataloguePeer(
@@ -172,6 +170,37 @@ def test_refused_or_invalid_catalogue_is_not_declared_ready(reply: dict[str, Any
     peer = CataloguePeer({("linear", ""): reply})
     with pytest.raises((ValueError, TypeError)):
         asyncio.run(liquidation.bybit_catalogue(peer, "linear"))
+
+
+def test_coin_margined_bybit_contracts_are_never_requested_or_admitted() -> None:
+    # COIN-M-REMOVED-20261127: Bybit inverse contracts are not recorded live.
+    assert liquidation.BYBIT_CATEGORIES == ("linear",)
+    reply = catalogue("linear", ["BTCUSD"])
+    reply["result"]["list"][0]["contractType"] = "InversePerpetual"
+    with pytest.raises(ValueError, match="contract type differs"):
+        asyncio.run(liquidation.bybit_catalogue(CataloguePeer({("linear", ""): reply}), "linear"))
+    client = liquidation.PublicHTTP(clock(), lambda _url: pytest.fail("inverse was requested"))
+    with pytest.raises(ValueError, match="category is not supported"):
+        asyncio.run(client.get("inverse", ""))
+
+
+@pytest.mark.parametrize(
+    ("product", "instrument", "coin_margined"),
+    [
+        ("SWAP", "BTC-USD-SWAP", True),
+        ("FUTURES", "BTC-USD-250328", True),
+        ("SWAP", "BTC-USDT-SWAP", False),
+        ("SWAP", "BTC-USDC-SWAP", False),
+        ("FUTURES", "BTC-USDT-250328", False),
+        ("MARGIN", "BTC-USDT", False),
+        ("OPTION", "BTC-USD-250328-100000-C", False),
+    ],
+)
+def test_okx_coin_margined_contracts_are_classified_by_their_quote_and_settlement(
+    product: str, instrument: str, *, coin_margined: bool
+) -> None:
+    row = {"instType": product, "instId": instrument}
+    assert liquidation.okx_coin_margined(row) is coin_margined
 
 
 def test_large_unicode_catalogue_shards_under_documented_args_limit_without_losing_symbols() -> (
@@ -619,6 +648,51 @@ def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledg
             True,
         ]
         assert not any(row["kind"] == "invalid_frame" for row in observed)
+
+    asyncio.run(exercise())
+
+
+def test_okx_coin_margined_rows_are_dropped_before_writing_and_others_kept() -> None:
+    async def exercise() -> None:
+        observed: list[dict[str, Any]] = []
+        done = asyncio.Event()
+        inverse = okx_frame("SWAP")
+        inverse["data"][0].update(instId="BTC-USD-SWAP", instFamily="BTC-USD")
+        dated = okx_frame("FUTURES")
+        dated["data"][0].update(instId="BTC-USD-250328", instFamily="BTC-USD")
+        mixed = okx_frame("SWAP")
+        mixed["data"].append(json.loads(json.dumps(inverse["data"][0])))
+        usdc = okx_frame("SWAP")
+        usdc["data"][0].update(instId="BTC-USDC-SWAP", instFamily="BTC-USDC")
+        spec = liquidation.Subscription("okx", "all")
+
+        async def emit(_area: str, row: dict[str, Any]) -> None:
+            observed.append(row)
+            if row["kind"] == "liquidations" and row["data"] == usdc:
+                done.set()
+
+        async def peer(ws: ServerConnection) -> None:
+            await acknowledge(ws, "okx")
+            for frame in (inverse, dated, mixed, usdc):
+                await ws.send(json.dumps(frame))
+            await ws.wait_closed()
+
+        async with (
+            websockets.serve(peer, "127.0.0.1", 0) as server,
+            connector(server)(spec) as socket,
+        ):
+            task = asyncio.create_task(liquidation.session(spec, socket, emit, clock()))
+            try:
+                await asyncio.wait_for(done.wait(), WAIT_S)
+            finally:
+                await cancel(task)
+        written = [row for row in observed if row["kind"] == "liquidations"]
+        assert [row["data"] for row in written] == [okx_frame("SWAP"), usdc]
+        assert written[0]["source_timestamps_ms"] == [STAMP + 1, STAMP]
+        assert all(
+            item["instId"].split("-")[1] != "USD" for row in written for item in row["data"]["data"]
+        )
+        assert not any(row["kind"] in {"invalid_frame", "empty_snapshot"} for row in observed)
 
     asyncio.run(exercise())
 
@@ -1101,7 +1175,7 @@ def test_cancelled_http_call_joins_its_real_thread_before_owner_returns(fail_io:
     }
 
 
-def test_run_stop_closes_all_three_transports_and_keeps_actual_durable_payloads(
+def test_run_stop_closes_both_transports_and_keeps_actual_durable_payloads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     room(monkeypatch)
@@ -1120,18 +1194,14 @@ def test_run_stop_closes_all_three_transports_and_keeps_actual_durable_payloads(
                 for row in batch:
                     if row["kind"] == "liquidations":
                         seen.add(area)
-                if seen == {
-                    "liquidations/bybit/linear",
-                    "liquidations/bybit/inverse",
-                    "liquidations/okx/all",
-                }:
+                if seen == {"liquidations/bybit/linear", "liquidations/okx/all"}:
                     loop.call_soon_threadsafe(stored.set)
                 return result
 
         class HTTP:
             async def get(self, category: str, cursor: str) -> object:
-                assert cursor == ""
-                return catalogue(category, ["BTCUSDT" if category == "linear" else "BTCUSD"])
+                assert (category, cursor) == ("linear", "")
+                return catalogue(category, ["BTCUSDT"])
 
         async def peer(ws: ServerConnection) -> None:
             nonlocal closed
@@ -1171,8 +1241,8 @@ def test_run_stop_closes_all_three_transports_and_keeps_actual_durable_payloads(
             finally:
                 stop.set()
                 await cancel(task)
-        assert closed == 3
-        assert len([row for row in rows(tmp_path) if row["kind"] == "liquidations"]) == 3
+        assert closed == 2
+        assert len([row for row in rows(tmp_path) if row["kind"] == "liquidations"]) == 2
 
     asyncio.run(exercise())
 
@@ -1218,16 +1288,14 @@ async def observed_run(writer,clock,stop,http):
             count=writer.publish(area,rows)
             if any(row['kind']=='liquidations' for row in rows):
                 seen.add(area)
-            if len(seen)==3:
+            if len(seen)==2:
                 os.write(1,b'durable\n')
             return count
     class HTTP:
         async def get(self,category,cursor):
-            assert cursor==''
-            symbol='BTCUSDT' if category=='linear' else 'BTCUSD'
-            contract='LinearPerpetual' if category=='linear' else 'InversePerpetual'
+            assert (category,cursor)==('linear','')
             return {'retCode':0,'result':{'category':category,'nextPageCursor':'',
-                'list':[{'symbol':symbol,'status':'Trading','contractType':contract}]}}
+                'list':[{'symbol':'BTCUSDT','status':'Trading','contractType':'LinearPerpetual'}]}}
     def connector(subscription):
         return websockets.connect(socket_url)
     await real_run(ObservedWriter(),clock,stop,HTTP(),connector=connector)
@@ -1295,7 +1363,6 @@ raise SystemExit(module.main())
         captured = [row for row in rows(root) if row["kind"] == "liquidations"]
         assert {(row["venue"], row["category"]) for row in captured} == {
             ("bybit", "linear"),
-            ("bybit", "inverse"),
             ("okx", "all"),
         }
         assert all(path.stat().st_mode & 0o077 == 0 for path in root.rglob("*.jsonl.gz"))

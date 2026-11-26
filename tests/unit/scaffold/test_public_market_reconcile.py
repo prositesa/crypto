@@ -68,6 +68,33 @@ def _journal(path: Path, rows: list[dict[str, Any]], *, members: bool = False) -
     return path
 
 
+def _indexed(paths: tuple[Path, ...]) -> reconcile.IndexedLive:
+    """Explicit indexed input: sealed snapshots plus every decoded row of these files."""
+    snapshots: list[dict[str, Any]] = []
+    records: list[reconcile.LiveRecord] = []
+    for path in paths:
+        before = reconcile.fingerprint(path)
+        snapshots.append(
+            {
+                "path": str(path),
+                "stat": before,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "verified_after_ctime_ns": reconcile.verification_barrier(
+                    path, before, reconcile.continue_job
+                ),
+            }
+        )
+        with gzip.open(path, "rb") as source:
+            for body in reconcile.lines(source):
+                symbol, trade, receive = reconcile.live_record(body)
+                records.append(reconcile.LiveRecord(path, symbol, trade, receive, body))
+    return reconcile.IndexedLive(snapshots, lambda: iter(records))
+
+
+def _with_live(r: reconcile.Request, *paths: Path) -> reconcile.Request:
+    return dataclasses.replace(r, live_paths=paths, indexed_live=_indexed(paths))
+
+
 def _request(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -96,7 +123,14 @@ def _request(
         tmp_path / "live" / DAY / "sealed.jsonl.gz", [_live()] if rows is None else rows
     )
     return reconcile.Request(
-        source, row, (live,), SYMBOL, DAY, tmp_path / "out", STAMP + reconcile.DAY_MS
+        source,
+        row,
+        (live,),
+        SYMBOL,
+        DAY,
+        tmp_path / "out",
+        STAMP + reconcile.DAY_MS,
+        _indexed((live,)),
     )
 
 
@@ -177,7 +211,7 @@ def test_extra_and_outside_day_are_never_silently_discarded(
     assert result["counts"]["extra"] == result["counts"]["outside_day"] == 1
     assert [row["kind"] for row in _artifact(result, "issues")] == ["extra", "outside_day"]
     _journal(r.live_paths[0], [_live(), _live(3, STAMP - 1)])
-    outside = reconcile.reconcile_day(r)
+    outside = reconcile.reconcile_day(_with_live(r, *r.live_paths))
     assert outside["status"] == "REVIEW_REQUIRED"
     assert len(_artifact(outside, "issues")) == 1
 
@@ -192,7 +226,7 @@ def test_unbounded_receive_day_crossover_and_multiple_gzip_members(
     path = _journal(
         tmp_path / "live" / "2024-03-31" / "sealed.jsonl.gz", [_live(), late, _live()], members=True
     )
-    result = reconcile.reconcile_day(dataclasses.replace(r, live_paths=(path,)))
+    result = reconcile.reconcile_day(_with_live(r, path))
     assert result["status"] == "MATCHED"
     assert result["counts"]["receive_day_crossover"] == 1
     assert result["counts"]["duplicates"] == 1
@@ -278,22 +312,20 @@ def test_changed_archive_stat_forces_official_sha_and_preserves_bytes(
     assert r.archive_path.read_bytes() == changed
 
 
-@pytest.mark.parametrize("subject", ["zip", "gzip"])
 def test_crc_failure_never_publishes_a_receipt_or_fills(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    subject: str,
 ) -> None:
+    # A corrupt live gzip is refused when the scheduler indexes it (reconcile loop tests).
     r = _request(tmp_path, monkeypatch)
-    path = r.archive_path if subject == "zip" else r.live_paths[0]
+    path = r.archive_path
     body = bytearray(path.read_bytes())
-    body[body.index(b"100.2500") if subject == "zip" else -8] ^= 1
+    body[body.index(b"100.2500")] ^= 1
     path.write_bytes(body)
-    if subject == "zip":
-        monkeypatch.setattr(
-            reconcile, "official_checksum", lambda _row: hashlib.sha256(body).hexdigest()
-        )
-    with pytest.raises((reconcile.RefusedError, gzip.BadGzipFile), match=r"CRC|CRC/CSV"):
+    monkeypatch.setattr(
+        reconcile, "official_checksum", lambda _row: hashlib.sha256(body).hexdigest()
+    )
+    with pytest.raises(reconcile.RefusedError, match=r"CRC|CRC/CSV"):
         reconcile.reconcile_day(r)
     assert not list(r.output_root.rglob("receipt-*.json"))
     assert not list(r.output_root.rglob("missing-*.jsonl.gz"))
@@ -345,14 +377,14 @@ def test_changed_live_snapshot_is_rechecked_before_receipt(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     r = _request(tmp_path, monkeypatch)
-    load_live = reconcile.load_live
+    load_indexed_live = reconcile.load_indexed_live
 
     def changing(*args: Any) -> Any:
-        result = load_live(*args)
+        result = load_indexed_live(*args)
         _journal(r.live_paths[0], [_live(), _live(2)])
         return result
 
-    monkeypatch.setattr(reconcile, "load_live", changing)
+    monkeypatch.setattr(reconcile, "load_indexed_live", changing)
     with pytest.raises(reconcile.RefusedError, match="snapshot changed"):
         reconcile.reconcile_day(r)
     assert not list(r.output_root.rglob("receipt-*.json"))
@@ -382,23 +414,27 @@ def test_standalone_installed_file_runs_with_python_isolated_help(
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 0, result.stderr
-    assert "--observed-ms" in result.stdout
-    assert "--live" in result.stdout
+    assert "--live-root" in result.stdout
+    assert "--poll-once" in result.stdout
+    assert "--observed-ms" not in result.stdout  # The manual single-day mode is gone.
 
 
-def test_chunk_content_digest_and_input_symlink_are_real_source_checks(
+def test_input_symlink_is_a_real_source_check(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # The chunk content digest is checked where the scheduler decodes (reconcile loop tests).
     r = _request(tmp_path, monkeypatch)
-    false_name = r.live_paths[0].with_name("0" * 64 + ".jsonl.gz")
-    r.live_paths[0].rename(false_name)
-    with pytest.raises(reconcile.RefusedError, match="chunk digest differs"):
-        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(false_name,)))
-    symlink = false_name.with_name("linked.jsonl.gz")
-    symlink.symlink_to(false_name)
+    symlink = r.live_paths[0].with_name("linked.jsonl.gz")
+    symlink.symlink_to(r.live_paths[0])
+    snapshot = {**r.indexed_live.snapshots[0], "path": str(symlink)}
+    linked = dataclasses.replace(
+        r,
+        live_paths=(symlink,),
+        indexed_live=reconcile.IndexedLive([snapshot], r.indexed_live.rows),
+    )
     with pytest.raises(reconcile.RefusedError, match="regular source"):
-        reconcile.reconcile_day(dataclasses.replace(r, live_paths=(symlink,)))
+        reconcile.reconcile_day(linked)
 
 
 def test_directory_fsync_failure_after_link_restarts_without_losing_the_artifact(

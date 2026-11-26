@@ -345,6 +345,20 @@ class CallBudget:
         entries, dispatched, completed = self._ledger(now)
         if provider not in self._settings.enabled:
             raise BudgetRefusedError(BrainReason.DISABLED)
+        self._admit(provider, account, limits, (entries, dispatched, completed), now)
+
+    def _admit(
+        self,
+        provider: ProviderId,
+        account: str,
+        limits: ProviderBudget,
+        ledger: tuple[
+            tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]
+        ],
+        now: int,
+    ) -> int:
+        """The one shared admission verdict of reserve and the PROBE availability check."""
+        entries, dispatched, completed = ledger
         self._parked(entries, provider, account, now)
         calls = self._calls(provider, dispatched, completed)
         self._windows(limits, calls, now)
@@ -360,8 +374,10 @@ class CallBudget:
             raise BudgetRefusedError(
                 BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
             )
-        if self._cadence(provider, limits, entries, now) is None:
+        cadence = self._cadence(provider, limits, entries, now)
+        if cadence is None:
             raise BudgetRefusedError(BrainReason.DISABLED)
+        return cadence
 
     def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
         if type(record) is not AiDispatchRecord:
@@ -381,24 +397,9 @@ class CallBudget:
             raise BudgetRefusedError(BrainReason.DISABLED)
         if held.request_id in dispatched or held.request_id in completed:
             raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
-        self._parked(entries, held.provider_id, held.account_id, now)
-        calls = self._calls(held.provider_id, dispatched, completed)
-        self._windows(limits, calls, now)
-        pending = [
-            row
-            for key, row in dispatched.items()
-            if key not in completed and row.deadline_utc_ns >= now
-        ]
-        if (
-            len(pending) >= self._settings.max_concurrent_calls
-            or sum(row.provider_id is held.provider_id for row in pending) >= limits.max_parallel
-        ):
-            raise BudgetRefusedError(
-                BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
-            )
-        cadence = self._cadence(held.provider_id, limits, entries, now)
-        if cadence is None:
-            raise BudgetRefusedError(BrainReason.DISABLED)
+        cadence = self._admit(
+            held.provider_id, held.account_id, limits, (entries, dispatched, completed), now
+        )
         repair = _invalid_repair(held, dispatched, completed)
         if held.role is Role.FORECASTER and held.attempt == 1 and not repair:
             raise BudgetRefusedError(BrainReason.PACING_DEFERRED)

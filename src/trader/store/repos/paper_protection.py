@@ -1459,29 +1459,32 @@ def consume_checkpoint(
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_PREDECESSOR_CHANGED")
 
 
-def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: str) -> None:
-    """Every SYSTEM FULL and replay re-joins its real original PRIMARY debt."""
+def check_system_origin(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    text: str,
+    *,
+    checkpoint: OutboxEvent | None = None,
+) -> tuple[PaperProtectionOrigin, str]:
+    """Join SYSTEM DATA to its real original PRIMARY debt."""
     data = protection_journal_data(text)
     current = paper._risk_publication
     if current is None:
         raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_HISTORY_REQUIRED")
-    # SYSTEM-ORIGIN-SINGLE-READ-20261124: this strict checkpoint read also
-    # returns the same current origin needed for the plan/boot association.
-    origin = check_checkpoint(
-        paper,
-        writer,
-        {
-            "format": "trader.native-paper-protection-checkpoint.v1",
-            "primary_publication_id": data.primary_publication_id,
-            "event_ordinal": data.event_ordinal,
-            "source_publication_id": current.event_id,
-            "trade_id": data.record.trade_id,
-            "boot_id": data.boot_id,
-            "cover_json": data.cover_json,
-            "cover_sha256": sha256(data.cover_json.encode("ascii")).hexdigest(),
-            "previous_cover_sha256": None,
-        },
-    )
+    # The original check remains complete; an own FULL may reuse only its origin
+    # DATA through the existing physical-event/fingerprint-bound checkpoint path.
+    payload = {
+        "format": "trader.native-paper-protection-checkpoint.v1",
+        "primary_publication_id": data.primary_publication_id,
+        "event_ordinal": data.event_ordinal,
+        "source_publication_id": current.event_id,
+        "trade_id": data.record.trade_id,
+        "boot_id": data.boot_id,
+        "cover_json": data.cover_json,
+        "cover_sha256": sha256(data.cover_json.encode("ascii")).hexdigest(),
+        "previous_cover_sha256": None,
+    }
+    origin = check_checkpoint(paper, writer, payload, checkpoint=checkpoint)
     if data.plan_json != origin.plan_json or data.boot_id != origin.original_boot_id:
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_SYSTEM_PARENT_CHANGED")
     if data.outcome_json is not None:
@@ -1564,6 +1567,7 @@ def check_system_origin(paper: PaperRepository, writer: WriterConnection, text: 
             or cut.policy_sha256 != published.policy_sha256
         ):
             raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_PAIRED_FULL_CHANGED")
+    return origin, canonical_bytes(payload).decode("ascii")
 
 
 def validate_protection_event(value: PaperRiskEvent) -> None:

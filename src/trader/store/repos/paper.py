@@ -443,7 +443,7 @@ class _Known:
     saved: PaperSaved | None = None
     stored: _Stored | None = None
     cut: PaperFinancialCut | None = None
-    checkpoint: tuple[_Trust, int, int, paper_protection.PaperProtectionOrigin] | None = None
+    checkpoint: tuple[_Trust, int, int, paper_protection.PaperProtectionOrigin, str] | None = None
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -2064,11 +2064,14 @@ class PaperRepository:
                 or origin.get("outcome_json") != calculated.outcome_json
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
+            protection_checkpoint: tuple[paper_protection.PaperProtectionOrigin, str] | None = None
             if origin.get("format") == "trader.native-paper-protection-origin.v1":
                 with writer.read_budget(
                     paper_protection.read_check(self, writer, captured.deadline_ns)
                 ):
-                    paper_protection.check_system_origin(self, writer, origin_json)
+                    protection_checkpoint = paper_protection.check_system_origin(
+                        self, writer, origin_json
+                    )
             with writer.transaction():
                 work.check(caller=False)
                 if (
@@ -2119,6 +2122,16 @@ class PaperRepository:
                 ):
                     self._trust = _Trust(weakref.ref(writer), after)
                     own_full_source = source
+                    if protection_checkpoint is not None:
+                        with writer.read_budget(
+                            paper_protection.read_check(self, writer, captured.deadline_ns)
+                        ):
+                            self._remember_checkpoint(
+                                journal._event(writer, publication_id),
+                                protection_checkpoint[0],
+                                self._trust,
+                                checkpoint_text=protection_checkpoint[1],
+                            )
                 if paper_protection.system_origin_is_protection(captured.origin_json):
                     with writer.read_budget(
                         paper_protection.read_check(self, writer, captured.deadline_ns)
@@ -2157,6 +2170,8 @@ class PaperRepository:
             except BaseException as error:  # noqa: BLE001 -- Account every committed FULL, then re-raise this same exception.
                 # The FULL already committed: preserve accounting before the same error escapes.
                 post_error = error
+            finally:
+                self._known.pop(publication_id, None)
             receipt = _issue_native_paper_system_commit(
                 work, calculated, owner, publication_id, checkpoint, source=post_source
             )
@@ -2658,12 +2673,24 @@ class PaperRepository:
         return trust is not None and trust.writer() is writer and trust.fingerprint == fingerprint
 
     def _remember_checkpoint(
-        self, event: OutboxEvent, origin: paper_protection.PaperProtectionOrigin, trust: _Trust
+        self,
+        event: OutboxEvent,
+        origin: paper_protection.PaperProtectionOrigin,
+        trust: _Trust,
+        *,
+        checkpoint_text: str | None = None,
     ) -> None:
         """Plain own-commit DATA, retained only through its post-FULL sync."""
+        text = canonical_json(event.payload)
         self._known[event.event_id] = _Known(
-            canonical_json(event.payload),
-            checkpoint=(trust, event.sequence, event.audit_sequence, origin),
+            text,
+            checkpoint=(
+                trust,
+                event.sequence,
+                event.audit_sequence,
+                origin,
+                text if checkpoint_text is None else checkpoint_text,
+            ),
         )
 
     def _known_checkpoint_origin(
@@ -2676,11 +2703,12 @@ class PaperRepository:
         known = self._known.get(event.event_id)
         if known is None or known.checkpoint is None:
             return None
-        trust, sequence, audit_sequence, origin = known.checkpoint
+        trust, sequence, audit_sequence, origin, checkpoint_text = known.checkpoint
         if (
             trust.writer() is not writer
             or (sequence, audit_sequence) != (event.sequence, event.audit_sequence)
-            or known.text != canonical_json(payload)
+            or known.text != canonical_json(event.payload)
+            or checkpoint_text != canonical_json(payload)
             or self._risk is None
             or current is not self._risk._publication
             or self._risk._risk_graph is None
@@ -2921,7 +2949,7 @@ class PaperRepository:
                                     == "trader.native-paper-protection-origin.v1"
                                 ):
                                     paper_protection.check_system_origin(
-                                        self, writer, protection_text
+                                        self, writer, protection_text, checkpoint=event
                                     )
                             risk_publication = self._risk.verify(
                                 writer,

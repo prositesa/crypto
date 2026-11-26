@@ -33,7 +33,11 @@ if TYPE_CHECKING:
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.guard import GuardJob, GuardResult
+    from trader.store.connection import WriterConnection
+    from trader.store.repos.events import OutboxEvent
+    from trader.store.repos.paper import PaperRepository
     from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader.store.repos.paper_risk import PaperRiskPublication
 
 initial_inputs = delivery.initial_inputs
 crossing_peer = delivery.crossing_peer
@@ -45,10 +49,24 @@ def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
     current = error.__traceback__
     try:
         frames: list[dict[str, object]] = []
+        cover_facts: dict[str, object] | None = None
         for _ in range(30):
             if current is None:
                 break
             code = current.tb_frame.f_code
+            if cover_facts is None and code.co_name == "_checkpoint":
+                cover = current.tb_frame.f_locals.get("cover")
+                if isinstance(cover, protection_module.Cover):
+                    cover_facts = {
+                        "status": cover.status.value,
+                        "depth": cover.depth,
+                        "trade_state": cover.trade.state.value,
+                        "first_fill_mono_ns": cover.trade.first_fill_mono_ns,
+                        "verified_mono_ns": cover.trade.protection_verified_mono_ns,
+                        "trade_deadline_mono_ns": cover.trade.protection_deadline_mono_ns,
+                        "cover_deadline_mono_ns": cover.deadline_mono_ns,
+                        "entry_to_stop_window_ns": cover.trade.entry_to_stop_window_ns,
+                    }
             frames.append(
                 {
                     "file": Path(code.co_filename).name,
@@ -63,6 +81,7 @@ def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
                 "phase": "guard.run",
                 "exception_type": type(error).__name__,
                 "frames": frames,
+                "cover_at_exception_unwind": cover_facts,
                 "physical_read_notes": [
                     note[:192]
                     for note in getattr(error, "__notes__", ())[:2]
@@ -248,7 +267,7 @@ def _assert_normal_cover(rows: list[dict[str, Any]]) -> None:
     )
 
 
-def test_delayed_fill_reaches_durable_cover_or_flat(
+def test_delayed_fill_reaches_durable_cover_or_flat(  # noqa: PLR0915 -- Keep the real native scenario together.
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: delivery._CrossingPeer,
@@ -281,6 +300,62 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
 
     monkeypatch.setattr(plan_codec, "primary_plan_fields", counted_fields)
     monkeypatch.setattr(protection_journal, "primary_plan_fields", counted_fields)
+    # Count actual SYSTEM origin joins inside each original same-Writer job.
+    original_system = protection_journal.check_system_origin
+    original_origin = protection_journal._protection_origin_at
+    system_jobs: list[tuple[object, str, list[int]]] = []
+    active_systems: dict[int, list[int]] = {}
+
+    def counted_system(
+        paper: PaperRepository,
+        writer: WriterConnection,
+        text: str,
+        *,
+        checkpoint: OutboxEvent | None = None,
+    ) -> tuple[PaperProtectionOrigin, str]:
+        frame = financial_scope._JOB.get()
+        if frame is None:
+            return original_system(paper, writer, text, checkpoint=checkpoint)
+        counts = next(
+            (counts for owner, raw, counts in system_jobs if owner is frame and raw == text),
+            None,
+        )
+        if counts is None:
+            counts = [0, 0]
+            system_jobs.append((frame, text, counts))
+        counts[0] += 1
+        active_systems[id(frame)] = counts
+        try:
+            return original_system(paper, writer, text, checkpoint=checkpoint)
+        finally:
+            active_systems.pop(id(frame), None)
+
+    def counted_origin(
+        paper: PaperRepository,
+        writer: WriterConnection,
+        publication_id: str,
+        event_ordinal: int,
+        at: PaperRiskPublication,
+        *,
+        at_sequence: int | None = None,
+        source_publication_id: str | None = None,
+    ) -> PaperProtectionOrigin:
+        frame = financial_scope._JOB.get()
+        counts = None if frame is None else active_systems.get(id(frame))
+        if counts is not None:
+            counts[1] += 1
+        return original_origin(
+            paper,
+            writer,
+            publication_id,
+            event_ordinal,
+            at,
+            at_sequence=at_sequence,
+            source_publication_id=source_publication_id,
+        )
+
+    monkeypatch.setattr(protection_journal, "check_system_origin", counted_system)
+    monkeypatch.setattr(protection_journal, "_protection_origin_at", counted_origin)
     # Reuse the exact genuine ENTRY/peer crossing/FULL/debt assertions, with no fake state.
     initial_inputs = diagnostics._functional_volatile_inputs(initial_inputs, "protection")
     try:
@@ -298,3 +373,7 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
     # Distinct original jobs must construct afresh; no extra operation is issued.
     assert all(builds >= 1 for _uses, builds in summary), summary
     assert len({id(owner) for owner, _raw, _counts in jobs}) >= 2, summary
+    system_summary = tuple((uses, joins) for _owner, _raw, (uses, joins) in system_jobs)
+    assert any(uses >= 2 and joins == 1 for uses, joins in system_summary), system_summary
+    assert all(joins >= 1 for _uses, joins in system_summary), system_summary
+    assert len({id(owner) for owner, _raw, _counts in system_jobs}) >= 2, system_summary

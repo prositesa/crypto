@@ -1,0 +1,161 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-25T23:28:28.588749+00:00",
+  "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+  "base": "5097539a1fcb21593d44a5d764289c2b93140140",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "All actual7 non-doc paths509..f9bd: three product sources, two functional test modules and two mutation tables. Earlier509 and integrated Source7/c1 reviews inherited unchanged; no native diagnostic source is included.",
+  "previous_review": {
+    "head": "5097539a1fcb21593d44a5d764289c2b93140140",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-509753.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-509753.json",
+    "sha256": "5650278ede3cdf1fef591a7ad850bd885b015fec5f36f2f77eabd4c84a3144db",
+    "preserved_untouched": true
+  },
+  "actual_non_doc_paths": [
+    {
+      "path": "src/trader/execution/tools.py",
+      "sha256": "4fa87797038e642d697139259817d13573fddab42240c9904ad55da1f284f62e",
+      "git_blob": "50b9e46ec009a5bfa2acc700a6f7614b516a85bd"
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "sha256": "1ef1f05adb506a9724b03999dc0e7d1a5d706d6b4ac2a8ecb85800ad967814ba",
+      "git_blob": "afb8d44e33314559b410e004d50770ca5a41abe6"
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981",
+      "git_blob": "0edaadaa6712500204523e720c1b1b86618d2cb5"
+    },
+    {
+      "path": "tests/hardening/h5/rows/exec.json",
+      "sha256": "de73a53c073a778dc93606a12eb8e34a6f412cd10461c76e3268f0e1b2f5a27a",
+      "git_blob": "2219a1e155b044c27e1a764887ec6313cf5fc2b0"
+    },
+    {
+      "path": "tests/hardening/h5/rows/protect.json",
+      "sha256": "8f6e7f7795f06a9371bddf64f015ecb32c3dd545a6549a93e4c5d7a0c5545fc1",
+      "git_blob": "9f1cc8788f8a2b77465c8362ce33c488e9d5b4a6"
+    },
+    {
+      "path": "tests/unit/execution/test_execution_tools.py",
+      "sha256": "530d579eea45fa05a876114b06bf4f323594049b6ff5b44226c57a47c5383b87",
+      "git_blob": "cd0e32a2f950b029b05503f0ea242e3172bde55b"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88",
+      "git_blob": "3e0102fd71b551fdd5b6cc5b9125442e0593948d"
+    }
+  ],
+  "evidence": {
+    "schema_manifest_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-declared-schema-content-reuse-20261126\\repair-v1\\manifest.json",
+    "schema_manifest_sha256": "a1ad5d9a9a2591d5ac4c4e78c01e1feb36db56c291cbeff1046f8b5b51857b40",
+    "contracts_sha256": "39945448f2d7fb0766eea78d75392d24e22c0536010adf4eb19a3997da47e85c",
+    "actual_primary_contracts": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\fields.py",
+        "sha256": "6bc66125f23c143e934030fbf9c58c9b5657950bdad3031d4f6132e55bd57be3",
+        "lines": [
+          754,
+          775
+        ]
+      },
+      {
+        "path": "C:\\Python314\\Lib\\typing.py",
+        "sha256": "d0413109ef2bb4c80e9ad11127324261c5d3becba8565c067c8b7aa26a51bd77",
+        "lines": [
+          2144,
+          2184
+        ]
+      }
+    ],
+    "adoption_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\B15-actual-repairs-20261126\\adopted-source-proof.json",
+    "adoption_sha256": "2721d96179b6c89ffd59d2e8f892add9c62fbe1e8dfaad306bb22fee070f4f76"
+  },
+  "independent_preservation": {
+    "schema_whole_module_inverse_one_Eq_to_Is": true,
+    "paper_risk_whole_module_inverse_one_Cancel_Order_literal": true,
+    "tools_whole_module_inverse_only_quote_cap_terms_and_documentation": true,
+    "financial_test_retained_defs_decorators_assertions_AST_exact": true,
+    "financial_test_whole_module_inverse_only6_deleted_defs_and_unused_imports": true,
+    "execution_tools_other_test_defs_AST_exact": true,
+    "mutation_changes": [
+      {
+        "id": "M5-91a",
+        "path": "tests/hardening/h5/rows/exec.json",
+        "changed_keys": [
+          "killing"
+        ],
+        "actual_anchor_count": 1
+      },
+      {
+        "id": "M5-91b",
+        "path": "tests/hardening/h5/rows/exec.json",
+        "changed_keys": [
+          "anchor"
+        ],
+        "actual_anchor_count": 1
+      },
+      {
+        "id": "M5-60",
+        "path": "tests/hardening/h5/rows/protect.json",
+        "changed_keys": [
+          "anchor",
+          "replacement"
+        ],
+        "actual_anchor_count": 1
+      }
+    ]
+  },
+  "reviewed_contracts": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "lines": "506-543,565-568,2208-2227",
+      "assessment": "FieldInfo.rebuild_annotation reconstructs equivalent Annotated content; actual pinned typing equality compares origin and metadata. Equality now selects only an already compiled member of the fixed tuple; foreign schemas are not registered and values/answers are not cached by this change. Every existing strict value validation, JSON-mode dump, finite-number check, final fresh strict JSON decode and canonical bytes remain unchanged. No own-schema replacement/rebuild freshness fence is required under the explicit cancellation."
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "assessment": "Exactly6 own-code/schema/metadata/hook-replacement definitions (7 parametrized cases) removed underAGENTS1a/readme2153. These mutated the running program declarations, not external financial input. Every retained real definition/decorator/assertion is AST-identical, including proxy/strict/canonical parity, finalRoot constructor/strict pass, Decimal/NaN/Inf, fresh values and unknown-mutable-annotation boundedness."
+    },
+    {
+      "path": "src/trader/execution/tools.py",
+      "lines": "170-218",
+      "assessment": "Only PRIMARY risk-increasing LIMIT IOC/FOK quote-only rejection terms best>cap/best<cap are removed. The actual request limit still must be within its directional cap and venue band; uncapped MARKET remains refused. Existing reduce-only/protection and resting-order rules, freshness and current Risk/kill/data-quality admission remain unchanged. This matches PRICE-MOVES-LIMIT-ORDERS: noncrossing bounded limits may expire unfilled."
+    },
+    {
+      "path": "tests/unit/execution/test_execution_tools.py",
+      "lines": "611-662",
+      "assessment": "Whole and TWAP now prove the same explicit82123.0 cap carried on actual LIMIT IOC requests, whole-order EXPIRED and total executed0 when the real fixture book exceeds the limit. Direct request-over-cap and uncapped-MARKET negative controls remain; every unrelated test/helper AST held. No looser cap or invented fill."
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "lines": "2765-2830",
+      "assessment": "Admit CANCEL_ORDER as one genuine economic parent operation for existing PRIMARY observed-event verification. Original actual Saved/core projection, policy/current cut, economic/outbox/audit identities, scope, full transition digest/event-count, ordinal/received-event fields, ordered prefix and fill ancestry remain mandatory. This closes the real cancel producer/consumer path without a fabricated fill or bypass of whole QUERY/V2 financial release."
+    },
+    {
+      "path": "tests/hardening/h5/rows/exec.json; tests/hardening/h5/rows/protect.json",
+      "assessment": "Only M5-91a renamed killing node, M5-91b actual surviving cap-line anchor and M5-60 current type(uid)is int anchor/replacement changed. Each current anchor matches exactly once; M5-60 preserves the real type guard while mutating only the intended trader-UID permission fault. OS/UID/admin production code remains unchanged; no mutants executed by reviewer."
+    }
+  ],
+  "authority_read": {
+    "PRICE-MOVES-LIMIT-ORDERS": "docs/spec/readme-answers.md:2149 (actual declaration read)",
+    "own_code_DATA_fences_cancelled": "AGENTS1a and docs/spec/readme-answers.md:2153; no donor/fresh-schema-on-runtime-rebuild defenses demanded"
+  },
+  "limits_and_open_obligations": [
+    "Actual original EX18 PASS29.70s archivedd40fa38b is Root evidence for the literal cancellation journal repair; reviewer did not rerun it.",
+    "Old B15 terminal3273PASS6FAIL/deselected1/2324.6s/archive02e0007adadd2b453606c1e2d8e645c41be685d5425cf135c26f971ef1fa4425 remains a historical failure. Constructor3extra-fixed-field observations explain the intended compiler reuse, not an elapsed-time/native gain or new runtime pass.",
+    "Native6d23 is an isolated NEVERMERGE diagnostic outside this PR delta. Root reports original deadline comparison true by218164ns, initial approval passed,300worker events/0errors/drops/raw42c4881d. This report does not independently certify that run/source or infer a native cure; original protection deadline is unchanged.",
+    "No product/import/runtime/native tests, workflows, mutations, new agents, framework/profiler or tracked edits by reviewer. Only exact source/primary-library reads, Git/hash/stdlib AST/table checks and own cache report.",
+    "Current full pre-gate/required changed and tool-selected runtime scopes, native5s/router-load acceptance, all18 exits, whole qualification/mutations/finaltrain/merge/release/deploy remain Root-owned OPEN until exact evidence. No scope waiver or performance/phase acceptance from SourceC0."
+  ],
+  "coordination": {
+    "start_sync": "One normal attempt, terminal refusal/lock reported separately; no loop/watcher/override",
+    "end_sync": "One normal end-sync after publication, terminal result reported separately"
+  }
+}

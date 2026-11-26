@@ -1,0 +1,19 @@
+{
+  "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+  "context_reference": "089478911c9c99f3e3d70ca769b10c239fdfb91d",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+  "review_sha256": "b5504f1de31a56b28769ed61ebfdb084fae74547862292e7c36e54a6fd27fe92",
+  "review_scope_note": "Only original failedM60 after valid existing release_rows fixture correction. Original markers/nodes/UIDs/assertions/classifier unchanged. Financial19+M91b+M91a21passes retained without replay. Production src/scripts exact reviewedf9bd; tiny test/reporting delta integrated review underway, per-slice waiver. Current fullstatic GREENe001480e; original fullaffected B4 plus wholephase gates remain due; diagnostic does not replace them.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PEER-SCHEMA-6b548a\\result.json",
+  "expected_source_changes": [],
+  "expected_test_changes": [
+    "tests/unit/service/test_admin_api.py"
+  ],
+  "label": "DIAG-P5-PEER-SCHEMA-6b548a-B",
+  "target": "x86",
+  "nodes": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]"
+  ]
+}

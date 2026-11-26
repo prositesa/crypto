@@ -1,0 +1,57 @@
+{
+  "config": {
+    "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+    "context_reference": "089478911c9c99f3e3d70ca769b10c239fdfb91d",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+    "review_sha256": "b5504f1de31a56b28769ed61ebfdb084fae74547862292e7c36e54a6fd27fe92",
+    "review_scope_note": "Only original failedM60 after valid existing release_rows fixture correction. Original markers/nodes/UIDs/assertions/classifier unchanged. Financial19+M91b+M91a21passes retained without replay. Production src/scripts exact reviewedf9bd; tiny test/reporting delta integrated review underway, per-slice waiver. Current fullstatic GREENe001480e; original fullaffected B4 plus wholephase gates remain due; diagnostic does not replace them.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PEER-SCHEMA-6b548a\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/service/test_admin_api.py"
+    ],
+    "label": "DIAG-P5-PEER-SCHEMA-6b548a-B",
+    "target": "x86",
+    "nodes": [
+      "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]"
+    ]
+  },
+  "config_sha256": "7c92dd85ad4ac4f00c4425f424122cb4bbf918b850ebaa0b6f48a56ca753eecc",
+  "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+  "label": "DIAG-P5-PEER-SCHEMA-6b548a-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-26T00:14:17Z",
+    "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+    "tree": "60f35868fc86e320d320c45a0a87fcc31b88bc42",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "b1007efd2acd67577ddb891027ab9e082d42442ddf9ed7a46a9d7a89c718793c"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T00:13:59Z",
+    "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+    "tree": "60f35868fc86e320d320c45a0a87fcc31b88bc42",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "b1007efd2acd67577ddb891027ab9e082d42442ddf9ed7a46a9d7a89c718793c"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PEER-SCHEMA-6b548a-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

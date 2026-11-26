@@ -9,6 +9,15 @@ names += '''checked_git_evidence.py preserve_current6ed_metadata_20261125.py con
 names += '''configure_entry_cancel_controls_20261125.py record_entry_cancel_preparation_20261125.py measure_native_schema_construction_20261125.py save_native_schema_measurement_20261125.py commit_campaign_first_error_20261125.py'''.split()
 names += ['preserve_entry_cancel_metadata_20261125.py']
 names += '''configure_campaign_first_error_20261125.py mark_campaign_first_error_live_20261125.py commit_missing_depth_input_20261126.py configure_missing_depth_failed2_20261126.py'''.split()
+names += '''record_depth_terminal_and_cancel_claim_20261126.py adopt_cancel_record_and_market_absence_20261126.py prepare_original_guard_operands_20261126.py configure_original_guard_operands_20261126.py extract_original_guard_operand_attempt_20261126.py configure_cancel_market_failed2_20261126.py recover_local_terminal_d341_receipt_20261126.py assess_d341_receipt_readonly_20261126.py commit_cancel_report_handling_20261126.py commit_cancel_write_error_custody_20261126.py fix_cancel_narrowing_20261126.py configure_cancel_only_aac_20261126.py record_aac_current_preparation_20261126.py claim_frame_free_cancel_chronology_20261126.py'''.split()
+names += ['adopt_frame_free_cancel_chronology_20261126.py']
+names += ['merge_current_main_docs_20261126.py', 'prepare_core_cancel_checks_20261126.py']
+names += ['record_cancel_saved_join_claim_20261126.py', 'adopt_cancel_primary_saved_join_20261126.py', 'configure_cancel_join_check_20261126.py', 'preserve_source_packet.py']
+names += ['record_cancel_original_pass_20261126.py', 'claim_native_quality_observation_20261126.py', 'prepare_current_native_quality_worker_20261126.py']
+names += ['finish_native_quality_worker_20261126.py', 'configure_current_native_quality_20261126.py', 'claim_B15_actual_repairs_20261126.py', 'adopt_B15_actual_repairs_20261126.py']
+names += ['prepare_B15_changed_checks_20261126.py']
+names += ['merge_current_repairs_into_native_probe_20261126.py', 'configure_native_after_schema_20261126.py', 'claim_remaining_B15_two_20261126.py', 'commit_B15_remaining_reporting_20261126.py', 'fix_remaining_slippage_oracle_pin_20261126.py', 'configure_remaining_two_B15_20261126.py']
+names += ['record_remaining_actual_and_claim_20261126.py', 'commit_peer_schema_fixture_20261126.py', 'commit_native_exception_custody_20261126.py', 'prepare_final_failed_row_and_native_cause_20261126.py']
 for n in names:
  p=R/n;assert p.is_file() and not p.is_symlink();b=p.read_bytes();pending.append((n,b))
 for n,b in pending:

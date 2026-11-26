@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PEER-SCHEMA-6b548a-B",
+ "label": "DIAG-P5-PEER-SCHEMA-6b548a-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-PEER-SCHEMA-6b548a-B",
+  "--",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]"
+ ],
+ "before": {
+  "utc": "2026-11-26T00:14:42Z",
+  "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+  "tree": "60f35868fc86e320d320c45a0a87fcc31b88bc42",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "b1007efd2acd67577ddb891027ab9e082d42442ddf9ed7a46a9d7a89c718793c"
+ },
+ "after": {
+  "utc": "2026-11-26T00:16:21Z",
+  "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+  "tree": "60f35868fc86e320d320c45a0a87fcc31b88bc42",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "b1007efd2acd67577ddb891027ab9e082d42442ddf9ed7a46a9d7a89c718793c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-PEER-SCHEMA-6b548a-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 466820
+}

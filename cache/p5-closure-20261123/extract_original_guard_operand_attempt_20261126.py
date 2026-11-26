@@ -1,0 +1,8 @@
+from pathlib import Path
+import json
+C=Path('C:/Users/NSDAA/CRYPTO'); A=C/'.cache/integration/p5-continuity-20261124'; D=A/'original-guard-operands-20261126'; label='DIAG-P5-ORIGINAL-GUARD-OPERANDS-1fe593-NB'; raw=(C/'.cache/integration/receipts'/f'{label}.stdout.txt').read_text(encoding='utf-8',errors='replace')
+for marker,name in [('CURRENT-GUARD-FINITE ','native-finite-observation.json'),('INITIAL-INTAKE-RETURNED-FACTS ','initial-intake-returned-facts.json')]:
+ assert marker in raw; value,_=json.JSONDecoder().raw_decode(raw.split(marker,1)[1]); p=D/name; assert not p.exists(); p.write_text(json.dumps(value,indent=2)+'\n')
+ if marker.startswith('INITIAL'):
+  print(json.dumps({'initial_intake_keys':list(value),'initial_intake':value},indent=2))
+v=json.loads((D/'native-finite-observation.json').read_text()); f=v['finite_phase_segments']; assert f['events']==0 and not v['rows']; disposition={'state':'TERMINAL_RED_BEFORE_TARGET_GUARD','target_guard':'NOT_REACHED','original_failed_operand':'UNKNOWN_NOT_EVALUATED','original_clock_sample':'NOT_EVALUATED','native_failure':'INITIAL_INTAKE_STALE_MARKET_DATA','native_events':0,'active_window':'NOT_STARTED_0_IS_NOT_AN_ELAPSED_TIME','overhead':'NOT_ISOLATED','native_proc_start_end':v['native_proc_start_end'],'archive_sha256':'4dcae2fbc9300a90b8fc233fb98336369dac24da155c3c91e85aedc267175da6','cleanup':'OWNED_FROZEN_REMOVED','qualifying':False,'next':'Use actual existing initial intake facts; do not blind replay or claim original guard cause.'}; (D/'disposition.json').write_text(json.dumps(disposition,indent=2)+'\n'); p=A/'current-v7.json'; state=json.loads(p.read_text()); state['p5_original_guard_operand_probe'].update(disposition); p.write_text(json.dumps(state,indent=2)+'\n')

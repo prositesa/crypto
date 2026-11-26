@@ -1,0 +1,76 @@
+{
+  "format": "p5-integrated-source-review-delta-v1",
+  "reviewer": "/root/p5_financial_review",
+  "created_utc": "2026-11-26T00:16:27.536237+00:00",
+  "head": "6b548a08a9d0cb4a971522efb5c9ccf54dbba13d",
+  "base": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+  "pull_request": 216,
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "scope": "Same continuing integrated review. Only3 current reporting/test paths and the separately scoped1-file NEVERMERGE native diagnostic delta. No unchanged product-source remap, runtime or extra review agent.",
+  "previous_review": {
+    "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+    "root_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+    "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+    "sha256": "b5504f1de31a56b28769ed61ebfdb084fae74547862292e7c36e54a6fd27fe92",
+    "preserved_untouched": true
+  },
+  "actual_current_non_doc_paths": [
+    {
+      "path": "tests/hardening/h5/runner.py",
+      "sha256": "ae6d905e989124b283159186c399d28e578a19e40b58380f4f034cb1ba83b06d",
+      "git_blob": "4e57aea305028845807bd696377cc414516a7cdf"
+    },
+    {
+      "path": "tests/unit/execution/test_execution_tools.py",
+      "sha256": "dff6171775ba53b2fea3bdeef14c5829294cd80115fc313e2767b7616b6a1dc6",
+      "git_blob": "3ea3724ee85605187ff573559cc9dbc76fc09232"
+    },
+    {
+      "path": "tests/unit/service/test_admin_api.py",
+      "sha256": "943411c35f0a308c70ca08377bbe94a31a39acb165cd7e483518a9872c8d969d",
+      "git_blob": "777d17c83e11f742e2d8a61a5c20abc155bc81f8"
+    }
+  ],
+  "product_src_scripts_deploy_unchanged": true,
+  "reviewed_current_delta": [
+    {
+      "path": "tests/hardening/h5/runner.py",
+      "assessment": "describe now reports the fixed before/mutant/after ChildRun sequence, actual returncode/timeout and observed outcome-bearing cases, with bounded case/message excerpts and retained mutant/error output. Final detail includes expected identity and observed marker. Original classify, baseline checks, loader, marker verification, origin hash/return verdict and child execution remain identical; reporting counts are not a substitute for verdict or unavailable-JUnit classification.",
+      "independent_inverse": "Replace only describe and final RoundResult detail with old nodes: entire original runner AST matches."
+    },
+    {
+      "path": "tests/unit/execution/test_execution_tools.py",
+      "assessment": "Whole bounded LIMIT remains recorded/EXPIRED at the same exact cap with zero execution. Original TWAP planner requires visible liquidity inside that cap; real fixture depth entirely beyond it gives literal REFUSED/NTC.EXCESSIVE_SLIPPAGE before any slice. Capture count remains1, preserving the whole request and proving no TWAP dispatch. Other test/helper ASTs and uncapped/overcap controls are unchanged."
+    },
+    {
+      "path": "tests/unit/service/test_admin_api.py",
+      "assessment": "Only release.schemas supplies existing valid _release_rows via real ReadResult shape in the unit fixture. Existing original peer-refusal reply and no-port-call assertions/decorators remain exact; the mutation can now reach its intended peer fault instead of failing because unrelated release fixture DATA was malformed. No production UID/OS/admin permission code changed.",
+      "independent_inverse": "Remove one helper import and exact2-line setup condition: complete old module AST matches."
+    }
+  ],
+  "isolated_native_diagnostic": {
+    "head": "6101a312439a2110b176ad5b97beedf3c5d91b16",
+    "base": "e0a3f3765450f94d73d150cf17a06f7bb9d28224",
+    "never_merge": true,
+    "qualifying": false,
+    "status": "CLOSED0_BOUNDED_DIAGNOSTIC_SOURCE_REVIEW_ONLY",
+    "path": "tests/unit/service/test_native_paper_fill_protection.py",
+    "sha256": "32449c1906cc9444776d099d1dda8b8718fcd2eddccff317bcc6c49ebba333d1",
+    "preserved_predecessor_sha256": "2c9efe5e7372b722f6080fc3f3e01050bffa12f7277b2f037670f59d1e927069",
+    "src_scripts_deploy_unchanged_from_predecessor": true,
+    "assessment": "Two existing-fixture wrappers capture original dispatch._write and source.finish_dispatch once before patching, forward the exact arguments/result using one original await on the same Task, and on BaseException invoke the existing observer then bare rethrow. Observer faults remain isolated by existing observe. New failed_call stores only exception type plus at most30 basename/line/function tuples inside the existing capped row path; no error messages, locals, Clock, new Task, deadlines or retry. Traceback pointer cleared in finally, no frame/exception retained in output DATA. Original finite monitor, caps, lifecycle, all old methods and permanent test functions remain unchanged.",
+    "independent_inverse": "Remove only the new dispatch import, failed_call method and six fixture binding/wrapper/patch statements: the complete predecessor module AST matches.",
+    "evidence_limit": "e0 observer evidence/source is preserved; no existing unit or native witness replay by reviewer. Wrappers add diagnostic visibility only when their actual binding is called. No inferred failure cause, native/performance cure or product acceptance."
+  },
+  "open_obligations_and_limits": [
+    "No tests, product/import/runtime/native execution, mutation runs, new agents, profiler/framework or tracked file edits by reviewer; only actual immutable diffs/contracts, Git/hash/stdlib AST checks and own report.",
+    "Current official static, required changed/failed tests and actual tool-selected scopes, native5s/router-load acceptance, all18 phase exits, whole qualification/mutations/finaltrain/merge/release/deploy remain Root-owned OPEN until separate exact evidence.",
+    "Prior f9 source C0 and every earlier pinned report stay untouched. The isolated native6101 never-merge scope cannot be used as a PR source result or phase pass."
+  ],
+  "coordination": {
+    "start_sync": "One normal attempt; terminal lock/refusal reported separately without override/watcher",
+    "end_sync": "One normal end-sync after publication; terminal result reported separately"
+  }
+}

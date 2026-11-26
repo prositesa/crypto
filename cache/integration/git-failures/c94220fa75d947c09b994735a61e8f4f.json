@@ -1,0 +1,16 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126\\tests\\unit\\service\\test_native_paper_fill_protection.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+  "exit": 1,
+  "stdout": "unused-variable: [*] Local variable `error` is assigned to but never used\n   --> tests\\unit\\service\\test_native_paper_fill_protection.py:613:33\n    |\n611 |         try:\n612 |             return await original_write(*args, **kwargs)\n613 |         except BaseException as error:\n    |                                 ^^^^^\n614 |             diagnostic.observe(lambda: diagnostic.failed_call(\"dispatch.write\", error))\n615 |             raise\n    |\nhelp: Remove assignment to unused variable `error`\n    |\n612 |             return await original_write(*args, **kwargs)\n    -         except BaseException as error:\n613 +         except BaseException:\n614 |             diagnostic.observe(lambda: diagnostic.failed_call(\"dispatch.write\", error))\n    |\n\nundefined-name: Undefined name `error`\n   --> tests\\unit\\service\\test_native_paper_fill_protection.py:614:81\n    |\n612 |             return await original_write(*args, **kwargs)\n613 |         except BaseException as error:\n614 |             diagnostic.observe(lambda: diagnostic.failed_call(\"dispatch.write\", error))\n    |                                                                                 ^^^^^\n615 |             raise\n    |\n\nunused-variable: [*] Local variable `error` is assigned to but never used\n   --> tests\\unit\\service\\test_native_paper_fill_protection.py:620:33\n    |\n618 |         try:\n619 |             return await original_finish(*args, **kwargs)\n620 |         except BaseException as error:\n    |                                 ^^^^^\n621 |             diagnostic.observe(lambda: diagnostic.failed_call(\"source.finish_dispatch\", error))\n622 |             raise\n    |\nhelp: Remove assignment to unused variable `error`\n    |\n619 |             return await original_finish(*args, **kwargs)\n    -         except BaseException as error:\n620 +         except BaseException:\n621 |             diagnostic.observe(lambda: diagnostic.failed_call(\"source.finish_dispatch\", error))\n    |\n\nundefined-name: Undefined name `error`\n   --> tests\\unit\\service\\test_native_paper_fill_protection.py:621:89\n    |\n619 |             return await original_finish(*args, **kwargs)\n620 |         except BaseException as error:\n621 |             diagnostic.observe(lambda: diagnostic.failed_call(\"source.finish_dispatch\", error))\n    |                                                                                         ^^^^^\n622 |             raise\n    |\n\nFound 4 errors.\n[*] 2 fixable with the `--fix` option.\n",
+  "stderr": ""
+}

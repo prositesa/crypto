@@ -13,6 +13,10 @@ assert re.fullmatch('[a-f0-9]{64}', expected)
 raw = manifest.read_bytes()
 assert hashlib.sha256(raw).hexdigest() == expected
 value = json.loads(raw)
+if 'file' in value and 'files' not in value:
+    # Observed one-file saved-join packet; retain the original manifest bytes.
+    assert isinstance(value['file'], dict)
+    value = {**value, 'files': [value['file']]}
 if 'files' in value:
     rows = value['files']
     if isinstance(rows, list):

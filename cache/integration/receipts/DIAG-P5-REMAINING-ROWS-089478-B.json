@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-REMAINING-ROWS-089478-B",
+ "label": "DIAG-P5-REMAINING-ROWS-089478-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-REMAINING-ROWS-089478-B",
+  "--",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]"
+ ],
+ "before": {
+  "utc": "2026-11-25T23:59:43Z",
+  "head": "089478911c9c99f3e3d70ca769b10c239fdfb91d",
+  "tree": "065bfbe66234175662d9860b07790110b534e895",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "e0a523d600d3903a6570fd5a5376eed55bd5866e645c374d4137713555a5cb62"
+ },
+ "after": {
+  "utc": "2026-11-26T00:01:25Z",
+  "head": "089478911c9c99f3e3d70ca769b10c239fdfb91d",
+  "tree": "065bfbe66234175662d9860b07790110b534e895",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2728,
+  "tracked_index_sha256": "e0a523d600d3903a6570fd5a5376eed55bd5866e645c374d4137713555a5cb62"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-REMAINING-ROWS-089478-B: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 175068
+}

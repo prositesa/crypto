@@ -1,0 +1,17 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "format",
+    "--check",
+    "--no-cache",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\store\\repos\\paper.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "exit": 1,
+  "stdout": "unformatted: File would be reformatted\n    --> src\\trader\\store\\repos\\paper.py:2960:68\n     |\n2959 |                 self._financial_cut is None\n     -                 or self._risk_publication.value.economic_cut_sha256\n     -                 != self._financial_cut_sha256\n2960 +                 or self._risk_publication.value.economic_cut_sha256 != self._financial_cut_sha256\n2961 |             ):\n     |\n\n1 file would be reformatted\n",
+  "stderr": ""
+}

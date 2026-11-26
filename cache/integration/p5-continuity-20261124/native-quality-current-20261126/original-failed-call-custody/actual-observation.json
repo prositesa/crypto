@@ -1,0 +1,577 @@
+{
+  "exception_messages_or_values": false,
+  "finite_phase_segments": {
+    "async_waits_exceptions_late_tails": "UNKNOWN_UNMEASURED",
+    "capped": false,
+    "drops": 0,
+    "event_cap": 1024,
+    "events": 300,
+    "observer_errors": 0,
+    "other_tasks_threads_using_same_codes": "POSSIBLE_NO_TASK_ATTRIBUTION",
+    "overhead": "NOT_ISOLATED",
+    "rows": [
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "source.read_origin",
+        "resumes": 2,
+        "returns": 1,
+        "segments": 3,
+        "starts": 1,
+        "thread_cpu_ns": 393041,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 397276,
+        "yields": 2
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "repository.sync",
+        "resumes": 0,
+        "returns": 18,
+        "segments": 18,
+        "starts": 18,
+        "thread_cpu_ns": 1252035400,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 1628522890,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "repository.consume",
+        "resumes": 0,
+        "returns": 18,
+        "segments": 18,
+        "starts": 18,
+        "thread_cpu_ns": 1220533575,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 1596774769,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.origin_history",
+        "resumes": 0,
+        "returns": 7,
+        "segments": 7,
+        "starts": 7,
+        "thread_cpu_ns": 293618685,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 317111022,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "events.outbox_payload",
+        "resumes": 0,
+        "returns": 49,
+        "segments": 49,
+        "starts": 49,
+        "thread_cpu_ns": 29695652,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 29706150,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "event.from_bytes",
+        "resumes": 0,
+        "returns": 11,
+        "segments": 11,
+        "starts": 11,
+        "thread_cpu_ns": 170297560,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 173576197,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "source.begin_stage",
+        "resumes": 1,
+        "returns": 1,
+        "segments": 2,
+        "starts": 1,
+        "thread_cpu_ns": 280893,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 283798,
+        "yields": 1
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 1,
+        "phase": "guard.run",
+        "resumes": 11,
+        "returns": 0,
+        "segments": 11,
+        "starts": 1,
+        "thread_cpu_ns": 110200824,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 111189549,
+        "yields": 11
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.publish_checkpoint",
+        "resumes": 0,
+        "returns": 2,
+        "segments": 2,
+        "starts": 2,
+        "thread_cpu_ns": 394883601,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 504573910,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.check_checkpoint",
+        "resumes": 0,
+        "returns": 8,
+        "segments": 8,
+        "starts": 8,
+        "thread_cpu_ns": 271237928,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 275906060,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.check",
+        "resumes": 0,
+        "returns": 6,
+        "segments": 6,
+        "starts": 6,
+        "thread_cpu_ns": 7659707,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 7659258,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "event.to_bytes",
+        "resumes": 0,
+        "returns": 6,
+        "segments": 6,
+        "starts": 6,
+        "thread_cpu_ns": 2905212,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 2907444,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.check_setting_economic",
+        "resumes": 0,
+        "returns": 4,
+        "segments": 4,
+        "starts": 4,
+        "thread_cpu_ns": 7839067,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 7841126,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.verify",
+        "resumes": 0,
+        "returns": 2,
+        "segments": 2,
+        "starts": 2,
+        "thread_cpu_ns": 85451880,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 102491752,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.advance",
+        "resumes": 0,
+        "returns": 2,
+        "segments": 2,
+        "starts": 2,
+        "thread_cpu_ns": 2677133,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 2682365,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 1,
+        "phase": "source.finish_dispatch",
+        "resumes": 0,
+        "returns": 0,
+        "segments": 0,
+        "starts": 1,
+        "thread_cpu_ns": 0,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 0,
+        "yields": 0
+      }
+    ],
+    "scope": "ACTIVE_SEGMENTS_ONLY_NESTED_INCLUSIVE_NONADDITIVE",
+    "status": "OBSERVING_LOCAL_SEGMENTS",
+    "threads": [
+      {
+        "native_id": 15978,
+        "sequence": 1
+      },
+      {
+        "native_id": 15985,
+        "sequence": 2
+      }
+    ],
+    "unreached_or_uncaptured": [],
+    "window_perf_ns": [
+      386263284562819,
+      386269010857946
+    ]
+  },
+  "native_proc_coverage": "START_END_ONLY_NO_PEAK_OR_ATTRIBUTION",
+  "native_proc_sample_count": 2,
+  "native_proc_start_end": [
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 589081605,
+        "iowait": 412929,
+        "irq": 0,
+        "nice": 4360868,
+        "softirq": 1933989,
+        "steal": 0,
+        "system": 1870398,
+        "user": 20267986
+      },
+      "label": "FIXTURE_START",
+      "load_1_5_15": [
+        10.02,
+        9.68,
+        8.15
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13294576,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 386204852700578,
+      "runnable_tasks": 4,
+      "sample_wall_ns": 556408,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 387
+    },
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 589159718,
+        "iowait": 413292,
+        "irq": 0,
+        "nice": 4366894,
+        "softirq": 1934860,
+        "steal": 0,
+        "system": 1871230,
+        "user": 20284437
+      },
+      "label": "FIXTURE_END",
+      "load_1_5_15": [
+        10.79,
+        10.02,
+        8.37
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13242696,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 386269010976198,
+      "runnable_tasks": 2,
+      "sample_wall_ns": 533863,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 386
+    }
+  ],
+  "observer_error_types": [],
+  "overhead": "NOT_ISOLATED",
+  "row_cap": 12,
+  "row_drops": 0,
+  "rows": [
+    {
+      "code": null,
+      "has_result": true,
+      "kind": "system_report_before_finish",
+      "purpose": "SETTING_LEVERAGE",
+      "status": "RECORDED",
+      "venue_guard_code": null,
+      "venue_not_ready": null,
+      "venue_outcome_class": "ACCEPTED",
+      "venue_refusal_kind": null,
+      "venue_snapshot_status": null
+    },
+    {
+      "callers": [
+        [
+          "test_native_paper_fill_protection.py",
+          567,
+          "<lambda>"
+        ],
+        [
+          "test_native_paper_fill_protection.py",
+          319,
+          "observe"
+        ],
+        [
+          "test_native_paper_fill_protection.py",
+          567,
+          "economic"
+        ],
+        [
+          "test_native_paper_fill_protection.py",
+          605,
+          "economic_call"
+        ],
+        [
+          "paper_financial_source.py",
+          4183,
+          "_prepare_economic_commit"
+        ],
+        [
+          "paper_financial_source.py",
+          4919,
+          "prepare_commit"
+        ],
+        [
+          "paper.py",
+          3902,
+          "commit"
+        ],
+        [
+          "venue.py",
+          667,
+          "_persist"
+        ],
+        [
+          "venue.py",
+          1013,
+          "_write"
+        ],
+        [
+          "venue.py",
+          1124,
+          "submit_algo"
+        ],
+        [
+          "dispatch.py",
+          241,
+          "_write"
+        ],
+        [
+          "paper_protection_source.py",
+          550,
+          "dispatch_economic"
+        ],
+        [
+          "paper_financial_source.py",
+          4006,
+          "_run_economic"
+        ],
+        [
+          "events.py",
+          94,
+          "_run"
+        ]
+      ],
+      "kind": "first_economic_caller_context",
+      "purpose": null,
+      "stage_present": false
+    },
+    {
+      "caller_cancelling": 0,
+      "caller_done": false,
+      "deadline_delta_ns": -56788671,
+      "kind": "first_economic_after_failure",
+      "original_clock_read_mono_ns": 386267192933799,
+      "original_deadline_ns": 386267136350753,
+      "original_failed_operand": "deadline_expired",
+      "original_guard_operands": {
+        "caller_cancelling": 0,
+        "caller_done": false,
+        "deadline_expired": true,
+        "phase_revoked": false,
+        "phase_task_mismatch": false,
+        "venue_unlocked": null
+      },
+      "phase_revoked": false,
+      "phase_task_matches": true,
+      "sampling": "EXACT_ORIGINAL_SHORT_CIRCUIT_EVALUATIONS",
+      "sampling_atomic": false,
+      "status": "COMPLETE_POST_FAILURE_SAMPLE",
+      "venue_locked": true
+    },
+    {
+      "exception_type": "NativePaperFinancialUnavailableError",
+      "frames": [
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "write_call",
+          "line": 612
+        },
+        {
+          "file": "dispatch.py",
+          "function": "_write",
+          "line": 241
+        },
+        {
+          "file": "venue.py",
+          "function": "submit_algo",
+          "line": 1120
+        },
+        {
+          "file": "paper_financial_source.py",
+          "function": "submit_protection",
+          "line": 2608
+        },
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "captured_submit",
+          "line": 654
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "submit_protection",
+          "line": 770
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_observe_protection_operation",
+          "line": 657
+        },
+        {
+          "file": "paper_financial_source.py",
+          "function": "_run_economic",
+          "line": 4006
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "dispatch_economic",
+          "line": 550
+        },
+        {
+          "file": "dispatch.py",
+          "function": "_write",
+          "line": 241
+        },
+        {
+          "file": "venue.py",
+          "function": "submit_algo",
+          "line": 1124
+        },
+        {
+          "file": "venue.py",
+          "function": "_write",
+          "line": 1013
+        },
+        {
+          "file": "venue.py",
+          "function": "_persist",
+          "line": 667
+        },
+        {
+          "file": "paper.py",
+          "function": "commit",
+          "line": 3902
+        },
+        {
+          "file": "paper_financial_source.py",
+          "function": "prepare_commit",
+          "line": 4919
+        },
+        {
+          "file": "paper_financial_source.py",
+          "function": "_prepare_economic_commit",
+          "line": 4183
+        },
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "economic_call",
+          "line": 605
+        },
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "economic",
+          "line": 563
+        },
+        {
+          "file": "paper_financial_source.py",
+          "function": "_economic_operation_current",
+          "line": 6514
+        }
+      ],
+      "kind": "original_failed_call",
+      "phase": "dispatch.write"
+    },
+    {
+      "code": null,
+      "has_result": true,
+      "kind": "system_report_before_finish",
+      "purpose": "PROTECT_STOP",
+      "status": "RECORDED",
+      "venue_guard_code": null,
+      "venue_not_ready": null,
+      "venue_outcome_class": "INDETERMINATE",
+      "venue_refusal_kind": null,
+      "venue_snapshot_status": null
+    },
+    {
+      "exception_type": "InvalidCommit",
+      "frames": [
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "finish_call",
+          "line": 619
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "finish_dispatch",
+          "line": 1164
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_stage_current",
+          "line": 261
+        }
+      ],
+      "kind": "original_failed_call",
+      "phase": "source.finish_dispatch"
+    }
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

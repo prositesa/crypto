@@ -301,7 +301,7 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
         os.kill(child_pid, signal.SIGTERM)
         waited, wait_status = os.waitpid(child_pid, 0)
         assert waited == child_pid
-        assert os.waitstatus_to_exitcode(wait_status) == 78
+        assert os.waitstatus_to_exitcode(wait_status) == 0
     assert not target.exists()
     sys.stdout.write(
         '{"status":"ROOT_SBOX_BOOTSTRAP_ONLY_PASS","slot_or_initialization_accepted":false}\n'

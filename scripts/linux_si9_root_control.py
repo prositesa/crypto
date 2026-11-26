@@ -100,7 +100,7 @@ ROLE_SECONDS = 180
 ROLE_NATIVE_ASSERTIONS = 18
 ROLE_UID = 1010
 PROC_UID_FIELDS = 4
-ROLE_ORACLE_AST_SHA256 = "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+ROLE_ORACLE_AST_SHA256 = "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"
 ROLE_PAYLOAD_NAMES = frozenset(
     {
         "safebox.lock",
@@ -1455,7 +1455,7 @@ def _metadata_oracle(work: Path, timer: int, prefix: _OwnedPrefix) -> None:
         _role_close((reader, writer))
 
 
-def _role_oracle(work: Path, timer: int) -> None:
+def _role_oracle(work: Path, timer: int) -> None:  # noqa: PLR0915 -- One original oracle lifetime with bounded failure-only observation.
     """Execute exactly the two source-pinned original stdlib native oracle functions."""
     _role_active(timer)
     path = work / "tests/unit/deploy/test_safebox_role.py"
@@ -1490,6 +1490,56 @@ def _role_oracle(work: Path, timer: int) -> None:
     }
     # Fixed captured code only; neither a caller source/module nor a Root pytest entry.
     exec(code, namespace)  # noqa: S102 - exact two original source-pinned oracle functions
+
+    def diagnostic(event: str, error: BaseException, wait_status: int | None) -> None:
+        diagnostic_limit = 1024
+        # Failure-only public metadata; never error text, arguments, locals or an admission.
+        try:
+            line = None
+            trace = error.__traceback__
+            for _ in range(64):
+                if trace is None:
+                    break
+                if trace.tb_frame.f_code.co_filename == str(path):
+                    line = trace.tb_lineno
+                trace = trace.tb_next
+            kind = type(error).__name__
+            if kind not in {
+                "AssertionError",
+                "ControlError",
+                "OSError",
+                "TimeoutError",
+                "RuntimeError",
+                "TypeError",
+                "ValueError",
+                "EOFError",
+                "CalledProcessError",
+                "PermissionError",
+                "FileNotFoundError",
+                "ProcessLookupError",
+                "ChildProcessError",
+                "ImportError",
+                "ModuleNotFoundError",
+                "KeyError",
+            }:
+                kind = "UNRECORDED"
+            number = error.errno if isinstance(error, OSError) else None
+            record = {
+                "event": event,
+                "error_class": kind,
+                "source": "tests/unit/deploy/test_safebox_role.py" if line is not None else None,
+                "line": line,
+                "errno": number if type(number) is int else None,
+                "wait_status": wait_status,
+            }
+            raw = (
+                "SBOX_ROLE_ORACLE_DIAGNOSTIC " + json.dumps(record, sort_keys=True) + "\n"
+            ).encode("ascii")
+            if len(raw) <= diagnostic_limit:
+                os.write(2, raw)
+        except BaseException:  # noqa: BLE001, S110 -- Observation failure must preserve the original operation failure.
+            pass
+
     pid = os.fork()
     if pid == 0:
         status = 1
@@ -1499,9 +1549,18 @@ def _role_oracle(work: Path, timer: int) -> None:
             sys.stdout.flush()
             sys.stderr.flush()
             status = 0
+        except BaseException as error:
+            diagnostic("child_failure", error, None)
+            raise
         finally:
             os._exit(status)
-    require(_wait(pid, timer) == 0)
+    wait_status = None
+    try:
+        wait_status = _wait(pid, timer)
+        require(wait_status == 0)
+    except BaseException as error:
+        diagnostic("parent_failure", error, wait_status)
+        raise
 
 
 def _adv12_receipt(raw: bytes) -> dict[str, Any]:

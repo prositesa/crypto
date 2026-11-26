@@ -2382,3 +2382,7 @@ The user objected to repeating and increasing checks and asked for progress to f
 ## 2026-11-26 — USER-STOP-P6-20261126
 
 The user instructed: «احفظ شغلك ووقف لاني طالع الدوام وباخذ اللابتوب». Stop P6 continuation and save the current work. Original gate-read session57888 had already terminated (host1/receipt3, source c621 clean/held); archive d1e345b039865def975cb2644952da4713669ebddd943f9ece8fab60092f8bdc verified16 CRC/allbytes. Namespace feb733/dev19/ino23074849 remains HELD after original cleanup UNCONFIRMED, frozen source retained. No new target/native/read/cleanup/disposition or unchanged retry. Resume only when the user requests it, at exact original App-marker facts and owned custody; whole phase stays OPEN.
+
+## 2026-11-26 — PLANS-TOP-DOWN-CLAUDE-20261126
+
+User asked whether Claude could work the phases from the top down (20, 19, 18, 17 ...) while Codex works up from 5 and 6. Claude answered that writing CODE for 17-20 now would be rebuilt when 5-16 change (they wrap every lower phase, and 19 overlaps Codex's current Phase 5 restart/recovery files), and proposed instead: revise the PLANS from 20 downward under SIMPLIFY-ALL-PHASES-BASELINE-20261124, code only independent pieces later. User: «ابدأ بالخطط». Claude 85437152 now revises the phase plans from 20 downward (first .cache/p17-design/PLAN.md, phases 20-17). Each revision is a PROPOSAL (keep / remove / simplify per plan item) that goes to the user for per-item approval before the plan changes; no product code, no change to Codex's Phase 5-8 ownership or the phase order of code.

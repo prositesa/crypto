@@ -17,7 +17,7 @@ claiming that changed whole files or runtime compositions were retested.
 
 | Scoped finding | Useful current delivery and actual control | Remaining phase acceptance |
 |---|---|---|
-| OMB-P6-01/02: Claude quota/errors | Our pinned2.1.292 already prioritizes a valid answer over structured failure. Upstream newer fields/texts are not evidence for our pin. Added `tests/unit/brain/test_claude_quota_precedence.py` supplies the previously absent rejected-quota plus valid-success case and paired failed-call control, through the real parser/classifier. Existing throttle/auth/reset controls remain. | New vendor wording/weekly/credits semantics are never guessed; uncaptured semantics retain their provenance debt and await the authorized account session if required. No quota evasion or paid fallback is added. |
+| OMB-P6-01/02: Claude quota/errors | Our pinned2.1.292 already prioritizes a valid answer over structured failure. Upstream newer fields/texts are not evidence for our pin. Added `tests/unit/brain/test_claude_quota_precedence.py` supplies the previously absent rejected-quota plus valid-success case through the real parser/classifier; its failed-call counterpart is main's existing `test_cli_parsers.py::test_a_rejected_rate_limit_is_a_quota_until_its_reset`. Existing throttle/auth/reset controls remain. | New vendor wording/weekly/credits semantics are never guessed; uncaptured semantics retain their provenance debt and await the authorized account session if required. No quota evasion or paid fallback is added. |
 | OMB-P6-09: no-tools | Existing `test_without_the_init_event_a_claude_answer_does_not_count` and captured-lockdown `test_m23_the_captured_lockdown_init_stops_the_drain_at_its_line` cover useful comparison boundaries. A final clean response does not prove that no tool ran. | Actual UID/IMAGE/runner/no-tools chain must pass the Phase6/7 native path. |
 | OMB-P6-10: lifecycle | Existing execution controls cover cancellation waiting for helper cleanup, cleanup failure withholding output and EOF being insufficient for a terminal receipt. A warm upstream session supplies no replacement ownership authority. | Current installed-root/default composition and native child ownership stay required. |
 | OMB-P6-12: egress | The completed pinned comparison identifies DNS rebinding/all-address/private-route cases; the upstream generic-public-target policy cannot prove our approved-host/HTTPS/Binance-denial/all-process routing requirements. Preserve the existing narrower policy; no external proxy is adopted. | Actual native outbound enforcement remains with the original security/runner owners and B12. |
@@ -29,7 +29,9 @@ Claude S01 init/answer shape. It is not a new provider capture. Its two cases pa
 Linux x86B on exact `d307a65f38d85e8ba7d52ebb0664043155fd1863`, label
 `P7-QUOTA-PRECEDENCE-B2-20261124`,0.43s pytest, no failures/skips/deselections,
 receipt `PROVEN_CLEAN_AND_UNCHANGED`. The selected A subset was empty. The qualifier
-byte-verified the archive and removed its owned frozen worktree.
+byte-verified the archive and removed its owned frozen worktree. The audit of
+2026-11-27 (P7-11) dropped the failed-call parameter, which repeated main's
+rejected-rate-limit test; the kept successful case is the one the mutant below kills.
 
 Receipt: `.cache/integration/receipts/P7-QUOTA-PRECEDENCE-B2-20261124.json`.
 Archive: `.cache/integration/run-logs/P7-QUOTA-PRECEDENCE-B2-20261124.zip`, SHA256

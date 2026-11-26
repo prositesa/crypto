@@ -998,47 +998,6 @@ async def poll_depth(stop: asyncio.Event) -> None:
             await wait_until(stop, began + 300.0)
 
 
-IP_WATCH_EVERY_S = 300.0
-
-
-async def watch_public_ip(stop: asyncio.Event) -> None:
-    """How often the home public IP changes (the user's ISP gives no static IP; 2026-10-16). Every
-    5 minutes
-    it reads Cloudflare's trace page and writes a row ONLY when the address changes, keeping a
-    short hash of
-    it, never the address itself (ipwatch/<day>.jsonl: rt and h)."""
-    files = DayFiles(ROOT / "ipwatch")
-    last = ""
-    while not stop.is_set():
-        began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
-        try:
-
-            def read() -> str:
-                req = urllib.request.Request(
-                    "https://1.1.1.1/cdn-cgi/trace", headers={"User-Agent": USER_AGENT}
-                )
-                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:  # noqa: S310 - fixed https host
-                    text = r.read().decode("ascii", "replace")
-                return next(
-                    (line[3:].strip() for line in text.splitlines() if line.startswith("ip=")), ""
-                )
-
-            ip = await asyncio.to_thread(read)
-            if ip:
-                digest = hashlib.sha256(ip.encode()).hexdigest()[:12]
-                if digest != last:
-                    received = now_ms()
-                    files.write(
-                        json.dumps({"rt": received, "h": digest}, separators=(",", ":")), received
-                    )
-                    if last:
-                        log.info("public IP changed (hash %s)", digest)
-                    last = digest
-        except (OSError, ValueError) as exc:
-            log.warning("ip watch: %s: %s", type(exc).__name__, exc)
-        await wait_until(stop, began + IP_WATCH_EVERY_S)
-
-
 # Kraken Derivatives (RC-KR3 of .cache/kr-design/PLAN.md 6.4, 2026-10-16); keyless, home line.
 KRAKEN_WS = "wss://futures.kraken.com/ws/v1"
 KRAKEN_API = "https://futures.kraken.com/derivatives/api/v3"
@@ -1670,7 +1629,6 @@ async def main() -> None:
     tasks.append(asyncio.create_task(poll_statistics(stop)))
     tasks.append(asyncio.create_task(poll_books(stop)))
     tasks.append(asyncio.create_task(poll_depth(stop)))
-    tasks.append(asyncio.create_task(watch_public_ip(stop)))
     kraken_rest = KrakenRest()
     kraken = KrakenTrades()
     tasks.append(asyncio.create_task(poll_kraken_instruments(stop, kraken_rest, kraken)))

@@ -292,6 +292,8 @@ def _negative(uid: int) -> None:
 
 
 def _serve() -> None:  # noqa: PLR0915 -- One actual key/IO/journal owner, no granted health flags.
+    import shutil  # noqa: PLC0415 -- Only the actual UID1010 fixture retires its own temporary vault.
+
     from tests.safebox.gate.loopback import HttpsFake, Seen, json_answer, make_certs  # noqa: PLC0415
     from trader_safebox import sbx  # noqa: PLC0415
     from trader_safebox.gate.clock import ExchangeClocks  # noqa: PLC0415
@@ -465,6 +467,14 @@ def _serve() -> None:  # noqa: PLR0915 -- One actual key/IO/journal owner, no gr
     for path in STATE.rglob("*"):
         if path.is_file():
             _absent(path.read_bytes())
+    # FileVault's durable backup aliases are legitimate hard links. Retire only
+    # this fresh fixture vault, after every original IO/key/canary check, while
+    # still inside Role180; Root's generic nlink==1/2s retirement stays unchanged.
+    state_fd = os.open(STATE, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        shutil.rmtree("vault", dir_fd=state_fd)
+    finally:
+        os.close(state_fd)
     _emit(
         {
             "mode": "complete-keyed",

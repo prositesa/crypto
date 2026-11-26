@@ -142,10 +142,14 @@ def initial_binding(
 
 
 def cover_bytes(cover: Cover) -> bytes:
-    """Canonically encode every field of the original owned Cover DATA."""
+    """Encode every original cover field and require the exact typed round trip."""
     if type(cover) is not protection_cover_type():
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_COVER_KIND_REQUIRED")
-    return canonical_bytes(loads_strict(_COVER.dump_json(cover)))
+    raw = canonical_bytes(loads_strict(_COVER.dump_json(cover)))
+    copied = _COVER.validate_json(raw, strict=True)
+    if canonical_bytes(loads_strict(_COVER.dump_json(copied))) != raw:
+        raise InvalidCommit("PAPER_PROTECTION_COMPLETE_COVER_CODEC_REQUIRED")
+    return raw
 
 
 def decode_cover(

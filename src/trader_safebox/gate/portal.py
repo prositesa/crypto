@@ -147,7 +147,8 @@ def sign_leaf(
 ) -> Leaf:
     """The server leaf of an already proven public key: CN, SAN IP and ``leaf_extensions``.
 
-    notBefore is now (whole seconds) - 5 min, 365 days, signed by ``ca``.
+    notBefore is now (whole seconds) - 5 min, 365 days, a positive 127-bit random serial (the
+    portal and sbweb leaves alike), signed by ``ca``.
     """
     from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
     from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)

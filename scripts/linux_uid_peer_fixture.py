@@ -29,6 +29,7 @@ import signal
 import socket
 import stat
 import struct
+import sys
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,6 +40,20 @@ if TYPE_CHECKING:
 
 CONTROL_DIR = Path("/scratch/si5-uid-fixture")
 CONTROL_PATH = CONTROL_DIR / "control.sock"
+# One closed E18 socket/DAC case; no caller-selected role, path or program.
+E18_DIRECTORY = CONTROL_DIR.with_name("si5-e18-tool-fixture")
+E18_CASE = "e18-native-tool-peer"
+E18_CORE_UID = 1001
+_E18_WORK = Path("/work")
+_E18_PYTHON = Path("/opt/venv/bin/python")
+_E18_CHILD_BOOTSTRAP = """import os, runpy, socket, sys
+from pathlib import Path
+work = Path(sys.argv[1])
+sys.path[:0] = [str(work / "src"), str(work)]
+control = socket.socket(fileno=int(sys.argv[2]))
+case = runpy.run_path(str(work / "tests/integration/service/test_socket_linux.py"))
+case["_run_e18_core_endpoints"](control, int(sys.argv[3]), Path("/scratch/si5-e18-tool-fixture"))
+"""
 UIDS = frozenset(
     {
         0,
@@ -497,23 +512,300 @@ def _stop(_signum: int, _frame: object) -> None:
     raise _StopBrokerError
 
 
-def _reap(children: dict[int, socket.socket]) -> None:
+@dataclass(frozen=True, slots=True)
+class _E18Namespace:
+    scratch: int
+    base: int
+    core: int
+    tool: int
+    identities: tuple[tuple[int, ...], ...]
+
+
+def _e18_namespace() -> _E18Namespace:
+    """Root creates exactly this fresh namespace; every owned parent stays open."""
+    opened: list[int] = []
+    created: list[str] = []
+    base_created = False
+    scratch = os.open(
+        E18_DIRECTORY.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    )
+    opened.append(scratch)
+    try:
+        info = os.fstat(scratch)
+        _require(
+            info.st_uid == 0
+            and stat.S_ISDIR(info.st_mode)
+            and not stat.S_IMODE(info.st_mode) & 0o022
+        )
+        os.mkdir(E18_DIRECTORY.name, 0o711, dir_fd=scratch)
+        base_created = True
+        base = os.open(
+            E18_DIRECTORY.name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=scratch,
+        )
+        opened.append(base)
+        os.fchmod(base, 0o711)
+        for name, gid, mode in (("core", 1004, 0o750), ("tool", 1001, 0o711)):
+            os.mkdir(name, 0o700, dir_fd=base)
+            created.append(name)
+            fd = os.open(
+                name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=base
+            )
+            opened.append(fd)
+            os.fchown(fd, 1001, gid)
+            os.fchmod(fd, mode)
+        return _E18Namespace(
+            scratch,
+            base,
+            opened[2],
+            opened[3],
+            tuple(_filesystem_identity(os.fstat(fd)) for fd in opened),
+        )
+    except BaseException:
+        # No child exists yet. Only names just created in this new Root-owned base are removed.
+        for name in reversed(created):
+            os.rmdir(name, dir_fd=opened[1])
+        if base_created:
+            os.rmdir(E18_DIRECTORY.name, dir_fd=scratch)
+        raise
+    finally:
+        if sys.exc_info()[0] is not None:
+            for fd in reversed(opened):
+                os.close(fd)
+
+
+def _e18_cleanup(namespace: _E18Namespace) -> None:
+    """Only after child waitpid: verify held parents, remove own endpoints and directories."""
+    fds = (namespace.scratch, namespace.base, namespace.core, namespace.tool)
+    try:
+        _require(tuple(_filesystem_identity(os.fstat(fd)) for fd in fds) == namespace.identities)
+        _require(_filesystem_identity(E18_DIRECTORY.parent.lstat()) == namespace.identities[0])
+        _require(
+            _filesystem_identity(
+                os.stat(E18_DIRECTORY.name, dir_fd=namespace.scratch, follow_symlinks=False)
+            )
+            == namespace.identities[1]
+        )
+        for name, fd, expected, gid, mode in (
+            ("core", namespace.core, namespace.identities[2], 1004, 0o660),
+            ("tool", namespace.tool, namespace.identities[3], 1001, 0o666),
+        ):
+            _require(
+                _filesystem_identity(os.stat(name, dir_fd=namespace.base, follow_symlinks=False))
+                == expected
+            )
+            try:
+                endpoint = os.stat(name + ".sock", dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass  # The actual Server normally removes its own captured socket inode.
+            else:
+                _require(
+                    stat.S_ISSOCK(endpoint.st_mode)
+                    and endpoint.st_uid == E18_CORE_UID
+                    and endpoint.st_gid == gid
+                    and stat.S_IMODE(endpoint.st_mode) == mode
+                )
+                held = os.open(name + ".sock", os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
+                try:
+                    _require(_filesystem_identity(os.fstat(held)) == _filesystem_identity(endpoint))
+                    os.unlink(name + ".sock", dir_fd=fd)
+                finally:
+                    os.close(held)
+            os.rmdir(name, dir_fd=namespace.base)  # Unknown extra entries refuse; never recurse.
+        os.rmdir(E18_DIRECTORY.name, dir_fd=namespace.scratch)
+    finally:
+        for fd in reversed(fds):
+            os.close(fd)
+
+
+class E18Endpoints:
+    """The fixed case's control channel, not an arbitrary Root execution facility."""
+
+    def __init__(self, stream: socket.socket) -> None:
+        self.stream = stream
+        self.pid: int | None = None
+
+    def ready(self) -> int:
+        value = _receive(self.stream)
+        _require(
+            set(value) == {"case", "pid", "ready", "root_health"}
+            and value["case"] == E18_CASE
+            and value["ready"] is True
+            and value["root_health"] is True
+        )
+        self.pid = _integer(value["pid"], 2**31 - 1)
+        _require(self.pid > 0)
+        return self.pid
+
+    def close(self) -> dict[str, object] | None:
+        try:
+            self.stream.shutdown(socket.SHUT_WR)
+            if self.pid is None:
+                return None
+            observed = _receive(self.stream)
+            _require(observed.get("case") == E18_CASE and observed.get("closed") is True)
+            _require(_receive(self.stream) == {"pid": self.pid, "exit": 0, "cleaned": True})
+            return observed
+        finally:
+            self.stream.close()
+
+
+def start_e18_endpoints() -> E18Endpoints:
+    """Exactly one literal request; public callers supply no UID, path, command or timing."""
+    directory, endpoint = CONTROL_DIR.lstat(), CONTROL_PATH.lstat()
+    _require(
+        stat.S_ISDIR(directory.st_mode)
+        and not CONTROL_DIR.is_symlink()
+        and (directory.st_uid, directory.st_gid, stat.S_IMODE(directory.st_mode))
+        == (0, 1000, 0o710)
+    )
+    _require(
+        stat.S_ISSOCK(endpoint.st_mode)
+        and not CONTROL_PATH.is_symlink()
+        and endpoint.st_nlink == 1
+        and (endpoint.st_uid, endpoint.st_gid, stat.S_IMODE(endpoint.st_mode))
+        == (1000, 1000, 0o600)
+    )
+    stream = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    stream.settimeout(MAX_CHILD_SECONDS)
+    try:
+        stream.connect(str(CONTROL_PATH))
+        pid, uid, gid = _credentials(stream)
+        _require(pid > 0 and uid == gid == 0)
+        _send(stream, {"case": E18_CASE})
+    except BaseException:
+        stream.close()
+        raise
+    return E18Endpoints(stream)
+
+
+def _e18_child(control: socket.socket, ready: int) -> None:
+    code = 31
+    try:
+        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
+            signal.signal(signum, signal.SIG_DFL)
+        signal.alarm(MAX_CHILD_SECONDS)  # Existing broker lifetime; same owned run process group.
+        for entry in Path("/proc/self/fd").iterdir():
+            fd = int(entry.name)
+            if fd > STDIO_MAX_FD and fd not in {control.fileno(), ready}:
+                with suppress(OSError):
+                    os.close(fd)
+        os.setgroups([1004])
+        os.setresgid(1001, 1001, 1001)
+        os.setresuid(1001, 1001, 1001)
+        _require(
+            os.getresuid() == os.getresgid() == (1001, 1001, 1001) and os.getgroups() == [1004]
+        )
+        # Both work roots derive from the already validated ordinary gate command.
+        # Product/test imports occur only after the permanent actual Core privilege drop.
+        # Native FD API is positional-only; retain exactly these two owned exec FDs.
+        os.set_inheritable(control.fileno(), True)  # noqa: FBT003
+        # Native FD API is positional-only; retain exactly these two owned exec FDs.
+        os.set_inheritable(ready, True)  # noqa: FBT003
+        os.execve(  # noqa: S606 -- Fixed case bootstrap, using the already validated inner Python.
+            _E18_PYTHON,
+            [
+                str(_E18_PYTHON),
+                "-I",
+                "-c",
+                _E18_CHILD_BOOTSTRAP,
+                str(_E18_WORK),
+                str(control.fileno()),
+                str(ready),
+            ],
+            dict(os.environ),
+        )
+    finally:
+        os._exit(code)
+
+
+def _start_e18_child(
+    stream: socket.socket, children: dict[int, socket.socket], namespaces: dict[int, _E18Namespace]
+) -> None:
+    namespace = _e18_namespace()
+    read_fd = write_fd = -1
+    child: int | None = None
+    try:
+        read_fd, write_fd = os.pipe()
+        stopped = {signal.SIGTERM, signal.SIGINT, signal.SIGALRM}
+        previous = signal.pthread_sigmask(signal.SIG_BLOCK, stopped)
+        try:
+            child = os.fork()
+            if child == 0:
+                for signum in stopped:
+                    signal.signal(signum, signal.SIG_DFL)
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+                os.close(read_fd)
+                _e18_child(stream, write_fd)
+            # Stop handlers cannot interrupt the fork-to-registration ownership interval.
+            children[child] = stream
+            namespaces[child] = namespace
+        finally:
+            if child != 0:
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+        os.close(write_fd)
+        write_fd = -1
+        _require(
+            select.select([read_fd], [], [], MAX_CHILD_SECONDS)[0] and os.read(read_fd, 1) == b"R"
+        )
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
+            peer.settimeout(_CONTROL_TIMEOUT_S)
+            peer.connect(str(E18_DIRECTORY / "core/core.sock"))
+            _require(_credentials(peer) == (child, 1001, 1001))
+            _send(peer, {"v": 1, "verb": "health", "request_id": "e18-root-health"})
+            reply = _receive(peer)
+            _require(reply.get("verb") == "health" and reply.get("request_id") == "e18-root-health")
+        _send(stream, {"case": E18_CASE, "pid": child, "ready": True, "root_health": True})
+    except BaseException:
+        if child is None:
+            _e18_cleanup(namespace)
+        else:
+            with suppress(ProcessLookupError):
+                os.kill(
+                    child, signal.SIGTERM
+                )  # Registered first; existing broker reaps and cleans.
+        raise
+    finally:
+        if read_fd >= 0:
+            os.close(read_fd)
+        if write_fd >= 0:
+            os.close(write_fd)
+
+
+def _reap(children: dict[int, socket.socket], namespaces: dict[int, _E18Namespace]) -> None:
     for pid, stream in list(children.items()):
         finished, status = os.waitpid(pid, os.WNOHANG)
         if finished:
+            namespace = namespaces.pop(pid, None)
+            clean = True
+            if namespace is not None:
+                try:
+                    _e18_cleanup(namespace)
+                except (OSError, ValueError):
+                    clean = False
+            result: dict[str, object] = {"pid": pid, "exit": os.waitstatus_to_exitcode(status)}
+            if namespace is not None:
+                result["cleaned"] = clean
             with suppress(OSError):
-                _send(stream, {"pid": pid, "exit": os.waitstatus_to_exitcode(status)})
+                _send(stream, result)
             stream.close()
             del children[pid]
 
 
-def _start_child(stream: socket.socket, children: dict[int, socket.socket]) -> None:
+def _start_child(
+    stream: socket.socket, children: dict[int, socket.socket], namespaces: dict[int, _E18Namespace]
+) -> None:
     filesystem: _FilesystemTarget | None = None
     try:
         pid, uid, gid = _credentials(stream)
         _require(pid > 0 and uid == TEST_UID and gid == TEST_UID)
         _require(len(children) < MAX_CHILDREN)
-        plan = validate_plan(_receive(stream))
+        document = _receive(stream)
+        if document == {"case": E18_CASE}:
+            _start_e18_child(stream, children, namespaces)
+            return
+        plan = validate_plan(document)
         if _FILESYSTEM_TARGET.fullmatch(plan.address) is not None:
             filesystem = _open_filesystem_target(plan.address, pid)
     except (OSError, ValueError):
@@ -576,6 +868,7 @@ def serve(parent_pid: int, lifetime: int, ready_fd: int) -> None:
     """Fixed root-only broker; its path is in a fresh private scratch volume."""
     _require(os.geteuid() == 0 and MIN_BROKER_SECONDS <= lifetime <= MAX_BROKER_SECONDS)
     children: dict[int, socket.socket] = {}
+    namespaces: dict[int, _E18Namespace] = {}
     ready_open = True
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
         signal.signal(signum, _stop)
@@ -586,13 +879,13 @@ def serve(parent_pid: int, lifetime: int, ready_fd: int) -> None:
             os.close(ready_fd)
             ready_open = False
             while os.getppid() == parent_pid:
-                _reap(children)
+                _reap(children, namespaces)
                 try:
                     stream, _ = server.accept()
                 except TimeoutError:
                     continue
                 stream.settimeout(_CONTROL_TIMEOUT_S)
-                _start_child(stream, children)
+                _start_child(stream, children, namespaces)
     except _StopBrokerError:
         pass
     finally:
@@ -601,9 +894,18 @@ def serve(parent_pid: int, lifetime: int, ready_fd: int) -> None:
         for pid in children:
             with suppress(ProcessLookupError):
                 os.kill(pid, signal.SIGTERM)
+        cleanup_failure: OSError | ValueError | None = None
         for pid, stream in children.items():
             os.waitpid(pid, 0)
+            namespace = namespaces.pop(pid, None)
+            if namespace is not None:
+                try:
+                    _e18_cleanup(namespace)
+                except (OSError, ValueError) as error:
+                    cleanup_failure = cleanup_failure or error
             stream.close()
+        if cleanup_failure is not None:
+            raise cleanup_failure
 
 
 def _docker_command(command: Sequence[str]) -> bool:
@@ -635,7 +937,11 @@ def validate_command(command: Sequence[str]) -> None:
 
 
 def bootstrap(command: Sequence[str], lifetime: int) -> None:
+    # Bind only validated ordinary gate context before the existing Root broker forks.
+    global _E18_WORK, _E18_PYTHON  # noqa: PLW0603
     validate_command(command)
+    _E18_WORK = Path("/work") if _docker_command(command) else Path(command[2]).parent.parent
+    _E18_PYTHON = Path(command[0])
     _require(os.geteuid() == 0 and MIN_BROKER_SECONDS <= lifetime <= MAX_BROKER_SECONDS)
     read_fd, write_fd = os.pipe()
     parent_pid = os.getpid()

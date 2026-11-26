@@ -463,6 +463,7 @@ ROUTER_SCRATCH: Final = "/scratch"
 ROUTER_PRIVATE: Final = "/data/s"
 ROUTER_PRIVATE_MODE: Final = 0o755
 ROUTER_CONTROL: Final = "si5-uid-fixture"
+ROUTER_E18_CONTROL: Final = "si5-e18-tool-fixture"
 # The product data: a target where any of these exists is the product container and is refused.
 ROUTER_PROTECTED: Final = (
     "/data/tape", "/data/archive", "/data/recorder", "/data/ollama", "/data/selftest",
@@ -2860,7 +2861,7 @@ def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[st
         return []
     try:
         remove_stale_run(runs, lock.stale, run)
-        left = (private, scratch / ROUTER_CONTROL)
+        left = (private, scratch / ROUTER_CONTROL, scratch / ROUTER_E18_CONTROL)
         return [str(path) for path in left if _remove_entry(path)]
     finally:
         lock.release()
@@ -3097,6 +3098,11 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         if remove_stale_control(side.scratch):
             print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
                   flush=True)  # fmt: skip
+        if _remove_entry(side.scratch / ROUTER_E18_CONTROL):
+            print(
+                f"removed {side.scratch / ROUTER_E18_CONTROL}, which an E18 UID fixture left",
+                flush=True,
+            )
         prepare_private(side.private, loaded[0], side.tester)
         give_pack(base / ROUTER_PACK, side.tester)
         side.drop(side.tester)

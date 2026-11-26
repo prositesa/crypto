@@ -2511,3 +2511,7 @@ Record the per-phase checklist, all blockers and linked evidence in the existing
 ## AMENDMENT RULES-REVIEW-20261120 - the user's seven chosen rule-review items
 
 Authority: docs/spec/readme-answers.md decision RULES-REVIEW-20261120 (user 2026-11-20). #44 (SIMPLIFIED): the manual Trade page per product starts with Limit, Market, Stop, TP/SL and Close as single orders; the options structure builder and every other order option come later. Marked in place in section 8 (core portal) and FV27. The symbol lock, Q-FV-15 and C-FV15 are unchanged.
+
+### ADDENDUM FUTURES-ONLY-BUILD-20261127 (user 2026-11-27)
+
+Q-FV-29 changes from A to B: before GO LIVE only USDT- and USDC-margined perpetual futures on Binance, Bybit, OKX and Kraken are built and traded; spot, margin, options, dated futures and coin-margined contracts are NOT built now, already-built code for them that the bot does not use is deleted as dead code with its tests (one writer per file), and each returns only as a feature the user decides later. Every item of this plan that builds, tests or enables spot, margin, options, dated futures or coin-margined products is void; their already-built code is deleted as dead code with its tests under one writer per file.

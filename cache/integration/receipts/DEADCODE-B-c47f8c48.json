@@ -1,0 +1,105 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DEADCODE-B-c47f8c48",
+ "label": "DEADCODE-B-c47f8c48",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DEADCODE-B-c47f8c48",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_secret_canary.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/security/test_h3_control_gaps.py",
+  "tests/security/test_live_unreachable.py",
+  "tests/security/test_no_withdraw_path.py",
+  "tests/security/test_write_path_confinement.py",
+  "tests/unit/adapters/bybit/test_settings_and_table.py",
+  "tests/unit/adapters/okx/test_scope.py",
+  "tests/unit/domain/test_notify_model.py",
+  "tests/unit/execution/test_venue_ports.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T20:00:58Z",
+  "head": "c47f8c48b1f7c43c695f125d5289284e9bff5c8b",
+  "tree": "2779d91a4db67453bd365e5c1be16fda8e4e0635",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2522,
+  "tracked_index_sha256": "a46aec32540f9593884a54dd3d8c1921d5f8bcc7400f21fc60fcb3f8e8d66701"
+ },
+ "after": {
+  "utc": "2026-11-26T20:11:10Z",
+  "head": "c47f8c48b1f7c43c695f125d5289284e9bff5c8b",
+  "tree": "2779d91a4db67453bd365e5c1be16fda8e4e0635",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2522,
+  "tracked_index_sha256": "a46aec32540f9593884a54dd3d8c1921d5f8bcc7400f21fc60fcb3f8e8d66701"
+ },
+ "scope": {
+  "base": "79a9498feef3df30fc6792b30cbbe38146ac546d",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_secret_canary.py",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/security/test_h3_control_gaps.py",
+   "tests/security/test_live_unreachable.py",
+   "tests/security/test_no_withdraw_path.py",
+   "tests/security/test_write_path_confinement.py",
+   "tests/unit/adapters/bybit/test_settings_and_table.py",
+   "tests/unit/adapters/okx/test_scope.py",
+   "tests/unit/domain/test_notify_model.py",
+   "tests/unit/execution/test_venue_ports.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/security/test_h3_control_gaps.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/security/test_no_withdraw_path.py",
+    "tests/security/test_write_path_confinement.py",
+    "tests/unit/adapters/bybit/test_settings_and_table.py",
+    "tests/unit/adapters/okx/test_scope.py",
+    "tests/unit/domain/test_notify_model.py",
+    "tests/unit/execution/test_venue_ports.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_secret_canary.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/security/test_h3_control_gaps.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/security/test_no_withdraw_path.py",
+    "tests/security/test_write_path_confinement.py",
+    "tests/unit/adapters/bybit/test_settings_and_table.py",
+    "tests/unit/adapters/okx/test_scope.py",
+    "tests/unit/domain/test_notify_model.py",
+    "tests/unit/execution/test_venue_ports.py"
+   ],
+   "pregate_stdout_sha256": "6475a6e32e44063c7ac1dc2df6a3f162f7d96a88f587cba5eeb25ed6ca7863b6",
+   "source_head": "c47f8c48b1f7c43c695f125d5289284e9bff5c8b",
+   "source_tree": "2779d91a4db67453bd365e5c1be16fda8e4e0635",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DEADCODE-B-c47f8c48: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 354740
+}

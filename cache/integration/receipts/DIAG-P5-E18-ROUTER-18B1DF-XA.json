@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-ROUTER-18B1DF-XA",
+ "label": "DIAG-P5-E18-ROUTER-18B1DF-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-E18-ROUTER-18B1DF-XA",
+  "--",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T20:09:35Z",
+  "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "tree": "406021e05c7e6b05b7b06a7a8898056a256f4767",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "45f0f1b9f6c6290e04a7bb029f3d0645f6c146206c8a8c9533deed8f05f588ab"
+ },
+ "after": {
+  "utc": "2026-11-26T20:11:19Z",
+  "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "tree": "406021e05c7e6b05b7b06a7a8898056a256f4767",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "45f0f1b9f6c6290e04a7bb029f3d0645f6c146206c8a8c9533deed8f05f588ab"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-E18-ROUTER-18B1DF-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 757776
+}

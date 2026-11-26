@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-E18-ARCH-BA4127-XB",
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T20:31:11.305660+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 97468,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 65.8,
+      "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}",
+      "files": 2745,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 51.0,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 2
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

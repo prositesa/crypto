@@ -1,0 +1,22 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "18b1df plus three-line UTF8/decision-job naming delta",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "scope": "Read-only three-file diff only; all previous E18 source closures retained.",
+  "assessment": [
+    "Gate writes only the computed64-hex digest plus newline; UTF8 emits identical bytes to ASCII for that content. SI9's UTF8 read retains the existing64-lowercase-hex fullmatch and actual payload SHA256 equality check.",
+    "Only the unused BrainRuntime helper definition is renamed submit_decision_job. Static references show the new definition only and no old-name callers. Its unchanged body validates FINAL/DECISION, constructs the same V2 BrainJob and delegates to the original queue; no order I/O or authorization changes.",
+    "No allowlist, schema, deadline, prompt, debit or runtime behavior relaxation found."
+  ],
+  "source_sha256": {
+    "scripts/linux_gate.py": "2c00bb4bf508a65844f66c75dc90d028be2b20ca2fd03c854a5c281d600c7be6",
+    "scripts/linux_si9_root_control.py": "ca791b5d4e7aa94b79ebef046fa385326f3fef3ca803362111769535b7dd99ec",
+    "src/trader/agent/brain/runtime.py": "fcaef3d9ba0e4b0779d9da6d3ec4a8c13aff4f0a69be771ac7e1d17f691fb689"
+  },
+  "limits": [
+    "Source-only association. Only requested read-only diff/text/hash reads; no tests/imports/PG, Git mutation, sync, SSH or Root edits.",
+    "Actual18B2159PASS/2FAIL/1native-onlySKIP and A615PASS/1SKIP remain their original evidence; current corrected-source structural/runtime qualification is Root-owned."
+  ]
+}

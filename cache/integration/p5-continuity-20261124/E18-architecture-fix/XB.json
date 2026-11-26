@@ -1,0 +1,24 @@
+{
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "label": "DIAG-P5-E18-ARCH-BA4127-XB",
+  "leg": "B",
+  "target": "x86",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "expected_source_changes": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/agent/brain/runtime.py"
+  ],
+  "expected_test_changes": [],
+  "expected_other_tracked_changes": [],
+  "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-ARCHITECTURE-BA4127\\result.json",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-architecture-association-18b1df.json",
+  "review_sha256": "432042947d5670d7a420a652665434449bdd20cb175eb4e1c72e48bed438ad6d",
+  "nodes": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "reason": "Only2 actual architecture failures from2159GREEN functional batch. New input delta is UTF8 checksum I/O with generatedASCII bytes identical and unused/no-caller Brain decision-job method rename with exact body AST held; no functional change. Reuse2159 E18/runner/SIM/UIDGREEN and A615/native-onlySI5skip; do not rerun full8 importer scope for these text/name-only changes. Final whole acceptance still separate."
+}

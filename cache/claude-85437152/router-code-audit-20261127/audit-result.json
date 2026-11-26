@@ -1,0 +1,1422 @@
+{
+  "summary": "Find dead or obsolete code in every file deployed on trader-vps, with an adversarial check",
+  "agentCount": 6,
+  "logs": [],
+  "result": [
+    {
+      "key": "TAPE",
+      "draft": {
+        "group": "TAPE",
+        "summary_ar": "ملفات مجموعة الشريط الثلاثة الأساسية شغالة ولازمة: tape_recorder (العملية 14050)، وخمس عمليات xv_tops، وstart-recorder.sh الذي يشغّلها عند الإقلاع. الكود الميت أو المتقادم فيها هو: بقايا توافق كراكن القديم غير المقسوم، وفروع ويندوز، وأدوات إعادة التشغيل التجريبية xv_replay وxv_split_replay مع ملف الإطارات (11.7 ميغابايت)، ونسخ قديمة على اللابتوب تُختبر بدل الملفات المنشورة فعلاً. وفيه تكرار: الفائدة المفتوحة (OI) في الشريط تطابق ملفات metrics اليومية التي يحمّلها mirror.py (قسته على عيّنة واحدة وطلعت مطابقة)، وstart-venues.sh يشتغل مرتين عند الإقلاع، وسكربت restart-recorder.sh يعيد تشغيل الشريط مع أن له أداة إعادة تشغيل خاصة. ونسخة tape_recorder على الراوتر أقدم من main (دمج PR224 ولم يُنشر بعد)، ورقم العملية 84 المكتوب في manifest لم يعد صحيحاً، فالنشر القادم سيفشل في خطوة إعادة التشغيل.",
+        "findings": [
+          {
+            "file": "/data/recorder/tape_recorder.py (src repo deploy/router/tape_recorder.py)",
+            "where": "whole file",
+            "what": "File still used; but router copy is older than main",
+            "evidence": "ps: pid 14050 '/data/recorder/venv/bin/python -I /data/recorder/tape_recorder.py', launched by start-recorder.sh line 24; all 14 output folders written today (liquidations/um 20:34, kraken/trades 20:34, funding/* 20:30, depth/um 20:34). Router sha256 047530bbe3e57641 = commit 96bd694a0d; origin/main is c891d1a3e7 (adf41be3bb3fe04d, +40/-5 lines: PR224 focus-statistics refresh), PR224 state MERGED, not deployed. HOT-TAPE-KEPT-20261126 makes the recorder permanent.",
+            "verdict": "KEEP",
+            "fix": "Keep. The data owner (Codex 01a187fc) deploys the merged PR224 version through sync_state.py deploy, after fixing the stale restart pid (see the restart_tape_recorder finding)."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "module docstring lines 2-5 ('Temporary market-tape recorder ... until the program's own Phase 3 hub runs on the router and takes over')",
+            "what": "Wording for a cancelled hand-over plan",
+            "evidence": "HOT-TAPE-KEPT-20261126: the standalone recorder is permanent and the hub never takes it over. ADDENDUM PHASE-1-4-GAPS item 5 (.cache/p10-design/PLAN.md) orders this 'temporary/interim recorder' wording updated.",
+            "verdict": "OBSOLETE",
+            "fix": "Change the docstring to say the recorder is permanent. Already covered by the ALL-TRADES item 5 change of the data owner, Codex 01a187fc."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "METRICS['open_interest'] line 139 and its polling in poll_symbol 837-866, plus the open_interest part of the retention-recovery branch at line 844",
+            "what": "Binance open interest is recorded twice",
+            "evidence": "mirror.py stage 2 downloads daily data.binance.vision metrics for 923 USD-M perpetual folders, current to 2026-11-25. Measured on the router: BTCUSDT 2026-11-24 02:00 UTC gives tape openInterestHist sumOpenInterest 94286.517 / sumOpenInterestValue 5757358214.39518, and the archive metrics row gives sum_open_interest 94286.517 / sum_open_interest_value 5757358214.39518 (identical). The tape polls 567 symbols every hour (passes take about 1610 s). taker_ratio overlaps only partly (the archive keeps the ratio, one period shifted; buyVol and sellVol exist only in the tape). basis is not in the archive.",
+            "verdict": "DUPLICATE",
+            "fix": "The data owner (Codex 01a187fc) compares a few more days and symbols, then removes 'open_interest' from METRICS and keeps taker_ratio and basis. Measured cause first; no change on one sample alone."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py and /data/recorder/xv_tops.py",
+            "where": "tape_recorder 121-128 (fcntl=None fallback), 190-194 (fsync_dir os.name branch), 1647-1648 (take_lock fcntl None), ReserveGuard docstring 'or none, on Windows'; xv_tops 100-103, 276, 520, 1435-1436",
+            "what": "Windows test-host fallbacks",
+            "evidence": "NO-WINDOWS-TESTS-20261112: no product test runs on Windows. The deploy tests run in Linux Docker (sync-router/docker_unittest.py, docker run python:3.14-slim). mypy runs with platform = 'linux' (pyproject.toml line 230). Only the stale cache tests stub fcntl for Windows (.cache/recorder/tests/test_tape_recorder.py lines 29-37).",
+            "verdict": "OBSOLETE",
+            "fix": "Import fcntl directly and delete the os.name and fcntl-None branches in both files, together with the Windows stubs in the cache tests. Data owner, after PR224 is deployed (one writer per file)."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "KRAKEN_SYMBOL_RE line 1044, live_perpetuals 1175-1188, Kraken trade record_stream in main 1680-1695",
+            "what": "This already is the ALL-TRADES Kraken live trade stream; its scope is narrower than the new decision",
+            "evidence": "It records the trade feed of every live PF_ perpetual (kraken/trades, 124 MB plain so far today). ALL-TRADES-SCOPE-PERPETUALS-20261126 adds coin-margined perpetuals; Kraken's inverse PI_ contracts do not match 'PF_[A-Z0-9]{1,30}USD'. ADDENDUM item 5 lists new Binance COIN-M, OKX and raw Bybit streams but not Kraken.",
+            "verdict": "KEEP",
+            "fix": "In the ALL-TRADES rollout, the data owner widens the regex and filter to PI_ perpetuals here. Do not add a second Kraken trade stream to public_market_recorder.py; that would record kraken trades twice."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_kraken_tickers lines 1391-1400 (the 'usdt' field)",
+            "what": "The USDT/USD index is copied into a separate field",
+            "evidence": "'usdt' is taken from the PF_USDTUSD row that is already in the same row's 'rows'. The same index is also recorded every second by xv_tops kraken-btc-eth (index rows) and as 1-minute candles by venues.py index_1m (KRAKEN_INDEX_EXTRA PF_USDTUSD).",
+            "verdict": "DUPLICATE",
+            "fix": "Optional and low value: drop the extracted 'usdt' field, since readers can take it from 'rows'. Data owner."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "watch_public_ip 1003-1038, IP_WATCH_EVERY_S 1000, task in main line 1676 (/data/tape/ipwatch)",
+            "what": "Measurement for the 2026-10-16 fixed-IP question",
+            "evidence": "readme-answers row 'Fixed IP needed' (2026-10-16): measure IP changes for 1-2 weeks, 'especially once a UPS keeps the router up', then choose a relay or the free path. NO-UPS-20261126 cancelled the UPS. p17 PLAN P17-01 (approved under PLAN-SIMPLIFY-P17-P20) makes the IP allow-list optional hardening. No outcome of the measurement is recorded. Data so far: 9 files, 15 rows since 2026-10-15.",
+            "verdict": "UNSURE",
+            "fix": "Ask the user or data owner whether the fixed-IP question is closed. If it is, delete watch_public_ip, IP_WATCH_EVERY_S and the task line."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_depth line 973 (f-string URL with an unencoded symbol)",
+            "what": "Branch that never succeeds for non-ASCII symbols",
+            "evidence": "recorder.log has 495 'depth <symbol>: UnicodeEncodeError' lines, the last at 2026-11-26 20:07, for 5 Binance symbols with Chinese names (for example 龙虾USDT). basis and OI for the same symbols work because http_get uses urlencode.",
+            "verdict": "KEEP",
+            "fix": "Bug fix, not deletion: build the depth URL with urllib.parse.urlencode, as http_get does. Data owner."
+          },
+          {
+            "file": "/data/recorder/restart_tape_recorder.py (src repo deploy/router/restart_tape_recorder.py)",
+            "where": "whole file; manifest entry tape_recorder restart argv '... restart_tape_recorder.py 84'",
+            "what": "Used as the restart hook, but the manifest passes a stale pid",
+            "evidence": "The manifest restart is the literal pid 84. sync_state.py line 3348 runs it as written. The live owner is pid 14050 (/data/tape/.lock, written 2026-11-25 09:07). verify_owner refuses a pid that is not the lock holder, so deploying the merged PR224 tape_recorder will report 'deployed, restart failed' and the old code keeps running.",
+            "verdict": "OBSOLETE",
+            "fix": "Let restart_tape_recorder.py read the pid from /data/tape/.lock itself (verify_owner already proves ownership) and remove the pid argument from the manifest, or set the fresh pid right before each deploy. Deploy owner (Codex 01a187fc)."
+          },
+          {
+            "file": "/data/recorder/restart-recorder.sh (src .cache/recorder/restart-recorder.sh)",
+            "where": "LOCKS including /data/tape/.lock (lines 75-86), start_checked requiring 'recorder started' (lines 160-180)",
+            "what": "A second restart path for the tape recorder",
+            "evidence": "restart-recorder.sh is the manifest restart hook of xv_tops only. tape_recorder has its own hook (restart_tape_recorder.py). So every xv_tops deploy also stops and restarts tape_recorder, which cuts the liquidation and Kraken trade streams for no reason.",
+            "verdict": "DUPLICATE",
+            "fix": "Make restart-recorder.sh xv-only: drop /data/tape/.lock from LOCKS and accept 'recorder already running' instead of requiring 'recorder started'. Keep the file."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py, /data/recorder/restart-recorder.sh, /data/recorder/start-recorder.sh",
+            "where": "xv_tops: take_legacy_guard 1463-1471 and its use 1494-1504/1536-1537, legacy maintenance 1350-1353, start_record_ms legacy point 1478, FEEDS['kraken'] 1114, unsplit main path; restart-recorder.sh: line 3, line 10, STOP_VENUES 'kraken' line 26, old_gate/new_gate 91-121; start-recorder.sh comment line 29",
+            "what": "Compatibility code for the old unsplit Kraken xv recorder",
+            "evidence": "cli refuses '--venue kraken' (line 1572), so production cannot start the unsplit mode. The split workers have run since 2026-10-19. The legacy folder /data/tape/xv/kraken holds one finished, gzipped and summarised day (2026-10-19). kraken.log's last line is 2026-10-19 13:31 'stopped', and .xv-kraken.lock is dated Oct 19. The per-minute legacy maintain() is a no-op. The only remaining caller of the unsplit path is xv_replay.py's kraken leg.",
+            "verdict": "OBSOLETE",
+            "fix": "Delete it all in one change: the legacy guard and maintenance, FEEDS['kraken'] and the unsplit branch, and the legacy lock handling in restart-recorder.sh and its cache tests (test_split_workers.py legacy cases). Keep the recorded data folder. Remove the replay tools in the same change, because they pin the xv_tops sha."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py",
+            "where": "worker_layout 208-221 and the '--layout' CLI mode 1564-1566",
+            "what": "CLI mode nobody calls",
+            "evidence": "No start script, restart script, deployed file or reader calls --layout. The only callers are xv_tops' own selftest (line 1668) and .cache/recorder/tests/test_split_workers.py lines 127-133. Most of its content describes the legacy Kraken history.",
+            "verdict": "DEAD",
+            "fix": "Delete it with the legacy cleanup, unless the Phase 12 Lab reader adopts it as its reader contract (none is planned in a file today)."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py",
+            "where": "MULTIPLIERS line 200 and the division in unit_price 1169-1170",
+            "what": "Configuration table that is always empty",
+            "evidence": "MULTIPLIERS = {} and nothing ever adds an entry. Its own comment says none of the 13 coins has a 1000x unit on any venue, so the divisor is always 1.",
+            "verdict": "DEAD",
+            "fix": "Delete MULTIPLIERS and the division (small). Low priority."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py (src .cache/recorder/xv_tops.py)",
+            "where": "whole file",
+            "what": "File still used",
+            "evidence": "ps shows 5 processes (--venue binance, bybit, okx; --worker kraken-btc-eth, kraken-other), started by start-recorder.sh lines 30-41. Logs show traffic at 20:22-20:27 today. Router sha 11fcb86e equals the manifest source. Its data feeds the Lab arms SL-C10, SL-C7 and SL-C12 (kr PLAN lines 636, 652, 702). It does not duplicate tape_recorder (book and bookTicker for 13 coins against tape trades, tickers and 5-minute snapshots).",
+            "verdict": "KEEP",
+            "fix": "Keep. Under HOT-TAPE-KEPT, the planned hub 1 Hz tops (MV12 Q23 / KR10, kr PLAN line 247) must not re-record the 13x4 tops that xv and xv-1s already write."
+          },
+          {
+            "file": "/data/recorder/xv_replay.py, /data/recorder/xv_split_replay.py, /data/recorder/xv_replay_frames.json (+ laptop runners sync-router/docker_replay_unittest.py, docker_split_replay_unittest.py)",
+            "where": "whole files (three manifest entries)",
+            "what": "One-time RC-KR4 load-acceptance tools",
+            "evidence": "No process, start script or reader uses them; only the deploy runs their --selftest. RC-KR4 acceptance (a) (kr PLAN LA-KR7 lines 979-983: replay at 6000/3000 msg/s) was run 2026-10-19 (.cache/kr-design/harden-scripts/router-resume-20261019/arm64-split-replay/current-split-0001/receipt.json), and the Kraken split it called for is live. Both tools pin SOURCE_SHA256 = 11fcb86e... (the current xv_tops), so any xv_tops edit breaks them. xv_replay's kraken leg replays the unsplit path production no longer runs. The frames file is 11.7 MB.",
+            "verdict": "OBSOLETE",
+            "fix": "Remove the three manifest entries, the router files, the two docker replay runners and the cache replay tests (NO-ARCHIVES-20261126). Deploy owner. Keep them only if the data owner plans another load requalification of xv_tops."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh (src repo deploy/router/start-recorder.sh)",
+            "where": "whole file",
+            "what": "File still used",
+            "evidence": "The container entrypoint AUTOSTART block (/usr/local/sbin/trader-vps-entrypoint line 442) runs it. /data/boot.log shows 'recorder started' and five 'xv tops recorder started' lines. Router sha 41ab3f48 equals origin/main.",
+            "verdict": "KEEP",
+            "fix": "Keep."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "lines 61-64 (sh /data/archive/start-venues.sh)",
+            "what": "start-venues.sh is started twice at every boot",
+            "evidence": "The entrypoint loop (line 442) runs start-recorder.sh and start-venues.sh in parallel, and start-recorder.sh runs start-venues.sh again. boot.log: 'venues: fetch bybit started (pid 86)', then later 'venues: a fetch or sync already runs ... not started' and 'venues: sync loop already running'.",
+            "verdict": "DUPLICATE",
+            "fix": "Delete lines 61-64. The entrypoint covers boot and restart-venues.sh covers deploys. Low priority, since the locks make it harmless."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "header comment lines 2-5; line 29 ('share a read-only legacy gate')",
+            "what": "Stale comments",
+            "evidence": "The header says 'the router's start-trader-vps script calls it' and lists only the tape and archive. The caller is now the container entrypoint (AUTOSTART-SERVICES-20261123), and the file also starts xv, venues and public-market. The line 29 legacy gate goes with the legacy cleanup.",
+            "verdict": "OBSOLETE",
+            "fix": "Reword the header; drop the line 29 wording with the legacy Kraken removal."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "lines 46-53 (mirror.py fetch 1 when stage1.complete is missing)",
+            "what": "Branch checked for reachability",
+            "evidence": "/data/archive/manifests/stage1.complete exists, but it was rewritten at 2026-11-26 15:43 by the nightly sync. A container restart during a re-list resumes stage 1 here.",
+            "verdict": "KEEP",
+            "fix": "Keep."
+          },
+          {
+            "file": "laptop .cache/recorder/ (source folder of the xv/restart entries)",
+            "where": "tape_recorder.py (Oct 17, sha adc6e053), tape_recorder.py.v1, start-recorder.sh (old, no public-market block), xv_replay_frames.json.gz, tests/test_tape_recorder.py, test_tape_recorder_rev.py, test_start_recorder.py, test_restart_recorder.py (copies the stale start-recorder.sh), setup.sh/req.txt",
+            "what": "Stale shadow copies that the deploy tests still run against",
+            "evidence": "The manifest now deploys tape_recorder.py and start-recorder.sh from repo deploy/router/. Yet the deploy test of xv_tops and restart-recorder.sh (docker_unittest.py: unittest discover -s tests in cache/recorder) loads these October copies. The cache tape_recorder.py equals the router's stale tape_recorder.py.sync-prev. The cache start-recorder.sh lacks lines 65-69 of the deployed one.",
+            "verdict": "OBSOLETE",
+            "fix": "Delete the stale copies and their tests (NO-ARCHIVES-20261126), and point the restart and start tests at repo deploy/router files (or move them into tests/unit/deploy). setup.sh/req.txt (venv bootstrap) is UNSURE: delete only if the image owns the venv."
+          },
+          {
+            "file": "/data/recorder/*.sync-prev (group files)",
+            "where": "tape_recorder.py.sync-prev (Oct 19, old 76596-byte version), start-recorder.sh.sync-prev, restart-recorder.sh.sync-prev, xv_tops.py.sync-prev, xv_replay.py.sync-prev, xv_split_replay.py.sync-prev",
+            "what": "Old rollback copies that can no longer be used",
+            "evidence": "restart-recorder.sh put_back restores a .sync-prev only within 1800 s (PREV_MAX_AGE_S). These date from Oct 19, and tape_recorder.py.sync-prev predates the two November tape deploys, so nothing will ever restore them.",
+            "verdict": "OBSOLETE",
+            "fix": "The deploy owner removes them through the official deploy tooling (router files change only through sync_state.py deploy); NO-ARCHIVES-20261126."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "funding (1505-1628), books (934-952), depth (955-997), liquidations um/cm, kraken status/depth/tickers",
+            "what": "Checked for duplicate polling against the other deployed files",
+            "evidence": "public_liquidation_recorder.py records only Bybit and OKX liquidations ('beside the existing Binance/Kraken tape'). mirror.py bookDepth is 30 symbols in percentage bands, not 20-level books. mirror and venues.py funding is settled history, not 5-minute predicted snapshots at settlement instants. Kraken tickers overlap venues.py mark_1m/index_1m/oi_5m/funding_1h only partly (bid/ask, predicted funding and all PF_ exist only in the tape).",
+            "verdict": "KEEP",
+            "fix": "Keep."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py and /data/recorder/xv_tops.py",
+            "where": "ReserveGuard, gzip_day, trim_torn_tail, fsync_dir, last_record_ms (one copy in each file)",
+            "what": "Duplicated helper code (no data recorded twice)",
+            "evidence": "Both are standalone stdlib payloads with no shared package on the router. Each process runs one statvfs a minute. The interim reserve guard is still needed, because the storage governor is not built (ALL-TRADES applies the governor and floor).",
+            "verdict": "KEEP",
+            "fix": "Keep. Optionally merge when the storage governor lands."
+          }
+        ]
+      },
+      "verify": {
+        "group": "TAPE",
+        "checks": [
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "whole file",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "Confirmed. ps: pid 14050 '/data/recorder/venv/bin/python -I /data/recorder/tape_recorder.py', started 2026-11-25 09:07, also the pid in /data/tape/.lock. Router sha256 047530bbe3e57641 matches git show 96bd694a0d:deploy/router/tape_recorder.py. origin/main c891d1a3e7 is adf41be3bb3fe04d. gh: PR224 MERGED 2026-11-25T14:34Z, not deployed."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "module docstring lines 2-5 ('Temporary ... until the program's own Phase 3 hub ... takes over')",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. .cache/p10-design/PLAN.md ADDENDUM PHASE-1-4-GAPS item 5 orders the 'temporary/interim recorder' wording updated because the recorder is permanent (HOT-TAPE-KEPT-20261126). The P10 simplification also marks OP5-RETIRE OBSOLETE ('drop the parity check and the retirement request')."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "METRICS['open_interest'] (line 139) and its polling in poll_symbol 837-866",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "I measured three more full symbol-days on the router, read-only: ETHUSDT 2026-11-25, SOLUSDT 2026-11-20 and DOGEUSDT 2026-11-23. Each has 288 archive metrics rows against 288 tape rows, all at the same timestamps, with 0 differences in sum_open_interest or sum_open_interest_value. Two caveats. The tape row carries an extra CMCCirculatingSupply field that the data.binance.vision metrics file lacks, and the archive arrives about a day later than the hourly tape. Only 'open_interest' should leave METRICS. The retention-recovery branch at line 844 also serves taker_ratio, so it stays."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py and /data/recorder/xv_tops.py",
+            "where": "fcntl=None fallbacks, fsync_dir os.name branches, take_lock fcntl-None checks, 'or none, on Windows' statvfs fallback",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. Deploy tests of the cache files run in Linux Docker (.cache/sync-router/docker_unittest.py: docker run --network none). tape_recorder's deploy test is public_release_receipts.py, which checks receipts of the official Linux gate legs. No Windows run is left (NO-WINDOWS-TESTS-20261112). Low priority."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "KRAKEN_SYMBOL_RE line 1044, live_perpetuals 1175-1188, Kraken trade stream in main",
+            "agree": false,
+            "corrected_verdict": "KEEP as is (PF_ only); do NOT widen to PI_",
+            "reason": "The planned fix is void. COIN-M-REMOVED-20261127 (readme-answers, and ADDENDUM COIN-M-REMOVED in .cache/p10-design/PLAN.md) says 'Kraken inverse PI_ contracts are not traded, not downloaded as history and not recorded live'. It also voids 'the coin-margined part of the ALL-TRADES addendum'. The current PF_-only stream already matches the scope. Agreed: no second Kraken trade stream in public_market_recorder.py."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_kraken_tickers 1391-1400 ('usdt' field)",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE (minor)",
+            "reason": "Confirmed. 'usdt' is the indexPrice of the PF_USDTUSD entry, which is already inside the same row's 'rows'. Nothing is polled twice; only one field is copied. Removing it changes the row schema, which the module docstring documents. Optional, low value."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "watch_public_ip 1003-1038, IP_WATCH_EVERY_S, task line 1676",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "Confirmed. readme-answers line 182 adopted a 1-2 week measurement 'especially once a UPS keeps the router up'. NO-UPS-20261126 removed the UPS. No outcome row exists in readme-answers (searched ipwatch, fixed IP, static IP, relay, allow-list). The router holds 9 files with 15 rows (1 plain + 14 in gz). The fixed-IP decision is still open, so ask before deleting."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_depth line 973 (f-string URL passed raw to get_json)",
+            "agree": true,
+            "corrected_verdict": "KEEP (bug fix)",
+            "reason": "Confirmed. recorder.log has 500 'UnicodeEncodeError' lines and recorder.log.1 another 1480. The last is at 2026-11-26 20:37 ('depth 龙虾USDT: UnicodeEncodeError'). The fix is to percent-encode the symbol (urlencode/quote)."
+          },
+          {
+            "file": "/data/recorder/restart_tape_recorder.py",
+            "where": "whole file; manifest tape_recorder restart argv '... restart_tape_recorder.py 84'",
+            "agree": false,
+            "corrected_verdict": "KEEP (file); the manifest pid argument is stale (deploy defect, not obsolete code)",
+            "reason": "The tool is live and by design takes a 'freshly observed actual tape worker PID'. Checks: ps -p 84 on the router returns nothing, and /data/tape/.lock holds 14050. As written, pidfd_open(84) raises (an OSError) and main prints 'tape-only reload refused', so deploy_entry reports 'deployed, restart failed' after installing. The fix is in the manifest argument (set the fresh pid before each tape deploy) or a tool change to read the lock. The file itself is neither dead nor obsolete."
+          },
+          {
+            "file": "/data/recorder/restart-recorder.sh",
+            "where": "LOCKS incl. /data/tape/.lock (75-86), start_checked requiring 'recorder started' (156-177), header lines 2-3",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Confirmed. The manifest uses restart-recorder.sh only as xv_tops' restart hook, and tape_recorder has its own restart_tape_recorder.py. One more detail: put_back (179-192) also reverts tape_recorder.py and start-recorder.sh, so it should become xv-only too. Its cache deploy test (test_restart_recorder.py) copies the stale cache start-recorder.sh."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py, restart-recorder.sh, start-recorder.sh",
+            "where": "take_legacy_guard + use, legacy maintain call 1350-1353, start_record_ms legacy point, FEEDS['kraken'], unsplit kraken path; restart-recorder.sh legacy gate code; start-recorder.sh line 29",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. cli refuses '--venue kraken' (line 1572). xv/kraken holds only the 2026-10-19 gz with its xv-1s summary, kraken.log's last line is '2026-10-19 13:31:32 ... stopped', and .xv-kraken.lock is dated 2026-10-19 12:25. take_legacy_guard still runs at every worker start, so this is live compatibility code (OBSOLETE, not DEAD). Only the 'kraken' key of FEEDS goes; the binance/bybit/okx keys and the KrakenFeed class stay (worker_feed uses it). Also stale: docstring lines 11-14 ('Legacy ownership model ... start-recorder.sh starts the four')."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py",
+            "where": "worker_layout 208-221 and the '--layout' CLI mode",
+            "agree": true,
+            "corrected_verdict": "DEAD (in production)",
+            "reason": "Confirmed. The only callers are cli('--layout'), its own selftest (line 1668) and the cache test. No start script, restart script or other deployed file calls it, and the kr PLAN 'Reading rule for the Lab' does not use it."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py",
+            "where": "MULTIPLIERS line 200, unit_price 1169-1170",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "Confirmed. MULTIPLIERS = {} is read once (in unit_price) and never written, so the divisor is always 1. The module docstring line 19 also mentions it. Low priority."
+          },
+          {
+            "file": "/data/recorder/xv_tops.py",
+            "where": "whole file",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "Confirmed. Five processes run, pids 103/120/127/134/142, started 2026-11-24 02:17. Router sha256 11fcb86e equals .cache/recorder/xv_tops.py."
+          },
+          {
+            "file": "/data/recorder/xv_replay.py, xv_split_replay.py, xv_replay_frames.json",
+            "where": "three manifest entries",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. Both pin SOURCE_SHA256 = 11fcb86e... (lines 26) and refuse any other xv_tops. git grep on origin/main finds no reference to them, and no process or script runs them. xv_replay swaps xv.FEEDS[venue] and runs the unsplit kraken run_venue path (lines 200-272), which production no longer runs. The frames file is 11,712,436 bytes."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "whole file",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "Confirmed. The entrypoint AUTOSTART block runs it, /data/boot.log shows the lines, and router sha 41ab3f48 equals origin/main."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "lines 61-64 (sh /data/archive/start-venues.sh)",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Confirmed. The entrypoint loop 'for service in /data/recorder/start-recorder.sh /data/archive/start-venues.sh; do ( ... ) &' runs both in parallel. boot.log shows 'venues: fetch bybit started (pid 86)', then from start-recorder.sh 'venues: a fetch or sync already runs ... not started' and 'venues: sync loop already running'."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "header lines 2-5; line 29",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. The header still names the router's start-trader-vps script and only the tape and archive. Line 29's 'legacy gate' goes with the legacy Kraken removal."
+          },
+          {
+            "file": "/data/recorder/start-recorder.sh",
+            "where": "lines 46-53 (mirror.py fetch 1 when stage1.complete is missing)",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "The branch stays reachable after a re-list, and nothing contradicts that."
+          },
+          {
+            "file": "laptop .cache/recorder/",
+            "where": "tape_recorder.py, tape_recorder.py.v1, start-recorder.sh, xv_replay_frames.json.gz, tests/test_tape_recorder*.py, test_start_recorder.py, test_restart_recorder.py",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. .cache/recorder/tape_recorder.py sha adc6e053 equals the router's tape_recorder.py.sync-prev. .cache/recorder/start-recorder.sh sha 10c11650 equals the router's start-recorder.sh.sync-prev and lacks origin/main lines 65-69 (the public-market block). test_restart_recorder.py line 134 copies that stale START. test_tape_recorder*.py import the October copy, not the deployed file."
+          },
+          {
+            "file": "/data/recorder/*.sync-prev (group files)",
+            "where": "tape_recorder.py.sync-prev, start-recorder.sh.sync-prev, restart-recorder.sh.sync-prev, xv_tops.py.sync-prev, xv_replay.py.sync-prev, xv_split_replay.py.sync-prev",
+            "agree": false,
+            "corrected_verdict": "KEEP (normal deploy-tool by-product; not removable by a file delete)",
+            "reason": "The evidence is wrong. stat shows tape_recorder.py.sync-prev ctime 2026-11-25 09:07:05: it was created by the last tape deploy, and install_command's 'cp -p' kept the Oct 19 mtime. So there was only one November tape deploy, not two. start-recorder.sh.sync-prev was created 2026-11-24 13:39. sync_state.install_command does 'rm -f prev && cp -p dst prev' on every deploy, and rollback_command uses it only right after that same install, so each file is replaced on the next deploy of its file. sync_state deploy has no delete action. If they must go, change install_command or add a cleanup step after a successful restart."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "duplicate-polling check: funding, books, depth, liquidations um/cm, kraken status/depth/tickers",
+            "agree": false,
+            "corrected_verdict": "KEEP for funding/books um/depth/kraken; NOT KEEP for liquidations cm and books cm (see missed)",
+            "reason": "The finder missed a measured duplicate: liquidations/cm repeats the COIN-M rows already in liquidations/um. On 2026-11-26 there are 95 COIN-M events (symbol,z,T) in um and 95 in cm; all 95 are common, with 0 only in one file. Example: BTCUSD_PERP E 1795651820156 T 1795651819148 appears in both. Both cm streams are also obsolete under COIN-M-REMOVED-20261127."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py and /data/recorder/xv_tops.py",
+            "where": "ReserveGuard, gzip_day, trim_torn_tail, fsync_dir, last_record_ms copies",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "The helper code is copied in both files, but no data is recorded twice, and no shared package exists on the router."
+          }
+        ],
+        "missed": [
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "main: record_stream('cm', coinm_url) (line ~1671), coinm_url 580-594, CM_COMBINED line 134, folders liquidations/cm and cm-gaps",
+            "what": "COIN-M liquidation stream, recorded twice and out of scope. The USD-M all-market stream !forceOrder@arr already carries COIN-M rows (st 2). Measured: 95 of 95 COIN-M events of 2026-11-26 are in both liquidations/um and liquidations/cm. The approved P10 item P0-2 'drop the legacy dstream ... stream (one stream carries both venues), deduplicating on (st, s, T)' is marked 'the dedupe/drop-dstream part is not done'. COIN-M-REMOVED-20261127 also says coin-margined contracts are 'not recorded live'.",
+            "verdict": "DUPLICATE + OBSOLETE: delete the cm task, coinm_url and CM_COMBINED, with their docstring lines and tests. Data owner (Codex 01a187fc), after the PR224 deploy (one writer per file)."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_books 'cm' entry (DAPI /dapi/v1/ticker/bookTicker -> books/cm), DAPI constant",
+            "what": "COIN-M spread polling every 5 minutes (books/cm, 2.6 MB on the router). COIN-M-REMOVED-20261127 puts coin-margined contracts out of recording. Once this entry and coinm_url are removed, DAPI is unused.",
+            "verdict": "OBSOLETE: drop the 'cm' entry from files/urls and the DAPI constant. Data owner, after the PR224 deploy."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "liquidations um stream: COIN-M rows (o.st == 2) written into liquidations/um",
+            "what": "The all-market USD-M stream keeps writing COIN-M liquidations (92-95 rows a day), which COIN-M-REMOVED-20261127 says are not recorded live.",
+            "verdict": "UNSURE (small volume): the data owner decides whether to filter st==2 rows before writing."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "--selftest block lines 1723-2170 (WEBSOCKETS_VERSION, _SelftestDisk, _SelftestSocket, selftest(), the cli '--selftest' branch)",
+            "what": "About 450 lines that nothing runs against the deployed file. The manifest after-check for tape_recorder is now '--help', not '--selftest'. The repo tests (tests/unit/scaffold/test_tape_statistics_*) call only the usage text, and the only selftest caller is the stale .cache test_tape_recorder_rev.py, which imports the October copy. The block's own header still says it is 'for the router deploy's self-check'.",
+            "verdict": "DEAD: the data owner either makes '--selftest' the manifest after-check again (it checks the router venv's websockets 17.2 pin) or deletes the block with its cache tests."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "poll_depth and poll_books um (every TRADING USD-M symbol), funding/ok (instId=ANY), kraken tickers (all rows)",
+            "what": "Products outside the futures-only scope are recorded alongside the perpetuals. depth/um today contains the dated contracts BTCUSDT_261225, BTCUSDT_270326, ETHUSDT_261225 and ETHUSDT_270326. OKX ANY includes coin-margined swaps, and Kraken /tickers includes PI_/FI_ rows. ALL-TRADES-SCOPE-PERPETUALS-20261126 and FUTURES-ONLY-BUILD-20261127 exclude dated and coin-margined products, but they speak of trades and building, not snapshots.",
+            "verdict": "UNSURE (low value): poll_depth could filter contractType == PERPETUAL like perpetual_symbols already does. The other two are one request each; keep them unless the owner wants filtering."
+          },
+          {
+            "file": ".cache/sync-router/manifest.json (cross-group)",
+            "where": "restart argv of public_liquidation_recorder ('restart','liquidations','10755') and public_market_history ('restart','archive','4769')",
+            "what": "The same stale-pid class as the tape entry. start-public-market.sh restart needs the actual worker pid: the live workers are public_liquidation_recorder.py pid 11505 and public_market_history.py loop pid 10789. Neither 10755 nor 4769 is in ps.",
+            "verdict": "STALE CONFIG (not code): the deploy owner refreshes these pids before the next deploy of those files, or the restart helpers read the pid from the lock."
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py",
+            "where": "module docstring COIN-M bullets (liquidations COIN-M, spreads books/cm)",
+            "what": "The documentation describes the COIN-M streams that COIN-M-REMOVED-20261127 removes.",
+            "verdict": "OBSOLETE: reword when the cm code is removed, in the same change as the 'Temporary' wording."
+          }
+        ]
+      }
+    },
+    {
+      "key": "PUBLIC",
+      "draft": {
+        "group": "PUBLIC",
+        "summary_ar": "الملفات الثمانية كلها شغالة على الراوتر وتطابق main بالبصمة، فما فيه ملف ميت كامل. فيها كود ميت متوسط الحجم: أوضاع وخيارات تشغيل ما يستدعيها شي (select و once و fetch و dvol و --bytes-per-second و --dvol-resolution)، وترحيلات تشغّلت مرة وحدة وخلصت (ensure_tail و legacy_previous_first و reclassify_plan)، وفروع ما تنوصل. وفيها كود صار قديم بعد قرار تسجيل صفقات كل العملات على كل المنصات (التسجيل الحي محصور في 50 رمز Binance وفي USDT على Bybit، والمطابقة ترفض أي رمز من برا الخمسين)، وشغل يتكرر مرتين (نسب 5 دقائق تنسحب وتنكتب مرتين، وفك صفقات اليوم مرتين في المطابقة، وتداخل مع mirror.py في aggTrades)، ورقمين PID ثابتين وقديمين في المانيفست بيفشّلون إعادة التشغيل في النشر الجاي.",
+        "findings": [
+          {
+            "file": "ALL 8 group files (router /data/recorder/*)",
+            "where": "whole files",
+            "what": "All eight deployed files are in use; none is dead as a whole.",
+            "evidence": "Router sha256 of all 8 equal origin/main / .cache sources (public_market_recorder bea22ca0, reconcile b2eaacfd, deribit 349ca734, liquidation 2663b32d, history 4207e1d5, start-public-market 85900a6c, market-symbols 2f161921, seed plan 112ec8c6). ps -eo args shows supervisors 'start-public-market.sh run live|ratios|history|archive|reconcile|deribit|liquidations' and workers pids 4766 (deribit), 4771 (recorder history), 4772 (reconcile loop), 4774 (recorder live), 4775 (recorder ratios), 10789 (public_market_history loop --initial-plan aggTrades-seed-plan.json), 11505 (liquidations). start-recorder.sh last block runs start-public-market.sh at container start.",
+            "verdict": "KEEP",
+            "fix": "None for the files as wholes; see the per-symbol findings below."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "L41 HOSTS['binance'], L236-259 select_symbols, L940 choice 'select', L956-959 select branch",
+            "what": "'select' mode that built market-symbols.json once.",
+            "evidence": "No script or process calls it (start-public-market.sh passes only live/ratios/history). The pinned inventory is deployed from .cache/integration/public-market-20261124/pinned-market-symbols.json; deploy/router/PUBLIC-HISTORY.md says 'Never invoke select again'; publish_bytes(replace=False) would refuse to overwrite the existing file anyway. HOSTS['binance'] is only used by select_symbols. Only test_public_market_recorder.py:193 calls it. History stays top 50 (ALL-TRADES-ALL-VENUES-20261126).",
+            "verdict": "DEAD",
+            "fix": "Delete select mode, select_symbols and the binance HOSTS entry with its test (owner: data owner Codex 01a187fc; can ride with ALL-TRADES item 5 which edits this file)."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "L946 --once, ratios(once=) L467/L487-488; L45-55 PERIOD_MS values",
+            "what": "--once flag is a test-only hook; PERIOD_MS millisecond values are never read (only key membership at L287).",
+            "evidence": "start-public-market.sh never passes --once; only tests call ratios(once=True). grep PERIOD_MS: only L45 (definition) and L287 ('not in PERIOD_MS').",
+            "verdict": "DEAD",
+            "fix": "Low value: replace PERIOD_MS with a frozenset of period names; drop --once from the CLI (keep the function parameter only if tests need it)."
+          },
+          {
+            "file": "deploy/router/start-public-market.sh + scripts/public_market_recorder.py",
+            "where": "start script L204-205 (else branch passes --inventory to every public_market_recorder mode); recorder main L960-968",
+            "what": "--inventory is passed to the 'ratios' and 'history' workers but ignored by them.",
+            "evidence": "ps: pids 4771/4775 run with '--inventory /data/recorder/market-symbols.json'; main() reads args.inventory only when mode == 'live'.",
+            "verdict": "DEAD",
+            "fix": "Pass --inventory only for live (and not at all once ALL-TRADES gives live its own symbol list)."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "live() L893-912, stream() L793-891, inventory() L262-273 used for live, bybit_symbols() L330-352 (USDT LinearPerpetual only), StreamCompactor/compact_stream_day hard-wired to trades/binance (L602, L654, L672); 'interim recorder' comments L74-75",
+            "what": "Live trade scope built for the old AGGTRADES-LIVE-STREAM (top-50 Binance) decision.",
+            "evidence": "Binance stream subscribes only the 50 pinned USDT perps; Bybit only USDT linear perpetuals; no COIN-M, USDC, inverse or OKX trades. bybit_stream() calls bybit_symbols once and stream() never returns, so the Bybit list is frozen since process start (2-06:37 ago). ALL-TRADES-ALL-VENUES-20261126 + ALL-TRADES-SCOPE-PERPETUALS-20261126 require every perpetual of every margin type on Binance USD-M/COIN-M, Bybit, OKX, Kraken; HOT-TAPE-KEPT-20261126 makes the recorder permanent (no 'interim').",
+            "verdict": "OBSOLETE",
+            "fix": "Covered by the data owner's planned ALL-TRADES item 5 (.cache/p10-design/PLAN.md ADDENDUM PHASE-1-4-GAPS item 5, Codex 01a187fc). Gaps the plan text does not name: refresh catalogues periodically (new listings), extend compaction beyond trades/binance (2026-11-26 already has 70667 chunk files before sealing), and do NOT add Kraken PF_ trades here because tape_recorder.py already records the trade feed of every live PF_ perpetual (only PI_ inverse perps would be new)."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "TakerBuckets L713-790; stream() bybit branch L797, L854-855 ('takers is not None' always true there), L861-862 (batch trades/bybit never appended), L807-808",
+            "what": "Bybit trades are reduced to 5-minute taker buckets (ratios/bybit/taker_observed); the raw-trade batch for Bybit is created but never filled.",
+            "evidence": "For venue bybit takers is always a TakerBuckets, so 'if takers is None: batch.append(value)' never runs and trades/bybit stays empty (router /data/tape/public-market/trades has only 'binance'). Router ratios/bybit/taker_observed holds 834 symbols. Plan item 5 adds raw Bybit trades; HOT-TAPE-KEPT-20261126 / ALL-TRADES say nothing is written twice.",
+            "verdict": "OBSOLETE",
+            "fix": "When raw Bybit publicTrade frames are recorded (ALL-TRADES item 5), delete TakerBuckets and the taker_observed writes (taker ratios are derivable from the raw trades), or ask the user if the derived 5-min series must stay. Owner Codex 01a187fc."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "ratio_catalogue L362/L371 (history periods include '5m'/'5min'), _record_ratio catchup L405-424",
+            "what": "The 5-minute ratio series is polled and written twice: by the 'ratios' worker every 5 min and again by the 'history' worker's nightly catchup.",
+            "evidence": "Both workers run (pids 4775 ratios, 4771 history) and publish to the same area ratios/<venue>/<metric>/<symbol>/5m|5min; their cursors are separate (progress/latest vs progress/history, e.g. progress/history/ratios/okx/long_short/BTC/5m.json). After a series is complete, history catchup refetches from its own frontier up to now and republishes rows the latest worker already wrote (module docstring admits downstream dedup).",
+            "verdict": "DUPLICATE",
+            "fix": "In history mode skip the periods the latest worker covers once their backfill is complete (or use the latest cursor as the catchup frontier). Owner Codex 01a187fc."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "Scheduler.__init__ L969-976 (exactly 50 symbols), _decode_rows L1066-1067 ('live payload outside the SAME pinned inventory'), SYMBOL_COUNT L55",
+            "what": "Reconciliation refuses any live trade file that contains a symbol outside the pinned 50.",
+            "evidence": "Today trades/binance holds only the 50, so it works (progress/reconciliation.json: 50 WAITING_ARCHIVE). Once ALL-TRADES widens the Binance live stream (same trades/binance area) every new file raises RefusedError, the file gets an error row and poll() turns REFUSED. ALL-TRADES-ALL-VENUES-20261126 keeps history (and so reconciliation) at top 50; plan item 5 does not mention this file.",
+            "verdict": "OBSOLETE",
+            "fix": "In the same change as ALL-TRADES item 5: skip/count non-pinned symbols instead of refusing (or record wider symbols in a separate area). Owner Codex 01a187fc; must land before or with the live widening."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "live_files L891-919 and Scheduler._refresh L1088-1143",
+            "what": "Each day's live trades are decoded twice: the current day's raw chunk files are indexed at night, then the same rows again from sealed.jsonl.gz after the compactor seals the day.",
+            "evidence": "live_files lists every receive-day folder including the open day; _run_jobs never processes day >= today, and public_market_recorder's StreamCompactor deletes those chunks after midnight, so their index rows are thrown away. Router: trades/binance/2026-11-26 has 70667 chunks, reconcile index-sealed-ctime-v2.sqlite is 959 MB, progress shows indexed_files 53984 although only 2 sealed days exist.",
+            "verdict": "DUPLICATE",
+            "fix": "Skip receive-day folders >= today (unsealed) in live_files/_refresh; index only sealed closed days. Owner Codex 01a187fc."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "main L1483 'once' choice and L1508-1527 once branch; flags --archive --identity --live --symbol --day --observed-ms (L1484-1490)",
+            "what": "Manual single-day 'once' CLI.",
+            "evidence": "Router runs only 'loop' (pid 4772); no script, manifest or test calls main in once mode (tests call reconcile_day directly; test_public_market_reconcile_loop.py:450 calls main with loop).",
+            "verdict": "DEAD",
+            "fix": "Delete the once branch and its six flags."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "load_live L666-708, reconcile_day 'indexed_live is None' branch L774-775, 'whole_input_files' label L829-831",
+            "what": "Whole-file (non-indexed) live loading path.",
+            "evidence": "Scheduler always passes indexed_live (L1295), so on the router this path is never reached; only the 27 direct reconcile_day calls in tests/unit/scaffold/test_public_market_reconcile.py use it.",
+            "verdict": "DEAD",
+            "fix": "Low priority: delete only together with moving those tests onto the indexed path; otherwise keep as tested API."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "--history-plan L1494/L1431-1433, --poll-once L1497/L1472-1473, --max-jobs L1496, --poll-seconds L1495",
+            "what": "Test-only CLI hooks.",
+            "evidence": "start-public-market.sh L193-195 passes none of them; only test_public_market_reconcile_loop.py:462/471 uses --poll-once/--history-plan; defaults are what production uses.",
+            "verdict": "DEAD",
+            "fix": "Optional: keep as test hooks or hard-wire defaults; no production effect."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "Archive L183-212 ('without importing it'), canonical/obj/uint/fsync_dir L125-236, official_checksum L329-345; loop_cli docstring L1427",
+            "what": "Helpers duplicated from public_market_history.py although this file loads that module at runtime anyway.",
+            "evidence": "history_helpers() (L101-111) is loaded both by loop_cli and by reconcile_day via verification_barrier -> so the 'without importing it' rationale and the docstring 'Only this CLI loads...' are no longer true. official_checksum duplicates history.expected_sha.",
+            "verdict": "DUPLICATE",
+            "fix": "Low value: reuse history.Archive/canonical/expected_sha when the file is next edited; fix the docstring. No separate PR needed."
+          },
+          {
+            "file": "scripts/public_deribit_recorder.py",
+            "where": "Buffer.failures L111 and L147",
+            "what": "Counter incremented but never read.",
+            "evidence": "No reader in the file, the other deployed files or tests (grep '.failures').",
+            "verdict": "DEAD",
+            "fix": "Delete the attribute and its increment."
+          },
+          {
+            "file": "scripts/public_deribit_recorder.py + scripts/public_liquidation_recorder.py",
+            "where": "deribit Buffer L100-151, joined L87-97, Clock, observation, PublicRefusalError, stream backoff; liquidation Buffer L171-224, joined L146-168, same names",
+            "what": "Both files carry their own near-identical Buffer/joined/Clock/stream-retry code (code duplication, not data). Deribit itself is not recorded elsewhere (no deribit in tape_recorder/venues/xv_tops/mirror) and Bybit/OKX liquidations are not recorded elsewhere (tape_recorder covers Binance USD-M/COIN-M and Kraken).",
+            "evidence": "Side-by-side reading; both run (pids 4766, 11505); MORE-MARKET-DATA-20261124 item 2 approves Deribit.",
+            "verdict": "KEEP",
+            "fix": "Files and their data stay. Optional later: share one Buffer in public_market_recorder.py (both already import its Journal by path). Not worth its own PR."
+          },
+          {
+            "file": "scripts/public_liquidation_recorder.py + scripts/public_market_recorder.py",
+            "where": "liquidation bybit_catalogue L285-313 (every 900 s, linear+inverse); recorder bybit_symbols L330-352 (ratios every 300 s, history hourly, live at start)",
+            "what": "The same Bybit /v5/market/instruments-info catalogue is polled by three workers (ratios, history, liquidations) plus live at start.",
+            "evidence": "Three processes each page the full linear catalogue on their own timers (pids 4771, 4775, 11505).",
+            "verdict": "DUPLICATE",
+            "fix": "Minor (metadata only, 1 req/s each). If ALL-TRADES adds a periodic catalogue for live, share one cached catalogue file; otherwise leave."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "main choices L1607 'fetch','dvol'; load_plan L1386-1387; cycle L1501-1502; run_loop L1531-1532 and 'args.command != loop' returns L1551/1557/1563",
+            "what": "Manual 'fetch' and 'dvol' commands and their branches.",
+            "evidence": "Router runs only 'loop' (pid 10789); the manifest after-check runs only 'check-plan'; no script calls fetch/dvol. Only tests use command='fetch' (test_public_market_history.py:463/480).",
+            "verdict": "DEAD",
+            "fix": "Delete fetch/dvol commands and the fetch-only branches with their tests. Owner Codex 01a187fc."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "'list' command L1591-1601",
+            "what": "Manual listing command.",
+            "evidence": "Not run by any script; loop re-lists by itself daily once a plan completes (aggTrades-plan.json rewritten 2026-11-26 11:51). PUBLIC-HISTORY.md still documents it as an operator measurement step.",
+            "verdict": "UNSURE",
+            "fix": "Delete with the doc lines if the owner no longer wants a manual measurement command; otherwise keep."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "--bytes-per-second L1617-1628; Downloader bytes_per_second L728-733; copy() throttle L830-831; batch_files=1 branch L1431",
+            "what": "Download throttle that production never enables.",
+            "evidence": "Start script never passes --bytes-per-second (default 0 = unlimited); only tests set 100/-1. PUBLIC-HISTORY.md L90 still claims 'default 8 Mbit/s' (stale).",
+            "verdict": "DEAD",
+            "fix": "Delete the flag and throttle code (or keep if the owner wants a manual brake) and correct PUBLIC-HISTORY.md."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "--dvol-resolution L1623-1625; DVOL(resolution=) non-'1' values L939-942",
+            "what": "Resolution flag never passed; only '1' runs (plus the internal '1D' coarse estimate call).",
+            "evidence": "ps shows no --dvol-resolution; router state files are dvol-BTC-1*/dvol-ETH-1* only.",
+            "verdict": "DEAD",
+            "fix": "Drop the flag and hard-wire '1'; keep dvol_interval('1D') for estimate()."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.tail_budget L1249-1253 (max_pages == 1 branch, next_budget_phase)",
+            "what": "Unreachable branch.",
+            "evidence": "dvol_batch passes max_pages=25 for loop and None otherwise (L1487); only tests call sync(max_pages=1).",
+            "verdict": "DEAD",
+            "fix": "Delete the branch and the next_budget_phase key; rewrite the tests on max_pages >= 2."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.ensure_tail L1103-1132, legacy_previous_first L1134-1169, legacy copy 'dvol-<c>-<r>-legacy-<sha>.json' L1125-1131",
+            "what": "One-time migration of an older DVOL checkpoint format, including an archive copy of the old checkpoint.",
+            "evidence": "Router /data/archive/manifests/public-history already has dvol-BTC-1-tail.json and dvol-ETH-1-tail.json (so ensure_tail returns at its first line every cycle) and no *-legacy-* file; both main checkpoints are complete:true. NO-ARCHIVES-20261126 forbids keeping archive copies.",
+            "verdict": "DEAD",
+            "fix": "Delete ensure_tail, legacy_previous_first and the legacy copy with their tests (test_public_market_history.py:1234/1322)."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "reclassify_plan L492-533; load_plan L1382 and L1392-1397 ('aggTrades-plan-before-classification-<sha>.json' copy)",
+            "what": "One-time promotion of Spark/unsort ZIPs from 'unresolved' in plans written by an older build_plan, plus an archive copy of the pre-migration plan.",
+            "evidence": "Current build_plan uses the same archive() check, so it never leaves promotable rows in 'unresolved'; router working plan and the deployed seed both have unresolved = 0 (seed 3408 rows, working plan 3558), so reclassify_plan returns the plan unchanged forever; no before-classification file exists on the router. NO-ARCHIVES-20261126.",
+            "verdict": "DEAD",
+            "fix": "Delete reclassify_plan and the before-classification copy; keep plan_rows validation."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "fetch_batch L1420-1423; Downloader.verify(mark=) L853/L863",
+            "what": "fetch_batch is a pass-through wrapper of fetch_owned_batch; verify's 'mark' parameter is never False.",
+            "evidence": "fetch_batch body is one call; no caller passes mark=False (grep).",
+            "verdict": "DEAD",
+            "fix": "Merge fetch_batch into fetch_owned_batch (tests call fetch_batch, keep that name) and drop the mark parameter."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.estimate L944-1006, pending_estimate L1008-1019, page(sample=True) reuse L1181-1187",
+            "what": "Pre-download size measurement for the first DVOL backfill.",
+            "evidence": "Estimates were written once 2026-11-24 21:00 and are read from cache; both backfills are complete so pending_estimate returns 0 every cycle. Still needed only if the state is lost (MORE-MARKET-DATA-ALL-HISTORY asked to measure before downloading).",
+            "verdict": "UNSURE",
+            "fix": "Keep unless the owner accepts losing the pre-measurement on a fresh start; then delete and leave only capacity()."
+          },
+          {
+            "file": "scripts/public_market_history.py vs /data/archive/mirror.py",
+            "where": "history Downloader.fetch L735-771 + mirror_lease L1409-1417; mirror.py stage 2 TOP_N=30 monthly aggTrades (mirror.py L481-488, L672)",
+            "what": "Binance USD-M monthly aggTrades are scheduled by two workers into the same /data/archive/data/futures/um/monthly/aggTrades tree.",
+            "evidence": "Router has 59 monthly aggTrades symbol folders (50 pinned + 9 mirror-only). History lists the full S3 history of the 50 and, where mirror already wrote a file, re-hashes it ('rechecked') and adds its own .public-history.ok.json; both share root/.lock. AGGTRADES-TOP50-20261124 makes the top-50 history the aggTrades decision.",
+            "verdict": "DUPLICATE",
+            "fix": "Mirror owner drops stage-2 monthly aggTrades for symbols in the pinned 50 (keep mirror's crash-day dailies of every symbol, which history does not cover). No change needed in this file."
+          },
+          {
+            "file": "deploy/router/start-public-market.sh + .cache/sync-router/manifest.json",
+            "where": "restart_worker L52-148 ('restart archive|liquidations PID'); manifest restart argv of public_market_history ('restart','archive','4769') and public_liquidation_recorder ('restart','liquidations','10755')",
+            "what": "The only callers of the restart mode carry hard-coded worker PIDs that no longer exist.",
+            "evidence": "Current workers are pid 10789 (archive) and 11505 (liquidations). sync_state.py deploy_entry runs entry.restart verbatim (L3347-3350), so the next deploy of either file will end 'deployed, restart failed' and the old code keeps running.",
+            "verdict": "OBSOLETE",
+            "fix": "Change the restart mode to find its own worker (child of the 'run MODE' supervisor holding the launcher lock) and drop the PID argument from the manifest; until then update the PIDs right before any deploy. Owner: data owner with the sync tooling owner."
+          },
+          {
+            "file": "/data/recorder/aggTrades-seed-plan.json (src .cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json)",
+            "where": "start-public-market.sh L201-202 (--initial-plan) and duplicated expected argv L107-111; history load_plan L1380-1385; manifest entry public_aggtrades_seed (after: check-plan)",
+            "what": "Seed plan read only when the working plan is missing.",
+            "evidence": "Working plan /data/archive/manifests/public-history/aggTrades-plan.json exists and is re-listed daily (3558 rows, 2026-11-26) while the seed is the 2026-11-24 listing (3408 rows). Without the seed, loop would build its own plan (~73 S3 list calls). NO-ARCHIVES-20261126: files that no longer serve are deleted.",
+            "verdict": "UNSURE",
+            "fix": "If the owner agrees: drop --initial-plan from launch_worker and from restart_worker's expected argv together, remove the manifest entry and its check-plan after-check, then delete the router file through deploy. Otherwise keep as lost-plan bootstrap."
+          },
+          {
+            "file": "/data/recorder/market-symbols.json",
+            "where": "read by public_market_recorder live (inventory()), public_market_reconcile loop, public_market_history (inventory sha binds the plan)",
+            "what": "Pinned 50-symbol inventory.",
+            "evidence": "All three workers pass --inventory /data/recorder/market-symbols.json (ps); plan inventory_sha256 2f161921... equals the file. Fields selected_ms/quote_volumes are unread but are part of the hashed body.",
+            "verdict": "KEEP",
+            "fix": "Keep for history and reconcile (top 50 stays). After ALL-TRADES item 5 the live recorder must stop reading it."
+          },
+          {
+            "file": "router /data/recorder/*.sync-prev",
+            "where": "public_liquidation_recorder.py.sync-prev, public_market_history.py.sync-prev, start-public-market.sh.sync-prev",
+            "what": "Previous-version copies left by deploy after successful installs.",
+            "evidence": "ls -la /data/recorder shows them (2026-11-24/25) beside the current files; sync_state.py keeps <dst>.sync-prev only for rollback during deploy.",
+            "verdict": "OBSOLETE",
+            "fix": "Sync tooling removes .sync-prev after a successful after-check and restart (NO-ARCHIVES-20261126); delete the existing ones only through deploy tooling, never by hand in trader-vps."
+          },
+          {
+            "file": "deploy/router/PUBLIC-MARKET.md, deploy/router/PUBLIC-HISTORY.md (docs for this group, not deployed)",
+            "where": "PUBLIC-MARKET.md lines 4, 7, 27-28; PUBLIC-HISTORY.md lines 85-90",
+            "what": "Stale text: 'preparation', 'interim collector', 'Deribit/DVOL and archive downloading remain to wire'; history 'heavy window 21:00-03:00 for every command' and 'default 8 Mbit/s'.",
+            "evidence": "History code has no night window (docstring 'All-hours', heavy_allowed checks only STOP) and default byte rate 0; Deribit/DVOL/archive are deployed and running; HOT-TAPE-KEPT-20261126 makes the recorder permanent.",
+            "verdict": "OBSOLETE",
+            "fix": "Plan item 5 already updates PUBLIC-MARKET.md; correct PUBLIC-HISTORY.md in the same change."
+          }
+        ]
+      },
+      "verify": {
+        "group": "PUBLIC",
+        "checks": [
+          {
+            "file": "ALL 8 group files (router /data/recorder/*)",
+            "where": "whole files",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "Re-measured: router sha256 of all 8 equals origin/main (f80f0904) / .cache sources (bea22ca0, b2eaacfd, 349ca734, 2663b32d, 4207e1d5, 85900a6c, 2f161921, 112ec8c6). ps shows the 7 supervisors plus workers 4766, 4771, 4772, 4774, 4775, 10789, 11505. start-recorder.sh (router = origin/main 41ab3f48) L66-68 launches start-public-market.sh. Also public_deribit_recorder.py L709-718 and public_liquidation_recorder.py L700-701 load public_market_recorder.py at runtime for Journal/now_ms/monotonic_s, so the recorder file has two more consumers."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "select_symbols L236-259, HOSTS['binance'] L41, choice 'select' L940, branch L956-959",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "Only caller of select_symbols is main's 'select' branch plus tests/unit/scaffold/test_public_market_recorder.py:193. http.get('binance',...) appears only at L237/L245, so the binance host serves only select. The start script passes live/ratios/history only. publish_bytes(replace=False) would refuse to overwrite a differing market-symbols.json. Deribit and liquidation import the module but use only Journal/now_ms/monotonic_s. PUBLIC-MARKET.md L11-13 still documents select; delete those doc lines in the same change."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "--once L946, ratios(once=) L467/L487-488, PERIOD_MS values L45-55",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The start script never passes --once. ratios(once=True) is called only by test_public_market_recorder.py:256 and test_public_market_recorder_recovery.py:606, so drop the CLI flag and keep the parameter. PERIOD_MS is referenced only at L287 as a membership test; its millisecond values are never read."
+          },
+          {
+            "file": "deploy/router/start-public-market.sh + scripts/public_market_recorder.py",
+            "where": "start script L204-205; recorder main L960-968",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "main() reads args.inventory only for live (and select). Pids 4771 and 4775 receive --inventory and ignore it. restart_worker's expected argv covers only archive/liquidations, so removing it is safe. Also stale: the module docstring L3-4 says 'History and live recording use the same pinned Binance symbol inventory', but the ratio history never reads it."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "live() L893-912, stream() L793-891, bybit_symbols L330-352, StreamCompactor/compact_stream_day L598-711, 'interim' L74-75",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE (covered by ALL-TRADES item 5, minus the voided COIN-M part)",
+            "reason": "Verified: Binance subscribes only the 50 pinned symbols. bybit_symbols keeps only quoteCoin=='USDT' LinearPerpetual (L339-341), so Bybit USDC perpetuals are also missing; ALL-TRADES-SCOPE-PERPETUALS requires them. The Bybit list is frozen because stream() never returns (pid 4774 etime 2-06:54). Compaction is hard-wired to trades/binance (L602/L654/L672). Correction to the finder's fix: COIN-M-REMOVED-20261127 (and PLAN.md ADDENDUM COIN-M-REMOVED) voids the coin-margined part of item 5. Do NOT add Binance COIN-M, Bybit inverse, OKX coin-margined swaps or Kraken PI_ trades. Kraken then needs nothing new here; tape_recorder already has the PF_ trade feed."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "TakerBuckets L713-790; bybit branch L797/L854-855/L861-862",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE (removal waits for item 5; KEEP today)",
+            "reason": "Verified that for venue bybit takers is never None, so batch.append never runs: trades/bybit does not exist on the router (only trades/binance), and ratios/bybit/taker_observed holds 834 symbols. Today these buckets are the ONLY Bybit trade-derived record, so they cannot be deleted before raw Bybit trades land. The unfilled trades/bybit batch is code item 5 will wire, so it does not count as dead."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "ratio_catalogue L362/L371; _record_ratio catchup L395-460",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Measured on the router for 2026-11-25: OKX long_short BTC 5m has 634 stored rows for 288 timestamps (284 timestamps stored more than once). Bybit BTCUSDT 5min has 359 rows for 288 timestamps. progress/history/.../BTC/5m.json is complete:true with latest 1795656900000, so each night's catchup refetches the whole day the latest worker already wrote. Nuance: 25 OKX timestamps carry revised values, so the latest worker's own '>= frontier' rewrite of its newest bucket (L413) keeps real OKX revisions. Only the history catchup of 5m/5min is pure duplication. Fix as the finder says: skip 5m/5min in history mode once backfilled. Owner Codex."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "Scheduler.__init__ L961-976, _decode_rows L1066-1067, SYMBOL_COUNT L55",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed: a non-pinned symbol raises RefusedError in _decode_rows. _decode turns it into SealedReadError, the error is stored in files, and poll() raises 'live input index refused'. The WHOLE poll goes REFUSED and no job runs, not just that file. It must land before or with the live widening. Decoding every symbol into the scratch sqlite would also scale with the widened stream, so filter before INSERT, or write wider symbols to a separate area that reconcile does not read."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "live_files L891-919, Scheduler._refresh L1088-1143",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE (measured impact)",
+            "reason": "Measured in reconcile.log: one poll ran from 20:59 to 00:30 UTC (2026-11-25/26) indexing the open day's chunks (indexed_files 53984). It ended PAUSED with 'No such file .../2026-11-25/aa50be08...jsonl.gz' when the compactor deleted the chunks. The next poll (00:31-03:00) committed nothing (index-sealed-ctime-v2.sqlite mtime 00:30, 959 MB) and paused at 03:00. job_counts still shows only WAITING_ARCHIVE 50, and the 11-25 sealed file is not indexed yet. Fix nuances: (a) day D's jobs must wait until receive folder D+1 is sealed, because D trades received after midnight sit there. The job key already changes when snapshots change, so today each such day is also reconciled twice. (b) live_files must not even list open-day chunks: MAX_FILES=100000 (L51) counts them, the open day had 71651 chunks at 20:38 UTC, and the wider ALL-TRADES stream (500-row flushes) would push it over and REFUSE."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "main 'once' L1483 and L1508-1527; --archive --identity --live --symbol --day --observed-ms",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The router runs only 'loop' (pid 4772). git grep finds no script or test invoking main without 'loop' (tests call reconcile_day directly; test_public_market_reconcile_loop.py uses loop)."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "load_live L666-708, reconcile_day indexed_live None branch L774-775",
+            "agree": true,
+            "corrected_verdict": "DEAD in production (tested API; delete only with its tests)",
+            "reason": "_run_jobs always passes self._indexed(...). The whole-file path is reached only from tests, and test_public_market_reconcile.py:348-355 even monkeypatches reconcile.load_live, so deletion requires moving those tests."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "--history-plan, --poll-once, --max-jobs, --poll-seconds",
+            "agree": true,
+            "corrected_verdict": "DEAD in production (test hooks; optional)",
+            "reason": "start-public-market.sh L193-195 passes none of them. --poll-once and --history-plan are used at test_public_market_reconcile_loop.py:462/471. There is no production effect either way."
+          },
+          {
+            "file": "scripts/public_market_reconcile.py",
+            "where": "Archive L183-212, canonical/obj/uint/fsync_dir, official_checksum L329-345, loop_cli docstring L1427",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE (code, low value)",
+            "reason": "verification_barrier (L114-123) calls history_helpers() and is reached from _decode, load_live and source_sha. So the history module is loaded outside loop_cli too, and the 'without importing it' / 'Only this CLI loads' texts are stale. official_checksum duplicates history.expected_sha (L623-633)."
+          },
+          {
+            "file": "scripts/public_deribit_recorder.py",
+            "where": "Buffer.failures L111/L147",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The only occurrences are the init and the increment; git grep shows no reader in the deployed files or tests (the liquidation 'failures' hits are a local list in retire_subscriptions)."
+          },
+          {
+            "file": "scripts/public_deribit_recorder.py + scripts/public_liquidation_recorder.py",
+            "where": "Buffer/joined/Clock/stream retry in both",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "Code duplication only. Deribit options data stays approved under MORE-MARKET-DATA-20261124 item 2. FUTURES-ONLY-BUILD-20261127 concerns products the bot builds and trades, not this signal input. The liquidation recorder's inverse scope is a separate obsolete item (see missed)."
+          },
+          {
+            "file": "scripts/public_liquidation_recorder.py + scripts/public_market_recorder.py",
+            "where": "liquidation bybit_catalogue L285-313; recorder bybit_symbols L330-352",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE (minor)",
+            "reason": "Confirmed, with different filters (USDT LinearPerpetual vs linear+inverse incl. dated futures). Extra waste the finder missed: the recorder's 'history' worker re-fetches the Bybit and OKX catalogues every hour (L479-483) even outside its 21:00-03:00 window, when every _record_ratio returns at L405-406 without fetching. venues.py (another group) also pages the same instruments-info endpoint."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "'fetch','dvol' choices L1607; load_plan L1386-1387; cycle L1501-1502; run_loop fetch/!=loop branches",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The router runs only 'loop' (pid 10789); the manifest after-check runs only check-plan. Only test_public_market_history.py:463/480 uses command='fetch'. dvol_batch's 'max_pages=None' path (L1487) also exists only for these commands."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "'list' command L1591-1601",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "No script calls it, and loop re-lists by itself (aggTrades-plan.json rewritten 2026-11-26 11:51 with 3558 rows). Whether a manual measurement command is wanted is the owner's call."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "--bytes-per-second L1617-1628; Downloader throttle L728-733/L830-831; batch_files L1431",
+            "agree": true,
+            "corrected_verdict": "DEAD and OBSOLETE",
+            "reason": "The flag is never passed (default 0). HISTORY-DAILY-FULLSPEED-20261125 orders 'no artificial ZIP bandwidth cap' and supersedes the night-only/1MB-per-second policy, so the throttle is also decision-obsolete. PUBLIC-HISTORY.md L86-91 ('heavy window 21:00-03:00', 'default 8 Mbit/s') is stale; heavy_allowed() L166-168 checks only STOP."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "--dvol-resolution L1623-1625; DVOL non-'1' resolutions",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "No --dvol-resolution in ps; state files are dvol-BTC-1*/dvol-ETH-1* only. Keep dvol_interval('1D') for estimate()."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.tail_budget max_pages==1 branch L1249-1253",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "sync is called only from dvol_batch with 25 (loop) or None. max_pages=1 appears only in test_public_market_history.py:1481-1524."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.ensure_tail L1103-1132, legacy_previous_first L1134-1169, legacy copy L1125-1131",
+            "agree": true,
+            "corrected_verdict": "DEAD (completed one-time migration)",
+            "reason": "It is still called every cycle (L1234) but returns at its first line: both dvol-*-1-tail.json files exist and both checkpoints are complete:true (read on the router). New state cannot reach it, because backfill seeds the tail (L1288) before commit_page sets last_page. No -legacy- file exists. Tests at L1234/L1322."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "reclassify_plan L492-533; load_plan L1382, L1392-1397",
+            "agree": true,
+            "corrected_verdict": "DEAD (completed one-time migration)",
+            "reason": "build_plan uses the same archive() classification, so it never leaves a promotable row in unresolved. Measured unresolved=0 in both the seed (3408 rows) and the router working plan (3558 rows); no before-classification file exists. plan_rows validation stays in load_plan's return."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "fetch_batch L1420-1423; Downloader.verify(mark=) L853",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "fetch_batch is a one-line pass-through (tests call it at L1084/L1119/L1123/L1144). Every verify call (L745, L770, L789) leaves mark=True."
+          },
+          {
+            "file": "scripts/public_market_history.py",
+            "where": "DVOL.estimate L944-1006, pending_estimate L1008-1019",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "The estimate files have been cached since 2026-11-24 21:00 and both checkpoints are complete, so it only returns cached/0. It still matters after state loss (MORE-MARKET-DATA-ALL-HISTORY asks to measure before downloading)."
+          },
+          {
+            "file": "scripts/public_market_history.py vs /data/archive/mirror.py",
+            "where": "history fetch L735-771; router mirror.py stage 2 L481-488, L672, L681",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE (measured)",
+            "reason": "Measured: BTCUSDT-aggTrades-2026-10.zip carries the mirror .ok (11-23 23:39) and .public-history.ok.json (11-25 12:00); daily BTCUSDT-aggTrades-2026-11-25.zip carries both marks too. So the overlap includes mirror's open-month dailies (stage2_rows L681), not only monthlies. mirror _fetch_one trusts only its own .ok mark (L369-377), re-downloads a file history fetched first and replaces the inode (os.replace L420), which invalidates history's stat-bound mark; drop_daily also deletes dailies history planned. The fix should drop both monthly AND open-month daily aggTrades of pinned symbols from mirror stage 2, keeping the crash days. Note: the laptop .cache/archive/mirror.py (sha 0af13149...) differs from the router copy (5e604c63...); these line references come from the router copy."
+          },
+          {
+            "file": "deploy/router/start-public-market.sh + .cache/sync-router/manifest.json",
+            "where": "restart_worker L50-135; manifest restart argv 'archive 4769', 'liquidations 10755'",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE (broken restart)",
+            "reason": "Current workers are 10789 (archive) and 11505 (liquidations). restart() calls os.pidfd_open on the given PID; a gone or reused PID makes it refuse (exit 1). sync_state.py deploy_entry L3347-3350 then returns 'deployed, restart failed' and the old code keeps running."
+          },
+          {
+            "file": "/data/recorder/aggTrades-seed-plan.json",
+            "where": "start script L201-202, L107-111; history load_plan L1380-1385; manifest public_aggtrades_seed",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "Confirmed: it is read only when the working plan is absent, and the working plan exists (3558 rows; aggTrades-complete.json at 20:36). Missed coupling: the manifest after-check is the only caller of the 'check-plan' command (execute L1572-1584), so check-plan becomes dead too if the seed is removed."
+          },
+          {
+            "file": "/data/recorder/market-symbols.json",
+            "where": "live inventory(), reconcile loop, history inventory sha",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "The live, reconcile and archive workers really read it (ratios and history pass it but ignore it). Its sha 2f161921 binds the plan."
+          },
+          {
+            "file": "router /data/recorder/*.sync-prev",
+            "where": "public_liquidation_recorder.py, public_market_history.py, start-public-market.sh .sync-prev",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE (low)",
+            "reason": "install_command (sync_state.py L3312-3316) keeps .sync-prev by design. rollback_command runs only inside the same deploy_entry, so after a successful deploy the copy is never used again. The router also holds 6 older .sync-prev files of other groups (tape_recorder, xv_*, restart/start-recorder, 2026-10-19)."
+          },
+          {
+            "file": "deploy/router/PUBLIC-MARKET.md, deploy/router/PUBLIC-HISTORY.md",
+            "where": "PUBLIC-MARKET.md L1-7, L11-13, L20, L28-29; PUBLIC-HISTORY.md L27, L86-91",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Confirmed. Additional stale lines: PUBLIC-MARKET.md L11-13 documents the dead select mode; PUBLIC-HISTORY.md L27 describes seed reclassification (dead per the reclassify_plan item)."
+          }
+        ],
+        "missed": [
+          {
+            "file": "scripts/public_liquidation_recorder.py",
+            "where": "BYBIT_CATEGORIES L39 ('inverse'), bybit_instrument inverse branch L276-279, docstring L3; OKX_PRODUCTS L40",
+            "what": "Live liquidation recording of coin-margined contracts: a whole Bybit 'inverse' worker (InversePerpetual/InverseFutures), and OKX SWAP/FUTURES rows that include coin-margined instruments. Also recorded: non-perpetual products (Bybit LinearFutures, OKX FUTURES/MARGIN/OPTION).",
+            "verdict": "OBSOLETE for the coin-margined part: COIN-M-REMOVED-20261127 says Bybit inverse and OKX coin-margined swaps are 'not recorded live'. UNSURE for dated futures, margin and options liquidations: FUTURES-ONLY-BUILD-20261127 covers built and traded products, while LIQUIDATIONS-FOUR-VENUES-20261125 asked for complete coverage. Fix: drop the 'inverse' category and filter coin-margined OKX instIds before writing; ask the user about the non-perpetual liquidations. Owner: data owner Codex 01a187fc. The existing inverse liquidation tape is deleted per the decision once recording stops."
+          },
+          {
+            "file": "scripts/public_market_recorder.py",
+            "where": "NIGHT_BEGIN_UTC/NIGHT_END_UTC L69-70, _record_ratio window L405-406; PUBLIC-MARKET.md L20",
+            "what": "The ratio 'history' worker still runs only from 21:00 to 03:00 UTC. HISTORY-DAILY-FULLSPEED-20261125 superseded the night-only policy, but its words name the ZIP history worker; ratio history is not mentioned.",
+            "verdict": "UNSURE: ask the owner or user whether the ratio catchups stay night-only. Once the 5m/5min duplicate catchup is removed, the remaining 1H/1D/15min-4h catchups are light (1 request per second)."
+          }
+        ]
+      }
+    },
+    {
+      "key": "ARCHIVE",
+      "draft": {
+        "group": "ARCHIVE",
+        "summary_ar": "ملفات هذه المجموعة كلها مستخدمة، ما عدا kraken_key_check.py فقد انتهى دوره بعد قرار إدخال المفاتيح من البورتال فقط. في الملفات المستخدمة كود ميت واضح: فحص ذاتي في venues.py لا يستدعيه أحد (حوالي 590 سطرًا)، وعلى main صار الجدول اليومي next_sync/SYNC_AT_UTC بلا مستدعٍ بعد PR224، وفي mirror.py صف indexPriceKlines لم يختر ولا مجلدًا منذ 10 تشغيلات، وفرع ترحيل قديم انتهى. وفيها تكرار حقيقي: start-venues.sh يُشغَّل مرتين عند كل إقلاع، ومرحلة 2 في mirror.py تسحب نفس ملفات aggTrades لـ21 عملة يسحبها public_market_history.py، وعلى الراوتر نسخ ‎.sync-prev قديمة لم تعد تخدم شيئًا.",
+        "findings": [
+          {
+            "file": "/data/archive/start-venues.sh (callers: deploy/router/start-recorder.sh, deploy/router/autostart-services.sh)",
+            "where": "start-recorder.sh lines 61-64 (sh /data/archive/start-venues.sh) and autostart-services.sh line 11 (for service in start-recorder.sh start-venues.sh)",
+            "what": "start-venues.sh runs twice at every container start: the entrypoint calls it directly, and start-recorder.sh (which the entrypoint also runs) calls it again",
+            "evidence": "/data/boot.log lines 2-4: 'venues: fetch bybit started (pid 86)', 'venues: sync loop started (pid 88)'. Lines 12-13 come from the nested call: 'a fetch or sync already runs ... fetch bybit not started', 'sync loop already running'. /data/archive/venues.out: 'another venues loop runs (it holds .venues-loop.lock)'. The router entrypoint line 442 has the same loop as autostart-services.sh. The router start-recorder.sh sha 41ab3f48... equals origin/main.",
+            "verdict": "DUPLICATE",
+            "fix": "Delete lines 61-64 of deploy/router/start-recorder.sh: the entrypoint already starts venues, and restart-venues.sh covers manual restarts. Deploy it through sync_state.py deploy."
+          },
+          {
+            "file": "/data/archive/mirror.py (unmanaged; laptop .cache/archive/mirror.py)",
+            "where": "stage2_rows lines 672 (monthly aggTrades of selection.top) and 681 (daily aggTrades of open months); drop_daily glob line 318",
+            "what": "Stage 2 keeps extending aggTrades of the 2026-10-16 'top 30' every day. public_market_history.py (AGGTRADES-TOP50-20261124, pinned 50, full history) lists, fetches and verifies the same S3 prefixes data/futures/um/{monthly,daily}/aggTrades/<SYM>/ into the same paths",
+            "evidence": "21 of the 30 symbols are in /data/recorder/market-symbols.json (BTC, ETH, SOL, XRP, DOGE, BNB, ...). In stage2.tsv, 798 aggTrades files (52.08 GB) of those symbols are in both tools' plans. BTCUSDT-aggTrades-2026-11-25.zip was downloaded by mirror at 16:44, then re-hashed by public-history at 16:57, so each shared zip now has both a .ok and a .public-history.ok.json mark. mirror's drop_daily glob '{stem}-[0-3][0-9].zip*' also deletes public-history's marks. The other 9 symbols (BTCUSDC, ETHUSDC, SOLUSDC, ZEREBROUSDT, WALUSDT, STRKUSDT, AGTUSDT, BTWUSDT, BATUSDT) come from a superseded selection.",
+            "verdict": "DUPLICATE",
+            "fix": "Bring mirror.py under the manifest first, then delete the monthly and daily top-30 aggTrades rows from stage2_rows. Keep crash days, metrics and bookDepth. Whether to keep the 9 extra symbols is a user/Codex call (Codex owns AGGTRADES)."
+          },
+          {
+            "file": "/data/archive/mirror.py (stage 2 data)",
+            "where": "aggTrades crash-day daily rows (CRASH_DAYS) of the pinned-50 symbols",
+            "what": "The crash-day daily zips of the pinned 50 hold the same trades as the full-history monthly zips that public_market_history downloads",
+            "evidence": "stage2.tsv: 310 crash-day files, 3.79 GB, belong to pinned-50 symbols. mirror only deletes dailies after its own monthly verifies; public-history never deletes. So once public-history holds those months, the same trades are stored twice.",
+            "verdict": "UNSURE",
+            "fix": "After public-history has verified those monthly months, ask the user before deleting the 310 duplicate daily zips. Check first that the BT13 crash-suite reader can use the monthly files."
+          },
+          {
+            "file": "/data/archive/venues.py (deployed = db7782fa0e, sha 95688068...)",
+            "where": "RATE_BYTES_S line 159 (default VENUES_MBIT 60), loop lines 3195-3209 (sleep to 16:00 UTC first), docstring lines 22-23, 94, 109-115",
+            "what": "The deployed copy still has the 60 Mbit/s byte cap and the once-a-day 16:00 UTC schedule, and its docstring says 'Bybit 10 requests/s over 4 connections' while the code uses 3/s over 2",
+            "evidence": "HISTORY-DAILY-FULLSPEED-20261125 asks for daily runs at full speed with no artificial bandwidth cap. PR224 (merged; main dcc9086db0, sha e18120cb...) changes the cap default to 0 (uncapped) and the loop to 'sync now, hourly poll, 15 min retry'. HANDOFF line 33 still lists 'PR224 ... selective deploy' as next. venues.log: 'loop started: sync every day at 16:00 UTC'.",
+            "verdict": "OBSOLETE",
+            "fix": "Covered by Codex's pending PR224 deploy: deploy main's deploy/router/venues.py and update the sha in the manifest 'after' check."
+          },
+          {
+            "file": "deploy/router/venues.py (origin/main; becomes the router copy after PR224 deploy)",
+            "where": "SYNC_AT_UTC lines 210-213 and next_sync lines 3194-3198 (main numbering)",
+            "what": "After PR224's loop rewrite, nothing calls next_sync, and SYNC_AT_UTC is used only by next_sync",
+            "evidence": "An AST reachability scan from main() on the origin/main copy reports only these two (plus the selftest block) as unreachable. git grep finds no caller in tests/ or scripts/. The only reference is the stale laptop test .cache/venues/tests/test_core.py:148 test_next_sync_is_16_utc, which tests the old copy.",
+            "verdict": "DEAD",
+            "fix": "Delete both, together with or right after the PR224 deploy, by the venues.py lease holder. Also update the start-venues.sh line 6 comment '(16:00 UTC)'."
+          },
+          {
+            "file": "/data/archive/venues.py",
+            "where": "--selftest block: deployed lines 3278-3866, main() branch 3230-3231, docstring line 24 (main: 3291-3879, 3237-3238, 24-25)",
+            "what": "The offline self-check (_SelftestClock, _SelftestNet, _need, _answer, _plenty, _st_* x14, _selftest_unit, SELFTEST_CHECKS, selftest), about 590 lines. Its header still calls it 'the router deploy's after-check'",
+            "evidence": "The manifest entry 'venues' runs only a sha256+compile check as 'after', not --selftest. On main, tests/unit/scaffold/test_venues_fullspeed.py calls only main(['loop']) and main(['fetch','okx']). The only caller is .cache/venues/tests/test_kraken.py:970-1024, which runs against the stale laptop copy. AST reachability from main without --selftest: every other definition is reachable.",
+            "verdict": "DEAD",
+            "fix": "Delete the block, the CLI branch and the docstring line once PR224 is deployed (venues.py lease). The alternative is to wire it back as the manifest 'after' check, if the owner wants a router self-check; no plan item does that now."
+          },
+          {
+            "file": "/data/archive/start-venues.sh and /data/archive/restart-venues.sh",
+            "where": "start-venues.sh lines 47-59 (fetch of enabled venues without <venue>.complete); restart-venues.sh missing_venues lines 135-149 and fetch-line check lines 152, 166-172",
+            "what": "A separate 'fetch' at start for venues that never completed, plus restart's copy of the same venue parsing to predict that line",
+            "evidence": "All three venues have a .complete file (okx 2026-10-16, kraken 2026-10-22, bybit 2026-11-24), so the branch does not run today. After PR224 deploys, loop() takes .venues.lock and syncs at once; a sync of an unfinished venue re-lists and fetches everything missing, which is the same work. restart-venues.sh repeats start-venues.sh's enabled/missing parsing line for line.",
+            "verdict": "DUPLICATE",
+            "fix": "After the PR224 deploy, delete the fetch branch from start-venues.sh and missing_venues plus the fetch-line check from restart-venues.sh, with their cases in .cache/venues/tests/test_start_venues.py and test_restart_venues.py."
+          },
+          {
+            "file": "/data/archive/venues.py, start-venues.sh, restart-venues.sh (and the start-recorder.sh comment)",
+            "where": "venues.py enabled_venues lines 190-201 (return ['okx'] line 201); start-venues.sh lines 7-8 and 44; restart-venues.sh line 142; start-recorder.sh line 61 comment",
+            "what": "'OKX only when venues.enabled is missing; Bybit waits for the user's decision about its terms; Kraken only when named'",
+            "evidence": "readme-answers row 176: the user confirmed Bybit option 1 on 2026-10-16 and venues.enabled became okx,bybit. Row 244 (2026-10-18) switched Kraken on. The router's venues.enabled = 'okx,bybit,kraken'. The fallback encodes a hold that was lifted 2026-10-16.",
+            "verdict": "OBSOLETE",
+            "fix": "Make a missing venues.enabled a refusal, or default to all three, in venues.py and both scripts, and fix the comments. Low priority: the file exists."
+          },
+          {
+            "file": "/home/trader/kraken_key_check.py (src .cache/okx-check/kraken_key_check.py; manifest entry 'kraken_key_check')",
+            "where": "whole file (1219+ lines; interactive hidden-prompt check of a Kraken private key)",
+            "what": "One-shot manual tool: the user runs it by SSH inside trader-vps and types a Kraken check key into it",
+            "evidence": "No process runs it (ps), and no start script or other deployed file references it (grep over the entrypoint, /data/recorder/*.sh, /data/archive/*.sh). git grep on origin/main src/ finds no use; the key check of row 184 belongs to the portal connect wizard (MV22/MV28). BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 says the user enters every exchange key himself through the portal. The P6-P8 simplification signs out the old trial logins in trader-vps before any exchange key enters it. Its siblings okx_key_check.py and binance_key_check.py are already gone from /home/trader.",
+            "verdict": "OBSOLETE",
+            "fix": "Remove the manifest entry. Delete /home/trader/kraken_key_check.py with the user's approval (as with the 2026-11-23 .sync-prev removal), and delete .cache/okx-check/ (all three checkers plus tests). Correct AGENTS.md 'venue key-check scripts (binance/okx/kraken)'."
+          },
+          {
+            "file": ".cache/okx-check/okx_key_check.py, .cache/okx-check/binance_key_check.py",
+            "where": "whole files",
+            "what": "Laptop sources of the 2026-10-16 OKX and Binance read-only key checkers",
+            "evidence": "Not in the manifest, not on the router (/home/trader holds only kraken_key_check.py), and no test in .cache/okx-check/tests covers them. Superseded by the portal wizard (row 184) and BUILD-ALL-THEN-PORTAL-SIGNIN-20261126.",
+            "verdict": "DEAD",
+            "fix": "Delete them (NO-ARCHIVES-20261126 .cache clean-up)."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "STAGES['1'] row line 77 ('data/futures/um/monthly/indexPriceKlines/', '1m/', 'dated') and the 'dated' filter in list_stage line 194",
+            "what": "USD-M dated-contract index klines",
+            "evidence": "mirror.log: all 10 listings since 2026-10-15 say 'list data/futures/um/monthly/indexPriceKlines/: 1006 symbol folders, 0 chosen' (latest 2026-11-26 15:36:31). /data/archive/data/futures/um/monthly has no indexPriceKlines folder. No other row uses keep='dated'.",
+            "verdict": "DEAD",
+            "fix": "Delete the row and reduce the filter to 'all', after mirror.py gets a manifest entry."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "read_manifest lines 258-263 ('if \"sha256\" not in summary' first-version migration)",
+            "what": "One-time upgrade of a first-version manifest summary",
+            "evidence": "mirror.log 2026-10-15 21:12:02: 'summary of the first version checked; row count and sha256 added' (ran once). stage1.summary.json and stage2.summary.json both carry sha256, and build_manifest and write_stage2 always write it.",
+            "verdict": "DEAD",
+            "fix": "Delete the branch, so a summary without sha256 is refused."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "_fetch_one lines 371-373 (held[1] is None first-version .ok mark) and the None case in read_mark",
+            "what": "Upgrade of first-version .ok marks (sha256 only)",
+            "evidence": "Every listed key passes _fetch_one on each daily sync, which rewrites such marks, so they should be gone since the first syncs of 2026-10-16. Bounded read-only scans for marks under 70 bytes found none in futures/cm or um/monthly within 25 s each, but did not finish.",
+            "verdict": "UNSURE",
+            "fix": "Confirm with a full off-peak scan (find futures -name '*.ok' -size -70c), then delete the branch."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "stage 2 'metrics daily' part (stage2_rows metrics; 923 perpetual folders, from 2025-10-01) vs deploy/router/tape_recorder.py METRICS open_interest and taker_ratio (lines 140-141)",
+            "what": "5-minute USD-M open interest and taker long/short ratio are recorded twice: from Binance's daily metrics archive and from hourly REST polling of /futures/data/openInterestHist and takerlongshortRatio (period 5m)",
+            "evidence": "BTCUSDT-metrics-2026-11-25.zip has the header create_time, symbol, sum_open_interest, sum_open_interest_value, count_toptrader_long_short_ratio, sum_toptrader_long_short_ratio, count_long_short_ratio, sum_taker_long_short_vol_ratio, and 289 lines (5-minute rows). tape_recorder polls the same two series for every TRADING USD-M perpetual. Not overlapping: the archive also has top-trader and global ratios; the tape also has basis.",
+            "verdict": "DUPLICATE",
+            "fix": "Owner decision: keep the checksummed archive metrics and drop open_interest and taker_ratio from tape_recorder (keep basis), unless same-day freshness is needed."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "RATE_BYTES_S line 68 (MIRROR_MBIT default 100) and the once-daily 15:30 UTC loop (SYNC_AT_UTC line 91)",
+            "what": "Bandwidth cap and once-a-day schedule of the Binance archive mirror",
+            "evidence": "HISTORY-DAILY-FULLSPEED-20261125 removes the artificial cap 'for this history worker'. PR224 applied it to venues.py; mirror.py was never changed. Today's log reports 'about 117 Mbit/s'.",
+            "verdict": "UNSURE",
+            "fix": "Ask whether the decision covers mirror.py. If it does, set the MIRROR_MBIT default to 0 (uncapped) once mirror.py is under the manifest."
+          },
+          {
+            "file": "/data/archive/mirror.py (whole file)",
+            "where": "process pid 149 '/data/recorder/venv/bin/python -I /data/archive/mirror.py loop'",
+            "what": "The file is in use, but nothing manages its deploys",
+            "evidence": "Started by start-recorder.sh lines 43-60. stage1.complete and stage2.complete were rewritten 2026-11-26. The router copy (sha 5e604c63...) equals .cache/archive/mirror.py once the laptop copy's CRLF line endings are removed. It has no manifest entry, so it has no tested deploy or rollback path.",
+            "verdict": "KEEP",
+            "fix": "Add a manifest entry (preferably move it to deploy/router/ with LF endings and its tests) before any of the mirror.py fixes above."
+          },
+          {
+            "file": "/data/archive/start-venues.sh.sync-prev, /data/archive/venues.enabled.sync-prev, /data/archive/venues.py.sync-prev",
+            "where": "router files dated 2026-10-15, 2026-10-15 and 2026-10-18",
+            "what": "Rollback copies from deploys that succeeded long ago",
+            "evidence": "restart-venues.sh put_back restores only .sync-prev files younger than RESTART_PREV_MAX_AGE_S (1800 s); these are more than 5 weeks old. Nothing else reads them. venues.enabled.sync-prev = 'okx,bybit'; venues.py.sync-prev sha cb4dd729... is the Oct-18 build. NO-ARCHIVES-20261126.",
+            "verdict": "OBSOLETE",
+            "fix": "Delete them with the user's approval (precedent: 2026-11-23 removal of kraken_key_check.py.sync-prev), and optionally have sync_state.py deploy drop a group's .sync-prev after its after-check and restart succeed."
+          },
+          {
+            "file": ".cache/venues/venues.py + .cache/venues/tests/{test_core,test_bybit,test_okx,test_kraken}.py + tests/fakes.py",
+            "where": "whole files (laptop)",
+            "what": "A stale copy of venues.py and its old test suite",
+            "evidence": "sha cb4dd729... equals the router's venues.py.sync-prev (Oct-18 build). The deploy source is repo/deploy/router/venues.py, tested by tests/unit/scaffold/test_venues_fullspeed.py. docker_unittest.py still runs these tests (unittest discover in cache/venues) as the deploy test of start_venues, restart_venues and venues_enabled, so script deploys are gated on an obsolete venues.py.",
+            "verdict": "OBSOLETE",
+            "fix": "Delete them. Keep test_start_venues.py and test_restart_venues.py, which use their own fake venues.py and do not import fakes.py."
+          },
+          {
+            "file": ".cache/archive/start-mirror.sh + .cache/archive/tests/test_start_mirror.py",
+            "where": "whole files (laptop)",
+            "what": "The first start script of the Binance mirror",
+            "evidence": "Not in the manifest and absent on the router (no /data/archive/start-mirror.sh). start-recorder.sh lines 43-60 replaced it.",
+            "verdict": "DEAD",
+            "fix": "Delete both."
+          },
+          {
+            "file": "/data/archive/venues.py",
+            "where": "CLI modes 'list <venue>' and 'sync' (parse_args / main)",
+            "what": "Manual operator modes",
+            "evidence": "start-venues.sh uses only 'fetch' and 'loop'; tests on main call only main(['loop']) and main(['fetch','okx']). The loop calls sync() internally, not the CLI 'sync'.",
+            "verdict": "UNSURE",
+            "fix": "Keep them if the owner runs them by hand; otherwise delete them with their parse_args branches."
+          },
+          {
+            "file": "/data/archive/venues.py, /data/archive/venues.enabled, /data/archive/restart-venues.sh",
+            "where": "product path (Bybit/OKX/Kraken history datasets), the enable switch, the deploy restart hook",
+            "what": "The core history mirror and its controls",
+            "evidence": "pid 15970 'venues.py loop' runs and writes daily manifests (all *-*.jsonl dated 2026-11-26 16:00). venues.enabled is read by enabled_venues and both scripts. restart-venues.sh is the 'restart' of three manifest entries. No duplicate with public_market_recorder ratios (OKX/Bybit long-short and taker only), public_liquidation_recorder (Bybit/OKX events) or tape funding snapshots (live predicted vs settled history). venues.py records no trades, so ALL-TRADES-* does not change it. No Windows, UPS or emulation code in the group.",
+            "verdict": "KEEP",
+            "fix": "None beyond the findings above."
+          }
+        ]
+      },
+      "verify": {
+        "group": "ARCHIVE",
+        "checks": [
+          {
+            "file": "/data/archive/start-venues.sh (called by deploy/router/start-recorder.sh and the AUTOSTART entrypoint)",
+            "where": "start-recorder.sh lines 61-64; entrypoint /usr/local/sbin/trader-vps-entrypoint line 442 (= autostart-services.sh line 11)",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Checked again. Entrypoint line 442 loops over start-recorder.sh and start-venues.sh. The router's start-recorder.sh sha 41ab3f48... equals origin/main, and its lines 62-63 call start-venues.sh again. /data/boot.log has 'venues: fetch bybit started (pid 86)' and 'sync loop started (pid 88)' from the direct call, then 'a fetch or sync already runs ... fetch bybit not started' and 'sync loop already running' from the nested call. Nothing breaks because the flocks refuse the second call, but the call is redundant: AUTOSTART.md says both scripts run independently. The fix (delete lines 61-64) is correct and touches nothing in the image. Three things go with it: the stale comment on start-recorder.sh line 2 ('the router's start-trader-vps script calls it'; the AUTOSTART entrypoint calls it now); .cache/recorder/restart-recorder.sh line 16 ('start-venues.sh, which start-recorder.sh also runs'); and a new qualification, because start-recorder.sh is in public_release_receipts.py PAYLOAD."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "stage2_rows: monthly top-30 aggTrades and open-month daily aggTrades; drop_daily glob",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Recomputed. 21 of the 30 selection.top symbols (stage2.summary.json, listed 2026-10-16) are in market-symbols.json. In stage2.tsv those 21 have 273 monthly plus 525 open-month daily files = 798 files, 52.07 GB. public_market_history.build_plan lists data/futures/um/{monthly,daily}/aggTrades/<SYM>/ into the same paths (destination = root/row.key). BTCUSDT-aggTrades-2026-11-25.zip carries .ok (16:44:52) and .public-history.ok.json (16:57:13). A second duplication the finder did not mention: read_mark looks only for mirror's own .ok mark, and covered_by_monthly ignores .public-history marks. So any monthly zip that public-history fetches first (for example the 2026-11 monthlies at month end) is downloaded again by mirror. drop_daily's '{stem}-[0-3][0-9].zip*' glob does delete public-history's marks too. The fix order (manifest entry first, then remove the top-30 aggTrades rows) is right; the 9 extra symbols are the owner's call."
+          },
+          {
+            "file": "/data/archive/mirror.py (stage 2 data)",
+            "where": "aggTrades crash-day daily rows of pinned-50 symbols",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "Confirmed 310 files, 3.79 GB. public-history has finished its plan: manifests/public-history/aggTrades-complete.json is present (plan_sha256 86b63133..., at_ms 1795726240935), so those months are held as monthly zips too. Data deletion needs the user's approval and a check of the BT13 reader first, so UNSURE stands."
+          },
+          {
+            "file": "/data/archive/venues.py (deployed db7782fa0e, sha 95688068...)",
+            "where": "RATE_BYTES_S line 159 (VENUES_MBIT default 60); loop lines 3195-3209 (next_sync to 16:00 UTC); docstring lines 22 and 94 (Bybit '10 requests/s over 4 connections' while code has BYBIT_RPS 3 and 2 workers)",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "The router sha 956880684144... equals git show db7782fa0e:deploy/router/venues.py. venues.log says 'loop started: sync every day at 16:00 UTC' (2026-11-24 and 2026-11-25). main (e18120cb..., PR224) changes the default to 0 and the loop to 'sync now / SYNC_POLL_S 3600 / SYNC_RETRY_S 900'. One correction to the stated state: gh shows PR224 MERGED at 2026-11-25T14:34Z (merge 28abeadf07), yet HANDOFF line 32 still says 'not merged or deployed'. Only the deploy is pending, and that is what covers this finding."
+          },
+          {
+            "file": "deploy/router/venues.py (origin/main)",
+            "where": "SYNC_AT_UTC lines 210-213, next_sync lines 3194-3198",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "My own top-level AST reachability scan from main() (names and attributes, selftest excluded) on the origin/main copy lists SYNC_AT_UTC and next_sync as unreached. The new loop() uses only SYNC_RETRY_S and SYNC_POLL_S. git grep finds no caller in tests/ scripts/ deploy/ src/. The only reference is .cache/venues/tests/test_core.py:148, which runs against the stale copy. In the deployed copy both are still live (loop line 3198 calls next_sync), so delete them with or after the PR224 deploy."
+          },
+          {
+            "file": "/data/archive/venues.py and deploy/router/venues.py",
+            "where": "--selftest block (main 3291-3879, branch 3237-3238, docstring line 24; deployed 3278-3866, 3230-3231)",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The same AST scan finds every selftest definition unreached once the '--selftest' argv branch is excluded: 554 definition lines on main, 545 deployed, about 589 lines including comments. Nothing passes '--selftest'. The manifest 'venues' after-check is sha256+compile, and on main tests/unit/scaffold/test_venues_fullspeed.py and test_venues_okx_funding_patch.py call only main(['loop']) and main(['fetch','okx']). Stronger evidence: .cache/integration/okx-funding-batch-20261125/metadata-before-activation/manifest.json shows the after-check WAS 'venues.py --selftest' until the 2026-11-25 deploy replaced it with the sha+compile check. Its one purpose is gone. The only caller left is the stale .cache/venues/tests/test_kraken.py:970-1024."
+          },
+          {
+            "file": "/data/archive/start-venues.sh, /data/archive/restart-venues.sh",
+            "where": "start-venues.sh lines 47-59 (fetch of enabled venues without .complete); restart-venues.sh missing_venues lines 135-149 and fetch-line check lines 166-173",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "Agree, but only after PR224 is deployed. On main, bybit_run and kraken_run in sync mode re-list the universe. okx_run in sync mode keeps the full existing manifest, merges in the recent days and fetches everything not yet held, and run_venue writes <venue>.complete after any clean sync. So a sync at loop start finishes an incomplete venue, and the boot fetch then does the same work first. Until the deploy this branch is NOT redundant: the deployed loop waits until 16:00 UTC, and the branch actually ran at the last boot ('venues: fetch bybit started (pid 86)'; bybit.complete written 2026-11-24 13:39). Today all three .complete files exist. The restart-venues.sh parsing really is a line-for-line copy of start-venues.sh lines 38-50."
+          },
+          {
+            "file": "/data/archive/venues.py, start-venues.sh, restart-venues.sh",
+            "where": "enabled_venues lines 190-201 (main 194-207) 'return [\"okx\"]'; start-venues.sh lines 7-8 and 44; restart-venues.sh line 142",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "readme-answers row 176 says the user confirmed Bybit option 1 on 2026-10-16 (venues.enabled = okx,bybit), and row 244 turned Kraken on on 2026-10-18. The router's venues.enabled = 'okx,bybit,kraken'. The OKX-only fallback and the 'Bybit waits for the user's decision' text belong to a hold that was lifted. The branch is never reached while the file exists. Low priority."
+          },
+          {
+            "file": "/home/trader/kraken_key_check.py (manifest 'kraken_key_check', src .cache/okx-check/kraken_key_check.py)",
+            "where": "whole file",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Router sha 05bfc3b8... equals the laptop source. ps shows no process running it. grep finds no reference in the entrypoint, the start scripts or main's src/scripts/tests; its only mentions are readme-answers rows 181 and 242 (history). It is a pre-portal manual tool in which the user types a key inside trader-vps. BUILD-ALL-THEN-PORTAL-SIGNIN-20261126 and the P6-P8 amendment (old trial logins signed out before any exchange key enters trader-vps) replace it with portal entry. /home/trader holds no okx/binance siblings. Small correction: the file is 1314 lines. Deleting the router file needs the user's approval."
+          },
+          {
+            "file": ".cache/okx-check/okx_key_check.py, .cache/okx-check/binance_key_check.py",
+            "where": "whole files (laptop only)",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "Neither is in the manifest or on the router. .cache/okx-check/tests holds only test_kraken_key_check.py and fakes.py. Not deployed, so this is a .cache clean-up under NO-ARCHIVES-20261126."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "STAGES['1'] row line 77 (um/monthly/indexPriceKlines 'dated') and the 'dated' filter in list_stage line 192",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "The row is executed but never selects anything. mirror.log has 10 'list data/futures/um/monthly/indexPriceKlines/: 1006 symbol folders, 0 chosen' lines and none with a nonzero count; stage1.tsv has 0 um indexPriceKlines rows. The index folders are named by pair, so the '_' filter matches nothing, while um/monthly/klines does hold 53 dated folders. Its purpose (index prices of USD-M dated contracts) is now also cancelled: FUTURES-ONLY-BUILD-20261127 builds no dated futures. So even a corrected filter has no approved use. Delete the row and the 'dated' filter value."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "read_manifest lines 257-263 (first-version summary migration)",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "mirror.log line 54 (2026-10-15 21:12:02) shows the migration ran once. Both summaries now carry sha256. build_manifest('1') rewrites stage1.summary.json every day from sync_stage1, and write_stage2 rewrites stage2's, always with sha256, so this branch cannot be reached."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "_fetch_one lines 370-372 (held[1] is None) and the 1-field case in read_mark",
+            "agree": false,
+            "corrected_verdict": "DEAD",
+            "reason": "Upgrade from UNSURE. I ran complete bounded scans for .ok marks under 70 bytes (a first-version mark is 65 bytes; the current form is 90). They finished with zero hits in: cm/monthly (13 s), um/monthly/klines (27 s), um/monthly/markPriceKlines, um/monthly/fundingRate, um/monthly/aggTrades, um/daily/klines, um/daily/markPriceKlines, cm/daily and um/daily/aggTrades. That covers every stage-1 and daily-stage path. um/daily/bookDepth timed out and metrics was not scanned, but both are stage 2. Stage 2 began 2026-10-16 03:07 (log line 384), after the second mark format was already running (2026-10-15 21:12), so stage 2 never wrote first-version marks. If the branch is removed, read_mark returns None for any 1-field mark, which simply causes a safe re-fetch."
+          },
+          {
+            "file": "/data/archive/mirror.py vs deploy/router/tape_recorder.py",
+            "where": "stage2 'metrics daily' vs tape_recorder METRICS open_interest/taker_ratio (lines 138-141, PERIOD 5m)",
+            "agree": true,
+            "corrected_verdict": "DUPLICATE",
+            "reason": "BTCUSDT-metrics-2026-11-25.zip on the router has header create_time,...,sum_open_interest,sum_open_interest_value,...,sum_taker_long_short_vol_ratio and 289 lines, which matches the finder. tape_recorder polls openInterestHist and takerlongshortRatio at 5m. The data overlap is real, but the archive arrives a day late while the tape is same-day. tape_recorder belongs to another group and its owner decides which copy to drop; the fix as written (owner decision) is right."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "RATE_BYTES_S line 68 (MIRROR_MBIT 100), SYNC_AT_UTC (15,30)",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "HISTORY-DAILY-FULLSPEED-20261125 says 'This supersedes the earlier night-only / 1MB-per-second ZIP policy for this history worker'. That policy belonged to public_market_history, not mirror.py, which already ran daily at 100 Mbit/s. Whether the decision also covers mirror.py is ambiguous, so asking is correct."
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "whole file; pid 149 'mirror.py loop'",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "The router sha 5e604c63... equals the laptop .cache/archive/mirror.py after removing CRLF. pid 149 runs 'mirror.py loop'. stage1.complete (2026-11-26T15:43:28Z, 90681 rows) and stage2.complete (2026-11-26T16:55:31Z) were rewritten today. There is no manifest entry, so a managed deploy path has to come before any of the edits above."
+          },
+          {
+            "file": "/data/archive/{start-venues.sh,venues.enabled,venues.py}.sync-prev",
+            "where": "router files",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "Verdict agreed; one piece of evidence is wrong. venues.py.sync-prev is not 5 weeks old: its ctime is 2026-11-25 11:59:39. The 2026-11-25 deploy wrote it with cp -p (sync_state.py install_command), which kept the Oct-18 mtime. The other two do have ctime 2026-10-18. All three are older than restart-venues' 1800 s put_back window (which uses ctime), and nothing else reads them. install_command runs 'rm -f prev && cp -p dst prev' on every deploy, so deleting them only frees space. They come back after each deploy unless sync_state.py drops them once the after-check and restart succeed."
+          },
+          {
+            "file": ".cache/venues/venues.py + .cache/venues/tests/{test_core,test_bybit,test_okx,test_kraken,fakes}.py",
+            "where": "laptop",
+            "agree": true,
+            "corrected_verdict": "OBSOLETE",
+            "reason": "The sha cb4dd729... equals venues.py.sync-prev, the Oct-18 build. docker_unittest.py runs 'unittest discover -s tests' in cache/venues, and those tests 'import venues' from that folder. So the deploys of start_venues, restart_venues and venues_enabled are gated on an obsolete venues.py. test_start_venues.py and test_restart_venues.py build their own fake venues.py and do not import fakes, so they can stay."
+          },
+          {
+            "file": ".cache/archive/start-mirror.sh + tests/test_start_mirror.py",
+            "where": "laptop",
+            "agree": true,
+            "corrected_verdict": "DEAD",
+            "reason": "Not in the manifest and absent from /data/archive. git grep on main finds no reference. start-recorder.sh lines 43-60 replaced it."
+          },
+          {
+            "file": "/data/archive/venues.py",
+            "where": "CLI modes 'list <venue>' and 'sync'",
+            "agree": true,
+            "corrected_verdict": "UNSURE",
+            "reason": "The start scripts use only 'fetch' and 'loop'. The tests on main call main(['loop']), main(['fetch','okx']) and child_main(...,'loop'/'fetch'). The loop calls sync() internally. These are manual operator modes; whether to keep them is the owner's call."
+          },
+          {
+            "file": "/data/archive/venues.py, venues.enabled, restart-venues.sh",
+            "where": "core product path",
+            "agree": true,
+            "corrected_verdict": "KEEP",
+            "reason": "pid 15970 runs 'venues.py loop' and the day manifests are dated 2026-11-26 16:00. I also checked the newer decision COIN-M-REMOVED-20261127, which the finder did not cite: venues.py is linear-only (Bybit category 'linear' and LinearPerpetual, OKX ctType linear with settleCcy USDT, Kraken PF_ only), so that decision does not affect it."
+          }
+        ],
+        "missed": [
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "STAGES['1'] lines 78-81 (cm/monthly klines, markPriceKlines, indexPriceKlines, fundingRate), STAGES['daily'] lines 87-88 (cm/daily klines, markPriceKlines), docstring lines 3-6",
+            "what": "The Binance COIN-M history download. COIN-M-REMOVED-20261127 (on origin/main) says coin-margined contracts are 'not downloaded as history' and that 'Existing coin-margined history on the router is deleted once the downloaders stop fetching it'. mirror still re-lists and re-checks these every day: stage1.tsv has 15,531 cm rows, 11.07 GB (fundingRate 2105; indexPriceKlines 2893 / 2.75 GB; klines 4108 / 4.11 GB; markPriceKlines 6425 / 4.21 GB), plus the cm daily files each sync. Safe fix: give mirror.py a manifest entry, delete the four cm stage-1 rows and the two cm daily rows, then delete /data/archive/data/futures/cm after the user approves, as the decision already orders.",
+            "verdict": "OBSOLETE"
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "stage 1 um rows with the 'all' filter (dated folders such as BTCUSDT_210326) and stage 2 crash-day aggTrades of 'delisted and dated' folders",
+            "what": "History of USD-M dated (expiring) contracts: 285 klines files (0.31 GB) and 545 markPriceKlines files (0.34 GB) in stage 1, plus 32 crash-day aggTrades files (0.05 GB). FUTURES-ONLY-BUILD-20261127 and ALL-TRADES-SCOPE-PERPETUALS-20261126 exclude dated futures from building, trading and live recording, but neither explicitly cancels their history, and the docstring keeps delisted contracts 'for survivorship'. Ask the owner before filtering out the '_' folders.",
+            "verdict": "UNSURE"
+          },
+          {
+            "file": "deploy/router/start-recorder.sh and /data/archive/mirror.py",
+            "where": "start-recorder.sh lines 46-53 ('mirror.py fetch 1' when stage1.complete is missing); mirror.py sync_stage1 lines 798-803",
+            "what": "The 'unfinished stage 1' resume branches cannot be reached on this router. stage1.complete has existed since October, and no code ever deletes it: the only .complete unlink is build_manifest2's stage2.complete, and fetch() never removes .complete after a failed pass. They would run only on a freshly rebuilt /data. Keep them as disaster recovery, or remove them as dead; owner decision.",
+            "verdict": "UNSURE"
+          },
+          {
+            "file": "/data/archive/mirror.py",
+            "where": "CLI 'list <stage>' / 'sync' and the 'list 2' selection path: build_manifest2, fetch_selection, select_symbols, spaced, fapi_get, FAPI_URL, SELECTION_RULE, TOP_N, PER_TERCILE",
+            "what": "Manual operator modes. start-recorder.sh uses only 'loop' (and 'fetch 1', which cannot be reached; see the item above). The stage-2 selection was made once, by hand, on 2026-10-16 (selection.taken_at 02:44:43Z) and never again. Once the duplicate top-30 aggTrades rows are removed, the 'top' part of the selection serves nothing, and only the book_depth picks stay in use. Simplify or delete together with that change.",
+            "verdict": "UNSURE"
+          },
+          {
+            "file": "deploy/router/start-recorder.sh, .cache/recorder/restart-recorder.sh",
+            "where": "start-recorder.sh line 2 comment; restart-recorder.sh line 16 comment",
+            "what": "Stale text tied to the start-venues duplicate. start-recorder.sh says 'the router's start-trader-vps script calls it' (the AUTOSTART entrypoint calls it). restart-recorder.sh says start-venues.sh is something 'start-recorder.sh also runs'. Change both in the same commit as deleting start-recorder.sh lines 61-64.",
+            "verdict": "OBSOLETE"
+          },
+          {
+            "file": "docs/HANDOFF.md (origin/main)",
+            "where": "line 32 ('PR224 ... not merged or deployed') and line 86 (PR224 row 'next exact-head merge')",
+            "what": "Stale status that the OBSOLETE and DEAD venues.py fixes depend on. gh shows PR224 MERGED at 2026-11-25T14:34:32Z (merge 28abeadf07; 6baca9d381 is an ancestor of main). Only the selective deploy to the router is still open. The HANDOFF lines should say only that the deploy is pending.",
+            "verdict": "OBSOLETE"
+          },
+          {
+            "file": "/data/recorder/tape_recorder.py (outside group ARCHIVE; for the TAPE group)",
+            "where": "CM_COMBINED/DAPI and coin_m_url (main lines 135-137, 582-593); the COIN-M half of the 5-minute book snapshot (line 970); router /data/tape/liquidations/cm",
+            "what": "COIN-M liquidation recording over dstream and COIN-M best bid/ask snapshots. COIN-M-REMOVED-20261127 says coin-margined contracts are 'not recorded live'. The router copy (sha 047530bb..., which differs from main's adf41be3...) still contains 7 dstream/dapi references, and /data/tape/liquidations/cm exists. The TAPE owner decides; I flag it here only because the finder's decision list ended before 2026-11-27.",
+            "verdict": "OBSOLETE"
+          }
+        ]
+      }
+    }
+  ],
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Find"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "find:TAPE",
+      "phaseIndex": 1,
+      "phaseTitle": "Find",
+      "agentId": "ad1caa3d60f23339e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795724126189,
+      "queuedAt": 1795724125595,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "TAPE",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795725443856,
+      "tokens": 339279,
+      "toolCalls": 78,
+      "durationMs": 1317666,
+      "resultPreview": "{\"group\":\"TAPE\",\"summary_ar\":\"ملفات مجموعة الشريط الثلاثة الأساسية شغالة ولازمة: tape_recorder (العملية 14050)، وخمس عمليات xv_tops، وstart-recorder.sh الذي يشغّلها عند الإقلاع. الكود الميت أو المتقادم فيها هو: بقايا توافق كراكن القديم غير المقسوم، وفروع ويندوز، وأدوات إعادة التشغيل التجريبية xv_replay وxv_split_replay مع ملف الإطارات (11.7 ميغابايت)، ونسخ قديمة على اللابتوب تُختبر بدل الملفات الم…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "find:PUBLIC",
+      "phaseIndex": 1,
+      "phaseTitle": "Find",
+      "agentId": "a7dd1a7ede4081720",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795724126189,
+      "queuedAt": 1795724125595,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PUBLIC",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795725152849,
+      "tokens": 326746,
+      "toolCalls": 42,
+      "durationMs": 1021657,
+      "resultPreview": "{\"group\":\"PUBLIC\",\"summary_ar\":\"الملفات الثمانية كلها شغالة على الراوتر وتطابق main بالبصمة، فما فيه ملف ميت كامل. فيها كود ميت متوسط الحجم: أوضاع وخيارات تشغيل ما يستدعيها شي (select و once و fetch و dvol و --bytes-per-second و --dvol-resolution)، وترحيلات تشغّلت مرة وحدة وخلصت (ensure_tail و legacy_previous_first و reclassify_plan)، وفروع ما تنوصل. وفيها كود صار قديم بعد قرار تسجيل صفقات كل العم…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "find:ARCHIVE",
+      "phaseIndex": 1,
+      "phaseTitle": "Find",
+      "agentId": "ae19a3ad995a97fe9",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795724126190,
+      "queuedAt": 1795724125596,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "ARCHIVE",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795725612773,
+      "tokens": 317275,
+      "toolCalls": 92,
+      "durationMs": 1481284,
+      "resultPreview": "{\"group\":\"ARCHIVE\",\"summary_ar\":\"ملفات هذه المجموعة كلها مستخدمة، ما عدا kraken_key_check.py فقد انتهى دوره بعد قرار إدخال المفاتيح من البورتال فقط. في الملفات المستخدمة كود ميت واضح: فحص ذاتي في venues.py لا يستدعيه أحد (حوالي 590 سطرًا)، وعلى main صار الجدول اليومي next_sync/SYNC_AT_UTC بلا مستدعٍ بعد PR224، وفي mirror.py صف indexPriceKlines لم يختر ولا مجلدًا منذ 10 تشغيلات، وفرع ترحيل قديم انت…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "verify:PUBLIC",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a14c2e87933129b6f",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795725153012,
+      "queuedAt": 1795725152949,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PUBLIC",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795726262524,
+      "tokens": 307065,
+      "toolCalls": 61,
+      "durationMs": 1109512,
+      "resultPreview": "{\"group\":\"PUBLIC\",\"checks\":[{\"file\":\"ALL 8 group files (router /data/recorder/*)\",\"where\":\"whole files\",\"agree\":true,\"corrected_verdict\":\"KEEP\",\"reason\":\"Re-measured: router sha256 of all 8 equals origin/main (f80f0904) / .cache sources (bea22ca0, b2eaacfd, 349ca734, 2663b32d, 4207e1d5, 85900a6c, 2f161921, 112ec8c6). ps shows the 7 supervisors plus workers 4766, 4771, 4772, 4774, 4775, 10789, 1150…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "verify:TAPE",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a460bfd729106a4c1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795725443879,
+      "queuedAt": 1795725443868,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "TAPE",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795726483815,
+      "tokens": 268732,
+      "toolCalls": 54,
+      "durationMs": 1039935,
+      "resultPreview": "{\"group\":\"TAPE\",\"checks\":[{\"file\":\"/data/recorder/tape_recorder.py\",\"where\":\"whole file\",\"agree\":true,\"corrected_verdict\":\"KEEP\",\"reason\":\"Confirmed. ps: pid 14050 '/data/recorder/venv/bin/python -I /data/recorder/tape_recorder.py', started 2026-11-25 09:07, also the pid in /data/tape/.lock. Router sha256 047530bbe3e57641 matches git show 96bd694a0d:deploy/router/tape_recorder.py. origin/main c891…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "verify:ARCHIVE",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a41836d285a5aa191",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795725612801,
+      "queuedAt": 1795725612786,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "ARCHIVE",
+      "promptPreview": "READ-ONLY audit of the code DEPLOYED on the production router container trader-vps (172.31.0.2). Do not edit, delete, commit, deploy,\nor run anything on the router except read-only commands; never run tests in trader-vps; never open credential files, bootstrap*.toml,\n.env files or the AI CLI login folders under /home/trader (.claude, .codex, .copilot, .gemini, .grok, .kimi-code). Router SSH only w…",
+      "promptFramed": true,
+      "lastProgressAt": 1795726865901,
+      "tokens": 303549,
+      "toolCalls": 79,
+      "durationMs": 1253099,
+      "resultPreview": "{\"group\":\"ARCHIVE\",\"checks\":[{\"file\":\"/data/archive/start-venues.sh (called by deploy/router/start-recorder.sh and the AUTOSTART entrypoint)\",\"where\":\"start-recorder.sh lines 61-64; entrypoint /usr/local/sbin/trader-vps-entrypoint line 442 (= autostart-services.sh line 11)\",\"agree\":true,\"corrected_verdict\":\"DUPLICATE\",\"reason\":\"Checked again. Entrypoint line 442 loops over start-recorder.sh and st…"
+    }
+  ],
+  "totalTokens": 1862646,
+  "totalToolCalls": 406
+}

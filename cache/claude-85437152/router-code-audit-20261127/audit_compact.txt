@@ -1,0 +1,81 @@
+===== TAPE draft 23 checks 23 extra keys v ['group', 'missed']
+  V. missed [{"file": "/data/recorder/tape_recorder.py", "where": "main: record_stream('cm', coinm_url) (line ~1671), coinm_url 580-594, CM_COMBINED line 134, folders liquidations/cm and cm-gaps", "what": "COIN-M liquidation stream, recorded twice and out of scope. The USD-M all-market stream !forceOrder@arr already carries COIN-M rows (st 2). Measured: 95 of 95 COIN-M events of 2026-11-26 are in both liquidations/um and liquidations/cm. The approved P10 item P0-2 'drop the legacy dstream ... stream (one stream carries both venues), deduplicating on (st, s, T)' is marked 'the dedupe/drop-dstream part is not done'. COIN-M-REMOVED-20261127 also says coin-margined contracts are 'not recorded live'.", "verdict": "DUPLICATE + OBSOLETE: delete the cm task, coinm_url and CM_COMBINED, with their docstring lines and tests. Data owner (Codex 01a187fc), after the PR224 deploy (one writer per file)."}, {"file": "/data/recorder/tape_recorder.py", "where": "poll_books 'cm' entry (DAPI /dapi/v1/ticker/bookTicker -> books/cm), DAPI constant", "what": "COIN-M spread polling every 5 minutes (books/cm, 2.6 MB on the router). COIN-M-REMOVED-20261127 puts coin-margined contracts out of recording. Once this entry and coinm_url are removed, DAPI is unused.", "verdict": "OBSOLETE: drop the 'cm' entry from files/urls and the DAPI constant. Data owner, after the PR224 deploy."}, {"file": "/data/recorder/tape_recorder.py", "where": "liquidations um stream: COIN-M rows (o.st == 2) written into liquidations/um", "wh
+ * KEEP | agree True | /data/recorder/tape_recorder.py | whole file
+ * OBSOLETE | agree True | /data/recorder/tape_recorder.py | module docstring lines 2-5 ('Temporary ... until the program's own Phase 3 hub ... takes over')
+ * DUPLICATE | agree True | /data/recorder/tape_recorder.py | METRICS['open_interest'] (line 139) and its polling in poll_symbol 837-866
+ * OBSOLETE | agree True | /data/recorder/tape_recorder.py and /data/recorder/xv_tops.py | fcntl=None fallbacks, fsync_dir os.name branches, take_lock fcntl-None checks, 'or none, on Windows' statvfs f
+ * KEEP as is (PF_ only); do NOT widen to PI_ | agree False | /data/recorder/tape_recorder.py | KRAKEN_SYMBOL_RE line 1044, live_perpetuals 1175-1188, Kraken trade stream in main
+ * DUPLICATE (minor) | agree True | /data/recorder/tape_recorder.py | poll_kraken_tickers 1391-1400 ('usdt' field)
+ * UNSURE | agree True | /data/recorder/tape_recorder.py | watch_public_ip 1003-1038, IP_WATCH_EVERY_S, task line 1676
+ * KEEP (bug fix) | agree True | /data/recorder/tape_recorder.py | poll_depth line 973 (f-string URL passed raw to get_json)
+ * KEEP (file); the manifest pid argument is stale (deploy defect, not obsolete code) | agree False | /data/recorder/restart_tape_recorder.py | whole file; manifest tape_recorder restart argv '... restart_tape_recorder.py 84'
+ * DUPLICATE | agree True | /data/recorder/restart-recorder.sh | LOCKS incl. /data/tape/.lock (75-86), start_checked requiring 'recorder started' (156-177), header lines 2-3
+ * OBSOLETE | agree True | /data/recorder/xv_tops.py, restart-recorder.sh, start-recorder.sh | take_legacy_guard + use, legacy maintain call 1350-1353, start_record_ms legacy point, FEEDS['kraken'], unspli
+ * DEAD (in production) | agree True | /data/recorder/xv_tops.py | worker_layout 208-221 and the '--layout' CLI mode
+ * DEAD | agree True | /data/recorder/xv_tops.py | MULTIPLIERS line 200, unit_price 1169-1170
+ * KEEP | agree True | /data/recorder/xv_tops.py | whole file
+ * OBSOLETE | agree True | /data/recorder/xv_replay.py, xv_split_replay.py, xv_replay_frames.json | three manifest entries
+ * KEEP | agree True | /data/recorder/start-recorder.sh | whole file
+ * DUPLICATE | agree True | /data/recorder/start-recorder.sh | lines 61-64 (sh /data/archive/start-venues.sh)
+ * OBSOLETE | agree True | /data/recorder/start-recorder.sh | header lines 2-5; line 29
+ * KEEP | agree True | /data/recorder/start-recorder.sh | lines 46-53 (mirror.py fetch 1 when stage1.complete is missing)
+ * OBSOLETE | agree True | laptop .cache/recorder/ | tape_recorder.py, tape_recorder.py.v1, start-recorder.sh, xv_replay_frames.json.gz, tests/test_tape_recorder*.
+ * KEEP (normal deploy-tool by-product; not removable by a file delete) | agree False | /data/recorder/*.sync-prev (group files) | tape_recorder.py.sync-prev, start-recorder.sh.sync-prev, restart-recorder.sh.sync-prev, xv_tops.py.sync-prev, 
+ * KEEP for funding/books um/depth/kraken; NOT KEEP for liquidations cm and books cm (see missed) | agree False | /data/recorder/tape_recorder.py | duplicate-polling check: funding, books, depth, liquidations um/cm, kraken status/depth/tickers
+ * KEEP | agree True | /data/recorder/tape_recorder.py and /data/recorder/xv_tops.py | ReserveGuard, gzip_day, trim_torn_tail, fsync_dir, last_record_ms copies
+===== PUBLIC draft 31 checks 31 extra keys v ['group', 'missed']
+  V. missed [{"file": "scripts/public_liquidation_recorder.py", "where": "BYBIT_CATEGORIES L39 ('inverse'), bybit_instrument inverse branch L276-279, docstring L3; OKX_PRODUCTS L40", "what": "Live liquidation recording of coin-margined contracts: a whole Bybit 'inverse' worker (InversePerpetual/InverseFutures), and OKX SWAP/FUTURES rows that include coin-margined instruments. Also recorded: non-perpetual products (Bybit LinearFutures, OKX FUTURES/MARGIN/OPTION).", "verdict": "OBSOLETE for the coin-margined part: COIN-M-REMOVED-20261127 says Bybit inverse and OKX coin-margined swaps are 'not recorded live'. UNSURE for dated futures, margin and options liquidations: FUTURES-ONLY-BUILD-20261127 covers built and traded products, while LIQUIDATIONS-FOUR-VENUES-20261125 asked for complete coverage. Fix: drop the 'inverse' category and filter coin-margined OKX instIds before writing; ask the user about the non-perpetual liquidations. Owner: data owner Codex 01a187fc. The existing inverse liquidation tape is deleted per the decision once recording stops."}, {"file": "scripts/public_market_recorder.py", "where": "NIGHT_BEGIN_UTC/NIGHT_END_UTC L69-70, _record_ratio window L405-406; PUBLIC-MARKET.md L20", "what": "The ratio 'history' worker still runs only from 21:00 to 03:00 UTC. HISTORY-DAILY-FULLSPEED-20261125 superseded the night-only policy, but its words name the ZIP history worker; ratio history is not mentioned.", "verdict": "UNSURE: ask the owner or user whether the ratio catchups stay nig
+ * KEEP | agree True | ALL 8 group files (router /data/recorder/*) | whole files
+ * DEAD | agree True | scripts/public_market_recorder.py | select_symbols L236-259, HOSTS['binance'] L41, choice 'select' L940, branch L956-959
+ * DEAD | agree True | scripts/public_market_recorder.py | --once L946, ratios(once=) L467/L487-488, PERIOD_MS values L45-55
+ * DEAD | agree True | deploy/router/start-public-market.sh + scripts/public_market_recorder.py | start script L204-205; recorder main L960-968
+ * OBSOLETE (covered by ALL-TRADES item 5, minus the voided COIN-M part) | agree True | scripts/public_market_recorder.py | live() L893-912, stream() L793-891, bybit_symbols L330-352, StreamCompactor/compact_stream_day L598-711, 'inte
+ * OBSOLETE (removal waits for item 5; KEEP today) | agree True | scripts/public_market_recorder.py | TakerBuckets L713-790; bybit branch L797/L854-855/L861-862
+ * DUPLICATE | agree True | scripts/public_market_recorder.py | ratio_catalogue L362/L371; _record_ratio catchup L395-460
+ * OBSOLETE | agree True | scripts/public_market_reconcile.py | Scheduler.__init__ L961-976, _decode_rows L1066-1067, SYMBOL_COUNT L55
+ * DUPLICATE (measured impact) | agree True | scripts/public_market_reconcile.py | live_files L891-919, Scheduler._refresh L1088-1143
+ * DEAD | agree True | scripts/public_market_reconcile.py | main 'once' L1483 and L1508-1527; --archive --identity --live --symbol --day --observed-ms
+ * DEAD in production (tested API; delete only with its tests) | agree True | scripts/public_market_reconcile.py | load_live L666-708, reconcile_day indexed_live None branch L774-775
+ * DEAD in production (test hooks; optional) | agree True | scripts/public_market_reconcile.py | --history-plan, --poll-once, --max-jobs, --poll-seconds
+ * DUPLICATE (code, low value) | agree True | scripts/public_market_reconcile.py | Archive L183-212, canonical/obj/uint/fsync_dir, official_checksum L329-345, loop_cli docstring L1427
+ * DEAD | agree True | scripts/public_deribit_recorder.py | Buffer.failures L111/L147
+ * KEEP | agree True | scripts/public_deribit_recorder.py + scripts/public_liquidation_recorder.py | Buffer/joined/Clock/stream retry in both
+ * DUPLICATE (minor) | agree True | scripts/public_liquidation_recorder.py + scripts/public_market_recorder.py | liquidation bybit_catalogue L285-313; recorder bybit_symbols L330-352
+ * DEAD | agree True | scripts/public_market_history.py | 'fetch','dvol' choices L1607; load_plan L1386-1387; cycle L1501-1502; run_loop fetch/!=loop branches
+ * UNSURE | agree True | scripts/public_market_history.py | 'list' command L1591-1601
+ * DEAD and OBSOLETE | agree True | scripts/public_market_history.py | --bytes-per-second L1617-1628; Downloader throttle L728-733/L830-831; batch_files L1431
+ * DEAD | agree True | scripts/public_market_history.py | --dvol-resolution L1623-1625; DVOL non-'1' resolutions
+ * DEAD | agree True | scripts/public_market_history.py | DVOL.tail_budget max_pages==1 branch L1249-1253
+ * DEAD (completed one-time migration) | agree True | scripts/public_market_history.py | DVOL.ensure_tail L1103-1132, legacy_previous_first L1134-1169, legacy copy L1125-1131
+ * DEAD (completed one-time migration) | agree True | scripts/public_market_history.py | reclassify_plan L492-533; load_plan L1382, L1392-1397
+ * DEAD | agree True | scripts/public_market_history.py | fetch_batch L1420-1423; Downloader.verify(mark=) L853
+ * UNSURE | agree True | scripts/public_market_history.py | DVOL.estimate L944-1006, pending_estimate L1008-1019
+ * DUPLICATE (measured) | agree True | scripts/public_market_history.py vs /data/archive/mirror.py | history fetch L735-771; router mirror.py stage 2 L481-488, L672, L681
+ * OBSOLETE (broken restart) | agree True | deploy/router/start-public-market.sh + .cache/sync-router/manifest.json | restart_worker L50-135; manifest restart argv 'archive 4769', 'liquidations 10755'
+ * UNSURE | agree True | /data/recorder/aggTrades-seed-plan.json | start script L201-202, L107-111; history load_plan L1380-1385; manifest public_aggtrades_seed
+ * KEEP | agree True | /data/recorder/market-symbols.json | live inventory(), reconcile loop, history inventory sha
+ * OBSOLETE (low) | agree True | router /data/recorder/*.sync-prev | public_liquidation_recorder.py, public_market_history.py, start-public-market.sh .sync-prev
+ * OBSOLETE | agree True | deploy/router/PUBLIC-MARKET.md, deploy/router/PUBLIC-HISTORY.md | PUBLIC-MARKET.md L1-7, L11-13, L20, L28-29; PUBLIC-HISTORY.md L27, L86-91
+===== ARCHIVE draft 21 checks 21 extra keys v ['group', 'missed']
+  V. missed [{"file": "/data/archive/mirror.py", "where": "STAGES['1'] lines 78-81 (cm/monthly klines, markPriceKlines, indexPriceKlines, fundingRate), STAGES['daily'] lines 87-88 (cm/daily klines, markPriceKlines), docstring lines 3-6", "what": "The Binance COIN-M history download. COIN-M-REMOVED-20261127 (on origin/main) says coin-margined contracts are 'not downloaded as history' and that 'Existing coin-margined history on the router is deleted once the downloaders stop fetching it'. mirror still re-lists and re-checks these every day: stage1.tsv has 15,531 cm rows, 11.07 GB (fundingRate 2105; indexPriceKlines 2893 / 2.75 GB; klines 4108 / 4.11 GB; markPriceKlines 6425 / 4.21 GB), plus the cm daily files each sync. Safe fix: give mirror.py a manifest entry, delete the four cm stage-1 rows and the two cm daily rows, then delete /data/archive/data/futures/cm after the user approves, as the decision already orders.", "verdict": "OBSOLETE"}, {"file": "/data/archive/mirror.py", "where": "stage 1 um rows with the 'all' filter (dated folders such as BTCUSDT_210326) and stage 2 crash-day aggTrades of 'delisted and dated' folders", "what": "History of USD-M dated (expiring) contracts: 285 klines files (0.31 GB) and 545 markPriceKlines files (0.34 GB) in stage 1, plus 32 crash-day aggTrades files (0.05 GB). FUTURES-ONLY-BUILD-20261127 and ALL-TRADES-SCOPE-PERPETUALS-20261126 exclude dated futures from building, trading and live recording, but neither explicitly cancels their history, and the do
+ * DUPLICATE | agree True | /data/archive/start-venues.sh (called by deploy/router/start-recorder.sh and the AUTOSTART | start-recorder.sh lines 61-64; entrypoint /usr/local/sbin/trader-vps-entrypoint line 442 (= autostart-services
+ * DUPLICATE | agree True | /data/archive/mirror.py | stage2_rows: monthly top-30 aggTrades and open-month daily aggTrades; drop_daily glob
+ * UNSURE | agree True | /data/archive/mirror.py (stage 2 data) | aggTrades crash-day daily rows of pinned-50 symbols
+ * OBSOLETE | agree True | /data/archive/venues.py (deployed db7782fa0e, sha 95688068...) | RATE_BYTES_S line 159 (VENUES_MBIT default 60); loop lines 3195-3209 (next_sync to 16:00 UTC); docstring lines
+ * DEAD | agree True | deploy/router/venues.py (origin/main) | SYNC_AT_UTC lines 210-213, next_sync lines 3194-3198
+ * DEAD | agree True | /data/archive/venues.py and deploy/router/venues.py | --selftest block (main 3291-3879, branch 3237-3238, docstring line 24; deployed 3278-3866, 3230-3231)
+ * DUPLICATE | agree True | /data/archive/start-venues.sh, /data/archive/restart-venues.sh | start-venues.sh lines 47-59 (fetch of enabled venues without .complete); restart-venues.sh missing_venues line
+ * OBSOLETE | agree True | /data/archive/venues.py, start-venues.sh, restart-venues.sh | enabled_venues lines 190-201 (main 194-207) 'return ["okx"]'; start-venues.sh lines 7-8 and 44; restart-venues
+ * OBSOLETE | agree True | /home/trader/kraken_key_check.py (manifest 'kraken_key_check', src .cache/okx-check/kraken | whole file
+ * DEAD | agree True | .cache/okx-check/okx_key_check.py, .cache/okx-check/binance_key_check.py | whole files (laptop only)
+ * DEAD | agree True | /data/archive/mirror.py | STAGES['1'] row line 77 (um/monthly/indexPriceKlines 'dated') and the 'dated' filter in list_stage line 192
+ * DEAD | agree True | /data/archive/mirror.py | read_manifest lines 257-263 (first-version summary migration)
+ * DEAD | agree False | /data/archive/mirror.py | _fetch_one lines 370-372 (held[1] is None) and the 1-field case in read_mark
+ * DUPLICATE | agree True | /data/archive/mirror.py vs deploy/router/tape_recorder.py | stage2 'metrics daily' vs tape_recorder METRICS open_interest/taker_ratio (lines 138-141, PERIOD 5m)
+ * UNSURE | agree True | /data/archive/mirror.py | RATE_BYTES_S line 68 (MIRROR_MBIT 100), SYNC_AT_UTC (15,30)
+ * KEEP | agree True | /data/archive/mirror.py | whole file; pid 149 'mirror.py loop'
+ * OBSOLETE | agree True | /data/archive/{start-venues.sh,venues.enabled,venues.py}.sync-prev | router files
+ * OBSOLETE | agree True | .cache/venues/venues.py + .cache/venues/tests/{test_core,test_bybit,test_okx,test_kraken,f | laptop
+ * DEAD | agree True | .cache/archive/start-mirror.sh + tests/test_start_mirror.py | laptop
+ * UNSURE | agree True | /data/archive/venues.py | CLI modes 'list <venue>' and 'sync'
+ * KEEP | agree True | /data/archive/venues.py, venues.enabled, restart-venues.sh | core product path

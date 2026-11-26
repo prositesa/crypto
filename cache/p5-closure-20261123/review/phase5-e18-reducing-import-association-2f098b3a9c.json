@@ -1,0 +1,25 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "bd488 plus one corrected tool_simulation enum import, file SHA256 2f098b3a9c8199684ca5646f18981f39b22c2d94686217745b412ecb183ca07d",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "prior_logic_review": "phase5-e18-reducing-association-12512b0ead.json",
+  "prior_logic_review_sha256": "3f956991985650c1cbf1d83f9045241a44a1c27cfbe6f643e2949188b2b6d2b8",
+  "scope": "One runtime import binding only; no repeat of prior reducing-fill logic review.",
+  "assessment": [
+    "The previous source association missed the invalid import from exec_journal; actual strict PG RED is retained and was not a runtime pass.",
+    "Direct text comparison against the immutable reviewed reducing-fill candidate shows exactly one change: from trader_domain.exec_journal import JournalOrderKind becomes from trader_domain.exchange_models import OrderKind as JournalOrderKind.",
+    "exchange_models.py:153-157 defines the actual OrderKind StrEnum with ALGO. exec_journal imports that same class, annotates DispatchRecord.kind as OrderKind|None and validates the exact class. The new alias therefore uses the actual enum identity required by own.kind is JournalOrderKind.ALGO.",
+    "The predicate, joins, trade-machine validation, deadlines and all other source are unchanged. No further finding."
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/tool_simulation.py": "2f098b3a9c8199684ca5646f18981f39b22c2d94686217745b412ecb183ca07d",
+    "src/trader_domain/exchange_models.py": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+    "src/trader_domain/exec_journal.py": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+  },
+  "limits": [
+    "Source-only association. No imports/tests/PG/Git/sync/SSH/Root edits by reviewer.",
+    "Current Mypy run and later coherent gate/runtime outcomes remain Root-owned; no passing credit inferred from this source review."
+  ]
+}

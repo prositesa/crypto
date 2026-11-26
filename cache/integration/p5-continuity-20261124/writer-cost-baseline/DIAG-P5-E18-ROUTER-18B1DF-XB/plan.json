@@ -1,0 +1,81 @@
+{
+  "config": {
+    "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+    "target": "x86",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "expected_source_changes": [
+      "scripts/linux_gate.py",
+      "src/trader/sys/service/tool_simulation.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "expected_other_tracked_changes": [],
+    "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-ROUTER-18B1DF\\result.json",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-gate-transport-association-d1836012c6.json",
+    "review_sha256": "e24458e9a3ac4f361aefb54d40ef41b41365ba770dac90dd30c39122fe3dc850",
+    "reason": "Actual remaining SIM reducing-fill and15 router-mock regressions repaired. Use exact normal pre-gate8 affected importersB and required6 file-I/O subsetA; add actual UID subjectB because native runner/courier ordering changed. Reuse unchanged PAPER/intake/protection results; no final whole qualification claim.",
+    "leg": "B",
+    "label": "DIAG-P5-E18-ROUTER-18B1DF-XB",
+    "nodes": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py",
+      "tests/unit/service/test_tool_simulation.py",
+      "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+    ]
+  },
+  "config_sha256": "c2c08e6f2c9f8f6213630c8c4e2b86e5c5c88f434de1a1ad9fb24fb12553f1c6",
+  "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "label": "DIAG-P5-E18-ROUTER-18B1DF-XB",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-26T20:07:39Z",
+    "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+    "tree": "406021e05c7e6b05b7b06a7a8898056a256f4767",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "45f0f1b9f6c6290e04a7bb029f3d0645f6c146206c8a8c9533deed8f05f588ab"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T20:07:34Z",
+    "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+    "tree": "406021e05c7e6b05b7b06a7a8898056a256f4767",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "45f0f1b9f6c6290e04a7bb029f3d0645f6c146206c8a8c9533deed8f05f588ab"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-ROUTER-18B1DF-XB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py",
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

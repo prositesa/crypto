@@ -1,0 +1,19 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "format",
+    "--check",
+    "--no-cache",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\scripts\\linux_gate.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\scripts\\linux_si9_root_control.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\agent\\brain\\runtime.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "exit": 1,
+  "stdout": "unformatted: File would be reformatted\n    --> src\\trader\\agent\\brain\\runtime.py:1933:29\n     |\n1932 |\n     -     def submit_decision_job(\n     -         self, job: BrainJob, *, book: RiskBook\n     -     ) -> asyncio.Future[CallReceipt]:\n1933 +     def submit_decision_job(self, job: BrainJob, *, book: RiskBook) -> asyncio.Future[CallReceipt]:\n1934 |         \"\"\"Request the explicit BR-AUTH version before the real debit and wire hashes.\n     |\n\n1 file would be reformatted, 2 files already formatted\n",
+  "stderr": ""
+}

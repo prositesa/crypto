@@ -1,0 +1,40 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "E18 Gate transport/cleanup delta manifest d1836012c69cae4b6ac7dbc6046a7aeda2967928a66d131c426597c913d1d99f",
+  "base": "30a76b6a8ab24b3758a64506966d63128269d129",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-router-transport-regression-20261126/v1/manifest.json",
+  "integrity": {
+    "manifest_sha256": "d1836012c69cae4b6ac7dbc6046a7aeda2967928a66d131c426597c913d1d99f",
+    "patch_sha256": "d9ce478d551aa024d617fbff16d49f31856e58183f15bf996216c2bcc563899f",
+    "inverse_sha256": "4fe736d6e37d08c5313a12d97270fbcbc1faf8a6cf27b3b125d124c473c7007a",
+    "both_candidate_hashes_verified": true,
+    "candidate_sha256": {
+      "scripts/linux_gate.py": "cb64e8153d0f77ee8aa39aaaf8370ec1192c4083e9a1bb1fc75fd8c06f998b5d",
+      "tests/unit/scaffold/test_linux_gate_router.py": "96b5699860c1713938a68471f38387507a13d581959642f53d899cebe77c606d"
+    }
+  },
+  "scope": "Only _clean/_router_run, the fixed prestart cleanup literal/command, and transport fixture/oracle changes. Prior UIDv5 source closure eae9 and supplied actual UID x86/native PASS on source30 are reused; no phase remap.",
+  "assessment": [
+    "Courier upload precedes snapshot upload. A failed/interrupted courier transfer selects the fixed prestart cleanup, and cannot invoke uploaded source. Once courier upload returns success, later cleanup uses the original expected-digest courier bootstrap, which verifies Root-owned regular file identity/size/hash before executing captured cleanup.",
+    "The new fixed cleanup accepts only the validated run-name shape, actual Root credentials and Root-owned non-writable /run. It opens the exact courier leaf nonblocking/no-follow, checks regular Root ownership/single link/name identity, and unlinks that leaf only.",
+    "The /data/test-runs run cleanup holds no-follow directory FDs, checks the named directory matches the held UID1000:1000 mode0700 inode, and uses non-recursive rmdir. Unexpected contents, links or absent/changed ownership refuse rather than being recursively removed. All independently owned FDs are attempted on exit without retrying ambiguous closes.",
+    "The run is created by the unchanged private uid1000 mkdir before transfer. Prestart cleanup is reachable only before snapshot transfer is attempted, so the new path removes an empty run only. A run whose name was not returned remains the original sweep debt.",
+    "The fake courier is expressly opaque transport DATA, with hash and exact Root-leaf destination assertions; it does not replace actual UID/wheel/DAC proof. Original three fault parameter positions are retained, with one appended courier-upload failure case.",
+    "Existing target checks, literal target-host oracles, secret selection/refusals, test floors, budgets, courier producer, offline installer and SI9 behavior are unchanged by this diff. No actionable source regression found."
+  ],
+  "prior_reviews_reused": [
+    "E18 IR01-IR06 closures",
+    "SIM liquidation/maker repair and reducing-fill logic closure",
+    "Corrected enum import association 6bc2a7a0304909f15d71dc8ec50f0930f4a3b7ac20e14fb8f061dbc492ac6fa6",
+    "Authorized protection10s default closure",
+    "UIDv5 source closure eae9 supplied by coordinator"
+  ],
+  "limits": [
+    "Independent source-only closure, not workflow/runtime acceptance.",
+    "New forced prestart cleanup and revised transport-fault cases remain runtime UNRUN in this packet. Previous actual15 fixture failures stay preserved until Root proof.",
+    "No tests, product imports, PG, Git, sync, SSH, Root edits or new agents by reviewer."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
+  "p5_root_head": "eda78f06baa27e0f4d9e8cad0fd455acd1740e37",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -338,7 +338,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
+  "p5_current_root_code_head": "732e48b9a18b767d44430b0aa19987a6947296bf",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21120,16 +21120,10 @@
     ]
   },
   "p5_last_sync": {
-    "session": 83120,
-    "state": "TERMINAL",
-    "exit": 0,
-    "state_up": 278,
-    "state_down": 0,
-    "conflicts": 0,
-    "refused_local_deletions": 262137,
-    "override_used": false,
-    "local_canonical_main_prefix": "2b7ae209",
-    "actual_remote_main": "a28b5f6ed943b16107e21a5e3a2651d471a87305"
+    "status": "LOCK_HELD",
+    "session": 23591,
+    "exit": 1,
+    "preserved": true
   },
   "p5_financial_own_output_parse_union": {
     "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
@@ -21894,5 +21888,89 @@
     "sha256": "054741408088e51892b2a89bc2b769863837eb5d4ef620624540d313f0c86c7a",
     "review_sha256": "3f956991985650c1cbf1d83f9045241a44a1c27cfbe6f643e2949188b2b6d2b8",
     "runtime": "NOT_RUN"
+  },
+  "p5_E18_router_regression": {
+    "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+    "base": "bd488ad98d35af18404dba6d0cc58be1dfc2bafc",
+    "paths": [
+      {
+        "path": "src/trader/sys/service/tool_simulation.py",
+        "sha256": "2f098b3a9c8199684ca5646f18981f39b22c2d94686217745b412ecb183ca07d"
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "cb64e8153d0f77ee8aa39aaaf8370ec1192c4083e9a1bb1fc75fd8c06f998b5d"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "sha256": "96b5699860c1713938a68471f38387507a13d581959642f53d899cebe77c606d"
+      }
+    ],
+    "reviews": {
+      "phase5-e18-gate-transport-association-d1836012c6.json": "e24458e9a3ac4f361aefb54d40ef41b41365ba770dac90dd30c39122fe3dc850",
+      "phase5-e18-reducing-import-association-2f098b3a9c.json": "6bc2a7a0304909f15d71dc8ec50f0930f4a3b7ac20e14fb8f061dbc492ac6fa6"
+    },
+    "Ruff_Mypy": "GREEN3_HOST_STATIC_ONLY",
+    "runtime": "NOT_RUN"
+  },
+  "p5_actual_UID_native": {
+    "head": "30a76b6a8ab24b3758a64506966d63128269d129",
+    "passed": 1,
+    "seconds": 15.33,
+    "archive_sha256": "59cdbf0400347b070cd704628da3eed61206abc573377b92007220572b9ba805",
+    "owned_cleanup": true,
+    "load_samples": 17,
+    "all_ssh_exit0": true,
+    "qualification": false
+  },
+  "p5_current_main_join": "f80f0904a6ae2403c9e3b81b4c229e8c10fdb316",
+  "p5_P2_current_measurement": {
+    "head": "732e48b9a18b767d44430b0aa19987a6947296bf",
+    "tests_passed": 4,
+    "pytest_whole_file_seconds": 5.4,
+    "runner_seconds": 7.4,
+    "profile": "dev default100",
+    "current_limit_seconds": 3,
+    "current_limit_met": false,
+    "archive_sha256": "6eec84b903349a194881bf96b8a3149adf3ca8aad1a64ec37124c79c2aa7d3b7",
+    "owned_source_removed": true
+  },
+  "p5_pending_user_decisions": [
+    "PAPERlocal: replace per-campaign actualGate-egress/categorical metrics with localengine/noLIVE-before-dispatch evidence, retaining LIVE guards",
+    "P2 wholedevfile<=6s instead<=3s; actual5.40s, keepalltests/examples/tradingguards"
+  ],
+  "p5_next": "Independent original CP-PWR/recorded-outage/OS proof packets in progress; two PAPER/P2 product decisions remain unanswered. Final whole train has not started. Never replace missing production connections with test-only consumers or fake Gate0/0.",
+  "p5_final_source_review": {
+    "head": "732e48b9a18b767d44430b0aa19987a6947296bf",
+    "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-final-source-association-732e48b9.json",
+    "sha256": "006d742bbcb8e2af25019ef0eafa323a24f0012f9e75306db549833c25ef4c4c",
+    "acceptance_final_gates": "PENDING"
+  },
+  "p5_terminal_review_ledger_join": {
+    "head": "eda78f06baa27e0f4d9e8cad0fd455acd1740e37",
+    "paths": [
+      "docs/evidence/phase-5/exit-evidence.json",
+      "docs/evidence/phase-5/report.md",
+      "docs/HANDOFF.md"
+    ],
+    "meaningful_result": "Actual retained native GREEN and CLOSED0source review replace superseded current RED status. All18 formal phase-pass flags remainfalse. No product tests rerun."
+  },
+  "p5_independent_acceptance_proof_packets": {
+    "CP_PWR_QUERY_FILLED": {
+      "owner": "/root/p5_public_closure",
+      "path": ".cache/p5-cp-pwr-query-proof-20261127",
+      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+    },
+    "RECORDED_OUTAGE": {
+      "owner": "/root/p5_static_closure_current",
+      "path": ".cache/p5-recorded-outage-proof-20261127",
+      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+    },
+    "CSB5_CSB10_OS": {
+      "owner": "/root/p5_integrated_review",
+      "path": ".cache/p5-os-layout-proof-20261127",
+      "state": "AUTHORING_ORIGINAL_ACCEPTANCE_WITNESS"
+    }
   }
 }

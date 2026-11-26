@@ -1,0 +1,67 @@
+{
+  "config": {
+    "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+    "label": "DIAG-P5-E18-ARCH-BA4127-XB",
+    "leg": "B",
+    "target": "x86",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+    "expected_source_changes": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "src/trader/agent/brain/runtime.py"
+    ],
+    "expected_test_changes": [],
+    "expected_other_tracked_changes": [],
+    "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-ARCHITECTURE-BA4127\\result.json",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-architecture-association-18b1df.json",
+    "review_sha256": "432042947d5670d7a420a652665434449bdd20cb175eb4e1c72e48bed438ad6d",
+    "nodes": [
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "reason": "Only2 actual architecture failures from2159GREEN functional batch. New input delta is UTF8 checksum I/O with generatedASCII bytes identical and unused/no-caller Brain decision-job method rename with exact body AST held; no functional change. Reuse2159 E18/runner/SIM/UIDGREEN and A615/native-onlySI5skip; do not rerun full8 importer scope for these text/name-only changes. Final whole acceptance still separate."
+  },
+  "config_sha256": "b37411eb23efb78248a0443b9ad35aa6296e99360a6e6639ce03e604f79d071d",
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "label": "DIAG-P5-E18-ARCH-BA4127-XB",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-26T20:30:51Z",
+    "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+    "tree": "7e1ea82338249c75614dd10c345bf54a1e22ab93",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "90fd6c601475b4136868b36af70118f11babb4f07f16425106e722a9c697a3cc"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T20:30:25Z",
+    "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+    "tree": "7e1ea82338249c75614dd10c345bf54a1e22ab93",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2744,
+    "tracked_index_sha256": "90fd6c601475b4136868b36af70118f11babb4f07f16425106e722a9c697a3cc"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-ARCH-BA4127-XB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

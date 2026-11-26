@@ -1,0 +1,88 @@
+{
+  "label": "DIAG-P5-E18-ROUTER-18B1DF-XB",
+  "head": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "started_utc": "2026-11-26T20:10:27.686597+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 460768,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 23.8,
+      "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}",
+      "files": 2745,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.0,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 412.6,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 2159,
+          "skipped": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+            "kind": "failed",
+            "fingerprint": "b6eb420b58019d03eb118dd9b6f11bf7d81da71aeac4a1020e1e1b25f3347c5f",
+            "lines": [
+              "E   assert [\"scripts/linux_gate.py:N [ENC-3] .write_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+              "E",
+              "E     Left contains 2 more items, first extra item: \"scripts/linux_gate.py:N [ENC-3] .write_text(): encoding 'ascii'\"",
+              "E",
+              "E     Full diff:",
+              "E     - []",
+              "E     + [",
+              "E     +     \"scripts/linux_gate.py:N [ENC-3] .write_text(): encoding 'ascii'\",",
+              "E     +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+              "E     +     \"'ascii'\",",
+              "E     + ]"
+            ]
+          },
+          {
+            "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+            "kind": "failed",
+            "fingerprint": "1b9e676b3b00cf58b01df82b9351bedefee049ca4b437599ad9de6f7462b090c",
+            "lines": [
+              "E   AssertionError: assert ['src/trader/agent/brain/runtime.py:N [SCOPE-TRADE] defines submit_order_decision'] == []",
+              "E",
+              "E     Left contains one more item: 'src/trader/agent/brain/runtime.py:N [SCOPE-TRADE] defines submit_order_decision'",
+              "E",
+              "E     Full diff:",
+              "E     - []",
+              "E     + [",
+              "E     +     'src/trader/agent/brain/runtime.py:N [SCOPE-TRADE] defines '",
+              "E     +     'submit_order_decision',",
+              "E     + ]"
+            ]
+          }
+        ],
+        "skips": {
+          "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+        },
+        "skip_ids": {
+          "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+            "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+          ]
+        }
+      }
+    }
+  }
+}

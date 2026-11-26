@@ -1,0 +1,24 @@
+{
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "label": "DIAG-P5-E18-CURRENT-BA4127-NB",
+  "leg": "B",
+  "target": "test3",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "18b1df5e4aec8c7a8b910e0a470fd3323e000e1a",
+  "expected_source_changes": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/agent/brain/runtime.py"
+  ],
+  "expected_test_changes": [],
+  "expected_other_tracked_changes": [],
+  "test_sha256": "1200e709a69b5cd2a131343620c880eb6a55fbb29e8db321a23d890defa9fe47",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-ARCHITECTURE-BA4127\\result.json",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-architecture-association-18b1df.json",
+  "review_sha256": "432042947d5670d7a420a652665434449bdd20cb175eb4e1c72e48bed438ad6d",
+  "nodes": [
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+  ],
+  "reason": "Required current-source native E18 acceptance: actual configured SIM/full/idempotent/partial/reducing/protection recovery plus real Core1001 kernel/DAC/courier on ARM64 test3. Original functional subjects passed x86 in exact18b cohort; subsequent3-line delta is byte-identical generated checksum UTF8 and unused Brain method rename, independently reviewed/Mypy and2failedarchitecturechecks nowGREEN on exactba. Prior2159functional/A615 retained; only native-onlySI5latency remains separate final acceptance. No production, LIVE or other target."
+}

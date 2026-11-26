@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-CURRENT-BA4127-NB",
+ "label": "DIAG-P5-E18-CURRENT-BA4127-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-E18-CURRENT-BA4127-NB",
+  "--",
+  "tests/unit/service/test_tool_simulation.py",
+  "tests/integration/service/test_socket_linux.py::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+ ],
+ "before": {
+  "utc": "2026-11-26T20:35:22Z",
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "tree": "7e1ea82338249c75614dd10c345bf54a1e22ab93",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "90fd6c601475b4136868b36af70118f11babb4f07f16425106e722a9c697a3cc"
+ },
+ "after": {
+  "utc": "2026-11-26T20:37:33Z",
+  "head": "ba412716ead3334cc60ed9e34c7c2a703738f08c",
+  "tree": "7e1ea82338249c75614dd10c345bf54a1e22ab93",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2744,
+  "tracked_index_sha256": "90fd6c601475b4136868b36af70118f11babb4f07f16425106e722a9c697a3cc"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-E18-CURRENT-BA4127-NB: router pytest-B: strict checks passed; pytest-B {'passed': 10}; .cache/linux-gate/DIAG-P5-E18-CURRENT-BA4127-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 566116
+}

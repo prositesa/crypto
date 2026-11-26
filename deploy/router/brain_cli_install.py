@@ -25,8 +25,9 @@ brain.cli.tree.v1 algorithm), requires the pinned installed-tree digest and publ
 measures the published tree again. It never overwrites: an existing target is accepted
 only when its measured digest equals the pin. On failure it removes only its own staging
 directory (temporary name, then rename; no inode ledger); a staging name it cannot remove
-is reported as cleanup residue. A provider directory it created stays as an empty root
-0755 parent.
+is reported as cleanup residue. A provider directory it created and completed stays as an
+empty root 0755 parent; one whose creation fails part-way (after mkdir, before it is a
+complete 0755 parent) is removed again with rmdir, or reported as cleanup residue.
 
 list_installed() is the read-only cli-list DATA for the B10 cli-list/activate step.
 
@@ -443,7 +444,7 @@ def _root() -> None:
 
 
 def _cleanup_note(exc: BaseException, residue: tuple[str, ...]) -> None:
-    """Keep the original failure and expose only this run's own staging name."""
+    """Keep the original failure and expose only this run's own leftover name."""
     if not residue:
         return
     if isinstance(exc, CliInstallError):
@@ -586,10 +587,33 @@ def _new_file(parent: int, name: str, data: bytes) -> None:
     os.fsync(parent)
 
 
-def _provider(bin_root: int, provider: str) -> int:
-    if not _exists(bin_root, provider):
-        # A durable root 0755 parent, never a temporary name: it stays after a failure.
+def _create_provider(bin_root: int, provider: str, state: _Run) -> None:
+    """Create the durable root 0755 provider parent, or leave no partial one behind.
+
+    The name was absent under the held flock, so a directory standing there after a failed
+    creation (mkdir done, then open, fchmod, fsync or close failed, or an asynchronous
+    exception arrived) is this run's own: it is removed with rmdir, which never removes a
+    non-empty directory. A name it cannot remove is reported as cleanup residue, so a
+    private 0700 leftover that refuses every later install is never silent.
+    """
+    try:
         _close_all((_new_directory(bin_root, provider, mode=_DIRECTORY_MODE),))
+    except FileExistsError:
+        raise  # Another writer's name, never this run's to remove.
+    except BaseException:
+        try:
+            os.rmdir(provider, dir_fd=bin_root)
+        except FileNotFoundError:
+            pass  # mkdir itself failed: nothing was created.
+        except BaseException:  # noqa: BLE001 - the creation failure stays the raised one.
+            state.provider_residue = provider
+        raise
+
+
+def _provider(bin_root: int, provider: str, state: _Run) -> int:
+    if not _exists(bin_root, provider):
+        # A durable root 0755 parent once complete, never a temporary name.
+        _create_provider(bin_root, provider, state)
     try:
         descriptor = os.open(provider, _DIRECTORY_FLAGS, dir_fd=bin_root)
     except OSError:
@@ -632,11 +656,16 @@ def _rename_new(directory: int, source: str, target: str) -> None:
 
 @dataclass(slots=True)
 class _Run:
-    """Descriptors one install run holds and the staging name it owns until published."""
+    """Descriptors one install run holds and the staging name it owns until published.
+
+    provider_residue names a provider directory whose creation failed part-way and that
+    this run could not remove again (a name under /data/bin, never under the provider).
+    """
 
     held: list[int] = field(default_factory=list)
     provider: int = -1
     stage: str | None = None
+    provider_residue: str | None = None
 
 
 def _stage(
@@ -680,7 +709,7 @@ def _publish(
     bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
 ) -> tuple[str, str]:
     """Return the status and measured digest; an existing target is never written."""
-    provider = _provider(bin_root, verified.provider)
+    provider = _provider(bin_root, verified.provider, state)
     state.held.append(provider)
     directory = _BIN_ROOT / verified.provider
     if _exists(provider, verified.version):
@@ -755,7 +784,13 @@ def _remove_stage(provider: int, stage: str, binary: str) -> bool:
 
 
 def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ...]:
-    """Best-effort removal of this run's own staging tree; what stays is visible debt."""
+    """Best-effort removal of this run's own staging tree; what stays is visible debt.
+
+    A provider whose creation failed part-way and stayed is debt too; it fails before any
+    staging name exists, so the two never occur in one run.
+    """
+    if state.provider_residue is not None:
+        return (state.provider_residue,)
     if state.stage is None:
         return ()
     try:

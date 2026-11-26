@@ -364,126 +364,12 @@ def test_unsorted_month_uses_normal_checksum_crc_publication_and_reuse(
         assert history.Downloader(Peer(), tmp_path).fetch(row) == "unchanged"
 
 
-def _legacy_unsorted_plan(*, unknown: bool = False) -> dict[str, Any]:
-    """971 classified this actual official unsorted-month key as an unresolved ZIP."""
+def _unsorted_plan() -> dict[str, Any]:
+    """The pinned listing with the measured unsorted month already classified."""
     unsorted = _measured_unsorted_month()
     monthly, daily = _sol_calendar_archive("2021-02"), _sol_calendar_archive("2021-03-01")
-    daily_rows = [daily, unsorted]
-    if unknown:
-        daily_rows.append(
-            history.Archive(
-                "data/futures/um/daily/aggTrades/SOLUSDT/unexplained-export.zip",
-                31,
-                "2021-04-09T13:46:05.000Z",
-                '"fixture-unknown-version"',
-            )
-        )
-    plan = history.build_plan(Peer(small=[_xml([monthly]), _xml(daily_rows)]), ["SOLUSDT"], "pin")
-    plan["rows"] = [row for row in plan["rows"] if row["key"] != unsorted.key]
-    plan["rows_sha256"] = hashlib.sha256(history.canonical(plan["rows"])).hexdigest()
-    plan["selected_files"] -= 1
-    plan["selected_bytes"] -= unsorted.size
-    plan["per_symbol_bytes"]["SOLUSDT"] -= unsorted.size
-    plan["artifacts"] = []
-    plan["artifact_bytes"] = 0
-    plan["unresolved"].insert(
-        0,
-        {
-            **unsorted.identity(),
-            "classification": "unknown-zip",
-            "disposition": "unresolved-coverage",
-            "reason": "invalid archive date",
-        },
-    )
-    plan["unresolved_bytes"] += unsorted.size
-    plan["unresolved_sha256"] = hashlib.sha256(history.canonical(plan["unresolved"])).hexdigest()
-    return plan
-
-
-@pytest.mark.parametrize("unknown", [False, True])
-def test_offline_reclassification_promotes_only_recognized_unsorted_history_preserving_listing(
-    unknown: bool,
-) -> None:
-    plan = _legacy_unsorted_plan(unknown=unknown)
-    unsorted = _measured_unsorted_month()
-    listed = {key: plan[key] for key in ("listed_files", "listed_bytes", "listed_at_ms")}
-    selected_files, selected_bytes = plan["selected_files"], plan["selected_bytes"]
-    unresolved_bytes = plan["unresolved_bytes"]
-    updated = history.reclassify_plan(plan, ["SOLUSDT"], "pin")
-    assert all(updated[key] == value for key, value in listed.items())
-    assert updated["selected_files"] == selected_files + 1
-    assert updated["selected_bytes"] == selected_bytes + unsorted.size
-    assert updated["per_symbol_bytes"] == {"SOLUSDT": selected_bytes + unsorted.size}
-    assert updated["artifact_bytes"] == unsorted.size
-    assert updated["artifacts"] == [
-        {
-            **unsorted.identity(),
-            "classification": "unpartitioned-unsorted-month",
-            "dated_coverage": False,
-        }
-    ]
-    assert updated["unresolved_bytes"] == unresolved_bytes - unsorted.size
-    parsed = history.plan_rows(updated, ["SOLUSDT"], "pin", allow_unresolved=True)
-    assert unsorted in parsed
-    if unknown:
-        assert len(updated["unresolved"]) == 1
-        assert updated["unresolved"][0]["key"].endswith("/unexplained-export.zip")
-        with pytest.raises(history.RefusedError, match="coverage unresolved"):
-            history.plan_rows(updated, ["SOLUSDT"], "pin")
-    else:
-        assert updated["unresolved"] == []
-        assert history.plan_rows(updated, ["SOLUSDT"], "pin") == parsed
-
-
-@pytest.mark.parametrize("changed", ["rows-digest", "inventory", "unresolved-digest"])
-def test_reclassification_validates_original_plan_before_promoting_any_row(changed: str) -> None:
-    plan = _legacy_unsorted_plan()
-    if changed == "rows-digest":
-        plan["rows"][0]["size"] += 1
-    elif changed == "inventory":
-        plan["inventory_sha256"] = "other-inventory"
-    else:
-        plan["unresolved"][0]["size"] += 1
-    with pytest.raises(history.RefusedError):
-        history.reclassify_plan(plan, ["SOLUSDT"], "pin")
-
-
-def test_cached_legacy_plan_reclassifies_offline_preserving_exact_original_and_reuses_result(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    previous = _legacy_unsorted_plan()
-    # Whitespace is legal JSON; the physical backup must preserve these exact bytes.
-    raw = json.dumps(previous, sort_keys=True, indent=2).encode("utf-8") + b"\n"
-    state = tmp_path / "state"
-    plan_path = state / "aggTrades-plan.json"
-    history.publish(plan_path, raw)
-    peer = Peer()
-    loaded, rows, digest = history.load_plan(
-        argparse.Namespace(command="fetch"), peer, state, ["SOLUSDT"], "pin"
-    )
-    snapshot = (
-        state / f"aggTrades-plan-before-classification-{hashlib.sha256(raw).hexdigest()}.json"
-    )
-    assert snapshot.read_bytes() == raw
-    assert all(
-        loaded[key] == previous[key] for key in ("listed_at_ms", "listed_files", "listed_bytes")
-    )
-    assert _measured_unsorted_month() in rows
-    assert loaded["unresolved"] == []
-    assert plan_path.read_bytes() == history.canonical(loaded)
-    assert digest == hashlib.sha256(history.canonical(loaded)).hexdigest()
-    assert not peer.urls
-    assert not peer.requests
-    settled_stat = history.fingerprint(plan_path)
-    again, same_rows, same_digest = history.load_plan(
-        argparse.Namespace(command="fetch"), peer, state, ["SOLUSDT"], "pin"
-    )
-    assert again == loaded
-    assert same_rows == rows
-    assert same_digest == digest
-    assert history.fingerprint(plan_path) == settled_stat
-    assert list(state.glob("aggTrades-plan-before-classification-*.json")) == [snapshot]
+    peer = Peer(small=[_xml([monthly]), _xml([daily, unsorted])])
+    return history.build_plan(peer, ["SOLUSDT"], "pin")
 
 
 def test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed(
@@ -491,7 +377,7 @@ def test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed(
 ) -> None:
     _ready(monkeypatch)
     seed = tmp_path / "seed.json"
-    raw = json.dumps(_legacy_unsorted_plan(), indent=2).encode() + b"\n"
+    raw = json.dumps(_unsorted_plan(), indent=2).encode() + b"\n"
     seed.write_bytes(raw)
     state = tmp_path / "state"
     peer = Peer()
@@ -513,7 +399,7 @@ def test_immutable_seed_bootstraps_once_without_relisting_or_changing_seed(
 def test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting(
     tmp_path: Path, invalid: str
 ) -> None:
-    plan = _legacy_unsorted_plan()
+    plan = _unsorted_plan()
     plan["inventory_sha256" if invalid == "inventory" else "rows_sha256"] = "0" * 64
     seed = tmp_path / "invalid.json"
     seed.write_bytes(history.canonical(plan))
@@ -529,6 +415,70 @@ def test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting(
         )
     assert not state.exists()
     assert not peer.urls
+
+
+def _completed_day_old_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plan: dict[str, Any]
+) -> tuple[Path, bytes, Peer, int]:
+    """Saved working plan plus its completion record, with the daily re-listing due."""
+    state = tmp_path / "state"
+    raw = history.canonical(plan)
+    history.publish(state / "aggTrades-plan.json", raw)
+    history.publish(
+        state / "aggTrades-complete.json",
+        history.canonical({"plan_sha256": hashlib.sha256(raw).hexdigest()}),
+    )
+    relisted_at = int(plan["listed_at_ms"]) + history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: relisted_at)
+    unsorted = _measured_unsorted_month()
+    monthly, daily = _sol_calendar_archive("2021-02"), _sol_calendar_archive("2021-03-01")
+    # The same official listing is always offered; only a saved plan that still belongs
+    # to the pinned inventory may consume it.
+    return state, raw, Peer(small=[_xml([monthly]), _xml([daily, unsorted])]), relisted_at
+
+
+def test_completed_day_old_working_plan_relists_the_same_pinned_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    plan = _unsorted_plan()
+    state, _raw, peer, relisted_at = _completed_day_old_plan(tmp_path, monkeypatch, plan)
+    loaded, rows, digest = history.load_plan(
+        argparse.Namespace(command="loop", initial_plan=None), peer, state, ["SOLUSDT"], "pin"
+    )
+    assert len(peer.urls) == 2
+    assert not peer.requests
+    assert loaded["listed_at_ms"] == relisted_at
+    assert _measured_unsorted_month() in rows
+    assert (state / "aggTrades-plan.json").read_bytes() == history.canonical(loaded)
+    assert digest == hashlib.sha256(history.canonical(loaded)).hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("changed", "refusal"),
+    [
+        ("rows-digest", "durable digest"),
+        ("inventory", "SAME pinned inventory"),
+        ("unresolved-digest", "classification digest differs"),
+    ],
+)
+def test_completed_day_old_working_plan_is_validated_before_any_relisting(
+    changed: str, refusal: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    plan = _unsorted_plan()
+    if changed == "rows-digest":
+        plan["rows"][0]["size"] += 1
+    elif changed == "unresolved-digest":
+        plan["unresolved_sha256"] = "0" * 64
+    inventory_sha = "other-inventory" if changed == "inventory" else "pin"
+    state, raw, peer, _relisted_at = _completed_day_old_plan(tmp_path, monkeypatch, plan)
+    args = argparse.Namespace(command="loop", initial_plan=None)
+    with pytest.raises(history.RefusedError, match=refusal):
+        history.load_plan(args, peer, state, ["SOLUSDT"], inventory_sha)
+    assert peer.urls == []
+    assert peer.requests == []
+    assert (state / "aggTrades-plan.json").read_bytes() == raw
 
 
 def test_check_plan_is_metadata_only_outside_night_and_does_not_create_archive_state(
@@ -1034,23 +984,6 @@ def test_full_speed_shutdown_keeps_durable_prefix_and_resumes_without_a_time_win
     assert history.Downloader(resumed, tmp_path).fetch(row) == "downloaded"
 
 
-def test_explicit_download_rate_still_paces_and_negative_rate_refuses(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
-    waits: list[float] = []
-    monkeypatch.setattr(history, "wait", waits.append)
-    body = _zip_bytes()
-    row = _row(body)
-    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
-    with pytest.raises(ValueError, match="nonnegative"):
-        history.Downloader(peer, tmp_path, bytes_per_second=-1)
-    assert peer.requests == []
-    assert history.Downloader(peer, tmp_path, bytes_per_second=100).fetch(row) == "downloaded"
-    assert waits == [len(body) / 100]
-
-
 def test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lock(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1081,14 +1014,7 @@ def test_uncapped_history_continues_across_files_and_yields_the_shared_mirror_lo
         original_report(path, **fields)
 
     monkeypatch.setattr(history, "report", report)
-    complete = history.fetch_batch(
-        argparse.Namespace(command="loop", bytes_per_second=0),
-        peer,
-        tmp_path,
-        state,
-        rows,
-        "a" * 64,
-    )
+    complete = history.fetch_batch(peer, tmp_path, state, rows, "a" * 64)
     assert {
         "complete": complete,
         "free_between_files": free_between_files,
@@ -1115,12 +1041,11 @@ def test_uncapped_history_download_batch_is_bounded_and_resumes_remaining_archiv
         small=[_checksum(body, row) for row in rows],
         responses=[_response(body, row) for row in rows],
     )
-    args = argparse.Namespace(command="loop", bytes_per_second=0)
-    assert not history.fetch_batch(args, peer, tmp_path, state, rows, "b" * 64)
+    assert not history.fetch_batch(peer, tmp_path, state, rows, "b" * 64)
     assert len(peer.requests) == 64
     assert len(list(tmp_path.rglob("*.zip"))) == 64
     assert not (state / "aggTrades-complete.json").exists()
-    assert history.fetch_batch(args, peer, tmp_path, state, rows, "b" * 64)
+    assert history.fetch_batch(peer, tmp_path, state, rows, "b" * 64)
     assert len(peer.requests) == 65
     assert all(history.destination(tmp_path, row).read_bytes() == body for row in rows)
 
@@ -1141,14 +1066,7 @@ def test_rechecking_existing_archives_does_not_consume_the_uncapped_download_bat
         small=[_checksum(body, row) for row in rows],
         responses=[_response(body, row) for row in rows[32:]],
     )
-    assert history.fetch_batch(
-        argparse.Namespace(command="loop", bytes_per_second=0),
-        peer,
-        tmp_path,
-        state,
-        rows,
-        "c" * 64,
-    )
+    assert history.fetch_batch(peer, tmp_path, state, rows, "c" * 64)
     assert len(peer.requests) == 33
     assert all(history.destination(tmp_path, row).read_bytes() == body for row in rows)
 
@@ -1157,191 +1075,20 @@ def _dvol(rows: list[list[float | int]], cursor: int | None) -> bytes:
     return history.canonical({"jsonrpc": "2.0", "result": {"data": rows, "continuation": cursor}})
 
 
-def _legacy_failed_dvol_catchup(
-    root: Path, old_start: int
-) -> tuple[dict[str, Any], Path, dict[Path, bytes]]:
-    """Exact 5d writer: finish old pages, publish next interval, fail before its first page."""
-    old_target, next_target, old_cursor = 1795482259114, 1795482272408, 1795482240000
-    area = root / "public-dvol" / "BTC" / "1"
-    requests = [
-        {
-            "currency": "BTC",
-            "resolution": "1",
-            "start_timestamp": old_start,
-            "end_timestamp": old_target,
-        },
-        {
-            "currency": "BTC",
-            "resolution": "1",
-            "start_timestamp": old_start,
-            "end_timestamp": old_cursor,
-        },
-    ]
-    responses = [
-        json.loads(
-            _dvol(
-                [
-                    [1795482250000, 51.89, 51.89, 51.89, 51.89],
-                    [1795482251000, 51.89, 51.89, 51.89, 51.89],
-                ],
-                old_cursor,
-            )
-        ),
-        json.loads(_dvol([[1795482139000, 51.91, 51.91, 51.91, 51.91]], None)),
-    ]
-    previous: dict[Path, bytes] = {}
-    for request, response in zip(requests, responses, strict=True):
-        path = area / f"{old_start}-{request['end_timestamp']}.json.gz"
-        body = gzip.compress(
-            history.canonical({"request": request, "response": response}), compresslevel=1, mtime=0
-        )
-        history.publish(path, body)
-        previous[path] = body
-    last = area / f"{old_start}-{old_cursor}.json.gz"
-    state = {
-        "owner": history.OWNER,
-        "currency": "BTC",
-        "resolution": "1",
-        "start": old_start,
-        "target": old_target,
-        "next_end": None,
-        "complete": True,
-        "last_page": str(last),
-        "last_page_sha256": hashlib.sha256(previous[last]).hexdigest(),
-        "last_page_stat": history.fingerprint(last),
-        "last_rows": 1,
-        "updated_at_ms": old_target,
-    }
-    # 5d sync published this exact transition before HTTP/rounded-start validation.
-    state.update(start=old_target + 1, target=next_target, next_end=next_target, complete=False)
-    checkpoint = root / "state" / "dvol-BTC-1.json"
-    history.publish(checkpoint, history.canonical(state))
-    return state, checkpoint, previous
-
-
-@pytest.mark.parametrize("old_start", [0, 1795482139000])
-def test_legacy_failed_first_catchup_migrates_prior_latest_and_resumes_bounded_capture(
-    old_start: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    state, checkpoint, previous = _legacy_failed_dvol_catchup(tmp_path, old_start)
-    original = checkpoint.read_bytes()
-    peer = Peer()
-    dvol = history.DVOL(peer, tmp_path, checkpoint.parent)
-    current_first = tmp_path / "public-dvol" / "BTC" / "1" / "1795482259115-1795482272408.json.gz"
-    assert not current_first.exists()
-    assert not dvol.tail_path("BTC").exists()
-    dvol.ensure_tail("BTC", state)
-    tail = history.read_json(dvol.tail_path("BTC"))
-    assert tail["target"] == 1795482259114
-    assert tail["anchor"] == tail["observed_through"] == 1795482251000
-    assert tail["pending_after"] == 1795482252000
-    assert tail["final"] is False
-    assert checkpoint.read_bytes() == original
-    backup = checkpoint.parent / f"dvol-BTC-1-legacy-{hashlib.sha256(original).hexdigest()}.json"
-    assert backup.read_bytes() == original
-    assert all(path.read_bytes() == body for path, body in previous.items())
-    assert not peer.urls
-    late: list[list[float | int]] = [
-        [1795482251000, 51.89, 51.89, 51.89, 51.89],
-        [1795482252000, 51.89, 51.89, 51.89, 51.89],
-        [1795482253000, 51.89, 51.89, 51.89, 51.89],
-        *[
-            [stamp, 51.88, 51.88, 51.88, 51.88]
-            for stamp in range(1795482254000, 1795482270000, 1000)
-        ],
-    ]
-    rounded: list[list[float | int]] = [
-        [stamp, 51.88, 51.88, 51.88, 51.88] for stamp in range(1795482259000, 1795482270000, 1000)
-    ]
-    resumed = Peer(small=[_dvol(late, None), _dvol(rounded, None)])
-    assert (
-        history.DVOL(resumed, tmp_path, checkpoint.parent).sync("BTC", 1795482272408, max_pages=2)
-        == 2
-    )
-    params = [urllib.parse.parse_qs(urllib.parse.urlsplit(url).query) for url in resumed.urls]
-    assert [item["start_timestamp"] for item in params] == [["1795482251000"], ["1795482259115"]]
-    assert all(item["end_timestamp"] == ["1795482272408"] for item in params)
-    advanced = history.read_json(checkpoint)
-    assert advanced["start"] == 1795482259115
-    assert advanced["target"] == 1795482272408
-    assert advanced["complete"] is True
-    assert advanced["next_end"] is None
-    assert current_first.exists()
-    assert checkpoint.parent.joinpath(backup.name).read_bytes() == original
-    assert all(path.read_bytes() == body for path, body in previous.items())
-    observed_tail = [
-        json.loads(gzip.decompress(path.read_bytes()))["response"]["result"]["data"]
-        for path in tmp_path.rglob("tail/*.json.gz")
-    ]
-    assert late in observed_tail
-
-
-@pytest.mark.parametrize("denied_page", ["current-first", "prior-first"])
-def test_legacy_migration_does_not_treat_permission_refusal_as_missing_history(
-    denied_page: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    state, checkpoint, previous = _legacy_failed_dvol_catchup(tmp_path, 0)
-    current = tmp_path / "public-dvol" / "BTC" / "1" / "1795482259115-1795482272408.json.gz"
-    if denied_page == "current-first":
-        body = gzip.compress(
-            history.canonical(
-                {
-                    "request": {
-                        "currency": "BTC",
-                        "resolution": "1",
-                        "start_timestamp": 1795482259115,
-                        "end_timestamp": 1795482272408,
-                    },
-                    "response": json.loads(
-                        _dvol([[1795482259000, 51.88, 51.88, 51.88, 51.88]], None)
-                    ),
-                }
-            ),
-            compresslevel=1,
-            mtime=0,
-        )
-        history.publish(current, body)
-        previous[current] = body
-    denied = (
-        current if denied_page == "current-first" else current.with_name("0-1795482259114.json.gz")
-    )
-    original = checkpoint.read_bytes()
-    real_read = Path.read_bytes
-
-    def permission_refused(path: Path) -> bytes:
-        if path == denied:
-            raise PermissionError("controlled history page read denied")
-        return real_read(path)
-
-    monkeypatch.setattr(Path, "read_bytes", permission_refused)
-    peer = Peer()
-    dvol = history.DVOL(peer, tmp_path, checkpoint.parent)
-    with pytest.raises(PermissionError, match="history page read denied"):
-        dvol.ensure_tail("BTC", state)
-    assert not dvol.tail_path("BTC").exists()
-    assert not list(checkpoint.parent.glob("dvol-BTC-1-legacy-*.json"))
-    assert real_read(checkpoint) == original
-    assert all(real_read(path) == body for path, body in previous.items())
-    assert not peer.urls
-
-
 @pytest.mark.parametrize(
     ("currency", "resolution", "row"),
     [
         ("BTC", "1", [1795482259000, 51.88, 51.88, 51.88, 51.88]),
-        ("BTC", "60", [1795482240000, 51.89, 51.89, 51.88, 51.88]),
         ("BTC", "1D", [1795478400000, 52.32, 52.34, 51.88, 51.88]),
         ("ETH", "1", [1795482259000, 65.5, 65.5, 65.5, 65.5]),
-        ("ETH", "60", [1795482240000, 65.5, 65.5, 65.49, 65.49]),
         ("ETH", "1D", [1795478400000, 65.74, 65.74, 65.48, 65.49]),
     ],
 )
 def test_actual_deribit_narrow_requests_include_the_start_resolution_bucket(
     currency: str, resolution: str, row: list[float | int]
 ) -> None:
-    # Actual keyless Linux responses: DIAG-PUBLIC-DVOL-5d4e, all six narrow requests.
+    # Actual keyless Linux responses: DIAG-PUBLIC-DVOL-5d4e narrow requests at the stored
+    # one-second resolution and at the daily resolution of the coverage estimate.
     request: dict[str, Any] = {
         "currency": currency,
         "resolution": resolution,
@@ -1363,24 +1110,23 @@ def test_actual_deribit_narrow_requests_include_the_start_resolution_bucket(
         )
 
 
+# Actual minute/day revisions (DIAG-PUBLIC-DVOL-5d4e). The worker stores only the
+# one-second resolution, whose tail applies the same as-of revision rule.
 @pytest.mark.parametrize(
-    ("currency", "resolution", "before", "after"),
+    ("currency", "before", "after"),
     [
         (
             "BTC",
-            "60",
             [1795482240000, 51.89, 51.89, 51.89, 51.89],
             [1795482240000, 51.89, 51.89, 51.88, 51.88],
         ),
         (
             "ETH",
-            "60",
             [1795482240000, 65.5, 65.5, 65.5, 65.5],
             [1795482240000, 65.5, 65.5, 65.49, 65.49],
         ),
         (
             "ETH",
-            "1D",
             [1795478400000, 65.74, 65.74, 65.48, 65.5],
             [1795478400000, 65.74, 65.74, 65.48, 65.49],
         ),
@@ -1388,7 +1134,6 @@ def test_actual_deribit_narrow_requests_include_the_start_resolution_bucket(
 )
 def test_actual_deribit_current_period_revisions_keep_both_asof_observations(
     currency: str,
-    resolution: str,
     before: list[float | int],
     after: list[float | int],
     tmp_path: Path,
@@ -1397,16 +1142,10 @@ def test_actual_deribit_current_period_revisions_keep_both_asof_observations(
     _ready(monkeypatch)
     state = tmp_path / "state"
     initial = Peer(small=[_dvol([before], None)])
-    assert (
-        history.DVOL(initial, tmp_path, state, resolution=resolution).sync(currency, 1795482259114)
-        == 1
-    )
+    assert history.DVOL(initial, tmp_path, state).sync(currency, 1795482259114) == 1
     original = {path: path.read_bytes() for path in tmp_path.rglob("*.json.gz")}
     revised = Peer(small=[_dvol([after], None)])
-    assert (
-        history.DVOL(revised, tmp_path, state, resolution=resolution).sync(currency, 1795482272408)
-        == 1
-    )
+    assert history.DVOL(revised, tmp_path, state).sync(currency, 1795482272408) == 1
     params = urllib.parse.parse_qs(urllib.parse.urlsplit(revised.urls[0]).query)
     assert params["start_timestamp"] == [str(before[0])]
     assert len(revised.urls) == 1
@@ -1416,9 +1155,7 @@ def test_actual_deribit_current_period_revisions_keep_both_asof_observations(
     assert [before] in observations
     assert [after] in observations
     assert len(list(tmp_path.rglob("tail/*.json.gz"))) == 1
-    tail = history.read_json(
-        history.DVOL(revised, tmp_path, state, resolution=resolution).tail_path(currency)
-    )
+    tail = history.read_json(history.DVOL(revised, tmp_path, state).tail_path(currency))
     assert tail["observed_through"] == before[0]
     assert tail["final"] is False
 
@@ -1509,27 +1246,34 @@ def test_dvol_tail_keeps_anchor_until_cursor_exhaustion_and_revisits_known_holes
     assert repaired["final"] is False
 
 
-def test_dvol_one_page_budget_alternates_pending_tail_and_historical_backfill(
+def test_dvol_page_budget_is_shared_by_pending_tail_and_historical_backfill(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _ready(monkeypatch)
     state = tmp_path / "state"
     first = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], 1795482260000)])
     assert history.DVOL(first, tmp_path, state).sync("BTC", 1795482272408, max_pages=1) == 1
-    tail = Peer(small=[_dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], None)])
-    assert history.DVOL(tail, tmp_path, state).sync("BTC", 1795482280000, max_pages=1) == 1
-    tail_params = urllib.parse.parse_qs(urllib.parse.urlsplit(tail.urls[0]).query)
+    shared = Peer(
+        small=[
+            _dvol([[1795482269000, 51.88, 51.88, 51.88, 51.88]], None),
+            _dvol([[1795482259000, 51.88, 51.88, 51.88, 51.88]], 1795482250000),
+        ]
+    )
+    assert history.DVOL(shared, tmp_path, state).sync("BTC", 1795482280000, max_pages=2) == 2
+    assert len(first.urls) == 1
+    assert len(shared.urls) == 2
+    tail_params, old_params = [
+        urllib.parse.parse_qs(urllib.parse.urlsplit(url).query) for url in shared.urls
+    ]
     assert tail_params["start_timestamp"] == ["1795482269000"]
-    old = Peer(small=[_dvol([[1795482259000, 51.88, 51.88, 51.88, 51.88]], 1795482250000)])
-    assert history.DVOL(old, tmp_path, state).sync("BTC", 1795482280000, max_pages=1) == 1
-    old_params = urllib.parse.parse_qs(urllib.parse.urlsplit(old.urls[0]).query)
+    assert tail_params["end_timestamp"] == ["1795482280000"]
     assert old_params["start_timestamp"] == ["0"]
     assert old_params["end_timestamp"] == ["1795482260000"]
-    assert len(first.urls) == len(tail.urls) == len(old.urls) == 1
     main = history.read_json(state / "dvol-BTC-1.json")
     assert main["target"] == 1795482272408
     assert main["next_end"] == 1795482250000
     assert main["complete"] is False
+    assert history.read_json(history.DVOL(Peer(), tmp_path, state).tail_path("BTC"))["complete"]
 
 
 def test_dvol_first_page_interior_hole_is_retained_without_inventing_earlier_history(

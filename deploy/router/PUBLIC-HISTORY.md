@@ -24,13 +24,13 @@ python -I /data/recorder/public_market_history.py loop \
 The official startup passes `--initial-plan /data/recorder/aggTrades-seed-plan.json`.
 This immutable deployment seed is the already validated saved50 plan,632517 bytes,
 SHA256 `112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5`.
-Only when the working plan is absent does the worker validate/reclassify the seed
+Only when the working plan is absent does the worker validate the seed
 offline and durably adopt it. An existing working plan always wins; a missing or
 invalid explicitly configured seed refuses instead of silently re-listing50 symbols.
 The seed stays unchanged. The evolving working plan under `manifests/public-history`
 is never a source-managed deploy file, so a later deployment cannot roll it back.
 
-The deploy self-check is metadata-only and works outside the heavy window:
+The deploy self-check is metadata-only:
 
 ```sh
 python -I /data/recorder/public_market_history.py check-plan \
@@ -72,25 +72,26 @@ coverage and never suppresses daily keys. This preserves all available source
 history without an expensive download merely to justify throwing an object away.
 
 Any other unknown ZIP is retained with key/bytes/version/reason in `unresolved`
-and its digest, counted in complete listing/capacity totals, and blocks `fetch`.
+and its digest, counted in complete listing/capacity totals, and blocks downloads.
 One such object no longer aborts the remaining symbol/period listings. `list`
 reports `listed-unresolved` for unknown coverage; nothing is silently excluded.
 
-`fetch` consumes the saved exact plan, and refuses a missing or changed inventory
-or plan. `dvol` continues only BTC/ETH DVOL. `loop` alternates up to 25 DVOL pages
-per currency with one new/rechecked ZIP, so a large Binance history cannot starve
-DVOL. After completing a plan, the next night at least 24 hours after its listing
-re-lists official directories to discover new or republished objects. An unfinished
-plan resumes first. Live recording runs independently, continuously.
+`loop` is the only download command. It consumes the saved exact plan and refuses
+a changed inventory or plan. Each pass first syncs up to 25 BTC/ETH DVOL pages per
+currency, then works through the plan until 64 ZIPs were downloaded in that pass
+(verifying or rechecking existing ZIPs does not count), so neither a large Binance
+history nor DVOL starves the other. After completing a plan, the first pass at least
+24 hours after its listing re-lists official directories to discover new or
+republished objects. An unfinished plan resumes first. Live recording runs
+independently, continuously.
 
-Every command except metadata `list` enforces the heavy window **21:00–03:00 UTC**
-(00:00–06:00 Riyadh), including local hash/CRC reads and each transfer chunk.
-SIGTERM/SIGINT leave durable progress. `fetch`/`dvol` return cleanly when paused;
-the loop waits and resumes next night. One nonblocking Linux flock owns this
-worker's archive state. One ZIP transfer runs at a time, default **8 Mbit/s**;
-`--bytes-per-second` can lower the rate. Public requests are spaced at least one
-second apart. HTTP 403/418/429 and transient 5xx use bounded retries and respect
-numeric/date `Retry-After`, defaulting to a conservative ten-minute cooldown.
+**HISTORY-DAILY-FULLSPEED-20261125**: the worker runs at all hours with no artificial
+ZIP bandwidth cap. SIGTERM/SIGINT stop it with durable progress, checked between
+local hash/CRC reads and each transfer chunk; a busy shared mirror lock pauses the
+loop for a minute. One nonblocking Linux flock owns this worker's archive state. One
+ZIP transfer runs at a time. Public requests are spaced at least one second apart.
+HTTP 403/418/429 and transient 5xx use bounded retries and respect numeric/date
+`Retry-After`, defaulting to a conservative ten-minute cooldown.
 
 ## Capacity and durable immutable files
 
@@ -127,10 +128,10 @@ missing receipts or source-version changes require full SHA/CRC verification.
 State and health live in `/data/archive/manifests/public-history/`:
 
 - `aggTrades-plan.json`, `aggTrades-complete.json`: exact listing and completion.
-- `dvol-<currency>-<resolution>-estimate.json`: coarse coverage, first fine page,
+- `dvol-<currency>-1-estimate.json`: coarse coverage, first fine page,
   compressed sample size, projected rows/bytes/request count and uncertainty.
-- `dvol-<currency>-<resolution>.json`: next end cursor and committed page identity.
-- `dvol-<currency>-<resolution>-tail.json`: mutable overlap, observed bars, missing
+- `dvol-<currency>-1.json`: next end cursor and committed page identity.
+- `dvol-<currency>-1-tail.json`: mutable overlap, observed bars, missing
   buckets, original sweep target/cursor and explicitly non-final coverage.
 - `status.json`: timestamp, activity, capacity totals, refusal/pause and progress;
   `asof-pass-complete` carries non-final DVOL tail/gap summaries.
@@ -148,18 +149,17 @@ requested interval. The worker starts at epoch zero rather than inventing a firs
 listing date, keeps the original bounded target, rejects nondecreasing cursors,
 and resumes backwards until null. The original epoch-zero history pass keeps its
 fixed target and resumes its own cursor; it is not replayed for every new job.
-Resolution defaults to the finest official public `1`
-second. Supported alternatives are `60`, `3600`, `43200` and `1D`; paths and
-checkpoints keep each resolution separate.
+The worker stores only the finest official public resolution, `1` second; paths and
+checkpoints carry it as `1`. The daily `1D` candle is read only for the estimate below.
 
-Before a long CLI backfill, it walks the small `1D` history to measure actual coarse
-coverage and samples one page at the requested resolution. The report projects
+Before the first backfill, it walks the small `1D` history to measure actual coarse
+coverage and samples one page at the stored resolution. The report projects
 request count and compressed bytes with a twofold sample allowance. These are
 estimates: coarse earliest coverage does **not** establish the earliest available
 one-second candle or a guaranteed size. Disk floor checks continue during actual
 pages. The first sampled finest page is reused for its exact request. Saved
 compressed pages preserve the public request and response under
-`public-dvol/<currency>/<resolution>/<start>-<end>.json.gz`. Page publication is
+`public-dvol/<currency>/1/<start>-<end>.json.gz`. Page publication is
 durable before cursor advancement. Recovery uses a published page instead of
 making a duplicate request. Changed committed-page metadata triggers full gzip/
 SHA recheck; the cursor never advances from a failed publication.
@@ -181,10 +181,11 @@ request time is not a completeness frontier. Each sweep freezes its own target,
 follows every backwards continuation, and advances `anchor`/`observed_through` only
 after the whole valid window reaches null. A missing latest bar in a later partial
 answer cannot erase the previously observed frontier. Tail and historical pages
-share the same `max_pages` budget; a one-page budget alternates them durably.
+share the same 25-page budget per pass: while the historical backfill is unfinished,
+the tail sweep takes half of it (at least one page) and the backfill the rest.
 
 Tail pages are immutable observations under
-`public-dvol/<currency>/<resolution>/tail/<start>-<target>-<cursor>.json.gz` and keep
+`public-dvol/<currency>/1/tail/<start>-<target>-<cursor>.json.gz` and keep
 request, original response and receive timestamp. A revised OHLC produces a new
 as-of sweep file, preserving the original bytes. A crash after page publication
 replays that page before committing the tail cursor. The latest/current candle is
@@ -216,4 +217,4 @@ payload. Deribit live options recording is also a separate authorization and
 implementation; DVOL history does not claim that task complete.
 
 
-The actual complete pinned50 listing also contains SOLUSDT-aggTrades-2021-03-unsort.zip (76,383,247bytes) in its daily directory. Its valid matching-symbol/month class is retained as unpartitioned-unsorted-month with dated_coverage:false and normal SHA/CRC/resume checks. Other unknown ZIPs still block fetch. reclassify_plan/load_plan can promote only newly recognized artifacts in an already validated saved listing, preserving its listing time/totals and an exact raw hash-named snapshot; no full50 network replay is needed. The measured72800ZIP listing totals607245020793bytes; after this classification3408 selected ZIPs total306048977828bytes, including493879701unpartitioned source bytes. These selected totals are capacity inputs, not a claim that downloads already completed.
+The actual complete pinned50 listing also contains SOLUSDT-aggTrades-2021-03-unsort.zip (76,383,247bytes) in its daily directory. Its valid matching-symbol/month class is retained as unpartitioned-unsorted-month with dated_coverage:false and normal SHA/CRC/resume checks. Other unknown ZIPs still block downloads. The measured72800ZIP listing totals607245020793bytes; after this classification3408 selected ZIPs total306048977828bytes, including493879701unpartitioned source bytes. These selected totals are capacity inputs, not a claim that downloads already completed.

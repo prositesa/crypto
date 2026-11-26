@@ -332,6 +332,10 @@ def test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_un
             runtime = service.runtime
             assert preview is not None
             assert runtime is not None
+            # Service startup composes PAPER; execution has not been started here.
+            execution = service.execution
+            assert execution is not None
+            assert execution[0] is False
             repository = runtime.require_started_repository()
             snapshot = repository.read(RiskBook.PAPER)
             assert snapshot is not None
@@ -345,10 +349,10 @@ def test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_un
                     assert facts.as_of_utc_ns == account.as_of_utc_ns
                     assert facts.reconciliation is ReconciliationStatus.CLEAN
                     assert account.reconciled is True
-                    assert facts.network_down is None
-                    assert facts.exchange_degraded is None
-                    assert facts.exchange_inconsistent is None
-                    assert facts.withdrawal_permission_detected is None
+                    assert facts.network_down is True
+                    assert facts.exchange_degraded is False
+                    assert facts.exchange_inconsistent is False
+                    assert facts.withdrawal_permission_detected is False
                     assert facts.live_lock_passed is None
             finally:
                 preview.ports.accounts.reset(token)

@@ -2886,3 +2886,10 @@ Root assigned a per-cycle zero-reservation/RELEASED condition to the original re
 ### P5-MANUAL-PROFILING-OUTSIDE-ACCEPTANCE-20261126
 
 Five diagnostic wrapper functions were named test_ and collected by every ordinary affected leg, each replaying an existing acceptance scenario solely with timing/profile/stack observers. This inflated runtime and mixed observer failures with acceptance. Actual AST identifies all five direct original-test calls, and their own docstrings disclaim acceptance. Rename only their equal-width collection prefix to diag_; preserve all code, assertions and original acceptance cases. Default pytest test_ collection is the automated boundary; old wrappers remain explicitly callable helpers and original failure receipts stay retained. Whole-byte inverse and all-other-AST equality prove scope. Do not add skips or relax a product/phase gate.
+
+
+### P5-B32-CURRENT-BOUNDARY-AND-ORACLE-ALIGNMENT-20261126
+
+The complete B32 gate found three stale controls: old inline Ruff comment in a required admission mutant, old unknown platform-flag expectations after approved local PAPER operating proof, and an exact SQL/prefix trace that omitted transition normalization moved to its own real Writer job. Read each actual source contract: keep current-Root-in-FULL mutationkill, explicitnotstarted/localhealth/neverLIVE facts and exact four-job work bounds. Do not remove real prefix publication or move expensiveencoding backontheloop merelyto satisfy an oldthree-job oracle. Originalfailurecd8c86e0 is retained. A first broad patch anchor placed a setupassert in another factorytest; own diff review caught it beforecommit/runtime and AST whole-other-node comparison now enforces the named-node lease. No unrelated assertions change; new fixes carry source-bound static/changed cases in one batch.
+
+Existing Ruff rejected one combined pytest assertion before commit/runtime (5da9c5ed); split the two original setup conditions into their required separate assertions, no semantics or newcase.

@@ -1217,9 +1217,11 @@ def test_a_report_that_names_no_skipped_test_cannot_use_the_router_only_reason()
 
 
 def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker() -> None:
-    """The source side of the allowset: outside the gate's own tests, only test_si5c_system.py
-    uses the router-only names, its ROUTER_ONLY is the skip of ``on_router_target`` with the one
-    approved reason, and it marks exactly ``ROUTER_ONLY_TESTS``."""
+    """Only the latency test declares the approved router-only skip marker.
+
+    The explicit, noncollected AUTOSTART trial also reads the target variable to
+    require its native test container; that positive assertion grants no skip.
+    """
     users: set[str] = set()
     marked: set[str] = set()
     built: list[str] = []
@@ -1239,7 +1241,7 @@ def test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_m
                 "ROUTER_ONLY"
             ]:
                 built.append(ast.unparse(node.value))
-    assert users == {LATENCY_FILE}
+    assert users == {LATENCY_FILE, "tests/support/autostart_boot_trial.py"}
     assert marked == gate.ROUTER_ONLY_TESTS
     assert built == [
         "pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)"

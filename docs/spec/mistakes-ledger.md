@@ -3016,3 +3016,8 @@ The released H3 patch assumed newer P6 DATA/precondition context and failed git 
 ### Include newly created paths in adoption scope (2026-11-26)
 
 The first Source8 scope assertion used git diff --name-only after git apply; new untracked DATA/helper files are not in that output. It refused before commit or runtime. The existing adoption helper now compares the exact expected set with the union of tracked diff and git ls-files --others --exclude-standard, then checks all eight final hashes. The applied bytes were retained and verified before continuing the original commit; no reset, ignored-file exemption or missing-file inference.
+
+
+### Native target assertions are not skip declarations (2026-11-26)
+
+Actual tool A6 failed1+passed613 with one approved latency skip on ed3/archive5dab9. The source-user census counted tests/support/autostart_boot_trial.py because its positive native-container assertion reads LINUX_GATE_TARGET, although it defines no skip marker or decorators and is excluded from ordinary discovery. Add only that exact existing source path to the user set. Preserve the actual ROUTER_ONLY_TESTS allowset, sole marker constructor, marked-node equality, every negative skip/judge control and the real AUTOSTART environment/hostname/UID/data assertions. No new skip or native acceptance is approved by this oracle correction.

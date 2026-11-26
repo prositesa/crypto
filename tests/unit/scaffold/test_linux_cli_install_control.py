@@ -37,7 +37,7 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
         "source_sha256": inputs["source_sha256"],
         "source_files": 11,
         "payload_files": 5,
-        "fixture_sha256": "cd58c60667949f7120155705f29ea9d68ba580a638629df605ab8df8470386b1",
+        "fixture_sha256": "92d87bb25dab8b9f9ec0ac10893185e33889ed9ac9503f972e06179ac98d0ade",
         "controls": [
             "actual_bin_root_0711_refused_for_install_and_list",
             "actual_provider_directory_0711_refused",
@@ -65,6 +65,8 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
             "actual_staged_digest_mismatch_cleans_staging",
             "actual_staged_tree_measured_once_before_rename",
             "actual_planted_empty_target_never_replaced",
+            "actual_partial_provider_creation_removed_again",
+            "actual_unremovable_partial_provider_reported_as_residue",
             "actual_io_failure_removes_own_staging_and_keeps_created_provider",
             "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
             "actual_cancellation_identity_preserved",
@@ -130,7 +132,7 @@ def test_cli_job_has_one_selector_one_leg_and_no_caller_arguments() -> None:
 def test_original_fixture_and_import_closure_are_full_byte_pins() -> None:
     source = _source()
     control.validate_source(source)
-    assert len(control.CONTROLS) == len(set(control.CONTROLS)) == 53
+    assert len(control.CONTROLS) == len(set(control.CONTROLS)) == 55
     tree = ast.parse(source[control.FIXTURE].decode("utf-8"))
     assert any(
         isinstance(n, ast.FunctionDef) and n.name == "_native_cli_install_main" for n in tree.body
@@ -312,10 +314,10 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
     assert control.FIXTURE == "tests/unit/deploy/test_brain_cli_install.py"
     assert control.SOURCE_PINS == {
         "tests/unit/deploy/test_brain_cli_install.py": (
-            "cd58c60667949f7120155705f29ea9d68ba580a638629df605ab8df8470386b1"
+            "92d87bb25dab8b9f9ec0ac10893185e33889ed9ac9503f972e06179ac98d0ade"
         ),
         "deploy/router/brain_cli_install.py": (
-            "ab8fce52338a9b9a8ada13d7f307429d4abbf581acb6a1dffc51556122ea1734"
+            "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
         ),
         "deploy/router/brain_root_policy.py": (
             "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
@@ -387,6 +389,8 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
         "actual_staged_digest_mismatch_cleans_staging",
         "actual_staged_tree_measured_once_before_rename",
         "actual_planted_empty_target_never_replaced",
+        "actual_partial_provider_creation_removed_again",
+        "actual_unremovable_partial_provider_reported_as_residue",
         "actual_io_failure_removes_own_staging_and_keeps_created_provider",
         "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
         "actual_cancellation_identity_preserved",

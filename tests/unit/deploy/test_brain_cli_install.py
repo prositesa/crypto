@@ -943,6 +943,56 @@ def test_cleanup_removes_only_the_own_staging_tree(tmp_path: Path) -> None:
     assert not hasattr(failure, "__notes__")
 
 
+def test_partial_provider_creation_is_removed_or_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual mkdir/open/rmdir of _create_provider in an ordinary-UID directory."""
+    bin_root = tmp_path / "bin"
+    bin_root.mkdir()
+    descriptor = os.open(bin_root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    original_open = os.open
+    cancellation = _Cancelled("cancelled after mkdir")
+
+    def refuse_mkdir(_name: str, *_args: Any, **_kwargs: Any) -> None:
+        raise OSError(errno.ENOSPC, "synthetic mkdir failure")
+
+    def cancel_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        if path == PROVIDER:
+            raise cancellation
+        return original_open(path, flags, *args, **kwargs)
+
+    try:
+        # A name another writer made before this mkdir is never this run's to remove.
+        (bin_root / PROVIDER).mkdir()
+        state = install._Run()
+        with pytest.raises(FileExistsError):
+            install._create_provider(descriptor, PROVIDER, state)
+        assert state.provider_residue is None
+        assert (bin_root / PROVIDER).is_dir()
+        (bin_root / PROVIDER).rmdir()
+        # mkdir itself fails: nothing was created and nothing is debt.
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "mkdir", refuse_mkdir)
+            with pytest.raises(OSError, match="synthetic mkdir failure"):
+                install._create_provider(descriptor, PROVIDER, state)
+        assert state.provider_residue is None
+        assert list(bin_root.iterdir()) == []
+        # Mutant: drop the rmdir; the private name made by mkdir then stays silently.
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", cancel_open)
+            with pytest.raises(_Cancelled) as caught:
+                install._create_provider(descriptor, PROVIDER, state)
+        assert caught.value is cancellation
+        assert state.provider_residue is None
+        assert list(bin_root.iterdir()) == []
+        # A recorded provider leftover is the run's cleanup debt.
+        recorded = install._Run(provider_residue=PROVIDER)
+        assert install._cleanup(recorded, "claude", cancellation) == (PROVIDER,)
+    finally:
+        os.close(descriptor)
+    assert not hasattr(cancellation, "__notes__")
+
+
 @pytest.mark.parametrize("relative", [False, True])
 def test_listing_refuses_an_unprotected_bin_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: bool
@@ -1884,9 +1934,53 @@ def _native_race(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
     return ["actual_planted_empty_target_never_replaced"]
 
 
+def _native_partial_provider(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
+    """A provider whose creation fails after mkdir is removed again, or reported."""
+    provider = bin_root / PROVIDER
+    assert list(bin_root.iterdir()) == []
+    rmdir = os.rmdir
+    for refuse_rmdir in (False, True):
+        created: list[bool] = []
+
+        def refuse_mode(_descriptor: int, _mode: int, seen: list[bool] = created) -> None:
+            # The run's first fchmod is the new provider's: mkdir has already made the name.
+            seen.append(provider.is_dir())
+            raise OSError(errno.EIO, "synthetic fchmod failure on the new provider")
+
+        def remove(name: str, *, dir_fd: int | None = None) -> None:
+            if name == PROVIDER:
+                raise OSError(errno.EBUSY, "synthetic provider rmdir failure")
+            rmdir(name, dir_fd=dir_fd)
+
+        with pytest.MonkeyPatch.context() as inner:
+            inner.setattr(os, "fchmod", refuse_mode)
+            if refuse_rmdir:
+                inner.setattr(os, "rmdir", remove)
+            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+                install.install_tree(verified)
+        assert created == [True]
+        if refuse_rmdir:
+            # The private leftover refuses every later install: visible debt, never silent.
+            assert caught.value.residue == (PROVIDER,)
+            assert _cleanup_debt(caught.value) == [PROVIDER]
+            assert stat.S_IMODE(provider.lstat().st_mode) not in install._PARENT_MODES
+            assert list(provider.iterdir()) == []
+            provider.rmdir()
+        else:
+            # Mutant: drop the rmdir; a private provider then stays with no residue.
+            assert caught.value.residue == ()
+            assert _cleanup_debt(caught.value) == []
+        assert list(bin_root.iterdir()) == []
+    return [
+        "actual_partial_provider_creation_removed_again",
+        "actual_unremovable_partial_provider_reported_as_residue",
+    ]
+
+
 def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
     provider = bin_root / PROVIDER
     provider.rmdir()
+    controls = _native_partial_provider(bin_root, verified)
 
     def failing_write(_descriptor: int, _data: bytes) -> None:
         raise OSError(errno.ENOSPC, "synthetic write failure")
@@ -1923,6 +2017,7 @@ def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list
     shutil.rmtree(stage)
     assert list(provider.iterdir()) == []
     return [
+        *controls,
         "actual_io_failure_removes_own_staging_and_keeps_created_provider",
         "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
     ]
@@ -1995,6 +2090,8 @@ def test_native_cleanup_helpers_keep_code_and_notes_on_actual_private_files(
     monkeypatch.setattr(install, "_walk", walk)
     monkeypatch.setattr(install, "_check_directory", directory)
     assert _native_io_cleanup(bin_root, verified) == [
+        "actual_partial_provider_creation_removed_again",
+        "actual_unremovable_partial_provider_reported_as_residue",
         "actual_io_failure_removes_own_staging_and_keeps_created_provider",
         "actual_foreign_staging_entry_never_removed_and_reported_as_residue",
     ]

@@ -2880,3 +2880,7 @@ Existing format guard rejected the first line wrap before commit/runtime (3cc994
 ### P5-DIAGNOSTIC-EXCEPTION-DIRECT-ARGUMENT-20261126
 
 The first diagnostic candidate captured an except-bound variable in a lambda. Existing Ruff rejected four scope findings before commit or runtime; original candidate and static failure c94220fa remain saved. Pass the same exception directly to the existing observe(call, *args) helper. No closure, suppression, product change or test replay. The existing commit Ruff check enforces this class.
+
+### Bounded public classification custody (2026-11-26)
+
+An INDETERMINATE result without an exception row does not prove why the operation became uncertain or that economic admission passed. Preserve only two known fixed public classification tags in the existing returned report; retain original exception custody and do not print raw provider data. No standalone replay or change to real deadlines.

@@ -398,6 +398,12 @@ class _FiniteDiagnostic:
         snapshot = None if value is None else value.snapshot
         status = snapshot.status.value if isinstance(snapshot, (VenueOrder, VenueAlgo)) else None
         write = outcome if isinstance(outcome, ClassifiedWriteOutcome) else None
+        rule_tag = "UNRECORDED"
+        if write is not None and write.rule in (
+            "write:indeterminate:paper:committed_reply_lost",
+            "dispatch:unclassified_write_failure",
+        ):
+            rule_tag = write.rule
         self._append(
             {
                 "kind": "system_report_before_finish",
@@ -407,6 +413,7 @@ class _FiniteDiagnostic:
                 "has_result": value is not None,
                 "venue_outcome_class": None if outcome is None else outcome.outcome_class.value,
                 "venue_snapshot_status": status,
+                "venue_fixed_classification": rule_tag,
                 "venue_guard_code": None
                 if write is None or write.guard_code is None
                 else write.guard_code.value,

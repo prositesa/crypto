@@ -1,0 +1,328 @@
+--- a/tests/integration/execution/child_core.py
++++ b/tests/integration/execution/child_core.py
+@@ -62,6 +62,7 @@
+ from trader.store.repos.base import load_row  # noqa: E402
+ from trader.store.repos.models import OrderRow  # noqa: E402
+ from trader.store.repos.native import intent_copy  # noqa: E402
++from trader.store.repos.reservations import ledger_data  # noqa: E402
+ from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
+ from trader.sys.power.boot import read_boot_id  # noqa: E402
+ from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
+@@ -87,7 +88,11 @@
+ )
+ from trader_domain.outcomes import OutcomeClass  # noqa: E402
+ from trader_domain.risk_intent import RiskBook, parse_intent_json  # noqa: E402
+-from trader_domain.risk_records import canonical_json, plain_object  # noqa: E402
++from trader_domain.risk_records import (  # noqa: E402
++    canonical_json,
++    content_hash,
++    plain_object,
++)
+ from trader_domain.risk_reservations import empty_ledger  # noqa: E402
+ from trader_domain.risk_state import establish_restored, transition_records  # noqa: E402
+ from trader_domain.venue_models import (  # noqa: E402
+@@ -148,7 +153,8 @@
+         repository = durable.repository
+         before = repository.read(RiskBook.LIVE)
+         assert before is not None
+-        if not restore:
++        if not runtime.journal.load_keys():
++            assert not restore, "restart must retain the original financial DB"
+             transition = establish_restored(
+                 world.state,
+                 ledger=world.state.ledger,
+@@ -182,8 +188,9 @@
+ def snapshot(risk: HandoffRig) -> dict[str, object]:
+     journal = risk.runtime.journal
+     keys = journal.load_keys()
+-    assert len(keys) == 1
+-    record = journal.record(keys[0])
++    key = DispatchKey(risk.world.intents[0].intent_id, DispatchPurpose.PRIMARY, 0, 0)
++    assert key in keys
++    record = journal.record(key)
+     assert record is not None
+     assert record.client_id is not None
+     order = journal.owner.call(
+@@ -192,8 +199,11 @@
+     assert order is not None
+     financial = risk.durable.repository.read(RiskBook.LIVE)
+     assert financial is not None
+-    assert len(financial.ledger.items) == 1
+-    reservation = financial.ledger.items[0]
++    reservations = [
++        item for item in financial.ledger.items if item.spec.original.intent_id == key.intent_id
++    ]
++    assert len(reservations) == 1
++    reservation = reservations[0]
+     pragmas = journal.owner.call(
+         lambda writer: (
+             writer.query("PRAGMA synchronous"),
+@@ -208,13 +218,69 @@
+         "boot": read_boot_id(),
+         "client_id": record.client_id,
+         "record_sha256": record.gate_request_sha256,
+-        "state": journal.dispatch_state(keys[0]),
++        "state": journal.dispatch_state(key),
+         "order_state": order.state,
+         "quantity": str(record.quantity),
+         "retained": str(reservation.retained_units),
+         "reservation_phase": reservation.phase.value,
+         "full_wal_integrity": True,
+     }
++
++
++def durable_history(risk: HandoffRig) -> dict[str, object]:
++    """Observe real rows and the full native ledger; never settle or reset them.
++
++    The complete item codec includes its original spec, binding, every event and
++    conflicts. Prior cycles must keep exact tombstones, not merely zero totals.
++    """
++    journal = risk.runtime.journal
++    financial = risk.durable.repository.read(RiskBook.LIVE)
++    assert financial is not None
++    items = {item.spec.original.intent_id: item for item in financial.ledger.items}
++    assert len(items) == len(financial.ledger.items)
++
++    def read(writer: WriterConnection) -> dict[str, object]:
++        audit = AuditLog(writer, journal.clock).verify()
++        rows: list[dict[str, object]] = []
++        for key in journal.load_keys():
++            record = journal.record(key)
++            assert record is not None
++            assert record.client_id is not None
++            order = load_row(writer, OrderRow, (record.client_id,), journal.clock)
++            assert order is not None
++            item = items[key.intent_id]
++            assert item.binding is not None
++            assert item.binding.client_order_id == record.client_id
++            assert item.spec.original.quantity == record.quantity
++            rows.append(
++                {
++                    "intent_id": key.intent_id,
++                    "purpose": key.purpose.value,
++                    "attempt": key.attempt,
++                    "slice": key.slice,
++                    "client_id": record.client_id,
++                    "record_sha256": content_hash(record.body()),
++                    "order_sha256": content_hash(order),
++                    "dispatch_state": journal.dispatch_state(key),
++                    "order_state": order.state,
++                    "reservation_sha256": content_hash(ledger_data(item)),
++                    "retained": str(item.retained_units),
++                    "phase": item.phase.value,
++                    "cumulative_quantity": str(order.cum_qty),
++                }
++            )
++        assert len(rows) == len(items)
++        return {
++            "rows": rows,
++            "audit": writer.query("SELECT seq,row_hash FROM audit_log ORDER BY seq"),
++            "financial": writer.query(
++                "SELECT seq,snapshot_sha256,previous_snapshot_sha256 "
++                "FROM risk_publication ORDER BY seq"
++            ),
++            "verified_audit_sequence": audit.sequence,
++        }
++
++    return journal.owner.call(read, wait_timeout_ms=journal.timeout_ms)
+ 
+ 
+ class Hold:
+@@ -563,8 +629,10 @@
+     watchdog.daemon = True
+     watchdog.start()
+     try:
+-        restore = mode == "recover"
+-        point = None if restore else CrashPoint(mode)
++        shared = mode.startswith("shared:")
++        selected = mode.removeprefix("shared:") if shared else mode
++        restore = selected == "recover"
++        point = None if restore else CrashPoint(selected)
+         with open_risk(Path(directory), int(serial), restore=restore) as risk:
+             hold = Hold(risk, point)
+             gate = LoopbackGate(
+@@ -573,7 +641,16 @@
+             engine = build_engine(risk, gate, hold)
+             if restore:
+                 asyncio.run(recover(risk, engine, gate))
++                if shared:
++                    emit({"shared_history": durable_history(risk)})
+                 return
++            if shared:
++                # A retained UNKNOWN/ABSENT reservation is real debt. The next
++                # cycle must not overwrite or silently release its ledger.
++                previous = durable_history(risk)
++                for old in cast("list[dict[str, object]]", previous["rows"]):
++                    assert old["retained"] == "0"
++                    assert old["phase"] == "RELEASED"
+             intake = engine._intake
+             answer = asyncio.run(intake.evaluate(risk.world.intents[0], OccupiedInstruments({})))
+             assert answer.answer is not None
+--- a/tests/integration/execution/test_crash_kill.py
++++ b/tests/integration/execution/test_crash_kill.py
+@@ -6,8 +6,9 @@
+ 
+ This does not close E19: CP4/4s, repair interruption, full Recon/Guard protect-first,
+ power loss/page cache, clock jumps and RC/EX campaign/exit-key goldens remain OPEN.
+-The stress helper uses separate case directories: it does not claim one financial
+-journal carried 20/200 unresolved CP2a reservations through absence repair.
++The original twenty-cycle helper keeps its separate case directories. The H2
++shared helper retains one financial DB and requires genuine settlement; the
++native absence/quarantine publisher is still missing, so it cannot claim200.
+ """
+ 
+ import json
+@@ -155,14 +156,21 @@
+         }
+ 
+ 
+-def run_real_case(directory: Path, venue: ParentVenue, point: CrashPoint, serial: int) -> None:
+-    directory.mkdir()
++def run_real_case(
++    directory: Path,
++    venue: ParentVenue,
++    point: CrashPoint,
++    serial: int,
++    *,
++    shared: bool = False,
++) -> dict[str, object] | None:
++    directory.mkdir(exist_ok=shared)
+     log_stat = venue.log_path.stat()
+     prefix = venue.log_path.read_bytes()
+     rows_before = venue.snapshot()
+     replies_before = venue.reply_count
+     venue.arm(hold_reply=point is CrashPoint.CP2B)
+-    first = _start(directory, venue, point.value, serial)
++    first = _start(directory, venue, "shared:" + point.value if shared else point.value, serial)
+     try:
+         before = _held(first, venue, point)
+         db = directory / "core.db"
+@@ -200,10 +208,13 @@
+         first.dispose()
+         venue.release.set()
+ 
+-    later = _start(directory, venue, "recover", serial)
++    later = _start(directory, venue, "shared:recover" if shared else "recover", serial)
+     try:
+         resumed = _document(later.read_line())
+-        queried = _document(later.read_line())
++        queried, history = (
++            _document(later.read_line()),
++            _document(later.read_line()) if shared else None,
++        )
+         later.release()
+         assert later.process.returncode == 0
+         assert cast("dict[str, object]", resumed["after_resume"])["pid"] == later.process.pid
+@@ -216,6 +227,7 @@
+         _assert_request_log(
+             venue, len(rows_before), prefix, expected_posts, before["client_id"], point
+         )
++        return history
+     finally:
+         later.dispose()
+ 
+@@ -245,3 +257,77 @@
+ @pytest.mark.soak
+ def test_twenty_real_sigkills_keep_parent_venue_and_request_log(tmp_path: Path) -> None:
+     run_real_campaign(tmp_path, cycles=20)
++
++
++def _shared_rows(history: dict[str, object]) -> dict[str, dict[str, object]]:
++    rows = cast("list[dict[str, object]]", history["rows"])
++    indexed = {str(row["intent_id"]): row for row in rows}
++    assert len(indexed) == len(rows)
++    return indexed
++
++
++def _assert_shared_history(
++    previous: dict[str, object] | None, current: dict[str, object], *, cycles: int
++) -> None:
++    rows = _shared_rows(current)
++    assert len(rows) == cycles
++    assert len({row["client_id"] for row in rows.values()}) == cycles
++    if previous is not None:
++        for intent_id, original in _shared_rows(previous).items():
++            assert rows[intent_id] == original
++        for name in ("audit", "financial"):
++            prefix = cast("list[object]", previous[name])
++            actual = cast("list[object]", current[name])
++            assert actual[: len(prefix)] == prefix
++            assert len(actual) > len(prefix)
++    audit = cast("list[object]", current["audit"])
++    assert len(audit) == current["verified_audit_sequence"]
++    for row in rows.values():
++        assert row["purpose"] == "PRIMARY"
++        assert row["attempt"] == row["slice"] == 0
++        assert row["cumulative_quantity"] == "0"
++        # These are the original financial acceptance facts, not a manufactured
++        # settlement. A negative GET cannot satisfy them. The absent native
++        # O17/quarantine publisher currently leaves CP2a legitimately RED here.
++        assert Fraction(str(row["retained"])) == 0, "native financial settlement remains open"
++        assert row["phase"] == "RELEASED"
++        assert row["order_state"] in {"REJECTED", "ABSENT", "CANCELED", "EXPIRED"}
++        assert row["dispatch_state"] in {"NOT_SENT", "OUTCOME"}
++
++
++def run_shared_campaign(directory: Path, cycles: int) -> None:
++    """Original H2 schedule on ONE FULL database; no reset or reservation leak.
++
++    This intentionally cannot report success while the production absence /
++    quarantine settlement path is absent. All original pair oracles still run.
++    CP4/4s/repair/clock/power obligations remain separate and OPEN.
++    """
++    assert cycles >= len(POINTS)
++    rng = random.Random(SEED)  # noqa: S311 -- Same original deterministic crash schedule.
++    schedule = list(POINTS) + [rng.choice(POINTS) for _ in range(cycles - len(POINTS))]
++    core = directory / "core"
++    database: tuple[int, int] | None = None
++    history: dict[str, object] | None = None
++    with ParentVenue(directory / "venue") as venue:
++        venue_log = venue.log_path.stat()
++        for serial, point in enumerate(schedule):
++            completed = run_real_case(core, venue, point, serial, shared=True)
++            assert completed is not None
++            current = cast("dict[str, object]", completed["shared_history"])
++            _assert_shared_history(history, current, cycles=serial + 1)
++            stat = (core / "core.db").stat()
++            actual = (stat.st_dev, stat.st_ino)
++            if database is None:
++                database = actual
++            assert actual == database
++            assert (venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (
++                venue_log.st_dev,
++                venue_log.st_ino,
++            )
++            history = current
++        assert history is not None
++        assert len(_shared_rows(history)) == cycles
++        posts = [row.client_id for row in venue.snapshot() if row.method == "POST"]
++        assert len(posts) == len(set(posts))
++        assert len(posts) == sum(point in REACHED_VENUE for point in schedule)
++        assert len(venue.venue.orders) == len(posts)
+--- a/tests/hardening/h2/test_real_child_kill_loop.py
++++ b/tests/hardening/h2/test_real_child_kill_loop.py
+@@ -2,18 +2,19 @@
+ 
+ Two hundred actual pidfd SIGKILLs, two distinct child interpreters per case, a
+ surviving parent FakeBinance and one request log. Each kill/recovery pair reopens
+-its exact FULL database inode. Full H2 remains OPEN: one shared financial DB over
+-all 200 cycles, CP4/4s/repair, real absence settlement, protect-first, clock-jump
+-and power-loss durability are separate unmet obligations.
++the SAME FULL database inode throughout all200 cycles, with exact prior rows
++and financial/audit prefixes retained. Native absence/quarantine settlement is
++currently unavailable, so this original acceptance remains RED, not waived.
++Full H2 CP4/4s/repair/protect-first/clock/power obligations remain OPEN.
+ """
+ 
+ from pathlib import Path
+ 
+ import pytest
+ 
+-from tests.integration.execution.test_crash_kill import run_real_campaign
++from tests.integration.execution.test_crash_kill import run_shared_campaign
+ 
+ 
+ @pytest.mark.soak
+ def test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth(tmp_path: Path) -> None:
+-    run_real_campaign(tmp_path, cycles=200)
++    run_shared_campaign(tmp_path, cycles=200)

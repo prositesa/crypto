@@ -1,0 +1,47 @@
+{
+  "status": "PARTIAL_IMPLEMENTATION_BLOCKED_NATIVE_SETTLEMENT",
+  "runtime": "UNRUN; no claim200 executed or passed",
+  "exact_measured_source_gap": [
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "boundary": "NativeOmsPublication.outcome",
+      "fact": "Delegates to native OMS prepare_order_outcome; no absence/quarantine publisher."
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "boundary": "OMS.prepare_order_outcome602-627",
+      "fact": "Only OrderEvidence or LocalEvidence; local requires CREATED/never-sent. AbsenceFacts refused."
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "boundary": "O17 _absence857-885",
+      "fact": "PRIMARY ABSENT keeps reservation and quarantines; -2013 alone is never release."
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "boundary": "NativeLocalStateSource.adopt1243/update_quarantines1250",
+      "fact": "Both actual current mutations hard-refuse RECON_OWNED_ASYNC_PASS_REQUIRED."
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "boundary": "commit_reconciliation961",
+      "fact": "Prepared native publication API exists, but no actual src caller of either issuer; only FILL/TERMINAL/UNKNOWN lifecycle kinds, no completed absence quarantine release producer."
+    },
+    {
+      "path": "tests/unit/execution/e11_support.py",
+      "boundary": "RowOrders.order233",
+      "fact": "Existing child read composition reconstructs SENT facts for original pair; it is not actual native acceptance-horizon/fills-cursor/read-set lineage and cannot be borrowed for O17 proof."
+    }
+  ],
+  "required_owner_work_before_original_shared_acceptance": "Root/source owner must supply genuine owned native Recon completed-read -> O17/quarantine -> same FULL financial publication, retaining real original horizons/two reads/position/history coverage and later quarantine rules. Found ACKED entries also require actual terminal cancel/reconciliation cleanup. No made-up timestamps, manual lifecycle terminal, SQL state mutation or direct publisher issuance is proposed here.",
+  "candidate_behavior": "Original seeded schedule starts CP1 then CP2a. Native CP1 never-sent path can release legitimately; CP2a retains risk and the exact original zero-retained acceptance remains RED. This is predicted from source, not an observed runtime result.",
+  "do_not_qualify_as_complete_H2_or_adopt_as_green": true,
+  "unaffected_work_delivered": "One-DB history/current-key/initialize-once implementation with original pair oracles held.",
+  "separate_original_obligations_still_open": [
+    "CP4/4s/kill-during-repair",
+    "native protect-first and installed hook/IMAGE producer",
+    "power loss/clock jumps/midnight",
+    "H2 remaining original adversaries and8mutations",
+    "whole gates/native/review/finaltrain/merge/deploy"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "STATIC_PREPARATION_ONLY",
+  "product_import_or_runtime": false,
+  "files": {
+    "tests/integration/execution/child_core.py": {
+      "sha256": "dbc26fa78c0ca23b8a15a4d4338f78cada1ac339bbb900bb8971dce07b579155",
+      "ast": 0,
+      "ruff": 1,
+      "format": 0
+    },
+    "tests/integration/execution/test_crash_kill.py": {
+      "sha256": "a045585ffc4342d7bdd5ac48683ab9c26df3bf47f9d5af43c2f05e5d2c6fb33d",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    },
+    "tests/hardening/h2/test_real_child_kill_loop.py": {
+      "sha256": "5bbca6dfc456a284e2345bf51df866483ecbfbf1540eaaad98a50be13e2fabcb",
+      "ast": 0,
+      "ruff": 0,
+      "format": 0
+    }
+  },
+  "mypy_command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\mypy-p5-h2-keep-unknown-j36e4fbq",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\child_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h2-shared-db-200-20261126\\successor-keep-unknown\\candidate\\tests\\integration\\execution\\child_core.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h2-shared-db-200-20261126\\successor-keep-unknown\\candidate\\tests\\integration\\execution\\test_crash_kill.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\hardening\\h2\\test_real_child_kill_loop.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h2-shared-db-200-20261126\\successor-keep-unknown\\candidate\\tests\\hardening\\h2\\test_real_child_kill_loop.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\child_core.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\integration\\execution\\test_crash_kill.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\hardening\\h2\\test_real_child_kill_loop.py"
+  ],
+  "mypy": 1,
+  "owned_fresh_cache_removed": true
+}

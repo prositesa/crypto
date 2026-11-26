@@ -1,0 +1,25 @@
+{
+ "scenario": "S18",
+ "provider": "grok_cli",
+ "title": "captured-schema-timeout",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/grok/03b-schema-unsatisfiable.txt (sha256 a7df3de7550f2e95..., captured 2026-10-15)",
+ "derivation": "Captured unsatisfiable-schema call wrote nothing and outer timeout ended it with124. No answer or quota-consumption fact is invented.",
+ "redactions": "Existing router redaction plus retained B5 redactor: e-mails, tokens, account ids, URL query values, UUID/session/request ids and all captured cost figures; Grok cost ticks and reasoning summary additionally replaced. Whitespace normalized; no credential file read.",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 124,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.TIMEOUT",
+  "detail_code": "exit:124",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

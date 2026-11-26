@@ -1,0 +1,234 @@
+{
+  "format": "static-only.documentation-capacity-analysis.v1",
+  "status": "FEASIBLE_DOCUMENTATION_ONLY_TRANSFORM_ON_IMMUTABLE_7B2_BASELINE",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-26T00:50:22.195521+00:00",
+  "scope": "Metadata/AST/serialization/compression calculations only; no generated application or assembler imported/executed",
+  "input_provenance": {
+    "actual_assembler": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\cleanup_bbf8_current15_once.py",
+    "actual_assembler_sha256": "4818eb4e698148ed1cc4235e0f5062f43ea503427004d488629cca1fbfef8a44",
+    "previous_assembler_sha256": "1ea2e9155b5c566d15a67929639eda47d808bddcb4202f60873b37284adc5e18",
+    "actual_assembler_delta": "Program change versus saved BBF8 original composition is resources=ast.unparse(7b2); other changes only local output labels/metadata proof paths, as independently read",
+    "saved_old_composed_program": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-original-contract-cleanup\\native-program.py.txt",
+    "saved_old_program_sha256": "800255e20a973ee266e6fab7c7337ecf457dfbdb9eebd13b6223a87875a80b60",
+    "resources_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair\\native_current_resources.py",
+    "resources_sha256": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+    "historical_W_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-public-read\\same-call-target-witness.json",
+    "historical_W_sha256": "279bbe52520d1e814f6b4c9bd607e78466d9c2124853dd8b3548c76658914eb4",
+    "expected_facts_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-public-read\\public-facts.json",
+    "expected_facts_sha256": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea",
+    "transport_reference_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-12ff-custody-01a20b61/v5-distinct-current-recovery/dispose_once.py",
+    "transport_sha256": "f89f7d8b8c7508be396886ab102def915b803038fcab6e85e90385203976dbd9",
+    "old_capacity_log_sha256": "73a8a2c084f9957a51b28adbe43002d79b31c25f9aeb97298cc0504dedaa4e56"
+  },
+  "transform_specification": {
+    "only_location": "Seven helper module strings in SOURCES, before existing ast.unparse/literal rendering and original stdlib codec",
+    "remove_only": "First body statement Expr(Constant(str)) of Module/ClassDef/FunctionDef/AsyncFunctionDef, provided body has another existing statement (Module may be empty) and node has no decorators",
+    "preserve": "All sole-body docstrings and decorated-node docstrings; all assert/require/error/path/protocol/data strings and all executable nodes/constants/guards; no pass insertion",
+    "outer_loader_and_other_metadata": "unchanged",
+    "removed_total": 45,
+    "removed_string_characters": 3996,
+    "per_module": {
+      "probe": {
+        "removed": 8,
+        "string_characters": 579
+      },
+      "core": {
+        "removed": 8,
+        "string_characters": 1184
+      },
+      "namespace": {
+        "removed": 6,
+        "string_characters": 463
+      },
+      "coordinator": {
+        "removed": 10,
+        "string_characters": 784
+      },
+      "geometry": {
+        "removed": 3,
+        "string_characters": 244
+      },
+      "resources": {
+        "removed": 7,
+        "string_characters": 504
+      },
+      "runner": {
+        "removed": 3,
+        "string_characters": 238
+      }
+    },
+    "docstrings_preserved": [
+      {
+        "module": "probe",
+        "name": "ObservationRefusedError",
+        "reason": "sole body; no new pass statement introduced"
+      },
+      {
+        "module": "core",
+        "name": "RetirementRefusedError",
+        "reason": "sole body; no new pass statement introduced"
+      },
+      {
+        "module": "core",
+        "name": "ParentLease",
+        "reason": "decorated node; keep metadata seen by standard decorator"
+      },
+      {
+        "module": "core",
+        "name": "_no_active",
+        "reason": "sole body; no new pass statement introduced"
+      },
+      {
+        "module": "namespace",
+        "name": "NamespaceRefusedError",
+        "reason": "sole body; no new pass statement introduced"
+      }
+    ]
+  },
+  "proof": {
+    "each_module_AST_exact_after_reinserting_only_removed_docstrings": true,
+    "stripped_source_parse_AST_equals_transformed_AST": true,
+    "ordinary_unparse_only_has_exactly_same_metrics_and_program_hash_as_original": true,
+    "closed_helper_and_outer_doc_help_inspect_pydoc_consumers": {
+      "outer": [],
+      "probe": [],
+      "core": [],
+      "namespace": [],
+      "coordinator": [],
+      "geometry": [],
+      "resources": [],
+      "runner": []
+    },
+    "fixed_dynamic_helper_calls": [
+      {
+        "module": "probe",
+        "line": 125,
+        "call": "getattr(error, 'errno', None)"
+      },
+      {
+        "module": "probe",
+        "line": 146,
+        "call": "getattr(error, 'errno', None)"
+      },
+      {
+        "module": "probe",
+        "line": 166,
+        "call": "getattr(error, 'errno', None)"
+      },
+      {
+        "module": "probe",
+        "line": 230,
+        "call": "getattr(error, 'errno', None)"
+      },
+      {
+        "module": "core",
+        "line": 168,
+        "call": "vars(primary)"
+      },
+      {
+        "module": "core",
+        "line": 166,
+        "call": "vars(primary)"
+      },
+      {
+        "module": "geometry",
+        "line": 105,
+        "call": "getattr(error, 'errno', None)"
+      },
+      {
+        "module": "runner",
+        "line": 147,
+        "call": "getattr(owner, 'historical_debt_elapsed_ns', None)"
+      }
+    ],
+    "outer_loader_only_dynamic_execution_in_source": "Existing exec(compile(source,...),module.__dict__) loads SOURCES; not a docstring consumer and NOT invoked in this analysis",
+    "dataclass_input_metadata": "ParentLease docstring deliberately retained so standard dataclass processing receives same doc metadata"
+  },
+  "baseline": {
+    "template": {
+      "program_bytes": 138398,
+      "program_sha256": "1c97e85f5438d516a03d461cdae74a04bd486c72c40c24173bf66f1c76dec915",
+      "xz_bytes": 26444,
+      "command_chars": 33170,
+      "fits_strict_lt32000": false,
+      "margin_to_32000": -1170
+    },
+    "historical_W": {
+      "program_bytes": 139226,
+      "program_sha256": "302550776db77d8993b2a78afd1c0b05e3378958589219237612f75591630f7f",
+      "xz_bytes": 26512,
+      "command_chars": 33255,
+      "fits_strict_lt32000": false,
+      "margin_to_32000": -1255
+    }
+  },
+  "format_only_control": {
+    "template": {
+      "program_bytes": 138398,
+      "program_sha256": "1c97e85f5438d516a03d461cdae74a04bd486c72c40c24173bf66f1c76dec915",
+      "xz_bytes": 26444,
+      "command_chars": 33170,
+      "fits_strict_lt32000": false,
+      "margin_to_32000": -1170
+    },
+    "historical_W": {
+      "program_bytes": 139226,
+      "program_sha256": "302550776db77d8993b2a78afd1c0b05e3378958589219237612f75591630f7f",
+      "xz_bytes": 26512,
+      "command_chars": 33255,
+      "fits_strict_lt32000": false,
+      "margin_to_32000": -1255
+    }
+  },
+  "proposed_documentation_only": {
+    "template": {
+      "program_bytes": 133923,
+      "program_sha256": "ca09a487043e5df6bbe34aa2f18aedd4fa9b2458a45ef507236c68c14d4bf0f0",
+      "xz_bytes": 24644,
+      "command_chars": 30920,
+      "fits_strict_lt32000": true,
+      "margin_to_32000": 1080
+    },
+    "historical_W": {
+      "program_bytes": 134751,
+      "program_sha256": "966da6f16f4b1ff9667b8223de4f896f3a5b8c50874dbfa06641667eac49da08",
+      "xz_bytes": 24712,
+      "command_chars": 31005,
+      "fits_strict_lt32000": true,
+      "margin_to_32000": 995
+    }
+  },
+  "codec": "Same stdlib lzma FORMAT_XZ preset6 + b85, same original shlex seven argv/decoder; roundtrip bytes checked without execution",
+  "source_modules_sha256_before": {
+    "probe": "ea8af00fbb5ba6d690c02b9b84917e30d4e9174c79d92cd7b92945a3a78fb655",
+    "core": "ca9913e8c0426b638da843454f4702b81742f82c3af2d7ac7bb3810efa01e4a1",
+    "namespace": "ca34600c29a48be0d1097db77d5f1295a4e4a58ccfe15f761e150f0c0db0f8b4",
+    "coordinator": "ac7e3553f6180ed90935335843c8a058bdc113a9e94c869d61624536b8758f80",
+    "geometry": "950da145ac1ed6961949a895516c4d19674d29c8347be79d9e9e65be3bdb583b",
+    "resources": "cf1aa5eeb7f5c5505f01014b907b2d0de973d23deb0fea6a279912e2656b23dd",
+    "runner": "dcc973e19915a7bd68a7bb42bea4f53e745dc62edd54abcc878942a9c3441be5"
+  },
+  "source_modules_sha256_documentation_only": {
+    "probe": "d16f78bd7ddf6597123f79f977d3f65140e068db9b3e092f80f2ea504ea196ca",
+    "core": "adf0b83df762f8b7c2378121b12957470891a1e6f76998bcdd8fc64e27e3319c",
+    "namespace": "0ea5eed34fb47bf08c16ed78de086d0d02982a5bf65440844e1cdb402024ce2e",
+    "coordinator": "9c6f5be9f6ce1d227b14b5af1757b6de8848910ee84deae3050f195975b3adda",
+    "geometry": "e32ba39b9722c1b90323aa9b5b4b0a0830e2579ec2c09f4f9d8b6943aaac7343",
+    "resources": "add4ee26cc279a630e1db95e8e244c1763892edffe6a0b22433e048a876fc77f",
+    "runner": "b318bc04a046812d9e26358126681e958fe885440577dcc8bbb7f22dff0cceee"
+  },
+  "limits": [
+    "These counts use immutable7b2 source, not future guard-r1. P2 remains OPEN until actual fixed callback source/evidence.",
+    "Final guard-r1 composition and actual fresh W must still satisfy the unchanged strict command<32000 check at use.",
+    "Historical W is capacity-only, not current target/process facts or effect permission.",
+    "No types.FunctionType/marshal/codeobject representation/newprotocol/limit waiver/substantive guard removal."
+  ],
+  "effects": {
+    "router_network_target_process_resource_actions": false,
+    "application_or_generated_program_execution": false,
+    "local_application_imports": false,
+    "source_changes": false,
+    "only_write": "This ignored metadata proof artifact; no payload/program/source/command file written"
+  }
+}

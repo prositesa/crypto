@@ -1,0 +1,36 @@
+{
+  "scope": "CANDIDATE_ONLY_UNADOPTED_UNRUN_NO_NEW_GATE",
+  "root_code_head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+  "diagnostic_duplicate_acceptance_executions_per_full_collection": 5,
+  "all_original_acceptance_bodies_and_oracles_byte_unchanged": true,
+  "no_product_source_change": true,
+  "functions_preserved_for_manual_diagnostics": true,
+  "current_B32_frozen_unchanged": true,
+  "files": [
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "before_sha256": "fc7636e82598693ac05753c6314bb600da4e86bcb9267ba9defb7471b1e9ef18",
+      "candidate_sha256": "28e0d30041a3161e509295ee1a70a892e9b53f6c427bc925410602bfe1f9bb7b",
+      "renames": {
+        "test_actual_positive_rtt_market_call_cost_diagnostic": "diagnostic_actual_positive_rtt_market_call_cost_diagnostic",
+        "test_actual_positive_rtt_market_copy_contributor_diagnostic": "diagnostic_actual_positive_rtt_market_copy_contributor_diagnostic",
+        "test_actual_positive_rtt_market_stack_location_diagnostic": "diagnostic_actual_positive_rtt_market_stack_location_diagnostic"
+      },
+      "inverse_byte_exact": true,
+      "whole_module_ast_equal_except_five_definition_names": true,
+      "removed_original_acceptance_tests": 0
+    },
+    {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "before_sha256": "12ce1f35be76621840041d67f8f442adb22f8d70a290e7e34bd575fcaa422d1b",
+      "candidate_sha256": "82299cad5231e17fef85d47eb1c7ee7271495486f68a83e38c735cee87a487c5",
+      "renames": {
+        "test_native_configuration_local_monitoring_diagnostic": "diagnostic_native_configuration_local_monitoring_diagnostic",
+        "test_native_configuration_positive_diagnostic_profile": "diagnostic_native_configuration_positive_diagnostic_profile"
+      },
+      "inverse_byte_exact": true,
+      "whole_module_ast_equal_except_five_definition_names": true,
+      "removed_original_acceptance_tests": 0
+    }
+  ]
+}

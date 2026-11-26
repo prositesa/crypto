@@ -1,0 +1,109 @@
+{
+  "sources": [
+    {
+      "path": "src/trader/execution/oms.py",
+      "sha256": "0fcb653d3a2275fbdc420be07f9d01ab39afb0014562c44d9347ca7d28918464",
+      "anchor_start": 602,
+      "anchor_end": 704
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf306e2f5128eefd5e25376db99d5df7c180bf1bf23c5a9629df126ff876bf96",
+      "anchor_start": 25,
+      "anchor_end": 118
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "anchor_start": 799,
+      "anchor_end": 885
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "sha256": "33420badfa75c63616f7e473055047cda07f7b28876c9784305a1e52ad4caeb6",
+      "anchor_start": 1243,
+      "anchor_end": 1264
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "sha256": "e09c420d16900dc67df8e31d3887368d0bfaffed855b34b493a68d045c62b3f2",
+      "anchor_start": 961,
+      "anchor_end": 1025
+    },
+    {
+      "path": "src/trader_domain/exec_publication.py",
+      "sha256": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214",
+      "anchor_start": 425,
+      "anchor_end": 459
+    },
+    {
+      "path": "src/trader/store/repos/reservations.py",
+      "sha256": "5052e6601c6b6ea48bb81d62c3ba9b140ec4dc4b622b2d724ea37b8daa3610d4",
+      "anchor_start": 210,
+      "anchor_end": 220
+    },
+    {
+      "path": "src/trader/store/migrations/0003_risk_publication.sql",
+      "sha256": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+      "anchor_start": 1,
+      "anchor_end": 18
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "anchor_start": 541,
+      "anchor_end": 562
+    },
+    {
+      "path": "tests/unit/execution/e11_support.py",
+      "sha256": "ff5b0ab2d91a22a0398774413c7c14e65d0af6f8a78a2e88a8aef78bf4270642",
+      "anchor_start": 233,
+      "anchor_end": 258
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "sha256": "625759b9fd680bb4ec753409ad15aaee581dcf5f421b6b9d3f559b946d6ffbb2",
+      "anchor_start": 755,
+      "anchor_end": 825
+    },
+    {
+      "path": "tests/integration/execution/parent_loopback.py",
+      "sha256": "c65891b9da5b16fffff5ff54a5189a207c09f9f4c7043ddd5f62c6ebcf9811ce",
+      "anchor_start": 1,
+      "anchor_end": 133
+    },
+    {
+      "path": "tests/integration/execution/filled_core.py",
+      "sha256": "5512fa58aa9ccac00c8931ed6348509522e9636edfca35403599dba4ecf5c42c",
+      "anchor_start": 1,
+      "anchor_end": 335
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c",
+      "anchor_start": 1,
+      "anchor_end": 210
+    }
+  ],
+  "original_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2"
+  },
+  "requirement": "Original H2 200 real pidfd SIGKILL/restart cycles; E19 parent venue, DbJournal FULL/same inode, no duplicate orders, native financial preservation.",
+  "implemented": [
+    "same core directory over original seeded200 schedule",
+    "parent venue/log unchanged",
+    "current intent-key and exact matching reservation",
+    "initialize clean fixture only once",
+    "exact prior durable order/record/item codec plus verified audit/financial history prefixes",
+    "retained-zero/original terminal facts required before following cycle"
+  ],
+  "unchanged": [
+    "original CP1/CP2a/CP2b/CP3/CPC pair expectations and request log",
+    "separate original20 schedule",
+    "parent venue implementation",
+    "filled kill helper/test",
+    "all production5s/6s/FULL/financial/secret/LIVE/OS guards"
+  ],
+  "no_optional_new_test_or_product_path": true
+}

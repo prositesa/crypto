@@ -1,0 +1,185 @@
+{
+  "baseline": "4221eb49fec29243414b76d07c2a873914b7e6fb",
+  "root_head_at_freeze": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+  "hashes": [
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "before_sha256": "b56e3bd868daf8020addbadfa104debda26dcc26dc1a46c09ee96f9954223068",
+      "candidate_sha256": "d2e5b1f41dc444899f597caba5967bd7a5f21c8a6c5044eb0ff6233739414de0"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "before_sha256": "f7bc174f068ba4de6b1e12f729ba89ffed5e161239ffd3026f751c2eb53a7b5d",
+      "candidate_sha256": "e2ee1063274442c3958c1c7caa655bfde9a3afbe824791b79e721292cd52d022"
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "before_sha256": "24bc1f3656464da176d69cd5c0de44a6280b41031d959970128148bc256cc88b",
+      "candidate_sha256": "cd2508b756673020f5d817ddb8525754ba8f72bcb288e92bf54f650df19b1350"
+    }
+  ],
+  "outside_changed_blocks_byte_and_AST_exact": [
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "emit",
+      "sha256": "1be5678e975dac922d6d8de5cb8e8dc8bfe018e9461b1012dff138cbfd1b8bef"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "Hold",
+      "sha256": "f5cde11c68138fd2d88557b8ba062f197d1ab7104ab08239e5b194f3d5b8e028"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "KillingJournal",
+      "sha256": "f9e5a06eabd5276b2dfa44c089db9888faa0b2076ec4dcce6987aa9ccb01338a"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "KillingOms",
+      "sha256": "d8f584719d5687073a0fa67e40d255d9fef6842cb32d3e0e66eb121667f5a6b2"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "LoopbackGate",
+      "sha256": "e2ec2863566340ec01d410958ca1a069edb99cac3836ed45900bdc1648efca63"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "query_ack",
+      "sha256": "6084b09f133aec2e9a33fe55c375723e9db67bf49a06c64480e25383cda492ea"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "QueryAcknowledgedWrites",
+      "sha256": "3e0e696ae6fd61380360e827ed02c91a71dfb8b1cd527ada48de00dd161357b5"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "build_engine",
+      "sha256": "95717e8fa3716b96a467e372dc2c77df9d853a1c155a6fdf77c1cdfdab5e5dff"
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "recover",
+      "sha256": "7deea8606c60d6993db8b99b95ba28ebd213f0d2b44634d7940374df00db431d"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_document",
+      "sha256": "7a84c427bef03ce6c84f8d6092f538112d5d020475f779278b4b71447f276c99"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_start",
+      "sha256": "d83e6aeec75a7a7aa9bc561d09d52c02583351cce6f986bc1def7f18ced93470"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_held",
+      "sha256": "72bf58170d5451bad77fbcd6701cc516bc1db0fa7e8214ba42bf8b2dcda26072"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_same_dispatch",
+      "sha256": "e4a363493f41846a4b0e5d0b853ad374a5e470509f9d25596c5ef619ce97dfa4"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_assert_recovery",
+      "sha256": "74b0a2c3f0037a889881da4c0dd7a525fa5bb5ef8cfd7a496d8c218372dc58ed"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_assert_request_log",
+      "sha256": "39207411f08b267c21dbb60cd85e6d8eb73a836f9aa8c7c8d03a9a454c740bfd"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "test_real_sigkill_reopens_same_full_db_without_resending",
+      "sha256": "7d203c4dead836243532328e4cad9801241e5b9cb7e5405c1e39f754e6555de1"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "run_real_campaign",
+      "sha256": "426e77c821e7af089caac5fafe67a58be80e05a96618bbe069d283c1938e76e3"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "test_twenty_real_sigkills_keep_parent_venue_and_request_log",
+      "sha256": "bb280a372ffaaad2a304b518c91ef9d757f12b6158542e14367247b3f12b6d98"
+    }
+  ],
+  "modified_block_assertion_classification": [
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "open_risk",
+      "removed_original_assertions": [],
+      "classification": "Every original assertion AST retained. No assertion lowered or outcome changed.",
+      "original_assertion_count": 3,
+      "candidate_assertion_count": 4
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "snapshot",
+      "removed_original_assertions": [
+        "Assert(test=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='keys', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=1)]))",
+        "Assert(test=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Attribute(value=Attribute(value=Name(id='financial', ctx=Load()), attr='ledger', ctx=Load()), attr='items', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=1)]))"
+      ],
+      "classification": "Only singular whole-journal/whole-ledger counts replaced by exact current PRIMARY key membership and ONE matching current-intent reservation; no outcome/FULL/money oracle removed.",
+      "original_assertion_count": 7,
+      "candidate_assertion_count": 7
+    },
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "main",
+      "removed_original_assertions": [],
+      "classification": "Every original assertion AST retained. No assertion lowered or outcome changed.",
+      "original_assertion_count": 2,
+      "candidate_assertion_count": 4
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "run_real_case",
+      "removed_original_assertions": [],
+      "classification": "Every original assertion AST retained. No assertion lowered or outcome changed.",
+      "original_assertion_count": 18,
+      "candidate_assertion_count": 18
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "name": "test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth",
+      "removed_original_assertions": [],
+      "classification": "Every original assertion AST retained. No assertion lowered or outcome changed.",
+      "original_assertion_count": 0,
+      "candidate_assertion_count": 0
+    }
+  ],
+  "new_blocks": [
+    {
+      "path": "tests/integration/execution/child_core.py",
+      "name": "durable_history",
+      "line": 230
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_shared_rows",
+      "line": 262
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "run_shared_campaign",
+      "line": 298
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "name": "_assert_shared_history",
+      "line": 269
+    }
+  ],
+  "tracked_leased_paths_held": true,
+  "forward_inverse_bytes_verified": true,
+  "other_Root_changes_not_owned_or_overwritten": true,
+  "original_pair_oracles_and_20_schedule_retained": true,
+  "runtime": "UNRUN; source/static preparation only"
+}

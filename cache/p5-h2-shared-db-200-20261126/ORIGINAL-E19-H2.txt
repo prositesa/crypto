@@ -1,0 +1,70 @@
+Acceptance: P5-E18 GREEN; container GREEN.
+
+Must not: call any AI provider; create a path to LIVE; expose any other verb.
+
+------------------------------------------------------------------------
+E19  Campaigns, real-kill tests, exit keys (size M; arm64; container)
+------------------------------------------------------------------------
+Files:
+- tests/sim/test_campaign_rc.py and test_campaign_ex.py (table-driven, every scenario under every switch variant);
+- tests/sim/test_exit_keys.py;
+- tests/integration/execution/test_crash_kill.py and child_core.py;
+- the RC-FT01 request-log golden (full text plus sha256).
+
+Behaviour:
+- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant; EX-T01..T05, T07..T09 (preplaced_stop UNPROVEN only), T12, T15, T16, T18.
+- RC-U01..U08 asserted after every run.
+- Real SIGKILL tests:
+  - FakeBinance's loopback server lives in the PARENT;
+  - the child core (Store on the ext4 basetemp, DbJournal, real transport) prints "REACHED CP-x" through a test-only wrapper and is killed by pidfd;
+  - a second child restarts and reconciles.
+  - Cases: CP-1, CP-2a, CP-2b, CP-3, CP-4, CP-4s, CP-C, a kill during repair, and a kill-9 loop of 20 at random points.
+- The router power-cut model: the venue keeps matching while core is down; the host clock jumps on restart; D-15; protect-first; resting entries cancelled; day-start rebuild across 00:00 UTC.
+- Exit keys: duplicate_orders = 0; unprotected_after_recovery = 0; live_writes_enabled = false (transport spy on the PRODUCTION wiring: zero non-GET requests to any non-loopback origin); required_sim_contracts = all AR-DEMO-02 SIM cases.
+
+Tests: as above; the M§78 test exists in BOTH forms (in-process from E11, real kill here).
+
+Mutations: M5-03 and M5-06 re-run against the kill tests; the golden changed by a reordering.
+
+Acceptance: P5-E19 GREEN; arm64 and container GREEN.
+
+Must not: use sleep; reach any network other than loopback.
+
+========================================================================
+10. HARDENING ROUND (after E19; independent adversaries who did not write the code)
+========================================================================
+
+H1 Duplicate-order adversary (size M)
+- Tries to obtain two exposure-carrying orders for one intent, or two POSTs with one cid:
+  - concurrency (20 identical intents, interleaved restarts);
+  - every crash point crossed with every response fault and QUERY_LAG {0, 3 s, 12 s, 90 s as the residual example};
+  - a second core instance (flock);
+  - emergency mode racing core;
+  - a lost commit plus deterministic-id recomputation (N13);
+  - TWAP crash; failover;
+  - a manual and an AI intent racing on one symbol;
+  - PAPER fault injection at 10x the rate.
+- Every defect is fixed at the owning file with a regression test; at least 8 new mutations.
+
+H2 Unknown-state recovery adversary (size M)
+- The kill -9 loop at 200 on the real child core.
+- The power-cut model with minute-scale clock jumps.
+- A lying flush (delete the last committed dispatch row: the sentinel must trip).
+- A stream gap during the outage; a 418 during recovery.
+- Emergency mode with core.db absent, corrupt or full.
+- An EmergencyJournal torn tail; a midnight-spanning outage.
+- PAPER gap catch-up against recorded klines.
+- At least 8 new mutations.
+
+H3 Write-path containment adversary (size M)
+
+- **E19:**
+  - kill tests add sbox: kill -9 before gate.write, during it, and after the send but before the reply;
+  - the kill point CP-PWR "host power cut within 1 s after the send": the dispatch ends FILLED by venue query, with no NOT_SENT and no second attempt;
+  - live_writes_enabled is measured at the gate's egress spy;
+  - new exit key categorical_gate_refusals = 0 in every campaign;
+  - container checks C-SB1..C-SB10 (C-SB3 without its seccomp clause until P17 FN18).
+- **H1** adds the duplicate-order adversary through gate.write: spare-connection reuse, refused-then-resent, a GUARD.RATE retry racing the original.
+- **H2** adds CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change.
+- **H3** adds the gate adversary: envelope mismatch, parameter smuggling, a write smuggled as a read, unicode and encoding tricks, oversize frames, peer spoofing (vps root as uid 1012), mail.send imitating a safe-box e-mail, timing.
+- **H4** adds sbox view differences and the GUARD_BACKSTOP adoption of gps, gfl and gfd orders.

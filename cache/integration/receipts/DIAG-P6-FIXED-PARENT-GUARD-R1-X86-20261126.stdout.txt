@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"scope": "OWN_TEMP_FD_ONLY_NO_NATIVE_PROFILE_OR_REAL_RESOURCES", "results": [{"role_prefix": false, "guarded": false, "original_oracle_failed": true, "only_owned_payload_removed": true, "all_owned_temp_files_and_FDs_retired": true}, {"role_prefix": false, "guarded": true, "refused_before_mutation": true, "owned_payload_preserved": true, "all_owned_temp_files_and_FDs_retired": true}, {"role_prefix": true, "guarded": false, "original_oracle_failed": true, "only_owned_payload_removed": true, "all_owned_temp_files_and_FDs_retired": true}, {"role_prefix": true, "guarded": true, "refused_before_mutation": true, "owned_payload_preserved": true, "all_owned_temp_files_and_FDs_retired": true}]}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T00:52:41.393541+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62928, "steps": {"snapshot": {"exit": 0, "seconds": 83.0, "tail": "{\"files\": 2896, \"directories\": 213, \"skipped\": 0}", "files": 2896, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 0.4, "tail": ""}}}
+GREEN DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126: run

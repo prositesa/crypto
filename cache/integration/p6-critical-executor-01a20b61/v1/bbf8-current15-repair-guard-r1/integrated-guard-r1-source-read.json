@@ -1,0 +1,72 @@
+{
+  "format": "integrated-review.safe-local-delta.v1",
+  "status": "INTEGRATED_SAFE_GUARD_R1_SOURCE_FIX_READ_COMPLETE_RUNTIME_ASSOCIATION_PENDING",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-26T00:52:57.746585+00:00",
+  "findings": [],
+  "prior_finding": {
+    "id": "P6-CURRENT15-FIXED-PARENT-EFFECT-GUARD",
+    "record_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair\\integrated-current15-review-open-7b2.json",
+    "record_sha256": "0f9198f76337bf7509b06438d868dedf84b2b72204b056260c054d303af3e5fb",
+    "historical_OPEN_preserved": true,
+    "source_path_fixed": "callback propagation; actual newsource only, not old7b relabel"
+  },
+  "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair-guard-r1\\native_current_resources.py",
+  "source_sha256": "41ee5ac86dd196d8f84f43f6bedbf5ed9c884e5df8232977ea6d77d9e6b7fe2a",
+  "context_sha256": "930340684d732e6418962cd0aca92bc7590c376c280eae79ad749c63a95e424b",
+  "static_sha256": "da8cdf32883951bb6d028fa5c5afb2f681b61756dc1134445c0f7b44188b0495",
+  "control_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair-guard-r1\\guard_selfcheck.py",
+  "control_sha256": "9451379a0bfc73475be96e68395003606fd99e4967d6248203be0a4e34aa09b8",
+  "independent_proof": {
+    "whole_AST_inverse_exact": true,
+    "inverse_scope": [
+      "remove active_with_parent_edges helper",
+      "remove _base_active capture + wrapped self.active assignment",
+      "restore two delegated active kwargs to original active",
+      "restore outer _parents_current reference to original active"
+    ],
+    "old_original_bytes_map_held": {
+      "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+      "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+      "current15_selfcheck.py": "938a90c025cb237213f6c2b0b9ef0d2f7ebd5e81863d9881b83b9dab82b392d1",
+      "current_public_facts.json": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea",
+      "integrated-current15-review-open-7b2.json": "0f9198f76337bf7509b06438d868dedf84b2b72204b056260c054d303af3e5fb",
+      "native_current_resources.py": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+      "original_resources.py": "b9ea368db67c3df7c9458ab8e476af1042ad85d35154f3efa98dad54f805a6bb",
+      "SOURCE-CONTEXT.json": "ebe0e80849963a8a20001c6ae02d6bd02a9a079bd61d8807fd084122cf3e442c",
+      "SOURCE-RETURN.json": "8447a248589bbbe3127d4ec73886ca9defde123179305f2fa76eea572edb5520",
+      "SOURCE-STATIC.json": "7410e57a026a515998a9ecf70a5efad00b9ff62108f42b298547bb804a8d9f91"
+    },
+    "legacy_module_byteexact_original": true,
+    "lower_core_byteexact_original": true
+  },
+  "source_mechanism": {
+    "callback": "capture originaldeadline/owner active; invoke it then fixed held/named-edge checks on each actual delegated active/check path",
+    "recursion": "edgechecker uses capturedbaseactive, not wrapped self.active",
+    "constructor": "same mutable held-edge list populated by originalnofollowopens; wrapper alreadyreferencesthatlist",
+    "both_actual_delegations": "RolePrefix and core.Prefix receive self.active",
+    "guard_preservation": "no profile/path/full9/FD/primary/ownership/deadline guard changes; original resource30 remains actualfailclosed budget"
+  },
+  "new_mechanical_control_read": {
+    "physical_scope": "ordinaryUID own temp ancestor/subject/sentinel andrealFDs only; no actualCurrentResources Rootconstructor/profile or fixedrealpaths",
+    "genuine_event": "realos.rename of ancestor plusmkdir replacement afterouterguard passes, triggeredthrough actual delegated active callback",
+    "legacy": "rawactive delegation physicallyremoves ownsentinel, originalpreservation assertfailure is caught/recorded insideonecontrol; not aseparateREDpytest run claim",
+    "corrected": "guardedcallback requiresFIXED_PARENT_NAMED_HELD_CHANGED and sentinel metadata/content preserved",
+    "variants": [
+      "actualcore.Prefix",
+      "actualRolePrefix"
+    ],
+    "FDs": "existingprefix close and own parentFD close; successfulbeforeafter numericFDset andTempDirectory cleanup checks",
+    "runtime": "PENDING; no testpass or Rootpositive inferred"
+  },
+  "scope_limits": [
+    "Nonblocking ongoing ONEintegratedreview; no per-slicegate or RootONE.",
+    "No host composition/capacity/encoding/codeobject/newprotocol or substantive sourcepruning work in this review.",
+    "No generated application/product imports/runtime/target/router/SSH/network/signals/realcleanup or blocked-action retry byreviewer.",
+    "Later original localLinuxcontrol evidence association only; unchanged wholebody/oldcontrols need no replay."
+  ],
+  "reviewer_actions": [
+    "local source/testdelta/AST/hash/metadata reads",
+    "one ignored immutable review JSON"
+  ]
+}

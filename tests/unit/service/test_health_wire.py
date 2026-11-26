@@ -49,7 +49,13 @@ def raw_frame(payload: bytes) -> bytes:
 
 
 def test_the_public_verb_list_is_exact_and_contains_no_write_path() -> None:
-    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+    assert READ_ONLY_VERBS == (
+        "health",
+        "market.snapshot",
+        "market.subscribe",
+        "trade.universe",
+        "trade.detail",
+    )
 
 
 @pytest.mark.parametrize(

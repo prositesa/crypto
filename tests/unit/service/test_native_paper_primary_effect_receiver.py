@@ -45,7 +45,7 @@ import json
 import sqlite3
 import sys
 import threading
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from functools import partial
 from types import MappingProxyType, ModuleType
@@ -111,7 +111,7 @@ from trader_domain.risk_verdict import GateReport, VerdictDecision
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import AsyncIterator, Callable, Iterator, Mapping
     from types import CodeType, FrameType
     from typing import Literal
 
@@ -2231,6 +2231,50 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+@asynccontextmanager
+async def _live_actual_manual_canaries(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> AsyncIterator[None]:
+    """Resume real connection canaries, not just fresh symbol/REST prices."""
+    case, original = actual.original.active.case, actual.original
+    assert not case.owner._works
+    hub = original.plans._owned().market._hub_required()
+    links = hub._publisher._links.link_facts()
+    before = {name: links[name].last_frame_mono_ns for name in ("fstream/public", "fstream/market")}
+    previous_flags = case.peer_quiet[0], case.peer_emitting[0]
+    case.peer_quiet[0], case.peer_emitting[0] = False, True
+    try:
+        while True:
+            assert case.paper.owner.clock.monotonic_ns() < deadline, (
+                "the real manual peer delivered no new permitting connection canaries"
+            )
+            current = hub._publisher._links.link_facts()
+            arrived = all(
+                (received := current[name].last_frame_mono_ns) is not None
+                and (previous is None or received > previous)
+                for name, previous in before.items()
+            )
+            if arrived:
+                hub._publisher.run_pass()
+                if (
+                    hub.view.verdict(original.intent.symbol).gate_open
+                    and hub.view.global_verdict().allows_entries
+                ):
+                    break
+            await asyncio.sleep(0.02)
+        yield
+    finally:
+        case.peer_quiet[0], case.peer_emitting[0] = previous_flags
+
+
+async def _observe_recollected_actual_market(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> None:
+    # RiskEngine invokes this outside admission after the Stale Work has retired.
+    async with _live_actual_manual_canaries(actual, deadline):
+        await actor_cases._observe_market_as_production(actual.original, deadline)
+
+
 async def _first_decision_return(
     case: InitialCase,
     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
@@ -2303,9 +2347,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
                             risk_engine.retry_observation(
-                                partial(
-                                    actor_cases._observe_market_as_production, original, deadline
-                                )
+                                partial(_observe_recollected_actual_market, actual, deadline)
                             ),
                         ):
                             (

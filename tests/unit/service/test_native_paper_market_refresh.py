@@ -405,13 +405,14 @@ async def _actual_primary(
         deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
         # NativePaperExecution observes through the real Source before first intake.
         await actor_cases._observe_market_as_production(original, deadline)
-        with _initial_intake_returned_facts(actual, monkeypatch) as intake_facts:
-            intake = await original.intake.evaluate(
-                original.intent,
-                actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
-            )
-            assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
-            assert intake.answer.approval is not None, intake_facts()
+        async with diagnostics._live_actual_manual_canaries(actual, deadline):
+            with _initial_intake_returned_facts(actual, monkeypatch) as intake_facts:
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                assert intake.answer is not None, ("BEFORE_MARKET_P4", intake.refusal)
+                assert intake.answer.approval is not None, intake_facts()
         intake.answer.approval.verify()
         setting = await actual.coordinator.prepare(original.intent, deadline_ns=deadline)
         assert setting.verdict is SettingsVerdict.READY

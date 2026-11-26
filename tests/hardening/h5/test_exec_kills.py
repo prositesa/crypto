@@ -292,6 +292,6 @@ def test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper() -> No
     assert isinstance(held, OrderRequest)
     assert (held.quantity, held.price) == (quantity, request.price)
     beyond = OrderRequest.model_validate(
-        {**request.model_dump(), "price": cap + make_spec().tick}, strict=True
+        {**dict(request), "price": cap + make_spec().tick}, strict=True
     )
     assert shaper.shape(approved, beyond, quantity, make_spec(), moved) == REFUSED

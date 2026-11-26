@@ -28,6 +28,7 @@ from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_recovery
 from trader_domain.clock import SystemClock
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -98,13 +99,13 @@ def _actual_recovery_counts() -> Iterator[list[dict[str, object]]]:
         assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
 
-def test_actual_default_nonflat_restart_reports_original_recovery_debts(
+def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa: PLR0915 -- One original seed, physical reopen and retained-money witness.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
     """Same physical seed/restart, with no minute sleep and unchanged FJW waits."""
     rows: list[dict[str, object]] = []
 
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep native owner and both original Store lifetimes together.
         async with asyncio.timeout(4 * FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             with loopback_rig() as rig, peer.LoopbackStreams() as streams:
                 assert type(rig.clock) is SystemClock
@@ -129,8 +130,18 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(
                                 paper = await outage._seed_protected_position(
                                     owner, service, controlled, rig.clock
                                 )
+                                original_book = runtime.require_started_repository().read(
+                                    RiskBook.PAPER
+                                )
+                                assert original_book is not None
+                                assert original_book.cash_holds
+                                assert any(
+                                    item.retained_units > 0 for item in original_book.ledger.items
+                                )
                                 await owner.quiesce_tool_books()
                                 saved = await paper.native_flat_history()
+                                assert saved.risk is not None
+                                assert saved.risk.reservation_ledger == original_book.ledger
                     assert saved.financial is not None
                     assert all(row is not None for row in saved.latest)
                     await asyncio.to_thread(store.close)
@@ -161,6 +172,24 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(
                                     try:
                                         restored = await restart.start_paper()
                                         assert restored is not None
+                                        recovered_book = restored.require_started_repository().read(
+                                            RiskBook.PAPER
+                                        )
+                                        assert recovered_book is not None
+                                        assert recovered_book.cash_holds == original_book.cash_holds
+                                        assert recovered_book.ledger == original_book.ledger
+                                        actual_paper = restored._paper
+                                        assert actual_paper is not None
+                                        recovered = await actual_paper.native_flat_history()
+                                        assert recovered.financial is not None
+                                        assert all(
+                                            latest is not None
+                                            and any(
+                                                engine.quantity != 0
+                                                for engine in latest.transition.state.engines
+                                            )
+                                            for latest in recovered.latest
+                                        )
                                     finally:
                                         rows.extend(observed)
                     finally:

@@ -20,6 +20,8 @@ subset in leg A (AGENTS rule 7). No product tests on Windows (lesson 82): AGENTS
 - Dependency integration checks: after a dependency merge, changed config/package/doc inputs count as changed inputs
   (AGENTS rule 4); a focused pass never turns a RED whole gate GREEN.
 
+- Nonflat PAPER recovery: a settled filled position retains its cash hold (measured1hold/0pending/0unknown); join that whole hold to its original FULL receipt, paying pool, reservation and open protected position. A flat-book zero-hold predicate is not nonflat recovery.
+
 ## Numbered lessons
 
 - (1, 4) Functional tests use FUNCTIONAL_JOURNAL_WAIT_MS for every non-subject deadline (pregate checks the 500 ms case).

@@ -65,6 +65,7 @@ from trader.risk.memory_store import (
     DecisionReceipt,
     PreparedStateEvents,
     _cash_views,
+    _owned_requirement,
     bound_decision_context,
 )
 from trader.risk.native_paper import (
@@ -199,6 +200,7 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingAuditEntry
+    from trader.risk.cash import OpeningCashRequirement
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import (
         NativePaperMachineSnapshot,
@@ -258,26 +260,6 @@ _FUNDING = _OWNER_METHODS
 _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
 _FINANCIAL_ROOT_PARTS = ("books", "receipts", "contexts", "records")
 _NATIVE_QUOTE_OWNER_FIELDS = 4
-
-
-def _declaration(owner: object, declaration: tuple[object, ...]) -> None:
-    """SHIM-UNTIL-S10: paper_protection_source still calls this name; no check remains."""
-    del owner, declaration
-
-
-class _NoEntryContext:
-    def context(self, key: DispatchKey) -> PaperIntentContext:  # noqa: ARG002 -- Preserve the original protocol signature; no ENTRY context exists.
-        raise NativePaperFinancialUnavailableError("PAPER_ORIGINAL_ENTRY_ADAPTER_UNAVAILABLE")
-
-
-class _NoContractPrice:
-    def latest(self, _key: InstrumentKey) -> PaperContractPrint | None:
-        return None
-
-
-class _NoEntryWaiter:
-    async def wait_until(self, deadline_mono_ns: int) -> None:  # noqa: ARG002 -- Preserve the original protocol signature; this port never grants ENTRY.
-        raise NativePaperFinancialUnavailableError("PAPER_ORIGINAL_ENTRY_ADAPTER_UNAVAILABLE")
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True)
@@ -5581,16 +5563,41 @@ class NativePaperFinancialSource:
         # OUTSTANDING ones are those whose reservation still retains units, by the original
         # selector the native book snapshot itself uses (memory_store._cash_views). A hold
         # whose reservation retired (NOT_SENT, released, expired) holds no cash.
+        cash_holds = _cash_views(book)
+        cash_requirements: list[OpeningCashRequirement] = []
+        for view in cash_holds:
+            retained = tuple(
+                item
+                for item in book.ledger.items
+                if item.spec.original.reservation_id == view.reservation_id
+                and item.retained_units > 0
+            )
+            originals = tuple(
+                hold
+                for hold in book.cash_holds
+                if hold.requirement.reservation_spec.original.reservation_id == view.reservation_id
+            )
+            if len(retained) != 1 or len(originals) != 1:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+                )
+            requirement = _owned_requirement(before, originals[0], retained[0])
+            if requirement is None:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+                )
+            cash_requirements.append(requirement)
         observation = operations.observation(
             history,
             machine,
             repository._current(before, RiskBook.PAPER),
             book.states,
-            _cash_views(book),
+            cash_holds,
             effects,
             unresolved,
             now,
             protection,
+            cash_requirements=tuple(cash_requirements),
         )
         arguments = (
             self,
@@ -6357,14 +6364,6 @@ def _economic_transition_operation(
     return _economic_issued(source, _paper(binding), matches[0])
 
 
-def _economic_dispatch_originals() -> dict[str, FunctionType]:
-    """SHIM-UNTIL-S10: paper_protection_source reads the dispatch operations by name."""
-    return cast(
-        "dict[str, FunctionType]",
-        {"_bind": _dispatch_bind, "send_window": send_window, "_write": _dispatch_write},
-    )
-
-
 def _economic_store_method(paper: PaperRepository, name: str) -> FunctionType:
     """SHIM-UNTIL-S10: paper_protection_source reads Store methods by name."""
     return cast("FunctionType", getattr(type(paper), name))
@@ -6943,16 +6942,6 @@ def _native_quote_quote_adapter(actual: FunctionType, kind: type[object]) -> Fun
         )
 
     return cast("FunctionType", quote)
-
-
-def _native_quote_operation(name: str) -> FunctionType:
-    """The Native quote DATA operation ``name`` (read by paper_inputs and paper_service)."""
-    if type(name) is not str or name not in (
-        "_native_market_quotes",
-        "_native_market_quote_operation",
-    ):
-        raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
-    return _require_native_paper_system_execution(_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, name)
 
 
 _NATIVE_QUOTE_ACTUAL = _native_quote_actual_adapter(

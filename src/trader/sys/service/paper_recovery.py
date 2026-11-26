@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from fractions import Fraction
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
 
@@ -49,7 +49,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.adapters.paper.venue import PaperVenue
-    from trader.risk.memory_store import AdmissionStamp
+    from trader.risk.cash import OpeningCashRequirement
+    from trader.risk.memory_store import AdmissionStamp, CashHoldView
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_protection import NativePaperProtectionCensus
@@ -92,6 +93,8 @@ class NativePaperRecoveryObservation:
     unresolved_dispatches: tuple[DispatchKey, ...]
     corrected_now_ns: int
     protection: NativePaperProtectionCensus | None = None
+    # Calculation DATA captured from the same original Root receipt/record join.
+    cash_requirements: tuple[OpeningCashRequirement, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -115,12 +118,12 @@ class NativePaperRecoveryCut:
 
 
 def _require_closed_obligations(observed: NativePaperRecoveryObservation) -> None:
-    """Actual outstanding debt holds startup without granting S9 recovery."""
-    if observed.pending_effects or observed.unresolved_dispatches or observed.cash_holds:
+    """Effects and unknown sends cannot be settled by the later cash/exposure join."""
+    if observed.pending_effects or observed.unresolved_dispatches:
         raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
 
 
-def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
+def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # noqa: C901 -- Preserve the original complete census and distinct cash/flat failures.
     """Refusal-only DATA checks after Source's physical/owner authentication."""
     history, machine = observed.history, observed.machine
     if (
@@ -129,6 +132,7 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
         or type(observed.pending_effects) is not tuple
         or type(observed.unresolved_dispatches) is not tuple
         or type(observed.cash_holds) is not tuple
+        or type(observed.cash_requirements) is not tuple
         or type(observed.states) is not tuple
     ):
         raise NativePaperRecoveryUnavailableError(
@@ -183,6 +187,8 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:
     has_filled_history = any(engine.fills for row in saved_states for engine in row.engines)
     if has_filled_history:
         _joined_nonflat_census(observed, projection)
+    elif observed.cash_holds:
+        raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
     elif (
         reservations.views
         or reservations.blocks_new_increases
@@ -618,6 +624,74 @@ def _nonflat_positions(observed: NativePaperRecoveryObservation, covers: tuple[C
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COVER_POSITION_SCOPE_CHANGED")
 
 
+def _nonflat_cash_join(
+    observed: NativePaperRecoveryObservation,
+    projection: PaperNativeProjection,
+    covers: tuple[Cover, ...],
+) -> None:
+    """Retain whole original cash against the actually joined open exposure.
+
+    Source captured each requirement from its stored receipt/context/record,
+    independently of these summaries, after joining that Root to the FULL Store.
+    This calculation does not release cash, prorate it, charge it again or grant
+    recovery by itself. Closed/unknown exposure cannot account for a cash hold.
+    """
+    holds = cast("tuple[CashHoldView, ...]", observed.cash_holds)
+    retained = tuple(
+        item for item in projection.reservation_ledger.items if item.retained_units > 0
+    )
+    held = {hold.reservation_id: hold for hold in holds}
+    originals = {
+        requirement.reservation_spec.original.reservation_id: requirement
+        for requirement in observed.cash_requirements
+    }
+    reservations = {item.spec.original.reservation_id: item for item in retained}
+    if (
+        len(held) != len(holds)
+        or len(originals) != len(observed.cash_requirements)
+        or len(reservations) != len(retained)
+        or held.keys() != originals.keys()
+        or held.keys() != reservations.keys()
+    ):
+        raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+    for reservation_id, hold in held.items():
+        item, requirement = reservations[reservation_id], originals[reservation_id]
+        original, pool = item.spec.original, hold.paying_pool
+        bound = tuple(
+            cover
+            for cover in covers
+            if cover.binding.intent_id == original.intent_id and cover.trade.open_quantity > 0
+        )
+        engines = tuple(
+            engine
+            for saved in observed.history.latest
+            if saved is not None
+            for engine in saved.transition.state.engines
+            if engine.profile.key == original.key
+        )
+        actual_pool = tuple(
+            row
+            for row in projection.cut.pools
+            if (row.venue, row.segment, row.asset) == (pool.venue, pool.segment, pool.asset)
+        )
+        if (
+            len(bound) != 1
+            or len(engines) != 1
+            or len(actual_pool) != 1
+            or engines[0].quantity == 0
+            or pool.book is not RiskBook.PAPER
+            or pool.venue is not original.key.venue
+            or pool.segment is not original.key.segment
+            or pool.asset != engines[0].profile.margin_asset
+            or requirement.reservation_spec != item.spec
+            or requirement.paying_pool != pool
+            or hold.native_amount != requirement.native_amount
+            or hold.context_hash != requirement.expected_context_hash
+            or hold.release_sha256 != requirement.expected_release_sha256
+        ):
+            raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
+
+
 def _joined_nonflat_census(
     observed: NativePaperRecoveryObservation, projection: PaperNativeProjection
 ) -> None:
@@ -629,6 +703,7 @@ def _joined_nonflat_census(
     covers = _nonflat_covers(observed)
     _nonflat_primary_join(observed, covers)
     _nonflat_positions(observed, covers)
+    _nonflat_cash_join(observed, projection, covers)
 
 
 def _saved_income(saved: PaperSaved, asset: str) -> list[VenueIncome]:

@@ -502,5 +502,51 @@
       "CP-PWR and all money/positions/FULL/recovery/LIVE protections"
     ],
     "CSB10_source_offer": ".cache/p5-os-layout-proof-20261127/offered-to-P6-current/MANIFEST.json; source-reviewed only, runtimeUNRUN, not adopted into P5"
+  },
+  "current_open_position_cash_recovery": {
+    "cause_label": "DIAG-P5-NONFLAT-DEBT-C91C03-XB",
+    "cause_head": "c91c03a52c2478b16a4a9b65ab080d997e6436b5",
+    "cause_seconds": 44.44,
+    "cause_archive_sha256": "f33c61572af3a592ef82acc55740e1a64595fa81d0d3d7c647ebbc1c45c233b2",
+    "observed_counts": {
+      "CashHoldView": 1,
+      "pending_effects": 0,
+      "unresolved_dispatches": 0
+    },
+    "repair": "whole original hold/receipt/context/pool/reservation/open-native-position join; no release/prorate/recharge",
+    "status": "SOURCE_IMPLEMENTED_SHORT_RUNTIME_REQUIRED_NOT_PHASE_PASS",
+    "source_sha256": {
+      "src/trader/sys/service/paper_recovery.py": "e1c99a04023ecb9db519fcc128c70b34259b437d5c4c74e029a407fd2679fcbf",
+      "src/trader/sys/service/paper_financial_source.py": "c90b1ca873d50c3892c2123115a1d0d83c7b9703bcb0d171426976154365d207",
+      "src/trader/sys/service/paper_plans.py": "492a2e6fc61ab4c3841508ebf88f887063e847b02bcc7703ef9bc33a15a85ea4",
+      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "6cac1ff557b172482f12a14ef0ab977e82c64084da03e4e845e2d0eefdc36d3d"
+    },
+    "static": "Linux Ruff/format/strictMypy4 GREEN, development only",
+    "review": "independent cash source checkpoint no actionable defect; overall integrated review continues nativeRecon",
+    "validation_debt": [
+      "actual retained-money short regression",
+      "genuine missing/unjoined hold/paying pool negative controls",
+      "original recorded-outage after short repair passes"
+    ]
+  },
+  "current_source_cleanup": {
+    "status": "OPEN",
+    "review_sha256": "36ce16a531e7574b0cd4b18003774613427b357428880b20d9655c8b0cd3747f",
+    "reviewed_orphan_declarations": 25,
+    "deleted": 7,
+    "deleted_paths": [
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_plans.py"
+    ],
+    "other_AST_held": true,
+    "remaining_reviewed_orphans": 18,
+    "other_groups": [
+      "origin no-op calls/slots",
+      "COIN-M graph and routing with owner",
+      "canceled in-process donor tests",
+      "Claude-owned queued cleanup/router tools"
+    ],
+    "nativeRecon_required_implementation_not_dead": true,
+    "all_files_clean": false
   }
 }

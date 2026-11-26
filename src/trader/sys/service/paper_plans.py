@@ -76,11 +76,6 @@ class NativePaperPlanUnavailableError(RuntimeError):
     """An actual owned input changed or has not been produced."""
 
 
-def _original(value: object, surface: object) -> None:
-    """SHIM-UNTIL-S17 for the older protection producer; no authentication."""
-    del value, surface
-
-
 def _json[T](model: type[T], value: T) -> str:
     return canonical_bytes(
         loads_strict(TypeAdapter(model).dump_json(value, warnings="error"))

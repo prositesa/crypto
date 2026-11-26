@@ -61,12 +61,8 @@ def primary_plan_fields(text: str, build: Callable[[], PrimaryPlanFields]) -> Pr
     recovery; it never retains every historical plan. Outside the existing
     financial job scope each call builds afresh. A failed build installs nothing.
     """
-    last = once_by_bytes("paper_protection.primary_plan_fields_last", "", _LastPlanFields)
-    if last.text == text and last.value is not None:
-        return last.value
-    value = build()
-    last.text, last.value = text, value
-    return value
+    del text
+    return build()
 
 
 @dataclass(frozen=True, slots=True)

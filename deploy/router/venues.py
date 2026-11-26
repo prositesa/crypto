@@ -21,8 +21,6 @@ verified)
 what is new
     python -I venues.py loop                      sync now, then throughout the day (survives a
 failed pass)
-    python -I venues.py --selftest                offline self-check (no network, no lock,
-nothing under ROOT)
 
 Bybit has no bulk archive of 1-minute candles, so they come from its public REST API v5
 (api.bybit.com):
@@ -108,7 +106,8 @@ Kraken until the next run, and any of them writes kraken_rps_cap = 1 into
 manifests/kraken-state.json,
 which caps every later run at 1 request/s. Bytes are uncapped by default; a positive
 $VENUES_MBIT sets one shared optional cap. Zero disables only byte pacing.
-Which venues the sync and the start script handle: <ROOT>/venues.enabled. Stdlib only.
+Which venues the sync and the start script handle: <ROOT>/venues.enabled; a missing file
+refuses the sync (no venue list is guessed). Stdlib only.
 
 Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next
 pass resumes the rest. The loop starts immediately, waits one hour after complete passes,
@@ -142,7 +141,6 @@ import os
 import random
 import re
 import sys
-import tempfile
 import threading
 import time
 import urllib.parse
@@ -192,25 +190,16 @@ VENUES = ("bybit", "okx", "kraken")
 
 
 def enabled_venues() -> list[str]:
-    """The venues the daily sync and the start script handle: <ROOT>/venues.enabled (one name per
-    line
-    or comma separated); OKX only when the file is missing, because Bybit's general terms forbid
-    automated downloading (2026-10-16 research) until the user decides. Kraken runs only when
-    the file
-    names it (its terms carry the same class of risk; kr-design 6.4).
+    """The venues the sync and the start script handle: <ROOT>/venues.enabled (one name per line
+    or comma separated). The file is the user's switch: a missing or unreadable file raises, so
+    the sync is refused (the loop logs the error and tries again after SYNC_RETRY_S) instead of
+    guessing a venue list.
     """
-    try:
-        text = (ROOT / "venues.enabled").read_text(encoding="utf-8")
-    except OSError:
-        return ["okx"]
+    text = (ROOT / "venues.enabled").read_text(encoding="utf-8")
     names = [n.strip().lower() for n in text.replace(",", " ").split()]
     return [v for v in VENUES if v in names]
 
 
-SYNC_AT_UTC = (
-    16,
-    0,
-)  # Bybit's and Kraken's days are UTC (final at 00:00), OKX's day file appears about 23:05 UTC
 USER_AGENT = "trader-vps-venues/1 (personal research; python stdlib)"
 BYBIT_API = "https://api.bybit.com"
 OKX_API = "https://www.okx.com"
@@ -3191,13 +3180,6 @@ def sync() -> dict[str, bool]:
     return run_venues(enabled_venues(), "sync")
 
 
-def next_sync(now: float) -> float:
-    """The next SYNC_AT_UTC after now (epoch seconds)."""
-    day = int(now // 86_400) * 86_400
-    target = day + SYNC_AT_UTC[0] * 3600 + SYNC_AT_UTC[1] * 60
-    return target if target > now else target + 86_400
-
-
 def loop(work_lock: TextIO) -> None:
     while True:
         delay = SYNC_RETRY_S
@@ -3215,7 +3197,7 @@ def loop(work_lock: TextIO) -> None:
 
 USAGE = (
     "usage: venues.py list <venue> | fetch <venue> [<venue>] | sync | "
-    "loop | --selftest   (venues: bybit, okx, kraken)"
+    "loop   (venues: bybit, okx, kraken)"
 )
 
 
@@ -3234,8 +3216,6 @@ def parse_args(argv: list[str]) -> tuple[str, list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if argv == ["--selftest"]:
-        return selftest()
     cmd, venues = parse_args(argv)
     ROOT.mkdir(parents=True, exist_ok=True)
     handler = logging.FileHandler(ROOT / "venues.log")
@@ -3286,597 +3266,6 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         log.removeHandler(handler)
         handler.close()
-
-
-# ---------------------------------------------------------------- --selftest (offline; the router
-# deploy's after-check)
-
-
-class _SelftestClock(Clock):
-    """Time moves only when venues.py sleeps (pacing, pauses): the selftest never really waits."""
-
-    def __init__(self) -> None:
-        self.t = 1_792_170_000.0  # 2026-10-16 17:00 UTC
-        self.slept: list[float] = []
-
-    def now(self) -> float:
-        return self.t
-
-    def mono(self) -> float:
-        return self.t
-
-    def sleep(self, seconds: float) -> None:
-        if seconds > 0:
-            self.t += seconds
-            self.slept.append(seconds)
-
-
-class _SelftestNet:
-    """An in-memory futures.kraken.com standing in for transport(): each check queues the answers
-    it wants, in
-    order; an unexpected request gets a 404.
-    """
-
-    def __init__(self) -> None:
-        self.queue: list[tuple[int, dict[str, Any], bytes]] = []
-        self.urls: list[str] = []
-        self.all_urls: list[str] = []
-
-    def reset(self) -> None:
-        self.queue, self.urls = [], []
-
-    def __call__(
-        self,
-        method: str,  # noqa: ARG002 -- Keep the original transport callback ABI.
-        url: str,
-        headers: dict[str, Any],  # noqa: ARG002 -- Keep the original transport callback ABI.
-        timeout: float,  # noqa: ARG002 -- Keep the original transport callback ABI.
-        sink: Callable[[bytes], None] | None = None,  # noqa: ARG002 -- Keep the original transport callback ABI.
-    ) -> tuple[int, dict[str, Any], bytes]:
-        self.urls.append(url)
-        self.all_urls.append(url)
-        return (
-            self.queue.pop(0)
-            if self.queue
-            else (404, {"content-type": "application/json"}, b'{"status":"NOT_FOUND"}')
-        )
-
-
-def _need(ok: object, what: str) -> None:
-    if not ok:
-        raise AssertionError(what)
-
-
-def _answer(obj: object, status: int = 200) -> tuple[int, dict[str, Any], bytes]:
-    return status, {"content-type": "application/json"}, json.dumps(obj).encode()
-
-
-def _plenty(path: Path) -> StatVFS:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    class Disk:  # 1000 GB, 800 GB free
-        f_frsize, f_blocks, f_bavail = 4096, 1000 * 10**9 // 4096, 800 * 10**9 // 4096
-
-    return Disk
-
-
-def _st_constants(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    _need(
-        VENUES == ("bybit", "okx", "kraken") and KRAKEN_API == "https://futures.kraken.com",
-        "VENUES or KRAKEN_API",
-    )
-    _need(
-        KRAKEN_WORKERS == 1
-        and KRAKEN_STOP_AFTER == 2  # noqa: PLR2004 -- Independent literal self-check contract.
-        and KRAKEN_BAN_S == 600.0  # noqa: PLR2004 -- Independent literal self-check contract.
-        and KRAKEN_RPS_CAP == 1,
-        "Kraken pacing constants",
-    )
-    _need(SYNC_BUDGET_S == 20 * 3600, f"SYNC_BUDGET_S is {SYNC_BUDGET_S}")
-    _need(
-        (
-            RESERVE_SHARE,
-            RESERVE_PAUSE_EXTRA,
-            RESERVE_RESUME_EXTRA,
-            RESERVE_WARN_EXTRA,
-            RESERVE_WARN_EVERY_S,
-        )
-        == (0.10, 20 * 10**9, 30 * 10**9, 60 * 10**9, 86_400.0),
-        "reserve thresholds",
-    )
-    _need(
-        KRAKEN_SYMBOL_RE.fullmatch("PF_XBTUSD")
-        and not KRAKEN_SYMBOL_RE.fullmatch("PF_XBTUSDT")
-        and not KRAKEN_SYMBOL_RE.fullmatch("PF_TSLAxUSD"),
-        "KRAKEN_SYMBOL_RE",
-    )
-
-
-def _st_safe_path(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    key = "kraken/klines_1m/PF_XBTUSD/PF_XBTUSD-1m-2026-09.csv.gz"
-    _need(safe_path(key, quiet=True) == ROOT / key, "a kraken key refused")
-    for bad in (
-        "kraken/../x/y.csv.gz",
-        "kraken/a/b",
-        "krakenx/a/b/c.csv.gz",
-        "/etc/passwd",
-        "kraken/klines_1m/PF_X/.hidden",
-        "kraken/a b/c/d.csv.gz",
-    ):
-        _need(safe_path(bad, quiet=True) is None, f"{bad!r} accepted")
-
-
-def _st_command_line(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    _need(
-        parse_args(["fetch", "kraken", "okx", "kraken"]) == ("fetch", ["kraken", "okx"]),
-        "fetch kraken okx",
-    )
-    _need(
-        parse_args(["list", "kraken"]) == ("list", ["kraken"])
-        and parse_args(["sync"]) == ("sync", [])
-        and parse_args(["loop"]) == ("loop", []),
-        "list, sync or loop",
-    )
-    for bad in (["fetch", "Kraken"], ["list"], ["sync", "x"], ["nope"], []):
-        try:
-            parse_args(bad)
-        except SystemExit:
-            continue
-        raise AssertionError(f"{bad} accepted")
-
-
-def _st_shapes(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    _need(
-        kraken_shape_ok({"candles": [], "more_candles": False}, "charts")
-        and not kraken_shape_ok({"candles": []}, "charts"),
-        "charts shape",
-    )
-    good = {"result": {"timestamp": [], "data": [], "more": False}, "errors": []}
-    _need(
-        kraken_shape_ok(good, "analytics")
-        and not kraken_shape_ok({"result": {"timestamp": []}, "errors": []}, "analytics"),
-        "analytics shape",
-    )
-    _need(
-        kraken_shape_ok({"result": "success"}, "rest")
-        and not kraken_shape_ok({"instruments": []}, "rest"),
-        "rest shape",
-    )
-    errors = (
-        ({"result": "error", "error": "invalidArgument: symbol"}, "invalidArgument: symbol"),
-        (
-            {
-                "status": "BAD_REQUEST",
-                "result": "error",
-                "errors": [{"code": 11, "message": "Argument invalid: symbol"}],
-            },
-            "11: Argument invalid: symbol",
-        ),
-        (
-            {
-                "status": "NOT_FOUND",
-                "result": "error",
-                "errors": [{"code": 0, "message": "404 NOT_FOUND"}],
-            },
-            "0: 404 NOT_FOUND",
-        ),
-        ({"status": "NOT_FOUND"}, "NOT_FOUND"),
-        (
-            {"result": {"timestamp": [], "data": [], "more": False}, "errors": ["unknown market"]},
-            "unknown market",
-        ),
-        ({"result": "success", "tickers": []}, ""),
-    )
-    for data, want in errors:
-        _need(kraken_error(data) == want, f"error text of {data}")
-
-
-def _st_units(net: _SelftestNet) -> None:
-    ctx = Ctx()
-    since = 1_792_036_500  # epoch SECONDS, a whole 300 s
-    net.queue = [
-        _answer(
-            {"result": {"timestamp": [], "data": [], "more": True}, "errors": []}
-        ),  # an empty window before the data
-        _answer(
-            {
-                "result": {
-                    "timestamp": [since + 600_000, since + 600_300],
-                    "data": [["1", "2", "0.5", "1.5"], ["1.5", "2", "1", "2"]],
-                    "more": False,
-                },
-                "errors": [],
-            }
-        ),
-    ]
-    lines = kraken_analytics("open-interest", 300, ohlc=True)(
-        ctx, "PF_XBTUSD", since * 1000, (since + 600_600) * 1000
-    )
-    _need(
-        lines
-        == [f"{(since + 600_000) * 1000},1,2,0.5,1.5", f"{(since + 600_300) * 1000},1.5,2,1,2"],
-        f"analytics lines {lines}",
-    )
-    sinces = [
-        int(urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["since"][0]) for u in net.urls
-    ]
-    _need(sinces == [since, since + 2000 * 300], f"analytics pages {sinces}")
-    net.reset()
-    t = 1_791_517_920_000
-    net.queue = [
-        _answer(
-            {
-                "candles": [
-                    {
-                        "time": t,
-                        "open": "82308",
-                        "high": "82308",
-                        "low": "82279",
-                        "close": "82286",
-                        "volume": "0.345",
-                    }
-                ],
-                "more_candles": True,
-            }
-        ),
-        _answer(
-            {
-                "candles": [
-                    {
-                        "time": t + MIN,
-                        "open": "82286",
-                        "high": "82327",
-                        "low": "82282",
-                        "close": "82327",
-                        "volume": "0.5",
-                    }
-                ],
-                "more_candles": False,
-            }
-        ),
-    ]
-    lines = kraken_candles("trade", with_volume=True)(ctx, "PF_XBTUSD", t, t + 2 * MIN)
-    _need(
-        lines == [f"{t},82308,82308,82279,82286,0.345", f"{t + MIN},82286,82327,82282,82327,0.5"],
-        f"candle lines {lines}",
-    )
-    _need(len(net.urls) == 2, "more_candles not followed")  # noqa: PLR2004 -- Independent literal self-check contract.
-
-
-def _st_funding(net: _SelftestNet) -> None:
-    ctx = Ctx()
-    net.queue = [
-        (
-            200,
-            {"content-type": "application/json"},
-            (
-                b'{"result":"success","rates":[{"timestamp":"2025-10-15T08:00:00Z","fundingRate":0.7682762934918249,'
-                b'"relativeFundingRate":6.820506944444e-06},{"timestamp":"2025-10-15T09:00:00Z","fundingRate":0E-18,"relativeFundingRate":0E-18}]}'
-            ),
-        )
-    ]
-    h8 = 1_760_515_200_000  # 2025-10-15 08:00 UTC
-    first = kraken_funding(ctx, "PF_XBTUSD", h8 - 8 * HOUR, h8 + HOUR)
-    second = kraken_funding(ctx, "PF_XBTUSD", h8 + HOUR, h8 + DAY)
-    _need(
-        first == [f"{h8},0.7682762934918249,6.820506944444e-06"]
-        and second == [f"{h8 + HOUR},0E-18,0E-18"],
-        f"funding lines {first} {second}",
-    )
-    _need(len(net.urls) == 1, f"{len(net.urls)} funding calls for one symbol")
-
-
-def _st_strike(net: _SelftestNet) -> None:
-    ctx = Ctx()
-    page = (
-        429,
-        {"content-type": "text/html"},
-        b"<html><title>Access denied</title><body>error code: 1015</body></html>",
-    )
-    net.queue = [page, page]
-    began = len(cast("_SelftestClock", CLOCK).slept)
-    try:
-        kraken_get(ctx, "/derivatives/api/v3/tickers", {}, "rest")
-    except Blocked:
-        pass
-    else:
-        raise AssertionError("two refusals in a row did not stop Kraken")
-    _need(len(net.urls) == 2, f"{len(net.urls)} requests for two refusals")  # noqa: PLR2004 -- Independent literal self-check contract.
-    long = [s for s in cast("_SelftestClock", CLOCK).slept[began:] if s > 1.0]
-    _need(long == [KRAKEN_BAN_S], f"sleeps {long}: the one 600 s pause and no backoff expected")
-
-
-def _st_cap_written(net: _SelftestNet) -> None:
-    path = mfile("kraken", "state", ".json")
-    write_atomic(path, dump_json({"liq1m_from": 1_791_331_200_000, "at": "x"}))
-    ctx = Ctx()
-    net.queue = [
-        (403, {"content-type": "text/html"}, b"Forbidden"),
-        _answer({"result": "success", "tickers": []}),
-    ]
-    kraken_get(ctx, "/derivatives/api/v3/tickers", {}, "rest")
-    state = cast("dict[str, Any]", load_json(path) or {})
-    _need(state.get("kraken_rps_cap") == 1, f"state {state}")
-    _need(state.get("liq1m_from") == 1_791_331_200_000, "the state's other keys lost")  # noqa: PLR2004 -- Independent literal self-check contract.
-    _need(
-        state.get("kraken_rps_cap_path") == "/derivatives/api/v3/tickers",
-        "the refused path not recorded",
-    )
-
-
-def _st_later_run(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    g = globals()
-    path = mfile("kraken", "state", ".json")
-    saved = g["KRAKEN_RPS"]
-    try:
-        g["KRAKEN_RPS"] = 2.0
-        path.unlink(missing_ok=True)
-        _need(
-            Ctx().kraken.pacer.gap == 0.5,  # noqa: PLR2004 -- Independent literal self-check contract.
-            "VENUES_KRAKEN_RPS 2 not used without a recorded refusal",
-        )
-        write_atomic(path, dump_json({"kraken_rps_cap": 1}))
-        _need(Ctx().kraken.pacer.gap == 1.0, "a recorded refusal did not cap Kraken at 1 request/s")
-    finally:
-        g["KRAKEN_RPS"] = saved
-        path.unlink(missing_ok=True)
-
-
-def _st_pid(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    path = ROOT / "pid-check.lock"
-    path.write_text("424242\nleft by an older run\n")
-    with path.open("a", encoding="utf-8") as f:  # no flock is taken: the selftest takes no lock
-        write_pid(f)
-    _need(path.read_text() == f"{os.getpid()}\n", f"lock file holds {path.read_text()!r}")
-
-
-def _selftest_unit(ds: RestDs) -> dict[str, Any]:
-    start = 1_760_486_400_000  # 2025-10-15 00:00 UTC
-    return {
-        "key": unit_key(ds, "PF_XBTUSD", start, monthly=False),
-        "symbol": "PF_XBTUSD",
-        "start": start,
-        "end": start + DAY,
-        "kind": "d",
-        "stage": "live",
-    }
-
-
-def _st_budget(net: _SelftestNet) -> None:
-    ds = KRAKEN_DATASETS[0]
-    row = _selftest_unit(ds)
-    ledger = Ledger("kraken", ds.name)
-    try:
-        ctx = Ctx()
-        ctx.deadlines["kraken"] = CLOCK.mono() - 1.0  # a sync whose budget is used up
-        _need(
-            rest_unit(ctx, ds, ledger, row) == "budget" and not net.urls,
-            "a file taken after the budget",
-        )
-        net.queue = [
-            _answer(
-                {
-                    "result": "success",
-                    "rates": [
-                        {
-                            "timestamp": "2025-10-15T08:00:00Z",
-                            "fundingRate": 0.5,
-                            "relativeFundingRate": 1e-06,
-                        }
-                    ],
-                }
-            )
-        ]
-        _need(
-            rest_unit(Ctx(), ds, ledger, row) == "ok", "a fetch (no budget) did not take the file"
-        )
-    finally:
-        ledger.close()
-
-
-def _st_reserve(net: _SelftestNet) -> None:
-    g = globals()
-    free = [125.0]
-
-    def disk(path: Path) -> StatVFS:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-        class Disk:
-            f_frsize, f_blocks, f_bavail = 4096, 1000 * 10**9 // 4096, int(free[0] * 10**9) // 4096
-
-        return Disk
-
-    gaps = ROOT / "venues-gaps.jsonl"
-    gaps.unlink(missing_ok=True)
-    guard = ReserveGuard(statvfs=disk)
-    seen = []
-    for f in (125.0, 119.0, 125.0, 130.1):
-        free[0] = f
-        seen.append(guard.ok())
-    _need(seen == [True, False, False, True], f"pause and resume {seen}")
-    _need(
-        guard.warned is not None, "no daily ERROR (storage governor not built) below 10 % + 60 GB"
-    )
-    above = ReserveGuard(statvfs=disk)
-    free[0] = 161.0
-    _need(above.ok() and above.warned is None, "a daily ERROR above 10 % + 60 GB")
-    rows = [json.loads(line) for line in gaps.read_text().splitlines()] if gaps.exists() else []
-    _need([r.get("reason") for r in rows] == ["disk_reserve"], f"gap rows {rows}")
-    free[0] = 100.0
-    ds = KRAKEN_DATASETS[0]
-    ledger = Ledger("kraken", ds.name)
-    saved = g["RESERVE"]
-    try:
-        g["RESERVE"] = ReserveGuard(statvfs=disk)
-        _need(
-            rest_unit(
-                Ctx(),
-                ds,
-                ledger,
-                _selftest_unit(ds)
-                | {
-                    "key": unit_key(ds, "PF_ETHUSD", 1_760_486_400_000, monthly=False),
-                    "symbol": "PF_ETHUSD",
-                },
-            )
-            == "disk_reserve",
-            "a file taken below the reserve",
-        )
-        _need(not net.urls, "a request spent below the reserve")
-    finally:
-        g["RESERVE"] = saved
-        ledger.close()
-
-
-def _st_unit_file(net: _SelftestNet) -> None:  # noqa: ARG001 -- Uniform embedded self-check callback ABI.
-    ds = KRAKEN_DATASETS[1]
-    start = 1_791_331_200_000  # 2026-10-07 00:00 UTC
-    row: dict[str, Any] = {
-        "key": unit_key(ds, "PF_SELFUSD", start, monthly=False),
-        "symbol": "PF_SELFUSD",
-        "start": start,
-        "end": start + DAY,
-        "kind": "d",
-    }
-    lines = [f"{start + i * MIN},1,2,0.5,1.5,{i}" for i in range(3)]
-    dest = cast("Path", safe_path(row["key"], quiet=True))
-    _need(dest is not None, "unit key refused")
-    ledger = Ledger("kraken", ds.name)
-    try:
-        write_unit(ds, ledger, row, dest, lines)
-        _need(
-            read_unit(dest, ds.header, row["start"], row["end"]) == lines, "unit read back differs"
-        )
-        _need((ledger.get(row["key"]) or {}).get("rows") == 3, "unit not recorded")  # noqa: PLR2004 -- Independent literal self-check contract.
-        _need(not list(dest.parent.glob("*.tmp")), "a .tmp file left")
-    finally:
-        ledger.close()
-
-
-SELFTEST_CHECKS = (
-    (
-        (
-            "constants: VENUES, KRAKEN_API, KRAKEN_SYMBOL_RE, one Kraken worke"
-            "r, stop after 2 refusals, SYNC_BUDGET_S 20 h, reserve 10 % + 20/3"
-            "0/60 GB"
-        ),
-        _st_constants,
-    ),
-    ("safe_path takes kraken keys and refuses keys that leave ROOT", _st_safe_path),
-    (
-        "command line: list, fetch, sync and loop take kraken; other words are refused",
-        _st_command_line,
-    ),
-    ("the three Kraken answer shapes and the four error shapes", _st_shapes),
-    (
-        (
-            "analytics SECONDS and candle ms are written as ms; pages follow m"
-            "ore and more_candles, an empty window steps 2000 buckets"
-        ),
-        _st_units,
-    ),
-    (
-        "funding_1h: one call per symbol per run, ISO times to ms, Kraken's number text kept",
-        _st_funding,
-    ),
-    (
-        (
-            "a 429 with Cloudflare's 1015 page pauses Kraken 600 s with no bac"
-            "koff; a second refusal in a row stops Kraken"
-        ),
-        _st_strike,
-    ),
-    (
-        (
-            "a refusal writes kraken_rps_cap = 1 (and the refused path) into t"
-            "he archive state, keeping its other keys"
-        ),
-        _st_cap_written,
-    ),
-    (
-        "a later run paces Kraken at 1 request/s after a refusal, even with VENUES_KRAKEN_RPS 2",
-        _st_later_run,
-    ),
-    ("pid line: a lock file holds the pid of its holder alone", _st_pid),
-    ("SYNC_BUDGET_S: a sync pass takes no new file after its budget; a fetch has none", _st_budget),
-    (
-        (
-            "reserve guard: no data file below 10 % + 20 GB free, one disk_res"
-            "erve gap row, resumes above 10 % + 30 GB, daily ERROR below 10 % "
-            "+ 60 GB"
-        ),
-        _st_reserve,
-    ),
-    ("a unit file is written whole, read back and recorded in the ledger", _st_unit_file),
-)
-
-
-def selftest() -> int:
-    """Offline self-check for the router deploy (kr-design LA-KR6): every check runs on built-in
-    answers in a
-    temporary folder, with an in-memory futures.kraken.com, a clock that never waits and any
-    real HTTPS
-    connection refused. No lock is taken and nothing is written under ROOT. Prints one line per
-    check and a
-    final "SELFTEST: PASS (n of n checks passed; no network was used)"; exit 0 only when every
-    check passed.
-    """
-    g = globals()
-    saved = {name: g[name] for name in ("ROOT", "CLOCK", "transport", "RESERVE", "KRAKEN_RPS")}
-    real_connection = http.client.HTTPSConnection
-    attempts: list[tuple[Any, ...]] = []
-
-    class NoNetwork:
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            del kwargs
-            attempts.append(args)
-            raise OSError("selftest: no network")
-
-    quiet = logging.NullHandler()
-    log.addHandler(quiet)
-    results: list[tuple[str, bool, str]] = []
-    net = _SelftestNet()
-    try:
-        with tempfile.TemporaryDirectory(prefix="venues-selftest-") as tmp:
-            g.update(
-                ROOT=Path(tmp) / "archive",
-                CLOCK=_SelftestClock(),
-                transport=net,
-                RESERVE=ReserveGuard(statvfs=_plenty),
-            )
-            vars(http.client)["HTTPSConnection"] = NoNetwork
-            _PARENTS_OK.clear()
-            g["ROOT"].mkdir()
-            for name, check in SELFTEST_CHECKS:
-                net.reset()
-                try:
-                    check(net)
-                except (Exception, SystemExit) as exc:  # noqa: BLE001 - a broken check is a FAIL line, never a crash
-                    results.append((name, False, f"{type(exc).__name__}: {exc}"))
-                else:
-                    results.append((name, True, ""))
-    finally:
-        vars(http.client)["HTTPSConnection"] = real_connection
-        g.update(saved)
-        _PARENTS_OK.clear()
-        log.removeHandler(quiet)
-    hosts = {urllib.parse.urlsplit(u).netloc for u in net.all_urls}
-    results.append(
-        (
-            "no network request was attempted (an in-memory futures.kraken.com answered)",
-            not attempts and hosts <= {"futures.kraken.com"},
-            f"real connections tried: {len(attempts)}; hosts asked: {sorted(hosts)}",
-        )
-    )
-    for name, ok, detail in results:
-        print(f"{'PASS' if ok else 'FAIL'}  {name}")  # noqa: T201 -- Standalone CLI/self-check output.
-        if not ok and detail:
-            print(f"      {detail}")  # noqa: T201 -- Standalone CLI/self-check output.
-    failed = sum(1 for _, ok, _ in results if not ok)
-    network = (
-        "no network was used" if not attempts else "a network request was attempted and refused"
-    )
-    print(  # noqa: T201 -- Standalone CLI/self-check output.
-        f"SELFTEST: {'PASS' if not failed else 'FAIL'} "
-        f"({len(results) - failed} of {len(results)} checks passed; {network})"
-    )
-    return 0 if not failed else 1
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ from contextlib import nullcontext
 from contextvars import copy_context
 from dataclasses import dataclass, field
 from decimal import Decimal
+from functools import partial
 from hashlib import sha256
 from threading import Lock
 from typing import TYPE_CHECKING, Any, Final, Protocol, cast
@@ -156,7 +157,7 @@ from trader_domain.exec_machine import (
     OrderRecord,
     PendingOp,
 )
-from trader_domain.financial_job_scope import financial_job_scope
+from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
 from trader_domain.paper_config import native_paper_configuration_bytes
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
@@ -3274,7 +3275,18 @@ class PaperRepository:
             if index >= start:
                 result.append(
                     PaperSaved(
-                        transition=decode_transition(stored.raw),
+                        # Re-read and prove every audit row/digest above. Only the
+                        # target bytes are reused as DATA inside an incremental job;
+                        # full replay adds no retained historical targets here.
+                        transition=(
+                            decode_transition(stored.raw)
+                            if self._trust is None and self._protection_replay_trust is None
+                            else once_by_bytes(
+                                "paper.historical_transition",
+                                stored.raw,
+                                partial(decode_transition, stored.raw),
+                            )
+                        ),
                         revision=index + 1,
                         sequence=revision.sequence,
                         audit_sequence=revision.audit_sequence,

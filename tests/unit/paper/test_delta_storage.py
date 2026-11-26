@@ -385,6 +385,14 @@ def test_work_per_call_stays_bounded_as_history_grows(
                 # The product's own off switch: what every failed owned control calls.
                 r.owner._audit_prefix.invalidate()
             await _filled(r)
+
+            def read_twice(writer: WriterConnection, target: PaperSaved) -> None:
+                r.repo._sync(writer, r.repo._scopes(scope))
+                chain = r.repo._chains[paper_repo._scope(scope)]
+                first = r.repo._saved_at(writer, chain, target.revision - 1)
+                again = r.repo._saved_at(writer, chain, target.revision - 1)
+                assert first == again == target
+
             samples: list[Sample] = []
             reads: list[Sample] = []
             writes: list[int] = []
@@ -394,6 +402,16 @@ def test_work_per_call_stays_bounded_as_history_grows(
                 marks = [*checkpoints, latest.revision + 1]
                 gap = max(b - a for a, b in pairwise(marks))
                 mid = r.repo.batches(scope, after=0, limit=256)[latest.revision - 4]
+                # One owned job still reads/proves both physical prefixes, but
+                # decodes the same immutable historical target only once.
+                repeated = work.measure(
+                    partial(
+                        r.owner.call,
+                        paper_repo._in_job_scope(partial(read_twice, target=mid)),
+                    )
+                )
+                assert repeated["decoded"] == 1
+                assert repeated["payloads"] >= 2
                 sample = {
                     "latest": work.measure(lambda: r.repo.latest(scope)),
                     "genesis": work.measure(lambda: r.repo.operation(scope, "GENESIS")),

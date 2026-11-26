@@ -349,139 +349,122 @@ The RouterOS mount, P0 mapping/time namespace, actual model-selection producer a
 
 # B12 dress rehearsal and rollout runbook (Phase 7, not executable)
 
-Preparation only. Added 2026-11-12 under Root's ANSWER 2026-11-12 18:51 UTC TO CLAUDE
-(docs/HANDOFF.md), which released this file for additive B12 runbook sections; every section
-above stays byte-identical. This runbook authorizes no run, no native job, no deploy, no
-download, no sign-in, no RouterOS change and no LIVE act, and it claims no gate, rehearsal or
-acceptance. It is authoritative; docs/evidence/phase-7/b12-runbook-draft.md only points here.
+Preparation only. This runbook authorizes no run, no native job, no deploy, no download, no
+sign-in, no RouterOS change and no LIVE act, and it claims no gate, rehearsal or acceptance.
 Plan: `.cache/brain-design/PLAN.md`, section "B12: Dress rehearsal and router rollout" (shared
-cache, mirrored through sync-state). Decisions are named by their id or title in
-docs/spec/readme-answers.md.
+cache, mirrored through sync-state), as amended by AMENDMENT SIMPLIFY-P6-P7-P8-20261126
+(readme-answers PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126 and
+BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). Its item rows P6-BRAIN/B12/* and P7-CLOSURE/* win over
+the older B12 text. Decisions are named by their id or title in docs/spec/readme-answers.md.
 
 ## Binding rules that replace plan text
 
+- Order: Phase 7 code work resumes after Phases 5 and 6 close in order
+  (CLOSE-IN-ORDER-5-THEN-6-20261119; row P7-BRAIN/CP-PARALLEL-CONTINUE). No B12 piece is
+  accepted, merged as complete or deployed before then. The formal close of Phases 7 and 8 also
+  waits for the Phase 9 discussion room.
 - Native only, never emulated (readme-answers "Tests on the router itself, never emulated";
-  ROUTER-ONLY-IMAGE-QUALIFICATION-20261112). The plan's "dress rehearsal under arm64
-  emulation" is replaced: no part of B12 runs under QEMU or any other arm64 emulation.
-- NO-WINDOWS-TESTS-20261112: no test, probe or check of product code runs on the Windows
-  laptop, and no Windows run is evidence. Development checks run in the laptop's Linux Docker
-  legs, target acceptance in the router's test containers; Windows only orchestrates.
-- PARALLEL-PHASES-7-20-20261112: Phase 7 is developed on its own claude/p07-* lane, but the
-  acceptance order is unchanged. No B12 piece is accepted, closed, merged as complete or
-  deployed before Phases 5 and 6 and B12's own dependencies are accepted. The router's test
-  capacity stays with Root's 5/6 closure: the lane runs no native job until Root releases
-  capacity, and uses at most Claude's 2 laptop Docker slots, none while a full gate runs.
-- Root's hunk route (same 18:51 answer): Root HOLDS deploy/router/trader_release.py,
-  release_manifest.py, brain_root_policy.py, Dockerfile, entrypoint.sh, supervisor.py,
-  scripts/container_checks.py, scripts/deploy/build_image_context.py,
-  src/trader_safebox/attestd/data/deciders.toml and src/trader/config/keys.py. The lane never
-  edits them. Its B10/B12 work on them (cli-install, cli-activate, cli-list, release manifest
-  rows, the brain role in the image, the supervisor brain table, checks C8-C14 and their
-  mutations, bundle intake, the brain.cli.tree.v1 tree pin, keys rows) is delivered as exact
-  additive hunks under docs/evidence/phase-7/hunks/ (index: its README.md). Root integrates them
-  after the current 5/6 input and role qualification. That answer releases no auto-merge,
-  native window, provider execution or phase acceptance.
+  ROUTER-ONLY-IMAGE-QUALIFICATION-20261112): no part of B12 runs under QEMU or any other arm64
+  emulation.
+- NO-WINDOWS-TESTS-20261112: no test, probe or check of product code runs on the Windows laptop,
+  and no Windows run is evidence. Development checks run in the laptop's Linux Docker legs,
+  target checks in the router's test containers; Windows only orchestrates.
+- Test capacity (ROUTER-THREE-CONTAINER-CAPACITY-20261124): Phase 7 runs one native job at a time
+  on its dedicated trader-test2 through the closed selector
+  `scripts/linux_gate.py router-pytest --target test2 --leg A|B --label <label> -- <tests>`,
+  beside the other phases' own containers. Never trader-vps, never another phase's target.
+- Checks (rows P7-CLOSURE/ITEM7-GATES and P7-CLOSURE/PER-PACKET-PROCESS): per change the pre-gate
+  plus its import-graph focused legs with a source receipt; in the final train ONE x86 whole gate
+  plus ONE router A/B run on test2, started on the same frozen commit; ONE integrated review
+  before merge.
+- Live source of the shared release and installer code: open PR217
+  (`codex/p6-phase-join-01a20b61`, Phase 6 owner) carries `deploy/router/brain_cli_install.py`
+  with P7-S1/S2 applied, the `trader_release.py` cli-install intake, the installer's image
+  census rows (Dockerfile, .dockerignore, scripts/deploy/build_image_context.py,
+  scripts/container_checks.py) and the Claude bundle builder. Under row P6-BRAIN/B10/CLI-BUNDLES
+  that owner keeps ONE bundle format, ONE builder and ONE verifier/installer for every provider.
+  This lane does not edit those files; a change to them goes through their owner.
 
-## Native route, current approved continuation (2026-11-24)
+## Rehearsal (row P6-BRAIN/B12/REHEARSAL)
 
-The closed `scripts/linux_gate.py` target selector is now available:
-`router-pytest --target test|test2|test3 --leg B --label <label> -- <tests>`.
-The shared `qualify.py` freezes exact source, runs the full pre-gate, chooses every
-required affected importer, records the receipt, byte-verifies its archive and
-cleans its owned frozen tree. Use full B plus the tool-selected file-I/O A subset.
-Native jobs run only in their dedicated phase targets, up to three concurrently after the measured 288-pass probe; measure
-the router load with timing. Never use trader-vps or ARM emulation. The current
-user assignment releases Phase7 test capacity subject to those shared limits and
-P5's first ready real-path priority. Current ownership is in HANDOFF.
-
-The existing native Root-control choices remain `si9-fd3`, `sbox-installed-role`
-and `sbox-installed-metadata`; they do not supply the still-unintegrated P7
-native55 installer route. Normal affected-scope native pytest proves only its
-actual controls, not Root installation, role deployment or B12 acceptance.
-The shared P6 owner retains that runner/transport/image integration and has
-acknowledged the current P7 request. The former no-target-selector/one-native-job
-paragraph described the 2026-11-17 source and is superseded by this observation.
-
-| Plan rehearsal item | Native route today | State |
-|---|---|---|
-| brain-role pytest and container-check tests | official closed test/test2/test3 runner; shared qualify.py | Phase7 capacity released; source-specific qualification in progress, actual role/container acceptance remains OPEN |
-| two-container layout: shared link folder, vps without then with the vault key, brain from a fake CLI bundle, stop/start within budget, rollback of the brain only | none: a container from the B10 image is the user's RouterOS act | OPEN, no route; needs a user-created throwaway pair or a later recorded decision |
-| VmHWM of both containers; BR5 numbers (plan: memory-high=3221225472, memory-max=4294967296) | needs that running pair | OPEN |
-| portal sign-in with the fake login; one cycle with fake runners | native tests once the B6-B11 producers are on main | blocked by the producers below |
+1. Linux x86 Docker first, with the plan's scenario list: the shared link folder, vps without and
+   then with its vault key (the brain is proven never to see it), the brain from a fake CLI bundle,
+   portal sign-in with a fake login, one cycle with fake runners, stop/start within budget and
+   brain-only rollback.
+2. Then a native trial of the derived image on trader-test2, with VmHWM and router load measured.
+3. Memory (row P6-BRAIN/B12/MEMORY): measured natively, first on the test container, then on the
+   real containers at rollout. memory-high and memory-max come from that measurement under MX-2,
+   not from the plan's BR5/BR6 literals.
+4. Container checks: the read-only C8-C14 subset on the router plus B10's x86 synthetic image
+   controls; no separate container leg.
 
 ## Ordered user acts (his own; assistants prepare and check, never perform them)
 
-0. P0 probe result known (BR-O1, before B10/B12) and sign-out of the trial CLIs in trader-vps
-   (Q12, before the vault key exists). Whether the sign-out happened is not recorded: check it.
-1. BR0, the read-only inventory.
-2. BR1 network, BR2 filters (N from BR0), BR3 mounts, BR4 envs (no vault key, no
-   AUTHORIZED_KEY), BR5 the container from the B10 tar. Names and value formats are checked with
-   /console/inspect first. BR7 is the rollback; BR6 only after the local model is approved and
-   measured.
-3. Per-download approval of each CLI bundle (Q6). Claude's approved vendor manifest and pinned
-   binary (2.1.292, 250,798,072 B) are already data in the shared cache, never executed; agy
-   (59,259,554 B) and the other CLIs still need their own approval.
-4. Commit when the lead asks, before the B12 bundles are built.
-5. Push the release and CLI bundles. Under "Router deployment and phase-closure approval
-   delegated to the assistants" (2026-11-05) an assistant may deploy only source whose gates are
-   GREEN on that exact source, through the official tools; creating or starting the brain
-   container stays his RouterOS act.
-6. At the acceptance step only, sign in once through the portal
-   (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113), then run the prepared account check and canary.
-7. Enable Claude: the chip shows its plan's status; he confirms.
-8. Set the models.
-9. Enable the early brain at the ramp (C33).
-10. Gemini the same way (Phase 8 work).
+1. P0 is done (accepted GREEN 2026-11-05). The Q12 sign-out of the old trial CLI logins in
+   trader-vps stays his act; the old trial Claude login is signed out and removed before any
+   exchange key or vault key enters trader-vps (P17 LA-4).
+2. BR0, the read-only inventory. Then BR1 network; BR2 egress filters, best effort with at least
+   the twelve D35 names plus the Bybit, OKX and Kraken hosts (the real control is that no brain
+   code holds an exchange host); BR3 mounts, the link/brain folder plus the AMENDMENT 6 mounts
+   (/run/trader-sbrel read-only and /run/trader-attest); BR4 envs (no vault key, no
+   AUTHORIZED_KEY); BR5 the container from the B10 tar with start-on-boot=no, started by the
+   start-trader-vps script and scheduler pattern, with the measured memory above. The lead checks
+   each block with /console/inspect on RouterOS 7.25 before giving it to him. BR7 is the
+   rollback; BR6 only after the local model is approved and measured.
+3. Downloads: a CLI bundle download is asked for only when it has no recorded approval. Claude
+   (2.1.292, 250,798,072 B) and agy were approved on 2026-10-15 and 2026-10-29 ("AI tool downloads
+   approved"); Codex and Copilot were verified on 2026-11-12 (P8-CODEX-COPILOT-LLAMA-20261112).
+4. The assistant pushes the release and the CLI bundles through the official deploy tools, only
+   for source whose gates are GREEN on that exact source ("Router deployment and phase-closure
+   approval delegated to the assistants", 2026-11-05). Creating or starting the brain container
+   stays his RouterOS act.
+5. ONE portal sign-in session at Phase 7/8 acceptance for every provider: Claude, Gemini, Codex,
+   Copilot, Grok, and Kimi after he renews it (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113,
+   BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). Claude signs in through the portal into the brain
+   account HOME; then the prepared account check and first canary run.
+6. His HUMAN acts: enable Claude (the chip shows its plan's status; he confirms), set the models,
+   and enable the early brain at the ramp (C33).
 
 GO LIVE and any LIVE money stay his own act; B12 is read-only and does not include them.
 
-## Acceptance on the router (every item OPEN)
+## Acceptance on the router (Phase 7 covers Claude only; every item OPEN)
 
 | Acceptance item | Exact blockers |
 |---|---|
-| both containers RUNNING | B10 image build and its gates; the user's BR1-BR5; no brain container exists |
-| the C8-C14 read-only subset runs on the router | a native route for a brain-role container; the catalogue in scripts/container_checks.py has no native observations, so they stay UNQUALIFIED; Phase 6 runner/attestd chain |
-| one cycle gives PREDICTION records from Claude, then Gemini | Phase 6 runner/attestd/helper/sign-in/image chain with real UID controls; PR31 B7/B8/B9 core-cycle integration; cli-install; the tree pin; the Gemini producer (Phase 8) |
-| portal shows tiles, the pool and the discussion room on the first candidate | B11 portal: provider status, enable and sign-in views and their audited human actions |
-| the RouterOS log shows transitions only | the running pair |
+| brain and vps containers RUNNING | B10 image build and its gates; the user's BR1-BR5; no brain container exists |
+| the C8-C14 read-only subset runs on the router | a native route for a brain-role container; scripts/container_checks.py has no native observations yet; the Phase 6 runner/attestd chain |
+| one Claude PREDICTION record through the real core cycle | the Phase 6 runner/attestd/helper/sign-in/image chain with real UID controls; PR31 B7/B8/B9 core-cycle integration; cli-install; the installed-tree pin |
+| the portal shows the Claude tile and the read-only discussion list the rehearsal reads | the B11 Claude sign-in/account/status/test-canary surface and read-only tiles (row P7-BRAIN/B11-COMPARE-DISCUSSION-LOG; the compare page and decision log move to Phase 17) |
+| brain-only rollback; the RouterOS log shows transitions only | the running pair |
 | market data is unaffected | the running pair; trader-vps holds the production archive and tape and is never a test target |
 
-Exact blockers, rechecked at origin/main `273df2b858` (2026-11-17):
+Moved to Phase 8 acceptance on the same rollout (row P7-CLOSURE/B12-GEMINI-HALF): the Gemini
+PREDICTION record and the Gemini tile. The core-cycle (B7/B8) dependency stays in Phase 7.
 
-- `trader_release.py` `command()` accepts status, list, install, rollback, logs, backup, pair,
-  have <digests>, activate <version> and prune --keep N: there is no cli-install, cli-activate
-  or cli-list (HELD file; hunk route).
-- Every profile in deciders.toml has `tree_sha256 = ""`; the Claude profile is 2.1.292 at
-  /data/bin/claude_cli/2.1.292/bin/claude. A host candidate digest is not a published pin; a
-  measured installed tree and its Root-accepted publication are OPEN (HELD file; hunk route).
+Remaining producers:
+
+- `trader-release cli-install`, the root installer and its image census rows are on open PR217,
+  not on main.
+- Every profile in src/trader_safebox/attestd/data/deciders.toml has `tree_sha256 = ""`; the
+  Claude profile is 2.1.292 at /data/bin/claude_cli/2.1.292/bin/claude. The pin comes from an
+  actual measured installed tree and its release admission; the offline candidate digest is not
+  that measurement.
 - Brain services stay HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE until the signed SAFE_BOX release
   producers and qualified CLI pins exist (section "Brain role (B10, AMENDMENT6)").
-- The Linux two-build item is qualified on unchanged builder/verifier source0eb40fd6b:
-  two builds and offline verifications agreed (2026-11-17). Preserve its exact artifact,
-  tar/gzip and source receipts in the Phase7 report; installed-tree measurement remains OPEN.
-  Earlier Windows two-build runs remain historical, not evidence.
-- HB1-HB5 hardening (B12 depends on HB5); account custody, official sign-in and canary through
-  the actual call path; authoritative phase gates, integrated review, verified merges and a
-  qualified release and deploy.
+- B10's "bundle builds twice with the same sha256" is met by the recorded Linux two-build proof
+  on `0eb40fd6b4`; it reruns only if the builder or its inputs change (row
+  P7-CLOSURE/B10-TWOBUILD).
+- HB1-HB5 as amended by row P7-BRAIN/HB-CLAUDE (HB5 before B12); official sign-in, account check
+  and canary through the actual call path; the final-train gates, integrated review, verified
+  merge and a qualified release and deploy.
 
 ## Dependency order
 
-1. Phases 5 and 6 accepted first; a phase is complete only with its full gates, review, merges
-   and release (PARALLEL-PHASES-7-20-20261112 keeps this acceptance order).
-2. Root integrates the Phase 7 hunks after the 5/6 input and role qualification.
-3. B6-B11 and HB1-HB5; B10 with its bundle, tree pin and cli-install; then B12.
+1. Phases 5 and 6 closed in order (CLOSE-IN-ORDER-5-THEN-6-20261119).
+2. The Phase 6 owner lands PR217: installer, cli-install intake, image census and the one bundle
+   builder.
+3. B6-B11 and HB1-HB5; B10 with its bundle, installed-tree pin and cli-install; then the B12
+   rehearsal above.
 4. Then the user acts above, in their order, and the acceptance items on the router.
 
-## Current bounded check evidence (2026-11-17)
-
-On lane source `0eb40fd6b`, the two existing Linux affected-scope legs each passed 1,521
-cases. The existing router B run also passed 1,521 with its run directory removed, but
-its receipt is explicitly `DIAGNOSTIC_NOT_QUALIFYING`. It is retained target-hardware
-measurement, not phase or root-installer acceptance. The three paths are architecture,
-the bundle builder tests and the offline verifier tests. They do not include the unapplied
-installer/census hunks. No passed scope is replayed solely to refresh this document.
-
-The underlying build-context source still counts 21 router files, 30 total inputs; the
-proposed census adds the installer. The earlier count sentence above is retained under
-its original owner's lease; it is not used as current acceptance evidence. Current hunk
-hashes and applied-source identities are the two RECORD files in the hunk index.
+Current evidence pointers (receipts, kills, open items): docs/evidence/phase-7/report.md.

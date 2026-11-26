@@ -58,10 +58,12 @@ if TYPE_CHECKING:
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
     from trader.risk.clock_source import OwnedClockConfig
+    from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.risk_intent import TradeIntent
 
@@ -89,6 +91,7 @@ class _Inputs:
     clock: SystemClock
     loop: asyncio.AbstractEventLoop
     ai_health: AiHealthPort
+    authorities: AuthoritySource | None
 
 
 def _transport_current(transport: HttpTransport, clock: SystemClock) -> None:
@@ -141,7 +144,7 @@ def _observed[T](task: asyncio.Task[T]) -> None:
 class NativePaperService:
     """One service lifetime over real producers, with retained startup and close."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Same PAPER owner graph with optional health and authority sources.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -151,6 +154,7 @@ class NativePaperService:
         wiring: BinanceMarketWiring,
         keys: tuple[InstrumentKey, ...],
         ai_health: AiHealthPort | None = None,
+        authorities: AuthoritySource | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -185,6 +189,7 @@ class NativePaperService:
             clock,
             asyncio.get_running_loop(),
             UnknownAiHealth() if ai_health is None else ai_health,
+            authorities,
         )
         self._configuration = _borrowed_configuration(self._inputs)
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
@@ -241,6 +246,7 @@ class NativePaperService:
             inputs.public_source,
             inputs.keys,
             deadline_ns=deadline,
+            authorities=inputs.authorities,
         )
 
     async def _stage_inputs(
@@ -425,6 +431,10 @@ class NativePaperService:
         """Run one retained original PRIMARY request through this service's actors."""
         owner = _required_service_execution(self)
         return await owner.submit(intent, deadline_ns=deadline_ns)
+
+    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+        owner = _required_service_execution(self)
+        return await owner.submit_tool(intent, deadline_ns=deadline_ns)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         """Collect through the owned intake after an actual paired MARKET observation."""
@@ -621,6 +631,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
     wiring: BinanceMarketWiring,
     keys: tuple[InstrumentKey, ...],
     ai_health: AiHealthPort | None = None,
+    authorities: AuthoritySource | None = None,
 ) -> NativePaperService:
     if getattr(parent, "_paper_constructing", False):
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING")
@@ -637,6 +648,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
             wiring=wiring,
             keys=keys,
             ai_health=ai_health,
+            authorities=authorities,
         )
         state._paper_service = service  # noqa: SLF001
         return service

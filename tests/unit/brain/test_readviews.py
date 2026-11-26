@@ -18,7 +18,7 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Final
@@ -153,6 +153,22 @@ def refusal(module: ModuleType, run: Callable[[], object]) -> str:
     raise AssertionError("the view did not refuse")
 
 
+def book_snapshot(entries: Sequence[JournalEntry]) -> tuple[ProviderStateRecord, ...]:
+    """What the provider book holds for ``entries`` (``ProviderBook.snapshot()``): the last row
+    of each (provider, account), in the book's key order."""
+    latest: dict[tuple[str, str], ProviderStateRecord] = {}
+    for entry in entries:
+        record = entry.record
+        if isinstance(record, ProviderStateRecord):
+            latest[(record.provider_id.value, record.account_id or "")] = record
+    return tuple(latest[key] for key in sorted(latest))
+
+
+def status_of(module: ModuleType, entries: Sequence[JournalEntry], *, as_of_ms: int) -> Any:
+    """``module.status_view`` with the provider book's snapshot of ``entries``."""
+    return module.status_view(entries, as_of_ms=as_of_ms, providers=book_snapshot(entries))
+
+
 def hashes(rows: Sequence[Any]) -> set[str]:
     return {row.score_sha256 for row in rows}
 
@@ -238,7 +254,7 @@ def assert_inputs_shown_first(module: ModuleType, given: World, as_of_ms: int) -
         assert type(row.record) is PredictionRecord, as_of_ms
         assert row.kind is RecordKind.PREDICTION, as_of_ms
         assert row.record.receipt_exch_ms <= as_of_ms
-    status = module.status_view(given.entries, as_of_ms=as_of_ms)
+    status = status_of(module, given.entries, as_of_ms=as_of_ms)
     assert status.predictions == len(view.rows) == view.visible
     assert not hasattr(status, "candidates")
 
@@ -302,7 +318,7 @@ def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
 
     def seen(as_of: int) -> tuple[int, int]:
         rows = module.log_view(entries, as_of_ms=as_of).rows
-        return (len(rows), module.status_view(entries, as_of_ms=as_of).cycles_aborted)
+        return (len(rows), status_of(module, entries, as_of_ms=as_of).cycles_aborted)
 
     times = (received, received + 999, received + 1_000)
     assert [seen(at) for at in times] == [(4, 0), (4, 0), (5, 1)]
@@ -313,7 +329,7 @@ def check_the_last_answer_bounds_what_is_derived(module: ModuleType) -> None:
 def check_a_derived_record_without_answers_is_hidden(module: ModuleType) -> None:
     given = golden().journal.without(PredictionRecord)
     assert module.log_view(given.entries, as_of_ms=AS_OF_B).rows == ()
-    assert module.status_view(given.entries, as_of_ms=AS_OF_B).predictions == 0
+    assert status_of(module, given.entries, as_of_ms=AS_OF_B).predictions == 0
 
 
 def skip(index: int, symbol: str | None, reasons: tuple[str, ...]) -> CycleSkippedRecord:
@@ -343,24 +359,24 @@ def skipping() -> World:
 
 def check_skips_count_distinct_cycles_and_symbols(module: ModuleType) -> None:
     given = skipping()
-    late = module.status_view(given.entries, as_of_ms=boundary(3))
+    late = status_of(module, given.entries, as_of_ms=boundary(3))
     assert (late.cycles_started, late.cycles_skipped, late.symbols_skipped) == (3, 1, 2)
-    before = module.status_view(given.entries, as_of_ms=boundary(3) - 1)
+    before = status_of(module, given.entries, as_of_ms=boundary(3) - 1)
     assert (before.cycles_skipped, before.symbols_skipped) == (0, 2)
-    first = module.status_view(given.entries, as_of_ms=boundary(1) - 1)
+    first = status_of(module, given.entries, as_of_ms=boundary(1) - 1)
     assert (first.cycles_skipped, first.symbols_skipped) == (0, 0)
 
 
 def check_two_skips_of_one_key_are_refused(module: ModuleType) -> None:
     other = skip(1, "XAUUSDT", (*STALE, "PROV.DISABLED"))
     entries = skipping().plus(other).entries
-    run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+    run = lambda: status_of(module, entries, as_of_ms=AS_OF_B)  # noqa: E731
     assert refusal(module, run) == "READ_SKIP_AMBIGUOUS"
 
 
 def check_an_end_without_its_cycle_is_refused(module: ModuleType) -> None:
     entries = World((sample_records()[RecordKind.CYCLE_ABORTED],), {}).entries
-    run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+    run = lambda: status_of(module, entries, as_of_ms=AS_OF_B)  # noqa: E731
     assert refusal(module, run) == "READ_CYCLE_END_UNKNOWN"
 
 
@@ -451,7 +467,7 @@ def check_cycle_ends_never_outnumber_started_cycles(module: ModuleType) -> None:
     for given in (golden().journal.plus(aborted, aborted), skipping(), ending(), gated()):
         entries = given.entries
         for as_of in moments(given):
-            status = module.status_view(entries, as_of_ms=as_of)
+            status = status_of(module, entries, as_of_ms=as_of)
             ended = status.cycles_finished + status.cycles_aborted
             assert ended <= status.cycles_started, as_of
 
@@ -461,7 +477,7 @@ def check_a_cycle_end_counts_once_its_answers_are_in(module: ModuleType) -> None
     entries = given.entries
 
     def ends(as_of: int) -> tuple[int, int, int]:
-        status = module.status_view(entries, as_of_ms=as_of)
+        status = status_of(module, entries, as_of_ms=as_of)
         return (status.cycles_started, status.cycles_finished, status.cycles_aborted)
 
     zero, one = cycle_received(given, 0), cycle_received(given, 1)
@@ -474,7 +490,7 @@ def check_a_cycle_end_counts_once_its_answers_are_in(module: ModuleType) -> None
 def check_a_finish_naming_an_unknown_answer_is_refused(module: ModuleType) -> None:
     base = golden().journal
     named = base.plus(finished(base, 0)).entries
-    assert module.status_view(named, as_of_ms=AS_OF_B).cycles_finished == 1
+    assert status_of(module, named, as_of_ms=AS_OF_B).cycles_finished == 1
     zero = cycle_id_of(boundary(0))
     foreign = next(
         row.prediction_id
@@ -484,7 +500,7 @@ def check_a_finish_naming_an_unknown_answer_is_refused(module: ModuleType) -> No
     of_another_cycle = base.plus(finished(base, 1, extra=(foreign,))).entries
     absent = base.without(PredictionRecord).plus(finished(base, 0)).entries
     for entries in (of_another_cycle, absent):
-        run = lambda entries=entries: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
+        run = lambda entries=entries: status_of(module, entries, as_of_ms=AS_OF_B)  # noqa: E731
         assert refusal(module, run) == "READ_PREDICTION_UNKNOWN"
 
 
@@ -504,12 +520,12 @@ def check_a_repeat_written_later_is_the_same_record(module: ModuleType) -> None:
     after, before = given.plus(*repeats), given.plus(*repeats, front=True)
     for as_of in (boundary(1), AS_OF_B, MAX_INT64):
         log = module.log_view(given.entries, as_of_ms=as_of)
-        status = module.status_view(given.entries, as_of_ms=as_of)
+        status = status_of(module, given.entries, as_of_ms=as_of)
         assert log.rows
         assert status.symbols_skipped == 2
         for repeated in (after, before):
             assert module.log_view(repeated.entries, as_of_ms=as_of) == log
-            assert module.status_view(repeated.entries, as_of_ms=as_of) == status
+            assert status_of(module, repeated.entries, as_of_ms=as_of) == status
 
 
 @cache
@@ -578,7 +594,7 @@ def check_a_gate_verdict_is_never_shown_by_as_of(module: ModuleType) -> None:
     for as_of in (*moments(given), deadline, deadline + 1):
         assert_inputs_shown_first(module, given, as_of)
     assert module.log_view(entries, as_of_ms=received).visible == answers
-    assert module.status_view(entries, as_of_ms=deadline).cycles_finished == 1
+    assert status_of(module, entries, as_of_ms=deadline).cycles_finished == 1
 
 
 def check_two_starts_of_one_cycle_are_refused(module: ModuleType) -> None:
@@ -587,7 +603,7 @@ def check_two_starts_of_one_cycle_are_refused(module: ModuleType) -> None:
     base = golden().journal
     start = next(row for row in base.records if isinstance(row, CycleStartedRecord))
     rewritten = base.plus(again(start, 1_000)).entries
-    for view in (module.status_view, module.log_view):
+    for view in (partial(status_of, module), module.log_view):
         assert view(rewritten, as_of_ms=AS_OF_B) == view(base.entries, as_of_ms=AS_OF_B)
     fields = start.model_dump(mode="python")
     fewer = CycleStartedRecord.model_validate({**fields, "providers": (A,)})
@@ -596,7 +612,7 @@ def check_two_starts_of_one_cycle_are_refused(module: ModuleType) -> None:
     )
     for other in (fewer, policy):
         entries = base.plus(other).entries
-        for view in (module.status_view, module.log_view):
+        for view in (partial(status_of, module), module.log_view):
             run = lambda view=view, entries=entries: view(entries, as_of_ms=AS_OF_B)  # noqa: E731
             assert refusal(module, run) == "READ_CYCLE_AMBIGUOUS"
 
@@ -620,19 +636,12 @@ def check_an_aggregate_weights_each_cell_by_its_scored_rows(module: ModuleType) 
     assert aggregate.hit_rate == quantised(Decimal(sum(cell.hits for cell in cells)) / 3)
 
 
-def check_the_latest_provider_transition_is_the_tile(module: ModuleType) -> None:
-    view = module.status_view(golden().entries, as_of_ms=AS_OF_B)
+def check_the_book_row_is_the_tile(module: ModuleType) -> None:
+    view = status_of(module, golden().entries, as_of_ms=AS_OF_B)
     (tile,) = view.providers
     assert (tile.provider_id, tile.account_id) == (A, ACCOUNT)
     assert tile.state is ProviderBookState.OK
     assert tile.display is ProviderDisplay.CONNECTED
-
-
-def check_entries_that_do_not_link_are_refused(module: ModuleType) -> None:
-    entries = list(golden().entries)
-    entries[1], entries[2] = entries[2], entries[1]
-    run = lambda: module.status_view(entries, as_of_ms=AS_OF_B)  # noqa: E731
-    assert refusal(module, run) == "READ_CHAIN_BROKEN"
 
 
 def check_a_record_without_its_cycle_is_refused(module: ModuleType) -> None:
@@ -820,16 +829,10 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str], ...]] 
         "weight += 1",
     ),
     (
-        "latest_provider_tile",
-        check_the_latest_provider_transition_is_the_tile,
-        'latest[(record.provider_id.value, record.account_id or "")] = record',
-        'latest.setdefault((record.provider_id.value, record.account_id or ""), record)',
-    ),
-    (
-        "chain_link",
-        check_entries_that_do_not_link_are_refused,
-        "native.prev_hash != previous",
-        "False",
+        "book_row_tile",
+        check_the_book_row_is_the_tile,
+        "            state=record.state,\n",
+        "            state=record.previous or record.state,\n",
     ),
     (
         "cycle_join",
@@ -875,7 +878,7 @@ def test_the_views_are_the_admin_read_verbs() -> None:
 
 def test_the_status_counts_on_the_golden_journal() -> None:
     entries = golden().entries
-    view = readviews.status_view(entries, as_of_ms=AS_OF_B)
+    view = status_of(readviews, entries, as_of_ms=AS_OF_B)
     assert (view.cycles_started, view.cycles_skipped, view.cycles_aborted) == (3, 0, 0)
     assert (view.symbols_skipped, view.cycles_finished) == (0, 0)
     assert view.latest_cycle_ms == boundary(2)
@@ -890,7 +893,7 @@ def test_the_status_counts_on_the_golden_journal() -> None:
         AS_OF_B,
         AS_OF_B,
     )
-    early = readviews.status_view(entries, as_of_ms=AS_OF_A)
+    early = status_of(readviews, entries, as_of_ms=AS_OF_A)
     assert (early.cycles_started, early.latest_cycle_ms) == (2, boundary(1))
     assert (early.score_as_of_ms, early.calibration_as_of_ms) == (AS_OF_A, AS_OF_A)
 
@@ -902,15 +905,15 @@ def test_a_symbol_skip_is_not_a_skipped_cycle_and_an_abort_counts_after_its_answ
     aborted = sample_records()[RecordKind.CYCLE_ABORTED]
     given = golden().journal.plus(skip(1, "XAUUSDT", STALE), aborted, aborted)
     received = cycle_received(given, 0)
-    late = readviews.status_view(given.entries, as_of_ms=AS_OF_B)
+    late = status_of(readviews, given.entries, as_of_ms=AS_OF_B)
     assert (late.cycles_skipped, late.symbols_skipped, late.cycles_aborted) == (0, 1, 1)
-    before = readviews.status_view(given.entries, as_of_ms=boundary(0) - 1)
+    before = status_of(readviews, given.entries, as_of_ms=boundary(0) - 1)
     assert (before.cycles_started, before.cycles_aborted) == (0, 0)
-    first = readviews.status_view(given.entries, as_of_ms=boundary(0))
+    first = status_of(readviews, given.entries, as_of_ms=boundary(0))
     assert (first.cycles_started, first.symbols_skipped, first.cycles_aborted) == (1, 0, 0)
-    waiting = readviews.status_view(given.entries, as_of_ms=received - 1)
+    waiting = status_of(readviews, given.entries, as_of_ms=received - 1)
     assert (waiting.cycles_started, waiting.cycles_aborted) == (1, 0)
-    answered = readviews.status_view(given.entries, as_of_ms=received)
+    answered = status_of(readviews, given.entries, as_of_ms=received)
     assert (answered.cycles_started, answered.cycles_aborted) == (1, 1)
 
 
@@ -980,7 +983,7 @@ def test_two_predictions_of_one_id_are_refused() -> None:
 def test_an_as_of_out_of_range_is_refused(value: Any) -> None:
     entries = golden().entries
     views: tuple[Callable[..., object], ...] = (
-        readviews.status_view,
+        partial(readviews.status_view, providers=()),
         readviews.scoreboard_view,
         readviews.calibration_view,
         readviews.log_view,
@@ -996,13 +999,17 @@ def test_a_log_limit_out_of_range_is_refused(limit: Any) -> None:
     assert refusal(readviews, run) == "READ_LIMIT_REFUSED"
 
 
-def test_entries_that_are_not_native_are_refused() -> None:
+def test_entries_or_provider_rows_that_are_not_native_are_refused() -> None:
     entries = golden().entries
     records = [entry.record for entry in entries]
-    run = lambda: readviews.status_view(records, as_of_ms=AS_OF_B)  # type: ignore[arg-type]  # noqa: E731
+    run = lambda: readviews.status_view(records, as_of_ms=AS_OF_B, providers=())  # type: ignore[arg-type]  # noqa: E731
     assert refusal(readviews, run) == "READ_ENTRIES_REQUIRED"
-    run = lambda: readviews.status_view(iter(entries), as_of_ms=AS_OF_B)  # type: ignore[arg-type]  # noqa: E731
+    run = lambda: readviews.status_view(iter(entries), as_of_ms=AS_OF_B, providers=())  # type: ignore[arg-type]  # noqa: E731
     assert refusal(readviews, run) == "READ_ENTRIES_REQUIRED"
+    rows: tuple[Any, ...] = (iter(book_snapshot(entries)), [entries[0]], "rows")
+    for given in rows:
+        read = partial(readviews.status_view, entries, as_of_ms=AS_OF_B, providers=given)
+        assert refusal(readviews, read) == "READ_PROVIDERS_REQUIRED"
 
 
 def test_an_empty_journal_gives_empty_views() -> None:
@@ -1010,7 +1017,7 @@ def test_an_empty_journal_gives_empty_views() -> None:
         as_of_ms=AS_OF_B, cells=(), aggregates=(), weights=()
     )
     assert readviews.log_view((), as_of_ms=AS_OF_B).rows == ()
-    status = readviews.status_view((), as_of_ms=AS_OF_B)
+    status = readviews.status_view((), as_of_ms=AS_OF_B, providers=())
     assert status.providers == ()
     assert (status.latest_cycle_ms, status.score_as_of_ms) == (None, None)
 

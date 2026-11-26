@@ -417,6 +417,70 @@ def test_invalid_seed_cannot_publish_a_working_plan_or_trigger_relisting(
     assert not peer.urls
 
 
+def _completed_day_old_plan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, plan: dict[str, Any]
+) -> tuple[Path, bytes, Peer, int]:
+    """Saved working plan plus its completion record, with the daily re-listing due."""
+    state = tmp_path / "state"
+    raw = history.canonical(plan)
+    history.publish(state / "aggTrades-plan.json", raw)
+    history.publish(
+        state / "aggTrades-complete.json",
+        history.canonical({"plan_sha256": hashlib.sha256(raw).hexdigest()}),
+    )
+    relisted_at = int(plan["listed_at_ms"]) + history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: relisted_at)
+    unsorted = _measured_unsorted_month()
+    monthly, daily = _sol_calendar_archive("2021-02"), _sol_calendar_archive("2021-03-01")
+    # The same official listing is always offered; only a saved plan that still belongs
+    # to the pinned inventory may consume it.
+    return state, raw, Peer(small=[_xml([monthly]), _xml([daily, unsorted])]), relisted_at
+
+
+def test_completed_day_old_working_plan_relists_the_same_pinned_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    plan = _unsorted_plan()
+    state, _raw, peer, relisted_at = _completed_day_old_plan(tmp_path, monkeypatch, plan)
+    loaded, rows, digest = history.load_plan(
+        argparse.Namespace(command="loop", initial_plan=None), peer, state, ["SOLUSDT"], "pin"
+    )
+    assert len(peer.urls) == 2
+    assert not peer.requests
+    assert loaded["listed_at_ms"] == relisted_at
+    assert _measured_unsorted_month() in rows
+    assert (state / "aggTrades-plan.json").read_bytes() == history.canonical(loaded)
+    assert digest == hashlib.sha256(history.canonical(loaded)).hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("changed", "refusal"),
+    [
+        ("rows-digest", "durable digest"),
+        ("inventory", "SAME pinned inventory"),
+        ("unresolved-digest", "classification digest differs"),
+    ],
+)
+def test_completed_day_old_working_plan_is_validated_before_any_relisting(
+    changed: str, refusal: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    plan = _unsorted_plan()
+    if changed == "rows-digest":
+        plan["rows"][0]["size"] += 1
+    elif changed == "unresolved-digest":
+        plan["unresolved_sha256"] = "0" * 64
+    inventory_sha = "other-inventory" if changed == "inventory" else "pin"
+    state, raw, peer, _relisted_at = _completed_day_old_plan(tmp_path, monkeypatch, plan)
+    args = argparse.Namespace(command="loop", initial_plan=None)
+    with pytest.raises(history.RefusedError, match=refusal):
+        history.load_plan(args, peer, state, ["SOLUSDT"], inventory_sha)
+    assert peer.urls == []
+    assert peer.requests == []
+    assert (state / "aggTrades-plan.json").read_bytes() == raw
+
+
 def test_check_plan_is_metadata_only_outside_night_and_does_not_create_archive_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:

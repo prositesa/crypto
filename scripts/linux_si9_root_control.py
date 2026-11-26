@@ -12,6 +12,7 @@ import errno
 import fnmatch
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -22,13 +23,14 @@ import stat
 import struct
 import subprocess
 import sys
+import tarfile
 import time
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path, PurePosixPath
 from threading import Event
 from types import ModuleType
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
 CASE = "si9-fd3"
@@ -2066,3 +2068,335 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# Original C4/E18 only. This is a fixed input/resource capsule, not a Role or Root command API.
+E18_PREFIX = Path("/run/si5-e18-tool-fixture")
+E18_CODE = E18_PREFIX / "inputs/code"
+E18_SITE = E18_PREFIX / "inputs/venv/lib/python3.14/site-packages"
+E18_MIN_PREPARATION_SECONDS = 30
+E18_COURIER_LIMIT = 512 * 1024 * 1024
+
+
+def e18_courier(raw: bytes) -> tuple[dict[str, bytes], dict[str, bytes], bytes]:
+    """Read the one host-captured DATA package; never extract caller paths."""
+    require(0 < len(raw) <= E18_COURIER_LIMIT)
+    source: dict[str, bytes] = {}
+    wheels: dict[str, bytes] = {}
+    job = b""
+    seen: set[str] = set()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as archive:
+        for member in archive:
+            name = member.name
+            require(name not in seen and member.isfile() and not member.linkname)
+            require(not member.issparse() and 0 <= member.size <= ROLE_ARTIFACT_LIMIT)
+            require(name.isascii() and "\\" not in name)
+            require(all(part not in {"", ".", ".."} for part in name.split("/")))
+            seen.add(name)
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+            with stream:
+                data = stream.read(member.size + 1)
+            require(len(data) == member.size)
+            if name.startswith("source/"):
+                source[name.removeprefix("source/")] = data
+            elif name.startswith("wheels/") and name.count("/") == 1:
+                wheels[name.removeprefix("wheels/")] = data
+            else:
+                require(name == "job.json")
+                job = data
+    require(source and wheels and job)
+    return source, wheels, job
+
+
+def _e18_execute(argv: tuple[str, ...], timer: int) -> None:
+    """Same fixed offline installer execution, with its owned child always retired."""
+    _role_active(timer)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.close(timer)
+            null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
+            os.dup2(null, 0, inheritable=True)
+            if null != 0:
+                os.close(null)
+            os.execve(argv[0], argv, _role_environment(E18_PREFIX))  # noqa: S606 -- Fixed internal offline commands only.
+        finally:
+            os._exit(1)
+    reaped = False
+    try:
+        status = _wait(pid, timer)
+        reaped = True
+        require(status == 0)
+    finally:
+        _retire((), pid, reaped=reaped)
+
+
+class E18Capsule:
+    """Own only this freshly created fixed prefix, its timer and held directory FDs."""
+
+    def __init__(self, prefix: _OwnedPrefix, timer: int) -> None:
+        self.prefix = prefix
+        self.timer = timer
+
+    def close(self) -> None:
+        try:
+            self.prefix.remove()  # Installer and endpoint children have already been reaped.
+        finally:
+            try:
+                self.prefix.close()
+            finally:
+                os.close(self.timer)
+
+
+def e18_prepare(  # noqa: PLR0912, PLR0915 -- One fixed owned install/retirement, no generic installer API.
+    source: dict[str, bytes], wheels: dict[str, bytes], lifetime: int, run: str
+) -> E18Capsule:
+    """One closed Core input capsule, before any tester starts, under the existing job bound."""
+    require(os.getresuid() == os.getresgid() == (0, 0, 0))
+    # Native uses the original ROUTER_BUDGETS; Docker is bounded by bootstrap's broker limit.
+    # This timer does not extend or renew the already running outer job timeout.
+    require(lifetime >= E18_MIN_PREPARATION_SECONDS)
+    require(run == "docker" or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run))
+    require(sys.executable == "/usr/local/bin/python3.14")
+    manifest = json.loads(source["deps/lock-manifest.json"])
+    arch = os.uname().machine
+    require(arch in {"x86_64", "aarch64"})
+    selected = [
+        wheel
+        for package in manifest["locks"]["deps/locks/core.lock"]
+        for wheel in package["wheels"]
+        if wheel["arch"] in {"any", arch}
+    ]
+    require(len(selected) == len(manifest["locks"]["deps/locks/core.lock"]))
+    require(set(wheels) == {row["wheel"] for row in selected})
+    lock = source["deps/locks/core.lock"]
+    for row in selected:
+        require(hashlib.sha256(wheels[row["wheel"]]).hexdigest() == row["sha256"])
+        require(("--hash=sha256:" + row["sha256"]).encode("ascii") in lock)
+    parent = _role_parent(Path("/run"))
+    prefix = _OwnedPrefix(parent, E18_PREFIX.name)
+    os.close(parent)
+    timer = _timer(lifetime)
+    sealed = False
+    owner: _RoleChildren | None = None
+    try:
+        prefix.create()  # Existing or foreign prefixes are refused, never adopted.
+        os.fchmod(prefix.fd, 0o711)
+        _role_gate_copy(
+            prefix,
+            {
+                **{"inputs/code/" + name: data for name, data in source.items()},
+                **{"inputs/wheels/" + name: data for name, data in wheels.items()},
+                "owner.json": json.dumps({"format": "si5-e18-inputs.v1", "run": run}).encode(
+                    "ascii"
+                ),
+            },
+            timer,
+        )
+        os.mkdir("tmp", 0o700, dir_fd=prefix.fd)
+        tool = str(E18_PREFIX / "tool-venv")
+        target = str(E18_PREFIX / "inputs/venv")
+        owner = _RoleChildren()  # Existing OS child owner only, not a Role/profile.
+        # Original _role_install materialization: trusted stdlib ensurepip, not cached pip.
+        _e18_execute((sys.executable, "-I", "-B", "-m", "venv", "--copies", tool), timer)
+        Path(tool).chmod(0o700)
+        _e18_execute(
+            (sys.executable, "-I", "-B", "-m", "venv", "--copies", "--without-pip", target), timer
+        )
+        _e18_execute(
+            (
+                tool + "/bin/python",
+                "-I",
+                "-B",
+                "-m",
+                "pip",
+                "--isolated",
+                "--disable-pip-version-check",
+                "--no-input",
+                "--python",
+                target,
+                "install",
+                "--no-index",
+                "--no-deps",
+                "--no-compile",
+                "--no-cache-dir",
+                "--require-hashes",
+                "--only-binary=:all:",
+                "--find-links=" + str(E18_PREFIX / "inputs/wheels"),
+                "-r",
+                str(E18_CODE / "deps/locks/core.lock"),
+            ),
+            timer,
+        )
+        owner.retire(timer)
+        owner = None
+        # The same _role_readonly discipline, for this one fixed prefix only.
+        inputs = E18_PREFIX / "inputs"
+        for directory, subdirectories, files in inputs.walk(follow_symlinks=False):
+            _role_active(timer)
+            for name in files:
+                path = directory / name
+                info = path.lstat()
+                require(info.st_uid == 0 and info.st_gid == 0)
+                if not path.is_symlink():
+                    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+                    path.chmod(0o555 if path.parent == Path(target) / "bin" else 0o444)
+            for name in subdirectories:
+                path = directory / name
+                require(path.lstat().st_uid == 0)
+                if not path.is_symlink():
+                    path.chmod(0o555)
+        inputs.chmod(0o555)
+        prefix.seal(lambda: _role_active(timer))
+        sealed = True
+        return E18Capsule(prefix, timer)
+    except BaseException as primary:
+        # Never delete installed inputs while an actual descendant may still hold them.
+        try:
+            if owner is not None and owner.enabled:
+                owner.retire(timer)
+            if prefix.created:
+                if not sealed:
+                    prefix.seal()
+                prefix.remove()
+        except BaseException as cleanup:  # noqa: BLE001 -- Keep primary and real retirement failures.
+            raise BaseExceptionGroup(
+                "E18 preparation and owned retirement", [primary, cleanup]
+            ) from None
+        finally:
+            try:
+                prefix.close()
+            finally:
+                os.close(timer)
+        raise
+
+
+def e18_docker_prepare(lifetime: int) -> E18Capsule | None:
+    """Only the fixed host readonly mount can supply Docker inputs, before tester exec."""
+    incoming = Path("/run/si5-e18-input")
+    if not incoming.exists():
+        return None
+    require(os.statvfs(incoming).f_flag & os.ST_RDONLY)
+    raw = (incoming / "payload.tar.gz").read_bytes()
+    expected = (incoming / "payload.sha256").read_text(encoding="ascii").strip()
+    require(re.fullmatch(r"[0-9a-f]{64}", expected))
+    require(hashlib.sha256(raw).hexdigest() == expected)
+    source, wheels, _job = e18_courier(raw)
+    return e18_prepare(source, wheels, lifetime, "docker")
+
+
+def e18_core_endpoints(control: socket.socket, ready: int) -> None:
+    """After actual permanent Core drop; only real Core/Tool transports, no backend."""
+    require(os.getresuid() == os.getresgid() == (1001, 1001, 1001))
+    require(os.getgroups() == [1004])
+    import asyncio  # noqa: PLC0415 -- Product imports only after actual Core UID drop.
+
+    from trader.marketdata.events import EventBroker  # noqa: PLC0415
+    from trader.marketdata.health import HubHealth, StoreCounters  # noqa: PLC0415
+    from trader.sys.service.server import CoreServer, PublicMarketHub, ToolServer  # noqa: PLC0415
+
+    if TYPE_CHECKING:
+        from trader.sys.service.tool_intake import ToolIntake  # noqa: PLC0415 -- Static type only after Core drop.
+    from trader_domain.health_wire import CoreHealth  # noqa: PLC0415
+
+    class Hub:
+        def __init__(self) -> None:
+            self.broker = EventBroker()
+            self.health_reads = 0
+            self.view_reads = 0
+
+        @property
+        def view(self) -> object:
+            self.view_reads += 1
+            raise AssertionError("UID transport fixture must not read market data")
+
+        def health(self) -> HubHealth:
+            self.health_reads += 1
+            return HubHealth(
+                as_of_mono_ns=20,
+                connections=(),
+                counters=StoreCounters(),
+                resyncs=(),
+                feeds=self.broker.counters(),
+                rest_pool=None,
+                lag=None,
+                loop_lag=None,
+            )
+
+    def health() -> CoreHealth:
+        return CoreHealth(
+            ts_utc_ns=10,
+            ts_mono_ns=20,
+            service_state="RUNNING",
+            store_state="UNVERIFIED",
+            vault_state="KEY_MISSING",
+            preflight_state="WARN",
+            non_flat=None,
+            last_protect_verified_ns=None,
+        )
+
+    class UnusedIntake:
+        calls = 0
+        closed = False
+
+        async def handle(self, _request: object) -> object:
+            self.calls += 1
+            raise AssertionError("UID/DAC fixture must not reach risk or provider admission")
+
+        def close(self) -> None:
+            self.closed = True
+
+    async def case() -> None:
+        hub, intake = Hub(), UnusedIntake()
+        base = E18_PREFIX / "endpoints"
+        core = CoreServer(
+            cast("PublicMarketHub", hub), health, path=base / "core/core.sock", socket_gid=1004
+        )
+        tool = ToolServer(
+            cast("PublicMarketHub", hub),
+            health,
+            path=base / "tool/tool.sock",
+            intake=cast("ToolIntake", intake),
+        )
+        try:
+            await core.start()
+            await tool.start()
+            for path, uid, gid, mode in (
+                (core.path.parent, 1001, 1004, 0o750),
+                (core.path, 1001, 1004, 0o660),
+                (tool.path.parent, 1001, 1001, 0o711),
+                (tool.path, 1001, 1001, 0o666),
+            ):
+                info = path.lstat()
+                require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (uid, gid, mode))
+            os.write(ready, b"R")
+            os.close(ready)
+            control.setblocking(False)  # noqa: FBT003 -- Positional-only socket API.
+            require(await asyncio.get_running_loop().sock_recv(control, 1) == b"")
+        finally:
+            try:
+                await tool.close()
+            finally:
+                await core.close()
+        require(core.active_clients == tool.active_clients == 0)
+        require(not core.path.exists())
+        require(not tool.path.exists())
+        require(hub.health_reads == 1)
+        require(hub.view_reads == 0)
+        require(intake.calls == 0)
+        require(intake.closed)
+        control.setblocking(True)  # noqa: FBT003 -- Positional-only socket API.
+        data = json.dumps(
+            {
+                "case": "e18-native-tool-peer",
+                "closed": True,
+                "health_reads": hub.health_reads,
+                "intake_calls": intake.calls,
+                "active_clients": 0,
+            }
+        ).encode("ascii")
+        control.sendall(len(data).to_bytes(4, "big") + data)
+
+    asyncio.run(case())

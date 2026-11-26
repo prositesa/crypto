@@ -1188,7 +1188,9 @@ def test_each_part_runs_under_its_own_uid_broker_as_a_docker_leg(
     argv = gate.router_part_argv(RUN, KEY, job, part)
     assert argv[:5] == [
         "/usr/local/bin/python3.14", "-I",
-        f"/data/test-runs/{RUN}/work/scripts/linux_uid_peer_fixture.py",
+        "/run/si5-e18-tool-fixture/inputs/code/scripts/linux_uid_peer_fixture.py"
+        if job.mode == "pytest" and job.leg == "B"
+        else f"/data/test-runs/{RUN}/work/scripts/linux_uid_peer_fixture.py",
         f"--lifetime={budget + 30}", "--",
     ]  # fmt: skip
     assert argv[5:] == gate.router_child_argv(RUN, KEY, job, part)

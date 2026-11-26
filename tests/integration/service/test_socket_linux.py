@@ -13,6 +13,7 @@ import os
 import socket
 from contextlib import suppress
 from pathlib import Path
+from typing import cast
 
 from tests.integration.marketdata.recording import load_recording
 from tests.integration.marketdata.replay import Replay
@@ -20,6 +21,8 @@ from tests.unit.service.test_server import FakePublicHub, health, receive
 from trader.sys.service.server import CORE_PEER_UIDS, CoreServer, peer_identity
 from trader_domain.clock import NS_PER_MS
 from trader_domain.health_wire import (
+    FRAME_HEADER_BYTES,
+    MAX_FRAME_BYTES,
     HealthReply,
     HealthRequest,
     SnapshotReply,
@@ -162,3 +165,83 @@ def test_phase3_recorded_frames_reach_the_actual_local_socket_client(tmp_path: P
             assert service.active_clients == 0
 
     asyncio.run(case())
+
+
+# Keep one native case, its primary failure, and the same owned retirement together.
+def test_real_uid1000_reaches_core_owned_tool_but_not_core_socket() -> None:  # noqa: PLR0915
+    """Original C4/E18: real pathname DAC and SO_PEERCRED, never abstract peer credit."""
+    import errno  # noqa: PLC0415 -- Linux native fixture.
+    import stat  # noqa: PLC0415
+
+    import pytest  # noqa: PLC0415
+    from scripts.linux_uid_peer_fixture import (  # noqa: PLC0415
+        E18_DIRECTORY,
+        start_e18_endpoints,
+    )
+
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415
+    from trader_domain.tool_wire import ToolErrorCode, decode_reply  # noqa: PLC0415
+
+    assert os.getresuid() == os.getresgid() == (1000, 1000, 1000)
+    assert os.getgroups() == []
+    assert 1004 not in os.getgroups()
+    owner = start_e18_endpoints()
+    primary: BaseException | None = None
+    try:
+        pid = owner.ready()  # Root has already made a real successful Core health request.
+        tool = E18_DIRECTORY / "tool/tool.sock"
+        info = tool.parent.lstat()
+        assert (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (1001, 1001, 0o711)
+        with pytest.raises(PermissionError) as denied:
+            os.open(tool.parent / "forbidden-create", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        assert denied.value.errno == errno.EACCES
+
+        async def probe() -> None:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                reader, writer = await asyncio.open_unix_connection(tool)
+                try:
+                    native = cast("socket.socket", writer.get_extra_info("socket"))
+                    observed = peer_identity(native)
+                    assert (observed.pid, observed.uid, observed.gid) == (pid, 1001, 1001)
+                    # Valid original framing, foreign verb: the real TOOL codec answers.
+                    # UID1000 crossed DAC and actual kernel admission.
+                    # No backend is needed for this transport check.
+                    writer.write(
+                        encode_request(HealthRequest(v=1, request_id="tool-dac", verb="health"))
+                    )
+                    await writer.drain()
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    size = int.from_bytes(header, "big")
+                    assert 0 < size <= MAX_FRAME_BYTES
+                    reply = decode_reply(header + await reader.readexactly(size))
+                    assert reply.error is ToolErrorCode.BAD_REQUEST
+                    assert reply.risk is None
+                    assert reply.execution is None
+                finally:
+                    writer.close()
+                    await writer.wait_closed()
+
+        asyncio.run(probe())
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as forbidden:
+            forbidden.settimeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            with pytest.raises(PermissionError) as denied:
+                forbidden.connect(str(E18_DIRECTORY / "core/core.sock"))
+            assert denied.value.errno == errno.EACCES  # Not ENOENT/ECONNREFUSED or application EOF.
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            closed = owner.close()
+            assert closed is not None
+            assert closed["health_reads"] == 1
+            assert closed["intake_calls"] == 0
+            assert (
+                not E18_DIRECTORY.exists()
+            )  # Root reaped the child and removed only its namespace.
+        except BaseException as error:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "E18 primary and owned retirement failures", [primary, error]
+                ) from None
+            raise

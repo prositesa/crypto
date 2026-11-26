@@ -1683,6 +1683,7 @@ def run_container(
     spec: ContainerSpec, log: Path, timeout_s: int, *, echo: bool = False
 ) -> ContainerOutcome:
     """Run one container in a slot; its output goes to ``log`` (and the terminal if ``echo``)."""
+    spec = _e18_docker_spec(spec, log)
     name = acquire_slot(spec)
     timed_out = threading.Event()
 
@@ -1796,7 +1797,7 @@ def tools_spec(tag: str, label: str, only: Sequence[str] = ()) -> ContainerSpec:
 def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     """Test-only native UID broker; original inner argv/env runs irrevocably as1000."""
     command = (
-        VENV_PYTHON,
+        ROUTER_PYTHON,
         "-I",
         f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}",
         f"--lifetime={timeout_s + FIXTURE_GRACE_S}",
@@ -2144,19 +2145,7 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise UsageError(f"the job document {path} cannot be read: {exc}") from exc
-    if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
-        raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
-    args, files = document.get("args"), document.get("files")
-    if not isinstance(args, list) or type(files) is not int or files < 1:
-        raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
-    root_control = document.get("root_control", "")
-    if not isinstance(root_control, str):
-        raise UsageError("invalid Root control")
-    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
-    job = RouterJob(
-        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
-    )
-    return job, files, validate_venv_key(str(document.get("venv")))
+    return _loaded_job(document, path)
 
 
 # --- the router side (runs there with /usr/local/bin/python3.14, stdlib only) --------------------
@@ -2848,7 +2837,9 @@ def prepare_private(private: Path, job: RouterJob, owner: int) -> None:
     make_private(private, [part for part, _part_job in job.parts()], owner)
 
 
-def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[str]:
+def clean_scratch(
+    runs: Path, scratch: Path, private: Path, run: str, *, e18_run: str = ""
+) -> list[str]:
     """``router-clean``: remove what runs leave (all of ``private``, the parts' private
     directories, and a killed UID broker's control directory in the root-owned /scratch; a link
     is removed, never followed) while no run holds the lock, which it takes for that (a stale
@@ -2860,6 +2851,8 @@ def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[st
         return []
     try:
         remove_stale_run(runs, lock.stale, run)
+        if e18_run:
+            _e18_stale_prefix(e18_run)
         left = (private, scratch / ROUTER_CONTROL)
         return [str(path) for path in left if _remove_entry(path)]
     finally:
@@ -2919,6 +2912,8 @@ def router_part_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]
     runs ``router_child_argv``. The broker lives the part's budget plus ``FIXTURE_GRACE_S``."""
     budget = PYTEST_TIMEOUT_S if job.mode == "pytest" else ARM64_TIMEOUT_S
     fixture = f"{ROUTER_RUNS}/{validate_run(run)}/work/{FIXTURE_SCRIPT}"
+    if job.mode == "pytest" and _e18_selected(job.args):
+        fixture = E18_PREFIX + "/inputs/code/" + FIXTURE_SCRIPT
     return [
         ROUTER_PYTHON, "-I", fixture, f"--lifetime={budget + FIXTURE_GRACE_S}", "--",
         *router_child_argv(run, key, job, part),
@@ -3003,7 +2998,7 @@ def _run_parts(
     return {**about, "steps": steps, "complete": complete}
 
 
-def _router_job(
+def _router_job(  # noqa: PLR0913 -- Preserve original ports plus the fixed protected work path.
     base: Path,
     loaded: tuple[RouterJob, int, str],
     *,
@@ -3012,9 +3007,10 @@ def _router_job(
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
+    protected_work: Path | None = None,
 ) -> dict[str, Any]:
     job, files, key = loaded
-    work = base / "work"
+    work = protected_work if protected_work is not None else base / "work"
     for name in ("home", "tmp"):
         (base / name).mkdir(mode=0o700, exist_ok=True)
     steps: dict[str, dict[str, Any]] = {"snapshot": check_unpacked(work, files)}
@@ -3057,7 +3053,12 @@ class RouterSide:
     drop: Callable[[int], None] = drop_to_tester
 
 
-def router_inner_main(run: str, side: RouterSide | None = None) -> int:
+def router_inner_main(
+    run: str,
+    side: RouterSide | None = None,
+    *,
+    e18_inputs: tuple[dict[str, bytes], dict[str, bytes], bytes] | None = None,
+) -> int:
     """The router side of a router job (``router-inner --run R``), started as root by the
     router's own Python under ionice and nice: read the job (it names the target the laptop aimed
     at), refuse any machine but that test container (``target`` with the target's own host name,
@@ -3076,7 +3077,11 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
               f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
-    loaded = load_job(base / ROUTER_JOB)  # a read only: nothing is made before the checks
+    loaded = (
+        _loaded_job(json.loads(e18_inputs[2]))
+        if e18_inputs is not None
+        else load_job(base / ROUTER_JOB)
+    )  # a read only: nothing is made before the checks
     problem = scratch_problem(side.scratch, side.uid)
     refused = [*side.target(target_hostname(loaded[0].target)), *([problem] if problem else [])]
     if refused:
@@ -3088,6 +3093,7 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
     except RouterBusyError as busy:
         print(BUSY_MARKER + json.dumps(busy.holder), flush=True)
         return ROUTER_BUSY_EXIT
+    capsule = None
     try:
         if remove_stale_run(side.runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
@@ -3097,16 +3103,30 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         if remove_stale_control(side.scratch):
             print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
                   flush=True)  # fmt: skip
+        if e18_inputs is not None:
+            if lock.stale:
+                _e18_stale_prefix(lock.stale)
+            source, wheels, _captured_job = e18_inputs
+            capsule = _e18_module().e18_prepare(source, wheels, ROUTER_BUDGETS[loaded[0].mode], run)
         prepare_private(side.private, loaded[0], side.tester)
         give_pack(base / ROUTER_PACK, side.tester)
         side.drop(side.tester)
         result = _router_job(
             base, loaded, venvs=side.venvs, private=side.private, build=side.build,
             child=side.child, keep_fds=(lock.fd,),
+            protected_work=Path(E18_PREFIX) / "inputs/code" if capsule is not None else None,
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
-        lock.release()
+        try:
+            if capsule is not None:
+                regain_root()
+                try:
+                    capsule.close()
+                finally:
+                    side.drop(side.tester)
+        finally:
+            lock.release()
     _write_json(base / ROUTER_RESULT, result)
     print("\n" + RESULT_MARKER + json.dumps(result), flush=True)
     return EXIT_GREEN if result["complete"] else EXIT_INFRA
@@ -3119,6 +3139,7 @@ def router_clean_main(
     scratch: Path | None = None,
     private: Path | None = None,
     grace_s: int = ROUTER_STOP_GRACE_S,
+    e18: bool = False,
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
     remove its directory and, while no run holds the lock, what runs left in /data/s and /scratch
@@ -3131,9 +3152,18 @@ def router_clean_main(
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
-    removed = clean_scratch(runs, scratch, private, run)
+    removed = (
+        clean_scratch(runs, scratch, private, run, e18_run=run)
+        if e18
+        else clean_scratch(runs, scratch, private, run)
+    )
     if removed:
         print(f"removed what runs left: {', '.join(removed)}", flush=True)
+    if e18 and Path(E18_PREFIX).exists():
+        owner = json.loads(_e18_module()._role_source_data(Path(E18_PREFIX) / "owner.json"))  # noqa: SLF001 -- Existing protected resource reader.
+        if owner == {"format": "si5-e18-inputs.v1", "run": run}:
+            print("E18 owned input prefix retirement is unconfirmed", flush=True)
+            return EXIT_INFRA
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA
@@ -4828,12 +4858,14 @@ def mkrun_command(label: str) -> str:
     return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"
 
 
-def start_command(run: str, mode: str) -> str:
+def start_command(run: str, mode: str, *, e18_sha: str = "") -> str:
     """Unpack the runner's tree as root (the login), so uid 1000 cannot change the files root
     runs (router-inner, each part's UID broker); the pack stays: each part unpacks its own fresh
     tree from it as uid 1000. Then run ``router-inner`` with the router's Python, under coreutils
     ``timeout`` (the job's budget; it leads the process group of the whole run), ``ionice`` and
     ``nice -n 10``; the job itself is in the pack."""
+    if e18_sha:
+        return _e18_command(run, e18_sha, "start", mode)
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
@@ -5097,9 +5129,11 @@ def _fetch_result(link: RouterLink, run: str, run_dir: Path, output: str) -> dic
         return None
 
 
-def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
+def _clean(link: RouterLink, run: str, cwd: Path, *, e18_sha: str = "") -> bool:
     try:
-        code, output = link.remote(clean_command(run), cwd=cwd)
+        code, output = link.remote(
+            _e18_command(run, e18_sha, "clean") if e18_sha else clean_command(run), cwd=cwd
+        )
     except InfraError as exc:
         code, output = EXIT_INFRA, str(exc)
     if code != 0:
@@ -5120,6 +5154,12 @@ def _router_run(
         check_target(link, staging)
         document = job_document(label, job, venv=venv_key(ROOT))
         counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
+        e18 = not job.root_control and any(
+            part.mode == "pytest" and _e18_selected(part.args) for _name, part in job.parts()
+        )
+        inputs = _e18_courier(staging, staging / ROUTER_PACK, "aarch64") if e18 else {}
+        if inputs:
+            _write_json(run_dir / "e18-inputs.json", inputs)
         run = ""
         removed = False
         try:
@@ -5133,10 +5173,25 @@ def _router_run(
                 raise InfraError(
                     f"the upload of the snapshot failed (exit {code}): {_tail(output)}"
                 )
+            if inputs:
+                code, _output = link.copy(
+                    "./payload.tar.gz",
+                    f"{link.target.host}:/run/si5-e18-input-{run}.tar.gz",
+                    cwd=staging,
+                )
+                if code != 0:
+                    raise InfraError("E18 Root-only input upload failed")
             log = run_dir / f"router-{job.step}.log"
             timeout_s = ROUTER_BUDGETS[job.mode] + ROUTER_MARGIN_S
             code, output = link.remote(
-                start_command(run, job.mode), cwd=staging, timeout_s=timeout_s, log=log
+                (
+                    start_command(run, job.mode, e18_sha=str(inputs["sha256"]))
+                    if inputs
+                    else start_command(run, job.mode)
+                ),
+                cwd=staging,
+                timeout_s=timeout_s,
+                log=log,
             )
             if code == ROUTER_BUSY_EXIT:
                 raise InfraError(
@@ -5147,11 +5202,15 @@ def _router_run(
             result = _fetch_result(link, run, run_dir, output)
         finally:
             if run:
-                removed = _clean(link, run, staging)
+                removed = (
+                    _clean(link, run, staging, e18_sha=str(inputs["sha256"]))
+                    if inputs
+                    else _clean(link, run, staging)
+                )
             else:
                 print(f"warning: no run name came back; a later run removes what is left under "
                       f"{ROUTER_RUNS}", flush=True)  # fmt: skip
-    return run, result, removed, counts
+    return run, result, removed, {**counts, **({"e18_inputs": inputs} if inputs else {})}
 
 
 class _InstalledRoleControl(Protocol):
@@ -6305,6 +6364,245 @@ def main(argv: Sequence[str] | None = None) -> int:
     except InfraError as exc:
         print(f"RED infrastructure: {exc}")
         return EXIT_INFRA
+
+
+E18_TEST: Final = "tests/integration/service/test_socket_linux.py"
+E18_NODE: Final = E18_TEST + "::test_real_uid1000_reaches_core_owned_tool_but_not_core_socket"
+E18_WRAPPER_HEAD_FIELDS: Final = 5
+E18_INPUT_MOUNT: Final = "/run/si5-e18-input"
+E18_PREFIX: Final = "/run/si5-e18-tool-fixture"
+
+
+def _e18_selected(args: Sequence[str]) -> bool:
+    """Resource preparation only; never a change to collection, scope or acceptance."""
+    paths: list[str] = []
+    value = False
+    for argument in args:
+        if value:
+            value = False
+        elif argument in ROUTER_PYTEST_VALUED:
+            value = True
+        elif argument.startswith("tests"):
+            paths.append(argument.rstrip("/"))
+    return not paths or any(
+        path == E18_NODE
+        or ("::" not in path and (path == E18_TEST or E18_TEST.startswith(path + "/")))
+        for path in paths
+    )
+
+
+def _e18_courier(staging: Path, pack: Path, arch: str) -> dict[str, Any]:
+    """Current governed source plus exact locked public wheel DATA, no cache execution."""
+    source, packed = _role_pack_inputs(pack)
+    manifest = json.loads(source["deps/lock-manifest.json"])
+    packages = manifest["locks"]["deps/locks/core.lock"]
+    rows = [
+        wheel
+        for package in packages
+        for wheel in package["wheels"]
+        if wheel["arch"] in {arch, "any"}
+    ]
+    if len(rows) != len(packages):
+        raise InfraError("E18 exact Core wheel architecture closure refused")
+    directory = _root_role_cache() / "p5-e18-native-uid-proof-20261126/core-wheels" / arch
+    wheels: dict[str, bytes] = {}
+    for row in rows:
+        name = row["wheel"]
+        if "/" in name or "\\" in name or not name.endswith(".whl"):
+            raise InfraError("E18 fixed wheel name refused")
+        data = _role_host_artifact(directory / name, 32 * 1024 * 1024)
+        if (
+            hashlib.sha256(data).hexdigest() != row["sha256"]
+            or ("--hash=sha256:" + row["sha256"]).encode("ascii")
+            not in source["deps/locks/core.lock"]
+        ):
+            raise InfraError("E18 approved locked wheel bytes unavailable")
+        wheels[name] = data
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as output,
+        gzip.GzipFile(fileobj=output, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w") as archive,
+    ):
+        files = {
+            **{"source/" + name: data for name, data in source.items()},
+            **{"wheels/" + name: data for name, data in wheels.items()},
+            "job.json": packed[ROUTER_JOB],
+        }
+        for name, data in sorted(files.items()):
+            archive.addfile(_tar_member(name, size=len(data)), io.BytesIO(data))
+    digest = _sha256_of(payload)
+    (staging / "payload.sha256").write_text(digest + "\n", encoding="ascii")
+    evidence = {
+        "purpose": "original C4/E18 input custody only, not native or phase acceptance",
+        "sha256": digest,
+        "arch": arch,
+        "source_pack_sha256": _sha256_of(pack),
+        "core_lock_sha256": hashlib.sha256(source["deps/locks/core.lock"]).hexdigest(),
+        "wheels": {row["wheel"]: row["sha256"] for row in rows},
+    }
+    _write_json(staging / "inputs.json", evidence)
+    return evidence
+
+
+def _e18_docker_spec(spec: ContainerSpec, log: Path) -> ContainerSpec:
+    if (
+        len(spec.command) < E18_WRAPPER_HEAD_FIELDS
+        or spec.command[2] != f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}"
+    ):
+        return spec
+    original = spec.command[5:]
+    if "pytest" not in original:
+        return spec
+    tail = original[original.index("pytest") + 1 :]
+    if not _e18_selected(tail):
+        return spec
+    staging = log.parent / (log.stem + "-e18-inputs")
+    staging.mkdir()
+    pack = staging / ROUTER_PACK
+    write_pack(ROOT, snapshot_files(ROOT), pack, {"purpose": "e18-docker-source"})
+    _e18_courier(staging, pack, "x86_64")
+    return replace(
+        spec,
+        mounts=(
+            *spec.mounts,
+            Mount(target=E18_INPUT_MOUNT, source=str(staging), kind="bind", readonly=True),
+        ),
+    )
+
+
+def _e18_module() -> ModuleType:
+    # Both callers load these exact bytes from the official readonly/captured source first.
+    return sys.modules["_governed_e18_control"]
+
+
+def _e18_stale_prefix(expected_run: str) -> bool:
+    prefix = Path(E18_PREFIX)
+    if not prefix.exists() and not prefix.is_symlink():
+        return False
+    meta = prefix.lstat()
+    if (
+        not expected_run
+        or not stat.S_ISDIR(meta.st_mode)
+        or (meta.st_uid, meta.st_gid) != (0, 0)
+        or meta.st_mode & 0o022
+    ):
+        raise InfraError("E18 foreign or active input prefix refused")
+    owner = json.loads(_e18_module()._role_source_data(prefix / "owner.json"))  # noqa: SLF001 -- Existing protected Root resource reader.
+    if owner != {"format": "si5-e18-inputs.v1", "run": expected_run}:
+        raise InfraError("E18 prefix does not belong to the retired run")
+    # Caller holds RouterLock after its original real process-group retirement proof.
+    return _remove_entry(prefix)
+
+
+_E18_INPUT_BOOTSTRAP: Final = r"""
+import hashlib, importlib.util, io, os, re, stat, sys, tarfile
+from pathlib import Path
+run, expected, operation = sys.argv[1:]
+if (
+    re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None
+    or re.fullmatch(r"[0-9a-f]{64}", expected) is None
+    or operation not in {"start", "clean"}
+):
+    raise SystemExit("E18_FIXED_INPUT_REFUSED")
+path = Path('/run') / ('si5-e18-input-' + run + '.tar.gz')
+fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+try:
+    before = os.fstat(fd)
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or (before.st_uid, before.st_gid) != (0,0)
+        or before.st_nlink != 1
+        or before.st_mode & 0o022
+        or not 0 < before.st_size <= 512*1024*1024
+    ):
+        raise SystemExit("E18_ROOT_INPUT_REFUSED")
+    os.fchmod(fd,0o600)
+    with os.fdopen(os.dup(fd),'rb') as stream:
+        raw = stream.read(before.st_size+1)
+    current = os.fstat(fd)
+    named = path.lstat()
+    if (
+        len(raw) != before.st_size
+        or (
+            before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns
+        ) != (
+            current.st_dev,current.st_ino,current.st_size,current.st_mtime_ns
+        )
+        or (current.st_dev,current.st_ino) != (named.st_dev,named.st_ino)
+        or hashlib.sha256(raw).hexdigest() != expected
+    ):
+        raise SystemExit("E18_CAPTURE_CHANGED")
+    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as archive:
+        member = archive.getmember('source/scripts/linux_si9_root_control.py')
+        if not member.isfile() or member.size > 32*1024*1024:
+            raise SystemExit("E18_HELPER_REFUSED")
+        with archive.extractfile(member) as stream:
+            helper = stream.read(member.size+1)
+    def load(name,data,file):
+        import types
+        module=types.ModuleType(name)
+        module.__file__=file
+        sys.modules[name]=module
+        exec(compile(data,file,'exec'),module.__dict__)
+        return module
+    root='/run/si5-e18-tool-fixture/inputs/code/'
+    control=load('_governed_e18_control',helper,root+'scripts/linux_si9_root_control.py')
+    source,wheels,job=control.e18_courier(raw)
+    gate=load('_governed_e18_gate',source['scripts/linux_gate.py'],root+'scripts/linux_gate.py')
+    if operation == 'start':
+        code=gate.router_inner_main(run,e18_inputs=(source,wheels,job))
+    else:
+        code=gate.router_clean_main(run,e18=True)
+        if code == 0:
+            now=path.lstat()
+            if (now.st_dev,now.st_ino) != (before.st_dev,before.st_ino):
+                raise SystemExit("E18_INPUT_RETIREMENT_REFUSED")
+            path.unlink()
+    raise SystemExit(code)
+finally:
+    os.close(fd)
+"""
+
+
+def _e18_command(run: str, digest: str, operation: str, mode: str = "pytest") -> str:
+    validate_run(run)
+    if re.fullmatch(r"[0-9a-f]{64}", digest) is None or operation not in {"start", "clean"}:
+        raise UsageError("E18 fixed input binding refused")
+    argv = [ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_INPUT_BOOTSTRAP, run, digest, operation]
+    if operation == "start":
+        if mode not in ROUTER_BUDGETS:
+            raise UsageError("E18 unknown existing router mode")
+        argv = [
+            "timeout",
+            "-k",
+            str(ROUTER_KILL_GRACE_S),
+            str(ROUTER_BUDGETS[mode]),
+            *ROUTER_IONICE,
+            "nice",
+            "-n",
+            str(ROUTER_NICE),
+            *argv,
+        ]
+    return "exec " + shlex.join(argv)
+
+
+def _loaded_job(
+    document: object, path: Path = Path("<captured E18 job>")
+) -> tuple[RouterJob, int, str]:
+    if not isinstance(document, dict) or document.get("schema") != ROUTER_JOB_SCHEMA:
+        raise UsageError(f"{path} is not a {ROUTER_JOB_SCHEMA} document")
+    args, files = document.get("args"), document.get("files")
+    if not isinstance(args, list) or type(files) is not int or files < 1:
+        raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
+    root_control = document.get("root_control", "")
+    if not isinstance(root_control, str):
+        raise UsageError("invalid Root control")
+    target = validate_target(document.get("target", ROUTER_DEFAULT_TARGET))
+    job = RouterJob(
+        str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
+    )
+    return job, files, validate_venv_key(str(document.get("venv")))
 
 
 if __name__ == "__main__":

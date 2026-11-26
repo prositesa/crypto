@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from contextlib import suppress
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from trader.execution import protection as protection_module
+from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
@@ -22,11 +26,83 @@ from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader.execution.guard import GuardJob, GuardResult
     from trader.store.repos.paper_protection import PaperProtectionOrigin
 
 initial_inputs = delivery.initial_inputs
 crossing_peer = delivery.crossing_peer
 __all__ = ["crossing_peer", "initial_inputs"]
+
+
+def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
+    """Same finite failure projection as the existing observer; no error values or messages."""
+    current = error.__traceback__
+    try:
+        frames: list[dict[str, object]] = []
+        for _ in range(30):
+            if current is None:
+                break
+            code = current.tb_frame.f_code
+            frames.append(
+                {
+                    "file": Path(code.co_filename).name,
+                    "line": current.tb_lineno,
+                    "function": code.co_name,
+                }
+            )
+            current = current.tb_next
+        rows.append(
+            {
+                "kind": "original_failed_call",
+                "phase": "guard.run",
+                "exception_type": type(error).__name__,
+                "frames": frames,
+            }
+        )
+    except BaseException:  # noqa: BLE001 -- Observer failure cannot replace the original Guard exception.
+        return
+    finally:
+        del current
+
+
+def _protection_failure_note(error: Exception, rows: list[dict[str, Any]]) -> None:
+    """Failure-only output from already captured fixture DATA, using existing observer fields."""
+    try:
+        failures = [row for row in rows if row["kind"] == "original_failed_call"][:1]
+        observed: list[dict[str, object]] = []
+        for row in rows[:12]:
+            if row["kind"] == "result":
+                observed.append(row)
+            elif row["kind"] == "plan":
+                observed.append({"kind": "plan", "result_type": type(row["result"]).__name__})
+            elif row["kind"] == "submit":
+                result = row.get("_result")
+                outcome = None if result is None else result.outcome
+                rule = None if outcome is None else outcome.rule
+                observed.append(
+                    {
+                        "kind": "submit",
+                        "purpose": row["purpose"].value,
+                        "venue_outcome_class": None
+                        if outcome is None
+                        else outcome.outcome_class.value,
+                        "venue_fixed_classification": rule
+                        if rule
+                        in (
+                            "write:indeterminate:paper:committed_reply_lost",
+                            "dispatch:unclassified_write_failure",
+                        )
+                        else "UNRECORDED",
+                    }
+                )
+        error.add_note(
+            "ORIGINAL_PROTECTION_CAUSE "
+            + json.dumps(
+                {"first_guard_failure": failures, "rows": observed, "row_cap": 12}, sort_keys=True
+            )
+        )
+    except BaseException:  # noqa: BLE001 -- Classification must preserve the original outward failure.
+        return
 
 
 @pytest.fixture
@@ -36,6 +112,25 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     plan = plan_protection
     submit = source_module.submit_protection
     payload = source_module.outcome_payload
+    guard = Guard._run
+
+    async def captured_guard(owner: Guard, job: GuardJob) -> GuardResult:
+        try:
+            result = await guard(owner, job)
+        except Exception as error:
+            _retain_guard_failure(rows, error)
+            raise
+        # Observer failure cannot replace the original Guard result.
+        with suppress(BaseException):
+            rows.append(
+                {
+                    "kind": "result",
+                    "job": job.kind.value,
+                    "status": None if result.status is None else result.status.value,
+                    "error_present": result.error is not None,
+                }
+            )
+        return result
 
     def captured_payload(records: Any, proof: Any, *, deadline_ns: int) -> str:
         # An actual retained FULL cannot authorize recording beyond that request's
@@ -74,6 +169,7 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     monkeypatch.setattr(protection_module, "plan_protection", captured_plan)
     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
     monkeypatch.setattr(source_module, "outcome_payload", captured_payload)
+    monkeypatch.setattr(Guard, "_run", captured_guard)
     return rows
 
 
@@ -148,8 +244,12 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
     protection_cause: list[dict[str, Any]],
 ) -> None:
     # Reuse the exact genuine ENTRY/peer crossing/FULL/debt assertions, with no fake state.
-    delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
-        initial_inputs, monkeypatch, crossing_peer
-    )
+    try:
+        delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
+            initial_inputs, monkeypatch, crossing_peer
+        )
+    except Exception as error:
+        _protection_failure_note(error, protection_cause)
+        raise
     _assert_normal_cover(protection_cause)
     _assert_durable_reducing_bindings(protection_cause)

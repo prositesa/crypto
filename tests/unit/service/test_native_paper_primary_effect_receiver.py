@@ -54,17 +54,27 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as loopback_peer
 from tests.unit.service import test_native_paper_fresh_bootstrap as bootstrap_cases
+from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_primary_observed as primary_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
+from tests.unit.store.test_native_configuration import _seed_data
 from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
-from trader.config.keys import DATA_CLEAR_HOLD_S
+from trader.admin.ctl.market_real_wiring import production_market_config
+from trader.config.keys import (
+    DATA_CLEAR_HOLD_S,
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+)
+from trader.config.rows import ConfigRow as OriginalConfigRow
+from trader.config.settings import build_settings
 from trader.execution.engine import ExecStatus
 from trader.risk import engine as risk_engine
 from trader.risk import memory_store as clock_owner
@@ -82,6 +92,7 @@ from trader.risk.native_paper import (
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.repos import risk as risk_repo
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader.store.repos.configuration import NativeConfigurationRepository
 from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_ACTION,
@@ -121,6 +132,7 @@ if TYPE_CHECKING:
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+    from trader.store.writer_thread import WriterThread
     from trader_domain.risk_ports import GateAnswer
 
 initial_inputs = system_cases.initial_inputs
@@ -2233,11 +2245,55 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+def _functional_volatile_inputs(
+    initial_inputs: InitialInputs, metadata_change: str
+) -> InitialInputs:
+    """Audit this clock-recovery fixture's nonzero functional hold before its Hub exists."""
+    if metadata_change != "invalidate":
+        return system_cases._functional_system_source_error_inputs(initial_inputs)
+    rig, streams, settings, store = initial_inputs
+    captured = NativeConfigurationRepository(store.core_writer).capture()
+    assert captured is not None
+    originals = tuple(
+        OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
+    )
+    values = (
+        (EXEC_GATE_READ_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+        (EXEC_GATE_WRITE_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+        (DATA_CLEAR_HOLD_S, 1),
+    )
+    documents = tuple(
+        row(key, str(value), version=settings.version_of(key) + 1) for key, value in values
+    )
+    functional = build_settings(settings.bootstrap, (*originals, *documents))
+
+    def seed(_owner: WriterThread, writer: WriterConnection) -> None:
+        for document in documents:
+            _seed_data(writer, document, rig.clock)
+
+    store.startup_call(seed)
+    assert all(functional.get(key) == value for key, value in values)
+    return rig, streams, functional, store
+
+
+@contextmanager
+def _functional_volatile_market(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
+) -> Iterator[None]:
+    """Use the actual signed fixture settings in the original pre-Hub config factory."""
+    with monkeypatch.context() as patch:
+        if metadata_change == "invalidate":
+            configured = partial(production_market_config, initial_inputs[2])
+            patch.setattr(initial_cases, "production_market_config", configured)
+        yield
+
+
 def _actual_manual_canary_refusal(
     moments: tuple[int, int],
     before: Mapping[str, int | None],
     current: Mapping[str, quality_data.ConnectionFacts],
     quality: tuple[quality_data.SymbolVerdict | None, quality_data.GlobalVerdict | None],
+    published_global: quality_data.GlobalVerdict | None,
 ) -> str:
     """Failure-only classification of the last original loop read; no live read/evaluation."""
     prefix = "the real manual peer delivered no new permitting connection canaries"
@@ -2266,6 +2322,9 @@ def _actual_manual_canary_refusal(
             "global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
             if overall is None
             else _actual_manual_global_quality(overall),
+            "published_global": "UNKNOWN_ORIGINAL_PASS_UNREACHED"
+            if published_global is None
+            else _actual_manual_global_quality(published_global),
         }
         return prefix + ": " + json.dumps(detail, sort_keys=True)
     except Exception:  # noqa: BLE001 -- Failure diagnostics cannot replace the original deadline refusal.
@@ -2287,22 +2346,25 @@ async def _live_actual_manual_canaries(
     current = links
     symbol = None
     overall = None
+    published_global = None
     try:
         while True:
             now = case.paper.owner.clock.monotonic_ns()
             assert now < deadline, _actual_manual_canary_refusal(
-                (now, deadline), before, current, (symbol, overall)
+                (now, deadline), before, current, (symbol, overall), published_global
             )
             current = hub._publisher._links.link_facts()
             symbol = None
             overall = None
+            published_global = None
             arrived = all(
                 (received := current[name].last_frame_mono_ns) is not None
                 and (previous is None or received > previous)
                 for name, previous in before.items()
             )
             if arrived:
-                hub._publisher.run_pass()
+                published = hub._publisher.run_pass()
+                published_global = published.global_verdict
                 symbol = hub.view.verdict(original.intent.symbol)
                 if symbol.gate_open:
                     overall = hub.view.global_verdict()
@@ -2353,10 +2415,12 @@ async def _first_decision_return(
         result = _actual_no_effect_stale_return(case, work, returns[0])
         assert await physical_census(case) == census
         source = cast("BinanceMarketSource", case.owner.market_source()._owner)
+        hub = source._hub_required()
+        assert hub._policy.clear_hold_s == 1
         remaining = deadline - case.paper.owner.clock.monotonic_ns()
         assert remaining > 0, "functional clock recovery budget expired before its round"
         async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
-            recovered = await source._hub_required()._clock_sync.measure_now()
+            recovered = await hub._clock_sync.measure_now()
         assert recovered.estimate.usable_for_signing
         first.set()
         # Clock recovery retains Phase3's real clear hold; this one wait shares
@@ -2397,11 +2461,14 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
     clock check from ``commit_admission`` and invalidate turns RED (FULL first).
     """
 
-    initial_inputs = system_cases._functional_system_source_error_inputs(initial_inputs)
+    initial_inputs = _functional_volatile_inputs(initial_inputs, metadata_change)
 
     async def scenario() -> None:
         errors: list[BaseException] = []
-        with _preserve_stale_control_error(errors):
+        with (
+            _functional_volatile_market(initial_inputs, monkeypatch, metadata_change),
+            _preserve_stale_control_error(errors),
+        ):
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
                 system_cases._actual_setting_chain(

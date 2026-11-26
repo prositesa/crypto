@@ -3004,3 +3004,10 @@ functional I/O. Count prep/retry/specific event wait against ONE deadline; never
 renew subject5s/SYSTEM6s or bypass quality. TTL60 and intent times remain unchanged.
 Release actual Stale Writer before hold waiting. Static2 GREEN is source-only;
 Root must prove the original cases and overall phase acceptance.
+
+
+### P5 functional quality hold and contextual H3 dependencies (2026-11-26)
+
+Actual24c native2 FAILED2/CLEAN26dba: real clock recovery made every symbol input FRESH, but the global gate stayed closed. Publisher aggregates held provisional symbol inputs into another held global breadth input; RECONNECTS is another possible global refusal, so no unique runtime cause is invented. This test concerns invalidation admission, not the production30s hysteresis. Audit allowed Settings1 before Hub creation and pass those actual Settings into the original config factory; do not merely change a signed row the fixture never consumes or extend intentTTL/production deadlines. Retain the already produced pass global and the original plain Guard exception, so future failure records its actual cause without a new profiler. All original Stale/FULL/census assertions remain.
+
+The released H3 patch assumed newer P6 DATA/precondition context and failed git apply --check before any tracked edit. Read the actual callers, reuse the explicitly released unchanged DATA helper and finished pure receipt validator, and adapt the bounded controls to existing P5 tests. Preserve DATA restoration, actual UID/capability/prefix guards and the original single cleanup2; importing whole unrelated frameworks or dropping missing safety is not a repair. Actual final constant is NAMESPACE_ID_FIELDS=2, read from its source. Original patch/inverse/static and failed application evidence remain in current-context-24c; native cure and whole acceptance still require their actual receipts.

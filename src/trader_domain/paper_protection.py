@@ -7,7 +7,7 @@ Its caller must join these bytes to the original committed PRIMARY obligation.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import TypeAdapter
 
@@ -32,7 +32,41 @@ from trader_domain.venue_models import (
 )
 from trader_domain.venue_write_binding import WriteOperation
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 _PUBLICATION_HEX_LENGTH = 64
+
+
+@dataclass(frozen=True, slots=True)
+class PrimaryPlanFields:
+    """Strictly decoded immutable PRIMARY plan DATA, never current origin authority."""
+
+    approval: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    request: OrderRequest
+
+
+@dataclass(slots=True)
+class _LastPlanFields:
+    text: str | None = None
+    value: PrimaryPlanFields | None = None
+
+
+def primary_plan_fields(text: str, build: Callable[[], PrimaryPlanFields]) -> PrimaryPlanFields:
+    """Reuse only the last exact plan's immutable fields inside this owned job.
+
+    One constant-key slot replaces its previous value, including during full
+    recovery; it never retains every historical plan. Outside the existing
+    financial job scope each call builds afresh. A failed build installs nothing.
+    """
+    last = once_by_bytes("paper_protection.primary_plan_fields_last", "", _LastPlanFields)
+    if last.text == text and last.value is not None:
+        return last.value
+    value = build()
+    last.text, last.value = text, value
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,13 +142,26 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         or plan["format"] != "trader.native-plan-origin.v1"
     ):
         raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    approval = TypeAdapter(ApprovedOrderIntent).validate_json(plan["approval_json"], strict=True)
-    spec = TypeAdapter(InstrumentRiskSpec).validate_json(plan["spec_json"], strict=True)
-    facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
-    entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+
+    def build_plan() -> PrimaryPlanFields:
+        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+            plan["approval_json"], strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(plan["spec_json"], strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
+        entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
+        approval.verify()
+        return PrimaryPlanFields(approval, spec, facts, entry)
+
+    decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
+    approval, spec, facts, entry = (
+        decoded_plan.approval,
+        decoded_plan.spec,
+        decoded_plan.facts,
+        decoded_plan.request,
+    )
     primary = DispatchRecord.from_body(_document(plan["record_json"]))
     record = DispatchRecord.from_body(_document(data["record_json"]))
-    approval.verify()
     trade = TypeAdapter(TradeRecord).validate_json(canonical_bytes(cover["trade"]), strict=True)
     binding = cover["binding"]
     if type(binding) is not dict or entry.envelope is None:

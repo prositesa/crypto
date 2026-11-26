@@ -15,8 +15,11 @@ from tests.unit.service import test_native_paper_primary_effect_receiver as diag
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
+from trader.store.repos import paper_protection as protection_journal
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
+from trader_domain import financial_job_scope as financial_scope
+from trader_domain import paper_protection as plan_codec
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
@@ -26,6 +29,8 @@ from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.guard import GuardJob, GuardResult
     from trader.store.repos.paper_protection import PaperProtectionOrigin
@@ -244,6 +249,33 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
     crossing_peer: delivery._CrossingPeer,
     protection_cause: list[dict[str, Any]],
 ) -> None:
+    # Count only the actual plan-field uses/builds in the original Writer jobs.
+    original_fields = plan_codec.primary_plan_fields
+    jobs: list[tuple[object, str, list[int]]] = []
+
+    def counted_fields(
+        text: str, build: Callable[[], plan_codec.PrimaryPlanFields]
+    ) -> plan_codec.PrimaryPlanFields:
+        frame = financial_scope._JOB.get()
+        if frame is None:
+            return original_fields(text, build)
+        counts = next(
+            (counts for owner, raw, counts in jobs if owner is frame and raw == text), None
+        )
+        if counts is None:
+            counts = [0, 0]
+            jobs.append((frame, text, counts))
+        counts[0] += 1
+        current = counts
+
+        def counted_build() -> plan_codec.PrimaryPlanFields:
+            current[1] += 1
+            return build()
+
+        return original_fields(text, counted_build)
+
+    monkeypatch.setattr(plan_codec, "primary_plan_fields", counted_fields)
+    monkeypatch.setattr(protection_journal, "primary_plan_fields", counted_fields)
     # Reuse the exact genuine ENTRY/peer crossing/FULL/debt assertions, with no fake state.
     initial_inputs = diagnostics._functional_volatile_inputs(initial_inputs, "protection")
     try:
@@ -256,3 +288,8 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
         raise
     _assert_normal_cover(protection_cause)
     _assert_durable_reducing_bindings(protection_cause)
+    summary = tuple((uses, builds) for _owner, _raw, (uses, builds) in jobs)
+    assert any(uses >= 3 and builds == 1 for uses, builds in summary), summary
+    # Distinct original jobs must construct afresh; no extra operation is issued.
+    assert all(builds >= 1 for _uses, builds in summary), summary
+    assert len({id(owner) for owner, _raw, _counts in jobs}) >= 2, summary

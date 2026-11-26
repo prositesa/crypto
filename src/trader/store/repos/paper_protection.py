@@ -57,7 +57,11 @@ from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
-from trader_domain.paper_protection import protection_journal_data
+from trader_domain.paper_protection import (
+    PrimaryPlanFields,
+    primary_plan_fields,
+    protection_journal_data,
+)
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -472,11 +476,19 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
     document = loads_strict(plan.encode("ascii"))
     if type(document) is not dict:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    approval = _APPROVED_ORDER_INTENT_ADAPTER.validate_json(document["approval_json"], strict=True)
-    spec = _INSTRUMENT_RISK_SPEC_ADAPTER.validate_json(document["spec_json"], strict=True)
-    facts = _PLAN_FACTS_ADAPTER.validate_json(document["facts_json"], strict=True)
-    request = _ORDER_REQUEST_ADAPTER.validate_json(document["request_json"], strict=True)
-    approval.verify()
+
+    def build_plan() -> PrimaryPlanFields:
+        approval = _APPROVED_ORDER_INTENT_ADAPTER.validate_json(
+            document["approval_json"], strict=True
+        )
+        spec = _INSTRUMENT_RISK_SPEC_ADAPTER.validate_json(document["spec_json"], strict=True)
+        facts = _PLAN_FACTS_ADAPTER.validate_json(document["facts_json"], strict=True)
+        request = _ORDER_REQUEST_ADAPTER.validate_json(document["request_json"], strict=True)
+        approval.verify()
+        return PrimaryPlanFields(approval, spec, facts, request)
+
+    fields = primary_plan_fields(plan, build_plan)
+    approval, spec, facts, request = fields.approval, fields.spec, fields.facts, fields.request
     original_intents = tuple(
         item.spec.original
         for item in read_items(writer, journal._risk_graph.ledger().items)

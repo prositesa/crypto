@@ -1,0 +1,186 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -482,7 +482,6 @@
+     backend: NativePaperBackend
+     before: object
+     machine_before: NativePaperMachineSnapshot
+-    transition_sha256: str
+ 
+ 
+ @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+@@ -3948,10 +3947,6 @@
+                     backend,
+                     previous,
+                     previous_machine,
+-                    # The financial payload already encoded this exact Saved.transition
+-                    # in this Writer job. Carry its cached canonical digest to the
+-                    # outcome observer instead of revalidating the FULL on the loop.
+-                    sha256(encode_transition(saved.transition)).hexdigest(),
+                 )
+                 _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = (economic, full)
+             if self._trust is not None:
+--- a/src/trader/sys/service/paper_protection_source.py
++++ b/src/trader/sys/service/paper_protection_source.py
+@@ -1130,14 +1130,18 @@
+     saved = receipt.full.saved
+     if saved.transition.operation_id != operation.binding.venue._dispatch_id(operation.record.key):
+         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_SAVED_DISPATCH_CHANGED")
++    from hashlib import sha256  # noqa: PLC0415
++
+     from pydantic import TypeAdapter  # noqa: PLC0415 -- Typed original result DATA only.
++
++    from trader_domain.paper_ports import encode_transition  # noqa: PLC0415
+ 
+     payload = canonical_bytes(
+         {
+             "format": "trader.native-paper-protection-outcome.v1",
+             "transition_event_id": saved.event_id,
+             "transition_audit_sequence": saved.audit_sequence,
+-            "transition_sha256": receipt.full.transition_sha256,
++            "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+             "publication_id": receipt.publication.event_id,
+             "reply_kind": saved.transition.reply_kind,
+             "reply_json": saved.transition.reply_json,
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -1173,8 +1173,7 @@
+     returned_work, result = pair
+     assert returned_work is work
+     assert type(result) is PaperDecisionCalculation
+-    result_kind = type(result.result)
+-    assert result_kind is Stale
++    assert type(result.result) is Stale
+     assert result.before is before
+     assert result.after is None
+     assert result.step is None
+@@ -2392,42 +2391,11 @@
+     return await physical_census(actual.original.active.case)
+ 
+ 
+-def _assert_original_positive_decision(
+-    case: InitialCase, work: NativePaperWork, subject: asyncio.Task[object]
+-) -> None:
+-    assert case.owner._works[work] is work._capture
+-    assert work._task is subject
++def _assert_original_positive_decision(work: NativePaperWork) -> None:
+     assert work._physical_commit is None
+     assert work._unit_json is not None
+     prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
+     assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
+-
+-
+-@asynccontextmanager
+-async def _hold_actual_clock_measurement(
+-    case: InitialCase, metadata_change: str, *, deadline: int
+-) -> AsyncIterator[Callable[[], None]]:
+-    """Order genuine invalidation before Stale, then allow the original real recovery."""
+-    if metadata_change != "invalidate":
+-        yield lambda: None
+-        return
+-    measurement = case.clock._service._original._measurement
+-    remaining = deadline - case.paper.owner.clock.monotonic_ns()
+-    assert remaining > 0, "functional invalidation budget expired before its measurement hold"
+-    async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+-        await measurement.acquire()
+-    held = True
+-
+-    def release() -> None:
+-        nonlocal held
+-        if held:
+-            held = False
+-            measurement.release()
+-
+-    try:
+-        yield release
+-    finally:
+-        release()
+ 
+ 
+ async def _first_decision_return(
+@@ -2438,7 +2406,6 @@
+     gates: tuple[threading.Event, asyncio.Event],
+     *,
+     deadline: int,
+-    release_clock: Callable[[], None],
+ ) -> None:
+     """The first Work's actual return: Stale only for an unusable clock, else its FULL, then a
+     clock publication after that FULL (design (j)); releases the first-return gate."""
+@@ -2447,7 +2414,6 @@
+     if metadata_change == "invalidate":
+         result = _actual_no_effect_stale_return(case, work, returns[0])
+         assert await physical_census(case) == census
+-        release_clock()
+         source = cast("BinanceMarketSource", case.owner.market_source()._owner)
+         hub = source._hub_required()
+         assert hub._policy.clear_hold_s == 1
+@@ -2552,40 +2518,36 @@
+                             try:
+                                 await read_cases._stage(case, entered, subject)
+                                 (work,) = selected
+-                                _assert_original_positive_decision(case, work, subject)
+-                                async with _hold_actual_clock_measurement(
+-                                    case, metadata_change, deadline=deadline
+-                                ) as release_clock:
+-                                    await _advance_genuine_stale_metadata(
+-                                        actual, case, work, metadata_change
+-                                    )
+-                                    _actual_financial_content_controls(work, monkeypatch)
+-                                    start.set()
+-                                    await read_cases._stage(case, first_returned, subject)
+-                                    await _first_decision_return(
+-                                        case,
+-                                        (work, subject, census),
+-                                        returns,
+-                                        metadata_change,
+-                                        (first, full_returned),
+-                                        deadline=deadline,
+-                                        release_clock=release_clock,
+-                                    )
+-                                    full.set()
+-                                    intake = await subject
+-                                    assert intake.answer is not None
+-                                    assert intake.answer.approval is not None, intake.answer.verdict
+-                                    intake.answer.approval.verify()
+-                                    assert len(returns) == (
+-                                        2 if metadata_change == "invalidate" else 1
+-                                    )
+-                                    assert not case.owner._closed
+-                                    assert case.runtime.repository is case.owner
+-                                    assert not case.owner._works
+-                                    assert not case.runtime._job.uncollected
+-                                    assert await case.paper.owner.run(
+-                                        lambda writer: not writer.transaction_active
+-                                    )
++                                assert case.owner._works[work] is work._capture
++                                assert work._task is subject
++                                _assert_original_positive_decision(work)
++                                await _advance_genuine_stale_metadata(
++                                    actual, case, work, metadata_change
++                                )
++                                _actual_financial_content_controls(work, monkeypatch)
++                                start.set()
++                                await read_cases._stage(case, first_returned, subject)
++                                await _first_decision_return(
++                                    case,
++                                    (work, subject, census),
++                                    returns,
++                                    metadata_change,
++                                    (first, full_returned),
++                                    deadline=deadline,
++                                )
++                                full.set()
++                                intake = await subject
++                                assert intake.answer is not None
++                                assert intake.answer.approval is not None, intake.answer.verdict
++                                intake.answer.approval.verify()
++                                assert len(returns) == (2 if metadata_change == "invalidate" else 1)
++                                assert not case.owner._closed
++                                assert case.runtime.repository is case.owner
++                                assert not case.owner._works
++                                assert not case.runtime._job.uncollected
++                                assert await case.paper.owner.run(
++                                    lambda writer: not writer.transaction_active
++                                )
+                             except BaseException as error:
+                                 errors.append(error)
+                                 raise

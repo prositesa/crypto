@@ -1,0 +1,71 @@
+{
+  "decision": "P5-INVALIDATION-HOLD-REAL-MEASUREMENT-20261126",
+  "root_head_reported": "21ad430c48cf4882e6921789bf00153fe7355443",
+  "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "cache_only": true,
+  "runtime_executed": false,
+  "tracked_source_unchanged": true,
+  "before_sha256": "bd1809949dd764540b28a0595a6ee094c5b11fe7f269895ca737f17a2163a1d7",
+  "after_sha256": "10d4905dace6feee9db7d09d803a36377a239c503c10cebf5e60bbdd2d3421fa",
+  "patch_sha256": "a3652995f320f225f35206b10d110b0265a8511430dbb5efc6178ce970840f45",
+  "inverse_sha256": "27cc5ae1e630a66f6f8ca111c97b0fc118baf5e7a21f84b3a4a3f53c1a70124d",
+  "changed_definitions": [
+    "_actual_no_effect_stale_return",
+    "_assert_original_positive_decision",
+    "_first_decision_return",
+    "test_genuine_volatile_publication_before_full_is_judged_by_content"
+  ],
+  "added_definitions": [
+    "_hold_actual_clock_measurement"
+  ],
+  "removed_definitions": [],
+  "measured_case": "H3-functional-fixture-20261126/actual/case-2-complete.txt: original positive prepared Work + actual invalidation assertions pass; first physical result is Committed, not Stale. Quality wait failures are gone. No native cure claimed.",
+  "ordering_basis": [
+    "_genuine_decision_stale_gates holds Writer at _publish_native_decision PY_START, before check_executable, physical replay/capture/calculation and the FULL commit clock read.",
+    "ClockSync._measure_if_due runs a real full round whenever its actual estimate is unusable; original background clock SessionJob continues during this long Writer preparation.",
+    "commit_admission rejects executable answer when commit_moment is None/unusable; successful Committed after proven invalidation establishes recovery before that later read, not invalidation refusal failure.",
+    "BinanceMarketWiring.paper_runtime gives Hub the SAME bundle.service; NativePaperClockBundle._service wraps _RetainedClockService. All real refresh_once/refresh_round/calibrate_adapter acquire its original _measurement mutex; invalidate deliberately does not acquire it.",
+    "commit_moment -> _owned_reading synchronously projects current captured Root and host bracket; neither it nor check_executable acquires the async measurement mutex. physical_census runs only original paper Writer fingerprint, not time recovery."
+  ],
+  "fix": [
+    "Before actual invalidate, acquire same original _measurement under only remaining predeclared functional deadline; hold through original first no-effect Stale and original unchanged physical census.",
+    "Release idempotently immediately after those original assertions, before existing real ClockSync.measure_now; unconditional finally releases on every failure/cancellation.",
+    "Preserve original first Work Task, returns/events, post-Stale actual calibration/LagMonitor, new FULL, ownership/retirement, caps/TTL/intent timestamps and all money checks.",
+    "Store result_kind = type(result.result); assert result_kind is Stale: exact original identity predicate, finite class-only failure explanation.",
+    "Move original owner-registration and subject-Task assertions unchanged into existing positive-decision helper; keep Ruff statement limit without dropping oracles."
+  ],
+  "assertions": {
+    "before": 262,
+    "after": 263,
+    "unchanged_or_moved": 261,
+    "equivalent_exact_type_assertion": 1,
+    "added_remaining_functional_budget_assertion": 1
+  },
+  "unchanged": {
+    "functional_hold_s": 1,
+    "functional_case_budget_s": 31,
+    "registry_default_hold_s": 30,
+    "intent_ttl_s": 60,
+    "risk5s_system6s": true,
+    "new_tests": 0,
+    "new_profilers": 0,
+    "extra_publisher_passes": 0,
+    "production_source_changes": 0
+  },
+  "checks": {
+    "before": {
+      "exit": 0,
+      "stderr": ""
+    },
+    "candidate": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "executed_inverse_exit": 0,
+  "inverse_bytes_equal": true,
+  "inverse_ast_equal": true,
+  "static_report": "static-r1/report.json",
+  "ast_ruff_strict_mypy_green": true,
+  "lesson": "A fixture invalidation at early Writer entry does not remain invalid until its later commit clock read when the real scheduled clock producer can recover. Order that producer with its own existing measurement mutex through the no-effect observation, then release before genuine recovery; do not weaken the Stale oracle or alter clock policy."
+}

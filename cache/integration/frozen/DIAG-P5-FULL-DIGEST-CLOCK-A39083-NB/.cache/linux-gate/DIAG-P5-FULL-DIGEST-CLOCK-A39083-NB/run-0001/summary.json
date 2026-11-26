@@ -1,0 +1,46 @@
+{
+ "label": "DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB",
+ "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ],
+  "selections": {
+   "B": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+   ]
+  },
+  "floors": {
+   "B": 1
+  }
+ },
+ "router": {
+  "host": "root@172.31.0.5",
+  "run": "/data/test-runs/DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB-20261126T061127Z",
+  "removed": true
+ },
+ "target": {
+  "name": "test3",
+  "hostname": "trader-test3",
+  "host": "root@172.31.0.5",
+  "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2733,
+  "directories": 206,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "no result came back from the router"
+ ]
+}

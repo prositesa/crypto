@@ -1,0 +1,1 @@
+A fixture invalidation at early Writer entry does not remain invalid until its later commit clock read when the real scheduled clock producer can recover. Order that producer with its own existing measurement mutex through the no-effect observation, then release before genuine recovery; do not weaken the Stale oracle or alter clock policy.

@@ -1,0 +1,24 @@
+{
+  "decision": "P5-REUSE-ACTUAL-FULL-DIGEST-AT-OUTCOME-20261126",
+  "source_only": true,
+  "paths": [
+    "src/trader/store/repos/paper.py"
+  ],
+  "before_sha256": "d6eccfed37120aa6cf56a10c51feb1386893f155bef8a4b7b5fa9a47441fceac",
+  "candidate_sha256": "45a9cc1f8f7db96c1942b52bd321d590183ebc6c617f7ab0fb7babfd34d17393",
+  "basis": [
+    "PaperSaved revalidates input, so exact Saved.transition rather than proposed identity is required.",
+    "_commit_pending calls financial.publish_pending(writer,saved,financial_cut).",
+    "PaperFinancialRepository._payload computes encode_transition(saved.transition).",
+    "apply_job has one original _publish_job_replay_scope across commit and FULL receipt construction.",
+    "encode_transition caches canonical bytes by identity inside this same Writer job only.",
+    "Actual physical receipt, strict durable readers, result/install ownership and stage/read/wire caps remain unchanged."
+  ],
+  "PPS_retain_outcome": {
+    "lease": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-critical-executor-01a20b61/v1/PPS-RETAIN-OUTCOME-BOUNDED-RETURN-TO-P5.json",
+    "lease_sha256": "f48833a36e2a64bbf62f8ebadfd69ef5e45bf5e18e9dd8edf18606b3ca8673a5",
+    "before_sha256": "0c32515de104ba8d21b9eb2954edfafb1a47df3f3df0e5186ccb292fbb3d28ed",
+    "changed_function": "retain_outcome only"
+  },
+  "actual_same_saved_encoder": "PaperFinancialRepository._payload(saved,cut) calls encode_transition(saved.transition) for financial payload transition_sha256 before its FULL exits; apply_job scope retains same-object canonical bytes through _NativeEconomicFull construction."
+}

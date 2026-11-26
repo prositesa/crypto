@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "92cffcc425f6b601b5ce5c3e19e185857a2c4217",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "C621_METADATA15_TERMINAL0_ARCHIVED_OWNED_CLEANUP_COMPLETE_ORIGINAL_GATE_READ57888_RUNNING",
+  "state": "STOPPED_AT_EXPLICIT_USER_REQUEST_TERMINAL_GATE_READ_INFRA_NAMESPACE_HELD",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "d13450912708bf717db7c271deeaf466a20f0134",
@@ -1258,14 +1258,29 @@
   "latest_actual_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\ACTUAL-SUCCESS-INSPECTION.json",
   "latest_actual_cleanup_sha256": "7563459e048bc0c1f14cbcbff3e4da354f8d503af52f0b797ec2a3ad7cca2472",
   "current_native": {
+    "state": "USER_REQUESTED_STOP_ALL_EXECUTOR_WORK",
     "label": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
-    "exec_session": 57888,
+    "host_exit": 1,
+    "receipt_exit": 3,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt_child_pid_terminal_not_active": 331616,
+    "exec_session_terminal": 57888,
+    "archive_sha256": "d1e345b039865def975cb2644952da4713669ebddd943f9ece8fab60092f8bdc",
+    "CRC_and_all_byte_verified_members": 16,
     "source": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
-    "case": "sbox-installed-gate-read",
-    "stage_at_publication": "LOCAL_PREPARATION_SUBJECT_NOT_YET_OBSERVED",
-    "current_metadata_record": "5949b776c961f625e22ed359d3b731579557a441871e4f3cd55ba72c3d21db7c",
-    "original_root_seconds": 180,
-    "phase_accepted": false
+    "namespace_run": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126--role-feb733e06ade28ec4b5165ba3649c5f0",
+    "namespace_birth": {
+      "dev": 19,
+      "ino": 23074849
+    },
+    "namespace_custody": "HELD_CLEANUP_UNCONFIRMED_NO_NEW_TARGET_QUERY",
+    "frozen_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
+    "original_error": "Gate requires the existing complete official cached App venv",
+    "failing_source_predicate": "scripts/linux_gate.py:9408 original cached App marker equality",
+    "actual_marker_missing_or_mismatch_cause": "UNKNOWN_NOT_YET_READ",
+    "App_UID1001_UID1010_KEY_MISSING_acceptance": false,
+    "new_remote_cleanup_or_read_after_user_stop": false,
+    "whole_phase_accepted": false
   },
   "current_required_A": {
     "head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
@@ -1405,7 +1420,7 @@
     "historical_TCP_state": "UNOBSERVED",
     "secondary": "TRADE_PORTAL_RETIREMENT_UNCONFIRMED"
   },
-  "next_step": "Finish original gate-read receipt/archive/owned cleanup; then original adv12 without metadata15/bootstrap18 replay. Gate-read AppUID1010/1001 and KEY_MISSING measured only; no CP4/slot/image/phase promotion.",
+  "next_step": "STOP. No target/native/read/cleanup/disposition until the user resumes. Retained c621 marker equality refusal needs original cached-App/ensure_venv diagnosis and own namespace custody after resume; no unchanged retry or old-case facts.",
   "full_phase_accepted": false,
   "deployed": false,
   "current_restart_candidate": {
@@ -1488,13 +1503,14 @@
     "native_or_phase_acceptance": false
   },
   "current_critical_next": {
-    "target_test": "EXCLUSIVELY_RESERVED_ORIGINAL_GATE_READ57888",
-    "operator": "/root/p6_closure_executor_current",
+    "state": "USER_STOPPED",
+    "target_test": "HELD_NAMESPACE_FEB733_NO_LIVE_EXECUTOR_JOB",
     "source": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
-    "next": "Finish original gate-read receipt/archive/owned cleanup; then original adv12 without metadata15/bootstrap18 replay. Gate-read AppUID1010/1001 and KEY_MISSING measured only; no CP4/slot/image/phase promotion.",
-    "qualification": "Source6 A1439 at b346; H3 product A947 oldA8 RED1438+2 with FD2PASS; final test-only e9f B1 GREEN173/PG0/A[] separately. c621 docs-only successor, no union qualification.",
+    "next": "STOP. No target/native/read/cleanup/disposition until the user resumes. Retained c621 marker equality refusal needs original cached-App/ensure_venv diagnosis and own namespace custody after resume; no unchanged retry or old-case facts.",
     "whole_phase": "OPEN",
-    "producer_dependency": "Protected NativePaper/PFS/receiver-observer existing HYG3 owner release remains pending; WIP4 bc01 not adopted, PPS2defs held by P5."
+    "protected_HYG3": "Existing NativePaper/PFS/read_queries and receiver-observer hunks await P5 bounded release; no protected edit/known-RED wholeB replay",
+    "PPS": "RootP5 retain_outcome bounded release f48833a3, Root6 PPS writes paused",
+    "shared_scripts": "Gate/SI9 temporary P5 contextual H3 exclusive lease until actual RETURN"
   },
   "current_native_942C": {
     "label": "DIAG-P6-CORE-PORTAL-942C-TEST-20261126",
@@ -1634,7 +1650,8 @@
     "whole_image_or_phase": false
   },
   "previous_front_snapshot": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-installed-role-context-01a20b61\\v1\\cohort-c621\\continuity-before-gate-read-start\\0-CURRENT.json",
-    "sha256": "65eb45e14b00fce909fa7845e3459bffc27966f687d73152a6414a1ed7077321"
-  }
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-installed-role-context-01a20b61\\v1\\cohort-c621\\continuity-before-user-stop-20261126\\0-CURRENT.json",
+    "sha256": "22a38d1752b60cdb26e1b2af5777fc1f9e53dc796dff30568521fb774182fdb9"
+  },
+  "user_stop_reason": "احفظ شغلك ووقف لاني طالع الدوام وباخذ اللابتوب"
 }

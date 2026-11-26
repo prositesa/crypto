@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-AUTOSTART-ORACLE-E6DA97-B",
+ "label": "QUAL-P5-AUTOSTART-ORACLE-E6DA97-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P5-AUTOSTART-ORACLE-E6DA97-B",
+  "--",
+  "tests/unit/scaffold/test_linux_gate.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T06:02:31Z",
+  "head": "e6da97ad49dcf38865742a4677df6b7927e06954",
+  "tree": "ff6a88dff4337b724167dfef147298ddd1ce7fc1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "739f0e653339889622487465bc6d7ff24f48fd0415f0533c8c4f53d18dd4444c"
+ },
+ "after": {
+  "utc": "2026-11-26T06:04:18Z",
+  "head": "e6da97ad49dcf38865742a4677df6b7927e06954",
+  "tree": "ff6a88dff4337b724167dfef147298ddd1ce7fc1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "739f0e653339889622487465bc6d7ff24f48fd0415f0533c8c4f53d18dd4444c"
+ },
+ "scope": {
+  "base": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P5-AUTOSTART-ORACLE-E6DA97-B: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 449764
+}

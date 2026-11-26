@@ -1,0 +1,65 @@
+{
+  "config": {
+    "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+    "context_reference": "e6da97ad49dcf38865742a4677df6b7927e06954",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "label": "DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB",
+    "target": "test3",
+    "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\full-digest-clock-order-20261126\\direct-adoption-review.json",
+    "review_sha256": "02af911224b6e44f5290132d5f35fe1a0c5b47a1f3ea6a5a4e850c16967321a3",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-FULL-DIGEST-CLOCK-A39083\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper.py",
+      "src/trader/sys/service/paper_protection_source.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+    ],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+    ]
+  },
+  "config_sha256": "95d47ddfea099d0303527b290117d366166e2eb754a35220276adc789b45ee14",
+  "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "label": "DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T06:10:30Z",
+    "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+    "tree": "bc81d00a8d887e8017ab4491f4a6db740b9ecd17",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "3c003be84b805271c7e1a5bae98361f394b4f1a593f176084730f0cc509ab1e8"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T06:10:25Z",
+    "head": "91e8fbec1c0fea360f80340d201b8284f567fa28",
+    "tree": "0558622d41b9ebf29bed2712a2bd08236429cfd6",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "d72a317f3bcc9c1dcda8c82a326f55150f7baca3ab37caec629c9abdc7315346"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FULL-DIGEST-CLOCK-A39083-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

@@ -1,0 +1,102 @@
+{
+  "args": [
+    "router-pytest",
+    "--target",
+    "test",
+    "--leg",
+    "A",
+    "--root-control",
+    "sbox-installed-gate-read",
+    "--label",
+    "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126"
+  ],
+  "build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "canonical_publication_sha256": "7cd72d6a76b6b4407519c8eb2716e7b314656ed85dfbb36c25a696cc72811f61",
+  "case": "sbox-installed-gate-read",
+  "created_frozen": true,
+  "current_A_archive_sha256": "1dc63b0cdecabe9a69765c27a306fffb27446a05d5269e8e0f88325a9dec2415",
+  "error": "Original installed-role receipt failed; retain exact raw evidence and owned freeze",
+  "error_type": "RuntimeError",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
+  "label": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
+  "load_after_at_read": {
+    "exit": 0,
+    "phase": "after",
+    "raw": "2.55 2.07 2.08 2/370 8114\nMemTotal:       16409944 kB\nMemFree:         1265768 kB\nMemAvailable:   13619060 kB\nBuffers:         1513540 kB\nCached:         10513456 kB\nSwapCached:            0 kB\nActive:         12760020 kB\nInactive:        1284796 kB\nActive(anon):    2019388 kB\nInactive(anon):      308 kB\nActive(file):   10740632 kB\nInactive(file):  1284488 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              3748 kB\nWriteback:             0 kB\nAnonPages:       1824576 kB\nMapped:            41124 kB\nShmem:              1680 kB\nKReclaimable:     641236 kB\nSlab:             955196 kB\nSReclaimable:     641236 kB\nSUnreclaim:       313960 kB\nKernelStack:        6112 kB\nPageTables:         6732 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2456696 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17972 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1122304 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-26T06:10:16.832748+00:00",
+    "read_started_utc": "2026-11-26T06:10:16.683296+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "load_before_at_read": {
+    "exit": 0,
+    "phase": "before",
+    "raw": "1.58 2.01 2.06 2/371 8062\nMemTotal:       16409944 kB\nMemFree:         1359660 kB\nMemAvailable:   13613604 kB\nBuffers:         1582140 kB\nCached:         10330348 kB\nSwapCached:            0 kB\nActive:         12849396 kB\nInactive:        1087784 kB\nActive(anon):    2026260 kB\nInactive(anon):      308 kB\nActive(file):   10823136 kB\nInactive(file):  1087476 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              1888 kB\nWriteback:            20 kB\nAnonPages:       1829076 kB\nMapped:            41128 kB\nShmem:              1680 kB\nKReclaimable:     656396 kB\nSlab:             970676 kB\nSReclaimable:     656396 kB\nSUnreclaim:       314280 kB\nKernelStack:        6160 kB\nPageTables:         6920 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2461928 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17908 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1124352 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-26T05:48:49.481678+00:00",
+    "read_started_utc": "2026-11-26T05:48:48.807396+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "maximum_native_invocations": 1,
+  "native_invocation_requested": true,
+  "new_build_jobs": 0,
+  "original_outer_seconds": 180,
+  "phase_accepted": false,
+  "receipt": {
+    "after": {
+      "detached": true,
+      "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+      "status_porcelain": [],
+      "tracked_files": 2897,
+      "tracked_index_sha256": "1b649bd3b6c33523962039cb3d3367e844d0ad283592bbf95af26942a7a36904",
+      "tree": "b5520b464234f3d9923086399b6fa79ed8fcf15a",
+      "utc": "2026-11-26T06:10:15Z"
+    },
+    "before": {
+      "detached": true,
+      "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+      "status_porcelain": [],
+      "tracked_files": 2897,
+      "tracked_index_sha256": "1b649bd3b6c33523962039cb3d3367e844d0ad283592bbf95af26942a7a36904",
+      "tree": "b5520b464234f3d9923086399b6fa79ed8fcf15a",
+      "utc": "2026-11-26T05:48:57Z"
+    },
+    "child_pid": 331616,
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--target",
+      "test",
+      "--leg",
+      "A",
+      "--root-control",
+      "sbox-installed-gate-read",
+      "--label",
+      "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126"
+    ],
+    "exit": 3,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "label": "DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
+    "result_lines": [],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-GATE-READ-C621-TEST-20261126",
+    "worktree_lock": "locked"
+  },
+  "receipt_return": 3,
+  "router_specific_reason": "Actual installed Root/aarch64/UID1010 roles, fixedFD3, filesystem and capability boundaries require the dedicated test; no emulation",
+  "scope": "ORIGINAL_NATIVE_COMPONENT_RECEIPT_NOT_PHASE_OR_PYTEST_QUALIFICATION",
+  "secondary_error_types": [],
+  "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+  "target": "test"
+}

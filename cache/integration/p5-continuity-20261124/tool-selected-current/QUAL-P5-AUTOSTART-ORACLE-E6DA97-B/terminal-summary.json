@@ -1,0 +1,40 @@
+{
+  "label": "QUAL-P5-AUTOSTART-ORACLE-E6DA97-B",
+  "head": "e6da97ad49dcf38865742a4677df6b7927e06954",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T06:02:41.516593+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 86564,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 88.4,
+      "tail": "{\"files\": 2734, \"directories\": 206, \"skipped\": 0}",
+      "files": 2734,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.1,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 5.3,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 131
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

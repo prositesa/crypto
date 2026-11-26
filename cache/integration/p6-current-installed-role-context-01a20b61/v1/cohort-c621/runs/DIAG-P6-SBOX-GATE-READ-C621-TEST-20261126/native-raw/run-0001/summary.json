@@ -1,0 +1,27 @@
+{
+ "verdict": "INFRA",
+ "qualification": "UNQUALIFIED",
+ "error_class": "InfraError",
+ "native_case": "sbox-installed-gate-read",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+ "target": {
+  "name": "test",
+  "hostname": "trader-test",
+  "host": "root@172.31.0.3",
+  "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+ },
+ "precondition_census_before_mkrun": {
+  "file": "precondition-census.json",
+  "sha256": "acd5e69077a2b588d9631cdc21c789d5720e43b14df6c240b4f2b4de406d6d8a",
+  "mode": "RECORD_ONLY",
+  "verdict": "ADMITTED",
+  "refusals": [],
+  "recorded_refusals": [
+   "MARKER:markers"
+  ]
+ },
+ "precondition_refusals": [],
+ "precondition_control_sha256": "10868ee604af4caec30565d1f7264ff0ddd56873700ac578b47e01e326959afb"
+}

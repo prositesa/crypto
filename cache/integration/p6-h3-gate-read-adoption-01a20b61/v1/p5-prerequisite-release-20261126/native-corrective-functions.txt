@@ -1,0 +1,109 @@
+# SOURCE scripts/linux_si9_root_control.py:1238-1249 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def _role_gate_data() -> ModuleType:
+    """Load the existing protected DATA-window implementation, never a second mechanism."""
+    path = Path(__file__).with_name("linux_trade_portal_data.py")
+    raw = _role_source_data(path)
+    name = "_governed_gate_read_data"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None:
+        raise ControlError("SBOX_GATE_DATA_LOADER_UNAVAILABLE")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    exec(compile(raw, str(path), "exec"), module.__dict__)  # noqa: S102 -- Same captured protected stdlib resource module used by CorePortal.
+    return module
+
+
+# SOURCE scripts/linux_si9_root_control.py:1283-1311 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def _role_gate_copy(root: _OwnedPrefix, selected: dict[str, bytes], timer: int) -> None:
+    """Copy the fixed selected cohort; own-FD mechanics do not establish a Root profile."""
+    for relative, data in sorted(selected.items()):
+        _role_active(timer)
+        parts = PurePosixPath(relative).parts
+        fd = os.dup(root.fd)
+        try:
+            for component in parts[:-1]:
+                with suppress(FileExistsError):
+                    os.mkdir(component, 0o755, dir_fd=fd)
+                following = os.open(
+                    component,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=fd,
+                )
+                previous, fd = fd, following
+                os.close(previous)  # Ownership of following is held before ambiguous close.
+                os.fchmod(fd, 0o755)  # Explicit readable cohort, independent of the Root umask.
+            _role_write(fd, parts[-1], data, 0o444, timer)
+        finally:
+            primary = sys.exception()
+            closing, fd = fd, -1
+            try:
+                os.close(closing)
+            except OSError as cleanup_error:
+                if primary is None:
+                    raise
+                primary.add_note("SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED")
+                raise primary from cleanup_error
+
+
+# SOURCE scripts/linux_si9_root_control.py:1252-1280 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: int) -> None:
+    """Readable Root-owned current source, no pip, venv creation or alternate package."""
+    root = prefixes.prefixes["/opt/sbox-bootstrap"]
+    selected = {
+        "core-source/" + name: data
+        for name, data in source.items()
+        if name.startswith("src/")
+        or name
+        in {
+            GATE_READ_HELPER,
+            "tests/unit/config/support.py",
+            "tests/__init__.py",
+            "tests/unit/__init__.py",
+            "tests/unit/service/__init__.py",
+            "tests/unit/config/__init__.py",
+        }
+    }
+    selected.update(
+        {
+            "package/" + name.removeprefix("src/"): data
+            for name, data in source.items()
+            if name.startswith("src/trader_safebox/")
+        }
+    )
+    _role_gate_copy(root, selected, timer)
+    os.fchmod(root.fd, 0o555)
+    info = os.fstat(root.fd)
+    root.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
+    root.check_root()
+
+
+# SOURCE scripts/linux_si9_root_control.py:1963-1990 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def _role_gate_window_retire(
+    window: Any,  # noqa: ANN401 -- Existing dynamically loaded DATA-window resource.
+    descriptors: tuple[int, ...],
+    timer: int,
+    *,
+    descendants_retired: bool,
+) -> BaseException | None:
+    """Attempt independent DATA restoration/FD retirement under the original cleanup timer."""
+    failure: BaseException | None = None
+    try:
+        _role_close(descriptors)
+    except (OSError, ControlError) as error:
+        failure = error
+    # Actual child retirement is required before restoring their DATA search path.
+    if descendants_retired and timer >= 0:
+        try:
+            window.restore(timer=timer)
+        except BaseException as error:  # noqa: BLE001 -- Keep restore debt while attempting independent FD retirement.
+            failure = failure or error
+    try:
+        window.close()
+    except BaseException as error:  # noqa: BLE001 -- Every DATA descriptor is independently attempted.
+        failure = failure or error
+    try:
+        _role_close((timer,))
+    except (OSError, ControlError) as error:
+        failure = failure or error
+    return failure
+

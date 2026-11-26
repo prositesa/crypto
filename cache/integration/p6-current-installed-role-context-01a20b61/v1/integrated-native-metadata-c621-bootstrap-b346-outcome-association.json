@@ -1,0 +1,167 @@
+{
+  "review_kind": "ONE integrated review: actual native component outcome metadata association only",
+  "created_utc": "2026-11-26T05:49:27.431674+00:00",
+  "status": "ACTUAL_COMPONENT_EVIDENCE_ASSOCIATED_FINDINGS0",
+  "findings": [],
+  "metadata_terminal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-installed-role-context-01a20b61\\v1\\cohort-c621\\runs\\DIAG-P6-SBOX-META-C621-TEST-20261126\\terminal.json",
+    "sha256": "5781bed9efb68c6e25daf22b05f993963b855dfd78186b3c6817a9de39f4bbc0"
+  },
+  "bootstrap_inspection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-installed-role-context-01a20b61\\v1\\cohort-b346\\ACTUAL-B346-INSTALLED-ROLE-INSPECTION.json",
+    "sha256": "e9bd668d7a5c4c448b91921d76f49c7316d89f54f292df138b5dfe09ae21a8ff"
+  },
+  "actual_archived_results": [
+    {
+      "label": "DIAG-P6-SBOX-META-C621-TEST-20261126",
+      "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+      "tree": "b5520b464234f3d9923086399b6fa79ed8fcf15a",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SBOX-META-C621-TEST-20261126.zip",
+      "archive_sha256": "004b85211ef58dddd09540ad57d0a732fd8d73a66814cb6724302d03c69590af",
+      "unique_members_all_crc": 18,
+      "archived_receipt_copies_byte_equal": true,
+      "receipt_exit": 0,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "root_control": {
+        "format": "linux-gate.root-control.sbox-installed-metadata.v1",
+        "case": "sbox-installed-metadata",
+        "root_uid": [
+          0,
+          0,
+          0
+        ],
+        "root_gid": [
+          0,
+          0,
+          0
+        ],
+        "root_pid": 8013,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+        "source_sha256": "9d0a8d402b54a69e47c974e396dd7290e67132be396fb1d48728a605db68e59d",
+        "source_files": 2897,
+        "package_files": 170,
+        "payload_files": 8,
+        "oracle_ast_sha256": "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+        "oracle_assertions": 15,
+        "oracle_wait_status": 0,
+        "source_before_after_held": true,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+          "/run/trader-sbox-channel",
+          "/run/trader-image-control",
+          "/run/sbox-local",
+          "/opt/sbox-bootstrap",
+          "/opt/bootstrap",
+          "/opt/wheels",
+          "/usr/local/lib/trader-vps"
+        ],
+        "runtime_fixture_precreated": true,
+        "product_runtime_creation_accepted": false,
+        "slot_or_initialization_accepted": false,
+        "final_arm_image_accepted": false
+      },
+      "namespace_removed": true,
+      "source_guard_held": true,
+      "source_guard_member_sha256": "459d9bc8b4dce8c612e74b2dcd907dd6b25e195ef2d9fda7ef4b6d8b2f5d5649",
+      "original_qualification": "INSTALLED_ARM_METADATA_COMPONENT_ONLY",
+      "pytest_leg_accepted": false,
+      "phase_accepted": false,
+      "owned_cleanup": {
+        "source": "terminal.json",
+        "verified_absent_frozen": true,
+        "producer_owned_frozen_removed": true
+      },
+      "precondition_comparison_record": {
+        "state": "UNQUALIFIED",
+        "reasons": [
+          "S2_RECORDED"
+        ]
+      }
+    },
+    {
+      "label": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126",
+      "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+      "tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126.zip",
+      "archive_sha256": "8d738b238d8e52ec8bd70b635170a70af3d31457f62e6d7c73e71177a47b93a0",
+      "unique_members_all_crc": 19,
+      "archived_receipt_copies_byte_equal": true,
+      "receipt_exit": 0,
+      "receipt_state": "TERMINAL",
+      "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "root_control": {
+        "format": "linux-gate.root-control.sbox-installed-role.v1",
+        "case": "sbox-installed-role",
+        "root_uid": [
+          0,
+          0,
+          0
+        ],
+        "root_gid": [
+          0,
+          0,
+          0
+        ],
+        "root_pid": 7927,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+        "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+        "source_files": 2896,
+        "package_files": 170,
+        "payload_files": 7,
+        "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+        "oracle_assertions": 18,
+        "oracle_wait_status": 0,
+        "source_before_after_held": true,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+          "/run/trader-image-control",
+          "/run/sbox-local",
+          "/opt/sbox-bootstrap",
+          "/opt/bootstrap",
+          "/opt/wheels",
+          "/usr/local/lib/trader-vps"
+        ],
+        "runtime_fixture_precreated": true,
+        "product_runtime_creation_accepted": false,
+        "slot_or_initialization_accepted": false,
+        "final_arm_image_accepted": false
+      },
+      "namespace_removed": true,
+      "source_guard_held": true,
+      "source_guard_member_sha256": "2629a0495166d1f15bd029ff212cd4ff1dcc3b9adf826cfb4455cdfe392d5dc7",
+      "original_qualification": "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY",
+      "pytest_leg_accepted": false,
+      "phase_accepted": false,
+      "owned_cleanup": {
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-current-installed-role-context-01a20b61\\v1\\cohort-b346\\ACTUAL-B346-INSTALLED-ROLE-INSPECTION.json",
+        "verified_absent_frozen": true,
+        "producer_owned_frozen_removed": true
+      },
+      "precondition_comparison_record": {
+        "state": "UNQUALIFIED",
+        "reasons": [
+          "S2_RECORDED"
+        ]
+      }
+    }
+  ],
+  "retained_h3_source_final_association": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-h3-gate-read-adoption-01a20b61/v1/integrated-h3-final-test-runtime-return-association-e9f4.json",
+    "sha256": "153fac63f1b383dedaa4a87cfaea97cbf64756fabc00c91e48daf29912a6c363"
+  },
+  "truthful_limits": [
+    "B346 bootstrap18 and C621 metadata15 are their respective actual ARM native COMPONENT passes, not H3 gate-read/App UID import proof.",
+    "B346 removed six prefixes; C621 metadata removed seven. Namespace removal and original owned frozen cleanup are separately observed.",
+    "Precreated runtime fixtures and false product_runtime_creation/slot_or_initialization/final_arm_image/phase flags are retained exactly.",
+    "Original13918 D134 installed-role failure remains FAILED and unmodified; later B346 success does not retag that historical run.",
+    "No pytest qualification union is manufactured: A947 A8 remains RED1438+2; E9F4 B1 GREEN173 remains its test-only scope. Operation field current_A_archive_sha256 referring to 1dc63 denotes that B1 artifact, not a new A8 GREEN.",
+    "Original precondition comparison UNQUALIFIED/S2_RECORDED is preserved as recorded, not normalized to qualifying acceptance.",
+    "Build2d850/bootstrap wheel26282/census255bd remain unchanged; no new build/installed final-image or whole-phase acceptance inferred.",
+    "No source body reread, validator/verifier replay, tests, native/target/network/sync/source edits or execution approval gate were performed by reviewer."
+  ]
+}

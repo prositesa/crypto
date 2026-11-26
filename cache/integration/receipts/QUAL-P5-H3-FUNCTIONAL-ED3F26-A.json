@@ -1,0 +1,60 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-H3-FUNCTIONAL-ED3F26-A",
+ "label": "QUAL-P5-H3-FUNCTIONAL-ED3F26-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P5-H3-FUNCTIONAL-ED3F26-A",
+  "--",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T05:50:56Z",
+  "head": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "tree": "5b9fd0d8884e95dc535d17fabbd86ced488b600f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "9fd858d7c92951b574e2dd311c05d50295ea423b11bbfbe6b9add85b72652e22"
+ },
+ "after": {
+  "utc": "2026-11-26T05:52:59Z",
+  "head": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "tree": "5b9fd0d8884e95dc535d17fabbd86ced488b600f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "9fd858d7c92951b574e2dd311c05d50295ea423b11bbfbe6b9add85b72652e22"
+ },
+ "scope": {
+  "base": "24c1ba5d51fea71349842114383f8ec024ea2d5c",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/safebox/gate/test_si5c_system.py",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_linux_gate_serial.py",
+   "tests/unit/scaffold/test_linux_si9_root_control.py",
+   "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P5-H3-FUNCTIONAL-ED3F26-A: pytest-A: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 454868
+}

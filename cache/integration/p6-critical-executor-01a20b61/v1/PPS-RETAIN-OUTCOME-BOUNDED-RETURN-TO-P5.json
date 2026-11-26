@@ -1,0 +1,26 @@
+{
+  "decision": "P6-PPS-RETAIN-OUTCOME-BOUNDED-RETURN-TO-P5-20261126",
+  "from_owner": "Root P6 / Codex01a20b61 / win-naji",
+  "to_owner": "Root P5 / Codex01a20925 / sole named financial writer",
+  "effect": "EXCLUSIVE_BOUNDED_SOURCE_WRITE_RELEASE_ONLY_NOT_ACCEPTANCE",
+  "source_head_observed": "e6da97ad49dcf38865742a4677df6b7927e06954",
+  "relative_path": "src/trader/sys/service/paper_protection_source.py",
+  "file_sha256_observed": "0c32515de104ba8d21b9eb2954edfafb1a47df3f3df0e5186ccb292fbb3d28ed",
+  "function": "retain_outcome",
+  "function_ast_sha256_before": "7964607a66900a53b708993bab82177fcb38f809c443ec412323dbdba3f1c503",
+  "allowed": "Contextual narrow handoff of the already computed canonical digest for the same actual durable Saved.transition through existing NativeEconomicFull, consumed by retain_outcome; no whole-file replacement.",
+  "preserve": [
+    "Actual durable origin, receipt, installed, operation, event and audit checks",
+    "Same actual Saved.transition binding and original validation at external boundary",
+    "Original actuation5s and SYSTEM6s plus all real freshness/ownership/lifetimes",
+    "Prior exclusive P5 stage_current and outcome_payload release 7ae2"
+  ],
+  "not_released": [
+    "Other PPS functions or Source5 files",
+    "Protected NativePaper/PFS/receiver HYG source ownership beyond existing releases",
+    "Root P6 carrier, shared scripts, canonical artifacts, native targets or release acceptance"
+  ],
+  "root_p6_write_state": "PPS writes remain paused while P5 holds the bounded functions; existing four Source5 paths retained",
+  "return": "Explicit completed hunk RETURN with actual source identity; no routine human ACK or formal Phase6 closure prerequisite",
+  "evidence": "P5 reported actual native ed3 first Guard frontier after accepted STOP; source-only handoff grants no runtime or timing credit."
+}

@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/safebox/gate/test_si5c_system.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_root_namespace_view.py
+................s....................................................... [ 11%]
+..................................................F..................... [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+........................................................................ [ 93%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+_ test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker _
+tests/unit/scaffold/test_linux_gate.py:1242: in test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker
+    assert users == {LATENCY_FILE}
+E   AssertionError: assert {'tests/support/autostart_boot_trial.py', 'tests/safebox/gate/test_si5c_system.py'} == {'tests/safebox/gate/test_si5c_system.py'}
+E     
+E     Extra items in the left set:
+E     'tests/support/autostart_boot_trial.py'
+E     
+E     Full diff:
+E       {
+E           'tests/safebox/gate/test_si5c_system.py',
+E     +     'tests/support/autostart_boot_trial.py',
+E       }
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+FAILED tests/unit/scaffold/test_linux_gate.py::test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker
+1 failed, 613 passed, 1 skipped in 23.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T05:51:06.798584+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 126056, "steps": {"snapshot": {"exit": 0, "seconds": 83.5, "tail": "{\"files\": 2734, \"directories\": 206, \"skipped\": 0}", "files": 2734, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 25.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 613, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate.py::test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker", "kind": "failed", "fingerprint": "047ff50f65a1554bc47cf9cdd7bb85b126e31d748fa5079cbd9768eb9f8911ec", "lines": ["E   AssertionError: assert {'tests/support/autostart_boot_trial.py', 'tests/safebox/gate/test_si5c_system.py'} == {'tests/safebox/gate/test_si5c_system.py'}", "E", "E     Extra items in the left set:", "E     'tests/support/autostart_boot_trial.py'", "E", "E     Full diff:", "E       {", "E           'tests/safebox/gate/test_si5c_system.py',", "E     +     'tests/support/autostart_boot_trial.py',", "E       }"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate.py::test_only_the_approved_tests_carry_the_router_only_mark_built_from_the_one_marker
+RED QUAL-P5-H3-FUNCTIONAL-ED3F26-A: pytest-A: 2 finding(s)

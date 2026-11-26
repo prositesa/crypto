@@ -1,0 +1,1620 @@
+{
+  "owner": "/root/p6_closure_executor_current",
+  "delegating_root": "Codex01a20b61/win-naji",
+  "ownership_main_commit": "fc90d87d8ebabc9ed5cb3910adf2c0a2853c83ac",
+  "coordination_checkout_exclusive_owner": "/root/p6_closure_executor_current",
+  "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
+  "coordination_published_main": "92cffcc425f6b601b5ce5c3e19e185857a2c4217",
+  "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
+  "state": "H3_CODE_E9F_ADOPTED_REPORT_DOCS_C621_CURRENT_CONTEXT32132_NEXT_ORIGINAL_METADATA",
+  "target": "test",
+  "target_host": "root@172.31.0.3",
+  "incident_source": "d13450912708bf717db7c271deeaf466a20f0134",
+  "incident_run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da",
+  "incident_staging": {
+    "dev": 19,
+    "ino": 23074765
+  },
+  "current_source": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+  "current_docs_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+  "tool_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
+  "tool_source_candidate": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+  "tool_source_candidate_status": "ACTUAL5327_C0_689D_CHANGED_LINUX3_GREEN050A_EXPLICIT_RETURN1BB_NON_DOCS_EXACT_TOOL_FROZEN_CLEAN",
+  "tool_source_return": "1bb15f86eb19c27cab0f807c689b3728703c0e4c",
+  "tool_source_review_closed": "689d9d324e33772e875b393f6f70b2734ceae1a401df41912f99841d2f9640da ACTUAL_SOURCE_CLOSED0_IN_STATED_SCOPE",
+  "tool_source_exclusive_custody": "RootP6; RootP7 writer explicitly stopped and returned both paths",
+  "tool_source_review_open": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p7-claude-provider/continuation-20261124/p7-test2-6404-public-read-20261125/source2-static/final/independent-source-review-eb3a.json",
+    "sha256": "cca7a100c60eaf79eb53146af9d261966d639a1d70b3ff95bb4f2115b1ee247f",
+    "finding": "P2 finite remote target admission required BEFORE additional observer exec; old target_command is print-only",
+    "complete_batch": true,
+    "finding_published_main": "3aec3f4c36ae0c376fd43af49eccd7a6a1b0dfb6"
+  },
+  "metadata_tool_acceptance_boundary": "Parent confirms bounded real Linux DIAG plus SAME exact tool/source and consumer workflow review suffice for this specific custody use; full product QUAL scope B14/A13 remains honestly UNRUN known-HYG, no manually narrowed QUAL or whole-phase prerequisite",
+  "same_reviewer_actual_source2_read_requested": true,
+  "tool_source_lease_owner": "RootP6 after explicit clean RETURN1bb, no active source writer",
+  "tool_source_claim": "a536e8f1e90cabe9f5a80fc32270598e60ad45e9",
+  "tool_source_paths": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "tool_source_must_not_edit_before_explicit_return": false,
+  "returned_source_is_frozen_for_this_operation_no_tool_edits": true,
+  "consumed_root_decisions_must_not_reuse": [
+    "0bbc",
+    "72808ac9",
+    "6ed7",
+    "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
+    "75e6549a6b232753d9fb06b5396511095e725b78409847601d32df85c854d899",
+    "ea5b3edba222d82b1c9e5412bb7ff555cc12a634fa25d5cfa5cd92452c6eb841",
+    "c0bf9dd3a8aad818c838d5a32fbd5693da6669c9a914555e3cc6b48c9c7543dd",
+    "dd77ecab62befa846cf2a2aac73d635844b2479fd8ba33eac31ffb13b93ced53",
+    "b2ebca2e966a1df353701c7f4d959c4491e3ceff9963a13c013291a927c0ea7d",
+    "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
+    "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce"
+  ],
+  "target_still_held": false,
+  "new_target_read_effect_or_native_operations": 1,
+  "actual_root_one_attempt": {
+    "decision_sha256": "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
+    "decision_main": "4547deaf9aee14047a7949bc909f9ea3c50aac75",
+    "consumed": true,
+    "label": "DISPOSE-P6-CORE-PORTAL-E694-W1-20261125",
+    "started_utc": "2026-11-25T10:50:45.403606+00:00",
+    "ended_utc": "2026-11-25T10:50:46.674486+00:00",
+    "exit": 1,
+    "failure": "PREFIX_KIND_OR_LINKS",
+    "phase": "PRECHECK",
+    "guarded_mutation_entry_points_reached": false,
+    "uncertainty": "PRESENT",
+    "namespace_removed": false,
+    "archive_sha256": "28c5ab135ff5732837127125f12845009b76a3d2a094e3a7d414e1616ee20dcd",
+    "archive_members": 11,
+    "outcome_sha256": "2165d863a20fdc45bd98c0465f03156e138d5e7e93dfa517cfadd0c289d31132",
+    "actual_bad_path_type_nlink": "NOT_RECORDED",
+    "both_source_identities_held": true,
+    "W_witness_sha256": "f1e2437a9b9399e3cfd37050bcc794adfd90d5377318659a559b38971a4dceee",
+    "actual_payload_sha256": "d810580b6787f44a5c1f3228d2ec90487472b0bd58590de9d309dc8308e07cd9",
+    "transport_chars": 30204,
+    "no_extra_target_read_retry_after_failure": true
+  },
+  "next_fixed_readonly_diagnostic": "NONE; actual 2b9 custody released; no extra target read needed",
+  "actual_v7_read": {
+    "decision_sha256": "75e6549a6b232753d9fb06b5396511095e725b78409847601d32df85c854d899",
+    "decision_main": "a10c6c979018cd346f0818492b5089dc30205f78",
+    "consumed": true,
+    "started_utc": "2026-11-25T11:05:56.741127+00:00",
+    "ended_utc": "2026-11-25T11:05:57.431803+00:00",
+    "exit": 1,
+    "metadata_only": true,
+    "actual_path": "/data/sb/state/backup/vault.tv1.g000000000003",
+    "stat": {
+      "dev": 66304,
+      "ino": 24516729,
+      "mode": 33152,
+      "uid": 1010,
+      "gid": 1010,
+      "nlink": 2
+    },
+    "kind": "REGULAR",
+    "permissions": "0600",
+    "nofollow_recheck_equal": true,
+    "other_alias_paths_and_internal_closure": "NOT_OBSERVED_MUST_PROVE_BEFORE_DELETION",
+    "archive_sha256": "dba8b28f4325f67f486f97a0251a7f3a990b2aeefca2aa960fc4e2abc7085340",
+    "archive_members": 11,
+    "outcome_sha256": "769ed3b0976f81a84f28f37c71f999ccbcc2ad2f0da097d17fc679c04f7925a7",
+    "data_restore_deletion_marker_recovery_or_other_effects": false,
+    "target_still_held": true
+  },
+  "closed_hardlink_repair": {
+    "sole_writer": "/root/p6_native_courier",
+    "source_branch": "codex/p6-closed-hardlinks-01a20b61",
+    "source_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-closed-hardlinks-01a20b61",
+    "base": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+    "claim": "c3ae4bda7b39d1cd860ccf9ff5fb3fdf47a43e44",
+    "claim_sync_87798": "TERMINAL_EXIT1_LOCK_HELD_RAW_PRESERVED_NO_OVERRIDE",
+    "product_scope": "Only scripts/linux_trade_portal_data.py retirement/private helpers/imports and NEW targeted ownUID Linux test",
+    "cache_scope": "Only new v8-closed-hardlink-retirement/native_prefix_retirement.py",
+    "all_other_files": "HELD",
+    "required_contract": "Closed regular aliases all actual nlink names inside same verified owned prefix; external/incomplete groups refuse before unlink; only own confirmed nlink/ctime progress accounted; all other guards/FD/primary/fsync/deadlines strict; no symlink admission/Vault edits/broad nlink waiver",
+    "host_coordinator_owner": "/root/p6_closure_executor_current",
+    "fresh_future_effect_label": "DISPOSE-P6-CORE-PORTAL-E694-HL1-20261125",
+    "source_and_cache_repair_review_controls_and_fresh_RootONE_pending": "source/CACHEalgorithmC0complete46ba; full effectcontext/newRootONE pending sharednamespace uncertainty",
+    "actual_source": "627ad54ee637e4b25cd2acd96d934f195e110759",
+    "test_only_successor": "bb119ed808a243481708d6c01690be1dcbb799bf",
+    "cache_core_sha256": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e",
+    "required_A2": "59PASS_33abd600",
+    "cache_adapter_control": "GREEN1_0.046s_5744adabb149d4ea927ad53e30281614f5710ed4751fc942fb9d393af44c51d1",
+    "namespace_shared_helper": "ea3 byte equal P7; actual P7deadline creates shared uncertainty, no P6effect retry before diagnosis",
+    "explicit_return": "bb119ed808a243481708d6c01690be1dcbb799bf",
+    "writer_active": false,
+    "source_delivery_sha256": "5dc18b533e0d07fe05b49b9c377d3d50f1f686cac6169a8a920dc6b7635df271"
+  },
+  "next_sequence": [
+    "Adopt actual returned coherent Source6 and its original required-A result; no old diagnostic replay",
+    "Produce exact new source context through original retained artifact producer and publish safely before original installed-role CLI",
+    "Consume P5 protected-three source release and existing financial/deadline handoff without ownership overlap",
+    "Whole P5/default/PAPER start/order/durable/restart and current whole QA/mutations/native-image/default/release exits",
+    "Final integrated train/review/main reconciliation/merge/official deploy/startup/memory"
+  ],
+  "same_reviewer": "/root/p6_integrated_review",
+  "disjoint_helper": "Same courier: H3 isolated source4 claim only; no canonical publication or native/target; six b346 source paths explicitly returned",
+  "consumer_preparation": "Actual v6 full native5f203+hostfeb5 written/staticGREEN, SAME full delta read no concrete finding; W bindings UNBOUND/HOLD. Host splits immutable664 and futureW identities, dynamic source-template/witness/payload SHA, compact samevalueJSON+stdlibb85 with original32000 bound. Native complete chain snapshots/rechecks plus all original guards held.",
+  "actual_consumer_linux3": {
+    "label": "DIAG-P6-WITNESS-CONSUMER-6648-X86-20261125",
+    "exit": 0,
+    "tests": 3,
+    "seconds": 0.039,
+    "actual_uid": 1000,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "archive_sha256": "4bc921519ca7c30ac7b84957bc1cc3b2004a2378647e5c44d3f36deaf7246afa",
+    "archive_members": 8,
+    "receipt": "TERMINAL_PROVEN_CLEAN_AND_UNCHANGED_664",
+    "owned_frozen_removed": true,
+    "final_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-critical-executor-01a20b61/v1/witness-controls/FINAL.json",
+    "no_tool_acceptance_or_Root_OS_positive_or_native_phase": true
+  },
+  "v6_previous_packet": {
+    "folder": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v6-same-target-witness-consumer",
+    "manifest_sha256": "b994d27f47e9c498227e1a8065f792ccebe1a7095384ede6d4026bfa307c67e9",
+    "archive_sha256": "d3c2917d5fbc2b67e3fb045e75ad870b3dbcb450dea0d2f342a665c59ee60e5c",
+    "verified_members": 26,
+    "host_sha256": "ff3e1dd28be02a9a92d6b56e24a618690400459601a857583529cee8206b1e8b",
+    "same_final_review": "OPEN1_ceeecd434633bd40dc59be7ea8f643f9a6bbc026cb793c1ab1c979b8c1853a59_payload_hash_after_failed_assemble",
+    "preserved_immutable": true,
+    "effect_operations": 0
+  },
+  "v6_final_packet": {
+    "folder": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v6-r2-payload-hash",
+    "manifest_sha256": "4531168ddffb42a89be13ab54cac356d3569ec36b0261e5f553d940b469d04f1",
+    "archive_sha256": "400b74dced093f67ff8d51b6f2617f908ec495696e8b2a26e291c1016946481c",
+    "verified_members": 22,
+    "host_sha256": "e8b074346aa168bfca1586a2f37906f64cd8df3204f35f2d609718a6c8aaac9b",
+    "native_sha256": "5f2038d13d6fe5d188012e20274626c33c40d89fe15d812653c470de0b29d1a5",
+    "bindings_sha256": "2d80b9fae5e37d0ff3b215c8e24156c5afe64e34d6fd3bb3e7c80a9f49defd28",
+    "template_sha256": "2e3c60b7af6cf066f7ebc6fb1012b5e512566f28ec7fa3aa3909d51304d9cbce",
+    "narrow_fix": "payload_hash_None_then_assign_only_after_dynamic_assemble_success; exact_execute_AST_inverse_proved",
+    "static": "Ruff_format_strictMypy1_GREEN",
+    "same_successor_review": "RUNNING_only_P2_and_seal",
+    "new_target_or_effect_operations": 0
+  },
+  "consumer_static_capacity_measurement": {
+    "program_bytes": 101468,
+    "transport_chars_before_dynamic_witness": 31683,
+    "existing_limit": 32000,
+    "only_static_assembly_no_target": true,
+    "not_final_source_or_runtime_evidence": true
+  },
+  "sync_retry_24612": {
+    "state": "TERMINAL_LOCK_HELD",
+    "exit": 1,
+    "raw_output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\r\n",
+    "started_only_after_no_active_sync_state_process_observed": true,
+    "no_override_or_duplicate_daemon": true
+  },
+  "latest_published_action_main": "5794c00aa2f74b65930a8be31df2212d241d83ac",
+  "normal_sync_69501": "TERMINAL_EXIT1_LOCK_HELD_NO_OVERRIDE",
+  "owner_hyg11_current_p5": "d4d35934 read-only audit0eeb has9of11 beforecontextsheld, native_paper and paper_financial_source changed; ba751 wholeapplyRED1885. Contextual owner adoption/release requested main36f1, P5 active and nofinancialrecall/sourcelease.",
+  "start_sync": {
+    "session_id": 94077,
+    "state": "TERMINAL_LOCK_HELD",
+    "exit": 1,
+    "raw_output": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)\r\n",
+    "preceding_P7_66058": "TERMINAL_LOCK_HELD_2026-11-25T09:49:06Z",
+    "no_observed_parallel_sync_state_process_at_start": true,
+    "no_lock_break_or_override": true
+  },
+  "current_coreportal_v8": {
+    "manifest_sha256": "74d1aba5aa8a47caeeaf1d6e50c014cc294b1c72333550cab9c587591653e6d4",
+    "review_sha256": "a445b9d1bd79ea947da793a28ae1a30eff7ce58e3d7be59e7764301c416dc35d",
+    "state": "PREPARED_REVIEWED_NOT_EXECUTED"
+  },
+  "broader_phase_acceptance": false,
+  "broader_open": [
+    "whole P5/default/PAPER durable/restart",
+    "current whole QA and required importer scope/mutations",
+    "installed-role IMAGE/VERSION/schema/default/release acceptance",
+    "all applicable exits11/projects17",
+    "final integrated review/train/merge/official deployment/startup/memory"
+  ],
+  "cache_adapter_actual_control": {
+    "status": "ACTUAL_CACHE_ADAPTER_GREEN_ONE_CONTROL_NOT_NATIVE_CUSTODY",
+    "label": "DIAG-P6-CACHE-PREFIX-HL-6648-X86-20261125",
+    "source_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+    "subject_files": {
+      "cache_prefix_selfcheck.py": "0aa2e67d67835dfbae4133185b25e3252f93515c84e86963f49a4159dded75c4",
+      "native_prefix_retirement.py": "881af10331b9c68ecee8300ac0a0d1c0cceac6c2155860c91fb5347a9fd9a08e"
+    },
+    "receipt_state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true,
+    "archive_sha256": "5744adabb149d4ea927ad53e30281614f5710ed4751fc942fb9d393af44c51d1",
+    "archive_members": 8,
+    "CRC": true,
+    "control": "real Prefix.preflight -> retire re-preflight/swap -> close; internal2alias success, external3link refusal beforeunlink, actualFD count held",
+    "Root_OS_or_native_or_whole_phase_acceptance": false
+  },
+  "shared_namespace_uncertainty": "same ea3 as P7 actual deadline; no blind RootONE until generic diagnosis",
+  "adoption_claim_main": "ceb7a0ef4d0cadf2a7d2117096c66a871a993838",
+  "normal_sync_84119": {
+    "state": "TERMINAL_EXIT1_LOCK_HELD",
+    "raw": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "override": false
+  },
+  "source_adoption": {
+    "head": "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+    "tree": "eea427df2005916a974fccc8fcea81d926ccf6ee",
+    "non_docs_exact": "bb119ed808a243481708d6c01690be1dcbb799bf",
+    "source_C0": "46ba007a7823a2e41a74579be744630afe6396f3942342899bbfb74644739bd4",
+    "full_pregate_session": "44311 TERMINAL exit0",
+    "base": "dd5b00d725712447edc6f3834208ada9f68d7805",
+    "actual_runtime_at_currenthead_not_claimed": true,
+    "integrated_PG_archive": "68bb8aead5b2b463d6abf532afd49aa987e0f43d1be588a1197917a53db59130"
+  },
+  "required_A14": {
+    "state": "RUNNING_ORIGINAL_QUALIFIER",
+    "label": "P6-WITNESS-HARDLINKS-4AEC-A-20261125",
+    "session": 84816,
+    "head": "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+    "base": "dd5b00d725712447edc6f3834208ada9f68d7805",
+    "known_RED_architecture_in_B_only": "HELD_NOT_NARROWED",
+    "not_combined_with_old_A2_counts": true
+  },
+  "actual_N1_attempt": {
+    "status": "ACTUAL_N1_PARTIAL_NAMESPACE_DEADLINE_NOT_SUCCESS",
+    "RootONE_ea5_consumed": true,
+    "operation": {
+      "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+      "started_utc": "2026-11-25T12:25:32.130200+00:00",
+      "ended_utc": "2026-11-25T12:25:47.848199+00:00",
+      "exit": 1,
+      "source_held": true,
+      "tool_source_held": true,
+      "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "witness_sha256": "75764475593226e8b4424addfd8372163007366b4d8d3e4afabfbe9a1340ed40",
+      "transport_codec": "stdlib-zlib9-b85",
+      "transport_chars": 29357,
+      "native_invocation": "RETURNED",
+      "native_template_sha256": "812e8f54b95a13360e102b874bdf7d162fc0c6f4e42f1157beb565d97ab69051",
+      "assembled_payload_sha256": "e6dc372ffbb74b5620120f9d654c569333fa64b06ab11d76056dcaf57ae561ee",
+      "native_case_or_phase_GREEN": false,
+      "error_type": null
+    },
+    "all5_prefixes_removed_by_this_invocation": [
+      {
+        "dev": 66304,
+        "entries": 20,
+        "ino": 23994380,
+        "path": "/data/sb",
+        "removed": true
+      },
+      {
+        "dev": 66304,
+        "entries": 0,
+        "ino": 22550796,
+        "path": "/data/portal",
+        "removed": true
+      },
+      {
+        "dev": 19,
+        "entries": 1,
+        "ino": 22550795,
+        "path": "/run/trader-portal",
+        "removed": true
+      },
+      {
+        "dev": 19,
+        "entries": 0,
+        "ino": 22550794,
+        "path": "/run/trader-core",
+        "removed": true
+      },
+      {
+        "dev": 19,
+        "entries": 2322,
+        "ino": 22550793,
+        "path": "/run/trader-trade-portal-control",
+        "removed": true
+      }
+    ],
+    "DATA_same_inode_restored": {
+      "after": {
+        "ctime_ns": 1795609544246593883,
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 22549396,
+        "mode": 16872,
+        "uid": 1000
+      },
+      "ctime_massaged": false,
+      "legacy": {
+        "entry_count": 4,
+        "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+        "xattr_names": []
+      },
+      "restored": true
+    },
+    "partial": {
+      "error": "DISPOSITION_DEADLINE",
+      "error_type": "ValueError",
+      "failed_phase": "NAMESPACE_ENTRIES",
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": false,
+        "confirmed_directory_syncs": 197,
+        "confirmed_mutation_return_lower_bound": 1727,
+        "in_flight": "NONE",
+        "pending_durability": true
+      },
+      "namespace_removed": false,
+      "phase": "PARTIAL_OR_REFUSED",
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+      "uncertainty": "PRESENT"
+    },
+    "namespace_preflight_entries": 4184,
+    "namespace_removed": false,
+    "current_remaining_namespace_geometry": "UNMEASURED after 1727 confirmedmutations; no inventedremainingcensus",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DISPOSE-P6-CORE-PORTAL-E694-N1-20261125.zip",
+    "archive_sha256": "1d20c193121d92a46bb1a4304e1224281ebc349973e8587d7968c8965b0e013d",
+    "unique_crc_byte_members": 11,
+    "no_extra_SSH_read_retry_or_effect": true,
+    "later_CorePortal_native": "NOT_LAUNCHED_TARGET_HELD",
+    "failure_cause_attribution": "Real2s expiration; native syscall/cpu/load cost attribution UNMEASURED",
+    "both_source_identities_held": true
+  },
+  "current_namespace_resume_context": "Old pre-effect assumptions no longer apply: exact own5prefixremoved/sameDATArestored proven, remainingnamespace geometry unread and priorpendingdurability true. Needboundedcurrentprogress/read+reviewedrepair, no repeatedN1 oroldpresent-prefixpredicate.",
+  "si9_test_only_repair": {
+    "source": "b32b14ac79575594257d6d830109e9ab20d7c5a9",
+    "carrier_unchanged": "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+    "other_assert_AST_held": 230,
+    "failedselector_DIAG": "GREEN1/a1946af752bd41c86dfe8f546064aad0ff2dff59f80399a299e44e150bc3a504",
+    "full_original_PG": "GREEN0/B2/A[]",
+    "full_original_B2_qualifier": "RUNNING27023",
+    "oldA14RED_preserved": true,
+    "qualified_B2": "803PASS/11.17s/noothers/A[]/496c247c/CLEAN+removed",
+    "ordinary_adoption": {
+      "status": "CLEAN_PUSHED_ORDINARY_TEST_ONLY_JOIN",
+      "head": "5dd9b156a62c0e624ffef0687a38d1f55cf83f0c",
+      "tree": "7e6943d95c31b5f76743967e73ec591a98156376",
+      "parents": [
+        "4aecf462bc1aef844a47586f43a1084f41abb5dc",
+        "b32b14ac79575594257d6d830109e9ab20d7c5a9"
+      ],
+      "all_non_docs_exact_qualified_B32": true,
+      "all_product_objects_modes_exact_4AEC": true,
+      "only_runtime_unrelated_test_literal5_changed": true,
+      "no_current_whole_A14_GREEN_promotion": true,
+      "B2_actual_archive": "496c247cb76b26875cd10beff43d1fe3f2554c43e757f6a9367f19fbb2b5a6fd",
+      "V9_original_subject_4aec_product_still_held_but_newhead_binding_pending": true
+    }
+  },
+  "metadata_remaining_namespace_helper_owner": "/root/p6_native_courier geometryhelper+ONEcontrol only; executor host/coordinator/RootONE. No target/read/effect yet.",
+  "V10_remaining_namespace_read": {
+    "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v10-remaining-namespace-read",
+    "manifest_sha256": "51ca142cbd33a6688cfb87c718bd3596c178e7a755a37b155ba3fe6511294246",
+    "archive_sha256": "e932389c16def4cc3739b619e609fe1cf6bbea2149add39201d2e004feb62b97",
+    "host_sha256": "21a35672831eca74f7acf4e19e50473c09b27865b60f87bccd7264bd18d9662d",
+    "actual_control": "1PASS/.003s/d5fa77f44fee37213cb359c1931a84eb1622908009b3a7e7d7b202909b4b97e3",
+    "SAME": "body2774 findings0; finalraw1/seal pending",
+    "target_operations": 0,
+    "RootONE": "NOT_YET_AUTHORED_WAIT_ACTUAL_FINAL_REVIEW",
+    "prior_pending_durability_must_not_reset": true,
+    "RootONE_sha256": "c0bf9dd3a8aad818c838d5a32fbd5693da6669c9a914555e3cc6b48c9c7543dd",
+    "decision_main": "9f3745defeb24e43d766a38ede3810bd6b213746",
+    "consumed": true,
+    "actual_outcome": {
+      "status": "ACTUAL_READONLY_GEOMETRY_SUCCESS_NOT_CLEANUP",
+      "decision_c0bf_consumed": true,
+      "operation": {
+        "purpose": "MANUAL_ROOT_READONLY_GEOMETRY_NOT_NATIVE_CASE_ACCEPTANCE",
+        "started_utc": "2026-11-25T12:55:26.892883+00:00",
+        "ended_utc": "2026-11-25T12:55:28.259841+00:00",
+        "exit": 0,
+        "source_held": true,
+        "tool_source_held": true,
+        "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+        "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+        "witness_sha256": "9b0f11b2698501ea5dc7bc918426dca3d315be23c88963ac3f5464a3080a8efe",
+        "transport_codec": "stdlib-zlib9-b85",
+        "transport_chars": 22864,
+        "native_invocation": "RETURNED",
+        "native_template_sha256": "3c0da4aa80ab0ed19d511879c292c58eaace1fd1e12ce4d4c2f67569b1d09bb5",
+        "assembled_payload_sha256": "eb4134e4c886c535af11c77b9007643d642ae9b7e5c7c1178c05fdfc192aea37",
+        "native_case_or_phase_GREEN": false,
+        "error_type": null
+      },
+      "geometry": {
+        "state": "OBSERVED_AT_READ_ORIGINAL_CAPTURE_GUARDS",
+        "root_stat": [
+          19,
+          23074372,
+          16832,
+          0,
+          0,
+          5,
+          4096,
+          1795582159425491009,
+          1795582159425491009
+        ],
+        "entry_count": 2457,
+        "snapshot_metadata_sha256": "08ef88915ebb9b15163e2f8f167742c0dd4cfd3c1500fedd10cff1cc15fa12ac",
+        "hash_domain": "canonical_ASCII_sorted_relative_name_and_stat9_rows_NO_payload",
+        "root_node_id": 0,
+        "node_columns": [
+          "id",
+          "parent_id",
+          "kind",
+          "depth"
+        ],
+        "kind_codes": {
+          "directory": 0,
+          "regular": 1,
+          "symlink": 2
+        },
+        "depth_histogram": [
+          [
+            1,
+            27
+          ],
+          [
+            2,
+            38
+          ],
+          [
+            3,
+            29
+          ],
+          [
+            4,
+            84
+          ],
+          [
+            5,
+            406
+          ],
+          [
+            6,
+            1831
+          ],
+          [
+            7,
+            42
+          ]
+        ],
+        "kind_counts": [
+          [
+            0,
+            248
+          ],
+          [
+            1,
+            2208
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "marker_present": true,
+        "marker_node_id": 2457,
+        "relative_filenames_or_symlink_targets_output": false,
+        "snapshot_is_not_a_deletion_or_durability_census": true
+      },
+      "directory_count": 249,
+      "restored_data": {
+        "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH",
+        "stat_before": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "stat_after": [
+          66304,
+          22549396,
+          16872,
+          1000,
+          1000,
+          6,
+          4096,
+          1795609534336673177,
+          1795609544246593883
+        ],
+        "legacy": {
+          "entry_count": 4,
+          "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+          "xattr_names": []
+        },
+        "payload_read": false,
+        "metadata_write": false
+      },
+      "prefixes_absent_before_and_after": {
+        "/data/sb": {
+          "state": "ABSENT"
+        },
+        "/data/portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-portal": {
+          "state": "ABSENT"
+        },
+        "/run/trader-core": {
+          "state": "ABSENT"
+        },
+        "/run/trader-trade-portal-control": {
+          "state": "ABSENT"
+        }
+      },
+      "limits_before": {
+        "read_started_monotonic_ns": 345325167192479,
+        "read_ended_monotonic_ns": 345325169025158,
+        "RLIMIT_NOFILE": {
+          "soft": 500000,
+          "hard": 500000,
+          "infinity_constant": -1
+        },
+        "fd_counts": {
+          "open_fd_observed_count": 12,
+          "enumerated_then_closed_count": 1,
+          "unknown_reads": [],
+          "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS"
+        },
+        "public_load": {
+          "state": "OBSERVED_AT_READ",
+          "values": [
+            2.3330078125,
+            2.3671875,
+            2.89013671875
+          ]
+        },
+        "no_peak_or_cost_causality_claim": true
+      },
+      "limits_after": {
+        "read_started_monotonic_ns": 345325879614045,
+        "read_ended_monotonic_ns": 345325881419937,
+        "RLIMIT_NOFILE": {
+          "soft": 500000,
+          "hard": 500000,
+          "infinity_constant": -1
+        },
+        "fd_counts": {
+          "open_fd_observed_count": 12,
+          "enumerated_then_closed_count": 1,
+          "unknown_reads": [],
+          "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS"
+        },
+        "public_load": {
+          "state": "OBSERVED_AT_READ",
+          "values": [
+            2.3330078125,
+            2.3671875,
+            2.89013671875
+          ]
+        },
+        "no_peak_or_cost_causality_claim": true
+      },
+      "prior_pending_durability": true,
+      "settlement": "UNOBSERVED_NOT_PERFORMED",
+      "namespace_removed": false,
+      "archive_sha256": "38d8acc02a15dd7ea1ab034d26dd397997bd3a5ec33d08e7a98391ced7b9f1ab",
+      "archive_members": 11,
+      "no_new_effect_retry": true
+    },
+    "actual_outcome_sha256": "3638563042ff21c9991ae5c753c400a3e56dc75902c38c5a5da0720564dc1e0f"
+  },
+  "P7_CWD_source3_release": {
+    "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-b6-worker-cwd-release-01a20b61\\v1\\RELEASE.json",
+    "sha256": "65f14c37a75807ef2cdc607c5650eed571d349d9979bcdd09b0677b199075463",
+    "publication_main": "5c9158329dfa6b20492aaef5901e773a4aa635f8",
+    "source_only": true,
+    "no_P6_active_writer": true
+  },
+  "latest_coordination_main": "f0dba4d71a1e1b3e62143afe27794ef6e679344d",
+  "next_measured_step": "Publish/archive truthfulpartial; no extra targetcall, no2sloop/CorePortal while namespaceheld. Independent SOURCE3 config/exitkeys continues; any new bounded recovery requires separate actualcontext/decision.",
+  "V11_baseline": {
+    "source_folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-held-custody-01a20b61\\v11-namespace-cost-current-geometry",
+    "subject_namespace": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+    "actual_archive": "e2dc2fb250409a2f0970ccb50e6911da4fe1d6dea6f0f4d6eba73d0bdaf2ea7b",
+    "DIAGexit": 0,
+    "mechanic_refused_original2s": true,
+    "confirmed_mutations": 1998,
+    "directory_syncs": 114,
+    "remaining_observed_ownfixture": 459,
+    "original_fast_calls": 6569,
+    "original_fast_inclusive_ns": 416513420,
+    "namespace_fsync114_inclusive_ns": 1205031700,
+    "old_pending_debt_unsettled": true,
+    "rmdir_without_prior_sync97": true,
+    "scope_limits": "ownUID1000/x86/observeroverheadUNKNOWN/60orderingdifferences; no nativeRoot cause"
+  },
+  "next_candidate": "courier ONE newv12 helper: directoryFDnofollow+named/held fsync immediatelyBEFORErmdir forEVERYremainingdir inclinitialempty; rootsyncbeforemarker. Sameorder/allactive/FD/lock/2s30s. Measurablehypothesisnotassumedgain; originalbaselineimmutable.",
+  "normal_sync_31533": "TERMINAL_EXIT1_LOCK_HELD_NO_OVERRIDE",
+  "V12_actual": {
+    "status": "MECHANICS_CONTROL2_PASS_CANDIDATE_PERFORMANCE_NOT_MET",
+    "controls": {
+      "pass": 2,
+      "seconds": 0.049
+    },
+    "candidate": {
+      "mechanic_state": "REFUSED_OR_EXPIRED",
+      "mechanic_error": "DISPOSITION_DEADLINE",
+      "wall_ns_including_observer": 2005967736,
+      "remaining_entry_count_observed_after": 527,
+      "original_progress": {
+        "all_required_directory_syncs_confirmed": false,
+        "confirmed_directory_syncs": 101,
+        "confirmed_mutation_return_lower_bound": 1930,
+        "in_flight": "NONE",
+        "pending_durability": true
+      },
+      "active_callback": {
+        "calls": 6527,
+        "inclusive_ns": 427309576,
+        "scope": "ORIGINAL_FAST_AST_REAL_OWN_SIX_EDGES_LOCK_TIMER_NO_ROOT_PROFILE"
+      },
+      "marker_still_present": true
+    },
+    "fsync": {
+      "calls": 101,
+      "exceptions": 0,
+      "inclusive_profile_event_ns": 1200470647
+    },
+    "scope": "OWN_UID_X86_CANDIDATE_MEASUREMENT_NOT_NATIVE_ROOT_OR_PHASE",
+    "profile_overhead": "UNISOLATED",
+    "ordering_mismatch_positions": 60,
+    "prior_native_pending_durability_settled": false,
+    "native_retry_authorized": false,
+    "archive_sha256": "cf3c1c37786197bb1ba636250bdbaf17721fe7a2427b22bda6a493350999e882",
+    "ownedfreeze_removed": true
+  },
+  "P7_CWD_source3_adopted": {
+    "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "return": "6c4ce7ee98ea9896c5533b26a4f18d195d7da030",
+    "source_review": "8745da89088c3fe2cbe20f747b24bb06b1a8d9e978dd3b601c5a7c5a0129194f",
+    "outside_source3_held": true,
+    "full_original_static_PG": {
+      "exit": 0,
+      "B13": "UNRUN_ARCHITECTURE_KNOWN_HYG",
+      "required_A1": "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+    },
+    "required_A1": {
+      "status": "GREEN",
+      "passed": 3,
+      "archive_sha256": "9b88f44be449442ff7e3685896b59316fe15d920e0781d1afc18bf6f99990f3c",
+      "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+      "scope": [
+        "tests/unit/deploy/test_brain_b6_worker_cwd.py"
+      ]
+    }
+  },
+  "V14_unprofiled": {
+    "status": "ACTUAL_UNPROFILED_PAIR_NO_PERFORMANCE_ACCEPTANCE",
+    "subjects": [
+      {
+        "source": "91fe33760a78b36754f558f4b5f21259924eba0657d59a3ecdfb6ff004ebdd13",
+        "name": "original91",
+        "measurement": {
+          "marker_still_present": true,
+          "mechanic_error": null,
+          "mechanic_error_type": null,
+          "mechanic_removed_return": 2456,
+          "mechanic_state": "COMPLETED",
+          "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+          "no_subject_retry_or_second_2s_chunk": true,
+          "original_namespace_bound_ns": 2000000000,
+          "original_progress": {
+            "all_required_directory_syncs_confirmed": true,
+            "confirmed_directory_syncs": 151,
+            "confirmed_mutation_return_lower_bound": 2456,
+            "in_flight": "NONE",
+            "pending_durability": false
+          },
+          "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+          "prior_native_pending_durability_settled": false,
+          "remaining_entry_count_observed_after": 1,
+          "wall_ns_unprofiled_including_final_active_and_rearm": 1985101612
+        }
+      },
+      {
+        "source": "ac2c0111364ccbf6c8bd1e2a52ab8635caf89ff9edb56198a256aee0c9ae85ca",
+        "name": "candidate12",
+        "measurement": {
+          "marker_still_present": true,
+          "mechanic_error": "DISPOSITION_DEADLINE",
+          "mechanic_error_type": "ValueError",
+          "mechanic_removed_return": null,
+          "mechanic_state": "REFUSED_OR_EXPIRED",
+          "native_cost_or_Root_profile_or_cleanup_success_claim": false,
+          "no_subject_retry_or_second_2s_chunk": true,
+          "original_namespace_bound_ns": 2000000000,
+          "original_progress": {
+            "all_required_directory_syncs_confirmed": false,
+            "confirmed_directory_syncs": 142,
+            "confirmed_mutation_return_lower_bound": 2184,
+            "in_flight": "NONE",
+            "pending_durability": true
+          },
+          "per_operation_counts_or_timings": "NOT_INSTRUMENTED",
+          "prior_native_pending_durability_settled": false,
+          "remaining_entry_count_observed_after": 273,
+          "wall_ns_unprofiled_including_final_active_and_rearm": 2012978881
+        }
+      }
+    ],
+    "scope_limits": {
+      "ownUID_x86_not_native": true,
+      "ordering_mismatch_positions": 60,
+      "fixed_order_FS_cache_load_effects_not_isolated": true,
+      "old91_emptydir_debt_gap_remains": true,
+      "prior_native_debt_unsettled": true
+    },
+    "archive_sha256": "5c775576605777dc20f8f5e5fd563d6211d73c13dc5ac3f184041b0ad9d9841d",
+    "archive_members": 8,
+    "ownedfreeze_removed": true,
+    "target_retry": false
+  },
+  "V15_contract": {
+    "root_plan": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v15-prior-debt-resource-settlement/ROOT-SOURCE-PLAN.json",
+    "sha256": "e46e65c7f9811e2593cf050a15b9766c536e9b41fce2eea591ddc436b902700a",
+    "sole_writer": "/root/p6_native_courier",
+    "claim": "ccf2c0c422106b3f463da07150c0de1b035537e4",
+    "code_before_terminal_sync": false,
+    "root_and_SAME_bounded_source_contract_approved": true,
+    "effect_or_native_authority": false,
+    "normal_sync81003": "TERMINAL_EXIT1_LOCK_HELD_NO_OVERRIDE",
+    "source_writer_authorized_after_terminal": true,
+    "actual_assessment": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v13-remaining-namespace-resume/independent-historical-debt-contract-assessment.json",
+    "dispatch_correction": {
+      "observed_prior_status": "COMPLETED",
+      "cause": "send_message_did_not_restart_completed_turn",
+      "corrective_action": "followup_task_newV15_actual_started",
+      "new_work_dispatch_rule": "followup_task_always_send_message_FYI_only"
+    },
+    "actual_first_helper_sha256": "bac60b4e8e19a8ed4ecb8be8ce667a094c7ed75cbc291502a31422403a9eb469",
+    "actual_first_coordinator_sha256": "3a6d87e36f7675ae05482d3083a18d0d4410d64243609e7215bdce6bc454dc8f",
+    "SAME_open_batch": {
+      "sha256": "8fa499dc3c4326ea325d930ebffb89d871dc75db94eec643a4d1360b37cc9768",
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v15-prior-debt-resource-settlement/independent-review-bac60-preliminary/independent-workflow-preliminary-review.json",
+      "finding": "Full9 held+named check required afterlastactive before rmdir, notonly[:5]",
+      "complete_helper_batch": true,
+      "coordinator_context": "READING_SEPARATELY",
+      "duplicate_capture": "sourcecostconcern_actualcapture_reuse_proof_pending"
+    },
+    "courier_status_after_followup": "ACTUALLY_RUNNING_CONFIRMED"
+  },
+  "future_CorePortal_preparation": {
+    "folder": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-default-native-control-01a20b61/v10-current-cwd-preparation",
+    "manifest_sha256": "43b8fee263359dd716b9186e80d22fcf3be786a35488d73ab13d66b588a22b3c",
+    "review_sha256": "b185dc59855965f8149727210d9e9c765b2ae0334e20390338f5de5779bf3477",
+    "review_scope": "CONTENT_PREPARATION_ONLY",
+    "source_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "actual_retirement_result_supplied": true,
+    "native_executed": true,
+    "label": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125",
+    "session": 15243,
+    "current_manifest": "e13a9783884ede4b7c100ed6f8faf1a9c1fa447901aae9925d5691711e593523"
+  },
+  "V15_actual_native": {
+    "status": "ACTUAL_NATIVE_PARTIAL_DEADLINE_NOT_CLEANUP_OR_PHASE_GREEN",
+    "decision_sha256": "dd77ecab62befa846cf2a2aac73d635844b2479fd8ba33eac31ffb13b93ced53",
+    "decision_consumed": true,
+    "operation": {
+      "purpose": "MANUAL_ROOT_NAMESPACE_REPAIR_NOT_NATIVE_CASE_ACCEPTANCE",
+      "started_utc": "2026-11-25T14:33:43.036215+00:00",
+      "ended_utc": "2026-11-25T14:33:52.045123+00:00",
+      "exit": 1,
+      "source_held": true,
+      "tool_source_held": true,
+      "incident_head": "66488808ed24257d6cdec9c03cad1c82d576f023",
+      "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+      "witness_sha256": "40ca371a87197657ca2281f58f87840314b0b5b9fc889567123db6b93625d53b",
+      "transport_codec": "stdlib-zlib9-b85",
+      "transport_chars": 27242,
+      "native_invocation": "RETURNED",
+      "native_template_sha256": "c0db5545c658dfdf69515e44f33d6a0451dffe38f6030cc0f7c76ddafeff0173",
+      "assembled_payload_sha256": "0f1d4ef3cc212b32e248439dce7e7196e8472960d32cfada4a97b99e2466e00a",
+      "native_case_or_phase_GREEN": false,
+      "error_type": null
+    },
+    "fresh_preflight_namespace_entries": 2457,
+    "historical_debt_preparation": {
+      "after_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795609534336673177,
+            1795609544246593883
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795609534336673177,
+            1795609544246593883
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "before_preparation": {
+        "prefixes_absent": {
+          "/data/portal": {
+            "state": "ABSENT"
+          },
+          "/data/sb": {
+            "state": "ABSENT"
+          },
+          "/run/trader-core": {
+            "state": "ABSENT"
+          },
+          "/run/trader-portal": {
+            "state": "ABSENT"
+          },
+          "/run/trader-trade-portal-control": {
+            "state": "ABSENT"
+          }
+        },
+        "restored_DATA": {
+          "legacy": {
+            "entry_count": 4,
+            "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+            "xattr_names": []
+          },
+          "metadata_write": false,
+          "payload_read": false,
+          "stat_after": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795609534336673177,
+            1795609544246593883
+          ],
+          "stat_before": [
+            66304,
+            22549396,
+            16872,
+            1000,
+            1000,
+            6,
+            4096,
+            1795609534336673177,
+            1795609544246593883
+          ],
+          "state": "OBSERVED_RESTORED_ATTRIBUTES_AND_ORIGINAL_LEGACY_HASH"
+        }
+      },
+      "historical_debt_elapsed_ns": 907291620,
+      "historical_directory_syncs_confirmed": 249,
+      "limits_before_preparation": {
+        "RLIMIT_NOFILE": {
+          "hard": 500000,
+          "infinity_constant": -1,
+          "soft": 500000
+        },
+        "fd_counts": {
+          "enumerated_then_closed_count": 1,
+          "open_fd_observed_count": 12,
+          "scope": "OWN_NUMERIC_FDS_AT_READ_NOT_ATOMIC_OR_PEAK_NO_TARGETS",
+          "unknown_reads": []
+        },
+        "no_peak_or_cost_causality_claim": true,
+        "public_load": {
+          "state": "OBSERVED_AT_READ",
+          "values": [
+            5.94580078125,
+            4.6328125,
+            4.0078125
+          ]
+        },
+        "read_ended_monotonic_ns": 351225203543926,
+        "read_started_monotonic_ns": 351225201736287
+      }
+    },
+    "partial": {
+      "error": "DISPOSITION_DEADLINE",
+      "error_type": "ValueError",
+      "failed_phase": "NAMESPACE_ENTRIES",
+      "historical_debt_elapsed_ns": 907291620,
+      "namespace_progress": {
+        "all_required_directory_syncs_confirmed": false,
+        "confirmed_directory_syncs": 367,
+        "confirmed_mutation_return_lower_bound": 2342,
+        "in_flight": "NONE",
+        "pending_durability": true
+      },
+      "namespace_removed": false,
+      "no_prefix_or_DATA_repeat_effects": true,
+      "phase": "PARTIAL_OR_REFUSED",
+      "previous_N1_pending_durability": true,
+      "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+      "run": "DIAG-P6-CORE-PORTAL-6648-TEST-20261125--role-e694271f3aa3007d33c21f979a0425bc",
+      "uncertainty": "PRESENT"
+    },
+    "namespace_removed": false,
+    "uncertainty": "PRESENT",
+    "remaining_entry_count": "NOT_OBSERVED_NO_SUBTRACTION",
+    "final_posteffect_DATA_prefix_and_load_facts": "UNREACHED",
+    "archive_sha256": "7ea2409440369d723bdc6d35f45d6afbc4196c0caf5ceab7678da026590d6ff3",
+    "archive_members": 11,
+    "archive_unique_CRC_and_actual_workflow_bytes_verified": true,
+    "extra_target_query_or_retry": false,
+    "original_TLS_case_remains_INFRA": true
+  },
+  "V16_context": {
+    "folder": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-core-portal-held-custody-01a20b61/v16-bounded-partial-recovery",
+    "manifest_sha256": "17bdc8dc32c335d0883e5bd9bc3d47c61ac92f6f0db8edbe3fe44109f5663ae1",
+    "host_sha256": "ea553d93e1eb5c9808006985e5ac6d6aa8854e1e88ca5cc520d5f17ad252043f",
+    "zip_sha256": "da0cb817d01b0b3f7b9d777a30b6b5e9cc8ae921ba933249ca30bab9a93f9cdc",
+    "all9sourcebytes_and_template_held": true,
+    "only_LABEL_changed": true,
+    "remaining_count": "UNOBSERVED_NOT_SUBTRACTED",
+    "specific_new_Root_decision": "NOT_YET_ISSUED",
+    "target_executed": false
+  },
+  "target_current_occupancy": "NEW12FF_COREPORTAL_6d296_HELD",
+  "V16_actual_retirement": {
+    "outcome_sha256": "1d11d5c837ba91f0de83c7e585c657a617a658e2b4160be905355ec74c04b7fb",
+    "archive_sha256": "26c26d05035e0a44ebfd84a78f89f8bdd0d6f665c4a6dbf9c2da8c391f921b7a",
+    "fresh_count": 115,
+    "removed": 114,
+    "namespace_removed": true,
+    "pending_durability": false,
+    "all_required_syncs": true,
+    "final_DATA_legacy4_and5ABSENT_verified": true,
+    "old_owned_frozen_removed_normal_nonforce": true,
+    "original_TLS_case_still_INFRA": true
+  },
+  "current_newcase": {
+    "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "dev_ino": [
+      19,
+      23074372
+    ],
+    "inode_reuse_not_oldcase_identity": true,
+    "failure_archive": "29120ac02c8a517f6319ef26fbac1eb6294322b1bb6cf88928dd7842b18f85e5",
+    "primary": "SSL Missing AuthorityKeyIdentifier",
+    "secondary": "prefixretirementdeadline/cleanupUNCONFIRMED",
+    "new_read_executed": true,
+    "reader_scope": "NEWcurrentcaseonly_Source12ff_frozen/Tool5327",
+    "read_workflow": {
+      "sibling": "v2-carried-read-deadline",
+      "manifest": "fcff6d4a7e85bdc2c60a659e117cc5a02771c853d415816ce2a8ea5daf1cb0ad",
+      "source_static6": "GREEN",
+      "causal_label": "DIAG-P6-READ-CARRIED2-12FF-X86-20261125",
+      "session": 94888,
+      "runtime": "TERMINAL_GREEN1",
+      "target_reads": 0,
+      "SAME_final": "PENDING_ACTUAL_CAUSAL",
+      "prior_OPEN1": "f17bb0a6b321cebead6a32b241902514a650b3ec4c9e643930f1410fdffc2570",
+      "archive": "4bc648aacffaac0ccd2a02c0d7d17b20090d705d6101cdecd13c6c335ddf366f",
+      "owned_fresh_freeze_removed": true
+    },
+    "actual_read_outcome_sha256": "4c84b687463ee263756ca3e5a1d69438217109c648f221e45d7a13cdaf958f4f",
+    "actual_read_archive": "8a90a720aa24281b8e049c38e895b16093b64cb7b69fc56133e02229edb12373",
+    "actual_case_owner": {
+      "pid": 5794,
+      "start_ticks": 35239208,
+      "state": "ABSENT_AT_READ"
+    },
+    "disposition": "V4_PARTIAL_REMAINING_NAMESPACE_HELD_NO_AUTORETRY",
+    "latest_outcome_sha256": "b951d29712d41fbb1a495435fd1904a289eea5e09a88e41f28088388fdf4c7fb"
+  },
+  "SOURCE3_keys_adopted": {
+    "head": "2481602601d0cb386afd792a9236ffd543e2176b",
+    "return": "f1845b876f57184681dfa0336f91a185a8c6f181",
+    "source_C0": "49797b3795eca981ffd8742da5a3f6aeae94098ce701128ad1d36b5ebfba745a",
+    "alloutside3sourceheld": true,
+    "wholeB59": "KNOWN_HYG_HOLD",
+    "user_exit_name_acceptance": "NOT_GRANTED"
+  },
+  "TLS5_returned": {
+    "head": "68426bded78028d6167c8abcbbd81a9d0971f33a",
+    "code": "ac7af01bf87077f668ece7ee628aec5c00a13db3",
+    "delivery_sha256": "252990987dd589cc8ec79b067d115ce2fc0b3e25296afb5405f1abff5ad19983",
+    "baseline4": "dca235ea61dca3ad13c8b0bf7d4ff645b08fc5de9c458c6d7e0058cd3ad9c723",
+    "mutant1SSLintendedFAIL": "5c283106eb831b324091017dca6ca9e4c9624a13c70ec8c2ed21de1b01e5818f",
+    "review": "917cdbd0b0950eb7476b05bb227fd7f9ad820b9dfeebf020471cd40023d04b4a",
+    "adopted": true,
+    "adoption_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300"
+  },
+  "build_preparation": {
+    "owner": "/root/p6_native_courier",
+    "scope": "NEW_CACHE_current_tls_bootstrap_build_only",
+    "head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "runtime_or_target": false,
+    "status": "ORIGINAL_BUILD_TERMINAL0_SAME_WRAPPER_ASSOCIATION_PENDING",
+    "wheel_sha256": "26282d6546a4f1b76d8296f758324d670386e39a36a6206f689727a446db78ca"
+  },
+  "historical_top_level_incident_fields": "Retained old664/e694 history. Current physical occupancy and current_newcase are authoritative; oldV16 retirement succeeded.",
+  "joined_current_qualification": {
+    "label": "QUAL-P6-KEYS-TLS-2D850-A-20261125",
+    "session": 12125,
+    "head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "base": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "workflow": "ORIGINAL_FULL_PREGATE_AND_TOOL_SELECTED_REQUIRED_A",
+    "status": "TERMINAL_REQUIRED_A_GREEN4",
+    "no_manual_selectors": true,
+    "broadB": "NOT_LAUNCHED_KNOWN_HYG_HOLD",
+    "pregate_exit": 0,
+    "literal_B65": "KNOWN_HYG_HOLD",
+    "archive": "2cec0550aa7743e45b840ea4ccdad095fc08cfbe06e85e8d345c5bf3a1c22dd3",
+    "owned_fresh_freeze_removed": true
+  },
+  "historical_incident_source": "66488808ed24257d6cdec9c03cad1c82d576f023",
+  "current_consumer_source1": {
+    "head": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "build_source_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "literal3_only": true,
+    "all174inputs_held": true,
+    "review": "4697b80e77796e3517413fca38c10da675045ab7eabc1737f83b29b63ed87ac2",
+    "source_CENSUS_has_no_HEADpredicate": true,
+    "original_full_pregate_exit": 0,
+    "required_A": "NOT_REQUIRED_EMPTY",
+    "literal_B": "tests/architecture_KNOWN_HYG_HOLD",
+    "qual_archive": "0f1ccbe2ef4c7ba173e57331aeb8aeabbb5d9942798281d4134bf5ee538cb654"
+  },
+  "P7_LATE_SOURCE2_RELEASE": {
+    "release_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-late-attester-diagnostic-release-01a20b61\\v1\\RELEASE.json",
+    "release_sha256": "fd2a2856b408c9bde390e50b2f212af726caea83e0cf820ed70acec3260d0494",
+    "scope_clarification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-p7-late-attester-diagnostic-release-01a20b61\\v1\\RELEASE-SCOPE-CLARIFICATION.json",
+    "scope_clarification_sha256": "e86705690368acc8953d9102bd5baf49fc98e2fd7f22873e6b91df36f035e0a4",
+    "source_before_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "before_fixture": "cd14514e396145e8da323666e0fc15489ab783cd0629baef3a5f73cc6861f409",
+    "before_controller": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
+    "named_writer": "RootP7 Codex01a20b62/win-naji same soleexistingwriter",
+    "already_published": true
+  },
+  "V3_current_case_disposition": {
+    "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-core-portal-12ff-custody-01a20b61\\v3-current-case-disposition",
+    "manifest_sha256": "2d1c949e3da6217cfbab368fbdd3698180fe734a39335e01d178ced5a62e85db",
+    "packet_sha256": "4eaf49d1755cbb109312203d53d0b8bbecf4035ecd4c73a8f3ae5e3ab4d7ff0f",
+    "packet_members": 31,
+    "all7_modules_preserved": true,
+    "codec": "stdliblzmaXZ6+b85",
+    "historical_capacity_only": 31505,
+    "actual_at_use_guard": 32000,
+    "native_lzma_availability": "OBSERVED_SUCCESSFUL_DECODE_IN_THIS_ATTEMPT",
+    "cutoff2_green_archive": "4a973b1185f3a3a2458708d285e819df6c94c3b54991092ab8eede6cd1b79458",
+    "assembly_codec2_green_archive": "206b9688504a45b36e2cdb66a4b0a035bb681dbc964e9495312996153e882efe",
+    "old_R1_cache_failure_preserved": "db09196967a7b913a3aa3edf8af9e102c059953a4fa0cd434023aa5453700dcc",
+    "same_review": "FINAL_CONTEXT_RUNNING",
+    "Root_ONE": "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
+    "effects": 0,
+    "decision_consumed": true,
+    "outcome_sha256": "7602c6bfe79924d1ab06ddc48492809df1e3b1fa7887f01a441930cb9af08a3f",
+    "actual_native_archive": "f00fdf7c724852500f92b0ce37010c8f5b5a94a26380014a9bb31c228d845d8a",
+    "actual_native_exit": 1,
+    "fresh_namespace_preflight4189": true,
+    "confirmed_namespace_mutations_lower_bound": 1638,
+    "pending_durability": true,
+    "remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+    "namespace_removed": false,
+    "all15prefixesABSENT_DATAlegacy4_verified_before_after_preparation": true
+  },
+  "P7_CLOSEDLOG_REVIEW": {
+    "state": "CONTENT_CLOSED0_SCOPE_ONLY",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261124\\p7-dab7-closed-worker-log-read-20261125\\independent-workflow-review.json",
+    "sha256": "af9f103f73a5cdf9567dc2f6bbe1184abdd8a0943ef907f30da21e329005901d",
+    "P7_own_Root_ONE_still_separate": true
+  },
+  "next_current_CorePortal_preparation": {
+    "folder": "p6-default-native-control-01a20b61/v11-current-tls-preparation",
+    "manifest": "4a6c5bdebb08a4bde1657d25c1d062d3f9b40e976f49b7938057e590adc926ad",
+    "source": "f99d808823af9dee0fb42087750a4c61468a75c6",
+    "actual_build_source": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "EARLY_HOLD_new6d296": true,
+    "review": "PENDING_CONTEXT_ONLY"
+  },
+  "review_policy": {
+    "per_slice_peer_review_blocking": false,
+    "authority": "existinguser2026-10-24 detailedrules239-246",
+    "ONE_final_integrated_review_before_merge_required": true,
+    "known_findings_real_guards_and_requiredgates_still_apply": true
+  },
+  "V4_current_restored_recovery": {
+    "manifest": "0abec240037661e8c432994b373582067db50b255073e3a774b5ae32b63a74aa",
+    "packet": "0da978f61f810360abb58b7d343189314d23b4f055d87a23697344177e18f066",
+    "decision_consumed": "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce",
+    "outcome_sha256": "b951d29712d41fbb1a495435fd1904a289eea5e09a88e41f28088388fdf4c7fb",
+    "archive": "bd60339a2429cdaa8d9ef89364b3996d0ca8aafc0e8c9580edd24649324d0610",
+    "fresh_preflight": 2551,
+    "namespace_confirmed_mutation_lowerbound": 2406,
+    "historical253sync_ns": 949725627,
+    "total_syncs": 378,
+    "pending_durability": true,
+    "namespace_removed": false,
+    "marker": "PRESENT",
+    "remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+    "finalpostfacts": "UNREACHED",
+    "no_more_target_actions_after_this_attempt": true
+  },
+  "latest_actual": {
+    "fixed5921_fact": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\fixed5921-observation\\facts.json",
+    "fixed5921_fact_sha256": "1e529d76ca780213208f55100bd957f611657d92fc01e04f74ac2e6be52b5deb",
+    "actual_state": "ABSENT_AT_READ_BEFORE_AND_AFTER",
+    "no_effects": true,
+    "own_complete_beforeafter_ancestry_emitted": true,
+    "next_recovery_refusal": {
+      "decision_consumed": true,
+      "operation": {
+        "purpose": "MANUAL_ROOT_DISPOSITION_NOT_NATIVE_CASE_ACCEPTANCE",
+        "started_utc": "2026-11-25T17:05:07.017710+00:00",
+        "ended_utc": "2026-11-25T17:05:08.549915+00:00",
+        "exit": 1,
+        "source_held": true,
+        "tool_source_held": true,
+        "incident_head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+        "tool_head": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
+        "witness_sha256": "ce21869ceda2e19e6638f5a64a3caf0195cca8ebff04429d9fcbd2b809a99b85",
+        "transport_codec": "stdlib-lzma-xz6-b85",
+        "transport_chars": 29755,
+        "native_invocation": "RETURNED",
+        "native_template_sha256": "eb93b3d08d4abd4abd4c5fef56cd958757ac4d7b247d7dd754512a0448cbe0fc",
+        "assembled_payload_sha256": "df99c6936ce71f40c9854cd6a7a35f53bdb50a07d97c88587ff579500e60756e",
+        "native_case_or_phase_GREEN": false,
+        "error_type": null
+      },
+      "refusal": {
+        "error": "ROOT_PROCESS_SINCE_CASE_UNRESOLVED",
+        "error_type": "ValueError",
+        "failed_phase": "PRECHECK",
+        "historical_debt_elapsed_ns": null,
+        "namespace_progress": {
+          "all_required_directory_syncs_confirmed": false,
+          "confirmed_directory_syncs": 0,
+          "confirmed_mutation_return_lower_bound": 0,
+          "in_flight": "NONE",
+          "pending_durability": false
+        },
+        "namespace_removed": false,
+        "no_prefix_or_DATA_effects_in_this_recovery": true,
+        "phase": "PARTIAL_OR_REFUSED",
+        "previous_cleanup_unconfirmed": true,
+        "purpose": "EXPLICIT_FAILED_CASE_DISPOSITION_NOT_CASE_GREEN",
+        "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+        "uncertainty": "PRESENT"
+      },
+      "actual_process": {
+        "gid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pgid": 5937,
+        "pid": 5937,
+        "pidfd_terminal": false,
+        "ppid": 69,
+        "session": 5937,
+        "start_ticks": 36023869,
+        "uid": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "namespace_still_held": true,
+      "prior_pending_durability_remains": true,
+      "archive": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\RECOVER-P6-CORE-PORTAL-12FF-6D296-AFTER5921-20261125.zip",
+        "sha256": "e9cf166943137c234072071a18c713a4ca1a6186cf725d8ab38ddeedbd81c7a7"
+      },
+      "archive_unique_crc_allbytes_verified": true,
+      "archive_members": 11,
+      "no_prefix_DATA_or_namespace_effects": true,
+      "no_automatic_retry": true
+    },
+    "historical_association": "5937 exactly matches prior read W ancestry, no infrastructure assumption/exemption"
+  },
+  "next_action": "Diagnose realTCP h11/httpx2 publicHTTP400 firstclause; no unchangednative retry",
+  "completion_target": "2026-11-25 Asia/Riyadh; full Phase6 closure and official deploy, no guard/acceptance waiver",
+  "repeated_work_steering": "Critical path only; reuse GREEN; no packet/review ceremony before actual fact",
+  "latest_actual_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\ACTUAL-SUCCESS-INSPECTION.json",
+  "latest_actual_cleanup_sha256": "7563459e048bc0c1f14cbcbff3e4da354f8d503af52f0b797ec2a3ad7cca2472",
+  "current_native": {
+    "label": "DIAG-P6-SBOX-META-C621-TEST-20261126",
+    "stage": "NOT_STARTED_CURRENT_CONTEXT32132",
+    "preceding_B346_native": "TERMINAL0/INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY/18asserts/archive8d738/19CRC/nsGone/ownedfrozenremoved",
+    "preceding_B346_inspection_sha256": "e9bd668d7a5c4c448b91921d76f49c7316d89f54f292df138b5dfe09ae21a8ff",
+    "whole_image_init_slot_phase_credit": false
+  },
+  "current_required_A": {
+    "head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+    "required": [],
+    "status": "NOT_REQUIRED",
+    "runtime_pass": false,
+    "source": "actualE9F4 originalPG, separatefromB1GREEN173"
+  },
+  "current_carrier_head": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+  "current_carrier_tree": "d4c38e49cd7bb853fc0e1e8ab5ef11792f120d18",
+  "qualifying_label": "QUAL-P6-FINITE-HTTP-B626-A-20261125",
+  "qualifying_session": 85753,
+  "actual_pregate": "GREEN0/Mypy4/fence0",
+  "requiredA": [
+    "tests/unit/deploy/test_portal_tls_observations.py",
+    "tests/unit/scaffold/test_linux_trade_portal_control.py"
+  ],
+  "wholeB": "B6 includes known HYG architecture; HOLD, not executed",
+  "current_failed_native_case": "D8CB DAC ModuleNotFoundError; remains FAILED after successful cleanup",
+  "build_input_applicability": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\JOINED4177-BUILD-INPUT-APPLICABILITY.json",
+  "integrated_review_debt": true,
+  "native4177_actual": "FAILED_GRAPH_IMPORT_rest_data; publicSource17 raw14owner/5cancel preserved",
+  "source17_observations": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE4177-ACTUAL-OBSERVATION-PROJECTION.json",
+  "source17_observation_sha256": "82e871e35569d1005e6c0f9aec4be9fc5357b5d6580637fddc872deda307c0e5",
+  "source17_production_actual": "finite operation5s/retirement1s adopted, not yet nativeaccepted; grounded4177events no p99",
+  "qualifying_actual": "fullPG0/A[]NOT_REQUIRED_not_runtimepass/B6architectureHOLD/CLEAN/frozenremoved",
+  "qualifying_session_terminal": true,
+  "current_native_label": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126",
+  "current_native_session": 93387,
+  "current_native_source": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+  "current_native_before_utc": "2026-11-25T20:21:13Z",
+  "current_native_outcome": "RUNNING; no local subject record at20:29:27UTC",
+  "user_steering": "Reuse GREEN. Any repeat requires changed input/prior failure/concrete uncertainty named before launch. Full final gates remain.",
+  "native7244_actual": "FAILED_HTTP_NOT_200; actualnumericstatusunknown, diagnosticreturnedaf29",
+  "qualifying_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-FINITE-HTTP-B626-A-20261125\\result.json",
+  "qualifying_archive": "0923149387c9b123c9d4e3f97161a0aed50d3e65a1c6d9001e1ddb347b25bcd5",
+  "normal_claim_sync": "73987 terminal1: up220/conflicts0/routerSSHtimeout/frozenWIPremoved/refuseddeletionspreserved",
+  "local_prior_setup_fault": "Missing original preparation actual_retirement_result_supplied key; zero native/freeze/observer/SSH; original field restored from verified D741465873",
+  "latest_actual_boundary": {
+    "label": "DIAG-P6-CORE-PORTAL-B626-R2-TEST-20261125",
+    "session": 93387,
+    "head": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
+    "run": "DIAG-P6-CORE-PORTAL-B626-R2-TEST-20261125--role-a4cbbcb224da77d2a03b796ce9bfa845",
+    "primary": "PUBLIC_REPORT_CUSTODY at default_ca_native_controls.py145 called by895 after issuer restart",
+    "public_metadata_field_failed": "UNRECORDED",
+    "validated_default_report": false,
+    "graph_http_stage": "UNREACHED",
+    "secondary": "DEFAULT_CA_NATIVE_RETIREMENT_UNCONFIRMED and TRADE_PORTAL_RETIREMENT_UNCONFIRMED",
+    "receipt": "TERMINAL_EXIT3_SOURCE_CLEAN",
+    "no_new_target_read_or_retry": true,
+    "current_physical_custody_released": true,
+    "actual_success_sha256": "0ea1f5eb1815c4639e4eccd139b3a28ff6c01110bf1a8a78100cac732b6d8591",
+    "official_owned_frozen_removed": true
+  },
+  "historical_initial_incident": {
+    "head": "12ff07ffcd71791b1d4dc32b4490254f241fb7f4",
+    "run": "DIAG-P6-CORE-PORTAL-12FF-TEST-20261125--role-6d296398fd7ef79c581bee7a8cd9b5c7",
+    "staging": {
+      "dev": 19,
+      "ino": 23074372
+    }
+  },
+  "next_changed_input": "Source-proven reachable atomic report publication race; actual historical failed metadata unrecorded; isolated source2 reader/control repair",
+  "unchanged_final_obligations": "PAPER durable/restart/E2E; actual native acceptance; current whole B and mutations; all11/existing17-project obligations; final integrated review/train/merge; official deploy and observed startup",
+  "latest_native_start": {
+    "label": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126",
+    "session": 1571,
+    "source_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+    "source_tree": "77da5abcfdb61c45e52e76018dcf785663cbec8e",
+    "root_one_sha256": "7800f076ce839ce795a278d1122c10dff2fc8117aebc07f125619e3b8e7b9b91",
+    "consumed": true,
+    "official_current_qualification": "NOT_REQUIRED_A_EMPTY_FULL_PG0_NOT_RUNTIMEPASS",
+    "actual_changed_controls": "9wireEA48 +1correctedrealTLS6086/all31pages; eachactualhead preserved separately",
+    "B14_known_HYG_whole_final_gates": "OPEN_UNRUN",
+    "source_review": "a9786388fab8134943cfdf790cc5161207be072e842bffd111443ff18e9ecfe1",
+    "initial_stage": "ORIGINAL_SOURCE_FREEZE_PACKAGING",
+    "new_case_creation_and_physical_state": "UNOBSERVED_UNTIL_ORIGINAL_WORKFLOW_EMITS",
+    "no_auto_retry": true,
+    "whole_phase_not_accepted": true
+  },
+  "last_closed_physical_case": {
+    "head": "1d414df5f003698a85dfcda1c3bab313111f431a",
+    "run": "DIAG-P6-CORE-PORTAL-1D414-TEST-20261126--role-9534816c40c90e6cdd51a0277ec44ea3",
+    "success_sha256": "7563459e048bc0c1f14cbcbff3e4da354f8d503af52f0b797ec2a3ad7cca2472",
+    "official_owned_frozen_removed": true,
+    "no_facts_transfer_to_currentnewcase": true
+  },
+  "today_goal_status": "2026-11-25 AsiaRiyadh fullclosure/deploy target MISSED; continue authorized objective, no safety or acceptance waiver",
+  "current_native_receipt_exit": 3,
+  "current_case_run": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f",
+  "current_case_creation": {
+    "dev": 19,
+    "ino": 23074460
+  },
+  "current_case_owner": {
+    "pid": 7343,
+    "start_ticks": 38003325,
+    "at_read": "ABSENT"
+  },
+  "current_case_public_facts_sha256": "fe9646483aebc755a2e86cdae1025a4d8cf40a5fd001bc4123e066c59e15b390",
+  "current_cleanup": {
+    "R1_session": 34094,
+    "R1_exit": 1,
+    "R1_phase": "PREFIX:CURRENT_CLOSED15/resource30",
+    "R1_archive": "6a6fa0401decd155eaf6779bb20dd4f365b6273dfaf0a3aa4d83697542a13ad3",
+    "R2_session": 80624,
+    "R2_decision": "c2f829e92ff1fe456690a428c113aacff589886331a7ff04a30e72fae5b89d79",
+    "R2_state": "TERMINAL1_RESOURCE_DEADLINE",
+    "operator": "Root only",
+    "R2_terminal": {
+      "session": 80624,
+      "exit": 1,
+      "phase": "LEAF_UNLINK_OR_BARRIER/originalresource30",
+      "archive_sha256": "ff6b95a492f05106380045f91fbe6b531a8b456212f4481dde31377c79dbd9a",
+      "CRC_members": 11,
+      "source_tool_held": true,
+      "PUBLIC_preflight_entries": 2084,
+      "namespace_preflight_entries": 4192,
+      "confirmed_prefixes": [],
+      "in_flight": "UNCONFIRMED",
+      "prior_absent_parent_debt_settled": false,
+      "DATArestore_or_namespace_effects_claimed": false,
+      "post_remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+      "stopped_no_retry_or_new_target_query": true,
+      "operator": "Root only"
+    }
+  },
+  "current_native_result": {
+    "archive_sha256": "f76db05c79dca75965e352f2e94755be5cbf50d61494bc05db19e7171b209813",
+    "source_held": true,
+    "DefaultCA_policy_ns": [
+      5000000000,
+      1000000000
+    ],
+    "native_market_pages": "original deployment885 symbol equality passed",
+    "first_failure": "Portal.restart -> listener.bind errno98 EADDRINUSE",
+    "historical_TCP_state": "UNOBSERVED",
+    "secondary": "TRADE_PORTAL_RETIREMENT_UNCONFIRMED"
+  },
+  "next_step": "Complete original current-v2 producer32132 and same-leaf safe publication for exactc621, then ONE original installed-metadata15 on dedicatedtest; no bootstrap18 replay, no new build/qual/ACK gate. Existing adv12 and release/default obligations follow only their actual prerequisites.",
+  "full_phase_accepted": false,
+  "deployed": false,
+  "current_restart_candidate": {
+    "returned_head": "8267e9cefb178d7e581349e0163f7e939e1e538d",
+    "code_head": "7d8090e4af92fb23262c20f9e1e78fadfa822c95",
+    "actual_coherent_TLS_case": "PASS1/29.26s all31 -> sameport restart/clientreuse -> old handler/task retirement",
+    "archive_sha256": "f3479ab05bb40d0ae7a70f7445654baf2c58de93c3d74f0de0e8fd8ee0e1c43c",
+    "native_or_phase_acceptance": false
+  },
+  "current_qualification": {
+    "tested_H3_code": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+    "actual_B1": "GREEN173/1dc63/PG0/A[]",
+    "A947_A8": "RED2+1438 retained, not relabeled or unionqualified",
+    "C621_delta": "only docs/HANDOFF and existing report after testedCODE; no new product/qual run",
+    "whole_B_final_train": "OPEN; HYG3 owner release still pending"
+  },
+  "no_new_native_cleanup_or_transport_under_safe_local_task": true,
+  "missed_full_closure_deploy_target": "2026-11-25 Asia/Riyadh; full goal continues, no waiver",
+  "current_incident_frozen_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126",
+  "current_static_candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\cleanup_bbf8_current15_guard_r1_candidate.py",
+    "sha256": "064ca00d571047dceb45efec5e9ed94de0bc58a749d6d7f2d943a565af8f058e",
+    "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\FINAL.json",
+    "proof_sha256": "d3b94f5ca8a300c232bc893d4e569df1ad1aaafa18297cfaf5ea854d7441ccdc",
+    "new_resource_sha256": "41ee5ac86dd196d8f84f43f6bedbf5ed9c884e5df8232977ea6d77d9e6b7fe2a",
+    "template_chars": 30990,
+    "historical_W_chars": 31075,
+    "original_limit": 32000,
+    "fresh_actual_W_still_required": true,
+    "generated_program_executed": false,
+    "target_action": false
+  },
+  "continuity_preupdate_snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\CURRENT-before-continuity-update.json",
+    "sha256": "8c4c6a282293271321f112af421aea823e7d0581ff037d6dda5bc17015a51861"
+  },
+  "current_case_observed_state": {
+    "source": "fixed readfe964 AFTER R2, noeffects/source+toolheld",
+    "absent": 13,
+    "present": [
+      "/run/trader-trade-portal-control",
+      "/run/trader-trade-portal-control/default-ca"
+    ],
+    "DATA": "same22549396 root0755/legacy4",
+    "namespace": "RETAINED_AT_READ",
+    "owner": "7343 ABSENT; unobserved[]",
+    "prefix_removal_count": "UNOBSERVED_NOT_SUBTRACTED"
+  },
+  "current_HYG_status": {
+    "coherent_carrier": "942c",
+    "isolated_WIP4": "bc01b4f9fc2eb0e4674d9c83c2a811e053d877f7",
+    "fifth": "held for complete existing P5 lifecycle.read_queries producer/debt guards; no PFS lease assumed"
+  },
+  "continuity_before_this_update": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\continuity-before-c621-context\\CURRENT.json",
+    "sha256": "31b9fe69edf2a1133fddc81fba747afc7eb9143d2ae073e416433ec1993876a1"
+  },
+  "continuity_before_fresh_fe964": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\CURRENT-before-fresh-fe964-R3.json",
+    "sha256": "79034d0a3c0a381d6859d036d8ec86e313c3c2546744aa0d593c5b849789155d"
+  },
+  "current_BBF8_release": {
+    "status": "BBF8_R4_SUCCESS_OFFICIAL_FROZEN_CLEANUP_COMPLETE",
+    "inspection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-restored-namespace-static-r4\\ROOT-ACTUAL-SUCCESS-INSPECTION.json",
+    "inspection_sha256": "59f9f6f3808c6a3053536aba0292ae3797b3cdb4dcdbb807d0af8de621fb20f3",
+    "archive_sha256": "3e86c1b15720c216a4880e912ea7aee8199269252469467b2c1bd77b9ea8fde8",
+    "CRC_members": 11,
+    "all15_absent": true,
+    "DATA": "same22549396 1000:1000:0750 legacy4hash74f9 xattrs[]",
+    "namespace_removed": true,
+    "fresh_namespace_entries_including_marker": 2457,
+    "confirmed_namespace_mutations": 2456,
+    "directory_syncs": 395,
+    "pending_durability": false,
+    "in_flight": null,
+    "runner_lock_unchanged": true,
+    "official_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-restored-namespace-static-r4\\OFFICIAL-OWNED-CLEANUP.json",
+    "official_cleanup_sha256": "c014edd157e71d90718b8ff444d33ee5faf39b88c1e62a2baa832042eb6e2ef1",
+    "owned_frozen_removed": true,
+    "native_or_phase_acceptance": false
+  },
+  "current_critical_next": {
+    "target_test": "FREE_AFTER_NATIVE942C_CLEANUP_NO_TARGET_JOB",
+    "operator": "/root/p6_closure_executor_current sole target operator; no running target job",
+    "source": "d13450912708bf717db7c271deeaf466a20f0134",
+    "qualification": "QUAL-P6-RESTART-942C-A-20261126: fullPG0, A[] NOT_REQUIRED/legfalse; archiveb82fb; not runtimePASS",
+    "next": "Preserve installed-role2b9 terminal/archive and actual source firstfailure; no target retry. Original supervisor web preflight vs old Root oracle contract requires exact diagnosis; source Gate/SI9 reservations remain. Protected3 HYG request and service release toP5 independent.",
+    "HYG4_WIP": "bc01b4f9 separate/unadopted",
+    "PFS_producer": "existing full read_queries producer bundle requested; P5 ownership retained",
+    "whole_phase": "OPEN",
+    "coherent_source": "d134",
+    "producer_dependency": "P5 bounded release of EXISTING NativePaper/PFS source2 plus receiver-observer TEST companion; full read_queries debt/types, no field-only fix"
+  },
+  "current_native_942C": {
+    "label": "DIAG-P6-CORE-PORTAL-942C-TEST-20261126",
+    "exec_session": 49254,
+    "source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "build_source": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "state": "TERMINAL_HOST_VALIDATOR_FAILURE",
+    "stage": "original wrapper started; subject start not yet observed",
+    "RootONE_sha256": "a2b93348b2aeac2ad62aa8e425ed91e987c10cce8e974c096ce81df392bb7c88",
+    "operator": "/root/p6_closure_executor_current sole test owner",
+    "native_acceptance": "PENDING_ACTUAL_OUTCOME",
+    "native_root_exit": 0,
+    "original_wrapper_exit": 1,
+    "receipt_exit": 1,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "65f9d46d3bfc6a7f614022a7b45fa54a89e96ee1feaa2e28e2e141f5f45672f3",
+    "archive_members": 16,
+    "namespace_removed": true,
+    "host_failure": "Windows lacks POSIX os waitstatus macros and Linux signal constants",
+    "inspection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-ACTUAL-NATIVE-AND-HOST-FAILURE.json",
+    "inspection_sha256": "d30c25ed6190d6b479dd6fa7954efb84e7b6058b0e501ccdc8d0e32bd807081f",
+    "host_replay": "PASS valid_reportTrue trade_findings[] original942c context/bytes held",
+    "host_replay_sha256": "88e93eb9b7bd68e8dce46fc074495d6290619383eabea5aa572f89124376000c",
+    "portable_host_consumer_code": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+    "owned_frozen_removed": true,
+    "official_cleanup_sha256": "adf00903316a78c4d557fda686aaf82f1dbf84513af37f6fed3587f979419d24"
+  },
+  "actual_remaining_obligations": "Whole P5/default/PAPER durable/restart, current whole QA/mutations/native-image/default/release, exits11 and applicable17, final train/review/merge/official deploy/startup/memory. No added provider sign-in, calendar soak, p99 or name-approval gate.",
+  "native942C_policy_observed": {
+    "operation_timeout_ns": 5000000000,
+    "retirement_timeout_ns": 1000000000,
+    "scope": "actual native mechanism only; installed image/PAPER/phase false flags preserved",
+    "raw_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-VALIDATED-PUBLIC-REPORT.raw.json",
+    "raw_report_sha256": "03d4bd7a4483cfc5c2e5f24f31aeeedbb607ebaffb587d9127b4959016da2d10"
+  },
+  "current_code": "d13450912708bf717db7c271deeaf466a20f0134",
+  "host_decoder_issue": "CLOSED in SOURCE2d578/CODE5134; adopted d134; actual Linux1PASS and saved-host fullfindings[]; originalwrapper1 immutable",
+  "PFS_existing_origin_locator": "Actual completed compatible assembly-v1/p5/HYG_SEVEN_OWNER_REPAIR.patch: protected-three NativePaper/PFS/receiver observer sections requested from P5. PFS complete field+8debt checks+required Mapping/FUNDING; no field-only patch, no arbitrary type exclusion or protected edit before release. PPS _stage_current/outcome_payload bounded handoff returned exclusively P5 (7ae2), fifthSource5 adoption paused.",
+  "P5_remaining_hyg_owner_request": {
+    "status": "EXISTING_PROTECTED3_BOUNDED_RELEASE_REQUESTED_NO_EDIT",
+    "assembly_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\MANIFEST.json",
+    "manifest_sha256": "cb6c95aae99abfcba0e9d964627b41dbdd7f50fe0dea03377adaaeb783a39e11",
+    "source2_slice": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\EXISTING-P5-REMAINING-OWNER-HYG2.patch",
+    "source2_sha256": "80a8642618a3c3cdbe2e3bd26a46166f25b9c6b2f047108ddcec50576afee484",
+    "observer_path": "tests/unit/service/test_native_paper_receiver_reads.py",
+    "observer_after": "965bde09e626917b0530a986fb8ee4c307bef4e0c65b688a718af43793899e0d",
+    "existing_released5": "c673; fourWIPbc01 +PPS9bc",
+    "active_P5_financial_lane": "preserved; no P6 protected writes"
+  },
+  "current_installed_role": {
+    "label": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+    "session": 13918,
+    "source": "d13450912708bf717db7c271deeaf466a20f0134",
+    "receipt_exit": 3,
+    "wrapper_exit": 1,
+    "summary": "INFRA_UNQUALIFIED",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "source_guard_held": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126.zip",
+    "archive_sha256": "8cc105266eb68bcbb4c955cb8577c5ef46f2f5d57c9b9a4d4b8e16e8637f8656",
+    "archive_members": 16,
+    "all_member_CRC_and_bytes_verified": true,
+    "creation": {
+      "dev": 19,
+      "format": "linux-gate.role-staging.v1",
+      "ino": 23074765,
+      "run": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+    },
+    "actual_markers": [
+      "SBOX_UNRESTORED_MOUNT",
+      "SBOX_WEB_ADDRESS_UNAVAILABLE"
+    ],
+    "actual_failure": "SI9 _role_oracle1504 require(_wait(pid,timer)==0)",
+    "oracle_child_raw_status": "UNRECORDED",
+    "assigned_address_syscall_vs_missing_address": "UNKNOWN",
+    "cleanup": "ROOT_ROLE_CLEANUP_UNCONFIRMED",
+    "frozen_retained": true,
+    "target_custody": "HELD_PENDING_ACTUAL_FACTS",
+    "no_target_retry_or_extra_query": true,
+    "phase_accepted": false
+  },
+  "phase_accepted": false,
+  "latest_official_owned_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\installed-role-2b9-namespace-only-r3\\OFFICIAL-OWNED-CLEANUP.json",
+  "latest_actual_cleanup_archive_sha256": "9eb2d3c3b016c640ea9f7733041689cde90cc0a432c8e39fd588121a6e69a0af",
+  "successor_qualification": {
+    "code": "b346b4e45747f393d289a8195156d1d29ac347e1",
+    "status": "ACTUAL_A9_GREEN1439",
+    "archive_sha256": "07d32b2742b8b8a29c6b698ae4b458e7f6d21c3ab0ae5668ad1fc009011818a4",
+    "carrier_ordinary_fast_forward_and_push": true
+  },
+  "shared_source_ownership": {
+    "scripts/linux_gate.py": "TemporaryexclusiveRootP5contextualH3adoptiononly e457; Root6hunk/performanceCODEpaused untilactualRETURN; frozenordinaryadoptionallowed",
+    "scripts/linux_si9_root_control.py": "Same temporaryexclusiveP5H3adoption e457; P7fixturehistoryretained; noRoot6hunk edits"
+  },
+  "actual_2b9_release": {
+    "inspection_sha256": "71752bb059134b06a1aa658f87873924c6de546825ed79437b194294cf7d2c28",
+    "cleanup_sha256": "3d5cce87996c3ba474594d634b48a19da4f82defe89e091c4b26d350dca7ca0f",
+    "fresh_namespace_entries": 2424,
+    "confirmed_removal_lower_bound": 2423,
+    "directory_syncs": 392,
+    "pending_durability": false,
+    "all7paths": "ABSENT_AFTER_NAMESPACE_GONE",
+    "DATA": "READONLY_SAME_FULL9_1000:1000:0750",
+    "lock_record": "UNCHANGED",
+    "original_native_result": "FAILED_UNCHANGED"
+  },
+  "current_source_context": {
+    "producer_session": 32132,
+    "state": "RUNNING_LOCAL_ONLY_NOT_PUBLISHED",
+    "producer": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-current-installed-role-context-01a20b61/v1/cohort-c621/prepare_context.py",
+    "producer_sha256": "fc16cbf16652f638fdc4ea0deeeb6abd35c1b68f5277bd4603d6f184474b3afc",
+    "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+    "build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "build174_changed": [],
+    "selected348_changed": [
+      "scripts/linux_gate.py"
+    ],
+    "no_new_build": true,
+    "old_B346_canonical_context": "484eca remains old/currentphysical until new record-last publication; not relabeledc621"
+  },
+  "H3_current_scope": "Source5 returned021038/testedE9F adopted; sourceC0ac262/final153fac. ActualnativeGate-read/App childexec remainsUNRUN; noCP4/image/phaseclaim. ExactH3-onlypatch49532/c55 andtemporaryexclusiveP5adoptionRELEASEe457 publishedmaindf76.",
+  "target_hold_kind": "SOLE_EXECUTOR_NEXT_CASE_RESERVATION_NO_ACTIVE_NATIVE_JOB_AT_PUBLICATION"
+}

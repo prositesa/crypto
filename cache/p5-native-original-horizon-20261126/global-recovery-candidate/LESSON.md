@@ -1,0 +1,1 @@
+A functional setting in durable Settings is ineffective for the real producer when a fixture constructs its Hub from registry defaults. Bind signed functional settings before Hub construction, retain nonzero hysteresis and original no-effect/refusal controls.

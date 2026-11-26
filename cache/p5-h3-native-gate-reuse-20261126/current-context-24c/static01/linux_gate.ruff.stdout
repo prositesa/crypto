@@ -1,0 +1,21 @@
+too-many-branches: Too many branches (13 > 12)
+    --> scripts\linux_gate.py:2523:9
+     |
+2521 |             raise InfraError("installed-role uncertainty marker changed")
+2522 |
+2523 |     def retire(  # noqa: C901 -- Exact original prefix/owner retirement plus one fixed Gate prefix.
+     |         ^^^^^^
+2524 |         self, scope: _RootRoleScope, *, metadata: bool = False, gate_read: bool = False
+2525 |     ) -> None:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> scripts\linux_gate.py:5813:5
+     |
+5813 | def root_role_findings(  # noqa: C901, PLR0911 -- Original strict grammar plus distinct Gate component.
+     |     ^^^^^^^^^^^^^^^^^^
+5814 |     result: Mapping[str, Any],
+5815 |     inputs: Mapping[str, Any],
+     |
+
+Found 2 errors.

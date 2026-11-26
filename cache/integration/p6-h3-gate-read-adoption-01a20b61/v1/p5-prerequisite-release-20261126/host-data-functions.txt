@@ -1,0 +1,121 @@
+# Exact origin constants from scripts/linux_trade_portal_control.py
+DATA_ENTRY_LIMIT = 256
+NAMESPACE_ID_FIELDS = 2
+
+
+# SOURCE scripts/linux_trade_portal_control.py:715-717 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def require(condition: object) -> None:
+    if not condition:
+        raise RuntimeError("TRADE_PORTAL_NATIVE_REFUSED")
+
+
+# SOURCE scripts/linux_trade_portal_control.py:1137-1146 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def _data_module() -> Any:  # noqa: ANN401 -- Fixed protected native resource helper.
+    path = Path(__file__).with_name("linux_trade_portal_data.py")
+    spec = importlib.util.spec_from_file_location("_closed_trade_portal_data", path)
+    require(spec is not None and spec.loader is not None)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("TRADE_PORTAL_DATA_HELPER_UNAVAILABLE")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+# SOURCE scripts/linux_trade_portal_control.py:1639-1733 @ e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9
+def valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each external receipt field.
+    """External receipt grammar only; DATA decoding establishes no live native fact."""
+    if type(value) is not dict or set(value) != {
+        "before",
+        "after",
+        "ownership_window_applied",
+        "entries_preserved",
+        "restored",
+        "ctime_changed",
+    }:
+        return False
+    if value["entries_preserved"] is not True or value["restored"] is not True:
+        return False
+    before, after = value["before"], value["after"]
+    if type(before) is not dict or set(before) != {
+        "stat",
+        "disposition",
+        "xattr_names",
+        "entry_count",
+        "entry_metadata_sha256",
+        "reader_witness",
+    }:
+        return False
+    first = before["stat"]
+    fields = {"dev", "ino", "uid", "gid", "mode", "ctime_ns"}
+    for row in (first, after):
+        if type(row) is not dict or set(row) != fields:
+            return False
+        if any(type(number) is not int or number < 0 for number in row.values()):
+            return False
+    if any(first[key] != after[key] for key in fields - {"ctime_ns"}):
+        return False
+    disposition = before["disposition"]
+    states = {
+        "ROOT_SAFE": (0, 0, stat.S_IFDIR | 0o755),
+        "LEGACY": (1000, 1000, stat.S_IFDIR | 0o750),
+    }
+    if type(disposition) is not str or disposition not in states:
+        return False
+    if (first["uid"], first["gid"], first["mode"]) != states[disposition]:
+        return False
+    if value["ownership_window_applied"] is not (disposition == "LEGACY"):
+        return False
+    if value["ctime_changed"] is not (first["ctime_ns"] != after["ctime_ns"]):
+        return False
+    if type(before["xattr_names"]) is not list or before["xattr_names"]:
+        return False
+    if type(before["entry_count"]) is not int or not 0 <= before["entry_count"] <= DATA_ENTRY_LIMIT:
+        return False
+    pin = before["entry_metadata_sha256"]
+    if type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+        return False
+    reader = before["reader_witness"]
+    if reader is None:
+        return True
+    if type(reader) is not dict or set(reader) != {
+        "pid",
+        "start_ticks",
+        "uid",
+        "gid",
+        "groups",
+        "nnp",
+        "session_owned",
+        "caps",
+        "namespaces",
+    }:
+        return False
+    if any(type(reader[key]) is not int or reader[key] <= 0 for key in ("pid", "start_ticks")):
+        return False
+    if reader["uid"] != [1000] * 4 or reader["gid"] != [1000] * 4 or reader["groups"] != []:
+        return False
+    if type(reader["nnp"]) is not int or reader["nnp"] != 1 or reader["session_owned"] is not True:
+        return False
+    caps = reader["caps"]
+    if type(caps) is not dict or set(caps) != {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}:
+        return False
+    if any(type(number) is not int or number != 0 for number in caps.values()):
+        return False
+    namespaces = reader["namespaces"]
+    if type(namespaces) is not dict or set(namespaces) != {
+        "user",
+        "mnt",
+        "pid",
+        "net",
+        "ipc",
+        "uts",
+        "cgroup",
+    }:
+        return False
+    return all(
+        type(row) is list
+        and len(row) == NAMESPACE_ID_FIELDS
+        and all(type(number) is int and number >= 0 for number in row)
+        for row in namespaces.values()
+    )
+

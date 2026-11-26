@@ -1,0 +1,29 @@
+{
+  "root_head": "c3ce67b4399faca2453dde6c544c482359682095",
+  "runtime_executed": false,
+  "candidate_written": false,
+  "decision_needed": "Actual failing/held global input was short-circuited and unobserved; cannot uniquely attribute breadth or change budgets/TTL under current instruction",
+  "actual_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\install-once-clock-recovery-20261126\\actual\\canary-failures.json",
+    "sha256": "317bed3f8b9bb740e6cfc7d0b6551b9568d5df57352a0a9452a6d28ac1ba8402"
+  },
+  "source_contracts": [
+    {
+      "path": "src/trader/marketdata/publisher.py",
+      "sha256": "d5580e91c84969b94b865b7a43858ecafaf8467947025d04adc4d06c13ef996c"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "888e7712a12ecae5dae44ea44cf7859480f4907db9ee5b2c73c90b7990e2a796"
+    }
+  ],
+  "native_archive": "26dba4161992c29763959c9eee9f4be3f30428a8284b394c75c6ac36e6fd01f5"
+}

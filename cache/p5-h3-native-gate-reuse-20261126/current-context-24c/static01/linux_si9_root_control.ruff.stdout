@@ -1,0 +1,27 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0912`)
+    --> scripts\linux_si9_root_control.py:1573:21
+     |
+1573 | def _role_cleanup(  # noqa: PLR0912 -- Original resources and fixed Gate DATA-window retirement.
+     |                     ^^^^^^^^^^^^^^^
+1574 |     prefixes: _RolePrefixes | None,
+1575 |     owner: _RoleChildren | None,
+     |
+help: Remove unused `noqa` directive
+     |
+1572 |
+     - def _role_cleanup(  # noqa: PLR0912 -- Original resources and fixed Gate DATA-window retirement.
+1573 + def _role_cleanup(
+1574 |     prefixes: _RolePrefixes | None,
+     |
+
+complex-structure: `run_installed_role` is too complex (15 > 12)
+    --> scripts\linux_si9_root_control.py:1622:5
+     |
+1622 | def run_installed_role(  # noqa: PLR0912, PLR0915 -- Original single admitted resource lifecycle, independent retirement in finally.
+     |     ^^^^^^^^^^^^^^^^^^
+1623 |     *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+1624 | ) -> dict[str, Any]:
+     |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

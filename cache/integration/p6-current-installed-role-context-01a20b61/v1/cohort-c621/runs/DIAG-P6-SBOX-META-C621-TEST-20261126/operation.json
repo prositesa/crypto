@@ -1,0 +1,107 @@
+{
+  "args": [
+    "router-pytest",
+    "--target",
+    "test",
+    "--leg",
+    "A",
+    "--root-control",
+    "sbox-installed-metadata",
+    "--label",
+    "DIAG-P6-SBOX-META-C621-TEST-20261126"
+  ],
+  "build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "canonical_publication_sha256": "7cd72d6a76b6b4407519c8eb2716e7b314656ed85dfbb36c25a696cc72811f61",
+  "case": "sbox-installed-metadata",
+  "created_frozen": true,
+  "current_A_archive_sha256": "1dc63b0cdecabe9a69765c27a306fffb27446a05d5269e8e0f88325a9dec2415",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-META-C621-TEST-20261126",
+  "label": "DIAG-P6-SBOX-META-C621-TEST-20261126",
+  "load_after_at_read": {
+    "exit": 0,
+    "phase": "after",
+    "raw": "2.18 2.21 2.12 3/369 8058\nMemTotal:       16409944 kB\nMemFree:         1357128 kB\nMemAvailable:   13616460 kB\nBuffers:         1582076 kB\nCached:         10335676 kB\nSwapCached:            0 kB\nActive:         12724628 kB\nInactive:        1215196 kB\nActive(anon):    2023608 kB\nInactive(anon):      308 kB\nActive(file):   10701020 kB\nInactive(file):  1214888 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              1316 kB\nWriteback:             0 kB\nAnonPages:       1826508 kB\nMapped:            41124 kB\nShmem:              1680 kB\nKReclaimable:     656488 kB\nSlab:             971144 kB\nSReclaimable:     656488 kB\nSUnreclaim:       314656 kB\nKernelStack:        6096 kB\nPageTables:         6740 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2463112 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17860 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1124352 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-26T05:46:25.145494+00:00",
+    "read_started_utc": "2026-11-26T05:46:25.008706+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "load_before_at_read": {
+    "exit": 0,
+    "phase": "before",
+    "raw": "1.98 1.85 1.96 1/369 7979\nMemTotal:       16409944 kB\nMemFree:         1363116 kB\nMemAvailable:   13610876 kB\nBuffers:         1746540 kB\nCached:         10169748 kB\nSwapCached:            0 kB\nActive:         12752056 kB\nInactive:        1193828 kB\nActive(anon):    2031096 kB\nInactive(anon):      308 kB\nActive(file):   10720960 kB\nInactive(file):  1193520 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              1424 kB\nWriteback:             0 kB\nAnonPages:       1833808 kB\nMapped:            41332 kB\nShmem:              1680 kB\nKReclaimable:     646344 kB\nSlab:             960412 kB\nSReclaimable:     646344 kB\nSUnreclaim:       314068 kB\nKernelStack:        6128 kB\nPageTables:         6844 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2450700 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17780 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1128448 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n",
+    "read_ended_utc": "2026-11-26T05:29:41.401960+00:00",
+    "read_started_utc": "2026-11-26T05:29:39.510437+00:00",
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "target": {
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock",
+      "name": "test"
+    }
+  },
+  "maximum_native_invocations": 1,
+  "native_invocation_requested": true,
+  "new_build_jobs": 0,
+  "original_findings": [],
+  "original_namespace_removed": true,
+  "original_outer_seconds": 180,
+  "original_qualification": "INSTALLED_ARM_METADATA_COMPONENT_ONLY",
+  "original_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-META-C621-TEST-20261126\\run-0001\\summary.json",
+  "original_verdict": "GREEN",
+  "phase_accepted": false,
+  "receipt": {
+    "after": {
+      "detached": true,
+      "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+      "status_porcelain": [],
+      "tracked_files": 2897,
+      "tracked_index_sha256": "1b649bd3b6c33523962039cb3d3367e844d0ad283592bbf95af26942a7a36904",
+      "tree": "b5520b464234f3d9923086399b6fa79ed8fcf15a",
+      "utc": "2026-11-26T05:46:22Z"
+    },
+    "before": {
+      "detached": true,
+      "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+      "status_porcelain": [],
+      "tracked_files": 2897,
+      "tracked_index_sha256": "1b649bd3b6c33523962039cb3d3367e844d0ad283592bbf95af26942a7a36904",
+      "tree": "b5520b464234f3d9923086399b6fa79ed8fcf15a",
+      "utc": "2026-11-26T05:29:46Z"
+    },
+    "child_pid": 637744,
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--target",
+      "test",
+      "--leg",
+      "A",
+      "--root-control",
+      "sbox-installed-metadata",
+      "--label",
+      "DIAG-P6-SBOX-META-C621-TEST-20261126"
+    ],
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "label": "DIAG-P6-SBOX-META-C621-TEST-20261126",
+    "result_lines": [
+      "GREEN DIAG-P6-SBOX-META-C621-TEST-20261126: sbox-installed-metadata component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-META-C621-TEST-20261126\\run-0001; target test (trader-test at root@172.31.0.3)"
+    ],
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-META-C621-TEST-20261126",
+    "worktree_lock": "locked"
+  },
+  "receipt_return": 0,
+  "router_specific_reason": "Actual installed Root/aarch64/UID1010 roles, fixedFD3, filesystem and capability boundaries require the dedicated test; no emulation",
+  "scope": "ORIGINAL_NATIVE_COMPONENT_RECEIPT_NOT_PHASE_OR_PYTEST_QUALIFICATION",
+  "secondary_error_types": [],
+  "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+  "target": "test"
+}

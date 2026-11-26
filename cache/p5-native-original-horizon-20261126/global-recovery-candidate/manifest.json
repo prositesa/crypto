@@ -1,0 +1,85 @@
+{
+  "candidate_only": true,
+  "runtime_executed": false,
+  "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "before_sha256": "888e7712a12ecae5dae44ea44cf7859480f4907db9ee5b2c73c90b7990e2a796",
+  "after_sha256": "bd1809949dd764540b28a0595a6ee094c5b11fe7f269895ca737f17a2163a1d7",
+  "patch_sha256": "13df712c31c8467b010f91b8d4d596005455188866978a01c1e1a97c3be664ca",
+  "inverse_sha256": "7c02f9c47245c14817fd9e418a6152e7139535c9b82ddcd3295f1e9dd8c9efa7",
+  "root_source_unchanged": true,
+  "changed_definitions": [
+    "_actual_manual_canary_refusal",
+    "_live_actual_manual_canaries",
+    "_first_decision_return",
+    "test_genuine_volatile_publication_before_full_is_judged_by_content"
+  ],
+  "added_definitions": [
+    "_functional_volatile_inputs",
+    "_functional_volatile_market"
+  ],
+  "removed_definitions": [],
+  "assertions": {
+    "before": 259,
+    "after": 262,
+    "preserved_unmodified": 258,
+    "changed_diagnostic_message_only": 1,
+    "added": [
+      "actual configuration capture exists",
+      "audited functional values equal requested rows",
+      "actual Hub policy clear_hold_s equals 1"
+    ]
+  },
+  "functional_configuration": {
+    "only_parameter": "invalidate",
+    "data.clear_hold_s": 1,
+    "unchanged_registry_default": 30,
+    "registry_minimum": 1,
+    "QualityPolicy_minimum_exclusive": 0,
+    "unchanged_exec_intent_ttl_s": 60,
+    "predeclared_case_budget_s": 31,
+    "risk5s_system6s_unchanged": true,
+    "market_and_funding_3s_unchanged": true
+  },
+  "cause_basis": [
+    "Actual24c: canaries LIVE/advanced; six symbol inputs PASS/FRESH incl CANDLES, symbol gate closed with NTC.STALE_MARKET_DATA, global view short-circuited. No claim of unique global failing kind.",
+    "Publisher global breadth consumes held symbol outputs and applies its own nonzero hold. The fixture tests clock invalidation before FULL, not production30s hold.",
+    "Original initial-state fixture constructs production_market_config() from registry defaults; signed functional settings must reach that original factory before Hub creation as well as the durable Source."
+  ],
+  "behavior": [
+    "Only invalidate audits data.clear_hold_s=1 plus original functional read/write settings through original ConfigRow/build_settings/_seed_data before Hub creation.",
+    "Scoped fixture alias binds original production_market_config(functionalSettings); actual Hub policy scalar asserted1.",
+    "Original ClockSync.measure_now/LagMonitor handoff, no-effect Stale/census, real retry gate, new FULL and all money/ownership/retirement assertions held.",
+    "Existing loop run_pass return retained as published_global; original view-global remains UNKNOWN when unread; no extra Clock/query/eval/read."
+  ],
+  "controls": {
+    "new_tests": 0,
+    "new_profilers": 0,
+    "extra_publisher_passes": 0,
+    "production_source_changes": 0,
+    "extra_retry_budgets": 0,
+    "intent_identity_or_created_time_changes": 0,
+    "hysteresis_resets": 0
+  },
+  "validation": {
+    "before": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "candidate": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "executed_inverse": {
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "inverse_bytes_equal": true,
+  "inverse_whole_module_ast_equal": true,
+  "static_report": "static-r2/report.json",
+  "static_session": 81717,
+  "actual_case_archive": "26dba4161992c29763959c9eee9f4be3f30428a8284b394c75c6ac36e6fd01f5",
+  "lesson": "A functional setting in durable Settings is ineffective for the real producer when a fixture constructs its Hub from registry defaults. Bind signed functional settings before Hub construction, retain nonzero hysteresis and original no-effect/refusal controls."
+}

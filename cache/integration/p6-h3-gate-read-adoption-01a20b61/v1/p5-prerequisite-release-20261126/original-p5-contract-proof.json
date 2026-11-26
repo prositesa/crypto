@@ -1,0 +1,1251 @@
+{
+  "scripts/linux_gate.py": {
+    "unchanged_definition_AST_count": 248,
+    "unchanged_definition_AST": [
+      "InfraError",
+      "UsageError",
+      "RouterBusyError",
+      "RouterBusyError.__init__",
+      "image_key",
+      "native_arch",
+      "image_tag",
+      "base_reference",
+      "build_args",
+      "Mount",
+      "Mount.option",
+      "ContainerSpec",
+      "create_args",
+      "source_mount",
+      "inner_command",
+      "InnerPaths",
+      "validate_run",
+      "validate_root_role_run",
+      "validate_venv_key",
+      "validate_part",
+      "validate_target",
+      "target_hostname",
+      "router_paths",
+      "install_command",
+      "leg_command",
+      "child_environment",
+      "on_router_target",
+      "validate_label",
+      "find_result",
+      "MypyError",
+      "parse_mypy",
+      "skip_reason",
+      "_normalised",
+      "failure_lines",
+      "fingerprint_of",
+      "combined_fingerprint",
+      "Observed",
+      "Observed.reported_legs",
+      "expected_steps",
+      "_step_findings",
+      "report_problems",
+      "_report_findings",
+      "_mypy_findings",
+      "_pytest_findings",
+      "_approval_findings",
+      "_skip_findings",
+      "compare",
+      "router_expected_steps",
+      "router_leg_findings",
+      "failure_evidence",
+      "observed_results",
+      "_observe_leg",
+      "observe",
+      "PytestRecorder",
+      "PytestRecorder.__init__",
+      "PytestRecorder._skip",
+      "PytestRecorder._failure",
+      "PytestRecorder.collect_report",
+      "PytestRecorder.test_report",
+      "PytestRecorder.document",
+      "_PluginState",
+      "_Parser",
+      "_Parser.addoption",
+      "_Config",
+      "_Config.getoption",
+      "pytest_addoption",
+      "pytest_configure",
+      "pytest_collectreport",
+      "pytest_runtest_logreport",
+      "pytest_deselected",
+      "pytest_sessionfinish",
+      "_Stopwatch",
+      "_Stopwatch.__init__",
+      "_Stopwatch.now_ns",
+      "_Stopwatch.seconds_since",
+      "snapshot",
+      "_tail",
+      "_run_captured",
+      "_InnerRun",
+      "_InnerRun.__init__",
+      "_InnerRun.environment",
+      "_InnerRun.step",
+      "_InnerRun.prepare",
+      "_InnerRun.tools",
+      "_InnerRun.pytest",
+      "_InnerRun.finish",
+      "inner_main",
+      "_docker",
+      "_image_exists",
+      "_image_id",
+      "runner_tag",
+      "ensure_image",
+      "_slot_name",
+      "_remove_if_stale",
+      "acquire_slot",
+      "ContainerOutcome",
+      "_kill",
+      "_copy_stream",
+      "run_container",
+      "_git_dirs",
+      "git_head",
+      "shown",
+      "_sha256_of",
+      "new_run_directory",
+      "_labels",
+      "tools_spec",
+      "uid_fixture_spec",
+      "leg_spec",
+      "_run_parallel",
+      "_run_serial",
+      "_infra_problems",
+      "_counts",
+      "_write_json",
+      "skip_policy",
+      "gate_jobs",
+      "gate_main",
+      "single_findings",
+      "_single",
+      "RouterJob.legs",
+      "RouterJob.floors",
+      "RouterJob.parts",
+      "validate_router_pytest_args",
+      "venv_key",
+      "job_document",
+      "load_job",
+      "_read_json_object",
+      "venv_marker",
+      "venv_build_commands",
+      "ensure_venv",
+      "_build_venv",
+      "_lock_record",
+      "_stat_fields",
+      "process_start",
+      "group_members",
+      "owner_record",
+      "group_alive",
+      "_wait_gone",
+      "stop_group",
+      "_RootRoleScope",
+      "_RootRoleScope.__init__",
+      "_RootRoleScope.check_directory",
+      "_RootRoleScope.verify",
+      "_RootRoleScope.close",
+      "_root_role_remove_marker",
+      "_RootRoleFence.__init__",
+      "_RootRoleFence.stat_identity",
+      "_RootRoleFence.verify",
+      "_RootRoleFence.close",
+      "_root_role_uncertain",
+      "RouterLock",
+      "RouterLock.acquire",
+      "RouterLock.release",
+      "_root_role_release",
+      "remove_stale_run",
+      "run_stamp",
+      "sweep_runs",
+      "check_unpacked",
+      "unpack_part",
+      "target_problems",
+      "this_target_problems",
+      "scratch_problem",
+      "_remove_entry",
+      "remove_stale_control",
+      "make_private",
+      "prepare_private",
+      "clean_scratch",
+      "give_pack",
+      "drop_to_tester",
+      "regain_root",
+      "router_child_argv",
+      "router_part_argv",
+      "_run_child",
+      "_run_parts",
+      "_router_job",
+      "RouterSide",
+      "router_inner_main",
+      "router_clean_main",
+      "openssh_tool",
+      "_address",
+      "RouterTarget",
+      "RouterTarget.__post_init__",
+      "RouterTarget.hostname",
+      "router_target",
+      "router_lock",
+      "target_record",
+      "target_note",
+      "_identity_options",
+      "ssh_argv",
+      "scp_argv",
+      "remote_command",
+      "target_command",
+      "target_answer_problems",
+      "_role_git_bytes",
+      "_role_host_artifact",
+      "_role_reused_artifacts",
+      "_role_packet_files",
+      "_role_captured_helper",
+      "_role_windows_artifact_reader",
+      "_role_verify_distributions",
+      "_role_record_pairs",
+      "_role_metadata_artifact",
+      "_role_pack_inputs",
+      "_role_canonical",
+      "_root_role_native_namespaces",
+      "root_role_clean_command",
+      "root_role_start_command",
+      "root_role_mkrun_command",
+      "mkrun_command",
+      "start_command",
+      "clean_command",
+      "RouterRunner",
+      "RouterRunner.__call__",
+      "_router_process",
+      "RouterLink",
+      "RouterLink.default",
+      "RouterLink.remote",
+      "RouterLink.copy",
+      "snapshot_files",
+      "snapshot_refusal",
+      "_tar_member",
+      "write_pack",
+      "check_target",
+      "check_link",
+      "_make_run",
+      "_busy_holder",
+      "_fetch_result",
+      "_clean",
+      "_router_run",
+      "_root_role_cache",
+      "_root_role_stage_reply",
+      "_root_role_upload",
+      "_root_role_fetch",
+      "_root_role_host_cleanup",
+      "_root_role_module",
+      "_root_role_boot_id",
+      "_root_role_initial_owner",
+      "_root_role_publish_owner",
+      "_root_role_inner_retire",
+      "_root_role_capture_namespace",
+      "_root_role_namespace_census",
+      "_router_root_control",
+      "root_control_findings",
+      "router_findings",
+      "_rest",
+      "_dispatch",
+      "_router_job_of",
+      "_dispatch_single",
+      "main"
+    ],
+    "changed_original_definition_AST": [
+      "RouterJob",
+      "RouterJob.__post_init__",
+      "RouterJob.step",
+      "_RootRoleFence",
+      "_RootRoleFence.retire",
+      "_role_fresh_artifacts",
+      "_role_prepare_courier",
+      "_InstalledRoleControl",
+      "_InstalledRoleControl.run_installed_role",
+      "_router_role_run",
+      "router_role_inner_main",
+      "root_role_findings",
+      "router_role_main",
+      "router_main",
+      "_parser"
+    ],
+    "new_definition_AST": [
+      "_role_gate_current_packet",
+      "_root_role_cached_app"
+    ]
+  },
+  "scripts/linux_si9_root_control.py": {
+    "unchanged_definition_AST_count": 61,
+    "unchanged_definition_AST": [
+      "ControlError",
+      "require",
+      "protected_hash",
+      "_role_hex",
+      "_role_source_name",
+      "_role_pairs",
+      "_role_file_bytes",
+      "_OwnedPrefix",
+      "_OwnedPrefix.__init__",
+      "_OwnedPrefix.create",
+      "_OwnedPrefix.check_root",
+      "_OwnedPrefix.identity_of",
+      "_OwnedPrefix._walk",
+      "_OwnedPrefix.seal",
+      "_OwnedPrefix.remove",
+      "_OwnedPrefix.close",
+      "_role_close",
+      "_role_parent",
+      "_role_write",
+      "_RolePrefixes.check_parents",
+      "_RolePrefixes.close",
+      "_RoleChildren",
+      "_RoleChildren.__init__",
+      "_RoleChildren._empty_wait",
+      "_RoleChildren._identity",
+      "_RoleChildren._record",
+      "_RoleChildren._gone_unowned",
+      "_RoleChildren.children",
+      "_RoleChildren._signal_children",
+      "_RoleChildren.retire",
+      "_role_active",
+      "_role_source_data",
+      "_role_source_census",
+      "_role_package_census",
+      "_role_directory_entries",
+      "_role_retire_prefixes",
+      "_role_environment",
+      "_role_execute",
+      "_role_copy_cohort",
+      "_role_readonly",
+      "_role_install",
+      "_metadata_read",
+      "_metadata_retirement",
+      "_metadata_oracle_case",
+      "_metadata_oracle",
+      "_role_oracle",
+      "_RoleSignals",
+      "_RoleSignals.__init__",
+      "_RoleSignals.interrupt",
+      "_RoleSignals.close",
+      "_role_uid_preabsence",
+      "_role_retirement_record",
+      "_role_cleanup",
+      "_child",
+      "_timer",
+      "_ready",
+      "_wait",
+      "_contain",
+      "_retire",
+      "run",
+      "main"
+    ],
+    "changed_original_definition_AST": [
+      "role_payload_document",
+      "_RolePrefixes",
+      "_RolePrefixes.__init__",
+      "_RolePrefixes.create",
+      "run_installed_role"
+    ],
+    "new_definition_AST": [
+      "_gate_read_oracle",
+      "_role_gate_cohort"
+    ]
+  },
+  "fresh_artifact_admission": {
+    "all_original_predicates_tail_byte_held": true,
+    "tail_sha256": "46ac3824fefe037f7b6305cbcdf80f4e3b046e2cbe7b38a652226df31670ad9e",
+    "optional_fixed_packet_selection_only": true,
+    "default_P6_packet_paths_held": true
+  },
+  "native_contracts": {
+    "held_AST": [
+      "_role_source_census",
+      "_role_package_census",
+      "_role_retire_prefixes",
+      "_role_cleanup",
+      "_RoleChildren",
+      "_OwnedPrefix",
+      "_role_install",
+      "_role_copy_cohort",
+      "_role_oracle",
+      "_metadata_oracle",
+      "_metadata_oracle_case",
+      "_metadata_retirement",
+      "_role_readonly"
+    ],
+    "held_constants": [
+      "ROLE_SECONDS",
+      "ROLE_NATIVE_ASSERTIONS",
+      "METADATA_NATIVE_ASSERTIONS",
+      "ROLE_ORACLE_AST_SHA256",
+      "METADATA_ORACLE_AST_SHA256",
+      "ROLE_PREFIXES",
+      "ROLE_PAYLOAD_NAMES",
+      "ROLE_REQUIRED_SOURCE"
+    ],
+    "original_role_seconds": 180,
+    "original_single_cleanup_seconds": 2,
+    "existing_metadata_15_separate": true,
+    "same_c55_helper": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35",
+    "root_imports_only_stdlib_shell": true,
+    "App_imports_after_actual_ServiceSpec_UID_drop": true,
+    "actual_native_owners_only": "Existing _RoleChildren, helper pidfd child handles, original Role/Publisher and prefix dirfds; no new issued-data registry."
+  },
+  "actual_raw_identity": {
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-current-sbox-bootstrap-20261126\\raw-build-82da06",
+    "build_result_sha256": "58cb684ef086d8c81f317e0fa37ceb93a43c56082eb622b9a1f52ed5464219b0",
+    "head": "82da06718ec5bebda3b52beab6e2b6b924910e08",
+    "full_archive_files": 2731,
+    "package_files": 162,
+    "input_rows": [
+      {
+        "path": "deploy/router/release_manifest.py",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "deps/locks/safebox.lock",
+        "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "scripts/deploy/build_image_context.py",
+        "sha256": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "scripts/deploy/build_sbox_bootstrap.py",
+        "sha256": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader/adapters/binance/trade_endpoints.py",
+        "sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader/adapters/bybit/trade_endpoints.py",
+        "sha256": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader/adapters/okx/trade_endpoints.py",
+        "sha256": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/__init__.py",
+        "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/__init__.py",
+        "sha256": "67c8ae9254db0d1587e4564f8c44e003c4aa2882b8c4d455093b880a6934d491",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/fingerprints.py",
+        "sha256": "d106e98b01f1c76cf6103798b5c6c3e81a795e8b7778551e5cf4778f728fd5aa",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/keys.py",
+        "sha256": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/pairing.py",
+        "sha256": "c9ffccd1905ce9c6fa5f04699976d7deed4d8dc693a02e0f57ac0c33ae96fad4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/phrase.py",
+        "sha256": "1e61e5a8072ce2d4173cbc47b686c5381346788a70bf0f4ab68b1b216514d645",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/static/__init__.py",
+        "sha256": "0305bf8d6901a73eed825a0994e8e265f261501807e43c710f3ac5a4c592a287",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/static/app.css",
+        "sha256": "016ce590ef1734430387f3ad4281aa849f3710f47c06f66d7c3827f251c464cc",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/static/app.js",
+        "sha256": "d163c4883828bd4b500bf799a005f8eae5f1ad79b8f4f2324345e4308ae4e0b4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/static/index.html",
+        "sha256": "bdb5383f0ea53b48af449d893f32e7fc1b248bfdda8c78d4975f67c2a97a4124",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/static/pair.html",
+        "sha256": "e9334c7faff461f2d0fc6d9d8bb72d7f3f1c6b431da955958266974288c6c4ed",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/views.py",
+        "sha256": "d6edc810fd677756e2f653b599e85f71f285f4df81750bcd10e3b63451a98dae",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/approve/web.py",
+        "sha256": "fa628060034e2e08fe218d7a11223680841cbc8f8ef431cfc15d59603ea41b57",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/__init__.py",
+        "sha256": "0ded104948e62d976ddc81f73deaafe386bec75394fcf2c56294ad6cc2035117",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/__main__.py",
+        "sha256": "09d9c8364a405b2c91ae0f1a04cae9342043ddb5e3a5a6e3ed35ffc07da67e41",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/account_core_rpc.py",
+        "sha256": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/account_execution.py",
+        "sha256": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/account_protocol.py",
+        "sha256": "16c62cf0c8d1bbdb26c5f6015f99264dd1c0588254bcb1301095d9d17b09a4d6",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/accounts.py",
+        "sha256": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/answer.py",
+        "sha256": "312c3d865dac238956496d533103e1942d4d06702171bc23f97c99c1282c0e8f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/call_fault_execution.py",
+        "sha256": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/data/__init__.py",
+        "sha256": "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/data/deciders.toml",
+        "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/drain.py",
+        "sha256": "8804318830069732ad76b92ae7ce205de2cad0cb23bf68693bea2c78099e7727",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/execution.py",
+        "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/export.py",
+        "sha256": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/helper_client.py",
+        "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/identity.py",
+        "sha256": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/live_watch.py",
+        "sha256": "682a01a52aed9005ac63db23389d2835bc61d37c4dae0d205d142e6a950d6332",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/output.py",
+        "sha256": "c9a99ab4611e6469370a4efeb3b0d052f532a7736a72733d9cb598465030228f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "sha256": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/render.py",
+        "sha256": "e8ec055d0cb6f58500c829d6de4b17bd151ab5e200b46843bd4a7798d09b7af8",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/reply.py",
+        "sha256": "813a98405c335309272dd3e2617eb35059bc0ed171209ca39761f1ff09ab6e08",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/runtime.py",
+        "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/sbox_client.py",
+        "sha256": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "sha256": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/signin.py",
+        "sha256": "5ff733f3c451fc1b1f8744fd654f114dca2200b3f78ff249c079ed2f3004388a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "sha256": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/spawn_profile.py",
+        "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_core_custody.py",
+        "sha256": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_core_rpc.py",
+        "sha256": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_current_release.py",
+        "sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_current_wire.py",
+        "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_execution.py",
+        "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_identity_match.py",
+        "sha256": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+        "sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_protocol.py",
+        "sha256": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/tool_watch.py",
+        "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/attestd/transport_policy.py",
+        "sha256": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/bootstrap.py",
+        "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/codes.py",
+        "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/__init__.py",
+        "sha256": "223a714c8a2c78174b05fdf1ef2e3f4affaa5b53f8c13b8416100fc083953d17",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/acts.py",
+        "sha256": "e1f9ba8c2e58171a4d994050b6002694207f7334c4a100edbe00f5aef98d79a3",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/ceilings.py",
+        "sha256": "a13f872c172674e8b32f29634193ae91c98246d36d5c811f07c91e6f4053462c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/charter.py",
+        "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/halt.py",
+        "sha256": "f98916c86c3cf93c785b741af60956aeeb70b7a62585cdac456de241854ea14b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/live.py",
+        "sha256": "a909cc378048c785ad6fc133cd2b0737ab26ed7888b0c065acf6deb658f9f495",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/permissions.py",
+        "sha256": "412b675d347e9b9eb82ff88772cdd197284fbd79af2704371dfdddf9a8c9a4b0",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/consent/venues.py",
+        "sha256": "7331c322d751f96a1773555d959c95f16a353899d8a31ca014e847a028083c5a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/MANIFEST.toml",
+        "sha256": "ac7d8ebdf66e346440e49d9285a8706ec5f4308af1091c4262c04989d607137b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/__init__.py",
+        "sha256": "8ac2be18a90a26b1e2d0430c93e99c4177541e9ab8b58fab9eea9f80c65115bc",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/allowlist/__init__.py",
+        "sha256": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/allowlist/binance.json",
+        "sha256": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/allowlist/bybit.json",
+        "sha256": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/allowlist/kraken.json",
+        "sha256": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/allowlist/okx.json",
+        "sha256": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/ceilings.default.json",
+        "sha256": "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/egress.toml",
+        "sha256": "cf09c91b353bf8be029e005749b231c9a97fa753bddce25dc2a58320b2405fe1",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/ladders.json",
+        "sha256": "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/numbers.default.json",
+        "sha256": "d033dca9bf3384f53795f71c6ace3720afa49b23d8f1db2467064a823315e4ac",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/data/peers.toml",
+        "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/fsio.py",
+        "sha256": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/__init__.py",
+        "sha256": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/admission.py",
+        "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/attest.py",
+        "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/bench.py",
+        "sha256": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/clock.py",
+        "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/conn.py",
+        "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/decoder.py",
+        "sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/http.py",
+        "sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/journal.py",
+        "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/listenkey.py",
+        "sha256": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/peerauth.py",
+        "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/peers.py",
+        "sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/portal.py",
+        "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/relay.py",
+        "sha256": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/rootsock.py",
+        "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/senders.py",
+        "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/server.py",
+        "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/stops.py",
+        "sha256": "6a0575017b17d8f396f245dc924e389a683c2ec438347eb15c27ece80ea35912",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/timeprobe.py",
+        "sha256": "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/venueio.py",
+        "sha256": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/verbs.py",
+        "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/web.py",
+        "sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/websock.py",
+        "sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/gate/weight.py",
+        "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/__init__.py",
+        "sha256": "8a9db6a22ff1a478714d16ea48e6ebb5d3a717ae02b4ebd9101932cec74e075a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/accounting.py",
+        "sha256": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/backstops.py",
+        "sha256": "8d7872338f4844a91ca41049e545f5e859232755f150313485d7d4f6f6276dd7",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/canary.py",
+        "sha256": "4402ec58309e67bf8df5abc00ff8278ba4e8d052af207779c7c20dd1592a8fea",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/cover.py",
+        "sha256": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/facts.py",
+        "sha256": "d699e0a1b6875eb3602d7cc980a8bf9af910518cbae05405687b68865bfaa877",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/funding.py",
+        "sha256": "4714ac4d250d1ffe621d5573b02308a5fe4a0730fe05a717b2f97313a4b49dc7",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/latches.py",
+        "sha256": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/leverage.py",
+        "sha256": "d7f8c530eb0d6a51a94da71862e6a57ce9d95418b28bcd7608ccf8fbdfd6ca6e",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/market.py",
+        "sha256": "203558ffa6aaf80144660bca4789f843c488c6e750187a745100da878705414f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/money.py",
+        "sha256": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/nav.py",
+        "sha256": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/rules.py",
+        "sha256": "bcc027421376a3a164aadd19efa6f99eec039cadd8dc5011887ca7532a0e0c7c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/shell.py",
+        "sha256": "1516cc746bf4cf010f8d1c7008fabb87a9b7685586770ab554bdee5395b946c8",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/staleness.py",
+        "sha256": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/steps.py",
+        "sha256": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/guard/view.py",
+        "sha256": "60dd4e9ea6d8bfa2ac087117373237ddf924c17824a89c6ee992b1edcc29ff65",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/ledger.py",
+        "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/__init__.py",
+        "sha256": "e9c4c5c4584ba0eadf18cba9e657eb5c473b3ac50eefff674bc674be35df3689",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/budget.py",
+        "sha256": "e99ea37f881b2124e71cd39b0623bde34e9b690da336f1a2b8bb7a9027051d90",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/data/__init__.py",
+        "sha256": "f1afbe48ec06804b55d2543735344e2c19d3a6743880743c71e22db161fc21bc",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/data/templates.toml",
+        "sha256": "74476baa0797da59d6526cb2e36397345bf419722f246f15730497693c55799b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/identity.py",
+        "sha256": "7bc9271741165a60e4cdc57eb31f5a978425fec4c5db973a54ffc13b8201677f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/queue.py",
+        "sha256": "85a6bc66f337ed1e48c04294d9a9cb45363a0a5b7b059af8cf0113360c4b0dc5",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/sanitize.py",
+        "sha256": "3b847e8e0672529c8c80a119c999bc73952de99b5fc175b5cf896c6832df693d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/smtp.py",
+        "sha256": "f0180d511776d05bcd0419a4e733d9863644327313398de92d7a473ac9ae399b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/mail/templates.py",
+        "sha256": "2484fcdb1548f10801d033abc520c3fd808cf960a5ad062e94d0c88ff162feaa",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/py.typed",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sbx.py",
+        "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/selftest.py",
+        "sha256": "aebce485e1a6a6d71131837a53054315eb691c9ac6c65be94b5a242db3a47eb5",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/si/__init__.py",
+        "sha256": "c0f86c9b3d4d20358397e07a8c3da363370c08ecbd01122b3550bbeaa2cbb18a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/si/data/__init__.py",
+        "sha256": "04ef3935d4eebf66fd6c255cf63c931e5395df8709e916c3cc7f04fbe3836c2c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/si/data/paths.toml",
+        "sha256": "64165def8372fc406546453998c9802d300ab1c44fd2684d6162f0ac5c3f50a0",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/__init__.py",
+        "sha256": "145d0bbcf3f37a95a5a090edf00c120a4c2b42e8fa79588ccf30f77aa9392eba",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/binance.py",
+        "sha256": "f02b76426fef4bd085de79c0cdb22cac7db96c540e71718810393ffa31b4cb5f",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/bybit.py",
+        "sha256": "d0b4e30a83ac0f3a38c9a156cc71ea84cb5cdc23f214435b3643a2966481276c",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/kraken.py",
+        "sha256": "8aaead1490284906e8e8f97795b685f67d95439532c8b95c4d5f16da451fcfeb",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/okx.py",
+        "sha256": "55355b559253847007e0ca007d1fa00a7acc60b37f100ccf95e6664cd7937794",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/sign/wsauth.py",
+        "sha256": "af28040853f49a6bc3bac36a0f305e1271dadb46489d323c38ecb9f2bc4f8119",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/__init__.py",
+        "sha256": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/clock.py",
+        "sha256": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/composition.py",
+        "sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/entry_payload.py",
+        "sha256": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/envelope.py",
+        "sha256": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/errors.py",
+        "sha256": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/fileformat.py",
+        "sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filekeys.py",
+        "sha256": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/filevault.py",
+        "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/import_legacy.py",
+        "sha256": "8d89ab0da6b6d301e47f24d4e66e6469918977fad0a91f3f52a83665f8e202e3",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/index_codec.py",
+        "sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/intake.py",
+        "sha256": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/keys.py",
+        "sha256": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/memory.py",
+        "sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/scrub.py",
+        "sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/secret.py",
+        "sha256": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/secret_scan.py",
+        "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/subkeys.py",
+        "sha256": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/vault.py",
+        "sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/vault/vaultkey.py",
+        "sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/__init__.py",
+        "sha256": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/binance.py",
+        "sha256": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/bybit.py",
+        "sha256": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/common.py",
+        "sha256": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/kraken.py",
+        "sha256": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/venues/okx.py",
+        "sha256": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+        "raw82_equals_base": true
+      },
+      {
+        "path": "src/trader_safebox/wire.py",
+        "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+        "raw82_equals_base": true
+      }
+    ],
+    "all_8_actual_raw_artifact_bytes_rehashed": true,
+    "old_P6_bytes_untouched": true,
+    "no_current_record_created_by_author": true,
+    "future_official_host_hook": "Use current committed source with ORIGINAL _role_verify_distributions and _role_metadata_artifact. Publish new current record only after actual current builder equality; leave raw82 identity immutable in RAW-ORIGIN.json. Unchanged _role_fresh_artifacts enforces current full archive/inventory/inputs/bytes and rechecks. No old/current waiver."
+  }
+}

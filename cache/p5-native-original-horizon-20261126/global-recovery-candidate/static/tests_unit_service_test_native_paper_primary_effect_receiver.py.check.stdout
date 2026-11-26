@@ -1,0 +1,30 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\service\test_native_paper_primary_effect_receiver.py:125:5
+    |
+124 |   if TYPE_CHECKING:
+125 | /     from collections.abc import AsyncIterator, Callable, Iterator, Mapping
+126 | |     from types import CodeType, FrameType
+127 | |     from typing import Literal
+128 | |
+129 | |     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+130 | |     from trader.admin.ctl.market_source import BinanceMarketSource
+131 | |     from trader.risk.native_paper import PaperPrimaryEffectDebt
+132 | |     from trader.store.connection import WriterConnection
+133 | |     from trader.store.writer_thread import WriterThread
+134 | |     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+135 | |     from trader_domain.risk_ports import GateAnswer
+    | |___________________________________________________^
+136 |
+137 |   initial_inputs = system_cases.initial_inputs
+    |
+help: Organize imports
+    |
+132 |     from trader.store.connection import WriterConnection
+133 +     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+134 |     from trader.store.writer_thread import WriterThread
+    -     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+135 |     from trader_domain.risk_ports import GateAnswer
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

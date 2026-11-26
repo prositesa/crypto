@@ -17,6 +17,7 @@ head = g.git(ROOT, 'rev-parse', 'HEAD')
 assert not g.git(ROOT, 'status', '--porcelain')
 continuation_path = CANON / '.cache/integration/p5-continuity-20261124/current-v7.json'
 continuation = json.loads(continuation_path.read_text())
+assert continuation['p5_root_head'] == head and continuation['p5_current_diagnostics']['all_terminal']
 code_head = continuation['p5_current_root_code_head']
 union = json.loads((CANON / '.cache/integration/p5-continuity-20261124/observed-retirement-current-union-20261125/complete.json').read_text())
 assert union['code_paths'] == 7
@@ -42,6 +43,7 @@ additional_layers += ('p5_B32_three_oracle_union', 'p5_B32_H2_coherent_repair_un
 additional_layers += ('p5_other_kind_boundary_union',)
 additional_layers += ('p5_once_full_validation_union', 'p5_B22_two_oracles_union')
 additional_layers += ('p5_real_canary_fixture_union', 'p5_B22_existing_service_union', 'p5_outcome_recording_deadline_union', 'p5_failure_classification_union')
+additional_layers += ('p5_install_clock_recovery_union',)
 for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union', 'p5_B55_three_lane_union', 'p5_store_invalidation_union'):
     layer = continuation.get(layer_key)
     if layer is None:
@@ -77,6 +79,7 @@ prefixes += ('- **P5 B55 REAL SOURCE DECISIONS,', '- **P5 PRODUCER REPAIR DECISI
 prefixes += ('| P5-H2-SHARED-DB-200-20261126 |', '- **P5 FIVE FINISHED SOURCE HUNKS RETURN TO P6,', '- **P5 MANUAL COST DIAGNOSTICS CLAIM,')
 prefixes += ('| P5-H3-NATIVE-GATE-REUSE-20261126 |', '- **P5 ORIGINAL NATIVE HORIZON CODE CLAIM,', '- **P5 ONCE IN FULL TRANSITION VALIDATION DECISION,', '- **P5 CURRENT BOOTSTRAP RAW BUILD CLAIM,', '- **P5 B22 CURRENT FAILURE REUSE CLAIM,', '- **P5 B22 RELATED FIXTURE RETURN,')
 prefixes += ('- **P5 REAL CANARY AT POSITIVE READ DECISION,', '- **P5 DURABLE OUTCOME RECORDING DEADLINE DECISION,', '- **P5 ALREADY DELIVERED SERVICE SOURCE REUSE,', '- **P5 RETURNED OUTCOME HUNKS ADOPTED,', '- **P5 ONE REMAINING NATIVE CLASSIFICATION ADOPTION,')
+prefixes += ('- **P5 MINIMAL INSTALL REUSE AND REAL CLOCK RECOVERY,',)
 for prefix in prefixes:
     values[prefix], = [row for row in root_lines if row.startswith(prefix)]
 assert not g.git(COORD, 'status', '--porcelain')

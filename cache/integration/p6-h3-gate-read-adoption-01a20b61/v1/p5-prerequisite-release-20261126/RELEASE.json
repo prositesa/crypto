@@ -1,0 +1,215 @@
+{
+  "state": "EXPLICIT_ROOTP6_COMPLETED_PREREQUISITE_HUNK_RELEASE_TO_ROOTP5",
+  "recipient": "RootP5 /01a20925/win-naji only contextual H3 adoption",
+  "writer_stopped": true,
+  "Root_Gate_SI9_P5_exclusive_preserved": true,
+  "source_head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+  "source_return": "eb513ce42029ec2ad4ed0ccd5f7e63b166272cb4",
+  "actual_P5_before": {
+    "head": "7b3053ed5b1ab189c5b5bb8bb13822b74b74fe95",
+    "branch": "claude/p5-path-merge",
+    "status_porcelain": [],
+    "source_sha256": {
+      "scripts/linux_gate.py": "725e8f487f42fd78401865d63da719ec67ddb5a82f58e90091b3304d43663862",
+      "scripts/linux_si9_root_control.py": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+      "tests/unit/scaffold/test_linux_si9_root_control.py": "eade615f787c0374d65af6bba0ea4f8ccec97d5779645541372a5aa6098b3446"
+    }
+  },
+  "actual_P5_after_read": {
+    "head": "7b3053ed5b1ab189c5b5bb8bb13822b74b74fe95",
+    "status_porcelain": [],
+    "head_status_held": true
+  },
+  "P5_original_proposal_before_exact": true,
+  "checks": {
+    "original-p5-candidate.patch": {
+      "exit": 0,
+      "meaning": "read-only syntax/context check against actual working P5; not integration/runtime/combined applicability"
+    },
+    "data-helper-and-uid-prerequisite.patch": {
+      "exit": 0,
+      "meaning": "read-only syntax/context check against actual working P5; not integration/runtime/combined applicability"
+    }
+  },
+  "released_units": {
+    "scripts/linux_trade_portal_data.py": {
+      "sha256": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+      "before_P5": "ABSENT",
+      "unit": "original native stdlib DATA helper unchanged; whole module required by existing loader",
+      "no_host_import": "fcntl/Linux flags; native only"
+    },
+    "scripts/linux_si9_root_control.py::_role_uid_preabsence": {
+      "before_script_sha256": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+      "after_UID_only_script_sha256": "ba2324dcb4f3748700559320dfcdce901afc8cc962d7f9aef0d6dc65b9cf363c",
+      "default1010_held": true
+    },
+    "functions": [
+      {
+        "name": "_role_gate_data",
+        "source": "scripts/linux_si9_root_control.py",
+        "lines": [
+          1238,
+          1249
+        ],
+        "source_sha256": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+        "exact_function_bytes_sha256": "8b8e5e217d48381dafc0e502ed68da85f7945909189b5d374f59ed7fccd36878"
+      },
+      {
+        "name": "_role_gate_copy",
+        "source": "scripts/linux_si9_root_control.py",
+        "lines": [
+          1283,
+          1311
+        ],
+        "source_sha256": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+        "exact_function_bytes_sha256": "bcade217835c6c3d288a1701fd80028bc140c4830769619f51ab9625a0110741"
+      },
+      {
+        "name": "_role_gate_cohort",
+        "source": "scripts/linux_si9_root_control.py",
+        "lines": [
+          1252,
+          1280
+        ],
+        "source_sha256": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+        "exact_function_bytes_sha256": "7f1b4e95421beafbfd7baed49b8c2239c66f7fb8e27a1dc5eca91d2e65d95304"
+      },
+      {
+        "name": "_role_gate_window_retire",
+        "source": "scripts/linux_si9_root_control.py",
+        "lines": [
+          1963,
+          1990
+        ],
+        "source_sha256": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+        "exact_function_bytes_sha256": "7188eec8e95bc858be8e7a100a0be676f51aefac66ebc98892d729336f310a1c"
+      },
+      {
+        "name": "require",
+        "source": "scripts/linux_trade_portal_control.py",
+        "lines": [
+          715,
+          717
+        ],
+        "source_sha256": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+        "exact_function_bytes_sha256": "c45bc1a2b5a99e6d1bb631ca6455d9f4ccfd9225de535dd797691c00e64e5677"
+      },
+      {
+        "name": "_data_module",
+        "source": "scripts/linux_trade_portal_control.py",
+        "lines": [
+          1137,
+          1146
+        ],
+        "source_sha256": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+        "exact_function_bytes_sha256": "5d20850c058584ac9a0d947133ce8c6f636cbc29e3538ceef10f24c5bd0ee699"
+      },
+      {
+        "name": "valid_data_window",
+        "source": "scripts/linux_trade_portal_control.py",
+        "lines": [
+          1639,
+          1733
+        ],
+        "source_sha256": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+        "exact_function_bytes_sha256": "d296bbac3dfd0cfbe3d8383003ea2bb752a853bd0f8fb928e7215693cc4b1683"
+      }
+    ]
+  },
+  "reference_only_framework": {
+    "actual_P5_equivalent": "NONE: direct run_installed_role/fence dispatch only; no declaration-census framework",
+    "published_Root_source": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+    "test_path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "test_sha256": "8d76a13b02d6d164f0fe8d92d92ca44d2aeb48773e10e2b22f34ee397de4003f",
+    "scope": "coupled to newer Root routes; not raw applicable or automatically required new P5 framework"
+  },
+  "existing_main_delivery": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\SOURCE-RETURN.json",
+    "sha256": "021038738375a689e3165833786704858f71990f8a209cdfae894a4366568445"
+  },
+  "existing_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\integrated-h3-corrective-source-batch-a947.json",
+      "sha256": "ac2623b9389283777c46740d84e4f445d7307e12e89c0563f9915a9f4560a54e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\integrated-h3-final-test-runtime-return-association-e9f4.json",
+      "sha256": "153fac63f1b383dedaa4a87cfaea97cbf64756fabc00c91e48daf29912a6c363"
+    }
+  ],
+  "existing_actual_evidence": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\QUALIFICATION-ASSOCIATION-A947-RED.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\QUALIFICATION-ASSOCIATION-E9F4-GREEN.json"
+  ],
+  "not_released": [
+    "Source17",
+    "financial/PFS/native_paper/receiver",
+    "Kernel/CLI budgets",
+    "entire Root Gate/SI9/CorePortal controller",
+    "canonical artifact cache",
+    "build provenance retag"
+  ],
+  "integration_acceptance": "PENDING owner contextual source integration/required original checks/native; no reuse promotion",
+  "files": {
+    "actual-p5-dispatch-before.txt": {
+      "sha256": "a3d18a4d7c97b9da207ea277d8d7f2bf7eadbd8646cacefacff89890966e4f9a",
+      "bytes": 3369
+    },
+    "data-helper-and-uid-prerequisite.patch": {
+      "sha256": "1d750f691b819a274894e187d20daba828d64a101ef2b4c139c93e34bfcf99a5",
+      "bytes": 38796
+    },
+    "data-helper-and-uid-prerequisite.patch.check.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "data-helper-and-uid-prerequisite.patch.check.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "host-data-functions.txt": {
+      "sha256": "9ffb3e0e97661220f1a435f821bf96aa29ebc51602b2eaa15354c629d350ff17",
+      "bytes": 4680
+    },
+    "lifecycle-and-fence-context-reference.txt": {
+      "sha256": "3d55aa1c6efdd8722aec1b362864dcfb489c44745de31fc6f25f4c0051df6173",
+      "bytes": 35607
+    },
+    "native-corrective-functions.txt": {
+      "sha256": "05789126f646a5feaecd2b5b3853895913fe581265601e3a334a264a9100db9f",
+      "bytes": 4685
+    },
+    "original-p5-candidate.patch": {
+      "sha256": "f1ce635b383b81f78f8418e6838babff0f363f50f271ecc0ebcf3819e307bdd5",
+      "bytes": 45510
+    },
+    "original-p5-candidate.patch.check.stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "original-p5-candidate.patch.check.stdout.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "original-p5-contract-proof.json": {
+      "sha256": "d96ce5376c0e98b382d4babf2cc010e548633c02e1ee44e14ec1e8b09410815d",
+      "bytes": 43873
+    },
+    "original-p5-manifest.json": {
+      "sha256": "9a85495ba0f3bd602dac13a37cebb9acd9e2f11f8fd8c995771af81dfa3d66a5",
+      "bytes": 4172
+    },
+    "READ-ME.txt": {
+      "sha256": "3d536361cf16b520e8fc6dee18dce459bfb876116ced081d2f3cc68c9ed6d162",
+      "bytes": 3643
+    },
+    "reference-test_linux_gate_precondition.py.txt": {
+      "sha256": "8d76a13b02d6d164f0fe8d92d92ca44d2aeb48773e10e2b22f34ee397de4003f",
+      "bytes": 109414
+    },
+    "source/scripts/linux_trade_portal_data.py": {
+      "sha256": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+      "bytes": 36842
+    }
+  }
+}

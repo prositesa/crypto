@@ -1,0 +1,306 @@
+{
+ "machine": "aarch64",
+ "root_control": {
+  "format": "linux-gate.root-control.sbox-installed-metadata.v1",
+  "case": "sbox-installed-metadata",
+  "root_uid": [
+   0,
+   0,
+   0
+  ],
+  "root_gid": [
+   0,
+   0,
+   0
+  ],
+  "root_pid": 8013,
+  "machine": "aarch64",
+  "python_version": "3.14.8",
+  "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+  "source_sha256": "9d0a8d402b54a69e47c974e396dd7290e67132be396fb1d48728a605db68e59d",
+  "source_files": 2897,
+  "package_files": 170,
+  "payload_files": 8,
+  "oracle_ast_sha256": "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+  "oracle_assertions": 15,
+  "oracle_wait_status": 0,
+  "source_before_after_held": true,
+  "cleanup": "COMPLETE",
+  "removed_prefixes": [
+   "/run/trader-sbox-channel",
+   "/run/trader-image-control",
+   "/run/sbox-local",
+   "/opt/sbox-bootstrap",
+   "/opt/bootstrap",
+   "/opt/wheels",
+   "/usr/local/lib/trader-vps"
+  ],
+  "runtime_fixture_precreated": true,
+  "product_runtime_creation_accepted": false,
+  "slot_or_initialization_accepted": false,
+  "final_arm_image_accepted": false
+ },
+ "root_control_source": {
+  "linux_gate.py": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+  "linux_si9_root_control.py": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018"
+ },
+ "complete": true,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "files": 2897
+  },
+  "root-control": {
+   "exit": 0
+  },
+  "snapshot-after": {
+   "exit": 0,
+   "files": 2897
+  }
+ },
+ "router": {
+  "run": "DIAG-P6-SBOX-META-C621-TEST-20261126--role-6317666a1a6e3fdbc85067627a0d86e7",
+  "stale_lock": ""
+ },
+ "precondition_census": {
+  "format": "linux-gate.precondition-record.v1",
+  "site": "control-before-fence",
+  "purpose": "control",
+  "mode": "RECORD_ONLY",
+  "enforced": [],
+  "run": "DIAG-P6-SBOX-META-C621-TEST-20261126--role-6317666a1a6e3fdbc85067627a0d86e7",
+  "case": "sbox-installed-metadata",
+  "program_sha256": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+  "linux_gate_sha256": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+  "control_sha256": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+  "declaration_sha256": "27f8bbe20735385d73360dadeadb480604a8b35e5ce72a386ae9c9011776aebf",
+  "declared": {
+   "caps_required": [
+    "PRESENT"
+   ],
+   "container": [
+    "TRADER_TEST"
+   ],
+   "credentials": [
+    "ROOT"
+   ],
+   "prefix_metadata": [
+    "ABSENT"
+   ],
+   "prefix_parents": [
+    "ROOT_SAFE"
+   ],
+   "prefixes": [
+    "ABSENT"
+   ],
+   "uids_role": [
+    "ABSENT"
+   ]
+  },
+  "native": {
+   "adv12_production": "UNSAMPLED",
+   "prefix_parents": "ROOT_SAFE",
+   "uids_adv12": "UNSAMPLED",
+   "uids_role": "ABSENT"
+  },
+  "census_sha256": "b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e",
+  "census": {
+   "format": "linux-gate.precondition-census.v1",
+   "purpose": "control",
+   "raw": {
+    "adv12": {
+     "mounted": [],
+     "production": [
+      "ABSENT",
+      "ABSENT",
+      "ABSENT"
+     ]
+    },
+    "caps": {
+     "CapAmb": 0,
+     "CapBnd": 274877906943,
+     "CapEff": 274877906943,
+     "CapInh": 0,
+     "CapPrm": 274877906943,
+     "NoNewPrivs": 0
+    },
+    "container": {
+     "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+     "machine": "aarch64",
+     "namespaces": {
+      "format": "linux-gate.native-namespace-view.v1",
+      "mandatory": {
+       "mnt": {
+        "dev": 4,
+        "ino": 4026533653
+       },
+       "pid": {
+        "dev": 4,
+        "ino": 4026533655
+       },
+       "user": {
+        "dev": 4,
+        "ino": 4026533305
+       }
+      },
+      "time_interface": {
+       "paths": [
+        "ns/time",
+        "ns/time_for_children",
+        "timens_offsets"
+       ],
+       "state": "LSTAT_ABSENT"
+      }
+     },
+     "nodename": "trader-test"
+    },
+    "credentials": {
+     "gid": [
+      0,
+      0,
+      0
+     ],
+     "group_count": 1,
+     "groups": [
+      0
+     ],
+     "uid": [
+      0,
+      0,
+      0
+     ]
+    },
+    "paths": {
+     "/": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/data": [
+      "d",
+      1000,
+      1000,
+      488,
+      "ABSENT"
+     ],
+     "/opt": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/run": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr/local": [
+      "d",
+      0,
+      0,
+      493
+     ],
+     "/usr/local/lib": [
+      "d",
+      0,
+      0,
+      493
+     ]
+    },
+    "prefixes": {
+     "/opt/bootstrap": "ABSENT",
+     "/opt/sbox-bootstrap": "ABSENT",
+     "/opt/wheels": "ABSENT",
+     "/run/sbox-local": "ABSENT",
+     "/run/trader-image-control": "ABSENT",
+     "/run/trader-sbox-channel": "ABSENT",
+     "/usr/local/lib/trader-vps": "ABSENT"
+    },
+    "uids": []
+   },
+   "words": {
+    "adv12_mounts": "ABSENT",
+    "adv12_production": "ABSENT",
+    "caps_drop": "PRESENT",
+    "caps_required": "PRESENT",
+    "container": "TRADER_TEST",
+    "credentials": "ROOT",
+    "data_acl": "ABSENT",
+    "data_search_capped": "DENIED",
+    "groups": "ROOT_ONLY",
+    "prefix_metadata": "ABSENT",
+    "prefix_parents": "ROOT_SAFE",
+    "prefixes": "ABSENT",
+    "uids_adv12": "ABSENT",
+    "uids_role": "ABSENT"
+   }
+  },
+  "refusals": [],
+  "recorded_refusals": [],
+  "verdict": "ADMITTED"
+ },
+ "verdict": "GREEN",
+ "qualification": "INSTALLED_ARM_METADATA_COMPONENT_ONLY",
+ "findings": [],
+ "pack": {
+  "files": 2897,
+  "directories": 213,
+  "skipped": 0,
+  "refused": {},
+  "role_inputs": {
+   "binding_sha256": "368f01aeaacee946215cdab4842291f2e6c3faa3a05e557d30b8e6ccb9de8722",
+   "source_pack_sha256": "cf012aabcd9627c463f6012440cdf443efdeab354c99a6b276a29721b8c7057f",
+   "payload_pack_sha256": "03df7b1a82db4ebdfb916f803db294ae18d1d3178513034ccacceeff66c71aa4",
+   "source_files": 2897,
+   "sidecar_files": 8,
+   "current_producer": {
+    "format": "trader.sbox-role-artifacts.v2",
+    "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+    "input_files": 177
+   },
+   "retained_arm_wheel_sha256": {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+    "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+   },
+   "head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+   "source_sha256": "9d0a8d402b54a69e47c974e396dd7290e67132be396fb1d48728a605db68e59d",
+   "package_files": 170
+  }
+ },
+ "run": "\\scratch\\linux-gate-installed-role\\DIAG-P6-SBOX-META-C621-TEST-20261126--role-6317666a1a6e3fdbc85067627a0d86e7",
+ "target": {
+  "name": "test",
+  "hostname": "trader-test",
+  "host": "root@172.31.0.3",
+  "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+ },
+ "namespace_removed": true,
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "precondition_census_before_mkrun": {
+  "file": "precondition-census.json",
+  "sha256": "97ec024a9bbcb752cf2f69d6af19605bbb554df335bfbea2965df18d273dcefa",
+  "mode": "RECORD_ONLY",
+  "verdict": "ADMITTED",
+  "refusals": [],
+  "recorded_refusals": [
+   "MARKER:markers"
+  ]
+ },
+ "precondition_census_comparison": {
+  "state": "UNQUALIFIED",
+  "reasons": [
+   "S2_RECORDED"
+  ]
+ }
+}

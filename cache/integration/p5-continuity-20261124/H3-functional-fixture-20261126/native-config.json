@@ -1,0 +1,27 @@
+{
+  "head": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "context_reference": "24c1ba5d51fea71349842114383f8ec024ea2d5c",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "label": "DIAG-P5-FUNCTIONAL-ED3F26-NB",
+  "target": "test3",
+  "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\H3-functional-fixture-20261126\\direct-adoption-review.json",
+  "review_sha256": "11c2d9d2f87bd525121cafeac4faf1e103fcafa08a647f5a723d783243018ed7",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-H3-FUNCTIONAL-ED3F26\\result.json",
+  "expected_source_changes": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "scripts/linux_trade_portal_data.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/service/paper_gate_native_controls.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ]
+}

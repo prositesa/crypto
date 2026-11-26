@@ -1,0 +1,76 @@
+def router_role_inner_main(run: str) -> int:
+    """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+    run = validate_root_role_run(run)
+    base = Path(ROOT_ROLE_RUNS) / run
+    if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+        raise InfraError("installed-role initial source custody refused")
+    job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+    if (
+        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
+        or job.mode != "pytest"
+        or job.args
+    ):
+        raise InfraError("installed-role closed job refused")
+    if problems := this_target_problems(target_hostname(job.target)):
+        raise InfraError("installed-role target refused: " + "; ".join(problems))
+    if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
+        raise InfraError("installed-role native process owner refused")
+    scope = _RootRoleScope(run)
+    lock: RouterLock | None = None
+    fence: _RootRoleFence | None = None
+    result: dict[str, Any] = {}
+    try:
+        if scope.directory is None:
+            raise InfraError("installed-role protected run is absent")
+        _root_role_initial_owner(scope.directory, run)
+        _root_role_publish_owner(scope.directory, run)
+        lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
+        module = _root_role_module()
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        report = (
+            module.run_installed_role(metadata=True)
+            if job.root_control == "sbox-installed-metadata"
+            else module.run_installed_role()
+        )
+        if job.root_control == "sbox-installed-metadata":
+            fence.retire(scope, metadata=True)
+        else:
+            fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+        result = {
+            "machine": os.uname().machine,
+            "root_control": report,
+            "root_control_source": pins,
+            "complete": True,
+            "steps": {
+                "snapshot": {"exit": 0, "files": files},
+                "root-control": {"exit": 0},
+                "snapshot-after": {"exit": 0, "files": files},
+            },
+            "router": {"run": run, "stale_lock": lock.stale},
+        }
+    finally:
+        _root_role_inner_retire(fence, lock, scope, run)
+    _write_json(base / ROUTER_RESULT, result)
+    encoded_census = _root_role_namespace_census(run)
+    fd = os.open(
+        base / "namespace-census.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        ROOT_ROLE_FILE_MODE,
+    )
+    try:
+        left = memoryview(encoded_census)
+        while left:
+            written = os.write(fd, left)
+            if written <= 0:
+                raise InfraError("installed-role namespace census write refused")
+            left = left[written:]
+        os.fchmod(fd, ROOT_ROLE_FILE_MODE)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    print(RESULT_MARKER + json.dumps(result), flush=True)
+    return EXIT_GREEN

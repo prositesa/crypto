@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FUNCTIONAL-ED3F26-NB",
+ "label": "DIAG-P5-FUNCTIONAL-ED3F26-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-FUNCTIONAL-ED3F26-NB",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+ ],
+ "before": {
+  "utc": "2026-11-26T05:49:14Z",
+  "head": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "tree": "5b9fd0d8884e95dc535d17fabbd86ced488b600f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "9fd858d7c92951b574e2dd311c05d50295ea423b11bbfbe6b9add85b72652e22"
+ },
+ "after": {
+  "utc": "2026-11-26T05:52:22Z",
+  "head": "ed3f26375e511db128bde33cee570ca68972bc9e",
+  "tree": "5b9fd0d8884e95dc535d17fabbd86ced488b600f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "9fd858d7c92951b574e2dd311c05d50295ea423b11bbfbe6b9add85b72652e22"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-FUNCTIONAL-ED3F26-NB: router pytest-B: 3 strict finding(s); pytest-B {'failed': 2}; .cache/linux-gate/DIAG-P5-FUNCTIONAL-ED3F26-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 409236
+}

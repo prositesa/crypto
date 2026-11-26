@@ -1,0 +1,20 @@
+{
+  "base": "c3ce67b4399faca2453dde6c544c482359682095",
+  "P6_tested": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+  "source5_patch_sha256": "49532fa59a2e78156fe094afe23bd02eb0c91e5b9edf5d46b2c0ae042cea3650",
+  "source_basis_only_not_adopted": {
+    "scripts/linux_gate.py": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+    "scripts/linux_si9_root_control.py": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "fb2d283769aaa3c39978d27d7da5093587853ad7c80cca7f322774ff9df2f621",
+    "scripts/linux_trade_portal_data.py": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+    "scripts/linux_trade_portal_control.py": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "8d76a13b02d6d164f0fe8d92d92ca44d2aeb48773e10e2b22f34ee397de4003f"
+  },
+  "actual_candidates": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/service/paper_gate_native_controls.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "pending": "DATA helper + UID/precondition exact dependency decision; missing test_linux_gate_precondition.py cannot absorb expectation-only hunks."
+}

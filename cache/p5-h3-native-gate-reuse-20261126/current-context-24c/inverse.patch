@@ -1,0 +1,2344 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -2031,13 +2031,7 @@
+             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+         validate_router_pytest_args(self.args)
+         if self.root_control and (
+-            self.root_control
+-            not in {
+-                "si9-fd3",
+-                "sbox-installed-role",
+-                "sbox-installed-metadata",
+-                "sbox-installed-gate-read",
+-            }
++            self.root_control not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata"}
+             or self.mode != "pytest"
+             or self.args
+         ):
+@@ -2046,11 +2040,7 @@
+     @property
+     def step(self) -> str:
+         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
+-        if self.root_control in {
+-            "sbox-installed-role",
+-            "sbox-installed-metadata",
+-            "sbox-installed-gate-read",
+-        }:
++        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+             return "root-control-" + self.root_control
+         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
+ 
+@@ -2520,9 +2510,7 @@
+         ):
+             raise InfraError("installed-role uncertainty marker changed")
+ 
+-    def retire(  # noqa: C901, PLR0912 -- Exact original prefix/owner retirement plus fixed Gate DATA proof.
+-        self, scope: _RootRoleScope, *, metadata: bool = False, gate_read: bool = False
+-    ) -> None:
++    def retire(self, scope: _RootRoleScope, *, metadata: bool = False) -> None:
+         self.verify(scope)
+         try:
+             os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+@@ -2543,17 +2531,7 @@
+             except FileNotFoundError:
+                 continue
+             raise InfraError("installed-role global prefixes are not proven retired")
+-        if gate_read:
+-            if scope.directory is None:
+-                raise InfraError("installed Gate scope retired")
+-            _root_role_module()._role_gate_data().prove_restored(scope.directory)  # noqa: SLF001 -- Same protected finished DATA helper; no Portal framework.
+-            try:
+-                Path("/run/trader-sbox").lstat()
+-            except FileNotFoundError:
+-                pass
+-            else:
+-                raise InfraError("installed Gate prefix is not proven retired")
+-        if metadata or gate_read:
++        if metadata:
+             try:
+                 Path("/run/trader-sbox-channel").lstat()
+             except FileNotFoundError:
+@@ -3666,13 +3644,17 @@
+ 
+ 
+ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus fixed metadata extension.
+-    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False, packet: Path | None = None
++    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False
+ ) -> dict[str, bytes]:
+     """Validate fixed current producer DATA; no installation or approval is inferred."""
+-    if packet is None:
+-        packet = cache / (
+-            "p6-full-closure/sbox-role-installed-cohort-20261106/"
+-            + ("packet-arm-metadata-current-v1" if metadata else "packet-arm-namespace-current-v1")
++    packet = (
++        cache
++        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
++    )
++    if metadata:
++        packet = (
++            cache
++            / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-metadata-current-v1"
+         )
+     raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
+     record = json.loads(raw, object_pairs_hook=_role_record_pairs)
+@@ -3761,101 +3743,6 @@
+     return artifacts
+ 
+ 
+-def _role_gate_current_packet(source: Mapping[str, bytes], cache: Path) -> Path:
+-    """Actual current builder verification binds raw82 bytes to this exact source.
+-
+-    The raw build's head stays82da in its immutable origin. Only after ORIGINAL
+-    distribution/source/ARM/metadata validation on the actual current snapshot is
+-    a NEW current-producer record published. The original admission guard below
+-    still requires exact current HEAD, complete archive, inventory and inputs.
+-    """
+-    raw = cache / "integration/p5-current-sbox-bootstrap-20261126/raw-build-82da06"
+-    origin_raw = _role_host_artifact(raw / "build-result.json", 2 * 1024 * 1024)
+-    origin = json.loads(origin_raw, object_pairs_hook=_role_record_pairs)
+-    if origin.get("head") != "82da06718ec5bebda3b52beab6e2b6b924910e08":
+-        raise InfraError("Gate raw producer origin changed")
+-    names = {
+-        "safebox.lock",
+-        "source.json",
+-        "trader_safebox_bootstrap-0-py3-none-any.whl",
+-        "core-builder-subsets.json",
+-        *_ROLE_ARM_WHEELS,
+-    }
+-    if type(origin.get("artifacts")) is not dict or set(origin["artifacts"]) != names:
+-        raise InfraError("Gate raw producer artifact cohort changed")
+-    artifacts: dict[str, bytes] = {}
+-    for name in sorted(names):
+-        data = _role_host_artifact(raw / name, 32 * 1024 * 1024)
+-        row = origin["artifacts"][name]
+-        if len(data) != row["bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+-            raise InfraError("Gate raw producer bytes changed")
+-        artifacts[name] = data
+-    # This invokes the captured public ORIGINAL builder on current source.
+-    _role_verify_distributions(
+-        source,
+-        {name: data for name, data in artifacts.items() if name != "core-builder-subsets.json"},
+-    )
+-    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"] or artifacts[
+-        "core-builder-subsets.json"
+-    ] != _role_metadata_artifact(source):
+-        raise InfraError("Gate raw outputs differ from actual current builders")
+-    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+-    archive = _role_git_bytes("archive", "--format=zip", head)
+-    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
+-        original = {
+-            member.filename: frozen.read(member)
+-            for member in frozen.infolist()
+-            if not member.is_dir()
+-        }
+-    if {name: data for name, data in original.items() if snapshot_refusal(name) is None} != source:
+-        raise InfraError("Gate current producer source is not the committed snapshot")
+-    inventory = {
+-        "head": head,
+-        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+-        "archive_sha256": hashlib.sha256(archive).hexdigest(),
+-    }
+-    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
+-        "scripts/deploy/build_sbox_bootstrap.py",
+-        "deploy/router/release_manifest.py",
+-        "deps/locks/safebox.lock",
+-        "scripts/deploy/build_image_context.py",
+-        *[
+-            "src/trader/adapters/" + venue + "/trade_endpoints.py"
+-            for venue in ("binance", "bybit", "okx")
+-        ],
+-    }
+-    record = {
+-        "format": "trader.sbox-role-artifacts.v2",
+-        "source_head": head,
+-        "source_zip_sha256": inventory["archive_sha256"],
+-        "source_inventory_sha256": hashlib.sha256(
+-            json.dumps(inventory, indent=2).encode("utf-8")
+-        ).hexdigest(),
+-        "source_files": len(original),
+-        "inputs": {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(inputs)},
+-        "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+-        "files": {
+-            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+-            for name, data in sorted(artifacts.items())
+-        },
+-    }
+-    packet = (
+-        cache / "integration/p5-current-sbox-bootstrap-20261126" / ("validated-current-" + head)
+-    )
+-    if packet.exists():
+-        if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != _role_canonical(
+-            record
+-        ):
+-            raise InfraError("Gate existing current producer record differs")
+-        return packet  # Original admission re-reads and verifies every byte.
+-    packet.mkdir(parents=True)
+-    for name, data in artifacts.items():
+-        (packet / name).write_bytes(data)
+-    (packet / "RAW-ORIGIN.json").write_bytes(origin_raw)
+-    (packet / "ARTIFACT_PACKET.json").write_bytes(_role_canonical(record))
+-    return packet
+-
+-
+ def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
+     """Capture only the exact existing governed pack, including its separate job document."""
+     rows: dict[str, bytes] = {}
+@@ -3911,20 +3798,14 @@
+ 
+ 
+ def _role_prepare_courier(
+-    staging: Path, pack: Path, cache: Path, *, metadata: bool = False, gate_read: bool = False
++    staging: Path, pack: Path, cache: Path, *, metadata: bool = False
+ ) -> dict[str, Any]:
+-    """Fixed source/payload DATA; original builder verification, no install or approval."""
++    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+     source, rows = _role_pack_inputs(pack)
+     artifacts = (
+-        _role_fresh_artifacts(
+-            source, cache, metadata=True, packet=_role_gate_current_packet(source, cache)
+-        )
+-        if gate_read
+-        else (
+-            _role_fresh_artifacts(source, cache, metadata=True)
+-            if metadata
+-            else _role_fresh_artifacts(source, cache)
+-        )
++        _role_fresh_artifacts(source, cache, metadata=True)
++        if metadata
++        else _role_fresh_artifacts(source, cache)
+     )
+     payload = staging / "payload.tar.gz"
+     with (
+@@ -3946,11 +3827,9 @@
+     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+         raise InfraError("installed-role actual Git identity refused")
+     document = {
+-        "format": "linux-gate.sbox-gate-read-payload.v1"
+-        if gate_read
+-        else (
+-            "linux-gate.sbox-metadata-payload.v1" if metadata else "linux-gate.sbox-role-payload.v1"
+-        ),
++        "format": "linux-gate.sbox-metadata-payload.v1"
++        if metadata
++        else "linux-gate.sbox-role-payload.v1",
+         "head": head,
+         "source_archive_sha256": pack_sha,
+         "source_files": source_sha,
+@@ -3983,7 +3862,7 @@
+             "format": "trader.sbox-role-artifacts.v2",
+             "source_head": head,
+             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
+-            + (7 if metadata or gate_read else 3),
++            + (7 if metadata else 3),
+         },
+         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
+         "head": head,
+@@ -5145,11 +5024,7 @@
+ 
+ 
+ class _InstalledRoleControl(Protocol):
+-    def _role_gate_data(self) -> Any: ...  # noqa: ANN401 -- Same dynamically loaded stdlib resource helper.
+-
+-    def run_installed_role(
+-        self, *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+-    ) -> dict[str, Any]: ...
++    def run_installed_role(self, *, metadata: bool = False) -> dict[str, Any]: ...
+ 
+ 
+ def _root_role_cache() -> Path:
+@@ -5249,9 +5124,7 @@
+         ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
+     )
+     inputs = (
+-        _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
+-        if job.root_control == "sbox-installed-gate-read"
+-        else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
++        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+         if job.root_control == "sbox-installed-metadata"
+         else _role_prepare_courier(staging, pack, _root_role_cache())
+     )
+@@ -5499,20 +5372,7 @@
+         scope.close()
+ 
+ 
+-def _root_role_cached_app(key: str) -> Path:
+-    """Only reuse the original complete official App venv; never build/install."""
+-    if venv_key(ROOT) != key:
+-        raise InfraError("Gate App venv key differs from the actual source locks")
+-    home = Path(ROUTER_VENVS) / validate_venv_key(key)
+-    if _read_json_object(home / VENV_MARKER) != venv_marker(key, sys.version.split()[0]):
+-        raise InfraError("Gate requires the existing complete official cached App venv")
+-    python = home / "bin/python"
+-    if not python.is_file() or not os.access(python, os.X_OK):
+-        raise InfraError("Gate cached App interpreter is unavailable")
+-    return python
+-
+-
+-def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 -- Original single native owner lifecycle with fixed Gate selection.
++def router_role_inner_main(run: str) -> int:
+     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+     run = validate_root_role_run(run)
+     base = Path(ROOT_ROLE_RUNS) / run
+@@ -5520,8 +5380,7 @@
+         raise InfraError("installed-role initial source custody refused")
+     job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
+     if (
+-        job.root_control
+-        not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-gate-read"}
++        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
+         or job.mode != "pytest"
+         or job.args
+     ):
+@@ -5547,15 +5406,11 @@
+             for name in ("linux_gate.py", "linux_si9_root_control.py")
+         }
+         report = (
+-            module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
+-            if job.root_control == "sbox-installed-gate-read"
+-            else module.run_installed_role(metadata=True)
++            module.run_installed_role(metadata=True)
+             if job.root_control == "sbox-installed-metadata"
+             else module.run_installed_role()
+         )
+-        if job.root_control == "sbox-installed-gate-read":
+-            fence.retire(scope, gate_read=True)
+-        elif job.root_control == "sbox-installed-metadata":
++        if job.root_control == "sbox-installed-metadata":
+             fence.retire(scope, metadata=True)
+         else:
+             fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+@@ -5708,114 +5563,8 @@
+     return [] if matches else failure
+ 
+ 
+-# Actual original external DATA-window receipt grammar constants.
+-DATA_ENTRY_LIMIT = 256
+-NAMESPACE_ID_FIELDS = 2
+-
+-
+-def _role_gate_valid_data_window(value: object) -> bool:  # noqa: C901, PLR0911, PLR0912 -- Fail closed on each external receipt field.
+-    """External receipt grammar only; DATA decoding establishes no live native fact."""
+-    if type(value) is not dict or set(value) != {
+-        "before",
+-        "after",
+-        "ownership_window_applied",
+-        "entries_preserved",
+-        "restored",
+-        "ctime_changed",
+-    }:
+-        return False
+-    if value["entries_preserved"] is not True or value["restored"] is not True:
+-        return False
+-    before, after = value["before"], value["after"]
+-    if type(before) is not dict or set(before) != {
+-        "stat",
+-        "disposition",
+-        "xattr_names",
+-        "entry_count",
+-        "entry_metadata_sha256",
+-        "reader_witness",
+-    }:
+-        return False
+-    first = before["stat"]
+-    fields = {"dev", "ino", "uid", "gid", "mode", "ctime_ns"}
+-    for row in (first, after):
+-        if type(row) is not dict or set(row) != fields:
+-            return False
+-        if any(type(number) is not int or number < 0 for number in row.values()):
+-            return False
+-    if any(first[key] != after[key] for key in fields - {"ctime_ns"}):
+-        return False
+-    disposition = before["disposition"]
+-    states = {
+-        "ROOT_SAFE": (0, 0, stat.S_IFDIR | 0o755),
+-        "LEGACY": (1000, 1000, stat.S_IFDIR | 0o750),
+-    }
+-    if type(disposition) is not str or disposition not in states:
+-        return False
+-    if (first["uid"], first["gid"], first["mode"]) != states[disposition]:
+-        return False
+-    if value["ownership_window_applied"] is not (disposition == "LEGACY"):
+-        return False
+-    if value["ctime_changed"] is not (first["ctime_ns"] != after["ctime_ns"]):
+-        return False
+-    if type(before["xattr_names"]) is not list or before["xattr_names"]:
+-        return False
+-    if type(before["entry_count"]) is not int or not 0 <= before["entry_count"] <= DATA_ENTRY_LIMIT:
+-        return False
+-    pin = before["entry_metadata_sha256"]
+-    if type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+-        return False
+-    reader = before["reader_witness"]
+-    if reader is None:
+-        return True
+-    if type(reader) is not dict or set(reader) != {
+-        "pid",
+-        "start_ticks",
+-        "uid",
+-        "gid",
+-        "groups",
+-        "nnp",
+-        "session_owned",
+-        "caps",
+-        "namespaces",
+-    }:
+-        return False
+-    if any(type(reader[key]) is not int or reader[key] <= 0 for key in ("pid", "start_ticks")):
+-        return False
+-    if reader["uid"] != [1000] * 4 or reader["gid"] != [1000] * 4 or reader["groups"] != []:
+-        return False
+-    if type(reader["nnp"]) is not int or reader["nnp"] != 1 or reader["session_owned"] is not True:
+-        return False
+-    caps = reader["caps"]
+-    if type(caps) is not dict or set(caps) != {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}:
+-        return False
+-    if any(type(number) is not int or number != 0 for number in caps.values()):
+-        return False
+-    namespaces = reader["namespaces"]
+-    if type(namespaces) is not dict or set(namespaces) != {
+-        "user",
+-        "mnt",
+-        "pid",
+-        "net",
+-        "ipc",
+-        "uts",
+-        "cgroup",
+-    }:
+-        return False
+-    return all(
+-        type(row) is list
+-        and len(row) == NAMESPACE_ID_FIELDS
+-        and all(type(number) is int and number >= 0 for number in row)
+-        for row in namespaces.values()
+-    )
+-
+-
+-def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Original strict grammar plus distinct Gate DATA receipt.
+-    result: Mapping[str, Any],
+-    inputs: Mapping[str, Any],
+-    *,
+-    metadata: bool = False,
+-    gate_read: bool = False,
++def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
++    result: Mapping[str, Any], inputs: Mapping[str, Any], *, metadata: bool = False
+ ) -> list[str]:
+     """DATA grammar only; native Source/image/transport custody remains separately required."""
+     failure = ["the closed installed ARM control did not provide exact native component evidence"]
+@@ -5878,39 +5627,6 @@
+             "/opt/wheels",
+             "/usr/local/lib/trader-vps",
+         ]
+-    if gate_read:
+-        if not _role_gate_valid_data_window(report.get("data_window")):
+-            return failure
+-        expected["data_window"] = report["data_window"]
+-        expected.update(
+-            format="linux-gate.root-control.sbox-installed-gate-read.v1",
+-            case="sbox-installed-gate-read",
+-            payload_files=8,
+-        )
+-        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+-            expected.pop(name)
+-        expected["gate_read"] = {
+-            "server": {"mode": "serve", "uid": [1010] * 3, "gid": [1010] * 3},
+-            "ordinary": {"mode": "ordinary", "uid": [1000] * 3, "policy_read": "REFUSED"},
+-            "core": {
+-                "mode": "core",
+-                "uid": [1001] * 3,
+-                "outcome": "NOT_READY",
+-                "reason": "KEY_MISSING",
+-                "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
+-            },
+-            "revoked": {"mode": "revoked", "uid": [1001] * 3, "policy_read": "REFUSED"},
+-        }
+-        expected["removed_prefixes"] = [
+-            "/run/trader-sbox",
+-            "/run/trader-sbox-channel",
+-            "/run/trader-image-control",
+-            "/run/sbox-local",
+-            "/opt/sbox-bootstrap",
+-            "/opt/bootstrap",
+-            "/opt/wheels",
+-            "/usr/local/lib/trader-vps",
+-        ]
+     if _role_canonical(report) != _role_canonical(expected):
+         return failure
+     steps = result.get("steps")
+@@ -5973,10 +5689,7 @@
+         )
+         return EXIT_INFRA
+     findings = root_role_findings(
+-        result or {},
+-        counts["role_inputs"],
+-        metadata=job.root_control == "sbox-installed-metadata",
+-        gate_read=job.root_control == "sbox-installed-gate-read",
++        result or {}, counts["role_inputs"], metadata=job.root_control == "sbox-installed-metadata"
+     )
+     if not removed:
+         findings.append("the owned namespace was not proven retired")
+@@ -5989,9 +5702,7 @@
+             "qualification": "UNQUALIFIED"
+             if findings
+             else (
+-                "NATIVE_GATE_READ_PREREQUISITE_ONLY"
+-                if job.root_control == "sbox-installed-gate-read"
+-                else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
++                "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                 if job.root_control == "sbox-installed-metadata"
+                 else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
+             ),
+@@ -6013,11 +5724,7 @@
+ 
+ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
+     """One router job: run it (``_router_run``) and judge its result strictly."""
+-    if job.root_control in {
+-        "sbox-installed-role",
+-        "sbox-installed-metadata",
+-        "sbox-installed-gate-read",
+-    }:
++    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+         return router_role_main(label, job, link)
+     link = link or RouterLink.default(job.target)
+     run_dir = new_run_directory(label)
+@@ -6106,12 +5813,7 @@
+     router_pytest.add_argument("--label", default="adhoc")
+     router_pytest.add_argument(
+         "--root-control",
+-        choices=(
+-            "si9-fd3",
+-            "sbox-installed-role",
+-            "sbox-installed-metadata",
+-            "sbox-installed-gate-read",
+-        ),
++        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata"),
+         default="",
+     )
+     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -27,7 +27,6 @@
+ from contextlib import suppress
+ from pathlib import Path, PurePosixPath
+ from threading import Event
+-from types import ModuleType
+ from typing import Any, cast
+ 
+ FORMAT = "linux-gate.root-control.si9-fd3.v1"
+@@ -82,11 +81,6 @@
+ # This second purpose uses DATA identity, never a provider/account/approval declaration.
+ ROLE_CASE = "sbox-installed-role"
+ METADATA_CASE = "sbox-installed-metadata"
+-GATE_READ_CASE = "sbox-installed-gate-read"
+-GATE_READ_FORMAT = "linux-gate.root-control.sbox-installed-gate-read.v1"
+-GATE_READ_PAYLOAD_FORMAT = "linux-gate.sbox-gate-read-payload.v1"
+-GATE_READ_PREFIX = "/run/trader-sbox"
+-GATE_READ_HELPER = "tests/unit/service/paper_gate_native_controls.py"
+ METADATA_PAYLOAD_FORMAT = "linux-gate.sbox-metadata-payload.v1"
+ METADATA_FORMAT = "linux-gate.root-control.sbox-installed-metadata.v1"
+ METADATA_ARTIFACT = "core-builder-subsets.json"
+@@ -191,9 +185,7 @@
+     return result
+ 
+ 
+-def role_payload_document(
+-    raw: bytes, *, metadata: bool = False, gate_read: bool = False
+-) -> dict[str, Any]:
++def role_payload_document(raw: bytes, *, metadata: bool = False) -> dict[str, Any]:
+     """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
+     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
+     try:
+@@ -212,43 +204,18 @@
+             "artifacts",
+         }
+     )
+-    require(not (metadata and gate_read))
+-    require(
+-        body["format"]
+-        == (
+-            GATE_READ_PAYLOAD_FORMAT
+-            if gate_read
+-            else (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT)
+-        )
+-    )
++    require(body["format"] == (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT))
+     require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
+     sources, artifacts = body["source_files"], body["artifacts"]
+     require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
+     require(set(sources) >= ROLE_REQUIRED_SOURCE)
+-    if gate_read:
+-        require(
+-            {
+-                GATE_READ_HELPER,
+-                "scripts/linux_trade_portal_data.py",
+-                "tests/unit/config/support.py",
+-                "tests/__init__.py",
+-                "tests/unit/__init__.py",
+-                "tests/unit/service/__init__.py",
+-                "tests/unit/config/__init__.py",
+-            }
+-            <= set(sources)
+-        )
+     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
+     source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+     require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
+     require(
+         type(artifacts) is dict
+         and set(artifacts)
+-        == (
+-            ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
+-            if metadata or gate_read
+-            else ROLE_PAYLOAD_NAMES
+-        )
++        == (ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES)
+     )
+     for row in artifacts.values():
+         require(type(row) is dict and set(row) == {"sha256", "size"})
+@@ -564,13 +531,9 @@
+ class _RolePrefixes:
+     """Fresh fixed prefixes, with native parent/created identities held before children."""
+ 
+-    def __init__(self, *, metadata: bool = False, gate_read: bool = False) -> None:
++    def __init__(self, *, metadata: bool = False) -> None:
+         self.metadata = metadata
+-        self.names = (
+-            (*ROLE_PREFIXES, METADATA_PREFIX, GATE_READ_PREFIX)
+-            if gate_read
+-            else ((*ROLE_PREFIXES, METADATA_PREFIX) if metadata else ROLE_PREFIXES)
+-        )
++        self.names = (*ROLE_PREFIXES, METADATA_PREFIX) if metadata else ROLE_PREFIXES
+         self.parents: dict[Path, int] = {}
+         self.prefixes: dict[str, _OwnedPrefix] = {}
+         try:
+@@ -611,9 +574,6 @@
+                 # Governed fixture custody only; no product mkdir acceptance.
+                 os.fchown(prefix.fd, 0, 1001)
+                 os.fchmod(prefix.fd, 0o750)
+-            elif raw == GATE_READ_PREFIX:
+-                os.fchown(prefix.fd, ROLE_UID, ROLE_UID)
+-                os.fchmod(prefix.fd, 0o755)
+             elif raw == "/run/sbox-local":
+                 # Actual fixture preparation; product mkdir/chown branch is NOT ARM-qualified.
+                 os.fchown(prefix.fd, 1010, 1010)
+@@ -1031,118 +991,6 @@
+         0o444,
+         timer,
+     )
+-
+-
+-def _role_gate_data() -> ModuleType:
+-    """Load the existing protected DATA-window implementation, never a second mechanism."""
+-    path = Path(__file__).with_name("linux_trade_portal_data.py")
+-    raw = _role_source_data(path)
+-    name = "_governed_gate_read_data"
+-    spec = importlib.util.spec_from_file_location(name, path)
+-    if spec is None:
+-        raise ControlError("SBOX_GATE_DATA_LOADER_UNAVAILABLE")
+-    module = importlib.util.module_from_spec(spec)
+-    sys.modules[name] = module
+-    exec(compile(raw, str(path), "exec"), module.__dict__)  # noqa: S102 -- Same captured protected stdlib resource module used by CorePortal.
+-    return module
+-
+-
+-def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: int) -> None:
+-    """Readable Root-owned current source, no pip, venv creation or alternate package."""
+-    root = prefixes.prefixes["/opt/sbox-bootstrap"]
+-    selected = {
+-        "core-source/" + name: data
+-        for name, data in source.items()
+-        if name.startswith("src/")
+-        or name
+-        in {
+-            GATE_READ_HELPER,
+-            "tests/unit/config/support.py",
+-            "tests/__init__.py",
+-            "tests/unit/__init__.py",
+-            "tests/unit/service/__init__.py",
+-            "tests/unit/config/__init__.py",
+-        }
+-    }
+-    selected.update(
+-        {
+-            "package/" + name.removeprefix("src/"): data
+-            for name, data in source.items()
+-            if name.startswith("src/trader_safebox/")
+-        }
+-    )
+-    _role_gate_copy(root, selected, timer)
+-    os.fchmod(root.fd, 0o555)
+-    info = os.fstat(root.fd)
+-    root.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
+-    root.check_root()
+-
+-
+-def _role_gate_copy(root: _OwnedPrefix, selected: dict[str, bytes], timer: int) -> None:
+-    """Copy the fixed selected cohort; own-FD mechanics do not establish a Root profile."""
+-    for relative, data in sorted(selected.items()):
+-        _role_active(timer)
+-        parts = PurePosixPath(relative).parts
+-        fd = os.dup(root.fd)
+-        try:
+-            for component in parts[:-1]:
+-                with suppress(FileExistsError):
+-                    os.mkdir(component, 0o755, dir_fd=fd)
+-                following = os.open(
+-                    component,
+-                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+-                    dir_fd=fd,
+-                )
+-                previous, fd = fd, following
+-                os.close(previous)  # Ownership of following is held before ambiguous close.
+-                os.fchmod(fd, 0o755)  # Explicit readable cohort, independent of the Root umask.
+-            _role_write(fd, parts[-1], data, 0o444, timer)
+-        finally:
+-            primary = sys.exception()
+-            closing, fd = fd, -1
+-            try:
+-                os.close(closing)
+-            except OSError as cleanup_error:
+-                if primary is None:
+-                    raise
+-                primary.add_note("SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED")
+-                raise primary from cleanup_error
+-
+-
+-def _gate_read_oracle(
+-    work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path
+-) -> dict[str, Any]:
+-    """Actual original IMAGE/ServiceSpec plus the fixed stdlib native component."""
+-    _role_active(timer)
+-    image_path = Path("/usr/local/lib/trader-vps/supervisor_image.py")
+-    image_raw = _role_source_data(image_path)
+-    require(image_raw == (work / "deploy/router/supervisor_image.py").read_bytes())
+-    image_name = "_governed_installed_gate_read_image"
+-    helper_name = "_governed_native_gate_read_control"
+-    spec = importlib.util.spec_from_file_location(image_name, image_path)
+-    if spec is None:
+-        raise ControlError("SBOX_GATE_IMAGE_LOADER_UNAVAILABLE")
+-    image = importlib.util.module_from_spec(spec)
+-    sys.modules[image_name] = image
+-    try:
+-        exec(compile(image_raw, str(image_path), "exec"), image.__dict__)  # noqa: S102 -- Actual owned installed IMAGE, same original loader contract.
+-        helper_path = Path("/opt/sbox-bootstrap/core-source") / GATE_READ_HELPER
+-        helper_raw = _role_source_data(helper_path)
+-        helper_spec = importlib.util.spec_from_file_location(helper_name, helper_path)
+-        if helper_spec is None:
+-            raise ControlError("SBOX_GATE_HELPER_LOADER_UNAVAILABLE")
+-        helper = importlib.util.module_from_spec(helper_spec)
+-        sys.modules[helper_name] = helper
+-        exec(compile(helper_raw, str(helper_path), "exec"), helper.__dict__)  # noqa: S102 -- Captured protected stdlib shell; App imports only after UID drop.
+-        result = helper.run_native_gate_controls(image, app_python, timer)
+-        _role_active(timer)
+-        prefix.seal(lambda: _role_active(timer))
+-        _metadata_retirement(prefix, timer)
+-        require(type(result) is dict)
+-        return cast("dict[str, Any]", result)
+-    finally:
+-        sys.modules.pop(helper_name, None)
+-        sys.modules.pop(image_name, None)
+ 
+ 
+ def _role_readonly(prefix: _OwnedPrefix, timer: int) -> None:
+@@ -1495,8 +1343,8 @@
+             raise ControlError("SBOX_ROLE_HANDLER_RETIREMENT_UNCONFIRMED") from failure
+ 
+ 
+-def _role_uid_preabsence(uids: frozenset[int] = frozenset({ROLE_UID})) -> None:
+-    """No pre-existing process of a fixed UID (default 1010) may act in the handed-off state."""
++def _role_uid_preabsence() -> None:
++    """No pre-existing UID1010 process may write into the newly handed-off runtime."""
+     for path in Path("/proc").iterdir():
+         if not path.name.isdecimal():
+             continue
+@@ -1514,7 +1362,7 @@
+         rows = [line.split()[1:] for line in uid_lines]
+         require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
+         require(all(word.isdecimal() for word in rows[0]))
+-        require(uids.isdisjoint(int(word) for word in rows[0]))
++        require(ROLE_UID not in {int(word) for word in rows[0]})
+ 
+ 
+ def _role_retirement_record(
+@@ -1540,45 +1388,13 @@
+     return None
+ 
+ 
+-def _role_gate_window_retire(
+-    window: Any,  # noqa: ANN401 -- Existing dynamically loaded DATA-window resource.
+-    descriptors: tuple[int, ...],
+-    timer: int,
+-    *,
+-    descendants_retired: bool,
+-) -> BaseException | None:
+-    """Attempt independent DATA restoration/FD retirement under the original cleanup timer."""
+-    failure: BaseException | None = None
+-    try:
+-        _role_close(descriptors)
+-    except (OSError, ControlError) as error:
+-        failure = error
+-    # Actual child retirement is required before restoring their DATA search path.
+-    if descendants_retired and timer >= 0:
+-        try:
+-            window.restore(timer=timer)
+-        except BaseException as error:  # noqa: BLE001 -- Keep restore debt while attempting independent FD retirement.
+-            failure = failure or error
+-    try:
+-        window.close()
+-    except BaseException as error:  # noqa: BLE001 -- Every DATA descriptor is independently attempted.
+-        failure = failure or error
+-    try:
+-        _role_close((timer,))
+-    except (OSError, ControlError) as error:
+-        failure = failure or error
+-    return failure
+-
+-
+ def _role_cleanup(
+     prefixes: _RolePrefixes | None,
+     owner: _RoleChildren | None,
+     descriptors: tuple[int, ...],
+-    window: Any = None,  # noqa: ANN401 -- Same retained original DATA-window owner.
+ ) -> list[str]:
+     cleanup = -1
+-    failure: BaseException | None = None
+-    descendants_retired = False
++    failure: OSError | ControlError | None = None
+     removed: list[str] = []
+     try:
+         try:
+@@ -1590,7 +1406,6 @@
+         if owner is not None:
+             try:
+                 owner.retire(cleanup)
+-                descendants_retired = True
+             except (OSError, ControlError) as error:
+                 failure = failure or error
+         if prefixes is not None and owner is not None and not owner.enabled and cleanup >= 0:
+@@ -1604,24 +1419,16 @@
+                 prefixes.close()
+             except (OSError, ControlError) as error:
+                 failure = failure or error
+-        if window is None:
+-            try:
+-                _role_close((*descriptors, cleanup))
+-            except (OSError, ControlError) as error:
+-                failure = failure or error
+-        else:
+-            window_failure = _role_gate_window_retire(
+-                window, descriptors, cleanup, descendants_retired=descendants_retired
+-            )
+-            failure = failure or window_failure
++        try:
++            _role_close((*descriptors, cleanup))
++        except (OSError, ControlError) as error:
++            failure = failure or error
+     if failure is not None:
+         raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
+     return removed
+ 
+ 
+-def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- Original single admitted resource lifecycle, independent retirement in finally.
+-    *, metadata: bool = False, gate_read: bool = False, app_python: Path | None = None
+-) -> dict[str, Any]:
++def run_installed_role(*, metadata: bool = False) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
+@@ -1634,11 +1441,6 @@
+     require(base.parent == Path("/scratch/linux-gate-installed-role"))
+     require(work == base / "source/work")
+     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+-    require(not (metadata and gate_read))
+-    if gate_read and (app_python is None or not app_python.is_absolute()):
+-        raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")
+-    gate_facts: dict[str, Any] = {}
+-    window: Any = None
+     directory = payload = -1
+     prefixes: _RolePrefixes | None = None
+     owner: _RoleChildren | None = None
+@@ -1652,9 +1454,7 @@
+         require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o700))
+         require((meta.st_dev, meta.st_ino) == (base.lstat().st_dev, base.lstat().st_ino))
+         document = role_payload_document(
+-            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT),
+-            metadata=metadata,
+-            gate_read=gate_read,
++            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), metadata=metadata
+         )
+         payload = os.open(
+             "payload",
+@@ -1663,11 +1463,7 @@
+         )
+         info = os.fstat(payload)
+         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
+-        payload_names = (
+-            ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
+-            if metadata or gate_read
+-            else ROLE_PAYLOAD_NAMES
+-        )
++        payload_names = ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES
+         require(set(_role_directory_entries(payload)) == payload_names)
+         artifacts = {
+             name: _role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT)
+@@ -1680,23 +1476,7 @@
+         package_files = _role_package_census(source, artifacts)
+         _role_uid_preabsence()
+         owner = _RoleChildren()
+-        prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_read)
+-        if gate_read:
+-            data_window_module = _role_gate_data()
+-            data_window_module.retirement_capabilities()
+-            # Original P6 required CAP_CHOWN + CAP_KILL; the first is checked above.
+-            require(int(data_window_module._proc_fields(os.getpid())["CapEff"], 16) & (1 << 5))  # noqa: SLF001 -- Original fixed native CapEff fact, no Root approval from receipt DATA.
+-            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+-            window = data_window_module.DataWindow.fixed(sys.modules[__name__])
+-            _role_write(
+-                directory,
+-                data_window_module.BEFORE_NAME,
+-                data_window_module.canonical(window.before_record()),
+-                0o444,
+-                timer,
+-            )
+-            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
+-            window.activate()
++        prefixes = _RolePrefixes(metadata=metadata)
+ 
+         def record_created(raw: str, prefix: _OwnedPrefix) -> None:
+             facts = json.dumps(
+@@ -1726,7 +1506,7 @@
+         _role_write(directory, "prefixes.json", encoded, 0o444, timer)
+         os.mkdir("tmp", mode=0o700, dir_fd=directory)
+         _role_copy_cohort(source, prefixes, artifacts, timer)
+-        if metadata or gate_read:
++        if metadata:
+             _role_write(
+                 prefixes.prefixes["/opt/sbox-bootstrap"].fd,
+                 METADATA_ARTIFACT,
+@@ -1734,16 +1514,9 @@
+                 0o444,
+                 timer,
+             )
+-        if gate_read:
+-            _role_gate_cohort(source, prefixes, timer)
+-        else:
+-            _role_install(base, prefixes, timer)
++        _role_install(base, prefixes, timer)
+         prefixes.check_parents()
+-        if gate_read:
+-            gate_facts = _gate_read_oracle(
+-                work, timer, prefixes.prefixes[METADATA_PREFIX], cast("Path", app_python)
+-            )
+-        elif metadata:
++        if metadata:
+             _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
+         else:
+             _role_oracle(work, timer)
+@@ -1766,22 +1539,12 @@
+     finally:
+         signals.retiring = True
+         try:
+-            if gate_read:
+-                primary = sys.exception()
+-                try:
+-                    removed = _role_cleanup(prefixes, owner, (payload, directory), window)
+-                except BaseException as cleanup_error:
+-                    if primary is not None:
+-                        primary.add_note("SBOX_GATE_RETIREMENT_UNCONFIRMED")
+-                        raise primary from cleanup_error
+-                    raise
+-            else:
+-                removed = _role_cleanup(prefixes, owner, (payload, directory))
++            removed = _role_cleanup(prefixes, owner, (payload, directory))
+         finally:
+             signals.close()
+     require(not signals.interrupted)
+     _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
+-    result: dict[str, Any] = {
++    return {
+         "format": METADATA_FORMAT if metadata else ROLE_FORMAT,
+         "case": METADATA_CASE if metadata else ROLE_CASE,
+         "root_uid": list(os.getresuid()),
+@@ -1805,17 +1568,6 @@
+         "slot_or_initialization_accepted": False,
+         "final_arm_image_accepted": False,
+     }
+-    if gate_read:
+-        require(window is not None)
+-        result.update(
+-            format=GATE_READ_FORMAT,
+-            case=GATE_READ_CASE,
+-            gate_read=gate_facts,
+-            data_window=window.report(),
+-        )
+-        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+-            result.pop(name)
+-    return result
+ 
+ 
+ def _child(read_fd: int, report_fd: int) -> None:
+--- a/scripts/linux_trade_portal_data.py
++++ /dev/null
+@@ -1,906 +0,0 @@
+-"""One reversible native test-only /data metadata window, never payload access.
+-
+-Only the new protected Gate case calls fixed(). The private _owned primitive is
+-also exercisable over a test-owned temporary directory; it confers no provision
+-or Root authority. Existing directory entries are observed as metadata only and
+-never adopted, traversed, opened, hashed as files, changed or removed.
+-"""
+-
+-from __future__ import annotations
+-
+-import array
+-import ctypes
+-import errno
+-import fcntl
+-import hashlib
+-import json
+-import os
+-import select
+-import signal
+-import socket
+-import stat
+-import sys
+-from pathlib import Path
+-from typing import TYPE_CHECKING, Any, Literal, cast
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Callable
+-
+-MAX_ENTRIES = 256
+-ENTRY_FIELDS = 6
+-BEFORE_MODE = 0o444
+-MAX_METADATA = 128 * 1024
+-MAX_PROC = 65536
+-TIMER = 3
+-DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+-NAMESPACES = ("user", "mnt", "pid", "net", "ipc", "uts", "cgroup")
+-
+-
+-def require(value: object) -> None:
+-    if not value:
+-        raise RuntimeError("TRADE_PORTAL_DATA_METADATA_REFUSED")
+-
+-
+-def canonical(value: object) -> bytes:
+-    return json.dumps(
+-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+-    ).encode("ascii")
+-
+-
+-def _pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
+-    result: dict[str, object] = {}
+-    for name, value in rows:
+-        require(name not in result)
+-        result[name] = value
+-    return result
+-
+-
+-def _constant(_text: str) -> object:
+-    raise RuntimeError("TRADE_PORTAL_DATA_NONFINITE_REFUSED")
+-
+-
+-def close_descriptors(
+-    descriptors: tuple[int, ...],
+-    *,
+-    peers: tuple[socket.socket, ...] = (),
+-    primary: BaseException | None = None,
+-) -> None:
+-    """Attempt every actually owned close once, with the initiating error retained."""
+-    errors: list[OSError] = []
+-    for descriptor in descriptors:
+-        if descriptor >= 0:
+-            try:
+-                os.close(descriptor)
+-            except OSError as error:
+-                errors.append(error)
+-    for peer in peers:
+-        try:
+-            peer.close()
+-        except OSError as error:
+-            errors.append(error)
+-    if errors:
+-        cleanup = BaseExceptionGroup("data descriptor retirement", errors)
+-        if primary is not None:
+-            primary.add_note("DATA_DESCRIPTOR_RETIREMENT_UNCONFIRMED")
+-            raise primary from cleanup
+-        raise cleanup
+-
+-
+-def data_disposition(
+-    uid: int, gid: int, mode: int, xattr_names: tuple[str, ...]
+-) -> Literal["ROOT_SAFE", "LEGACY"]:
+-    require(type(uid) is type(gid) is type(mode) is int)
+-    require(type(xattr_names) is tuple and not xattr_names)
+-    if (uid, gid, mode) == (0, 0, stat.S_IFDIR | 0o755):
+-        return "ROOT_SAFE"
+-    if (uid, gid, mode) == (1000, 1000, stat.S_IFDIR | 0o750):
+-        return "LEGACY"
+-    raise RuntimeError("TRADE_PORTAL_DATA_FOREIGN_METADATA")
+-
+-
+-def _record(info: os.stat_result) -> dict[str, int]:
+-    return {
+-        "dev": info.st_dev,
+-        "ino": info.st_ino,
+-        "uid": info.st_uid,
+-        "gid": info.st_gid,
+-        "mode": info.st_mode,
+-        "ctime_ns": info.st_ctime_ns,
+-    }
+-
+-
+-def _inventory(fd: int, *, absent_portal: bool = True) -> dict[str, object]:
+-    """No file payload read/hash. Only no-follow entry metadata and xattr NAMES."""
+-    before = _record(os.fstat(fd))
+-    names = sorted(os.listdir(fd))
+-    require(len(names) <= MAX_ENTRIES and (not absent_portal or "portal" not in names))
+-    if absent_portal:
+-        try:
+-            os.stat("portal", dir_fd=fd, follow_symlinks=False)
+-        except FileNotFoundError:
+-            pass
+-        else:
+-            raise RuntimeError("TRADE_PORTAL_DATA_PORTAL_ALREADY_EXISTS")
+-    rows: list[list[object]] = []
+-    for name in names:
+-        require(name not in {"", ".", ".."} and "/" not in name)
+-        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+-        rows.append([name, info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid])
+-    attrs = sorted(os.listxattr(fd))
+-    require(_record(os.fstat(fd)) == before)
+-    return {"stat": before, "xattr_names": attrs, "entries": rows}
+-
+-
+-def _proc_fields(pid: int) -> dict[str, str]:
+-    fd = os.open(f"/proc/{pid}/status", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+-    try:
+-        raw = os.read(fd, MAX_PROC + 1)
+-        require(len(raw) <= MAX_PROC and not os.read(fd, 1))
+-    finally:
+-        os.close(fd)
+-    keys = {"Uid", "Gid", "Groups", "NoNewPrivs", "CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"}
+-    fields = {}
+-    for row in raw.decode("utf-8", "surrogateescape").split("\n"):
+-        key, separator, value = row.partition(":")
+-        if key in keys:
+-            require(bool(separator) and key not in fields and value.isascii())
+-            fields[key] = value.strip()
+-    require(fields.keys() == keys)
+-    return fields
+-
+-
+-def _has_chown() -> bool:
+-    return bool(int(_proc_fields(os.getpid())["CapEff"], 16) & 1)
+-
+-
+-def _drop_reader(parent: int) -> None:
+-    """Literal metadata-only UID1000; no caller UID/group/command API."""
+-    libc = ctypes.CDLL(None, use_errno=True)
+-    os.setsid()
+-    for capability in range(64):
+-        code = libc.prctl(24, capability, 0, 0, 0)
+-        require(code == 0 or ctypes.get_errno() == errno.EINVAL)
+-    require(libc.prctl(47, 4, 0, 0, 0) == 0)
+-    os.setgroups([])
+-    os.setresgid(1000, 1000, 1000)
+-    os.setresuid(1000, 1000, 1000)
+-    require(libc.prctl(38, 1, 0, 0, 0) == 0)
+-    require(libc.prctl(1, signal.SIGKILL, 0, 0, 0) == 0)
+-    require(os.getppid() == parent)
+-
+-
+-def _reader_child(channel: int, anchor: int, parent: int) -> None:
+-    duplicates = [fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 16) for fd in (channel, anchor)]
+-    for original, target in zip(duplicates, (4, 5), strict=True):
+-        os.dup2(original, target, inheritable=False)
+-    for name in os.listdir("/proc/self/fd"):  # noqa: PTH208 -- Transient FD enumerator; no Path resolution.
+-        fd = int(name)
+-        if fd not in {0, 1, 2, 4, 5}:
+-            try:
+-                os.close(fd)
+-            except OSError as error:
+-                require(error.errno == errno.EBADF)  # Transient directory enumerator only.
+-    _drop_reader(parent)
+-    peer = socket.socket(fileno=4)
+-    held = -1
+-    namespaces: list[int] = []
+-    try:
+-        require(peer.send(b"R") == 1 and peer.recv(1) == b"G")
+-        held = os.open(".", DIR_FLAGS, dir_fd=5)
+-        document = canonical(_inventory(held))
+-        require(len(document) <= MAX_METADATA)
+-        for name in NAMESPACES:
+-            # Retain each FD immediately so a later open failure cannot lose ownership.
+-            namespaces.append(os.open("/proc/self/ns/" + name, os.O_RDONLY | os.O_CLOEXEC))  # noqa: PERF401
+-        rights = array.array("i", [held, *namespaces])
+-        require(
+-            peer.sendmsg([document], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)])
+-            == len(document)
+-        )
+-        require(peer.recv(1) == b"A")
+-    finally:
+-        close_descriptors((held, *namespaces, 5), peers=(peer,), primary=sys.exception())
+-
+-
+-def _reader(custody: Any, anchor: int) -> tuple[int, dict[str, object], dict[str, object]]:  # noqa: ANN401, C901, PLR0912, PLR0915 -- One bounded child/SCM-FD lifetime with a single cleanup path.
+-    """Existing Root child owner/timer governs an actual UID1000 FD handoff."""
+-    require(custody is not None)
+-    left = right = None
+-    pidfd = proc = outgoing = -1
+-    received: list[int] = []
+-    try:
+-        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+-        child = os.fork()
+-        if child == 0:
+-            try:
+-                _reader_child(right.fileno(), anchor, os.getppid())
+-            except BaseException:  # noqa: BLE001 -- A failed fixed child cannot resume the Root broker.
+-                os._exit(1)
+-            os._exit(0)
+-        closing, right = right, None
+-        closing.close()  # Ownership moves before close; never retry an ambiguous slot.
+-        pidfd = os.pidfd_open(child, 0)
+-        custody._ready(left.fileno(), TIMER)  # noqa: SLF001 -- Original protected Root resource owner.
+-        require(left.recv(1) == b"R")
+-        proc = os.open("/proc", DIR_FLAGS)
+-        parent, birth = custody._RoleChildren._record(proc, child)  # noqa: SLF001 -- Original protected Root resource owner.
+-        require(parent == os.getpid() and birth > 0)
+-        fields = _proc_fields(child)
+-        require([int(x) for x in fields["Uid"].split()] == [1000] * 4)
+-        require([int(x) for x in fields["Gid"].split()] == [1000] * 4)
+-        require(not fields["Groups"] and fields["NoNewPrivs"] == "1")
+-        require(all(int(value, 16) == 0 for key, value in fields.items() if key.startswith("Cap")))
+-        require(os.getsid(child) == child == os.getpgid(child))
+-        require(custody._RoleChildren._record(proc, child) == (parent, birth))  # noqa: SLF001 -- Original protected Root resource owner.
+-        require(not select.select([pidfd], [], [], 0)[0])
+-        require(left.send(b"G") == 1)
+-        custody._ready(left.fileno(), TIMER)  # noqa: SLF001 -- Original protected Root resource owner.
+-        body, messages, flags, _address = left.recvmsg(
+-            MAX_METADATA + 1,
+-            socket.CMSG_SPACE(array.array("i").itemsize * (1 + len(NAMESPACES))),
+-            socket.MSG_CMSG_CLOEXEC,
+-        )
+-        foreign = False
+-        for level, kind, value in messages:
+-            if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+-                rights = array.array("i")
+-                whole = len(value) // rights.itemsize * rights.itemsize
+-                rights.frombytes(value[:whole])
+-                received.extend(rights)
+-                foreign = foreign or whole != len(value)
+-            else:
+-                foreign = True
+-        require(not foreign and not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC))
+-        require(len(received) == 1 + len(NAMESPACES) and 0 < len(body) <= MAX_METADATA)
+-        namespace_view = {}
+-        for name, descriptor in zip(NAMESPACES, received[1:], strict=True):
+-            child_namespace = os.fstat(descriptor)
+-            parent_namespace = Path("/proc/self/ns/" + name).stat()
+-            require(
+-                (child_namespace.st_dev, child_namespace.st_ino)
+-                == (parent_namespace.st_dev, parent_namespace.st_ino)
+-            )
+-            namespace_view[name] = [child_namespace.st_dev, child_namespace.st_ino]
+-        result = json.loads(body, object_pairs_hook=_pairs, parse_constant=_constant)
+-        require(type(result) is dict and set(result) == {"stat", "xattr_names", "entries"})
+-        require(body == canonical(result))
+-        require(_record(os.fstat(received[0])) == _record(os.fstat(anchor)) == result["stat"])
+-        require(left.send(b"A") == 1 and custody._wait(child, TIMER) == 0)  # noqa: SLF001 -- Original protected Root resource owner.
+-        descriptor = received.pop(0)
+-        outgoing = descriptor
+-        return (
+-            descriptor,
+-            cast("dict[str, object]", result),
+-            {
+-                "pid": child,
+-                "start_ticks": birth,
+-                "uid": [1000] * 4,
+-                "gid": [1000] * 4,
+-                "groups": [],
+-                "nnp": 1,
+-                "session_owned": True,
+-                "caps": {
+-                    key: int(value, 16) for key, value in fields.items() if key.startswith("Cap")
+-                },
+-                "namespaces": namespace_view,
+-            },
+-        )
+-    finally:
+-        primary = sys.exception()
+-        errors = []
+-        for descriptor in (*received, pidfd, proc):
+-            if descriptor >= 0:
+-                try:
+-                    os.close(descriptor)
+-                except OSError as error:
+-                    errors.append(error)
+-        for peer in (left, right):
+-            if peer is not None:
+-                try:
+-                    peer.close()
+-                except OSError as error:
+-                    errors.append(error)
+-        if outgoing >= 0 and (primary is not None or errors):
+-            try:
+-                os.close(outgoing)
+-            except OSError as error:
+-                errors.append(error)
+-        if errors:
+-            if primary is None:
+-                raise BaseExceptionGroup("data reader cleanup", errors)
+-            primary.add_note("DATA_READER_FD_RETIREMENT_UNCONFIRMED")
+-            raise primary from BaseExceptionGroup("data reader cleanup", errors)
+-
+-
+-def _root_anchor() -> int:
+-    """Read-only fixed filesystem Root; no extension of the original three-parent API."""
+-    descriptor = os.open("/", DIR_FLAGS)
+-    try:
+-        held = os.fstat(descriptor)
+-        named = Path("/").stat(follow_symlinks=False)
+-        require(stat.S_ISDIR(held.st_mode) and (held.st_uid, held.st_gid) == (0, 0))
+-        require(held.st_mode & 0o022 == 0)
+-        require(
+-            (held.st_dev, held.st_ino, held.st_mode, held.st_uid, held.st_gid)
+-            == (named.st_dev, named.st_ino, named.st_mode, named.st_uid, named.st_gid)
+-        )
+-    except BaseException:
+-        close_descriptors((descriptor,), primary=sys.exception())
+-        raise
+-    else:
+-        return descriptor
+-
+-
+-def _capture_parent(parent: int, capture: Callable[[], DataWindow]) -> DataWindow:
+-    """Mechanical extraction: acquisition stays under fixed()'s unchanged Root guard."""
+-    value = None
+-    try:
+-        value = capture()
+-    finally:
+-        try:
+-            close_descriptors((parent,), primary=sys.exception())
+-        except BaseException as primary:
+-            # A successful capture is not published until its parent FD has retired.
+-            if value is not None:
+-                try:
+-                    value.close()
+-                except BaseException as cleanup:  # noqa: BLE001 -- Preserve any primary while retiring an unpublished capture.
+-                    primary.add_note("DATA_CAPTURE_RETIREMENT_UNCONFIRMED")
+-                    raise primary from BaseExceptionGroup("unpublished capture", [cleanup])
+-            raise
+-    return value
+-
+-
+-class DataWindow:
+-    """One held directory; mutation is only the two explicitly permitted metadata states."""
+-
+-    def __init__(self) -> None:
+-        self.parent = self.anchor = self.fd = -1
+-        self.name = ""
+-        self.before: dict[str, int] = {}
+-        self.entries: list[object] = []
+-        self.disposition: Literal["ROOT_SAFE", "LEGACY"] = "ROOT_SAFE"
+-        self.reader_witness: dict[str, object] | None = None
+-        self.custody: Any = None
+-        self.started = self.restored = False
+-        self.entries_preserved = False
+-        self.after: dict[str, int] | None = None
+-
+-    @classmethod
+-    def fixed(cls, custody: Any) -> DataWindow:  # noqa: ANN401 -- Original protected dynamically loaded Root owner.
+-        require(
+-            sys.platform == "linux" and os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3
+-        )
+-        parent = _root_anchor()
+-        return _capture_parent(parent, lambda: cls._owned(parent, "data", custody=custody))
+-
+-    @classmethod
+-    def _owned(cls, parent: int, name: str, *, custody: Any = None) -> DataWindow:  # noqa: ANN401 -- Same protected Root owner or an actually owned test directory.
+-        require(sys.platform == "linux" and os.geteuid() == 0)
+-        require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
+-        value = cls()
+-        try:
+-            value.parent, value.name = os.dup(parent), name
+-            value.custody = custody
+-            value.anchor = os.open(
+-                name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=value.parent
+-            )
+-            before = os.fstat(value.anchor)
+-            value.disposition = data_disposition(before.st_uid, before.st_gid, before.st_mode, ())
+-            require(value._named() == _record(before))
+-            try:
+-                value.fd = os.open(".", DIR_FLAGS, dir_fd=value.anchor)
+-            except PermissionError:
+-                require(value.disposition == "LEGACY")
+-                value.fd, metadata, value.reader_witness = _reader(custody, value.anchor)
+-            else:
+-                metadata = _inventory(value.fd)
+-            require(metadata["stat"] == _record(before) == value._named())
+-            raw_attrs = metadata["xattr_names"]
+-            require(type(raw_attrs) is list and not raw_attrs)
+-            attrs = cast("list[str]", raw_attrs)
+-            require(
+-                data_disposition(before.st_uid, before.st_gid, before.st_mode, tuple(attrs))
+-                == value.disposition
+-            )
+-            raw_entries = metadata["entries"]
+-            require(type(raw_entries) is list)
+-            entries = cast("list[list[object]]", raw_entries)
+-            require(len(entries) <= MAX_ENTRIES)
+-            require(
+-                all(
+-                    type(row) is list
+-                    and len(row) == ENTRY_FIELDS
+-                    and type(row[0]) is str
+-                    and row[0] not in {"", ".", "..", "portal"}
+-                    and "/" not in row[0]
+-                    and all(type(number) is int and number >= 0 for number in row[1:])
+-                    for row in entries
+-                )
+-            )
+-            names = [cast("str", row[0]) for row in entries]
+-            require(names == sorted(set(names)))
+-            value.before, value.entries = _record(before), cast("list[object]", entries)
+-            return value  # noqa: TRY300 -- Keep all capture failures within the common FD retirement boundary.
+-        except BaseException as primary:
+-            try:
+-                value.close()
+-            except BaseException as cleanup:
+-                primary.add_note("DATA_WINDOW_CAPTURE_FD_RETIREMENT_UNCONFIRMED")
+-                raise primary from cleanup
+-            raise
+-
+-    def _named(self) -> dict[str, int]:
+-        return _record(os.stat(self.name, dir_fd=self.parent, follow_symlinks=False))
+-
+-    def _same_inode(self) -> dict[str, int]:
+-        require(self.anchor >= 0 and self.fd >= 0)
+-        current = _record(os.fstat(self.fd))
+-        require(current == _record(os.fstat(self.anchor)) == self._named())
+-        require((current["dev"], current["ino"]) == (self.before["dev"], self.before["ino"]))
+-        require(not os.listxattr(self.fd))
+-        return current
+-
+-    def before_record(self) -> dict[str, object]:
+-        return {
+-            "stat": self.before,
+-            "disposition": self.disposition,
+-            "xattr_names": [],
+-            "entry_count": len(self.entries),
+-            "entry_metadata_sha256": hashlib.sha256(canonical(self.entries)).hexdigest(),
+-            "reader_witness": self.reader_witness,
+-        }
+-
+-    def _active(self, timer: int = TIMER) -> None:
+-        if self.custody is not None:
+-            self.custody._role_active(timer)  # noqa: SLF001 -- Original protected Root resource owner.
+-
+-    def active_parent(self) -> int:
+-        """Duplicate this actual activated inode, never ask the old API to accept /data."""
+-        self._active()
+-        require(not self.restored and self.fd >= 0)
+-        current = self._same_inode()
+-        require((current["uid"], current["gid"], current["mode"]) == (0, 0, stat.S_IFDIR | 0o755))
+-        return os.dup(self.fd)
+-
+-    def activate(self) -> None:
+-        self._active()
+-        require(not self.started and not self.restored)
+-        require(self._same_inode() == self.before)
+-        if self.disposition == "ROOT_SAFE":
+-            return
+-        require(_has_chown())
+-        self.started = True  # A raised native write can leave a partially changed real inode.
+-        os.fchown(self.fd, 0, 0)
+-        self._active()
+-        os.fchmod(self.fd, 0o755)
+-        self._active()
+-        current = self._same_inode()
+-        require((current["uid"], current["gid"], current["mode"]) == (0, 0, stat.S_IFDIR | 0o755))
+-
+-    def restore(self, *, timer: int = TIMER) -> None:
+-        self._active(timer)
+-        require(not self.restored)
+-        current = self._same_inode()
+-        identity = current["uid"], current["gid"], current["mode"]
+-        original = self.before["uid"], self.before["gid"], self.before["mode"]
+-        allowed = {original}
+-        if self.started:
+-            allowed.update({(0, 0, stat.S_IFDIR | 0o750), (0, 0, stat.S_IFDIR | 0o755)})
+-        require(identity in allowed)
+-        # Root can search only after activation; an unchanged legacy directory was never mutated.
+-        changed_entries = False
+-        if self.started or self.disposition == "ROOT_SAFE":
+-            changed_entries = _inventory(self.fd, absent_portal=False)["entries"] != self.entries
+-        if self.started:
+-            require(_has_chown())
+-            # Keep the exact original FD while restoring; never chown a raced named replacement.
+-            os.fchmod(self.fd, stat.S_IMODE(self.before["mode"]))
+-            self._active(timer)
+-            os.fchown(self.fd, self.before["uid"], self.before["gid"])
+-            self._active(timer)
+-        after = self._same_inode()
+-        require((after["uid"], after["gid"], after["mode"]) == original)
+-        self.after, self.restored = after, True
+-        self.entries_preserved = not changed_entries
+-        if changed_entries:
+-            raise RuntimeError("TRADE_PORTAL_DATA_PREEXISTING_ENTRIES_CHANGED")
+-
+-    def report(self) -> dict[str, object]:
+-        require(self.restored and self.entries_preserved)
+-        after = self.after
+-        if after is None:
+-            raise RuntimeError("TRADE_PORTAL_DATA_RESTORE_UNOBSERVED")
+-        return {
+-            "before": self.before_record(),
+-            "after": after,
+-            "ownership_window_applied": self.started,
+-            "entries_preserved": True,
+-            "restored": True,
+-            "ctime_changed": self.before["ctime_ns"] != after["ctime_ns"],
+-        }
+-
+-    def close(self) -> None:
+-        failures = []
+-        for name in ("fd", "anchor", "parent"):
+-            descriptor = getattr(self, name)
+-            setattr(self, name, -1)  # Never retry an ambiguous numeric close.
+-            if descriptor >= 0:
+-                try:
+-                    os.close(descriptor)
+-                except OSError as error:
+-                    failures.append(error)
+-        if failures:
+-            raise BaseExceptionGroup("data window descriptors", failures)
+-
+-
+-AT_EMPTY_PATH = 0x1000
+-AT_SYMLINK_NOFOLLOW = 0x100
+-
+-
+-def _chown_held_directory(fd: int) -> None:
+-    """Native O_PATH target, avoiding a named replacement during fresh-prefix cleanup."""
+-    libc = ctypes.CDLL(None, use_errno=True)
+-    call = libc.fchownat
+-    call.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_int]
+-    call.restype = ctypes.c_int
+-    require(call(fd, b"", 0, 0, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW) == 0)
+-
+-
+-def retirement_capabilities() -> None:
+-    """No metadata effects: invalid FD probe rejects unsupported native libc/kernel ABI."""
+-    require(sys.platform == "linux" and os.getresuid() == (0,) * 3 and _has_chown())
+-    libc = ctypes.CDLL(None, use_errno=True)
+-    call = libc.fchownat
+-    call.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_int]
+-    call.restype = ctypes.c_int
+-    require(call(-1, b"", 0, 0, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW) == -1)
+-    require(ctypes.get_errno() == errno.EBADF)
+-
+-
+-RETIREMENT_DEPTH_LIMIT = 64
+-RETIREMENT_ENTRY_LIMIT = 20_000
+-RETIREMENT_DIRECTORY_MODE = 0o700
+-
+-
+-def _retirement_identity(info: os.stat_result) -> tuple[int, ...]:
+-    return (
+-        info.st_dev,
+-        info.st_ino,
+-        info.st_mode,
+-        info.st_uid,
+-        info.st_gid,
+-        info.st_nlink,
+-        info.st_size,
+-        info.st_mtime_ns,
+-        info.st_ctime_ns,
+-    )
+-
+-
+-def _retirement_require(value: object, word: str) -> None:
+-    if not value:
+-        raise RuntimeError("TRADE_PORTAL_PREFIX_" + word)
+-
+-
+-def _close_retirement_fds(descriptors: list[int], primary: BaseException | None) -> None:
+-    failures: list[BaseException] = []
+-    while descriptors:
+-        descriptor = descriptors.pop()
+-        if descriptor >= 0:
+-            try:
+-                os.close(descriptor)
+-            except OSError as error:
+-                failures.append(error)
+-    if failures:
+-        if primary is not None:
+-            prior = primary.__cause__
+-            raise primary from BaseExceptionGroup(
+-                "fresh prefix descriptors", ([prior] if prior else []) + failures
+-            )
+-        raise BaseExceptionGroup("fresh prefix descriptors", failures)
+-
+-
+-class _ClosedPrefixLinks:
+-    """Real names in ONE born prefix; retain O_PATH, never file payloads."""
+-
+-    def __init__(self, active: Callable[[], None]) -> None:
+-        self.active = active
+-        self.rows: dict[tuple[int, int], tuple[int, ...]] = {}
+-        self.paths: dict[tuple[str, ...], tuple[int, int]] = {}
+-        self.remaining: dict[tuple[int, int], int] = {}
+-        self.fds: dict[tuple[int, int], int] = {}
+-        self.sealed = False
+-
+-    def add(self, directory: int, name: str, parts: tuple[str, ...], row: tuple[int, ...]) -> None:
+-        self.active()
+-        regular = stat.S_ISREG(row[2])
+-        _retirement_require(regular or (stat.S_ISSOCK(row[2]) and row[5] == 1), "KIND_OR_LINKS")
+-        key = row[0], row[1]
+-        _retirement_require(not self.sealed and parts not in self.paths, "PLAN_CHANGED")
+-        _retirement_require(key not in self.rows or self.rows[key] == row, "ALIAS_METADATA_CHANGED")
+-        if regular and row[5] > 1 and key not in self.fds:
+-            descriptor = os.open(name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+-            self.fds[key] = descriptor
+-            _retirement_require(
+-                _retirement_identity(os.fstat(descriptor)) == row, "ALIAS_HELD_CHANGED"
+-            )
+-        self.paths[parts] = key
+-        self.rows[key] = row
+-        self.remaining[key] = self.remaining.get(key, 0) + 1
+-
+-    def seal(self) -> None:
+-        self.active()
+-        for key, row in self.rows.items():
+-            self.active()
+-            _retirement_require(self.remaining[key] == row[5], "LINKS_NOT_CLOSED_INSIDE_PREFIX")
+-            if key in self.fds:
+-                _retirement_require(
+-                    _retirement_identity(os.fstat(self.fds[key])) == row, "ALIAS_HELD_CHANGED"
+-                )
+-        self.sealed = True
+-
+-    def unlink(
+-        self, parts: tuple[str, ...], directory: int, name: str, *, check: Callable[[], None]
+-    ) -> None:
+-        self.active()
+-        _retirement_require(self.sealed and parts in self.paths, "LEAF_NOT_PLANNED")
+-        key = self.paths[parts]
+-        before = self.rows[key]
+-        if key not in self.fds:
+-            self.fds[key] = os.open(
+-                name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+-            )
+-        descriptor = self.fds[key]
+-        check()
+-        named = _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+-        _retirement_require(
+-            named == before == _retirement_identity(os.fstat(descriptor)), "LEAF_CHANGED"
+-        )
+-        self.active()
+-        check()
+-        _retirement_require(
+-            _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+-            == before
+-            == _retirement_identity(os.fstat(descriptor)),
+-            "LEAF_CHANGED",
+-        )
+-        os.unlink(name, dir_fd=directory)
+-        # Only this confirmed unlink can spend one link; the held inode supplies its new ctime.
+-        self.remaining[key] -= 1
+-        del self.paths[parts]
+-        after = _retirement_identity(os.fstat(descriptor))
+-        _retirement_require(
+-            after[:5] == before[:5]
+-            and after[5] == before[5] - 1
+-            and after[6:8] == before[6:8]
+-            and after[5] == self.remaining[key],
+-            "UNLINK_PROGRESS_UNRESOLVED",
+-        )
+-        self.rows[key] = after
+-        os.fsync(directory)
+-        if not self.remaining[key]:
+-            closing = self.fds.pop(key)
+-            os.close(
+-                closing
+-            )  # Consume ownership before an ambiguous close; never retry the number.
+-
+-    def close(self, primary: BaseException | None = None) -> None:
+-        descriptors, self.fds = list(self.fds.values()), {}
+-        _close_retirement_fds(descriptors, primary)
+-
+-
+-def _retirement_edges(
+-    edges: list[tuple[int, str, int, tuple[int, ...]]], active: Callable[[], None]
+-) -> None:
+-    for parent, name, held, expected in edges:
+-        active()
+-        _retirement_require(
+-            _retirement_identity(os.fstat(held))[:5]
+-            == _retirement_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))[:5]
+-            == expected[:5],
+-            "ANCESTOR_CHANGED",
+-        )
+-
+-
+-class _ClosedPrefixTree:
+-    """Complete metadata plan and held-inode link custody for one caller-owned root FD."""
+-
+-    def __init__(
+-        self,
+-        root: int,
+-        allowed_uids: frozenset[int],
+-        *,
+-        active: Callable[[], None],
+-        check_root: Callable[[], None],
+-        prepare: Callable[[int], int] | None,
+-    ) -> None:
+-        self.root, self.allowed_uids = root, allowed_uids
+-        self.active, self.check_root, self.prepare = active, check_root, prepare
+-        self.device = os.fstat(root).st_dev
+-        self.plan: dict[tuple[str, ...], tuple[int, ...]] = {}
+-        self.links = _ClosedPrefixLinks(active)
+-
+-    def _check_edges(self, edges: list[tuple[int, str, int, tuple[int, ...]]]) -> None:
+-        self.check_root()
+-        _retirement_edges(edges, self.active)
+-
+-    def _child(
+-        self,
+-        directory: int,
+-        name: str,
+-        path: tuple[str, ...],
+-        row: tuple[int, ...],
+-        *,
+-        removing: bool,
+-        edges: list[tuple[int, str, int, tuple[int, ...]]],
+-    ) -> None:
+-        anchor = child = -1
+-        try:
+-            anchor = os.open(
+-                name,
+-                os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+-                dir_fd=directory,
+-            )
+-            _retirement_require(_retirement_identity(os.fstat(anchor)) == row, "DIRECTORY_CHANGED")
+-            child = (
+-                self.prepare(anchor)
+-                if self.prepare is not None and not removing
+-                else os.open(".", DIR_FLAGS, dir_fd=anchor)
+-            )
+-            actual = _retirement_identity(os.fstat(child))
+-            _retirement_require(
+-                actual[:2] == row[:2] and actual[3] in self.allowed_uids, "DIRECTORY_CHANGED"
+-            )
+-            if removing:
+-                _retirement_require(actual[:5] == self.plan[path][:5], "DIRECTORY_CHANGED")
+-            else:
+-                self.plan[path] = actual
+-            child_edges = [*edges, (directory, name, child, actual)]
+-            self.walk(child, path, removing=removing, edges=child_edges)
+-            if removing:
+-                self.active()
+-                self._check_edges(child_edges)
+-                os.rmdir(name, dir_fd=directory)
+-                os.fsync(directory)
+-        finally:
+-            _close_retirement_fds([child, anchor], sys.exception())
+-
+-    def walk(
+-        self,
+-        directory: int,
+-        parts: tuple[str, ...],
+-        *,
+-        removing: bool,
+-        edges: list[tuple[int, str, int, tuple[int, ...]]],
+-    ) -> None:
+-        self.active()
+-        _retirement_require(len(parts) <= RETIREMENT_DEPTH_LIMIT, "DEPTH_LIMIT")
+-        before_directory = _retirement_identity(os.fstat(directory))
+-        names = sorted(os.listdir(directory))
+-        if removing:
+-            expected_names = sorted(path[-1] for path in self.plan if path[:-1] == parts)
+-            _retirement_require(names == expected_names, "DIRECTORY_ENTRIES_CHANGED")
+-        for name in names:
+-            self.active()
+-            _retirement_require(name not in {"", ".", ".."} and "/" not in name, "ENTRY_NAME")
+-            path = (*parts, name)
+-            row = _retirement_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+-            _retirement_require(
+-                row[0] == self.device and row[3] in self.allowed_uids, "DEVICE_OR_UID"
+-            )
+-            if stat.S_ISDIR(row[2]):
+-                self._child(directory, name, path, row, removing=removing, edges=edges)
+-            elif removing:
+-                self.links.unlink(path, directory, name, check=lambda: self._check_edges(edges))
+-            else:
+-                self.links.add(directory, name, path, row)
+-                self.plan[path] = row
+-            _retirement_require(len(self.plan) <= RETIREMENT_ENTRY_LIMIT, "ENTRY_LIMIT")
+-        self.active()
+-        if not removing:
+-            _retirement_require(
+-                _retirement_identity(os.fstat(directory)) == before_directory, "DIRECTORY_CHANGED"
+-            )
+-
+-    def run(self) -> None:
+-        primary: BaseException | None = None
+-        try:
+-            self.check_root()
+-            self.walk(self.root, (), removing=False, edges=[])
+-            self.links.seal()
+-            self.check_root()
+-            self.walk(self.root, (), removing=True, edges=[])
+-        except BaseException as error:  # noqa: BLE001 -- Preserve the first filesystem/deadline error through FD retirement.
+-            primary = error
+-        finally:
+-            self.links.close(primary)
+-        if primary is not None:
+-            raise primary
+-
+-
+-def _retire_closed_prefix_fd(
+-    root: int,
+-    allowed_uids: frozenset[int],
+-    *,
+-    active: Callable[[], None],
+-    check_root: Callable[[], None],
+-    prepare: Callable[[int], int] | None = None,
+-) -> None:
+-    """Own-FD mechanics: complete closure before unlink; no Root/profile fabrication."""
+-    active()
+-    _ClosedPrefixTree(
+-        root, allowed_uids, active=active, check_root=check_root, prepare=prepare
+-    ).run()
+-
+-
+-def _prepare_retirement_directory(anchor: int) -> int:
+-    current = os.fstat(anchor)
+-    if (current.st_uid, current.st_gid) != (0, 0):
+-        _chown_held_directory(anchor)
+-    child = os.open(".", DIR_FLAGS, dir_fd=anchor)
+-    try:
+-        if stat.S_IMODE(os.fstat(child).st_mode) != RETIREMENT_DIRECTORY_MODE:
+-            os.fchmod(child, 0o700)
+-    except BaseException as primary:
+-        _close_retirement_fds([child], primary)
+-        raise
+-    return child
+-
+-
+-def retire_fresh_prefix(prefix: Any, custody: Any, timer: int, original_uid: int) -> None:  # noqa: ANN401 -- One held, freshly born prefix; one metadata-only retirement boundary.
+-    """Metadata-only deletion of one freshly born, held prefix after ALL children reaped.
+-
+-    No existing /data entry is visited here. Only successfully born prefixes
+-    retained by this same protected case are eligible: its original four Graph
+-    prefixes plus the five literal DEFAULT fixture prefixes in NativeDefaultLayout.
+-    No payload hashes or own-DATA authenticity census.
+-    Unknown kind/link/device/UID or named replacement holds the prefix and fence.
+-    """
+-    prefix.check_root()
+-    root = os.fstat(prefix.fd)
+-    original = (root.st_dev, root.st_ino)
+-    allowed_uids = {0, original_uid}
+-    os.fchown(prefix.fd, 0, 0)
+-    os.fchmod(prefix.fd, 0o700)
+-    actual = os.fstat(prefix.fd)
+-    prefix.root_attributes = actual.st_mode, actual.st_uid, actual.st_gid
+-    prefix.check_root()
+-
+-    _retire_closed_prefix_fd(
+-        prefix.fd,
+-        frozenset(allowed_uids),
+-        active=lambda: custody._role_active(timer),  # noqa: SLF001 -- Existing native resource timer.
+-        check_root=prefix.check_root,
+-        prepare=_prepare_retirement_directory,
+-    )
+-    prefix.check_root()
+-    current = os.stat(prefix.name, dir_fd=prefix.parent_fd, follow_symlinks=False)
+-    require((current.st_dev, current.st_ino) == original)
+-    os.rmdir(prefix.name, dir_fd=prefix.parent_fd)
+-    os.fsync(prefix.parent_fd)
+-    prefix.created = False
+-
+-
+-BEFORE_NAME = "trade-portal-data-before.json"
+-
+-
+-def prove_restored(directory: int) -> None:
+-    """The fence rechecks actual final /data inode/ownership, not a report approval bit."""
+-    fd = os.open(BEFORE_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+-    try:
+-        info = os.fstat(fd)
+-        require(
+-            stat.S_ISREG(info.st_mode) and (info.st_uid, info.st_gid, info.st_nlink) == (0, 0, 1)
+-        )
+-        require(stat.S_IMODE(info.st_mode) == BEFORE_MODE and 0 < info.st_size <= MAX_METADATA)
+-        raw = os.read(fd, MAX_METADATA + 1)
+-        require(len(raw) == info.st_size and not os.read(fd, 1))
+-        require(_record(os.fstat(fd)) == _record(info))
+-        document = json.loads(raw, object_pairs_hook=_pairs, parse_constant=_constant)
+-        require(raw == canonical(document))
+-        before = document["stat"]
+-        current = _record(Path("/data").lstat())
+-        require(all(current[key] == before[key] for key in ("dev", "ino", "uid", "gid", "mode")))
+-        require(not os.listxattr("/data", follow_symlinks=False))
+-    finally:
+-        os.close(fd)
+--- a/tests/unit/service/paper_gate_native_controls.py
++++ /dev/null
+@@ -1,377 +0,0 @@
+-"""Fixed actual OS Gate-read prerequisite, entered only by the existing Root role.
+-
+-The real installed IMAGE publishes its channel policy. ServiceSpec drops the
+-actual Sbox/Core identities; Sbox serves the original unkeyed handler, whose
+-honest answer is NOT_READY(KEY_MISSING). This is no active-slot, checkpoint,
+-CP4, native financial or phase acceptance, and no secret/provider request occurs.
+-Root imports only this stdlib shell; application imports happen after UID drop.
+-"""
+-
+-from __future__ import annotations
+-
+-import asyncio
+-import json
+-import os
+-import select
+-import signal
+-import stat
+-import sys
+-import threading
+-from contextlib import suppress
+-from pathlib import Path
+-from typing import TYPE_CHECKING, Any, cast
+-
+-if TYPE_CHECKING:
+-    from types import ModuleType
+-
+-COHORT = Path("/opt/sbox-bootstrap/core-source")
+-PACKAGE = Path("/opt/sbox-bootstrap/package")
+-RUNTIME = Path("/run/trader-sbox")
+-SOCKET = RUNTIME / "sbox.sock"
+-CAP = 65_536
+-
+-
+-def _emit(facts: dict[str, object]) -> None:
+-    sys.stdout.write(json.dumps(facts, sort_keys=True, separators=(",", ":")) + "\n")
+-    sys.stdout.flush()
+-
+-
+-def _serve() -> None:
+-    assert (PACKAGE / "trader_safebox/sbx.py").is_file()
+-    from trader_safebox import sbx  # noqa: PLC0415 -- Actual locked P6 package, after UID1010 drop.
+-    from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415
+-
+-    assert os.getresuid() == (1010, 1010, 1010)
+-    assert os.getresgid() == (1010, 1010, 1010)
+-    assert os.getgroups() == []
+-    state = RUNTIME / "state"
+-    state.mkdir(mode=0o700)
+-    stop = threading.Event()
+-    signal.signal(signal.SIGTERM, lambda _number, _frame: stop.set())
+-    layout = sbx.Layout(
+-        state=state,
+-        local_run=RUNTIME,
+-        gate_address=str(SOCKET),
+-        root_address=str(RUNTIME / "root.sock"),
+-    )
+-    result: list[int] = []
+-
+-    def serve() -> None:
+-        result.append(
+-            sbx.serve(
+-                layout,
+-                clock=SystemClock(),
+-                boot_id=sbx.read_boot_id(),
+-                stop=stop,
+-                seams=sbx.default_seams(),
+-            )
+-        )
+-
+-    worker = threading.Thread(target=serve, name="original-unkeyed-gate")
+-    worker.start()
+-    try:
+-        # Original sbx writes status only after its real protected listeners start.
+-        # The existing outer role operation timer bounds this entire process.
+-        while not (SOCKET.exists() and (RUNTIME / "status.json").exists()):
+-            assert worker.is_alive(), "actual SafeBox handler ended before listening"
+-            stop.wait(0.02)
+-        info = SOCKET.stat(follow_symlinks=False)
+-        assert stat.S_ISSOCK(info.st_mode)
+-        assert info.st_uid == 1010
+-        assert stat.S_IMODE(info.st_mode) == 0o666
+-        _emit({"mode": "serve", "uid": list(os.getresuid()), "gid": list(os.getresgid())})
+-        worker.join()
+-    finally:
+-        stop.set()
+-        worker.join()
+-    assert result == [0]
+-    assert not SOCKET.exists()
+-
+-
+-async def _client(*, ordinary: bool) -> None:  # noqa: PLR0915 -- One real reader/profile lifetime across publication withdrawal.
+-    from tests.unit.config.support import valid_bootstrap  # noqa: PLC0415 -- Canonical public config DATA.
+-    from trader.adapters.base.sbox_verbs import (  # noqa: PLC0415
+-        GateReadRequest,
+-        LinkFailureError,
+-        LinkPhase,
+-        SboxGateReader,
+-        VerbRefusedError,
+-    )
+-    from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS  # noqa: PLC0415
+-    from trader.config.settings import build_settings  # noqa: PLC0415
+-    from trader.sys.service.sbox_channel import (  # noqa: PLC0415
+-        NativeImageChannelProfile,
+-        NativeReadOpener,
+-    )
+-    from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
+-    from trader_domain.clock import SystemClock  # noqa: PLC0415
+-    from trader_domain.guard_wire import GateOutcomeKind, NotReadyReason  # noqa: PLC0415
+-    from trader_domain.venues import VenueId  # noqa: PLC0415
+-
+-    uid = 1000 if ordinary else 1001
+-    assert os.getresuid() == (uid, uid, uid)
+-    assert os.getresgid() == (uid, uid, uid)
+-    assert os.getgroups() == []
+-    clock = SystemClock()
+-    settings = build_settings(valid_bootstrap())
+-    profile = NativeImageChannelProfile(settings, clock)
+-    opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+-    reader = SboxGateReader(opener, clock)
+-    request = GateReadRequest(
+-        "p5-native-gate-read", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}
+-    )
+-
+-    def deadline() -> int:
+-        return clock.monotonic_ns() + settings.get(EXEC_GATE_READ_TIMEOUT_MS) * 1_000_000
+-
+-    async def refused() -> None:
+-        try:
+-            await reader.read(request, deadline_ns=deadline())
+-        except LinkFailureError as error:
+-            refusal = error
+-        else:
+-            raise AssertionError("actual protected policy was not refused")
+-        assert refusal.phase is LinkPhase.CONNECT
+-        assert refusal.reason == "PROTOCOL"
+-
+-    failure: BaseException | None = None
+-    try:
+-        if ordinary:
+-            await refused()
+-            _emit({"mode": "ordinary", "uid": list(os.getresuid()), "policy_read": "REFUSED"})
+-        else:
+-            answer = await reader.read(request, deadline_ns=deadline())
+-            assert answer.outcome is GateOutcomeKind.NOT_READY
+-            assert answer.not_ready is NotReadyReason.KEY_MISSING
+-            link = await opener.open(deadline_ns=deadline())
+-            try:
+-                try:
+-                    await link.send(canonical_bytes({"v": 1, "verb": "gate.write", "payload": {}}))
+-                except VerbRefusedError as error:
+-                    purpose_error = str(error)
+-                else:
+-                    raise AssertionError("read-purpose link accepted a write frame")
+-                assert purpose_error == "SBOX_READ_PURPOSE_REFUSED"
+-            finally:
+-                await link.close()
+-            _emit(
+-                {
+-                    "mode": "core",
+-                    "uid": list(os.getresuid()),
+-                    "outcome": answer.outcome.value,
+-                    "reason": answer.not_ready.value,
+-                    "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
+-                }
+-            )
+-            # A public one-byte test barrier; not a key, slot or caller authority.
+-            # The SAME reader/profile stays alive across actual publisher.close.
+-            assert await asyncio.to_thread(os.read, 3, 1) == b"R"
+-            await refused()
+-            _emit({"mode": "revoked", "uid": list(os.getresuid()), "policy_read": "REFUSED"})
+-    except BaseException as error:  # noqa: BLE001 -- Preserve original operation and independent closes.
+-        failure = error
+-    errors = [] if failure is None else [failure]
+-    for close in (opener.close, profile.close):
+-        try:
+-            await close()
+-        except BaseException as error:  # noqa: BLE001 -- Both original owners must physically retire.
+-            errors.append(error)
+-    if errors:
+-        raise BaseExceptionGroup("native gate client retirement", errors)
+-    assert opener.release_ready
+-    assert profile.release_ready
+-    assert reader.connections == 0
+-
+-
+-def _active(timer: int) -> None:
+-    if select.select([timer], [], [], 0)[0]:
+-        raise RuntimeError("NATIVE_GATE_ORIGINAL_ROLE_DEADLINE_EXPIRED")
+-
+-
+-def _line(child: Any, timer: int, pending: bytearray) -> dict[str, object]:
+-    while b"\n" not in pending:
+-        _active(timer)
+-        ready, _, _ = select.select([timer, child.log_fd, child.pid_fd], [], [])
+-        _active(timer)
+-        if child.log_fd in ready:
+-            chunk = os.read(child.log_fd, CAP + 1)
+-            if not chunk:
+-                raise RuntimeError("NATIVE_GATE_CHILD_EOF:" + pending.decode(errors="replace"))
+-            pending.extend(chunk)
+-            if len(pending) > CAP:
+-                raise RuntimeError("NATIVE_GATE_CHILD_OUTPUT_LIMIT")
+-    raw, _, rest = pending.partition(b"\n")
+-    pending[:] = rest
+-    facts = json.loads(raw)
+-    assert isinstance(facts, dict)
+-    return cast("dict[str, object]", facts)
+-
+-
+-def _wait(child: Any, timer: int, pending: bytearray) -> int:
+-    log_open = True
+-    while True:
+-        _active(timer)
+-        found, status = os.waitpid(child.pid, os.WNOHANG)
+-        if found:
+-            assert found == child.pid
+-            return status
+-        watched = [timer, child.pid_fd, *([child.log_fd] if log_open else [])]
+-        ready, _, _ = select.select(watched, [], [])
+-        _active(timer)
+-        if child.log_fd in ready:
+-            chunk = os.read(child.log_fd, CAP + 1)
+-            pending.extend(chunk)
+-            assert len(pending) <= CAP
+-            log_open = bool(chunk)
+-
+-
+-def run_native_gate_controls(  # noqa: C901, PLR0912, PLR0915 -- Single original-timer native owner, independent retirement on every exit.
+-    image: ModuleType, app_python: Path, timer: int
+-) -> dict[str, object]:
+-    """Borrow actual installed IMAGE/outer timer; no Root app import or new budget."""
+-    assert os.getresuid() == (0, 0, 0)
+-    assert os.getresgid() == (0, 0, 0)
+-    _active(timer)
+-    lease = publisher = None
+-    kernel: Any = None
+-    children: list[Any] = []
+-    reaped: set[int] = set()
+-    read_fd = write_fd = -1
+-    script = str(COHORT / "tests/unit/service/paper_gate_native_controls.py")
+-
+-    def start(role: str, mode: str, incoming: int | None = None) -> Any:
+-        argv = (str(app_python), "-I", "-B", script, mode)
+-        if role == "ordinary":
+-            # Actual ordinary negative UID, not a manufactured ServiceSpec identity.
+-            command = (
+-                "/usr/bin/setpriv",
+-                "--reuid=1000",
+-                "--regid=1000",
+-                "--clear-groups",
+-                "--no-new-privs",
+-                "--bounding-set=-all",
+-                "--inh-caps=-all",
+-                "--ambient-caps=-all",
+-                "--",
+-                *argv,
+-            )
+-            environment = kernel.ServiceSpec("core", argv, Path("/")).environment()
+-        else:
+-            spec = kernel.ServiceSpec(role, argv, Path("/"))
+-            command, environment = spec.command(), spec.environment()
+-        child = kernel._fork_exec(command, Path("/"), environment, incoming, track_pidfd=True)
+-        assert child.pid_fd is not None
+-        children.append(child)
+-        return child
+-
+-    failure: BaseException | None = None
+-    result: dict[str, object] = {}
+-    try:
+-        image._prepare_role("vps")
+-        lease = image._role_live("vps")
+-        kernel = image.load_kernel()
+-        publisher = image._ImageChannelPolicy(kernel)
+-        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+-        publisher.publish()
+-        server = start("sbox", "serve")
+-        server_facts = _line(server, timer, bytearray())
+-        assert server_facts == {
+-            "mode": "serve",
+-            "uid": [1010] * 3,
+-            "gid": [1010] * 3,
+-        }
+-        ordinary = start("ordinary", "ordinary")
+-        pending = bytearray()
+-        ordinary_facts = _line(ordinary, timer, pending)
+-        assert ordinary_facts == {
+-            "mode": "ordinary",
+-            "uid": [1000] * 3,
+-            "policy_read": "REFUSED",
+-        }
+-        status = _wait(ordinary, timer, pending)
+-        reaped.add(ordinary.pid)
+-        assert status == 0, pending.decode(errors="replace")
+-        core = start("core", "core", read_fd)
+-        os.close(read_fd)
+-        read_fd = -1
+-        pending = bytearray()
+-        positive = _line(core, timer, pending)
+-        assert positive == {
+-            "mode": "core",
+-            "uid": [1001] * 3,
+-            "outcome": "NOT_READY",
+-            "reason": "KEY_MISSING",
+-            "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
+-        }
+-        publisher.close()
+-        assert not Path("/run/trader-sbox-channel/policy.json").exists()
+-        assert os.write(write_fd, b"R") == 1
+-        revoked = _line(core, timer, pending)
+-        assert revoked == {"mode": "revoked", "uid": [1001] * 3, "policy_read": "REFUSED"}
+-        status = _wait(core, timer, pending)
+-        reaped.add(core.pid)
+-        assert status == 0, pending.decode(errors="replace")
+-        signal.pidfd_send_signal(server.pid_fd, signal.SIGTERM)
+-        status = _wait(server, timer, bytearray())
+-        reaped.add(server.pid)
+-        assert status == 0
+-        result = {
+-            "server": server_facts,
+-            "ordinary": ordinary_facts,
+-            "core": positive,
+-            "revoked": revoked,
+-        }
+-    except BaseException as error:  # noqa: BLE001 -- Original failure survives all independent retirement attempts.
+-        failure = error
+-    finally:
+-        errors: list[BaseException] = []
+-        for child in children:
+-            if child.pid not in reaped:
+-                try:
+-                    with suppress(ProcessLookupError):
+-                        signal.pidfd_send_signal(child.pid_fd, signal.SIGTERM)
+-                    _wait(child, timer, bytearray())
+-                except BaseException as error:  # noqa: BLE001 -- Outer original owner retains any unresolved child.
+-                    errors.append(error)
+-            for fd in (child.log_fd, child.pid_fd):
+-                try:
+-                    os.close(fd)
+-                except OSError as error:
+-                    errors.append(error)
+-        for fd in (read_fd, write_fd):
+-            if fd >= 0:
+-                try:
+-                    os.close(fd)
+-                except OSError as error:
+-                    errors.append(error)
+-        for owner in (publisher, lease):
+-            if owner is None:
+-                continue
+-            try:
+-                owner.close()
+-            except BaseException as error:  # noqa: BLE001 -- Independent actual native publisher/Role retirement.
+-                errors.append(error)
+-        if errors:
+-            raise BaseExceptionGroup(
+-                "native gate control retirement unconfirmed",
+-                ([] if failure is None else [failure]) + errors,
+-            )
+-    if failure is not None:
+-        raise failure
+-    return result
+-
+-
+-def main() -> None:
+-    assert len(sys.argv) == 2
+-    mode = sys.argv[1]
+-    assert mode in {"serve", "core", "ordinary"}
+-    if mode == "serve":
+-        sys.path.insert(0, str(PACKAGE))
+-        _serve()
+-    else:
+-        sys.path[:0] = [str(COHORT / "src"), str(COHORT)]
+-        asyncio.run(_client(ordinary=mode == "ordinary"))
+-
+-
+-if __name__ == "__main__":
+-    main()
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -3120,10 +3120,6 @@
+     assert gate._router_job_of(parse([*adv12, "--target", "test3"])) == RouterJob(
+         "pytest", "A", (), "sbox-installed-role", "test3"
+     )
+-    gate_read = ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-gate-read"]
+-    assert gate._router_job_of(parse([*gate_read, "--target", "test3"])) == RouterJob(
+-        "pytest", "A", (), "sbox-installed-gate-read", "test3"
+-    )
+     for command in ("router-inner", "router-clean", "router-role-inner"):
+         with pytest.raises(SystemExit):  # the router side reads its target from the job only
+             parse([command, "--run", RUN, "--target", "test2"])
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -8,7 +8,6 @@
+ import os
+ import select
+ import signal
+-import stat
+ from contextlib import suppress
+ from pathlib import Path
+ from typing import Any
+@@ -872,54 +871,3 @@
+         with pytest.raises(control.ControlError):
+             control._role_uid_preabsence()
+     assert reads == [process / "status"]
+-
+-
+-@pytest.mark.parametrize("fault", ["handoff", "primary"])
+-def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+-) -> None:
+-    """Real own-FD/kernel writes; the ordinary UID refusal stays a refusal, never Root credit."""
+-    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Only this new mechanical control needs the functional wait.
+-
+-    assert os.geteuid() != 0
+-    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+-    prefix = control._OwnedPrefix(parent, "owned-gate")
+-    timer = control._timer(FUNCTIONAL_JOURNAL_WAIT_MS // 1000)
+-    real_close = os.close
+-    injected = OSError(errno.EIO, "owned close DATA")
+-    directory_closes = 0
+-
+-    def close(fd: int) -> None:
+-        nonlocal directory_closes
+-        directory = stat.S_ISDIR(os.fstat(fd).st_mode)
+-        real_close(fd)  # An ambiguous close can have physically retired its descriptor.
+-        if directory:
+-            directory_closes += 1
+-            if directory_closes == (1 if fault == "handoff" else 2):
+-                raise injected
+-
+-    try:
+-        prefix.create()
+-        before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+-        with monkeypatch.context() as patch:
+-            patch.setattr("scripts.linux_si9_root_control.os.close", close)
+-            with pytest.raises(OSError if fault == "handoff" else control.ControlError) as caught:
+-                control._role_gate_copy(prefix, {"nested/public.py": b"public DATA"}, timer)
+-        assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
+-        assert not select.select([timer], [], [], 0)[0]
+-        target = tmp_path / "owned-gate/nested/public.py"
+-        if fault == "handoff":
+-            assert caught.value is injected
+-            assert not target.exists()
+-        else:
+-            assert caught.value.__cause__ is injected
+-            assert "SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED" in caught.value.__notes__
+-            assert target.read_bytes() == b"public DATA"
+-            assert (
+-                target.stat().st_uid == os.geteuid()
+-            )  # Actual original UID guard refused this file.
+-        assert directory_closes == 2
+-    finally:
+-        prefix.close()
+-        real_close(timer)
+-        real_close(parent)

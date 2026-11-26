@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "e749e32f29464e0feb6bb203f693587b9e6aa36c",
+  "p5_root_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -21351,6 +21351,66 @@
         "before_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
         "sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719"
       }
+    ]
+  },
+  "p5_pr213_containment_join": {
+    "main": "a28b5f6ed943b16107e21a5e3a2651d471a87305",
+    "pr213_head": "379d2f3a538e2512d32a4bdfe16f6942f6ab1541",
+    "pr213_actual_merge_base": "ee45c056f48bf806fc9598acea67ee85d1ef78cf",
+    "root": "e749e32f29464e0feb6bb203f693587b9e6aa36c",
+    "files": [
+      "docs/spec/mistakes-ledger.md",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "patch_sha256": "b7dabe0f9989938bd3e748f4e429c63da0eb70c8b74722ecc6f945c237f6feb4",
+    "source_only_inspection": true,
+    "no_merge_or_source_edit": true,
+    "changed_definition_checks": [
+      {
+        "path": "scripts/linux_gate.py",
+        "definition": "SHORT_TRACEBACK",
+        "AST_exact_PR213": true
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "definition": "leg_command",
+        "AST_exact_PR213": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "definition": "test_the_pytest_command_records_every_outcome_and_runs_every_module",
+        "AST_exact_PR213": true
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "definition": "test_a_router_leg_prints_short_tracebacks_without_argument_reprs",
+        "AST_exact_PR213": true
+      }
+    ],
+    "PR213_complete_changed_ledger_section_in_Root": true,
+    "all_changed_code_and_test_AST_held": true,
+    "current_main_joined": true,
+    "ordinary_merge_NOT_done": true,
+    "PR_close_NOT_authorized_until_successor_final_merge": true,
+    "ordinary_merge_head": "f6bf9f53f0cc6812a7effa10877074b26450e324",
+    "parents": [
+      "e749e32f29464e0feb6bb203f693587b9e6aa36c",
+      "379d2f3a538e2512d32a4bdfe16f6942f6ab1541"
+    ],
+    "all_other_Root_ledger_bytes_preserved": true,
+    "merged_code_equivalent_to_e139": true,
+    "PR213_closed": false
+  },
+  "p5_current_measurement_private_CACHE_GO": {
+    "claim": "e749e32f29464e0feb6bb203f693587b9e6aa36c",
+    "go": true,
+    "product_or_official_tool_edits": false,
+    "normal_sync_pending": true,
+    "refused_sessions": [
+      95652,
+      4192
     ]
   }
 }

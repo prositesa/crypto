@@ -9,6 +9,7 @@ import errno
 import json
 import os
 import select
+import signal
 import socket
 import sys
 import threading
@@ -693,3 +694,64 @@ def test_public_report_replacement_close_failure_is_not_a_retry_event(
     assert caught.value.__cause__.exceptions == (failed_close,)
     assert len(opened) == 1
     _closed(opened[0])
+
+
+def test_linux_wait_status_matches_real_owned_child_and_c_int_contract() -> None:
+    from tests.support.owned_subprocess import run_owned  # noqa: PLC0415 -- Only this own-session regression needs the Linux child owner.
+
+    # The bounded owned session contains every genuine fork, signal and wait.
+    command = r"""import json,os,signal
+
+def child():
+    pid=os.fork()
+    if pid == 0:
+        while True:
+            signal.pause()
+    return pid
+
+pid=child()
+os.kill(pid,signal.SIGSTOP)
+_,stopped=os.waitpid(pid,os.WUNTRACED)
+os.kill(pid,signal.SIGCONT)
+_,continued=os.waitpid(pid,os.WCONTINUED)
+os.kill(pid,signal.SIGKILL)
+_,killed=os.waitpid(pid,0)
+pid=child()
+os.kill(pid,signal.SIGTERM)
+_,terminated=os.waitpid(pid,0)
+pid=os.fork()
+if pid == 0:
+    os._exit(7)
+_,exited=os.waitpid(pid,0)
+print(json.dumps([stopped,continued,killed,terminated,exited]))
+"""
+    result = run_owned([sys.executable, "-I", "-c", command], timeout_s=WAIT)
+    assert result.returncode == 0, result.stderr
+    statuses = json.loads(result.stdout)
+    assert len(statuses) == 5
+    assert all(type(value) is int for value in statuses)
+    stopped, continued, killed, terminated, exited = statuses
+    assert os.WIFSTOPPED(stopped)
+    assert os.WSTOPSIG(stopped) == signal.SIGSTOP
+    assert os.WIFCONTINUED(continued)
+    assert os.WIFSIGNALED(killed)
+    assert os.WTERMSIG(killed) == signal.SIGKILL
+    assert os.WIFSIGNALED(terminated)
+    assert os.WTERMSIG(terminated) == signal.SIGTERM
+    assert os.WIFEXITED(exited)
+    assert os.WEXITSTATUS(exited) == 7
+    assert (
+        int(signal.SIGKILL),
+        int(signal.SIGSTOP),
+        int(signal.SIGCONT),
+    ) == (grammar._LINUX_SIGKILL, grammar._LINUX_SIGSTOP, grammar._LINUX_SIGCONT)
+    matrix = [*statuses, -(1 << 31), (1 << 31) - 1]
+    matrix += [high | low for high in (0, 0x80, 0x10000, -(1 << 31)) for low in range(128)]
+    for status in matrix:
+        expected = os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGKILL
+        assert grammar._linux_reaped_sigkill(status) is expected
+    for outside in (-(1 << 31) - 1, 1 << 31, -(1 << 100), 1 << 100):
+        with pytest.raises(OverflowError, match="Python int too large to convert to C int"):
+            os.WIFSIGNALED(outside)
+        with pytest.raises(OverflowError, match="Python int too large to convert to C int"):
+            grammar._linux_reaped_sigkill(outside)

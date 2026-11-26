@@ -11,7 +11,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import signal
 import stat
 import sys
 from functools import partial
@@ -243,6 +242,19 @@ def _valid_budgets(value: object) -> bool:
     )
 
 
+# Linux x86/aarch64 receipt values, independent of the development host OS.
+_LINUX_SIGKILL = 9
+_LINUX_SIGSTOP = 19
+_LINUX_SIGCONT = 18
+
+
+def _linux_reaped_sigkill(status: int) -> bool:
+    # Preserve CPython's signed C-int conversion before POSIX wait-status decoding.
+    if not -(1 << 31) <= status < (1 << 31):
+        raise OverflowError("Python int too large to convert to C int")
+    return (status & 0x7F) == _LINUX_SIGKILL
+
+
 def _valid_cancel(value: object) -> bool:
     envelope = _shape(value, "control issuer_stop issuer_continue")
     if envelope is None:
@@ -279,8 +291,7 @@ def _valid_cancel(value: object) -> bool:
         facts is None
         or not all(_positive(x) for x in facts.values())
         or type(status) is not int
-        or not os.WIFSIGNALED(status)
-        or os.WTERMSIG(status) != signal.SIGKILL
+        or not _linux_reaped_sigkill(status)
         or not _positive(terminal)
     ):
         return False
@@ -293,8 +304,8 @@ def _valid_cancel(value: object) -> bool:
     ):
         return False
     return bool(
-        stop["signal"] == signal.SIGSTOP
-        and continued["signal"] == signal.SIGCONT
+        stop["signal"] == _LINUX_SIGSTOP
+        and continued["signal"] == _LINUX_SIGCONT
         and stop["issuer_pid"] == continued["issuer_pid"]
         and facts["observed_mono_ns"] < facts["original_deadline_ns"]
         and stop["observed_mono_ns"]

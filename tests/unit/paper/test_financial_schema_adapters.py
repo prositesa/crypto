@@ -341,8 +341,14 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
     policy, transition, inputs = _genesis_derive_args(native=True)
     transitions: list[PaperTransition] = []
     roots: list[financial.PaperFinancialCut | financial.PaperFinancialPolicy] = []
+    canonical: list[BaseModel] = []
     full_transition = paper_ports._encode_transition_full
     full_financial = financial._encode_financial_full
+    original_canonical = paper_ports._canonical_model
+
+    def counted_canonical(value: BaseModel) -> bytes:
+        canonical.append(value)
+        return original_canonical(value)
 
     def counted_transition(value: PaperTransition) -> bytes:
         transitions.append(value)
@@ -354,11 +360,21 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
         roots.append(value)
         return full_financial(value)
 
+    monkeypatch.setattr(paper_ports, "_canonical_model", counted_canonical)
     monkeypatch.setattr(paper_ports, "_encode_transition_full", counted_transition)
     monkeypatch.setattr(financial, "_encode_financial_full", counted_financial)
     with financial_job_scope():
         cut = financial.derive_financial(policy, None, transition, inputs)
+        saved = paper_ports.PaperSaved(
+            transition=transition, revision=1, sequence=1, audit_sequence=1, event_id="a" * 64
+        )
+        # Wrapping actual typed facts in saved coordinates must retain the job's encoding.
+        assert saved.transition is transition
+        assert paper_ports.encode_transition(saved.transition) == paper_ports.encode_transition(
+            transition
+        )
     assert transitions == [transition]
+    assert canonical == [transition]
     policies = [value for value in roots if type(value) is financial.PaperFinancialPolicy]
     assert len(policies) == 1
     assert policies[0] is policy

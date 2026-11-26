@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_gate.py", line 6233, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_gate.py", line 6223, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_gate.py", line 6164, in _dispatch
+    return ROUTER_SIDE[args.command](args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_gate.py", line 6151, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_gate.py", line 5550, in router_role_inner_main
+    module.run_installed_role(gate_read=True, app_python=_root_role_cached_app(_key))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_si9_root_control.py", line 1683, in run_installed_role
+    prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_read)
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_si9_root_control.py", line 580, in __init__
+    self.parents[path.parent] = _role_parent(path.parent)
+                                ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_si9_root_control.py", line 523, in _role_parent
+    require(meta.st_mode & 0o022 == 0)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-GATE-A39083-NATIVE--role-5ecc9859ac6c2ed00caed8ef2b109640/source/work/scripts/linux_si9_root_control.py", line 47, in require
+    raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+_governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED

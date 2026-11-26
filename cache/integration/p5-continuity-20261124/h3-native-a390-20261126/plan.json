@@ -1,0 +1,28 @@
+{
+  "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "before": {
+    "utc": "2026-11-26T07:54:12Z",
+    "head": "a390832caf01cbc054afe9358566611cf9f258d2",
+    "tree": "bc81d00a8d887e8017ab4491f4a6db740b9ecd17",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "3c003be84b805271c7e1a5bae98361f394b4f1a593f176084730f0cc509ab1e8"
+  },
+  "command": [
+    "router-pytest",
+    "--target",
+    "test3",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P5-H3-GATE-A39083-NATIVE",
+    "--root-control",
+    "sbox-installed-gate-read"
+  ],
+  "scope": "DIAGNOSTIC_NATIVE_H3_READ_PREREQUISITE_NOT_WHOLE_PHASE",
+  "reason": "Actual installed UID1010 server/Core1001 and ordinary1000/read-purpose/revocation/OS DATA restoration need native target; ordinary native just proved actual de24 cached App venv reused",
+  "review_sha256": "dbf65e22212ff4504dd0a1afb1d86a0f7ff75d99ae5f46722c92dfcc94f3ac6f",
+  "old_P6_marker_refusal": "Different target/source; no result borrowed",
+  "active_slot_CP4": false
+}

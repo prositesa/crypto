@@ -1,0 +1,171 @@
+{
+  "review": "SAME independent integrated P5 actual-source delta review, resumed from completed reads; one complete finding batch",
+  "created_at_utc": "2026-11-26T07:30:43.687267+00:00",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "source_head": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "source_base": "ce056ee5248e8c45094320ac2f172f452da8080c",
+  "docs_pause_successor": "fc4bf99 (Root supplied; source remains a390)",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-a390-source-review.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-a390-source-review.json",
+  "scope": "All12 actual non-doc delta paths ce056..a390; three shared scripts, three product sources, three scaffold tests, exactc55 helper and two service fixtures. No mutable worktree source was used for the actual review.",
+  "reviewed_files": [
+    {
+      "path": "scripts/linux_gate.py",
+      "git_blob": "b775b5d8125471a17777f48036a8a83f40603146",
+      "sha256": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d"
+    },
+    {
+      "path": "scripts/linux_si9_root_control.py",
+      "git_blob": "571c5c6f46858ba159e01fd468e4bf54096e7bf5",
+      "sha256": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066"
+    },
+    {
+      "path": "scripts/linux_trade_portal_data.py",
+      "git_blob": "9871f959726250077bd88f6ad6efba9e4266d55b",
+      "sha256": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548"
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "git_blob": "57aea938c2dec961a2d1a93bcc79f3918809e8d4",
+      "sha256": "de59be7c8f3605273d3476f677bec1b9a3228c8eaa7996397b0d30014e11601c"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "git_blob": "bf828d1eafc38e6a4052fcc1fa614fe21ea40b7a",
+      "sha256": "45a9cc1f8f7db96c1942b52bd321d590183ebc6c617f7ab0fb7babfd34d17393"
+    },
+    {
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "git_blob": "840c77043bf4856c1af82bfdd7581a9c7a2302dd",
+      "sha256": "6dd2d98e6172297e798dd3170148e1a4964ee2c1fc4ab00996e49128aa0cf0ac"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "git_blob": "7a2c78f5ddeec20901f7b31ed135fbf85749350d",
+      "sha256": "7b8b51a4aeb13ec02bd7111f93442e82f13953226d55d97a833233ccc49ed376"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "git_blob": "fc3558536784f14c721ca193e5741115f0881355",
+      "sha256": "30e2beb8a63320102363a79485b7d5a19d2f202205c725c35087df288331083f"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "git_blob": "4924307093e97e1ec72139e0cb7a9491228433ac",
+      "sha256": "84f721a8c43fee660488d392df3225e0413ef71de513bc0b0971293abcebe34d"
+    },
+    {
+      "path": "tests/unit/service/paper_gate_native_controls.py",
+      "git_blob": "3e58e42bfa2a63a4da1467e7182b03b617baf3b7",
+      "sha256": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "git_blob": "6a8dbc03a667d6e05f0946795f7dc5bf2695f421",
+      "sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "git_blob": "11b6088b4ce9624584661dd4a3e4c2641715b342",
+      "sha256": "10d4905dace6feee9db7d09d803a36377a239c503c10cebf5e60bbdd2d3421fa"
+    }
+  ],
+  "preserved_prior_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-recording-r1.json",
+      "sha256": "83705f9c5b9471b969e7ffc4f23249003d540939229aec9d220f5c8a731128e0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-recording-r1.actual-8423e7ff.json",
+      "sha256": "8423e7ff9cd21042db8e1151643b7c2011d5114571573ebd9227594c9f58d08b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-ce056-association.json",
+      "sha256": "7a09b0a08ea205ccfeafafd7ca8d2d4b7d2817907f96ecca691f5d0e89594024"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-h3-caller-current82-candidate-review.json",
+      "sha256": "0661c1e9bc5b946ab4cb6b7a5382535b97f11f11aabd850cfb9021dd5027eee1"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-10be-H3-native7e4d.json",
+      "sha256": "08f6ee747d89322789f8a5f85a2da2cb7fe8758c78a274de528a398a36138358"
+    }
+  ],
+  "reused_owner_review": {
+    "P6_corrective_review_sha256": "ac2623b9389283777c46740d84e4f445d7307e12e89c0563f9915a9f4560a54e",
+    "P6_release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\h3-contextual-return-to-p5-20261126\\RELEASE.json",
+      "sha256": "e4570630d3abbb719258e900ce030387d839cb48582703b23c194f796aa11782"
+    },
+    "scope": "Reuse released physical DATA/own-FD resource semantics and genuine owner evidence with exact unchanged bff2 DATA helper; inspect the actual P5 caller integration rather than copying or re-reviewing the whole P6 framework. No prior qualification is relabelled as a390 acceptance."
+  },
+  "packets": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\current-context-24c\\manifest.json",
+      "sha256": "7aa1fd03ef8a1d12571c8d045798a3492e6a1670d475274759dbf3b59f7d4e02"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\current-context-24c\\contextual.patch",
+      "sha256": "2fa9428c3a9d674870a09a5e70dee3f0c7eae4b5332c0574c0dff65ec3626ecb"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\full-digest-and-invalidation-r1\\manifest.json",
+      "sha256": "d9b332ffe5d224a09d501064c68d1a17bf18a4bd34ccd3d086e94a69e9f94310"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\full-digest-and-invalidation-r1\\candidate.patch",
+      "sha256": "57703e63007bcaf909202b25651f7ea417fafab0840ccc81791d7b411158f481"
+    }
+  ],
+  "complete_assessment": {
+    "H3_contextual_caller": [
+      "Exact c55 helper and the previously reviewed fixed H3 registration/current producer flow from0661 are reused. Actual Gate/SI9 contextual files match the returned Source6 candidate hashes; unchanged surrounding code and real caller lifecycle remain the base.",
+      "The direct DATA helper is exactly bff2. It replaces absent framework dependencies with the already-reviewed fixed physical DATA-window resource, not a second DATA mechanism or a report-authority flag.",
+      "Actual native Root/CAP_CHOWN/native ABI and CAP_KILL checks precede DATA effects. Parameterized UID preabsence checks include real1000/1001/1010 around acquisition and before activation, while the original default1010 guard is preserved for other callers.",
+      "DataWindow.fixed captures the exact /data inode through held O_PATH/read FDs under Root and bounded disposition/entry rules. It permits only original ROOT_SAFE or LEGACY metadata states, retains the original metadata census and actual reader witness, and later restores that exact held inode without following a replacement path.",
+      "The new pure external receipt validator has exact fields, strict integer/Boolean distinctions, real original2-element namespace identity shape, fixed256 entry bound and UID/capability grammar. It grants no live Root authority. Original fence completion separately invokes prove_restored against the protected before-record and actual current /data inode/owner/mode/xattrs.",
+      "Cleanup retains original180s operation and separate2s containment semantics. Descendants must physically retire before DATA ownership is restored. DATA restore, window FDs, original descriptors and timer all receive independent cleanup attempts; failure preserves cleanup debt and the original primary exception. No unknown child or DATA restoration is certified as clean.",
+      "The cohort-copy handoff stores the newly opened FD before closing the previous FD. Its final close preserves the primary on ambiguous close failure; the new genuine non-Root own-FD controls retain real refusal, actual payload/UID and descriptor-balance checks.",
+      "Source/IMAGE/App/current builder/full archive and original artifact admission from0661 are not waived by this contextual integration. Helper/current source copying remains protected and imports App code after actual UID drop. No slot, checkpoint/CP4 or whole H3/native financial authority is added."
+    ],
+    "once_validated_install": [
+      "PaperVenue._install now reuses saved.transition.state. The actual Store creates/strictly validates the typed transition at commit or decodes/reconstructs it on durable read; this removes an own already-validated state encode/decode round trip.",
+      "Actual scope/instrument-set checks, original GENESIS settings digest, operation-specific captured clock, profile consistency, restore chronology and original allocation remain.",
+      "restore_engine still builds CoreSnapshot and VenueCore.restore_snapshot calls snapshot.detached before installing mutable dictionaries/lists/models. Normal engine mutation therefore owns detached working data; reusing the frozen Saved state does not introduce a shared mutable matching engine. No legitimate producer requiring the removed extra install copy was found.",
+      "No malformed external byte decoder, canonical persistence check, money/quantity/risk math, restoration currentness or real OS/Task ownership is removed. No hypothetical donor/forged in-process Saved fence is demanded."
+    ],
+    "actual_FULL_transition_digest": [
+      "PaperFinancialRepository._payload encodes this exact saved.transition while publishing the financial payload inside the same actual Writer/FULL job. The new _NativeEconomicFull.transition_sha256 hashes that same canonical encoding after the successful original transaction exit.",
+      "_publish_job_replay_scope contains the existing financial_job_scope. The first financial _payload call establishes the validated encoding for this Saved.transition; the later call for the FULL field uses the same identity in that same synchronous job and scope. No cross-job DATA cache or new serializer is added.",
+      "The only FULL constructor is the actual commit path. It retains the actual saved, Writer, backend, predecessor Root/digest/machine and original physical-commit registration. The unchanged verify_economic_commit still verifies the real registered FULL/receipt and financial successor association.",
+      "PPS.retain_outcome continues to require an installed actual commit, call original verify_economic_commit, check real publication/result types and exact saved dispatch id, and serialize original reply/publication/result data. Only transition_sha256 is read from that same FULL rather than re-encoding on the observer loop.",
+      "Financial._decode still requires payload equality with the original _payload and full financial derivation. Physical SQL/audit/hash bindings, current financial pair, FULL/recovery/retirement and original 5s/6s remain held. The carried digest is DATA about an already verified actual Saved, not new authority or permission."
+    ],
+    "real_clock_fixture": [
+      "Only invalidate uses the audited pre-Hub fixture config: original strict captured ConfigRows plus actual next-version Gate READ/WRITE functional waits and nonzero DATA_CLEAR_HOLD_S=1. Original production market-config factory consumes those settings before Hub construction. Production default30 and product deadlines are unchanged.",
+      "The positive precondition still checks the actual original Work/capture/Task, physical-commit-none and already-issued approved unit. Genuine live canary and production market observations run before the subject Writer gates and before the census baseline.",
+      "The fixture acquires the actual original clock-service measurement mutex under the one predeclared functional deadline. It keeps it only across real invalidation, first return and the original no-effect Stale plus physical census checks; it releases exactly once in both normal and exception cleanup.",
+      "After those original no-effect assertions, it releases the mutex and runs the real Hub ClockSync.measure_now. ClockSync uses its original clock-service refresh_round and measurement lock. Actual recovered signing usability and the configured nonzero clear hold are required before the same original retry/FULL gates continue.",
+      "The bounded recovery wait shares the existing case deadline declared before preparation; it does not borrow or renew a product operation horizon. Quality/probe cases keep the no-op mutex path and all original committed/FULL behavior.",
+      "The corrected Stale oracle stores type(result.result) in a local then requires the same original Stale type. This changes no result predicate. Original no receipt/no FULL/census, final approval.verify, old Work retirement, exactly one or two returns and Task/Writer cleanup assertions remain."
+    ],
+    "failure_observer_and_scaffold": [
+      "The actual Guard wrapper calls original _run once with the same owner/job and awaits it in the same Task; original errors bare-rethrow and original results return unchanged. Observer failures are independently suppressed. It adds no clock, query, retry or profiler.",
+      "Failure projection retains at most30 traceback code addresses with no messages/locals and discards traceback references. The outward note emits at most12 observed rows and only the first captured failure/fixed allowed classification. Original functional normal-cover and durable reducing-binding assertions remain.",
+      "The manual AUTOSTART target-reader is accounted for as a noncollected positive target assertion; the original actual router-only marked set and single approved skip construction remain. No additional skip permission is added.",
+      "The router selection fixture adds the exact explicit test3 H3 purpose. Existing bad-target/closed-command controls remain. Own-FD tests exercise actual FDs and actual non-Root refusal without pretending to provide Root, role or native positive proof."
+    ]
+  },
+  "limitations_and_evidence": {
+    "reviewer_execution": "No tests/runtime/native/SSH, PG/static replay, sync, probes, ZIP work, source edits or extra agents. Only bounded immutable source/contract/hash association and own cache JSON publication.",
+    "Root_reported_current_static": "Latest fullPG845748 GREEN34B/Aempty; reused by Root, not executed or independently requalified by reviewer.",
+    "Root_reported_native_a390": "CANCELLED_BY_USER, TERMINAL3/CLEAN/no verdict; official remote cleanup/archive prefix57d4, local freeze retained after finish refusal. Cancellation is not acceptance.",
+    "prior_native_frontier": "Earlier ed3 failed2/CLEAN/b079: actual STOP accepted then verification positions stage expired; initial Committed-versus-Stale recovered. These failures remain source-bound and are not relabelled as a390 success.",
+    "performance": "No saved timing amount, router speedup, cured first-fill5s or native acceptance is inferred from removal of duplicate serialization or carried digest.",
+    "qualification": "Component source C0 does not close required tool scopes, all18 exits or any whole phase. The future final train still requires its own contextual exact-source association and original applicable acceptance."
+  },
+  "disposition": "Complete actual ce056..a390 source finding batch: no open concrete financial, deadline, concurrency, OS/FD/path, external-data or cleanup safety defect found. CLOSED0_SOURCE_REVIEW_ONLY for this exact union. Root continues required actual workflows independently; final whole gates/native/phase/merge/release/deploy remain OPEN."
+}

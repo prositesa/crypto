@@ -1,0 +1,71 @@
+[
+  {
+    "first_guard_failure": [
+      {
+        "exception_type": "InvalidCommit",
+        "frames": [
+          {
+            "file": "test_native_paper_fill_protection.py",
+            "function": "captured_guard",
+            "line": 119
+          },
+          {
+            "file": "guard.py",
+            "function": "_run",
+            "line": 323
+          },
+          {
+            "file": "protection.py",
+            "function": "protect",
+            "line": 740
+          },
+          {
+            "file": "protection.py",
+            "function": "_protect",
+            "line": 761
+          },
+          {
+            "file": "protection.py",
+            "function": "_place_stop",
+            "line": 805
+          },
+          {
+            "file": "protection.py",
+            "function": "_place_stop_once",
+            "line": 871
+          },
+          {
+            "file": "paper_protection.py",
+            "function": "submit_system",
+            "line": 133
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "finish_dispatch",
+            "line": 1167
+          },
+          {
+            "file": "paper_protection_source.py",
+            "function": "_stage_current",
+            "line": 264
+          }
+        ],
+        "kind": "original_failed_call",
+        "phase": "guard.run"
+      }
+    ],
+    "row_cap": 12,
+    "rows": [
+      {
+        "kind": "plan",
+        "result_type": "ProtectionPlan"
+      },
+      {
+        "kind": "submit",
+        "purpose": "PROTECT_STOP",
+        "venue_fixed_classification": "write:indeterminate:paper:committed_reply_lost",
+        "venue_outcome_class": "INDETERMINATE"
+      }
+    ]
+  }
+]

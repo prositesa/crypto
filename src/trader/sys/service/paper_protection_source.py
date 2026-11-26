@@ -1130,18 +1130,14 @@ def retain_outcome(operation: _EconomicOperation, result: object) -> None:
     saved = receipt.full.saved
     if saved.transition.operation_id != operation.binding.venue._dispatch_id(operation.record.key):
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_SAVED_DISPATCH_CHANGED")
-    from hashlib import sha256  # noqa: PLC0415
-
     from pydantic import TypeAdapter  # noqa: PLC0415 -- Typed original result DATA only.
-
-    from trader_domain.paper_ports import encode_transition  # noqa: PLC0415
 
     payload = canonical_bytes(
         {
             "format": "trader.native-paper-protection-outcome.v1",
             "transition_event_id": saved.event_id,
             "transition_audit_sequence": saved.audit_sequence,
-            "transition_sha256": sha256(encode_transition(saved.transition)).hexdigest(),
+            "transition_sha256": receipt.full.transition_sha256,
             "publication_id": receipt.publication.event_id,
             "reply_kind": saved.transition.reply_kind,
             "reply_json": saved.transition.reply_json,

@@ -482,6 +482,7 @@ class _NativeEconomicFull:
     backend: NativePaperBackend
     before: object
     machine_before: NativePaperMachineSnapshot
+    transition_sha256: str
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -3947,6 +3948,10 @@ class PaperRepository:
                     backend,
                     previous,
                     previous_machine,
+                    # The financial payload already encoded this exact Saved.transition
+                    # in this Writer job. Carry its cached canonical digest to the
+                    # outcome observer instead of revalidating the FULL on the loop.
+                    sha256(encode_transition(saved.transition)).hexdigest(),
                 )
                 _ECONOMIC_FULLS.setdefault(self, {})[id(economic)] = (economic, full)
             if self._trust is not None:

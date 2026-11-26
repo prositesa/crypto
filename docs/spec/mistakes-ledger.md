@@ -3021,3 +3021,12 @@ The first Source8 scope assertion used git diff --name-only after git apply; new
 ### Native target assertions are not skip declarations (2026-11-26)
 
 Actual tool A6 failed1+passed613 with one approved latency skip on ed3/archive5dab9. The source-user census counted tests/support/autostart_boot_trial.py because its positive native-container assertion reads LINUX_GATE_TARGET, although it defines no skip marker or decorators and is excluded from ordinary discovery. Add only that exact existing source path to the user set. Preserve the actual ROUTER_ONLY_TESTS allowset, sole marker constructor, marked-node equality, every negative skip/judge control and the real AUTOSTART environment/hostname/UID/data assertions. No new skip or native acceptance is approved by this oracle correction.
+
+
+# Actual FULL digest reuse and real clock-producer ordering
+
+P5-REUSE-ACTUAL-FULL-DIGEST-AT-OUTCOME-20261126: native ed3 accepted PROTECT_STOP, then actual verification read refused the original stage horizon. The reached retain_outcome path independently re-encoded and strictly validated the installed Saved.transition on the loop. The original same Writer job already encoded that exact revalidated Saved.transition for PaperFinancialRepository._payload. Carry its canonical SHA256 through the existing actual FULL receipt and reuse it in outcome DATA. Keep real receipt authentication, installed/operation/event/audit binding, durable check_system_origin, external decoders and every original stage/read/wire cap. No timing gain or complete cure is established by source inspection.
+
+P5-INVALIDATION-HOLD-REAL-MEASUREMENT-20261126: the original Writer start gate precedes actual commit-time clock reading. Real automatic refresh can repair an invalidated clock before that later read, so invalidation alone cannot prove the fixture's required first Stale. Serialize this specific controlled invalidation with the clock service's actual measurement mutex, then release after the original Stale and no-effect census, before real recovery. No substituted clock, fake facts, timeout extension or weaker oracle. Preserve cancellation release and the original new-FULL recollection. Assert a finite local result class to avoid expanding a multi-megabyte financial model on failure.
+
+AST/Ruff/strict Mypy source-only GREEN on exact three candidates. Existing actual original cases retain financial/money/FULL/deadline/refusal/recovery controls; Root owns the one changed-source original runtime and adoption.

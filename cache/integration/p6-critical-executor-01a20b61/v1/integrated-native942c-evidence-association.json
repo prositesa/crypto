@@ -1,0 +1,242 @@
+{
+  "created_utc": "2026-11-26T02:37:01.843396+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "ACTUAL_NATIVE_COMPONENT_COMPLETE_WITH_ORIGINAL_HOST_WORKFLOW_FAILURE",
+  "scope": "One read of archived native942c result, terminal receipt, source guard, public DefaultCA report and cleanup record; inherited actual source reviews retained, no source body replay or runtime.",
+  "source_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "source_tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+  "scope_of_original_receipt": "DIAGNOSTIC_NOT_QUALIFYING",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-CORE-PORTAL-942C-TEST-20261126.zip",
+    "sha256": "65f9d46d3bfc6a7f614022a7b45fa54a89e96ee1feaa2e28e2e141f5f45672f3",
+    "members": [
+      {
+        "name": "workflow/during-stage.json",
+        "bytes": 203,
+        "sha256": "9c6938368a7d39f2b121217789581d53e5a810f253f8394a906e96b763a41742"
+      },
+      {
+        "name": "workflow/load-memory-after.json",
+        "bytes": 1633,
+        "sha256": "4bf0cf67575448a1d5bb025b9ced6a8994e2928a864579d80ce8bbb354c55889"
+      },
+      {
+        "name": "workflow/load-memory-before.json",
+        "bytes": 1634,
+        "sha256": "2d4875fe2223748377a44685142b8d1519a1abbdfa4e517ff82dcac89f4cece9"
+      },
+      {
+        "name": "workflow/load-memory-during.json",
+        "bytes": 1634,
+        "sha256": "2a562dc550ad01d384caad9a9d3369bf9250739d9137cfd4e0bc1459e3fd993f"
+      },
+      {
+        "name": "workflow/operation.json",
+        "bytes": 6694,
+        "sha256": "c762f74dca0ff7419b4b1cf65c2493d721bd809c37a43b7447737deec580171c"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/creation.json",
+        "bytes": 169,
+        "sha256": "0b5bab051de559cfb35370f63c65a7f765db362d6a89d37019191b96672c21f5"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/namespace-census.json",
+        "bytes": 643861,
+        "sha256": "4a556b962288f8b5fc3c675174620c7ffe8758375cb7e9ccaefafaa7fc9b8712"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/precondition-census.json",
+        "bytes": 2989,
+        "sha256": "e8d6002acf3285f24278d01da50257ce494d1515b300a06eeafdf7aa90bb5cf9"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/result.json",
+        "bytes": 12818,
+        "sha256": "b24a8c18da6993c5293ce7128a2aff4991296d28be55a8b1c1555b438cd38405"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/root-role-cleanup.log",
+        "bytes": 28,
+        "sha256": "8b937278d9ca23ed665833c3a96df2681c9f59e0f3d316f9c54f9d612e2a7d7b"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/root-role.log",
+        "bytes": 16926,
+        "sha256": "5f8534ad7b7ceb122f05f5990089d401283ccf4f4d84ca9548df796afd816b13"
+      },
+      {
+        "name": "workflow/native-raw/run-0001/source-guard.json",
+        "bytes": 1442,
+        "sha256": "6fa343a9980abbde35e8474a1a23f4bf8227319ec0e3d2309740cee33eb36c89"
+      },
+      {
+        "name": "linux-gate/receipt.json",
+        "bytes": 1199,
+        "sha256": "bf6977750bf720b601bd068d49aae8877b74a7f1bf2d5191b45b956829959243"
+      },
+      {
+        "name": "receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.json",
+        "bytes": 1199,
+        "sha256": "bf6977750bf720b601bd068d49aae8877b74a7f1bf2d5191b45b956829959243"
+      },
+      {
+        "name": "receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.stderr.txt",
+        "bytes": 2125,
+        "sha256": "25731375ca3fbe31c45fdbad003ad95b721fc8a8a3ad3479814dc3a2a51ca413"
+      },
+      {
+        "name": "receipts/DIAG-P6-CORE-PORTAL-942C-TEST-20261126.stdout.txt",
+        "bytes": 16954,
+        "sha256": "bf798a0670221e3e816ebf2ac0aedb302c96ed97db353c792f9dad402038210f"
+      }
+    ],
+    "unique_members": 16,
+    "crc_bad_member": null,
+    "all_member_bytes_read": true
+  },
+  "inspection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-ACTUAL-NATIVE-AND-HOST-FAILURE.json",
+    "sha256": "d30c25ed6190d6b479dd6fa7954efb84e7b6058b0e501ccdc8d0e32bd807081f"
+  },
+  "actual_native": {
+    "machine": "aarch64",
+    "root_control_exit": 0,
+    "complete": true,
+    "cleanup": "COMPLETE",
+    "namespace_removed_exact_log": true,
+    "roles": {
+      "core": {
+        "uid": [
+          1001,
+          1001,
+          1001
+        ],
+        "fd_cleanup": true,
+        "session_owned": true,
+        "observations": {
+          "financial_watches_held": true,
+          "hub_restarts": 1,
+          "real_hub": true,
+          "retired": true,
+          "role": "core"
+        }
+      },
+      "portal": {
+        "uid": [
+          1002,
+          1002,
+          1002
+        ],
+        "fd_cleanup": true,
+        "session_owned": true,
+        "observations": {
+          "actual_lifespan": true,
+          "restarts": 2,
+          "retired": true,
+          "role": "portal"
+        }
+      },
+      "deploy": {
+        "uid": [
+          1003,
+          1003,
+          1003
+        ],
+        "fd_cleanup": true,
+        "session_owned": true,
+        "observations": {
+          "actual_all_table_and_selected": true,
+          "real_pair_peer": true,
+          "retired": true,
+          "revocation_survived_restart": true,
+          "role": "deploy",
+          "stale_receipt_preserved": true,
+          "verified_test_tls": true
+        }
+      }
+    },
+    "data_window": {
+      "before": {
+        "stat": {
+          "dev": 66304,
+          "ino": 22549396,
+          "uid": 1000,
+          "gid": 1000,
+          "mode": 16872,
+          "ctime_ns": 1795657986127578210
+        },
+        "disposition": "LEGACY",
+        "xattr_names": [],
+        "entry_count": 4,
+        "entry_metadata_sha256": "74f9c1b133ea5cea53d498581448b4b64d351040b94c4ebb8c10aca3ec856c11",
+        "reader_witness": null
+      },
+      "after": {
+        "dev": 66304,
+        "ino": 22549396,
+        "uid": 1000,
+        "gid": 1000,
+        "mode": 16872,
+        "ctime_ns": 1795659861384462526
+      },
+      "ownership_window_applied": true,
+      "entries_preserved": true,
+      "restored": true,
+      "ctime_changed": true
+    },
+    "source_before_after_held": true
+  },
+  "public_default_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-VALIDATED-PUBLIC-REPORT.raw.json",
+    "sha256": "03d4bd7a4483cfc5c2e5f24f31aeeedbb607ebaffb587d9127b4959016da2d10",
+    "equals_archived_result_default_ca_control": true,
+    "equals_archived_emitted_json": true,
+    "emission_byte_offset": 3457,
+    "origin_log_sha256": "5f8534ad7b7ceb122f05f5990089d401283ccf4f4d84ca9548df796afd816b13",
+    "production_budgets": {
+      "operation_timeout_ns": 5000000000,
+      "retirement_timeout_ns": 1000000000
+    },
+    "retained_ca_restart": true,
+    "portal_original_watch_restart": true,
+    "owner_cleanup_complete": true,
+    "cancel_owner_cleanup_complete": true
+  },
+  "original_host_workflow": {
+    "state": "TERMINAL",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "first_measured_failure": "AttributeError: module os has no attribute WIFSIGNALED",
+    "at": "scripts/linux_default_ca_control.py:282, _valid_cancel, called by valid_report/findings on Windows",
+    "receipt_result_lines": [],
+    "operation_state": "HOLD_RETAIN_OWNED_FREEZE",
+    "local_frozen_exists_at_review": true,
+    "local_owned_cleanup": "NOT_CLAIMED; namespace removal and local frozen-source removal are distinct."
+  },
+  "retained_review_context": {
+    "restart_source_and_causal_association": "p6-portal-restart-listener-01a20b61/v1/integrated-restart-final-association-8267.json SHA c12163d9bffb5cd91119944741b8ace1dd44e15e4acf023e8342ffef2a7639ec",
+    "finite_policy_source_and_evidence": "p6-source17-finite-budgets-01a20b61/v1/integrated-return-evidence-association-4616754.json SHA b3c1e903bb36b6e81145f7fe6b849f0e3aa1a77a53df4cf1c47a55842ebe3ab2",
+    "prior_whole_source_reviews": "Retained at their exact recorded source/input scopes; this association does not relabel their heads."
+  },
+  "limits": {
+    "production_release_accepted": false,
+    "default_boot_accepted": false,
+    "paper_accepted": false,
+    "phase_accepted": false,
+    "installed_image_accepted": false,
+    "native_renewal_calendar_accepted": false,
+    "native_inflight_cancel_accepted": false,
+    "whole_phase_or_qualifying_pass": false,
+    "load_samples": "Archived before/during/after at-read observations only; no p99, peak, isolated overhead or performance guarantee inferred.",
+    "host_fix": "Future actual host-validator delta/evidence remains separate; original exit1 and raw archive stay immutable."
+  },
+  "actions_by_reviewer": {
+    "source_edits": false,
+    "product_imports_or_tests": false,
+    "target_queries": false,
+    "native_replay": false,
+    "signals_or_cleanup": false,
+    "execution_grant": false
+  }
+}

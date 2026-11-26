@@ -1,0 +1,116 @@
+{
+  "created_utc": "2026-11-26T02:51:38.075721+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "INTEGRATED_HOST_FIX_SOURCE_AND_EVIDENCE_ASSOCIATION_COMPLETE_IN_STATED_SCOPE",
+  "findings": [],
+  "actual_returned_head": "d5789336f4f46169ba69109144e782b7158edd88",
+  "actual_returned_tree": "f0521b87424d5a848b8d64dae87cf67d85cfb8ff",
+  "tested_code_head": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+  "tested_code_tree": "10f99efdebf278217292199ce3a94cd2880ebf62",
+  "source_files": {
+    "scripts/linux_default_ca_control.py": "cbf91fdfbc2aa29f5073a98d12c1bc544c01a930cd095928865468dc1deba8e1",
+    "tests/unit/service/test_default_ca_native_controls.py": "4b3a1ff3023a421ab820a06f3893ed891fa8b9dd436d1f05d4ceea1b38a61336"
+  },
+  "source_return": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\SOURCE-RETURN.json",
+    "sha256": "ff30bf651c5ed330c9ebd08a4379d00594e7855cc0b274e1e9d05fa50667bd0b",
+    "explicit_state": "EXPLICIT_RETURN_FROZEN",
+    "writer": "Codex /root/p6_native_courier session01a20b61 win-naji",
+    "writer_stopped_reported": true,
+    "returned_paths": [
+      "scripts/linux_default_ca_control.py",
+      "tests/unit/service/test_default_ca_native_controls.py"
+    ]
+  },
+  "independent_final_git_checks": {
+    "returned_HEAD_and_tree_match": true,
+    "status_porcelain": "",
+    "local_origin_tracking_head_matches_return": true,
+    "network_query_performed": false,
+    "code_to_return_changed_only": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "both_source_bytes_exact_tested_CODE5134": true,
+    "all_other_code_objects_modes_held_between_code_and_return": true
+  },
+  "retained_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\integrated-host-waitstatus-source-read-5134.json",
+    "sha256": "88de626d3fbdf768211576ba625e6372e4d74b58fc3a22d415ffd03c531246b6",
+    "source_body_repeated": false
+  },
+  "retained_linux_and_saved_host_replay_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\integrated-host-waitstatus-runtime-replay-association-5134.json",
+    "sha256": "395e298a6d88183750142e49c12e3159be42f71814fbca7d305d208579b88757",
+    "raw_runtime_repeated": false,
+    "actual_linux_outcomes": {
+      "passed": 1
+    },
+    "actual_pytest_seconds": 0.32,
+    "saved942_valid_report": true,
+    "saved942_findings": [],
+    "new_native_runs": 0
+  },
+  "actual_original_full_pregate": {
+    "command": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\PG-COMMAND.json",
+      "sha256": "198cc57449a156ec3cd91df6dfb55d2e4ba96dbdb0b995b0beec296357ea5be7"
+    },
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\pregate.stdout.txt",
+      "sha256": "02d10c8fa9af12768ce7348b7551af8a226e61007f011f15662a57cd654c0dae"
+    },
+    "stderr": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\pregate.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "exit_file": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\pregate.exit.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "exit": 0,
+    "source_after": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\PG-SOURCE-AFTER.json",
+      "sha256": "b71d09cc359fe19fa77395d8d5bd9ebc27b7012a4e9d6482441d4e8ba007162c"
+    },
+    "source_head_after": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+    "source_clean_held": true,
+    "fence_net_new": 0,
+    "fence_shim": 0,
+    "Mypy": {
+      "source": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-5134bbbd20-2a45h6ue\\source.json",
+        "sha256": "7820d18d5110018a81763dff6e486ff0cfdd62c8c8f22b90bff4afda17c6a8f3"
+      },
+      "stdout": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-5134bbbd20-2a45h6ue\\stdout.txt",
+        "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+      },
+      "stderr": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-5134bbbd20-2a45h6ue\\stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "report": "Success: no issues found in 2 source files"
+    },
+    "tool_selected_B": [
+      "tests/architecture",
+      "tests/unit/service/test_default_ca_native_controls.py"
+    ],
+    "known_HYG_B": "HOLD_NOT_RUN",
+    "tool_selected_A": []
+  },
+  "settled_prior_association_debt": [
+    "Explicit source2 RETURN/docs-head byte association now read.",
+    "Actual original full pre-gate exit0/source-held/Mypy2/fence0 and literal B2/A[] now read."
+  ],
+  "limits": [
+    "Original942c host workflow remains terminal exit1, original archive/receipt unmodified.",
+    "Native942c component completion/root0 is preserved separately in association9134, not promoted to whole phase.",
+    "New evidence is Linux nonqualifying wait-status control plus local saved-report host replay, not new native acceptance.",
+    "B2 architecture-known-HYG HOLD is retained; no whole B, PAPER/default boot/installed image/release/phase acceptance.",
+    "This final integrated review is not a new per-slice execution authorization gate.",
+    "Reviewer performed metadata/source/AST/archive reads and wrote only ignored review artifacts; no product test/import, runtime, target, signal, cleanup, source/Git mutation or sync."
+  ]
+}

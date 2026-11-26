@@ -6,7 +6,7 @@
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
   "coordination_published_main": "92cffcc425f6b601b5ce5c3e19e185857a2c4217",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "NATIVE942C_SUBJECT_SUCCESS_HOST_VALIDATOR_FAILURE_ARCHIVED",
+  "state": "D134_QUALIFIED_STATIC_A_NOT_REQUIRED_HOST_ISSUE_CLOSED_NEXT_INSTALLED_ROLE_READINESS",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
@@ -15,8 +15,8 @@
     "dev": 19,
     "ino": 23074460
   },
-  "current_source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
-  "current_docs_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "current_source": "d13450912708bf717db7c271deeaf466a20f0134",
+  "current_docs_head": "d13450912708bf717db7c271deeaf466a20f0134",
   "tool_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
   "tool_source_candidate": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
   "tool_source_candidate_status": "ACTUAL5327_C0_689D_CHANGED_LINUX3_GREEN050A_EXPLICIT_RETURN1BB_NON_DOCS_EXACT_TOOL_FROZEN_CLEAN",
@@ -1421,14 +1421,24 @@
     "native_or_phase_acceptance": false
   },
   "current_qualification": {
-    "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P6-RESTART-942C-A-20261126/result.json",
-    "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
-    "status": "NOT_REQUIRED",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-HOST-DECODE-D134-A-20261126\\result.json",
+    "result_sha256": "f62deec42bce8b02eec31dafd7724db5b568ffa647f3f4c4967fb569d389cc72",
+    "head": "d13450912708bf717db7c271deeaf466a20f0134",
+    "tree": "b71d96dbc46fdc1c2012fe467254340357565293",
+    "full_pregate_exit": 0,
     "required_A": [],
+    "A_status": "NOT_REQUIRED",
     "leg_launched": false,
-    "pregate_exit": 0,
-    "runtime_test_pass": false,
-    "archive_sha256": "b82fbf117f7ab38f97d3e478bbcf8f13fb586983393bc46928c8458a38f2e72d"
+    "runtime_pass_claimed": false,
+    "required_B": [
+      "tests/architecture",
+      "tests/unit/service/test_default_ca_native_controls.py"
+    ],
+    "whole_B": "KNOWN_HYG_HOLD_NOT_RUN",
+    "archive_sha256": "8d054e3ccacb843ed9c18118d870f9335a735608637e4d212335ac51f401a866",
+    "archive_members": 4,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "owned_frozen_removed": true
   },
   "no_new_native_cleanup_or_transport_under_safe_local_task": true,
   "missed_full_closure_deploy_target": "2026-11-25 Asia/Riyadh; full goal continues, no waiver",
@@ -1496,14 +1506,15 @@
     "native_or_phase_acceptance": false
   },
   "current_critical_next": {
-    "target_test": "NATIVE942C_NAMESPACE_GONE_NO_NEW_TARGET_JOB",
-    "operator": "/root/p6_closure_executor_current; no target job running",
-    "source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "target_test": "FREE_AFTER_NATIVE942C_CLEANUP_NO_TARGET_JOB",
+    "operator": "/root/p6_closure_executor_current sole target operator; no running target job",
+    "source": "d13450912708bf717db7c271deeaf466a20f0134",
     "qualification": "QUAL-P6-RESTART-942C-A-20261126: fullPG0, A[] NOT_REQUIRED/legfalse; archiveb82fb; not runtimePASS",
-    "next": "Portable Linux waitstatus metadata decoder fix +Linux control +HOST_REPLAY_OF_EXISTING_NATIVE_RESULT; preserve oldwrapper1 and do not rerun successful native; then P5 completed producer/HYG4/current wholeQA/finaltrain",
+    "next": "Existing P6-07/08 installed-role/metadata/adv12 readiness; old packet source_head mismatch measured, existing recipe read only. PFS complete producer release/HYG5 remains separate actual dependency for PAPER/wholeQA",
     "HYG4_WIP": "bc01b4f9 separate/unadopted",
     "PFS_producer": "existing full read_queries producer bundle requested; P5 ownership retained",
-    "whole_phase": "OPEN"
+    "whole_phase": "OPEN",
+    "coherent_source": "d134"
   },
   "current_native_942C": {
     "label": "DIAG-P6-CORE-PORTAL-942C-TEST-20261126",
@@ -1524,14 +1535,22 @@
     "namespace_removed": true,
     "host_failure": "Windows lacks POSIX os waitstatus macros and Linux signal constants",
     "inspection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-ACTUAL-NATIVE-AND-HOST-FAILURE.json",
-    "inspection_sha256": "d30c25ed6190d6b479dd6fa7954efb84e7b6058b0e501ccdc8d0e32bd807081f"
+    "inspection_sha256": "d30c25ed6190d6b479dd6fa7954efb84e7b6058b0e501ccdc8d0e32bd807081f",
+    "host_replay": "PASS valid_reportTrue trade_findings[] original942c context/bytes held",
+    "host_replay_sha256": "88e93eb9b7bd68e8dce46fc074495d6290619383eabea5aa572f89124376000c",
+    "portable_host_consumer_code": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+    "owned_frozen_removed": true,
+    "official_cleanup_sha256": "adf00903316a78c4d557fda686aaf82f1dbf84513af37f6fed3587f979419d24"
   },
-  "actual_remaining_obligations": "P6-01 whole P5/default/PAPER start→durable result→restart/recovery; current wholeQA/mutations/native-image/default/release applicable exits17; one final integrated review/train/main reconciliation/merge/officialdeploy/startup/memory. No provider sign-in/capture/account probe P6 gate, calendar soak, p99 or fresh name approval.",
+  "actual_remaining_obligations": "P6-01 whole P5/default/PAPER startâ†’durable resultâ†’restart/recovery; current wholeQA/mutations/native-image/default/release applicable exits17; one final integrated review/train/main reconciliation/merge/officialdeploy/startup/memory. No provider sign-in/capture/account probe P6 gate, calendar soak, p99 or fresh name approval.",
   "native942C_policy_observed": {
     "operation_timeout_ns": 5000000000,
     "retirement_timeout_ns": 1000000000,
     "scope": "actual native mechanism only; installed image/PAPER/phase false flags preserved",
     "raw_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-VALIDATED-PUBLIC-REPORT.raw.json",
     "raw_report_sha256": "03d4bd7a4483cfc5c2e5f24f31aeeedbb607ebaffb587d9127b4959016da2d10"
-  }
+  },
+  "current_code": "d13450912708bf717db7c271deeaf466a20f0134",
+  "host_decoder_issue": "CLOSED in SOURCE2d578/CODE5134; adopted d134; actual Linux1PASS and saved-host fullfindings[]; originalwrapper1 immutable",
+  "PFS_existing_origin_locator": "462852f752dddf53388dc7bce1e97600bb33f4e3 introduced complete read_queries TYPE import/field plus8 ownership/debt guards; unrelated Mapping/_FUNDING hunks excluded; P5 explicit release still pending, no edits authorized"
 }

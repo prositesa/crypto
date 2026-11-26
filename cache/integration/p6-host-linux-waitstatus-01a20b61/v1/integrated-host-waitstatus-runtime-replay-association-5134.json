@@ -1,0 +1,139 @@
+{
+  "created_utc": "2026-11-26T02:50:03.756826+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "HOST_WAITSTATUS_FINDING_RESOLVED_IN_STATED_SOURCE_AND_TESTED_METADATA_SCOPE",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\integrated-host-waitstatus-source-read-5134.json",
+    "sha256": "88de626d3fbdf768211576ba625e6372e4d74b58fc3a22d415ffd03c531246b6",
+    "retained_body_read": true,
+    "new_body_replay": false
+  },
+  "actual_code_head": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+  "actual_code_tree": "10f99efdebf278217292199ce3a94cd2880ebf62",
+  "actual_files": {
+    "scripts/linux_default_ca_control.py": "cbf91fdfbc2aa29f5073a98d12c1bc544c01a930cd095928865468dc1deba8e1",
+    "tests/unit/service/test_default_ca_native_controls.py": "4b3a1ff3023a421ab820a06f3893ed891fa8b9dd436d1f05d4ceea1b38a61336"
+  },
+  "linux_evidence": {
+    "final": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\waitstatus-control\\FINAL.json",
+    "final_sha256": "c8fba853c7232f79586d75edd75b05dd70ccfdc331e0092d772c04d935327875",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126.zip",
+    "archive_sha256": "a1adc872e788654da84a15b02b3c070e2c9c77f3a270bd5517cbeadd43b7652c",
+    "members": [
+      {
+        "name": "workflow/COMMAND.json",
+        "bytes": 1071,
+        "sha256": "2c97a66b37333582814f1131067763001eec866b04c2a30641459446fbd4fbce"
+      },
+      {
+        "name": "workflow/RESULT.json",
+        "bytes": 2231,
+        "sha256": "576024ef70caf04d147573039e31d4a7841c76b04845122aefba391291126306"
+      },
+      {
+        "name": "linux-gate/receipt.json",
+        "bytes": 1341,
+        "sha256": "5e45d9e06d399786766af90a6038b12a969d4536fdb246c811ad67145f67f6fe"
+      },
+      {
+        "name": "linux-gate/run-0001/pytest-B.log",
+        "bytes": 1056,
+        "sha256": "bbeb553b946003ca641761c6968a5f860623647685592c8b725b143f9ee9b989"
+      },
+      {
+        "name": "linux-gate/run-0001/summary.json",
+        "bytes": 801,
+        "sha256": "b3a754d58c4b4cb235c76bb3fb10215a34db0c9d04349844b105c7e7b1603ee2"
+      },
+      {
+        "name": "receipts/DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126.json",
+        "bytes": 1341,
+        "sha256": "5e45d9e06d399786766af90a6038b12a969d4536fdb246c811ad67145f67f6fe"
+      },
+      {
+        "name": "receipts/DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "receipts/DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126.stdout.txt",
+        "bytes": 1115,
+        "sha256": "f4d0933487a2b30ec769b0b8b39f9e5e414f9a19d98815229950ed95fbbeafae"
+      }
+    ],
+    "unique_members": 8,
+    "crc_bad_member": null,
+    "actual_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "pytest_output": "1 passed in 0.32s",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "receipt_state": "TERMINAL",
+    "receipt_exit": 0,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "receipt_scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "before_after_equal_except_utc": true,
+    "owned_frozen_removed_reported": true,
+    "owned_frozen_exists_at_review": false,
+    "meaning": "Real owned Linux fork/wait STOP, CONT, KILL, TERM and exit plus macro matrix/C-int boundaries, not a Root/profile/native acceptance control."
+  },
+  "saved_host_replay": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\HOST-REPLAY.json",
+    "sha256": "88e93eb9b7bd68e8dce46fc074495d6290619383eabea5aa572f89124376000c",
+    "actual_result": {
+      "scope": "HOST_REPLAY_OF_EXISTING_NATIVE_RESULT",
+      "original_native_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+      "host_consumer_code_head": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+      "raw_inputs_sha256": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\\run-0001\\result.json": "b24a8c18da6993c5293ce7128a2aff4991296d28be55a8b1c1555b438cd38405",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\\run-0001\\source-guard.json": "6fa343a9980abbde35e8474a1a23f4bf8227319ec0e3d2309740cee33eb36c89",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-VALIDATED-PUBLIC-REPORT.raw.json": "03d4bd7a4483cfc5c2e5f24f31aeeedbb607ebaffb587d9127b4959016da2d10"
+      },
+      "source_guard_held": true,
+      "original_five_pins_verified_against_git942c": {
+        "linux_gate.py": "5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96",
+        "linux_si9_root_control.py": "c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930",
+        "linux_trade_portal_control.py": "861d0725268bef321cad8cdbe26177f91df5084029ccc0820bb75153a37e09cc",
+        "linux_trade_portal_data.py": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+        "linux_default_ca_control.py": "957e0de5b46dc1f034e8af7e58db0b00cec55c14ff42fc77acd1176b88029d2a"
+      },
+      "actual_wait_status": 9,
+      "valid_report": true,
+      "trade_findings": [],
+      "original_expected_context": "source-guard.json.inputs",
+      "raw_inputs_before_after_held": true,
+      "original_gate_wrapper_exit": 1,
+      "original_wrapper_relabelled": false,
+      "new_native_runs": 0
+    },
+    "independently_checked_raw_input_hashes_against_files": true,
+    "independently_checked_five_original_pins_against_git942c": true,
+    "reviewer_reexecuted_validator": false
+  },
+  "finding_resolution": {
+    "original_first_failure": "Original942c Windows _valid_cancel tried unavailable os.WIFSIGNALED.",
+    "source_fix": "Portable Linux status decoder and fixed Linux9/19/18 receipt constants; strict input types/C-int overflow/original checks held.",
+    "new_source_findings": [],
+    "original_wrapper_relabelled": false,
+    "original_wrapper_exit": 1,
+    "new_native_runs_for_fix": 0
+  },
+  "pending_association_at_read": {
+    "full_bounded_pregate": "PENDING; no result inferred",
+    "explicit_RETURN_and_final_docs_head": "PENDING; no custody/adoption assertion"
+  },
+  "limits": [
+    "Existing native942c component COMPLETE/root0 is retained separately in association9134; original host receipt remains exit1.",
+    "This Linux diagnostic and saved-result host replay are not whole qualifying/native/phase/PAPER/default-boot/installed-image/release acceptance.",
+    "Pending per-slice review/evidence association is not a new execution gate.",
+    "No source, test job, product import, target query, network, native replay, signal or cleanup performed by reviewer."
+  ]
+}

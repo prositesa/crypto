@@ -1,0 +1,156 @@
+{
+  "review": "SAME integrated independent P5 continuing source review: actual wrong-kind fix, immutable H3 cache control, separate NEVERMERGE caller intervals",
+  "created_at_utc": "2026-11-26T02:58:32.787033+00:00",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "source_head": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "source_base": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "docs_context_head": "4f67df71e2906960b17c5043e75639b44a7a366f",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-10be-H3-native7e4d.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-10be-H3-native7e4d.json",
+  "prior_immutable_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-B32-H2-3a67d2.json",
+    "sha256": "5b0fd93410e5340f0ae495da2e0c9779381d4ffac5e7c0cdc48973f0953c77cd"
+  },
+  "scope_separation": {
+    "actual_Root_product_delta": "one source path; all other non-doc bytes held",
+    "H3_control": "CACHE SOURCE REVIEW ONLY, not adopted or callable-ready under the current shared workflow",
+    "native_observer": "isolated NEVERMERGE diagnostic source only",
+    "final_gate_or_phase_credit": false
+  },
+  "actual_product": {
+    "path": "src/trader/store/repos/paper_risk.py",
+    "sha256": "502e474715cce2229ef2444895d1a0329010a09ae793e2715e1d20e10703bf1d",
+    "change": "_primary_effect_completions refuses debt.kind != PAPER_RISK_EVENT_KIND with the existing PAPER_PRIMARY_EFFECT_COMPLETION_OUTBOX_CHANGED AuditIntegrityError before parsing the referenced payload as PaperRiskEvent.",
+    "assessment": "A completion reference to another durable event family is refused before the wrong strict schema can raise an unrelated validation error. No valid same-kind completion path is relaxed or bypassed.",
+    "preserved": [
+      "Original event lookup and physical row validation",
+      "Original digest/publication-id checks",
+      "Strict fresh PaperRiskEvent decoding for correct kinds",
+      "Primary-effect debt and orphan checks",
+      "V2 query/FULL, head/sequence, audit anchor/payload, protection, money/currentness and duplicate-completion checks",
+      "Original Writer read budgets and caller-owned FULL boundaries"
+    ],
+    "verification": "Removing only the new two-line if block restores the complete previous module AST exactly; the actual Root diff has no other non-doc path.",
+    "runtime_evidence": "Root reports the previously failing exact wrong-kind case now PASS1/archive6d742; reviewer did not execute it."
+  },
+  "H3_cache": {
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\manifest.json",
+      "sha256": "32f41d7a278a6b2bec545ba7e24580e09f67d3a8b31abb57af87b7908ef64a26"
+    },
+    "candidate": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\candidate\\tests\\unit\\service\\paper_gate_native_controls.py",
+      "sha256": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35"
+    },
+    "delivery": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\DELIVERY.json",
+      "sha256": "85f6a2c319e6f204eb2d1d1ec29f981746adff71fdfa50452f97e0d10e42525d"
+    },
+    "ZIP": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\NATIVE-GATE-CONTROL-CODE.zip",
+      "sha256": "5214ea896d23a7eda8d3420d224e30ca297bd5235e23a7102145558f6cb8ead2"
+    },
+    "ZIP_member_count": 16,
+    "archive_verification": "Author immutable DELIVERY records CRC/all-byte verification; reviewer verified the declared ZIP SHA, no runtime implied.",
+    "source_basis_current_match": [
+      {
+        "path": "src/trader/sys/service/sbox_channel.py",
+        "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+        "matches_packet": true
+      },
+      {
+        "path": "src/trader/adapters/base/sbox_verbs.py",
+        "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+        "matches_packet": true
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+        "matches_packet": true
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+        "matches_packet": true
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "sha256": "725e8f487f42fd78401865d63da719ec67ddb5a82f58e90091b3304d43663862",
+        "matches_packet": true
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "sha256": "3bfcd6b1c57f5a716167a9844a6c1fd376ab3cc117015a2db95e39a02815bb19",
+        "matches_packet": true
+      }
+    ],
+    "locked_contracts": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\locked-P6-contracts.json",
+      "sha256": "daf61e403792c069a3d2c6a29151072cc204beda66a00c94bfa60d34ed8ef785"
+    },
+    "adoption_hold": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\ADOPTION_HOLD.json",
+      "sha256": "076f8c60aeea73316774d7a605e487ca1f918df453aabfbf026e511d63965c1b"
+    },
+    "artifact_comparison": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h3-native-gate-reuse-20261126\\artifact-comparison.json",
+      "sha256": "0a1a0b4eef9316b878e5359ea7d888b09323ba07fd18bf6d09b4c0fea61b23a3"
+    },
+    "source_assessment": [
+      "Root entry imports only stdlib; application and locked SafeBox imports occur after real ServiceSpec/setpriv UID/GID/group/capability drops.",
+      "Actual IMAGE vps role and _ImageChannelPolicy publish transport policy. Actual SafeBox UID1010 runs original sbx.serve/default_seams and protected listeners; the original GateRead ready check yields honest NOT_READY(KEY_MISSING), with no fabricated key, READY, active slot or checkpoint.",
+      "Ordinary UID1000 uses the real negative identity and expects protected profile refusal. Actual Core UID1001 uses the real NativeImageChannelProfile, NativeReadOpener and SboxGateReader.",
+      "Wrong read-purpose frame is rejected in the original _PurposeLink.send before StreamLink.send. The same Core reader/profile remains alive across actual publisher.close and must refuse the next read; no profile recreation masks revocation.",
+      "One-byte pipe is only a public sequencing barrier. Existing outer timer bounds all child observation and waiting; real child pidfds, waitpid statuses, descriptors, publisher and role lease are attempted independently, preserving original errors in groups.",
+      "If the original timer expires before local child retirement, code reports unconfirmed retirement rather than success. Actual surrounding _RoleChildren ownership/census/kill/reap is an explicit required caller context; the currently absent shared hook is not assumed."
+    ],
+    "unresolved_delivery_dependencies": [
+      "ADOPTION_HOLD remains: immutable locked BUILD2d850 wheel26282/source255bd has 33 differences among 170 checked members against Root source. No producer/current-source matching rule has been waived.",
+      "Shared linux_gate.py and linux_si9_root_control.py are unchanged and remain owner-controlled; no caller hook/prefix/fence/source-cohort exception is adopted by this review.",
+      "Existing actual App interpreter/venv reuse, fresh /run/trader-sbox ownership and readable exact source/package prefixes still require the authorized existing owner route.",
+      "Source review does not authorize manual invocation, fake IMAGE/Role facts, old-wheel extraction to evade producer matching, or rebuilding under an unapproved source association."
+    ],
+    "limitations": [
+      "No native runtime result",
+      "No active-slot, READY, CP4/checkpoint or native financial acceptance",
+      "No H3/shared hook readiness or phase closure"
+    ]
+  },
+  "NEVERMERGE_diagnostic": {
+    "worker": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+    "head": "7e4d8eb8ef9852d51868be0cba6edcd360049fdd",
+    "base": "83f345ca163163f6152f6492e1aefaee0ae7d0ef",
+    "path": "tests/unit/service/test_native_paper_fill_protection.py",
+    "sha256": "c99b638bd96156a49728831fa657dcf54fe4b84fb7a0790256c27616b87290d2",
+    "before_sha256": "f82355e9eb3ffd2be159ab930ae22f2a070803f854e3c0d73c1e81fe1a04c4b8",
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\manifest.json",
+      "sha256": "a3360dcc5d8d1b8bfaf7fe007f24cb906b7e5f759014beba62a4c05c51674d8d"
+    },
+    "patch_sha256": "2b387f903bf3665636089013ec7ca044eb34546b3f6d4276ad4bba82ac9846fa",
+    "changed_top_level_AST_nodes": [
+      "_FiniteDiagnostic",
+      "_install_response_and_finish"
+    ],
+    "unchanged": "Every other top-level AST node, finite monitor/lifecycle, original test assertions, arguments and product methods are held. The author whole-byte inverse restores original83.",
+    "call_custody": "Wrappers invoke original _prepare synchronously once and await original _persist/_response once in the same caller Task, with unchanged arguments, return values and original exception propagation. Only observer calls enter diagnostic.observe, which catches observer faults separately; product calls are outside it.",
+    "boundedness": "Fixed prepare/persist/response buckets, cap4 calls per phase, drop counts, existing 12-row stream unchanged. Original monitor.active gates collection. Rows retain scalar timing/status values only, no product owner/frame/exception reference.",
+    "units_and_honest_scope": "perf_counter_ns and thread_time_ns are nanoseconds. Only synchronous prepare receives inclusive thread CPU. Async persist/response elapsed includes awaits/scheduling/nested work and is nonadditive; async CPU is UNMEASURED. Output explicitly disclaims cross-call/Task attribution and exposes unfinished/null intervals and timer validity.",
+    "runtime_limit": "No native/performance/gate credit from this review. Root reports original83 and plain product10be both RED on committed_reply_lost; source measurement cannot identify a percentage, isolated cause or cure. Original 5s/6s remain unchanged."
+  },
+  "method": "Reviewed complete new H3 control and actual locked/current constructors, reader/profile/purpose, original IMAGE/ServiceSpec/fork/role and outer child-retirement contracts; inspected actual product and diagnostic immutable deltas. Used stdlib hashes/AST association only. No tests, product import, runtime, profiler, source edit, shared script modification, extra reviewer or new fence.",
+  "Root_reported_workflow_context": {
+    "product_full_PG": "10be GREEN22B2A/archive72d4; full B22 running at request",
+    "original_A2_and_H2_200": "Root reports GREEN7 plus1deselected/archive3c62; report does not independently requalify these receipts",
+    "observer_full_PG": "7e4d running at request; no result inferred"
+  },
+  "remaining_obligations": [
+    "Authorized H3 source-cohort/shared-hook/interpreter/prefix resolution and actual native control evidence",
+    "Current original native first-fill/protection5s and genuine economic FULL/recovery acceptance",
+    "Tool-required exact-source whole B/A/native/mutations/phase exits and applicable project obligations",
+    "Final combined source association, train/merge/release/deploy and memory closure remain Root-owned OPEN"
+  ],
+  "disposition": "No new concrete source defect in the reviewed actual/cached/diagnostic batch. Product source review is closed on10be. H3 remains unadopted ADOPTION_HOLD and the separate observer remains NEVERMERGE; no readiness, timing gain or phase acceptance is granted."
+}

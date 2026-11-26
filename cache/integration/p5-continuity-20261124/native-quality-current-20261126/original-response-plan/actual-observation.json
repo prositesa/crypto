@@ -1,0 +1,404 @@
+{
+  "exception_messages_or_values": false,
+  "finite_phase_segments": {
+    "async_waits_exceptions_late_tails": "UNKNOWN_UNMEASURED",
+    "capped": false,
+    "drops": 0,
+    "event_cap": 1024,
+    "events": 352,
+    "observer_errors": 0,
+    "other_tasks_threads_using_same_codes": "POSSIBLE_NO_TASK_ATTRIBUTION",
+    "overhead": "NOT_ISOLATED",
+    "rows": [
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "source.read_origin",
+        "resumes": 2,
+        "returns": 1,
+        "segments": 3,
+        "starts": 1,
+        "thread_cpu_ns": 373613,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 376744,
+        "yields": 2
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "repository.sync",
+        "resumes": 0,
+        "returns": 21,
+        "segments": 21,
+        "starts": 21,
+        "thread_cpu_ns": 320209467,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 415049424,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "repository.consume",
+        "resumes": 0,
+        "returns": 21,
+        "segments": 21,
+        "starts": 21,
+        "thread_cpu_ns": 275178520,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 354927892,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.origin_history",
+        "resumes": 0,
+        "returns": 7,
+        "segments": 7,
+        "starts": 7,
+        "thread_cpu_ns": 285542813,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 376961063,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "events.outbox_payload",
+        "resumes": 0,
+        "returns": 58,
+        "segments": 58,
+        "starts": 58,
+        "thread_cpu_ns": 38174117,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 38182921,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "event.from_bytes",
+        "resumes": 0,
+        "returns": 13,
+        "segments": 13,
+        "starts": 13,
+        "thread_cpu_ns": 213755041,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 219699294,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "source.begin_stage",
+        "resumes": 1,
+        "returns": 1,
+        "segments": 2,
+        "starts": 1,
+        "thread_cpu_ns": 275546,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 278371,
+        "yields": 1
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 1,
+        "phase": "guard.run",
+        "resumes": 11,
+        "returns": 0,
+        "segments": 11,
+        "starts": 1,
+        "thread_cpu_ns": 105990211,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 106430629,
+        "yields": 11
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.publish_checkpoint",
+        "resumes": 0,
+        "returns": 2,
+        "segments": 2,
+        "starts": 2,
+        "thread_cpu_ns": 237108052,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 291016191,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "journal.check_checkpoint",
+        "resumes": 0,
+        "returns": 8,
+        "segments": 8,
+        "starts": 8,
+        "thread_cpu_ns": 265410769,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 356603988,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.check",
+        "resumes": 0,
+        "returns": 8,
+        "segments": 8,
+        "starts": 8,
+        "thread_cpu_ns": 7447505,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 7599111,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "event.to_bytes",
+        "resumes": 0,
+        "returns": 9,
+        "segments": 9,
+        "starts": 9,
+        "thread_cpu_ns": 3360824,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 3361614,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.check_setting_economic",
+        "resumes": 0,
+        "returns": 6,
+        "segments": 6,
+        "starts": 6,
+        "thread_cpu_ns": 7939918,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 7944282,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.verify",
+        "resumes": 0,
+        "returns": 3,
+        "segments": 3,
+        "starts": 3,
+        "thread_cpu_ns": 138613346,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 167798671,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 0,
+        "phase": "risk.advance",
+        "resumes": 0,
+        "returns": 3,
+        "segments": 3,
+        "starts": 3,
+        "thread_cpu_ns": 2723933,
+        "thread_sequence": 2,
+        "unmatched_ends": 0,
+        "wall_ns": 2880897,
+        "yields": 0
+      },
+      {
+        "invalid_timer": 0,
+        "open_unknown": 1,
+        "phase": "source.finish_dispatch",
+        "resumes": 0,
+        "returns": 0,
+        "segments": 0,
+        "starts": 1,
+        "thread_cpu_ns": 0,
+        "thread_sequence": 1,
+        "unmatched_ends": 0,
+        "wall_ns": 0,
+        "yields": 0
+      }
+    ],
+    "scope": "ACTIVE_SEGMENTS_ONLY_NESTED_INCLUSIVE_NONADDITIVE",
+    "status": "OBSERVING_LOCAL_SEGMENTS",
+    "threads": [
+      {
+        "native_id": 16484,
+        "sequence": 1
+      },
+      {
+        "native_id": 16491,
+        "sequence": 2
+      }
+    ],
+    "unreached_or_uncaptured": [],
+    "window_perf_ns": [
+      394512779619977,
+      394518839216891
+    ]
+  },
+  "native_proc_coverage": "START_END_ONLY_NO_PEAK_OR_ATTRIBUTION",
+  "native_proc_sample_count": 2,
+  "native_proc_start_end": [
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 601059899,
+        "iowait": 443469,
+        "irq": 0,
+        "nice": 4478417,
+        "softirq": 2014131,
+        "steal": 0,
+        "system": 1946530,
+        "user": 21191409
+      },
+      "label": "FIXTURE_START",
+      "load_1_5_15": [
+        4.0,
+        3.88,
+        3.95
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13322072,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 394458658214499,
+      "runnable_tasks": 2,
+      "sample_wall_ns": 577449,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 389
+    },
+    {
+      "cpu_ticks": {
+        "guest": 0,
+        "guest_nice": 0,
+        "idle": 601141965,
+        "iowait": 443962,
+        "irq": 0,
+        "nice": 4484065,
+        "softirq": 2014688,
+        "steal": 0,
+        "system": 1947170,
+        "user": 21198293
+      },
+      "label": "FIXTURE_END",
+      "load_1_5_15": [
+        4.4,
+        3.98,
+        3.97
+      ],
+      "meminfo_kib": {
+        "MemAvailable": 13281884,
+        "MemTotal": 16409944,
+        "SwapFree": 0,
+        "SwapTotal": 0
+      },
+      "observed_perf_counter_ns": 394518839331983,
+      "runnable_tasks": 4,
+      "sample_wall_ns": 546743,
+      "scope": "KERNEL_PROC_METADATA_NOT_ISOLATED",
+      "total_tasks": 388
+    }
+  ],
+  "observer_error_types": [],
+  "overhead": "NOT_ISOLATED",
+  "row_cap": 12,
+  "row_drops": 0,
+  "rows": [
+    {
+      "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+      "deadline_ns": 394492909731053,
+      "fault": "NONE",
+      "kind": "original_response_plan",
+      "operation_mono_ns": 394483479451811,
+      "rtt_ns": 10222998,
+      "scheduled_deadline_gap_ns": 9420056244
+    },
+    {
+      "code": null,
+      "has_result": true,
+      "kind": "system_report_before_finish",
+      "purpose": "SETTING_LEVERAGE",
+      "status": "RECORDED",
+      "venue_fixed_classification": "UNRECORDED",
+      "venue_guard_code": null,
+      "venue_not_ready": null,
+      "venue_outcome_class": "ACCEPTED",
+      "venue_refusal_kind": null,
+      "venue_snapshot_status": null
+    },
+    {
+      "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+      "deadline_ns": 394523165517503,
+      "fault": "NONE",
+      "kind": "original_response_plan",
+      "operation_mono_ns": 394505664683508,
+      "rtt_ns": 9882400,
+      "scheduled_deadline_gap_ns": 17490951595
+    },
+    {
+      "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+      "deadline_ns": 394516696606323,
+      "fault": "NONE",
+      "kind": "original_response_plan",
+      "operation_mono_ns": 394514901606385,
+      "rtt_ns": 9882400,
+      "scheduled_deadline_gap_ns": 1785117538
+    },
+    {
+      "code": null,
+      "has_result": true,
+      "kind": "system_report_before_finish",
+      "purpose": "PROTECT_STOP",
+      "status": "RECORDED",
+      "venue_fixed_classification": "write:indeterminate:paper:committed_reply_lost",
+      "venue_guard_code": null,
+      "venue_not_ready": null,
+      "venue_outcome_class": "INDETERMINATE",
+      "venue_refusal_kind": null,
+      "venue_snapshot_status": null
+    },
+    {
+      "exception_type": "InvalidCommit",
+      "frames": [
+        {
+          "file": "test_native_paper_fill_protection.py",
+          "function": "finish_call",
+          "line": 667
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "finish_dispatch",
+          "line": 1164
+        },
+        {
+          "file": "paper_protection_source.py",
+          "function": "_stage_current",
+          "line": 261
+        }
+      ],
+      "kind": "original_failed_call",
+      "phase": "source.finish_dispatch"
+    }
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+}

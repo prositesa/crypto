@@ -1,0 +1,49 @@
+{
+  "state": "EXPLICIT_RETURN_FROZEN",
+  "writer": "Codex /root/p6_native_courier session01a20b61 win-naji",
+  "returned_paths": [
+    "scripts/linux_default_ca_control.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "returned_head": "d5789336f4f46169ba69109144e782b7158edd88",
+  "returned_tree": "f0521b87424d5a848b8d64dae87cf67d85cfb8ff",
+  "tested_code_head": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+  "tested_tree": "10f99efdebf278217292199ce3a94cd2880ebf62",
+  "source_files": {
+    "scripts/linux_default_ca_control.py": "cbf91fdfbc2aa29f5073a98d12c1bc544c01a930cd095928865468dc1deba8e1",
+    "tests/unit/service/test_default_ca_native_controls.py": "4b3a1ff3023a421ab820a06f3893ed891fa8b9dd436d1f05d4ceea1b38a61336"
+  },
+  "source_outside2_and_docs_held": true,
+  "code_to_return_only3docs": true,
+  "static": "AST/Ruff/format/normal strict Mypy2 GREEN",
+  "full_original_pregate_exit": 0,
+  "required_B": [
+    "tests/architecture",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "known_HYG_B": "HOLD_NOT_RUN",
+  "required_A": [],
+  "diagnostic": {
+    "label": "DIAG-P6-HOST-WAITSTATUS-5134-X86-20261126",
+    "outcomes": {
+      "passed": 1
+    },
+    "seconds": 0.32,
+    "archive_sha256": "a1adc872e788654da84a15b02b3c070e2c9c77f3a270bd5517cbeadd43b7652c",
+    "archive_members": 8,
+    "owned_frozen_removed": true
+  },
+  "host_replay": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\HOST-REPLAY.json",
+    "sha256": "88e93eb9b7bd68e8dce46fc074495d6290619383eabea5aa572f89124376000c",
+    "valid_report": true,
+    "findings": [],
+    "original_native_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "original_wrapper_exit": 1,
+    "new_native_runs": 0
+  },
+  "claim_sync_exit": 1,
+  "claim_sync": "LOCK_HELD",
+  "build_348_174_membership_changed": false,
+  "review": "SAME integrated association pending nonblocking"
+}

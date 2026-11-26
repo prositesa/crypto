@@ -1,0 +1,72 @@
+{
+  "created_utc": "2026-11-26T02:48:38.272212+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "SOURCE_DELTA_READ_COMPLETE_WITH_RUNTIME_RETURN_ASSOCIATION_PENDING",
+  "actual_head": "5134bbbd2014c3764a89c0f44112a67e4fb4f447",
+  "actual_tree": "10f99efdebf278217292199ce3a94cd2880ebf62",
+  "base": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "scope": "Existing host cancellation wait-status decoder and one new ordinary Linux owned-child/macro regression; no inherited source-body replay or per-slice execution gate.",
+  "files": {
+    "scripts/linux_default_ca_control.py": {
+      "before": "957e0de5b46dc1f034e8af7e58db0b00cec55c14ff42fc77acd1176b88029d2a",
+      "after": "cbf91fdfbc2aa29f5073a98d12c1bc544c01a930cd095928865468dc1deba8e1"
+    },
+    "tests/unit/service/test_default_ca_native_controls.py": {
+      "before": "a59aa65178ba88ba84d7652c849349e71572bd852b9e989d00678aa10c1d8837",
+      "after": "4b3a1ff3023a421ab820a06f3893ed891fa8b9dd436d1f05d4ceea1b38a61336"
+    }
+  },
+  "all_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/lessons.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_default_ca_control.py",
+    "tests/unit/service/test_default_ca_native_controls.py"
+  ],
+  "source_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\SOURCE-CONTEXT.json",
+    "sha256": "831c5a8183ab4cce128d49d1e2b7751d85d6677a769caaec4566eb9313bc5c6e"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-host-linux-waitstatus-01a20b61\\v1\\STATIC.json",
+    "sha256": "8277515c339d8d730041bf43d537a229ff8f1ad0fdc1b98d16c3573809357823",
+    "producer_report": {
+      "AST": 2,
+      "Ruff": "GREEN",
+      "format": "GREEN",
+      "normal_strict_Mypy": "GREEN2",
+      "initial_style_findings": "9, corrected before commit; no source runtime",
+      "windows_product_tests": 0
+    },
+    "reviewer_product_tests_run": 0
+  },
+  "independent_source_checks": {
+    "whole_host_module_inverse_ast_exact": true,
+    "exact_inverse_scope": "Remove new _linux_reaped_sigkill + three Linux constants; restore signal import, original WIFSIGNALED/WTERMSIG pair and STOP/CONT signal attributes. Whole module AST then equals actual942c.",
+    "only_changed_old_host_definition": "_valid_cancel",
+    "new_host_definition": "_linux_reaped_sigkill",
+    "all_old_test_definitions_ast_held": true,
+    "call_closure": "Only production call is _valid_cancel after type(status) is int; strict _positive uses exact int and >0, excluding bool in STOP/CONT metadata. Closed dictionaries, budgets, chronological comparisons and original producer remain held.",
+    "decoding": "Within signed32 C-int domain, terminal SIGKILL is exactly low7 == Linux9; stopped/continued and normal exit do not match. High bits/core flag are not newly restricted. Values outside signed32 preserve OverflowError rather than silently mask.",
+    "signal_domain": "Receipt is Linux x86/aarch64; explicit SIGKILL9/SIGSTOP19/SIGCONT18 instead of development-host signal availability.",
+    "test_contract": "One actual run_owned owned session, original functional wait, real fork STOP/CONT/KILL/TERM/exit receipts; Linux os macro oracle for low7/high/core-bit matrix and C-int boundaries. Existing test bodies retained."
+  },
+  "findings": [],
+  "pending_evidence": {
+    "new_linux_control": "PENDING at this source read",
+    "saved942_host_replay": "PENDING at this source read; no native replay",
+    "explicit_return": "PENDING at this source read"
+  },
+  "retained_native_evidence": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-critical-executor-01a20b61/v1/integrated-native942c-evidence-association.json",
+    "sha256": "9134fac474ce7a584cc763d015976ff8e1a38694758bb4efe3d4056363c0604b",
+    "original942_wrapper_exit": 1,
+    "native_component_root_exit": 0,
+    "unchanged": true
+  },
+  "limits": [
+    "No whole-phase, qualifying, PAPER, default-boot, installed-image or release acceptance inferred.",
+    "This source read does not rewrite original native942c receipt/exit1 or authorize target work.",
+    "No product source, tests, network, target, signals, cleanup or generated program executed by reviewer."
+  ]
+}

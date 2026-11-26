@@ -310,18 +310,28 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
     roots: list[financial.PaperFinancialCut | financial.PaperFinancialPolicy] = []
     canonical: list[BaseModel] = []
     json_reads: list[tuple[object, bool]] = []
+    pool_pairs: list[tuple[object, object]] = []
 
     class ObservedAdapter:
-        def __init__(self, annotation: object) -> None:
+        def __init__(self, annotation: object, original: TypeAdapter[object] | None = None) -> None:
             self.annotation = annotation
-            self.original: TypeAdapter[object] = TypeAdapter(annotation)
+            self.original: TypeAdapter[object] = (
+                TypeAdapter(annotation) if original is None else original
+            )
 
         def validate_json(self, data: bytes, *, strict: bool) -> object:
             json_reads.append((self.annotation, strict))
             return self.original.validate_json(data, strict=strict)
 
         def validate_python(self, value: object, *, strict: bool) -> object:
-            return self.original.validate_python(value, strict=strict)
+            validated = self.original.validate_python(value, strict=strict)
+            if isinstance(value, tuple) and isinstance(validated, tuple):
+                pool_pairs.extend(
+                    (original, checked)
+                    for original, checked in zip(value, validated, strict=False)
+                    if type(original) is financial.PaperPoolLedger
+                )
+            return validated
 
         def dump_python(
             self, value: object, *, mode: Literal["json"], warnings: Literal["error"]
@@ -331,6 +341,10 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
     full_transition = paper_ports._encode_transition_full
     full_financial = financial._encode_financial_full
     original_canonical = paper_ports._canonical_model
+    original_schema_adapter = financial._codec_schema_adapter
+
+    def observed_schema_adapter(annotation: object) -> ObservedAdapter:
+        return ObservedAdapter(annotation, original_schema_adapter(annotation))
 
     def counted_canonical(value: BaseModel) -> bytes:
         canonical.append(value)
@@ -347,6 +361,7 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
         return full_financial(value)
 
     monkeypatch.setattr(financial, "TypeAdapter", ObservedAdapter)
+    monkeypatch.setattr(financial, "_codec_schema_adapter", observed_schema_adapter)
     monkeypatch.setattr(paper_ports, "_canonical_model", counted_canonical)
     monkeypatch.setattr(paper_ports, "_encode_transition_full", counted_transition)
     monkeypatch.setattr(financial, "_encode_financial_full", counted_financial)
@@ -362,6 +377,11 @@ def test_derive_encodes_its_own_transition_and_policy_once_per_job(
         )
         raw = financial.encode_financial(cut)
         assert financial.encode_financial(cut) == raw
+    # The actual cached adapter still validates; its discarded result reuses only
+    # the exact already-constructed immutable ledger, not a fresh Cut constructor.
+    pool_reuses = tuple(original is checked for original, checked in pool_pairs)
+    assert pool_reuses, "the original derive must reach a real pools-tuple validation"
+    assert all(pool_reuses), pool_reuses
     assert transitions == [transition]
     assert canonical == [transition]
     policies = [value for value in roots if type(value) is financial.PaperFinancialPolicy]

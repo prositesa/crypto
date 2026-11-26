@@ -271,6 +271,9 @@ class PaperFinancialSource(Protocol):
 
 
 class PaperPoolLedger(_Frozen):
+    # Reuse exact frozen ledger DATA; subclasses keep their original revalidation.
+    model_config = ConfigDict(revalidate_instances="subclass-instances")
+
     venue: VenueId
     pool_id: Text
     segment: ContractVenue

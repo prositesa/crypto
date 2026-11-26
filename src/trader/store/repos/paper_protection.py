@@ -152,8 +152,18 @@ def read_check(
     clock = paper.owner.clock
 
     def check() -> None:
-        if paper.owner.clock is not clock or clock.monotonic_ns() >= deadline_ns:
-            raise RepositoryConflictError("PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED")
+        if paper.owner.clock is not clock:
+            error = RepositoryConflictError("PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED")
+            error.add_note("PAPER_PROTECTION_READ_BUDGET CLOCK_CHANGED")
+            raise error
+        now_ns = clock.monotonic_ns()
+        if now_ns >= deadline_ns:
+            error = RepositoryConflictError("PAPER_PROTECTION_PHYSICAL_READ_DEADLINE_EXPIRED")
+            error.add_note(
+                f"PAPER_PROTECTION_READ_BUDGET now_ns={now_ns} "
+                f"deadline_ns={deadline_ns} late_ns={now_ns - deadline_ns}"
+            )
+            raise error
 
     return check
 

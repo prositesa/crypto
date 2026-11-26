@@ -41,7 +41,7 @@ __all__ = ["crossing_peer", "initial_inputs"]
 
 
 def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
-    """Same finite failure projection as the existing observer; no error values or messages."""
+    """Existing finite failure projection, with only fixed physical-budget notes."""
     current = error.__traceback__
     try:
         frames: list[dict[str, object]] = []
@@ -63,6 +63,11 @@ def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
                 "phase": "guard.run",
                 "exception_type": type(error).__name__,
                 "frames": frames,
+                "physical_read_notes": [
+                    note[:192]
+                    for note in getattr(error, "__notes__", ())[:2]
+                    if note.startswith("PAPER_PROTECTION_READ_BUDGET ")
+                ],
             }
         )
     except BaseException:  # noqa: BLE001 -- Observer failure cannot replace the original Guard exception.

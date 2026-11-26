@@ -1,0 +1,120 @@
+{
+  "review": "Same integrated independent Phase5 financial/protection source review; exact two-file own Cover codec delta only",
+  "created_at_utc": "2026-11-26T17:40:22.846766+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_head": null,
+  "adopted_source_review_complete": false,
+  "base_claim_docs": "d4bb611a073d5d023e361eb6d439cdbc43985dc5",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-cover-encode-once-r1-candidate-source-review.json",
+  "canonical_report_copy": "Not written: Root requested Root CACHE JSON and hash for this task",
+  "reviewed_files": [
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "before_sha256": "8f37d48363fb3d5928070d74d320c09e572987a2c96a35f75aeb0ee9ec1f30b2",
+      "after_sha256": "c8af0400031b5b2d9e83f5b4a85b27cf677dbc1f2290132b8cab551f63c532d5"
+    },
+    {
+      "path": "tests/unit/execution/test_protection.py",
+      "before_sha256": "55813fdefdd5c3771c2512f499001af9efc0866d0c9112643e2afc3341ec1f81",
+      "after_sha256": "5f6d6a55a5181fe2c7a8eeb73c6b429bfbe568776136e44028c543e634984f83"
+    }
+  ],
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\manifest.json",
+    "sha256": "0ad3e9dd7143b973acb59d12b824dc7f80baabe196cdd2dabc832e588a949325",
+    "bytes": 2037
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\candidate.patch",
+    "sha256": "0b0e1b0f7a402729e1c792597086333de9a9d60bbfdd619c976c4b8ef06c87b3",
+    "bytes": 3406
+  },
+  "scope_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\scope-proof.json",
+    "sha256": "38c4436e036b013efe76b4979ad73789257cf29b0f2647d2f92a6a09c74637ed",
+    "bytes": 2951
+  },
+  "static_status": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\static-status.json",
+    "sha256": "a377456012870fd27bbfc0f6a6f52829dac3630dde8904cea413fe111f9c6a25",
+    "bytes": 213
+  },
+  "lesson": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\LESSON.txt",
+    "sha256": "3fde081316381fa559d14bf40b5a391e0656196f277808084a4e220bc060ea78",
+    "bytes": 763
+  },
+  "inherited_immutable_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-verified-checkpoint-coalescing-r1-candidate-source-review.json",
+    "sha256": "4f31efb298626d71b64617b3c7247b4344abbd800bf01f9782b713fc1aa3ac8f",
+    "bytes": 9875
+  },
+  "reviewed_dependency_bytes": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\store\\repos\\paper_protection.py",
+      "sha256": "77a35290ef2c59834ee8f96dad7d23cc9cfd790e5be08d2bf88bd7750d67791c",
+      "bytes": 85326
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\paper_protection_source.py",
+      "sha256": "6dd2d98e6172297e798dd3170148e1a4964ee2c1fc4ab00996e49128aa0cf0ac",
+      "bytes": 67527
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\execution\\protection.py",
+      "sha256": "3c6df3077ab0902c17cc3e64c4adc02465507db810108fbd24bf9bb91f455dc8",
+      "bytes": 81115
+    }
+  ],
+  "independent_scope": {
+    "only_changed_product_definition": "cover_bytes",
+    "whole_records_module_AST_original_after_only_cover_bytes_reverted": true,
+    "raw_expression_unchanged": "canonical_bytes(loads_strict(_COVER.dump_json(cover)))",
+    "removed_only": "Own just-encoded raw strict parse into discarded copy plus redump equality and its own-output error; docstring corrected.",
+    "all_other_product_definition_AST_exact": true,
+    "only_changed_test": "test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "all_original_test_assertions_held": 224,
+    "added_causal_assertions": 2,
+    "original_four_state_sequence_and_prewrite_singlewrite_oracles_held": true,
+    "all_other_test_definitions_and_await_ASTs_held": true,
+    "new_test_nodes": 0
+  },
+  "complete_assessment": {
+    "mutable_Cover_is_freshly_serialized": "Cover is an internal mutable desk state with current trade/binding/fills, algo/retired/close data, dictionaries, lists and depth. The candidate does not treat it as immutable or cache it. Every cover_bytes call still checks the original Cover kind, dumps all fields from its current value using the same adapter and returns freshly canonicalized immutable raw bytes. The removed parsed copy never escaped or replaced the owned mutable Cover.",
+    "true_Store_boundary": "Actual publish_checkpoint obtains the original Source capture/deadline, runs original sync and check_checkpoint, then _checkpoint_image before entering SQL transaction. _checkpoint_image still uses the actual Cover schema to strictly parse the complete raw image, requires canonical input and exact complete canonical redump, checks its read budget, and derives checkpoint completion fields. This is the real input boundary and is unchanged.",
+    "real_money_and_provenance": "check_checkpoint still joins the actual current journal/publication, original plan/primary observed event and Saved/current fill window. It checks payload schema/digest/canonical bytes, trade/initial binding, boot/source publication, entry clients, original first fill/deadline interval, complete fills/quantity and approved stop. Original closure/consumption, physical SQL/audit/hash, whole debt and durable FULL/recovery checks remain.",
+    "current_image_and_concurrency": "Source require_protection_checkpoint still requires the active original stage/actual delivery, owned actual Writer, same financial root and machine snapshot, fresh cover_bytes(stage.cover) equality with the captured image and exact payload bytes. It is called before and again inside the unchanged transaction, with the unchanged fingerprint guard. Thus removing a local discarded parse does not skip actual current-image comparison, ownership or the transactional FULL boundary.",
+    "incoming_recovery": "decode_cover still first validates incoming bytes with _COVER.validate_json(strict=True), requires exact canonical re-encoding and compares initial_binding, actual origin fills, trade/entry ids, first fill and original protection horizon, filled quantity/ids and stop. Incoming bytes do not gain a constructor or canonicality bypass.",
+    "other_native_paths": "SYSTEM origin generation still freshly serializes stage.cover as ordinary DATA while retaining actual current stage/Task/lease/root/machine/deadline and original durable request/wire checks. Original execution models, fresh Cover state transitions and field assignments, deadlines5s/6s, guard/risk/money/freshness and terminal depth0 FULL are unchanged. No mutable Cover sharing, model instance policy change, authority memo, global cache or new clock/SQL/task exists.",
+    "user_baseline": "The removed local parse/redump is a check of software-owned just-produced DATA whose result was discarded. Its removal does not waive genuine external schema validation, financial protection, FULL acceptance or a phase obligation. No canceled donor/in-process counterfeit fence is required."
+  },
+  "causal_test_assessment": {
+    "genuine_workload": "The same original recorder observes the genuine Sim/ExecEngine cover before initial/prewrite/verified/terminal checkpoints. Its old224 assertions remain, including four exact state/depth observations and one actual stop write. It now calls the actual production cover_bytes on each observed mutable Cover and compares returned bytes with the same original canonical serializer expression.",
+    "original_adapter_custody": "The only spy is the actual existing _COVER adapter instance validate_json method. It increments an integer and forwards the original data/kwargs/result/error to its captured bound method. No fake parser, constructor, Root, Store, authority or result is installed. The zero-own-parse assertion observes only this DATA recorder path, not all native/Store JSON validations.",
+    "limits": "Canonical-image equality confirms preserved output expression on the real observed values; the new count is a causal work-mechanism check, not a new independent financial/FULL oracle. Actual Store and recovery strict validation are established by unchanged boundary source and existing controls, not by this recorder.",
+    "mutation": {
+      "patch": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\nevermerge-old-roundtrip.patch",
+        "sha256": "b878c46596f4735ccccab6e8064fc65e8c1e615e462c8ca622b739f34503dcff",
+        "bytes": 762
+      },
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\cover-encode-once-r1\\nevermerge-mutant.json",
+        "sha256": "006e2a9de36ae261a734ebf8cd9ea9e0099c0f4a04148e7dfd1d4eb5e9c7bc32",
+        "bytes": 858
+      },
+      "contract": "Restores entire original records module8f37d483 while holding candidate test. The same recorder must detect old own-output validate_json calls.",
+      "runtime": "UNRUN by reviewer; Root-owned x86 evidence required"
+    }
+  },
+  "evidence_limits": [
+    "Author AST/roundtrip proof is source-bound. Ruff is NOT_RUN_ROOT_HOST_ONCE and strict Mypy is NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED. No source-static or runtime success is inferred.",
+    "Latest actual native178 still failed at terminal depth0 read, late43.56403ms, archive00544295. An earlier single old cover call5.282557ms is not current terminal aggregate cost or a measured saving and cannot establish cure.",
+    "Unchanged genuine native fill acceptance source46950483 remains acceptance, with actual load and original horizons; DATA recorder control has no native authority or performance/phase credit.",
+    "Reviewer used frozen CACHE/dependency reads, hashes and stdlib AST comparisons only: no Git, tracked edits, tests, product imports, PG/static reruns, SSH/native, sync, target or new agent. Only this new Root CACHE report was written.",
+    "Exact adopted source association remains pending. Prior reports stay immutable. No whole gate, mutation pass, native deadline acceptance, all18 phase closure or final merge/release/deploy is certified."
+  ],
+  "disposition": "No concrete lost real-input, monetary, current-image, mutable-Cover, FULL/recovery or lifecycle protection found in the exact two-file candidate. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY."
+}

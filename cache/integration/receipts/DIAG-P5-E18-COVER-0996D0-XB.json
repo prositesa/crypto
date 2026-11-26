@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-COVER-0996D0-XB",
+ "label": "DIAG-P5-E18-COVER-0996D0-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-E18-COVER-0996D0-XB",
+  "--",
+  "tests/unit/service/test_tool_sock.py",
+  "tests/unit/service/test_paper_brain_authority.py",
+  "tests/unit/service/test_tool_simulation.py",
+  "tests/integration/service/test_tool_intake.py",
+  "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T17:59:42Z",
+  "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "tree": "d1487bd3710cb106aac9ac8ac48346ef74da2940",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2743,
+  "tracked_index_sha256": "69cb74320477b1c50c22cf965355fb83e1952f218c98f7b542d64fabaef078d0"
+ },
+ "after": {
+  "utc": "2026-11-26T18:01:54Z",
+  "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "tree": "d1487bd3710cb106aac9ac8ac48346ef74da2940",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2743,
+  "tracked_index_sha256": "69cb74320477b1c50c22cf965355fb83e1952f218c98f7b542d64fabaef078d0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-E18-COVER-0996D0-XB: pytest-B: 7 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 305912
+}

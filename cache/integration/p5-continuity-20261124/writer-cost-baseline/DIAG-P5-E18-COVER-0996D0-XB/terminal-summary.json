@@ -1,0 +1,111 @@
+{
+  "label": "DIAG-P5-E18-COVER-0996D0-XB",
+  "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]",
+    "failed: tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[True]",
+    "failed: tests/unit/service/test_tool_simulation.py::test_real_publication_during_plan_await_is_rechecked_before_sim_tx1[clock_only]",
+    "failed: tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+    "failed: tests/unit/service/test_tool_simulation.py::test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadline",
+    "failed: tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent"
+  ],
+  "started_utc": "2026-11-26T17:59:46.372352+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 314988,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 87.9,
+      "tail": "{\"files\": 2744, \"directories\": 206, \"skipped\": 0}",
+      "files": 2744,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 37.4,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 6,
+          "passed": 29
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]",
+            "kind": "failed",
+            "fingerprint": "19e1ffc0a2afb70d311eb99a32a6f5536f1edc99fd5edf1e0faae05febe8e7ac",
+            "lines": [
+              "E   AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status",
+              "E    +    where ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = ToolSubmission(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'R",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[True]",
+            "kind": "failed",
+            "fingerprint": "19e1ffc0a2afb70d311eb99a32a6f5536f1edc99fd5edf1e0faae05febe8e7ac",
+            "lines": [
+              "E   AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status",
+              "E    +    where ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = ToolSubmission(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'R",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_real_publication_during_plan_await_is_rechecked_before_sim_tx1[clock_only]",
+            "kind": "failed",
+            "fingerprint": "19e1ffc0a2afb70d311eb99a32a6f5536f1edc99fd5edf1e0faae05febe8e7ac",
+            "lines": [
+              "E   AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+              "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status",
+              "E    +    where ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = ToolSubmission(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'R",
+              "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+            "kind": "failed",
+            "fingerprint": "ecec56c9f2aa17536262f3aab45b26c8791713a65efabbc934406e5292781b15",
+            "lines": [
+              "E   AssertionError: assert None is <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>",
+              "E    +  where None = ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).order_state",
+              "E    +    where ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = ToolSubmission(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'R",
+              "E    +  and   <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = OrderState.PARTIALLY_FILLED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadline",
+            "kind": "failed",
+            "fingerprint": "6ecdce0974f2d850f2512eb20e29d97237ce211cfae600d63994f6ea3266c3ff",
+            "lines": [
+              "E   Failed: DID NOT RAISE SimulationProtectionHeldError"
+            ]
+          },
+          {
+            "id": "tests/integration/service/test_tool_intake.py::test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent",
+            "kind": "failed",
+            "fingerprint": "712b100f734032a7dc314a6745e50bf7110ebf828afb98f7764c28fcd2d62539",
+            "lines": [
+              "E   AssertionError: assert False",
+              "E    +  where False = isinstance(Abstain(reason=<BrainReason.STALE_RESPONSE: 'PROV.STALE_RESPONSE'>, message='answer time is outside this call'), Parsed)"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

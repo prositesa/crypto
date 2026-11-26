@@ -1,0 +1,52 @@
+{
+  "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "label": "DIAG-P5-COVER-0996D0-NB",
+  "target": "test3",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "3edb243ede4d077f2ed429864356b8596a3ff483",
+  "expected_source_changes": [
+    "src/trader/agent/brain/prompts.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/config/bootstrap.py",
+    "src/trader/config/keys.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/paper_brain_authority.py",
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "src/trader/sys/service/paper_protection_records.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/tool_intake.py",
+    "src/trader/sys/service/tool_simulation.py",
+    "src/trader_domain/brain_ensemble.py",
+    "src/trader_domain/brain_invocation.py",
+    "src/trader_domain/brain_outputs.py",
+    "src/trader_domain/brain_records.py",
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/risk_intent.py",
+    "src/trader_domain/tool_wire.py"
+  ],
+  "expected_test_changes": [
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/unit/brain/test_outputs.py",
+    "tests/unit/brain/test_record_v2.py",
+    "tests/unit/execution/test_protection.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/service/test_tool_sock.py"
+  ],
+  "expected_other_tracked_changes": [
+    "deploy/router/supervisor_image.py"
+  ],
+  "test_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\E18-pg-type-fixes\\0996-source-review-association.json",
+  "review_sha256": "cc7fcb35eaf1af2f80858abe2bd4ca18150a1a993d804b34db48d68a837c4048",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-COVER-0996D0\\result.json",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "reason": "Exact unchanged original native protection failure after reached Cover self-roundtrip cancellation; original subject passed inside completed x8635-case diagnostic. Native ARM5s remains unproved; measure actual router load. E18 six unrelated failures remain explicitly open. No phase qualification, old default-recovery replay or deadline extension."
+}

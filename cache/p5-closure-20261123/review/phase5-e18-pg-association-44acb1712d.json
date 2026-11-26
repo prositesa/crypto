@@ -1,0 +1,42 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "E18 PG ab1 six-file repair, manifest 44acb1712d79700d0cfee30fb8dc045f0383e5e8eab2e3bc99d8cf3ab28a5c6b",
+  "base": "ab1f8b7ecaf82db42f4ce16fec5c6f3cace6d171",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-original-source-20261126/pg-ab1-type-fixes/DELIVERY-final.json",
+  "prior_source_closure": "phase5-e18-source-review-5b1d9e96a7.json / 4ac213fab1599aa0799548191405277f01097b0c659558b9a06ae1086647bc31",
+  "prior_style_closure": "phase5-e18-style-association-d0d5895a15.json / 380921a462c07e91608b98c2e8f741d5754ae3b00af9b001da0b3cdfda0a8c30",
+  "integrity": {
+    "delivery_sha256": "688fd6da9190c926910964c62cd741a89902c07b6f81322ee2d33fb2df67f177",
+    "manifest_sha256": "44acb1712d79700d0cfee30fb8dc045f0383e5e8eab2e3bc99d8cf3ab28a5c6b",
+    "patch_sha256": "42b74d720e6c5135cce415ea48307a04ac6370fe5233938c2350598985b88f73",
+    "inverse_sha256": "70c22688075a2430aa9e7d091dbdd22c6a522246cac9170e926d275721bab659",
+    "outside_six_equivalence_sha256": "c8b91734cad570aefc3adbfc485678a0e64e8490b5429aa05b3fbeed5b932db5",
+    "source_contract_correction_sha256": "9f6875dba3daafa0ddd7e7436bcaed29eeaf180fee48101dce5f4f7041569268",
+    "all_six_after_hashes_verified": true,
+    "mismatches": 0
+  },
+  "source_sha256": {
+    "src/trader_domain/brain_records.py": "2023eb7b84a7261ddf4c06a871e74732160889258c8cc39bf8dacb1ee6a45f62",
+    "src/trader/sys/service/paper_execution.py": "cf3660d2452a2373b2cbefc3b2a0a8fc64d874de32e6bcae87742452c1dece65",
+    "tests/unit/service/test_tool_sock.py": "fcf48123f7086e22eb34667b60bbad66180feaf5ef65de276dd9a7ad3912fc0b",
+    "tests/unit/service/test_tool_simulation.py": "bcee1103d82b6c093a510bab49b096d06fbddb0621e73ed44f4787b5928a8705",
+    "tests/integration/service/test_tool_intake.py": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+    "tests/hardening/h3/test_write_paths.py": "b9173717342b4b9b27bf44f2a6719019d80b3650bb7954043b8c9dcff4d05b35"
+  },
+  "scope": "Only the six actual PG-repair diffs and their affected constructor/reader contracts. Previous E18 IR01-IR06 and style source closures reused.",
+  "assessment": [
+    "DecisionRecordV2 now inherits the existing version-neutral JournalRecord. Shared strict config, kind/time/body fields and exact kind/version reader registration remain; V2's Literal2 and decision validators remain. Legacy BrainRecord Literal1 is unchanged. Actual BrainJournal accepts JournalRecord with exact RECORD_PAIRS, so this matches the real reader contract.",
+    "The original intent-origin predicate is preserved logically and structurally through not _entry_origin_allowed(intent.origin), with the identical MANUAL/AI membership tuple. Earlier rejected deletion is documented as never executed; no cast, ignore or new origin is added.",
+    "GuardFacts is an actual frozen dataclass with registered_authorities, so dataclasses.replace is the correct fixture update. The explicit GuardFacts assertion preserves the real supplied object contract.",
+    "The negative text-intent fixture now edits a raw decoded envelope, allowing the intended invalid string-valued intent to reach the actual Tool codec rather than colliding with frame()'s argument name.",
+    "Post-await owner/cover rereads retain the same physical object and all original state/identity/deadline assertions. The real loopback_rig constructor at tests/unit/binance_read/rig.py:173-175 creates SystemClock; the added assertion narrows that same clock, without replacing it.",
+    "The three new LIVE oracles now pin the independent wire literal NTC.LIVE_NOT_AUTHORIZED and retain REFUSED plus no-dispatch checks. No broader schema, authority, policy or boundary change found."
+  ],
+  "limits": [
+    "Source-only association; no product imports, tests, PG, SSH, Git, sync or source edits by this reviewer.",
+    "Prior actual ab1 PG failure/archive is preserved evidence, not upgraded. Author Ruff/format facts are not reviewer runtime credit. Root's coherent Mypy/fullPG and Linux/native acceptance remain separate."
+  ]
+}

@@ -1,0 +1,41 @@
+ERROR: Exception:
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\cli\base_command.py", line 109, in _run_wrapper
+    status = _inner_run()
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\cli\base_command.py", line 102, in _inner_run
+    return self.run(options, args)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\cli\req_command.py", line 101, in wrapper
+    return func(self, options, args)
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\commands\download.py", line 101, in run
+    build_tracker = self.enter_context(get_build_tracker())
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\cli\command_context.py", line 28, in enter_context
+    return self._main_context.enter_context(context_provider)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\contextlib.py", line 530, in enter_context
+    result = _enter(cm)
+  File "C:\Python314\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\operations\build\build_tracker.py", line 47, in get_build_tracker
+    root = ctx.enter_context(TempDirectory(kind="build-tracker")).path
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\utils\temp_dir.py", line 135, in __init__
+    path = self._create(kind)
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pip\_internal\utils\temp_dir.py", line 175, in _create
+    path = os.path.realpath(tempfile.mkdtemp(prefix=f"pip-{kind}-"))
+                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 370, in mkdtemp
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\tempfile.py", line 127, in _sanitize_params
+    dir = gettempdir()
+  File "C:\Python314\Lib\tempfile.py", line 312, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ~~~~~~~~~~~^^
+  File "C:\Python314\Lib\tempfile.py", line 305, in _gettempdir
+    tempdir = _get_default_tempdir()
+  File "C:\Python314\Lib\tempfile.py", line 222, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+                            "No usable temporary directory found in %s" %
+                            dirlist)
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\NSDAA\\AppData\\Local\\Temp', 'C:\\Users\\NSDAA\\AppData\\Local\\Temp', 'C:\\Users\\NSDAA\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO']

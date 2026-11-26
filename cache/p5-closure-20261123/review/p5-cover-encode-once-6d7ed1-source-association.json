@@ -1,0 +1,49 @@
+{
+  "review": "Same integrated Phase5 financial/protection review; small immutable adopted-source mechanical association only",
+  "created_at_utc": "2026-11-26T17:47:36.156014+00:00",
+  "head": "6d7ed1652c4b4bf168753f4db7634da5580ee691",
+  "base": "954903517ed59ea7cce621ef5642bff59e8a597b",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "actual_delta_source_review_complete": true,
+  "candidate_assessment_inherited": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-cover-encode-once-r1-candidate-source-review.json",
+    "sha256": "ffb3eb4a29ae170fef79e0c6a248a0af360987c2a9f6046c45f7c75f954dc452",
+    "bytes": 10917
+  },
+  "Root_adopted_source_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\cover-encode-once-r1\\adopted-source-association.json",
+    "sha256": "3031d23840126018e8df8d23fec779835a313c0878d648b14b81433f561fc4d7",
+    "bytes": 815
+  },
+  "reviewed_files": [
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "frozen_sha256": "c8af0400031b5b2d9e83f5b4a85b27cf677dbc1f2290132b8cab551f63c532d5",
+      "adopted_sha256": "e8dcae61f1031c2356c3a664f11ff27bb7e95705420e59174231d0013e907094"
+    },
+    {
+      "path": "tests/unit/execution/test_protection.py",
+      "frozen_sha256": "5f6d6a55a5181fe2c7a8eeb73c6b429bfbe568776136e44028c543e634984f83",
+      "adopted_sha256": "67c81dbe8e02735640d9bf78c816ceefb80c0bcbbf1ac4f5a06e6668329b6bfc"
+    }
+  ],
+  "independent_checks": {
+    "actual_worktree_bytes_match_exact_Root_adopted_receipt_hashes": true,
+    "Git_not_invoked_per_Root_instruction": true,
+    "records_whole_AST_exact_to_frozen_after_RET504_transform": true,
+    "test_whole_AST_exact_to_frozen_after_PT018_transform": true,
+    "all_other_source_and_test_AST_held": true
+  },
+  "mechanical_delta_assessment": [
+    "RET504 replaces assignment of raw plus return raw with one return of the identical canonical_bytes(loads_strict(_COVER.dump_json(cover))) expression. It still evaluates once and returns the same raw value or error.",
+    "PT018 splits only the added conjunction into ordered assertions for len(canonical_images)==len(states) and all(canonical_images), preserving both predicates and canonical_images diagnostic. A first predicate failure stops before the second as before; on success the same second predicate executes.",
+    "Original224 assertions, four checkpoint states, prewrite/single actual write, canonical-byte controls and zero own-JSON-parse count remain; no product semantic change or new runtime acceptance is introduced."
+  ],
+  "Root_reported_static_evidence": "First host Ruff RET504/PT018 refusal preserved; final host Ruff GREEN2. This association did not run Ruff, Mypy, PG or runtime and infers no unreported result.",
+  "limits": [
+    "Only the two exact mechanical deltas and byte association were reviewed. Full candidate assessment ffb3 remains inherited and immutable.",
+    "Reviewer performed reads, SHA and stdlib AST comparison and wrote only this new Root CACHE JSON. No source/test edits, Git, tests, PG, SSH/native, sync or new helper.",
+    "No performance gain, native protection cure, 5s/6s acceptance, final gate/mutation, all18 exit closure or merge/release/deploy is certified. Disjoint E18 corrections are outside this two-file association."
+  ]
+}

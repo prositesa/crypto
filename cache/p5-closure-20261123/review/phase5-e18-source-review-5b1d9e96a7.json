@@ -1,0 +1,68 @@
+{
+  "schema": "PHASE5_INTEGRATED_SOURCE_REVIEW_V1",
+  "head": "17822381fb92c86bb10d2ea0453a951322882905 plus immutable E18 v3 patch and v4 two-file delta",
+  "base": "E18 v3 manifest 755c0cf72a36b65a39bd6f499af4f59b012c4b99bf75c003842b3cfdadc4d35c",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-original-source-20261126/v4/DELIVERY.json",
+  "prior_review": ".cache/p5-closure-20261123/review/phase5-e18-source-review-755c0cf72a.json",
+  "prior_review_sha256": "179a2f704c88edc3c8eca358e85f3af3169bb9d17184aefedaec24368da05b76",
+  "integrity": {
+    "manifest_sha256": "5b1d9e96a7e9d274c0501186ba2c475afa1b5272a4d9f04303b17e2414b14f66",
+    "delta_patch_sha256": "dddfd68d47970714e88aaf75a09467f0a2ee7b4f8bf1294cdaa34b1939a73ef5",
+    "inverse_patch_sha256": "0ea1c3e481f7e43ff09775a6713d915ee5537d9c4224a58ef64c415d98568074",
+    "both_candidate_hashes_verified": true,
+    "source_and_test_only_delta": true
+  },
+  "scope": [
+    "Same integrated E18 review; only ConfiguredSimulationJob._protect_fills delta and its one new causal regression test rereviewed.",
+    "V2 unaffected source and v3 closed dispositions carried forward; no all-30 rereview or additional acceptance obligation.",
+    "Actual public ProtectionDesk.tick/_tick_one, on_fills locking/return semantics, original algo/trade TimerEvidence, verification join, SYSTEM engine ownership and caller outer budget inspected as affected consumers."
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/tool_simulation.py": "09406c778a72444022b3fe78024aad3f58f8e50292822f2a52fa5fad565d5ca6",
+    "tests/unit/service/test_tool_simulation.py": "d9fd890a17a5dbcb92d8224b4e35167e31b17e104056acc9cc10acc594808281"
+  },
+  "finding_dispositions": [
+    {
+      "id": "P5-E18-IR-01",
+      "status": "CLOSED_SOURCE_ONLY_REUSED_V3"
+    },
+    {
+      "id": "P5-E18-IR-02",
+      "status": "CLOSED_SOURCE_ONLY",
+      "basis": "The original v3 on_fills quantity repair remains intact; its unresolved-cover progression regression is now source-closed by v4."
+    },
+    {
+      "id": "P5-E18-IR-03",
+      "status": "CLOSED_SOURCE_ONLY_REUSED_V3"
+    },
+    {
+      "id": "P5-E18-IR-04",
+      "status": "CLOSED_SOURCE_ONLY_REUSED_V3"
+    },
+    {
+      "id": "P5-E18-IR-05",
+      "status": "CLOSED_SOURCE_ONLY_REUSED_V3"
+    },
+    {
+      "id": "P5-E18-IR-06",
+      "status": "CLOSED_SOURCE_ONLY",
+      "file": "src/trader/sys/service/tool_simulation.py",
+      "line": 472,
+      "end_line": 482,
+      "basis": "After the genuine on_fills transition releases its cover lock, an unresolved existing cover now progresses the actual public desk tick at most once per drain and rereads that same cover's actual status. tick uses the retained original algo/trade deadlines, verifies unresolved covers before expiry, and follows original timer escalation/owed-close/retry logic rather than creating a new deadline or blind write. The job's retained driver/request task and ownership still cover the work, with no instrument-lock recursion. VERIFIED/FLAT branch outcomes do not initiate another tick; unresolved results remain held.",
+      "causal_test_source": "test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadline uses an actual one-shot REFUSE_503 working_algos read failure after real stop submission, then the same fills and next public job advance. It asserts actual UNKNOWN to VERIFIED recovery, identical cover/fill IDs/quantity/first-fill/deadline and exactly one original stop and entry.",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "findings": [],
+  "remaining_findings": 0,
+  "complete_integrated_delta_pass": true,
+  "limits": [
+    "Source-only closure, not phase acceptance or runtime/qualification credit.",
+    "No product imports, tests, gates, Docker, native/router, SSH, sync, git/source/docs changes or agents by this reviewer.",
+    "Host formatter/Ruff/Mypy and Linux causal/whole/native qualification remain Root-owned and not inferred GREEN.",
+    "Actual native Core1001 tool filesystem/DAC proof remains separately required; abstract peer controls do not substitute for it."
+  ]
+}

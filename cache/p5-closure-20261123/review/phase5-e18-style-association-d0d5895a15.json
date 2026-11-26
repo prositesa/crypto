@@ -1,0 +1,34 @@
+{
+  "schema": "PHASE5_INTEGRATED_REVIEW_DELTA_ASSOCIATION_V1",
+  "head": "Host-styled E18 v4 carrier, manifest d0d5895a15cb2149305dfb5a7bfe266770c2f58d8181747f7a861ef4c6ccb8d9",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "reviewer": "/root/p5_integrated_review",
+  "integration_worktree": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-source-carriers/e18-v3-integration-20261126",
+  "packet": ".cache/p5-e18-original-source-20261126/host-style-v4/DELIVERY.json",
+  "prior_closed_review": ".cache/p5-closure-20261123/review/phase5-e18-source-review-5b1d9e96a7.json",
+  "prior_closed_review_sha256": "4ac213fab1599aa0799548191405277f01097b0c659558b9a06ae1086647bc31",
+  "integrity": {
+    "manifest_sha256": "d0d5895a15cb2149305dfb5a7bfe266770c2f58d8181747f7a861ef4c6ccb8d9",
+    "style_patch_sha256": "4273479770236be26243d060620ab89a5839298047b22fe10badb43f77e55aa8",
+    "inverse_patch_sha256": "a063613f67cae91b3694cfae0bd92604e60a12a4e130529d9710cc130f787cfd",
+    "ast_difference_receipt_sha256": "009463301d2990d083cb58a56002c29fd13390586e7d741a038eddaabcbff72c",
+    "scope_report_sha256": "9576fe9213819dc50672990dc0b3260634ef4b8984ca9de0c6cf9e4edaa8dd5e",
+    "modified_after_files_verified": 19,
+    "actual_carrier_files_verified": 29,
+    "hash_mismatches": 0
+  },
+  "scope": "Actual style.patch only against reviewed v4 integration before/; no repeat of E18 business review. Prior IR01-IR06 closures retained.",
+  "assessment": [
+    "Annotation-only imports moved behind TYPE_CHECKING retain future annotations; actual constructors, isinstance targets (_Reading included), enum comparisons and serializers remain runtime imports. BrainRuntime's moved RiskBook occurs only in the explicit API annotation; prompt code keeps its real enum import.",
+    "Renamed Error exception classes retain the original compatibility aliases as the same class objects; catches/raises and expected held classification remain consistent.",
+    "UID1000/1001, parent0711, socket0666 and envelope field limit4 constants preserve the reviewed literal policy. Lazy prompt/ToolSubmission imports remain lazy with narrow reasons. Added noqa comments do not remove executable checks.",
+    "Seven composite assertions split with every predicate retained (348 to355); tighter explicit OSError matches retain error identity and actual writer-retirement checks.",
+    "The failed_lifetime helper is directly awaited in the same Task; no new task or ownership boundary changes. TOOL frame/decoder aliases retain the original distinct market frame imports and actual closed intake path.",
+    "No new actionable source regression found. Product-function normalization receipt is consistent with the inspected delta; no AST/test execution by this reviewer."
+  ],
+  "limits": [
+    "Independent source delta association only; no product import, tests, gates, SSH, sync, git or source/docs edits.",
+    "Ruff/format PASS are author packet facts. Strict Mypy, full pre-gate, runtime/native filesystem and phase acceptance remain Root-owned and are not inferred."
+  ]
+}

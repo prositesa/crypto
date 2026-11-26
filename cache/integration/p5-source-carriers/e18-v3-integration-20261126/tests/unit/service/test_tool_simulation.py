@@ -48,6 +48,7 @@ from trader_domain.exec_machine import OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_records import plain_object
 from trader_domain.risk_reservations import empty_ledger, reservation_views
 from trader_domain.risk_state import (
@@ -106,6 +107,9 @@ class Plans:
         if self.planning_hook is not None:
             hook, self.planning_hook = self.planning_hook, None
             await hook()
+        # This is the real retained approved Risk result, as in paper_plans.
+        # An approved no-root estimate is explicit NONE, not unknown metadata.
+        liquidation = known.answer.verdict.liq_price_estimate
         return self.spec, PlanFacts(
             scope=self.exchange.scope,
             capabilities=self.exchange.capabilities(approved.key),
@@ -114,12 +118,15 @@ class Plans:
             revision=0,
             reference_price=current.mark_price,
             mark_price=current.mark_price,
-            liquidation_price=known.answer.verdict.liq_price_estimate,
+            liquidation_price=liquidation,
+            liquidation_status=LiquidationStatus.NONE
+            if liquidation is None
+            else LiquidationStatus.PRICE,
             best_opposite=current.asks[0].price,
             max_slippage_bps=Decimal(15),
             now_utc_ns=self.exchange.clock.now_utc_ns(),
             now_mono_ns=self.exchange.clock.monotonic_ns(),
-            gtd_s=300,
+            gtd_s=900,
             gtx_ttl_s=300,
             resting_allowed=True,
             remainder_policy=self.remainder_policy,

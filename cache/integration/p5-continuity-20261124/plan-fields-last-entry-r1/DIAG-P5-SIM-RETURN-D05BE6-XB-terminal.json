@@ -1,0 +1,70 @@
+{
+  "label": "DIAG-P5-SIM-RETURN-D05BE6-XB",
+  "head": "d05be6749686d79ff738c1b893ed76c7d8e55a42",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-SIM-RETURN-D05BE6-XB",
+    "head": "d05be6749686d79ff738c1b893ed76c7d8e55a42",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]"
+    ],
+    "started_utc": "2026-11-26T18:31:05.349923+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 190188,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 84.3,
+        "tail": "{\"files\": 2744, \"directories\": 206, \"skipped\": 0}",
+        "files": 2744,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 8.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]",
+              "kind": "failed",
+              "fingerprint": "391ecaa0021f274ef69d21c76d0fa3ab2b579d03998aa05121c3bb826f538d0a",
+              "lines": [
+                "E   AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+                "E    +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status",
+                "E    +    where ExecutionReport(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = ToolSubmission(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'R",
+                "E    +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED",
+                "E   E18-SIM-ORIGINAL-RETURN stored.return:RISK.CALC_FAILURE"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "44e8561c99b3d704b06f122822c28bfbe24d5314156536c10d630082bcedb78c",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-SIM-RETURN-D05BE6-XB.zip",
+  "archive_sha256": "43e50b6f47dac5c3175c17f78518818aa0462d7c25d0dc76042b75fd8256c0b2",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\p5-sim-return-20261126",
+  "qualified": false
+}

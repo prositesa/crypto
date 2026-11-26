@@ -1,0 +1,66 @@
+{
+  "label": "DIAG-P5-COVER-OLD-E92529-XM",
+  "head": "e9252971c1745440b983c11686ace2aa59f9aa1a",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-COVER-OLD-E92529-XM",
+    "head": "e9252971c1745440b983c11686ace2aa59f9aa1a",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write"
+    ],
+    "started_utc": "2026-11-26T18:31:04.894685+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 148352,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 84.8,
+        "tail": "{\"files\": 2744, \"directories\": 206, \"skipped\": 0}",
+        "files": 2744,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+              "kind": "failed",
+              "fingerprint": "f691181b9ce737f3a1236813b1b4a0813599a6ed8aa03c8384b8e34840105c27",
+              "lines": [
+                "E   assert 4 == 0"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "69bdd8893c8dba3999f587a54a33d1545d3272041717f8bda5f5e8c440239e54",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-COVER-OLD-E92529-XM.zip",
+  "archive_sha256": "f6e97ddd4232642fdd948c9f59725eb3c6643ec1214abfe21bf127cc5898c495",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\p5-cover-old-20261126",
+  "qualified": false
+}

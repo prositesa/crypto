@@ -128,6 +128,16 @@ def published_authorities(
                 )
                 request = BrainCallRequest.model_validate(fields, strict=True)
                 body = json.dumps(document)
+                # The actual call checker owns its start before the offline
+                # provider result is produced, including with a SystemClock.
+                checker = OutputCheck(
+                    request,
+                    pack,
+                    clock,
+                    provider=row.provider,
+                    symbol="BTCUSDT",
+                    mode=SPECS[row.provider].schema_mode,
+                )
                 now = clock.now_utc_ns()
                 result = call_result(
                     request_id=request.request_id,
@@ -139,14 +149,7 @@ def published_authorities(
                     received_utc_ns=now,
                     latency_ms=0,
                 )
-                checked = OutputCheck(
-                    request,
-                    pack,
-                    clock,
-                    provider=row.provider,
-                    symbol="BTCUSDT",
-                    mode=SPECS[row.provider].schema_mode,
-                ).check(result)
+                checked = checker.check(result)
                 assert isinstance(checked, Parsed)
                 assert isinstance(checked.answer, AdvisorV1 | DecisionV1 | DecisionV2)
                 role_answers.append(

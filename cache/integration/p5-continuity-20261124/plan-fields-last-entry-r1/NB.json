@@ -1,0 +1,26 @@
+{
+  "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\plan-fields-last-entry-r1\\source-worktree",
+  "context_reference": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "label": "DIAG-P5-PLAN-FIELDS-B103AD-NB",
+  "target": "test3",
+  "test_sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\plan-fields-last-entry-r1\\adopted-source-association.json",
+  "review_sha256": "639692c5817aae1df2f0528cfedfd08610a153b4360da158003a84a2a8d2705f",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PLAN-FIELDS-B103AD\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper_protection.py",
+    "src/trader_domain/paper_protection.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py"
+  ],
+  "expected_other_tracked_changes": [
+    "AGENTS.md"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "review_scope_note": "Same integrated C0c807 candidate associated to actualb103 by AST exact formatting/import ordering only; no source/origin authority cache. Original helper12 assertions plus3 causal counters held. FullPG actual631855 GREEN7B/A0, original x86 same-node GREEN1/50.4s dec847 archived; DIAG not qualification.",
+  "resource_delta": "Original e139 unprofiled native0558 failed post-checkpoint FULL physical-read budget. Currentb103 removes four exact-plan field duplicate decodes in existing job/one last immutable value, keeps both physical joins and5s6s. Actual load observer54870 firstSSH0 before preparation; native router-specific cause. No isolated speed assumption, no new profiler/Clock/freshness changes."
+}

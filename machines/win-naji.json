@@ -36,6 +36,7 @@
   "sync-backup/win-naji/codex/p5-historical-target-duplicate-mutant-20261126",
   "sync-backup/win-naji/codex/p5-inner-cost-current-e139-20261126",
   "sync-backup/win-naji/codex/p5-paper-own-data-duplicate-mutant-20261126",
+  "sync-backup/win-naji/codex/p5-plan-fields-no-reuse-mutant-20261126",
   "sync-backup/win-naji/codex/p5-verification-cost-current-1003-20261126",
   "sync-backup/win-naji/codex/p5-verification-inner-cost-current-1003-20261126",
   "sync-backup/win-naji/codex/p8-type-target",
@@ -62994,12 +62995,17 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 2391,
+   "path": "cache/integration/p5-continuity-20261124/E18-original-source-claim-20261126.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 3805,
    "path": "cache/integration/p5-continuity-20261124/bare-native-terminal-20261125/results.json",
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 852995,
+   "bytes": 854506,
    "path": "cache/integration/p5-continuity-20261124/current-v7.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -63276,6 +63282,11 @@
   {
    "bytes": 3350,
    "path": "cache/integration/p5-continuity-20261124/writer-cost-baseline/DIAG-P5-PLAN-02f238-NB/terminal-summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3368,
+   "path": "cache/integration/p5-continuity-20261124/writer-cost-baseline/DIAG-P5-PLAN-FIELDS-B103AD-NB/terminal-summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -95819,6 +95830,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 25598,
+   "path": "cache/integration/receipts/DIAG-P5-PLAN-FIELDS-B103AD-NB.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 56006,
    "path": "cache/integration/receipts/DIAG-P5-PRELUDE-984f1fa5-NB.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -98056,6 +98072,21 @@
   {
    "bytes": 20792,
    "path": "cache/integration/run-logs/DIAG-P5-PLAN-02f238-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 19298,
+   "path": "cache/integration/run-logs/DIAG-P5-PLAN-FIELDS-B103AD-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2999,
+   "path": "cache/integration/run-logs/DIAG-P5-PLAN-FIELDS-B103AD-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6311,
+   "path": "cache/integration/run-logs/DIAG-P5-PLAN-FIELDS-B3CE6D-XM.zip",
    "reason": "excluded suffix"
   },
   {
@@ -100306,6 +100337,11 @@
   {
    "bytes": 267190,
    "path": "cache/integration/run-logs/PG-P5-PLAN-02f238.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3048,
+   "path": "cache/integration/run-logs/PG-P5-PLAN-FIELDS-B103AD.zip",
    "reason": "excluded suffix"
   },
   {
@@ -279974,7 +280010,7 @@
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "8d238ad716f15d980eff50fdabd48f6041c76d56",
+   "commit": "6a684bb84e757e2ea8006b004761fc185fddd016",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -279986,7 +280022,7 @@
   },
   {
    "branch": "codex/p5-coordination-20261124",
-   "commit": "a28b5f6ed943b16107e21a5e3a2651d471a87305",
+   "commit": "bedd0151dff7a317f22c7aefc0d9d03fc337861e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\market-data-recorder-20261124"
   },
@@ -280019,6 +280055,18 @@
    "commit": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\mutant-worktree"
+  },
+  {
+   "branch": "codex/p5-plan-fields-no-reuse-mutant-20261126",
+   "commit": "b3ce6d571b75d13665f91a9b1d8e95200830a38a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\plan-fields-last-entry-r1\\always-build-mutant-worktree"
+  },
+  {
+   "branch": "",
+   "commit": "b103adb875d6a27531745e117a31eab83f9f2216",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\plan-fields-last-entry-r1\\source-worktree"
   },
   {
    "branch": "",

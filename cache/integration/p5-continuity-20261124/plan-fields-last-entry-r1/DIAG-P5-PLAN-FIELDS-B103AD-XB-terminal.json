@@ -1,0 +1,53 @@
+{
+  "label": "DIAG-P5-PLAN-FIELDS-B103AD-XB",
+  "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "target": "x86",
+  "exit": 0,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-PLAN-FIELDS-B103AD-XB",
+    "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-26T15:14:40.449269+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 302084,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 132.0,
+        "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+        "files": 2736,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 50.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "c22893fef3869e853024c4d3b0f7d1df84951064a56cb27a4b992a1e9cbfe5d7",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PLAN-FIELDS-B103AD-XB.zip",
+  "archive_sha256": "dec847b961fe32667af49921739e2d87a6faeb4a8a1488a2915c7d93ba0b8187",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\plan-fields-last-entry-r1\\source-worktree",
+  "qualified": false
+}

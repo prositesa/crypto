@@ -1,0 +1,53 @@
+{
+  "base": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "clean": true,
+  "paths": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "db7b50b626c00b74ff011da8682ecafc4b0b79644be996721af896b8ea544374"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "a4982d6f479700ea61876f5e816d5835449e2509962b4fc3c2aa20427bba2ef0"
+    },
+    {
+      "path": "src/trader_domain/paper_protection.py",
+      "sha256": "cee8a39e38421e678b09ee90886c45a406d166c5be85e9746655f3a600c51082"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd"
+    }
+  ],
+  "product_paths": [
+    "src/trader_domain/paper_protection.py",
+    "src/trader/store/repos/paper_protection.py",
+    "tests/unit/service/test_native_paper_fill_protection.py"
+  ],
+  "instruction_only_path": "AGENTS.md",
+  "review_candidate_sha256": "c80757358ceb2b4119ec6b21fe8a7be521b818517f1207dee74fbf892d23033c",
+  "association": [
+    {
+      "path": "src/trader_domain/paper_protection.py",
+      "candidate_sha256": "022c9bcfbf4f3b0dd1cba16cea6c430ed9b3bd5a15bbc5872700c10e702ecd94",
+      "carrier_sha256": "cee8a39e38421e678b09ee90886c45a406d166c5be85e9746655f3a600c51082",
+      "all_nonimport_AST_exact": true,
+      "change": "Canonical Ruff formatting/import ordering only after candidate review"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "candidate_sha256": "6b7d06ed49e8bded06072bef8b318d81f7c58b0b38a696a02ac26d4fa6a33b2f",
+      "carrier_sha256": "a4982d6f479700ea61876f5e816d5835449e2509962b4fc3c2aa20427bba2ef0",
+      "all_nonimport_AST_exact": true,
+      "change": "Canonical Ruff formatting/import ordering only after candidate review"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "candidate_sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd",
+      "carrier_sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd",
+      "all_nonimport_AST_exact": true,
+      "change": "Canonical Ruff formatting/import ordering only after candidate review"
+    }
+  ]
+}

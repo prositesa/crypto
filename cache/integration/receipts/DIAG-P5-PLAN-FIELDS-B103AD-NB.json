@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PLAN-FIELDS-B103AD-NB",
+ "label": "DIAG-P5-PLAN-FIELDS-B103AD-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-PLAN-FIELDS-B103AD-NB",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T15:27:03Z",
+  "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "tree": "01a00325a7383ac4dcccf1a9168270630be32240",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2735,
+  "tracked_index_sha256": "d346b94e7f934775010775329b2ff5553d663e57812551b41a260e7c7fb0e264"
+ },
+ "after": {
+  "utc": "2026-11-26T15:30:50Z",
+  "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "tree": "01a00325a7383ac4dcccf1a9168270630be32240",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2735,
+  "tracked_index_sha256": "d346b94e7f934775010775329b2ff5553d663e57812551b41a260e7c7fb0e264"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-PLAN-FIELDS-B103AD-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-PLAN-FIELDS-B103AD-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 46736
+}

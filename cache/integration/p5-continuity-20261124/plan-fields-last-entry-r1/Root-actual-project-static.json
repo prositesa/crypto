@@ -1,0 +1,41 @@
+{
+  "records": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--fix",
+        "--select",
+        "I",
+        "src/trader_domain/paper_protection.py",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/service/test_native_paper_fill_protection.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "src/trader_domain/paper_protection.py",
+        "src/trader/store/repos/paper_protection.py",
+        "tests/unit/service/test_native_paper_fill_protection.py"
+      ],
+      "exit": 2,
+      "stdout": "1 file left unchanged\n",
+      "stderr": "error: Failed to write src\\trader\\store\\repos\\paper_protection.py: Access is denied. (os error 5)\nerror: Failed to write src\\trader_domain\\paper_protection.py: Access is denied. (os error 5)\n"
+    }
+  ],
+  "source_context": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "product_tests": false
+}

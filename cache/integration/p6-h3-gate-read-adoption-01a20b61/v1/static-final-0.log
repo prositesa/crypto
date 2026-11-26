@@ -1,0 +1,52 @@
+complex-structure: `_role_cleanup` is too complex (17 > 12)
+    --> scripts\linux_si9_root_control.py:1963:5
+     |
+1963 | def _role_cleanup(
+     |     ^^^^^^^^^^^^^
+1964 |     prefixes: _RolePrefixes | None,
+1965 |     owner: _RoleChildren | None,
+     |
+
+too-many-branches: Too many branches (18 > 12)
+    --> scripts\linux_si9_root_control.py:1963:5
+     |
+1963 | def _role_cleanup(
+     |     ^^^^^^^^^^^^^
+1964 |     prefixes: _RolePrefixes | None,
+1965 |     owner: _RoleChildren | None,
+     |
+
+too-many-statements: Too many statements (56 > 50)
+    --> scripts\linux_si9_root_control.py:1963:5
+     |
+1963 | def _role_cleanup(
+     |     ^^^^^^^^^^^^^
+1964 |     prefixes: _RolePrefixes | None,
+1965 |     owner: _RoleChildren | None,
+     |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:2304:22
+     |
+2302 |     try:
+2303 |         prefix.create()
+2304 |         before = set(os.listdir("/proc/self/fd"))
+     |                      ^^^^^^^^^^
+2305 |         with monkeypatch.context() as patch:
+2306 |             patch.setattr(control.os, "close", close)
+     |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\scaffold\test_linux_si9_root_control.py:2309:20
+     |
+2307 |             with pytest.raises(OSError if fault == "handoff" else control.ControlError) as caught:
+2308 |                 control._role_gate_copy(prefix, {"nested/public.py": b"public DATA"}, timer)
+2309 |         assert set(os.listdir("/proc/self/fd")) == before
+     |                    ^^^^^^^^^^
+2310 |         assert not select.select([timer], [], [], 0)[0]
+2311 |         target = tmp_path / "owned-gate/nested/public.py"
+     |
+help: Replace with `Path(...).iterdir()`
+
+Found 5 errors.

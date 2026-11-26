@@ -1,0 +1,21 @@
+{
+  "head": "24c1ba5d51fea71349842114383f8ec024ea2d5c",
+  "context_reference": "58e72cf0bb9f1a09445398020de39f45282893ba",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "label": "DIAG-P5-INSTALL-CLOCK-24C1BA-NB",
+  "target": "test3",
+  "test_sha256": "4c6ae60a9848a60a6c2802f97165717cc3fd7330fe0e31f9d4a2a023e82730d8",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\install-once-clock-recovery-20261126\\direct-source-review.json",
+  "review_sha256": "f4d2d9a81b71e3a95001e6f77356132707945add8371669309a4fff972136d00",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-INSTALL-CLOCK-24C1BA\\result.json",
+  "expected_source_changes": [
+    "src/trader/adapters/paper/venue.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]"
+  ]
+}

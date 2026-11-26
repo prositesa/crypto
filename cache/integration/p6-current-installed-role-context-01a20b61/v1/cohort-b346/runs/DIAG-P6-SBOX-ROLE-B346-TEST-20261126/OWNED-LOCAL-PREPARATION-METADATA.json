@@ -1,0 +1,34 @@
+{
+  "scope": "OWNED_LOCAL_PROCESS_METADATA_ONLY_NO_TARGET_QUERY_NOT_CAUSAL_PERFORMANCE_PROOF",
+  "original_receipt_before_utc": "2026-11-26T04:58:14Z",
+  "native_label": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126",
+  "child_pid": 246968,
+  "observed_snapshots": [
+    {
+      "read_utc": "UNRECORDED",
+      "python_kernel_100ns": 562031250,
+      "python_user_100ns": 16875000,
+      "owned_child_pid": 298720,
+      "owned_child_name": "git.exe",
+      "child_creation_local_Asia_Riyadh": "2026-11-26 08:02:16",
+      "root_log_or_creation_observed": false
+    },
+    {
+      "read_utc": "UNRECORDED",
+      "python_kernel_100ns": 805625000,
+      "python_user_100ns": 19843750,
+      "owned_child_pid": 40260,
+      "owned_child_name": "git.exe",
+      "owned_git_verb_only": "cat-file",
+      "child_creation_local_Asia_Riyadh": "2026-11-26 08:03:49",
+      "root_log_or_creation_observed": false
+    }
+  ],
+  "source_candidates_only": [
+    "linux_gate.py4432 _public_source_bytes per-admitted-OID blob loader",
+    "linux_gate.py4784 current builder subset immutable-OID loader"
+  ],
+  "actual_stack_or_exact_current_caller": "UNOBSERVED",
+  "first_remote_stage_original_files": "during-stage.json/load-memory-during.json when actually produced by unchanged LoadOwner",
+  "live_source_or_deadline_mutation": false
+}

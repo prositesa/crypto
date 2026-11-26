@@ -1,0 +1,97 @@
+{
+  "base": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "claim": "5af3b56066b75e766ac2f7cf46630ca7c85cdc97",
+  "normal_presync": "71984 terminal1 LOCK_HELD",
+  "source5_sha256": {
+    "scripts/linux_gate.py": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+    "scripts/linux_si9_root_control.py": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+    "tests/unit/service/paper_gate_native_controls.py": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "1bfb16c8acefd0ae8db2609258601ba6d38157f6eaa69aa5483859c501597035",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "fb2d283769aaa3c39978d27d7da5093587853ad7c80cca7f322774ff9df2f621"
+  },
+  "helper_exact_reviewed_c55": true,
+  "old82producer_not_adopted": true,
+  "canonicalcache_write_or_newbuild": false,
+  "gate_read_uses_original_metadata_fresh_artifact_verifier": true,
+  "acceptance": "native Gate-read prerequisite only; not slot/CP4/wholeH3/phase",
+  "real_dropped_child_App_exec_import": "UNRUN; Root os.access is not proof",
+  "DataWindow": "original linux_trade_portal_data.py implementation unchanged; before anchor, actual UID absence, activate, same cleanup2 independent restore/FD close and fence prove_restored",
+  "data_helper_sha256": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+  "baseline_review": "7a821fddcf0f9ce87be0e8e8465dd6c1443e5cc7cb61b26fa486d8ea76a488f3",
+  "baseline_two_findings": "DATA access and copier FD handoff/primary; fixed source pending integrated delta review",
+  "scripts/linux_gate.py": {
+    "new_definitions": [
+      "_root_role_cached_app"
+    ],
+    "changed_definitions": [
+      "RouterJob",
+      "_InstalledRoleControl",
+      "_RootRoleFence",
+      "_parser",
+      "_role_courier_inputs",
+      "_role_prepare_courier",
+      "_root_role_case",
+      "_router_role_run",
+      "root_role_findings",
+      "router_main",
+      "router_role_inner_main",
+      "router_role_main"
+    ],
+    "unchanged_definition_count": 328,
+    "removed_definitions": []
+  },
+  "scripts/linux_si9_root_control.py": {
+    "new_definitions": [
+      "_gate_read_oracle",
+      "_role_gate_cohort",
+      "_role_gate_copy",
+      "_role_gate_data",
+      "_role_gate_window_retire"
+    ],
+    "changed_definitions": [
+      "_RolePrefixes",
+      "_role_cleanup",
+      "role_payload_document",
+      "run_installed_role"
+    ],
+    "unchanged_definition_count": 126,
+    "removed_definitions": []
+  },
+  "tests/unit/scaffold/test_linux_gate_precondition.py": {
+    "new_definitions": [],
+    "changed_definitions": [
+      "test_linux_gate_precondition_pins_its_subject_constants"
+    ],
+    "all_old_definitions_retained": true
+  },
+  "tests/unit/scaffold/test_linux_si9_root_control.py": {
+    "new_definitions": [
+      "test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure"
+    ],
+    "changed_definitions": [],
+    "all_old_definitions_retained": true
+  },
+  "build_inventory_membership": {
+    "scripts/linux_gate.py": {
+      "selected348": true,
+      "build_selected174": false
+    },
+    "scripts/linux_si9_root_control.py": {
+      "selected348": false,
+      "build_selected174": false
+    },
+    "tests/unit/service/paper_gate_native_controls.py": {
+      "selected348": false,
+      "build_selected174": false
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "selected348": false,
+      "build_selected174": false
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "selected348": false,
+      "build_selected174": false
+    }
+  },
+  "build_provenance": "BUILD2d850 immutable; original package174 inputs unaffected; Gate included in348 and changed as actual tool input"
+}

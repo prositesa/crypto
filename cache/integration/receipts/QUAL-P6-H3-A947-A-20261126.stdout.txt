@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_linux_brain_approved_control.py tests/unit/scaffold/test_linux_brain_cli_control.py tests/unit/scaffold/test_linux_gate_brain_composed.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_linux_trade_portal_control.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+......................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "45ea8320d1c89a10156410578b30d74edaac108e4e7173494a0a519110ae96ff", "lines": ["E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'core-trade-por", "E", "E     Extra items in the left set:", "E     'sbox-installed-gate-read'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'sbox-installed-adv12',", "E     +     'sbox-installed-gate-read',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+F [ 20%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "3af9b79ec4d153cdba5112d9cd2dae9079abe16988a98209337b4fa60ec98810", "lines": ["E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'release-native-observe-hold', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', '", "E", "E     Extra items in the left set:", "E     'sbox-installed-gate-read'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E     +     'sbox-installed-gate-read',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+_______ test_declarations_are_closed_literals_read_from_the_packed_bytes _______
+tests/unit/scaffold/test_linux_gate_precondition.py:749: in test_declarations_are_closed_literals_read_from_the_packed_bytes
+    assert (
+E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'core-trade-portal', 'brain-b6-signin-ttl', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'}
+E     
+E     Extra items in the left set:
+E     'sbox-installed-gate-read'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E           'sbox-installed-adv12',
+E     +     'sbox-installed-gate-read',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+__ test_every_dispatched_root_case_is_declared_or_refused_before_its_effects ___
+tests/unit/scaffold/test_linux_gate_precondition.py:816: in test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+    assert dispatched == {
+E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'release-native-observe-hold', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'core-trade-portal', 'brain-b6-signin-ttl', 'release-native-observe-hold', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'}
+E     
+E     Extra items in the left set:
+E     'sbox-installed-gate-read'
+E     
+E     Full diff:
+E       {
+E           'brain-b6-composed',
+E           'brain-b6-signin-ttl',
+E           'brain-cli-approved-installed',
+E           'brain-cli-installed',
+E           'cli-installed',
+E           'core-trade',
+E           'core-trade-portal',
+E           'release-native-observe-hold',
+E           'sbox-installed-adv12',
+E     +     'sbox-installed-gate-read',
+E           'sbox-installed-metadata',
+E           'sbox-installed-role',
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+2 failed, 1438 passed in 26.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T05:10:36.828055+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152728, "steps": {"snapshot": {"exit": 0, "seconds": 36.9, "tail": "{\"files\": 2898, \"directories\": 213, \"skipped\": 0}", "files": 2898, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 28.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1438}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes", "kind": "failed", "fingerprint": "45ea8320d1c89a10156410578b30d74edaac108e4e7173494a0a519110ae96ff", "lines": ["E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'core-trade-por", "E", "E     Extra items in the left set:", "E     'sbox-installed-gate-read'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'sbox-installed-adv12',", "E     +     'sbox-installed-gate-read',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "3af9b79ec4d153cdba5112d9cd2dae9079abe16988a98209337b4fa60ec98810", "lines": ["E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'release-native-observe-hold', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', '", "E", "E     Extra items in the left set:", "E     'sbox-installed-gate-read'", "E", "E     Full diff:", "E       {", "E           'brain-b6-composed',", "E           'brain-b6-signin-ttl',", "E           'brain-cli-approved-installed',", "E           'brain-cli-installed',", "E           'cli-installed',", "E           'core-trade',", "E           'core-trade-portal',", "E           'release-native-observe-hold',", "E           'sbox-installed-adv12',", "E     +     'sbox-installed-gate-read',", "E           'sbox-installed-metadata',", "E           'sbox-installed-role',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+RED QUAL-P6-H3-A947-A-20261126: pytest-A: 3 finding(s)

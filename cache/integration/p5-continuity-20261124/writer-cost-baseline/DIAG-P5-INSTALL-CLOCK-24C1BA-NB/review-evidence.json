@@ -1,0 +1,52 @@
+{
+  "head": "24c1ba5d51fea71349842114383f8ec024ea2d5c",
+  "kind": "COORDINATOR_SMALL_DELTA_SOURCE_REVIEW_FINAL_INTEGRATED_DEBT_RETAINED",
+  "scope": "One reached redundant own-state roundtrip + genuineclockrecoveryfixture",
+  "patch_sha256": "8adbc53f7279c80e63cbadb53b31547f58ca8ecb4251485994a5ca41d0fc6adf",
+  "candidate_files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+      "candidate_sha256": "de59be7c8f3605273d3476f677bec1b9a3228c8eaa7996397b0d30014e11601c",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "PaperVenue._install"
+      ],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "7d38a0a09ac2e99c9a2045bc6d1146b4876bdf05b314b4436ac6fd92bc36d56a",
+      "clock_helper_packet_manifest_sha256": "ef4754cf4f44e9cc765693f120fb235a8f169ab04ac63cfe643be0f63d4ae68c",
+      "candidate_sha256": "888e7712a12ecae5dae44ea44cf7859480f4907db9ee5b2c73c90b7990e2a796",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "_first_decision_return",
+        "test_genuine_volatile_publication_before_full_is_judged_by_content"
+      ],
+      "removed_original_assertions": {},
+      "added_assertions": {
+        "remaining > 0": 1,
+        "recovered.estimate.usable_for_signing": 1,
+        "case.paper.owner.clock.monotonic_ns() < deadline": 1
+      },
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "verified": [
+    "strictStorecommitanddurablereadvalidationunchanged",
+    "frozenPaperStateandCoredataordinarymutableenginerestorationretained",
+    "scope/instruments/GENESISconfigdigest/allrestoretailASTexact",
+    "realClockSyncmeasure_nowrefreshroundandLagMonitorpublication",
+    "actual30sclearhold+FUNCTIONAL30 budgetdeclaredoncebeforeprep",
+    "Risk5/SYSTEM6/fundingfresh3/TTL60unchanged",
+    "noDomainmodelconstruct/globalcache/newdonortest"
+  ],
+  "prior_financial_review_association": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-outcome-ce056-association.json",
+  "phase_acceptance": false,
+  "runtime": "UNRUN"
+}

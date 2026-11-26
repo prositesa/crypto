@@ -1,0 +1,41 @@
+{
+  "root_head": "2094b514298d7c7adbea2e1ea348fae9fce08829",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "7d38a0a09ac2e99c9a2045bc6d1146b4876bdf05b314b4436ac6fd92bc36d56a",
+      "clock_helper_packet_manifest_sha256": "ef4754cf4f44e9cc765693f120fb235a8f169ab04ac63cfe643be0f63d4ae68c"
+    }
+  ],
+  "measured_before_archive": "af6706fa8710dc5194f7c796831785589ebcabe743281ea5fbf13f9c9fe11b00",
+  "persist_before_elapsed_ns": 1570198249,
+  "source_isolated_cost": "UNMEASURED",
+  "product_runtime_executed": false,
+  "rejected_proposals": [
+    "Domain canonical helper optimization NOT IMPLEMENTED",
+    "PaperSaved.model_construct NOT IMPLEMENTED"
+  ],
+  "clock_helper_packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\clock-recovery-candidate",
+  "clock_contracts": {
+    "ClockSync.measure_now": "refresh_round plus LagMonitor.set_estimate; clock_sync176-180",
+    "phase3_clock_source": "actual bound hub from original native controller",
+    "candle_CLOCK_UNUSABLE": "market_quality1856-1864 exchange_now_ms None; shown verdict uses MD54 hysteresis",
+    "hysteresis": "VerdictHysteresis._clear2552-2559; no reset or policy change",
+    "configured_clear_hold_default_seconds": 30,
+    "functional_io_ms": 30000,
+    "initial_declared_recovery_budget_default_seconds": 60,
+    "budget_anchor": "GENUINE_PREWRITE timeline before fresh funding preparation; no retry renewal",
+    "intent_ttl_default_seconds": 60,
+    "intent_ttl_modified": false,
+    "intent_time_or_id_modified": false,
+    "intent_ttl_source": "EXEC_INTENT_TTL_S2159 / virtual_account450 / manual_chain2581-2588,2610",
+    "Risk5s_SYSTEM6s_market_funding3s_modified": false,
+    "probe_bound": "same deadline remaining before original measure_now; HTTP-only while first returned Writer gate held",
+    "hysteresis_wait": "after first.set releases actual Stale Writer; copied subject.result/fail/deadline/sleep semantics",
+    "read_cases._stage": "unchanged globally; only this full-return wait uses shared deadline"
+  }
+}

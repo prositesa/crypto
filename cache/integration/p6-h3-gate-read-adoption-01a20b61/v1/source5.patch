@@ -1,0 +1,1219 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 807cac26af..11e255f4ee 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -2590,6 +2590,7 @@ class RouterJob:
+                 "si9-fd3",
+                 "sbox-installed-role",
+                 "sbox-installed-metadata",
++                "sbox-installed-gate-read",
+                 "cli-installed",
+                 "core-trade",
+                 "core-trade-portal",
+@@ -2615,6 +2616,7 @@ class RouterJob:
+         if self.root_control in {
+             "sbox-installed-role",
+             "sbox-installed-metadata",
++            "sbox-installed-gate-read",
+             "cli-installed",
+             "core-trade",
+             "core-trade-portal",
+@@ -3105,11 +3107,12 @@ class _RootRoleFence:
+         ):
+             raise InfraError("installed-role uncertainty marker changed")
+ 
+-    def retire(  # noqa: C901, PLR0912, PLR0913 -- One native fence/retirement scope for the closed cases.
++    def retire(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One native fence/retirement scope for the closed cases.
+         self,
+         scope: _RootRoleScope,
+         *,
+         metadata: bool = False,
++        gate_read: bool = False,
+         release: bool = False,
+         cli: bool = False,
+         brain_cli: bool = False,
+@@ -3154,7 +3157,17 @@ class _RootRoleFence:
+             except FileNotFoundError:
+                 continue
+             raise InfraError("installed-role global prefixes are not proven retired")
+-        if metadata:
++        if gate_read:
++            if scope.directory is None:
++                raise InfraError("installed Gate scope retired")
++            _trade_portal_control_module()._data_module().prove_restored(scope.directory)  # noqa: SLF001 -- Original retained DATA inode restoration witness.
++            try:
++                Path("/run/trader-sbox").lstat()
++            except FileNotFoundError:
++                pass
++            else:
++                raise InfraError("installed Gate prefix is not proven retired")
++        if metadata or gate_read:
+             try:
+                 Path("/run/trader-sbox-channel").lstat()
+             except FileNotFoundError:
+@@ -5013,12 +5026,13 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
+     )
+ 
+ 
+-def _role_prepare_courier(
++def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed Gate-read purpose.
+     staging: Path,
+     pack: Path,
+     cache: Path,
+     *,
+     metadata: bool = False,
++    gate_read: bool = False,
+     cli: bool = False,
+     core_trade: bool = False,
+     trade_portal: bool = False,
+@@ -5047,7 +5061,7 @@ def _role_prepare_courier(
+     else:
+         artifacts = (
+             _role_fresh_artifacts(source, cache, metadata=True)
+-            if metadata
++            if metadata or gate_read
+             else _role_fresh_artifacts(source, cache)
+         )
+     payload = staging / "payload.tar.gz"
+@@ -5076,6 +5090,8 @@ def _role_prepare_courier(
+         if core_trade
+         else "linux-gate.cli-installed-payload.v1"
+         if cli
++        else "linux-gate.sbox-gate-read-payload.v1"
++        if gate_read
+         else "linux-gate.sbox-metadata-payload.v1"
+         if metadata
+         else "linux-gate.sbox-role-payload.v1",
+@@ -5121,7 +5137,7 @@ def _role_prepare_courier(
+             "format": "trader.sbox-role-artifacts.v2",
+             "source_head": head,
+             "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
+-            + (7 if metadata else 3),
++            + (7 if metadata or gate_read else 3),
+         },
+         "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
+         "head": head,
+@@ -6532,7 +6548,12 @@ class _InstalledRoleControl(Protocol):
+     ControlError: type[Exception]
+ 
+     def run_installed_role(
+-        self, *, metadata: bool = False, adv12: bool = False
++        self,
++        *,
++        metadata: bool = False,
++        adv12: bool = False,
++        gate_read: bool = False,
++        app_python: Path | None = None,
+     ) -> dict[str, Any]: ...
+ 
+     def _role_parent(self, path: Path) -> int: ...
+@@ -7881,6 +7902,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
+     {
+         "sbox-installed-role",
+         "sbox-installed-metadata",
++        "sbox-installed-gate-read",
+         "sbox-installed-adv12",
+         "cli-installed",
+         "core-trade",
+@@ -9009,6 +9031,8 @@ def _role_courier_inputs(
+         if job.root_control == "core-trade"
+         else _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
+         if job.root_control == "cli-installed"
++        else _role_prepare_courier(staging, pack, _root_role_cache(), gate_read=True)
++        if job.root_control == "sbox-installed-gate-read"
+         else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+         if job.root_control == "sbox-installed-metadata"
+         else _role_prepare_courier(staging, pack, _root_role_cache())
+@@ -9026,6 +9050,7 @@ def _router_role_run(  # noqa: PLR0915 -- One original native lifetime plus the
+     if not release and job.root_control not in {
+         "sbox-installed-role",
+         "sbox-installed-metadata",
++        "sbox-installed-gate-read",
+         "cli-installed",
+         "core-trade",
+         "core-trade-portal",
+@@ -9323,8 +9348,13 @@ def _root_role_namespace_census(run: str) -> bytes:
+         scope.close()
+ 
+ 
+-def _root_role_case(
+-    module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
++def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
++    module: _InstalledRoleControl,
++    case: str,
++    fence: _RootRoleFence,
++    scope: _RootRoleScope,
++    *,
++    app_python: Path | None = None,
+ ) -> dict[str, Any]:
+     if case == "core-trade-portal":
+         report = cast("dict[str, Any]", _trade_portal_control_module().run())
+@@ -9353,6 +9383,9 @@ def _root_role_case(
+     elif case == RELEASE_NATIVE_CASE:
+         report = module.run_native_release()
+         fence.retire(scope, release=True)
++    elif case == "sbox-installed-gate-read":
++        report = module.run_installed_role(gate_read=True, app_python=app_python)
++        fence.retire(scope, gate_read=True)
+     elif case == "sbox-installed-metadata":
+         report = module.run_installed_role(metadata=True)
+         fence.retire(scope, metadata=True)
+@@ -9367,6 +9400,21 @@ def _root_role_case(
+     return report
+ 
+ 
++def _root_role_cached_app(key: str) -> Path:
++    """Only reuse the original complete official App venv; never build/install."""
++    if venv_key(ROOT) != key:
++        raise InfraError("Gate App venv key differs from the actual source locks")
++    home = Path(ROUTER_VENVS) / validate_venv_key(key)
++    if _read_json_object(home / VENV_MARKER) != venv_marker(key, sys.version.split()[0]):
++        raise InfraError("Gate requires the existing complete official cached App venv")
++    python = home / "bin/python"
++    if not python.is_file() or not os.access(python, os.X_OK):
++        raise InfraError("Gate cached App interpreter is unavailable")
++    # Root availability is not child access proof: the actual ServiceSpec-dropped
++    # exec/import and exact child UID facts are required by this native case.
++    return python
++
++
+ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original native custody/dispatch/cleanup lifetime.
+     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+     run = validate_root_role_run(run)
+@@ -9379,6 +9427,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 --
+         not in {
+             "sbox-installed-role",
+             "sbox-installed-metadata",
++            "sbox-installed-gate-read",
+             "cli-installed",
+             "core-trade",
+             "core-trade-portal",
+@@ -9433,7 +9482,13 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 --
+             pins["linux_cli_install_control.py"] = hashlib.sha256(
+                 (ROOT / "scripts/linux_cli_install_control.py").read_bytes()
+             ).hexdigest()
+-        report = _root_role_case(module, job.root_control, fence, scope)
++        report = (
++            _root_role_case(
++                module, job.root_control, fence, scope, app_python=_root_role_cached_app(_key)
++            )
++            if job.root_control == "sbox-installed-gate-read"
++            else _root_role_case(module, job.root_control, fence, scope)
++        )
+         result = {
+             "machine": os.uname().machine,
+             "root_control": report,
+@@ -9813,11 +9868,12 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
+     *,
+     metadata: bool = False,
+     adv12: bool = False,
++    gate_read: bool = False,
+ ) -> list[str]:
+     """DATA grammar only; native Source/image/transport custody remains separately required."""
+     failure = ["the closed installed ARM control did not provide exact native component evidence"]
+     report = result.get("root_control")
+-    if metadata and adv12:
++    if (metadata and adv12) or (gate_read and (metadata or adv12)):
+         return failure
+     if not isinstance(report, dict) or result.get("complete") is not True:
+         return failure
+@@ -9883,6 +9939,39 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
+             "/opt/wheels",
+             "/usr/local/lib/trader-vps",
+         ]
++    if gate_read:
++        if not _trade_portal_control_module().valid_data_window(report.get("data_window")):
++            return failure
++        expected["data_window"] = report["data_window"]
++        expected.update(
++            format="linux-gate.root-control.sbox-installed-gate-read.v1",
++            case="sbox-installed-gate-read",
++            payload_files=8,
++        )
++        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
++            expected.pop(name)
++        expected["gate_read"] = {
++            "server": {"mode": "serve", "uid": [1010] * 3, "gid": [1010] * 3},
++            "ordinary": {"mode": "ordinary", "uid": [1000] * 3, "policy_read": "REFUSED"},
++            "core": {
++                "mode": "core",
++                "uid": [1001] * 3,
++                "outcome": "NOT_READY",
++                "reason": "KEY_MISSING",
++                "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
++            },
++            "revoked": {"mode": "revoked", "uid": [1001] * 3, "policy_read": "REFUSED"},
++        }
++        expected["removed_prefixes"] = [
++            "/run/trader-sbox",
++            "/run/trader-sbox-channel",
++            "/run/trader-image-control",
++            "/run/sbox-local",
++            "/opt/sbox-bootstrap",
++            "/opt/bootstrap",
++            "/opt/wheels",
++            "/usr/local/lib/trader-vps",
++        ]
+     if adv12:
+         # Route A component only: the exact closed observations of the source-pinned oracle.
+         expected.update(
+@@ -12466,6 +12555,7 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
+             result or {},
+             counts["role_inputs"],
+             metadata=job.root_control == "sbox-installed-metadata",
++            gate_read=job.root_control == "sbox-installed-gate-read",
+             adv12=job.root_control == "sbox-installed-adv12",
+         )
+     )
+@@ -12496,6 +12586,8 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
+                 if job.root_control == BRAIN_CLI_NATIVE_CASE
+                 else "NATIVE_RELEASE_PARTIAL_HOLD_COMPONENT_ONLY"
+                 if job.root_control == RELEASE_NATIVE_CASE
++                else "NATIVE_GATE_READ_PREREQUISITE_ONLY"
++                if job.root_control == "sbox-installed-gate-read"
+                 else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                 if job.root_control == "sbox-installed-metadata"
+                 else "INSTALLED_ARM_ADV12_COMPONENT_ONLY"
+@@ -12528,6 +12620,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
+     if job.root_control in {
+         "sbox-installed-role",
+         "sbox-installed-metadata",
++        "sbox-installed-gate-read",
+         "cli-installed",
+         "core-trade",
+         "core-trade-portal",
+@@ -12630,6 +12723,7 @@ def _parser() -> argparse.ArgumentParser:
+             "si9-fd3",
+             "sbox-installed-role",
+             "sbox-installed-metadata",
++            "sbox-installed-gate-read",
+             "cli-installed",
+             "core-trade",
+             "core-trade-portal",
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index bc928b425a..c7514c09eb 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -86,6 +86,11 @@ def protected_hash(path: Path) -> str:
+ # This second purpose uses DATA identity, never a provider/account/approval declaration.
+ ROLE_CASE = "sbox-installed-role"
+ METADATA_CASE = "sbox-installed-metadata"
++GATE_READ_CASE = "sbox-installed-gate-read"
++GATE_READ_FORMAT = "linux-gate.root-control.sbox-installed-gate-read.v1"
++GATE_READ_PAYLOAD_FORMAT = "linux-gate.sbox-gate-read-payload.v1"
++GATE_READ_PREFIX = "/run/trader-sbox"
++GATE_READ_HELPER = "tests/unit/service/paper_gate_native_controls.py"
+ METADATA_PAYLOAD_FORMAT = "linux-gate.sbox-metadata-payload.v1"
+ METADATA_FORMAT = "linux-gate.root-control.sbox-installed-metadata.v1"
+ METADATA_ARTIFACT = "core-builder-subsets.json"
+@@ -315,6 +320,15 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
+             ("prefixes", ("ABSENT",)),
+             ("uids_role", ("ABSENT",)),
+         ),
++        "sbox-installed-gate-read": (
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("prefix_metadata", ("ABSENT",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++            ("prefixes", ("ABSENT",)),
++            ("uids_role", ("ABSENT",)),
++        ),
+         "sbox-installed-adv12": (
+             ("adv12_mounts", ("ABSENT",)),
+             ("adv12_production", ("ABSENT",)),
+@@ -379,7 +393,9 @@ def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+     return result
+ 
+ 
+-def role_payload_document(raw: bytes, *, metadata: bool = False) -> dict[str, Any]:
++def role_payload_document(
++    raw: bytes, *, metadata: bool = False, gate_read: bool = False
++) -> dict[str, Any]:
+     """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
+     require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
+     try:
+@@ -398,18 +414,43 @@ def role_payload_document(raw: bytes, *, metadata: bool = False) -> dict[str, An
+             "artifacts",
+         }
+     )
+-    require(body["format"] == (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT))
++    require(not (metadata and gate_read))
++    require(
++        body["format"]
++        == (
++            GATE_READ_PAYLOAD_FORMAT
++            if gate_read
++            else (METADATA_PAYLOAD_FORMAT if metadata else ROLE_PAYLOAD_FORMAT)
++        )
++    )
+     require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
+     sources, artifacts = body["source_files"], body["artifacts"]
+     require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
+     require(set(sources) >= ROLE_REQUIRED_SOURCE)
++    if gate_read:
++        require(
++            {
++                GATE_READ_HELPER,
++                "scripts/linux_trade_portal_data.py",
++                "tests/unit/config/support.py",
++                "tests/__init__.py",
++                "tests/unit/__init__.py",
++                "tests/unit/service/__init__.py",
++                "tests/unit/config/__init__.py",
++            }
++            <= set(sources)
++        )
+     require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
+     source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+     require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
+     require(
+         type(artifacts) is dict
+         and set(artifacts)
+-        == (ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES)
++        == (
++            ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
++            if metadata or gate_read
++            else ROLE_PAYLOAD_NAMES
++        )
+     )
+     for row in artifacts.values():
+         require(type(row) is dict and set(row) == {"sha256", "size"})
+@@ -725,9 +766,13 @@ def _role_write(parent: int, name: str, data: bytes, mode: int, timer: int) -> N
+ class _RolePrefixes:
+     """Fresh fixed prefixes, with native parent/created identities held before children."""
+ 
+-    def __init__(self, *, metadata: bool = False) -> None:
++    def __init__(self, *, metadata: bool = False, gate_read: bool = False) -> None:
+         self.metadata = metadata
+-        self.names = (*ROLE_PREFIXES, METADATA_PREFIX) if metadata else ROLE_PREFIXES
++        self.names = (
++            (*ROLE_PREFIXES, METADATA_PREFIX, GATE_READ_PREFIX)
++            if gate_read
++            else ((*ROLE_PREFIXES, METADATA_PREFIX) if metadata else ROLE_PREFIXES)
++        )
+         self.parents: dict[Path, int] = {}
+         self.prefixes: dict[str, _OwnedPrefix] = {}
+         try:
+@@ -768,6 +813,9 @@ class _RolePrefixes:
+                 # Governed fixture custody only; no product mkdir acceptance.
+                 os.fchown(prefix.fd, 0, 1001)
+                 os.fchmod(prefix.fd, 0o750)
++            elif raw == GATE_READ_PREFIX:
++                os.fchown(prefix.fd, ROLE_UID, ROLE_UID)
++                os.fchmod(prefix.fd, 0o755)
+             elif raw == "/run/sbox-local":
+                 # Actual fixture preparation; product mkdir/chown branch is NOT ARM-qualified.
+                 os.fchown(prefix.fd, 1010, 1010)
+@@ -1187,6 +1235,118 @@ def _role_copy_cohort(
+     )
+ 
+ 
++def _role_gate_data() -> ModuleType:
++    """Load the existing protected DATA-window implementation, never a second mechanism."""
++    path = Path(__file__).with_name("linux_trade_portal_data.py")
++    raw = _role_source_data(path)
++    name = "_governed_gate_read_data"
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None:
++        raise ControlError("SBOX_GATE_DATA_LOADER_UNAVAILABLE")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    exec(compile(raw, str(path), "exec"), module.__dict__)  # noqa: S102 -- Same captured protected stdlib resource module used by CorePortal.
++    return module
++
++
++def _role_gate_cohort(source: dict[str, bytes], prefixes: _RolePrefixes, timer: int) -> None:
++    """Readable Root-owned current source, no pip, venv creation or alternate package."""
++    root = prefixes.prefixes["/opt/sbox-bootstrap"]
++    selected = {
++        "core-source/" + name: data
++        for name, data in source.items()
++        if name.startswith("src/")
++        or name
++        in {
++            GATE_READ_HELPER,
++            "tests/unit/config/support.py",
++            "tests/__init__.py",
++            "tests/unit/__init__.py",
++            "tests/unit/service/__init__.py",
++            "tests/unit/config/__init__.py",
++        }
++    }
++    selected.update(
++        {
++            "package/" + name.removeprefix("src/"): data
++            for name, data in source.items()
++            if name.startswith("src/trader_safebox/")
++        }
++    )
++    _role_gate_copy(root, selected, timer)
++    os.fchmod(root.fd, 0o555)
++    info = os.fstat(root.fd)
++    root.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
++    root.check_root()
++
++
++def _role_gate_copy(root: _OwnedPrefix, selected: dict[str, bytes], timer: int) -> None:
++    """Copy the fixed selected cohort; own-FD mechanics do not establish a Root profile."""
++    for relative, data in sorted(selected.items()):
++        _role_active(timer)
++        parts = PurePosixPath(relative).parts
++        fd = os.dup(root.fd)
++        try:
++            for component in parts[:-1]:
++                with suppress(FileExistsError):
++                    os.mkdir(component, 0o755, dir_fd=fd)
++                following = os.open(
++                    component,
++                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                    dir_fd=fd,
++                )
++                previous, fd = fd, following
++                os.close(previous)  # Ownership of following is held before ambiguous close.
++                os.fchmod(fd, 0o755)  # Explicit readable cohort, independent of the Root umask.
++            _role_write(fd, parts[-1], data, 0o444, timer)
++        finally:
++            primary = sys.exception()
++            closing, fd = fd, -1
++            try:
++                os.close(closing)
++            except OSError as cleanup_error:
++                if primary is None:
++                    raise
++                primary.add_note("SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED")
++                raise primary from cleanup_error
++
++
++def _gate_read_oracle(
++    work: Path, timer: int, prefix: _OwnedPrefix, app_python: Path
++) -> dict[str, Any]:
++    """Actual original IMAGE/ServiceSpec plus the fixed stdlib native component."""
++    _role_active(timer)
++    image_path = Path("/usr/local/lib/trader-vps/supervisor_image.py")
++    image_raw = _role_source_data(image_path)
++    require(image_raw == (work / "deploy/router/supervisor_image.py").read_bytes())
++    image_name = "_governed_installed_gate_read_image"
++    helper_name = "_governed_native_gate_read_control"
++    spec = importlib.util.spec_from_file_location(image_name, image_path)
++    if spec is None:
++        raise ControlError("SBOX_GATE_IMAGE_LOADER_UNAVAILABLE")
++    image = importlib.util.module_from_spec(spec)
++    sys.modules[image_name] = image
++    try:
++        exec(compile(image_raw, str(image_path), "exec"), image.__dict__)  # noqa: S102 -- Actual owned installed IMAGE, same original loader contract.
++        helper_path = Path("/opt/sbox-bootstrap/core-source") / GATE_READ_HELPER
++        helper_raw = _role_source_data(helper_path)
++        helper_spec = importlib.util.spec_from_file_location(helper_name, helper_path)
++        if helper_spec is None:
++            raise ControlError("SBOX_GATE_HELPER_LOADER_UNAVAILABLE")
++        helper = importlib.util.module_from_spec(helper_spec)
++        sys.modules[helper_name] = helper
++        exec(compile(helper_raw, str(helper_path), "exec"), helper.__dict__)  # noqa: S102 -- Captured protected stdlib shell; App imports only after UID drop.
++        result = helper.run_native_gate_controls(image, app_python, timer)
++        _role_active(timer)
++        prefix.seal(lambda: _role_active(timer))
++        _metadata_retirement(prefix, timer)
++        require(type(result) is dict)
++        return cast("dict[str, Any]", result)
++    finally:
++        sys.modules.pop(helper_name, None)
++        sys.modules.pop(image_name, None)
++
++
+ def _role_readonly(prefix: _OwnedPrefix, timer: int) -> None:
+     prefix.check_root()
+     # The installer is reaped before this fixed, fresh tree is traversed.
+@@ -1800,14 +1960,46 @@ def _adv12_layout_cleanup(
+     return failure
+ 
+ 
+-def _role_cleanup(
++def _role_gate_window_retire(
++    window: Any,  # noqa: ANN401 -- Existing dynamically loaded DATA-window resource.
++    descriptors: tuple[int, ...],
++    timer: int,
++    *,
++    descendants_retired: bool,
++) -> BaseException | None:
++    """Attempt independent DATA restoration/FD retirement under the original cleanup timer."""
++    failure: BaseException | None = None
++    try:
++        _role_close(descriptors)
++    except (OSError, ControlError) as error:
++        failure = error
++    # Actual child retirement is required before restoring their DATA search path.
++    if descendants_retired and timer >= 0:
++        try:
++            window.restore(timer=timer)
++        except BaseException as error:  # noqa: BLE001 -- Keep restore debt while attempting independent FD retirement.
++            failure = failure or error
++    try:
++        window.close()
++    except BaseException as error:  # noqa: BLE001 -- Every DATA descriptor is independently attempted.
++        failure = failure or error
++    try:
++        _role_close((timer,))
++    except (OSError, ControlError) as error:
++        failure = failure or error
++    return failure
++
++
++def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the fixed Gate DATA-window retirement.
+     prefixes: _RolePrefixes | None,
+     owner: _RoleChildren | None,
+     descriptors: tuple[int, ...],
+     layout: _OwnedPrefix | None = None,
++    window: Any = None,  # noqa: ANN401 -- Existing dynamically loaded DATA-window owner.
+ ) -> list[str]:
+     cleanup = -1
+-    failure: OSError | ControlError | None = None
++    failure: BaseException | None = None
++    descendants_retired = False
+     removed: list[str] = []
+     try:
+         try:
+@@ -1819,6 +2011,7 @@ def _role_cleanup(
+         if owner is not None:
+             try:
+                 owner.retire(cleanup)
++                descendants_retired = True
+             except (OSError, ControlError) as error:
+                 failure = failure or error
+         if prefixes is not None and owner is not None and not owner.enabled and cleanup >= 0:
+@@ -1834,18 +2027,35 @@ def _role_cleanup(
+                 prefixes.close()
+             except (OSError, ControlError) as error:
+                 failure = failure or error
+-        try:
+-            _role_close((*descriptors, cleanup))
+-        except (OSError, ControlError) as error:
+-            failure = failure or error
++        if window is None:
++            try:
++                _role_close((*descriptors, cleanup))
++            except (OSError, ControlError) as error:
++                failure = failure or error
++        else:
++            window_failure = _role_gate_window_retire(
++                window, descriptors, cleanup, descendants_retired=descendants_retired
++            )
++            failure = failure or window_failure
+     if failure is not None:
+         raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
+     return removed
+ 
+ 
+-def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
++def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.
++    *,
++    metadata: bool = False,
++    adv12: bool = False,
++    gate_read: bool = False,
++    app_python: Path | None = None,
++) -> dict[str, Any]:
+     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+     require(not (metadata and adv12))  # One closed purpose per run, refused before any effect.
++    require(not (gate_read and (metadata or adv12)))
++    if gate_read and (app_python is None or not app_python.is_absolute()):
++        raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")
++    gate_facts: dict[str, Any] = {}
++    window: Any = None
+     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
+     require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
+@@ -1873,7 +2083,9 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+         require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o700))
+         require((meta.st_dev, meta.st_ino) == (base.lstat().st_dev, base.lstat().st_ino))
+         document = role_payload_document(
+-            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT), metadata=metadata
++            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT),
++            metadata=metadata,
++            gate_read=gate_read,
+         )
+         payload = os.open(
+             "payload",
+@@ -1882,7 +2094,11 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+         )
+         info = os.fstat(payload)
+         require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
+-        payload_names = ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT} if metadata else ROLE_PAYLOAD_NAMES
++        payload_names = (
++            ROLE_PAYLOAD_NAMES | {METADATA_ARTIFACT}
++            if metadata or gate_read
++            else ROLE_PAYLOAD_NAMES
++        )
+         require(set(_role_directory_entries(payload)) == payload_names)
+         artifacts = {
+             name: _role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT)
+@@ -1898,7 +2114,21 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+         else:
+             _role_uid_preabsence()
+         owner = _RoleChildren()
+-        prefixes = _RolePrefixes(metadata=metadata)
++        prefixes = _RolePrefixes(metadata=metadata, gate_read=gate_read)
++        if gate_read:
++            data_window_module = _role_gate_data()
++            data_window_module.retirement_capabilities()
++            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
++            window = data_window_module.DataWindow.fixed(sys.modules[__name__])
++            _role_write(
++                directory,
++                data_window_module.BEFORE_NAME,
++                data_window_module.canonical(window.before_record()),
++                0o444,
++                timer,
++            )
++            _role_uid_preabsence(frozenset({1000, 1001, ROLE_UID}))
++            window.activate()
+ 
+         def record_created(raw: str, prefix: _OwnedPrefix) -> None:
+             facts = json.dumps(
+@@ -1928,7 +2158,7 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+         _role_write(directory, "prefixes.json", encoded, 0o444, timer)
+         os.mkdir("tmp", mode=0o700, dir_fd=directory)
+         _role_copy_cohort(source, prefixes, artifacts, timer)
+-        if metadata:
++        if metadata or gate_read:
+             _role_write(
+                 prefixes.prefixes["/opt/sbox-bootstrap"].fd,
+                 METADATA_ARTIFACT,
+@@ -1936,9 +2166,16 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+                 0o444,
+                 timer,
+             )
+-        _role_install(base, prefixes, timer)
++        if gate_read:
++            _role_gate_cohort(source, prefixes, timer)
++        else:
++            _role_install(base, prefixes, timer)
+         prefixes.check_parents()
+-        if metadata:
++        if gate_read:
++            gate_facts = _gate_read_oracle(
++                work, timer, prefixes.prefixes[METADATA_PREFIX], cast("Path", app_python)
++            )
++        elif metadata:
+             _metadata_oracle(work, timer, prefixes.prefixes[METADATA_PREFIX])
+         elif adv12:
+             layout = _OwnedPrefix(directory, ADV12_LAYOUT)
+@@ -1976,7 +2213,17 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+     finally:
+         signals.retiring = True
+         try:
+-            removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
++            if gate_read:
++                primary = sys.exception()
++                try:
++                    removed = _role_cleanup(prefixes, owner, (payload, directory), layout, window)
++                except BaseException as cleanup_error:
++                    if primary is not None:
++                        primary.add_note("SBOX_GATE_RETIREMENT_UNCONFIRMED")
++                        raise primary from cleanup_error
++                    raise
++            else:
++                removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
+         finally:
+             signals.close()
+     require(not signals.interrupted)
+@@ -2021,6 +2268,16 @@ def run_installed_role(*, metadata: bool = False, adv12: bool = False) -> dict[s
+             observations=receipt["observations"],
+             literal_data_uncapped_after_oracle=after_oracle,
+         )
++    if gate_read:
++        require(window is not None)
++        report.update(
++            format=GATE_READ_FORMAT,
++            case=GATE_READ_CASE,
++            gate_read=gate_facts,
++            data_window=window.report(),
++        )
++        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
++            report.pop(name)
+     return report
+ 
+ 
+diff --git a/tests/unit/scaffold/test_linux_gate_precondition.py b/tests/unit/scaffold/test_linux_gate_precondition.py
+index 8fe97eca82..e667ab30f7 100644
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -748,7 +748,12 @@ def _oracle_data_parent_words() -> set[str]:
+ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
+     assert (
+         set(control.ROLE_PRECONDITIONS)
+-        == {*CASES, gate.BRAIN_COMPOSED_NATIVE_CASE, gate.BRAIN_SIGNIN_TTL_NATIVE_CASE}
++        == {
++            *CASES,
++            control.GATE_READ_CASE,
++            gate.BRAIN_COMPOSED_NATIVE_CASE,
++            gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
++        }
+         == gate._ROOT_ROLE_CASES
+     )
+     source = Path(control.__file__).read_bytes()
+@@ -815,6 +820,7 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects()
+             dispatched.add(value)
+     assert dispatched == {
+         *CASES,
++        control.GATE_READ_CASE,
+         gate.BRAIN_COMPOSED_NATIVE_CASE,
+         gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+         gate.RELEASE_NATIVE_CASE,
+@@ -2622,6 +2628,15 @@ def test_linux_gate_precondition_pins_its_subject_constants() -> None:
+             ("prefixes", ("ABSENT",)),
+             ("uids_role", ("ABSENT",)),
+         ),
++        "sbox-installed-gate-read": (
++            ("caps_required", ("PRESENT",)),
++            ("container", ("TRADER_TEST",)),
++            ("credentials", ("ROOT",)),
++            ("prefix_metadata", ("ABSENT",)),
++            ("prefix_parents", ("ROOT_SAFE",)),
++            ("prefixes", ("ABSENT",)),
++            ("uids_role", ("ABSENT",)),
++        ),
+         "sbox-installed-adv12": (
+             ("adv12_mounts", ("ABSENT",)),
+             ("adv12_production", ("ABSENT",)),
+diff --git a/tests/unit/scaffold/test_linux_si9_root_control.py b/tests/unit/scaffold/test_linux_si9_root_control.py
+index 96166e7ec7..f54d782c15 100644
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -2273,3 +2273,54 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
+         )
+         == control.ROLE_REQUIRED_SOURCE
+     )
++
++
++@pytest.mark.parametrize("fault", ["handoff", "primary"])
++def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    """Real own-FD/kernel writes; the ordinary UID refusal stays a refusal, never Root credit."""
++    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Only this new mechanical control needs the functional wait.
++
++    assert os.geteuid() != 0
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    prefix = control._OwnedPrefix(parent, "owned-gate")
++    timer = control._timer(FUNCTIONAL_JOURNAL_WAIT_MS // 1000)
++    real_close = os.close
++    injected = OSError(errno.EIO, "owned close DATA")
++    directory_closes = 0
++
++    def close(fd: int) -> None:
++        nonlocal directory_closes
++        directory = stat.S_ISDIR(os.fstat(fd).st_mode)
++        real_close(fd)  # An ambiguous close can have physically retired its descriptor.
++        if directory:
++            directory_closes += 1
++            if directory_closes == (1 if fault == "handoff" else 2):
++                raise injected
++
++    try:
++        prefix.create()
++        before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
++        with monkeypatch.context() as patch:
++            patch.setattr("scripts.linux_si9_root_control.os.close", close)
++            with pytest.raises(OSError if fault == "handoff" else control.ControlError) as caught:
++                control._role_gate_copy(prefix, {"nested/public.py": b"public DATA"}, timer)
++        assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
++        assert not select.select([timer], [], [], 0)[0]
++        target = tmp_path / "owned-gate/nested/public.py"
++        if fault == "handoff":
++            assert caught.value is injected
++            assert not target.exists()
++        else:
++            assert caught.value.__cause__ is injected
++            assert "SBOX_GATE_COHORT_FD_RETIREMENT_UNCONFIRMED" in caught.value.__notes__
++            assert target.read_bytes() == b"public DATA"
++            assert (
++                target.stat().st_uid == os.geteuid()
++            )  # Actual original UID guard refused this file.
++        assert directory_closes == 2
++    finally:
++        prefix.close()
++        real_close(timer)
++        real_close(parent)
+diff --git a/tests/unit/service/paper_gate_native_controls.py b/tests/unit/service/paper_gate_native_controls.py
+new file mode 100644
+index 0000000000..3e58e42bfa
+--- /dev/null
++++ b/tests/unit/service/paper_gate_native_controls.py
+@@ -0,0 +1,377 @@
++"""Fixed actual OS Gate-read prerequisite, entered only by the existing Root role.
++
++The real installed IMAGE publishes its channel policy. ServiceSpec drops the
++actual Sbox/Core identities; Sbox serves the original unkeyed handler, whose
++honest answer is NOT_READY(KEY_MISSING). This is no active-slot, checkpoint,
++CP4, native financial or phase acceptance, and no secret/provider request occurs.
++Root imports only this stdlib shell; application imports happen after UID drop.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++import os
++import select
++import signal
++import stat
++import sys
++import threading
++from contextlib import suppress
++from pathlib import Path
++from typing import TYPE_CHECKING, Any, cast
++
++if TYPE_CHECKING:
++    from types import ModuleType
++
++COHORT = Path("/opt/sbox-bootstrap/core-source")
++PACKAGE = Path("/opt/sbox-bootstrap/package")
++RUNTIME = Path("/run/trader-sbox")
++SOCKET = RUNTIME / "sbox.sock"
++CAP = 65_536
++
++
++def _emit(facts: dict[str, object]) -> None:
++    sys.stdout.write(json.dumps(facts, sort_keys=True, separators=(",", ":")) + "\n")
++    sys.stdout.flush()
++
++
++def _serve() -> None:
++    assert (PACKAGE / "trader_safebox/sbx.py").is_file()
++    from trader_safebox import sbx  # noqa: PLC0415 -- Actual locked P6 package, after UID1010 drop.
++    from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415
++
++    assert os.getresuid() == (1010, 1010, 1010)
++    assert os.getresgid() == (1010, 1010, 1010)
++    assert os.getgroups() == []
++    state = RUNTIME / "state"
++    state.mkdir(mode=0o700)
++    stop = threading.Event()
++    signal.signal(signal.SIGTERM, lambda _number, _frame: stop.set())
++    layout = sbx.Layout(
++        state=state,
++        local_run=RUNTIME,
++        gate_address=str(SOCKET),
++        root_address=str(RUNTIME / "root.sock"),
++    )
++    result: list[int] = []
++
++    def serve() -> None:
++        result.append(
++            sbx.serve(
++                layout,
++                clock=SystemClock(),
++                boot_id=sbx.read_boot_id(),
++                stop=stop,
++                seams=sbx.default_seams(),
++            )
++        )
++
++    worker = threading.Thread(target=serve, name="original-unkeyed-gate")
++    worker.start()
++    try:
++        # Original sbx writes status only after its real protected listeners start.
++        # The existing outer role operation timer bounds this entire process.
++        while not (SOCKET.exists() and (RUNTIME / "status.json").exists()):
++            assert worker.is_alive(), "actual SafeBox handler ended before listening"
++            stop.wait(0.02)
++        info = SOCKET.stat(follow_symlinks=False)
++        assert stat.S_ISSOCK(info.st_mode)
++        assert info.st_uid == 1010
++        assert stat.S_IMODE(info.st_mode) == 0o666
++        _emit({"mode": "serve", "uid": list(os.getresuid()), "gid": list(os.getresgid())})
++        worker.join()
++    finally:
++        stop.set()
++        worker.join()
++    assert result == [0]
++    assert not SOCKET.exists()
++
++
++async def _client(*, ordinary: bool) -> None:  # noqa: PLR0915 -- One real reader/profile lifetime across publication withdrawal.
++    from tests.unit.config.support import valid_bootstrap  # noqa: PLC0415 -- Canonical public config DATA.
++    from trader.adapters.base.sbox_verbs import (  # noqa: PLC0415
++        GateReadRequest,
++        LinkFailureError,
++        LinkPhase,
++        SboxGateReader,
++        VerbRefusedError,
++    )
++    from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS  # noqa: PLC0415
++    from trader.config.settings import build_settings  # noqa: PLC0415
++    from trader.sys.service.sbox_channel import (  # noqa: PLC0415
++        NativeImageChannelProfile,
++        NativeReadOpener,
++    )
++    from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415
++    from trader_domain.clock import SystemClock  # noqa: PLC0415
++    from trader_domain.guard_wire import GateOutcomeKind, NotReadyReason  # noqa: PLC0415
++    from trader_domain.venues import VenueId  # noqa: PLC0415
++
++    uid = 1000 if ordinary else 1001
++    assert os.getresuid() == (uid, uid, uid)
++    assert os.getresgid() == (uid, uid, uid)
++    assert os.getgroups() == []
++    clock = SystemClock()
++    settings = build_settings(valid_bootstrap())
++    profile = NativeImageChannelProfile(settings, clock)
++    opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
++    reader = SboxGateReader(opener, clock)
++    request = GateReadRequest(
++        "p5-native-gate-read", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}
++    )
++
++    def deadline() -> int:
++        return clock.monotonic_ns() + settings.get(EXEC_GATE_READ_TIMEOUT_MS) * 1_000_000
++
++    async def refused() -> None:
++        try:
++            await reader.read(request, deadline_ns=deadline())
++        except LinkFailureError as error:
++            refusal = error
++        else:
++            raise AssertionError("actual protected policy was not refused")
++        assert refusal.phase is LinkPhase.CONNECT
++        assert refusal.reason == "PROTOCOL"
++
++    failure: BaseException | None = None
++    try:
++        if ordinary:
++            await refused()
++            _emit({"mode": "ordinary", "uid": list(os.getresuid()), "policy_read": "REFUSED"})
++        else:
++            answer = await reader.read(request, deadline_ns=deadline())
++            assert answer.outcome is GateOutcomeKind.NOT_READY
++            assert answer.not_ready is NotReadyReason.KEY_MISSING
++            link = await opener.open(deadline_ns=deadline())
++            try:
++                try:
++                    await link.send(canonical_bytes({"v": 1, "verb": "gate.write", "payload": {}}))
++                except VerbRefusedError as error:
++                    purpose_error = str(error)
++                else:
++                    raise AssertionError("read-purpose link accepted a write frame")
++                assert purpose_error == "SBOX_READ_PURPOSE_REFUSED"
++            finally:
++                await link.close()
++            _emit(
++                {
++                    "mode": "core",
++                    "uid": list(os.getresuid()),
++                    "outcome": answer.outcome.value,
++                    "reason": answer.not_ready.value,
++                    "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
++                }
++            )
++            # A public one-byte test barrier; not a key, slot or caller authority.
++            # The SAME reader/profile stays alive across actual publisher.close.
++            assert await asyncio.to_thread(os.read, 3, 1) == b"R"
++            await refused()
++            _emit({"mode": "revoked", "uid": list(os.getresuid()), "policy_read": "REFUSED"})
++    except BaseException as error:  # noqa: BLE001 -- Preserve original operation and independent closes.
++        failure = error
++    errors = [] if failure is None else [failure]
++    for close in (opener.close, profile.close):
++        try:
++            await close()
++        except BaseException as error:  # noqa: BLE001 -- Both original owners must physically retire.
++            errors.append(error)
++    if errors:
++        raise BaseExceptionGroup("native gate client retirement", errors)
++    assert opener.release_ready
++    assert profile.release_ready
++    assert reader.connections == 0
++
++
++def _active(timer: int) -> None:
++    if select.select([timer], [], [], 0)[0]:
++        raise RuntimeError("NATIVE_GATE_ORIGINAL_ROLE_DEADLINE_EXPIRED")
++
++
++def _line(child: Any, timer: int, pending: bytearray) -> dict[str, object]:
++    while b"\n" not in pending:
++        _active(timer)
++        ready, _, _ = select.select([timer, child.log_fd, child.pid_fd], [], [])
++        _active(timer)
++        if child.log_fd in ready:
++            chunk = os.read(child.log_fd, CAP + 1)
++            if not chunk:
++                raise RuntimeError("NATIVE_GATE_CHILD_EOF:" + pending.decode(errors="replace"))
++            pending.extend(chunk)
++            if len(pending) > CAP:
++                raise RuntimeError("NATIVE_GATE_CHILD_OUTPUT_LIMIT")
++    raw, _, rest = pending.partition(b"\n")
++    pending[:] = rest
++    facts = json.loads(raw)
++    assert isinstance(facts, dict)
++    return cast("dict[str, object]", facts)
++
++
++def _wait(child: Any, timer: int, pending: bytearray) -> int:
++    log_open = True
++    while True:
++        _active(timer)
++        found, status = os.waitpid(child.pid, os.WNOHANG)
++        if found:
++            assert found == child.pid
++            return status
++        watched = [timer, child.pid_fd, *([child.log_fd] if log_open else [])]
++        ready, _, _ = select.select(watched, [], [])
++        _active(timer)
++        if child.log_fd in ready:
++            chunk = os.read(child.log_fd, CAP + 1)
++            pending.extend(chunk)
++            assert len(pending) <= CAP
++            log_open = bool(chunk)
++
++
++def run_native_gate_controls(  # noqa: C901, PLR0912, PLR0915 -- Single original-timer native owner, independent retirement on every exit.
++    image: ModuleType, app_python: Path, timer: int
++) -> dict[str, object]:
++    """Borrow actual installed IMAGE/outer timer; no Root app import or new budget."""
++    assert os.getresuid() == (0, 0, 0)
++    assert os.getresgid() == (0, 0, 0)
++    _active(timer)
++    lease = publisher = None
++    kernel: Any = None
++    children: list[Any] = []
++    reaped: set[int] = set()
++    read_fd = write_fd = -1
++    script = str(COHORT / "tests/unit/service/paper_gate_native_controls.py")
++
++    def start(role: str, mode: str, incoming: int | None = None) -> Any:
++        argv = (str(app_python), "-I", "-B", script, mode)
++        if role == "ordinary":
++            # Actual ordinary negative UID, not a manufactured ServiceSpec identity.
++            command = (
++                "/usr/bin/setpriv",
++                "--reuid=1000",
++                "--regid=1000",
++                "--clear-groups",
++                "--no-new-privs",
++                "--bounding-set=-all",
++                "--inh-caps=-all",
++                "--ambient-caps=-all",
++                "--",
++                *argv,
++            )
++            environment = kernel.ServiceSpec("core", argv, Path("/")).environment()
++        else:
++            spec = kernel.ServiceSpec(role, argv, Path("/"))
++            command, environment = spec.command(), spec.environment()
++        child = kernel._fork_exec(command, Path("/"), environment, incoming, track_pidfd=True)
++        assert child.pid_fd is not None
++        children.append(child)
++        return child
++
++    failure: BaseException | None = None
++    result: dict[str, object] = {}
++    try:
++        image._prepare_role("vps")
++        lease = image._role_live("vps")
++        kernel = image.load_kernel()
++        publisher = image._ImageChannelPolicy(kernel)
++        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
++        publisher.publish()
++        server = start("sbox", "serve")
++        server_facts = _line(server, timer, bytearray())
++        assert server_facts == {
++            "mode": "serve",
++            "uid": [1010] * 3,
++            "gid": [1010] * 3,
++        }
++        ordinary = start("ordinary", "ordinary")
++        pending = bytearray()
++        ordinary_facts = _line(ordinary, timer, pending)
++        assert ordinary_facts == {
++            "mode": "ordinary",
++            "uid": [1000] * 3,
++            "policy_read": "REFUSED",
++        }
++        status = _wait(ordinary, timer, pending)
++        reaped.add(ordinary.pid)
++        assert status == 0, pending.decode(errors="replace")
++        core = start("core", "core", read_fd)
++        os.close(read_fd)
++        read_fd = -1
++        pending = bytearray()
++        positive = _line(core, timer, pending)
++        assert positive == {
++            "mode": "core",
++            "uid": [1001] * 3,
++            "outcome": "NOT_READY",
++            "reason": "KEY_MISSING",
++            "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND",
++        }
++        publisher.close()
++        assert not Path("/run/trader-sbox-channel/policy.json").exists()
++        assert os.write(write_fd, b"R") == 1
++        revoked = _line(core, timer, pending)
++        assert revoked == {"mode": "revoked", "uid": [1001] * 3, "policy_read": "REFUSED"}
++        status = _wait(core, timer, pending)
++        reaped.add(core.pid)
++        assert status == 0, pending.decode(errors="replace")
++        signal.pidfd_send_signal(server.pid_fd, signal.SIGTERM)
++        status = _wait(server, timer, bytearray())
++        reaped.add(server.pid)
++        assert status == 0
++        result = {
++            "server": server_facts,
++            "ordinary": ordinary_facts,
++            "core": positive,
++            "revoked": revoked,
++        }
++    except BaseException as error:  # noqa: BLE001 -- Original failure survives all independent retirement attempts.
++        failure = error
++    finally:
++        errors: list[BaseException] = []
++        for child in children:
++            if child.pid not in reaped:
++                try:
++                    with suppress(ProcessLookupError):
++                        signal.pidfd_send_signal(child.pid_fd, signal.SIGTERM)
++                    _wait(child, timer, bytearray())
++                except BaseException as error:  # noqa: BLE001 -- Outer original owner retains any unresolved child.
++                    errors.append(error)
++            for fd in (child.log_fd, child.pid_fd):
++                try:
++                    os.close(fd)
++                except OSError as error:
++                    errors.append(error)
++        for fd in (read_fd, write_fd):
++            if fd >= 0:
++                try:
++                    os.close(fd)
++                except OSError as error:
++                    errors.append(error)
++        for owner in (publisher, lease):
++            if owner is None:
++                continue
++            try:
++                owner.close()
++            except BaseException as error:  # noqa: BLE001 -- Independent actual native publisher/Role retirement.
++                errors.append(error)
++        if errors:
++            raise BaseExceptionGroup(
++                "native gate control retirement unconfirmed",
++                ([] if failure is None else [failure]) + errors,
++            )
++    if failure is not None:
++        raise failure
++    return result
++
++
++def main() -> None:
++    assert len(sys.argv) == 2
++    mode = sys.argv[1]
++    assert mode in {"serve", "core", "ordinary"}
++    if mode == "serve":
++        sys.path.insert(0, str(PACKAGE))
++        _serve()
++    else:
++        sys.path[:0] = [str(COHORT / "src"), str(COHORT)]
++        asyncio.run(_client(ordinary=mode == "ordinary"))
++
++
++if __name__ == "__main__":
++    main()

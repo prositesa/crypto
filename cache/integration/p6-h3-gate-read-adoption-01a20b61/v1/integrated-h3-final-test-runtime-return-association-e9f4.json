@@ -1,0 +1,157 @@
+{
+  "review_kind": "ONE integrated review retained-source final test-only/runtime/RETURN association",
+  "status": "STATED_CONTENT_AND_EVIDENCE_ASSOCIATION_COMPLETE_FINDINGS0",
+  "utc": "2026-11-26T05:21:20.589792+00:00",
+  "source_product_code": "a9475046ad17757d09b194d441b0a9d30c5e6c0a",
+  "tested_test_only_code": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+  "tested_test_only_tree": "cfbd8d8cb1f9aaf6db8597d0a7e3b9f97bfc2a29",
+  "returned_head": "eb513ce42029ec2ad4ed0ccd5f7e63b166272cb4",
+  "returned_tree": "cf583b2adc2af81382c34cbf177c8a8cd5f73a79",
+  "source5_sha256": {
+    "scripts/linux_gate.py": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+    "scripts/linux_si9_root_control.py": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+    "tests/unit/service/paper_gate_native_controls.py": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "8d76a13b02d6d164f0fe8d92d92ca44d2aeb48773e10e2b22f34ee397de4003f",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "fb2d283769aaa3c39978d27d7da5093587853ad7c80cca7f322774ff9df2f621"
+  },
+  "source_return": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\SOURCE-RETURN.json",
+    "sha256": "021038738375a689e3165833786704858f71990f8a209cdfae894a4366568445",
+    "writer_stopped": true,
+    "docs_only_after_tested_code_independently_verified": true
+  },
+  "retained_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\integrated-h3-baseline-complete-batch-open.json",
+      "sha256": "7a821fddcf0f9ce87be0e8e8465dd6c1443e5cc7cb61b26fa486d8ea76a488f3",
+      "preserved": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\integrated-h3-corrective-source-batch-a947.json",
+      "sha256": "ac2623b9389283777c46740d84e4f445d7307e12e89c0563f9915a9f4560a54e",
+      "complete_body_read_reused": true
+    }
+  ],
+  "actual_test_only_delta": "Only adds control.GATE_READ_CASE to the two closed expected sets; CASES global, predicates and all four other scoped files exactly A947. Docs-only RETURN does not alter any source5 bytes.",
+  "actual_runtime": [
+    {
+      "association_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\QUALIFICATION-ASSOCIATION-A947-RED.json",
+      "association_sha256": "6e78d03d5ca26c250b24045d63dfe2eb87afc77a7729bcd69c129f805eeca8d3",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-H3-A947-A-20261126\\result.json",
+      "result_sha256": "a1e52b5c6be1c83558d1fb3caf5db0c153ea0a4a00d4cb64485fc7473c28ff6a",
+      "head": "a9475046ad17757d09b194d441b0a9d30c5e6c0a",
+      "tree": "c602df073b870dec7e72ed441980315ac824b56d",
+      "full_pregate_exit": 0,
+      "verdict": "RED",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 2,
+          "passed": 1438
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_declarations_are_closed_literals_read_from_the_packed_bytes",
+            "kind": "failed",
+            "fingerprint": "45ea8320d1c89a10156410578b30d74edaac108e4e7173494a0a519110ae96ff",
+            "lines": [
+              "E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'core-trade-por",
+              "E",
+              "E     Extra items in the left set:",
+              "E     'sbox-installed-gate-read'",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           'brain-b6-composed',",
+              "E           'brain-b6-signin-ttl',",
+              "E           'brain-cli-approved-installed',",
+              "E           'brain-cli-installed',",
+              "E           'cli-installed',",
+              "E           'core-trade',",
+              "E           'core-trade-portal',",
+              "E           'sbox-installed-adv12',",
+              "E     +     'sbox-installed-gate-read',",
+              "E           'sbox-installed-metadata',",
+              "E           'sbox-installed-role',",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+            "kind": "failed",
+            "fingerprint": "3af9b79ec4d153cdba5112d9cd2dae9079abe16988a98209337b4fa60ec98810",
+            "lines": [
+              "E   AssertionError: assert {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', 'cli-installed', 'brain-b6-signin-ttl', 'core-trade-portal', 'release-native-observe-hold', 'sbox-installed-gate-read', 'brain-cli-installed', 'sbox-installed-role', 'core-trade', 'brain-b6-composed'} == {'sbox-installed-adv12', 'sbox-installed-metadata', 'brain-cli-approved-installed', '",
+              "E",
+              "E     Extra items in the left set:",
+              "E     'sbox-installed-gate-read'",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           'brain-b6-composed',",
+              "E           'brain-b6-signin-ttl',",
+              "E           'brain-cli-approved-installed',",
+              "E           'brain-cli-installed',",
+              "E           'cli-installed',",
+              "E           'core-trade',",
+              "E           'core-trade-portal',",
+              "E           'release-native-observe-hold',",
+              "E           'sbox-installed-adv12',",
+              "E     +     'sbox-installed-gate-read',",
+              "E           'sbox-installed-metadata',",
+              "E           'sbox-installed-role',",
+              "E       }"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-H3-A947-A-20261126.zip",
+      "archive_sha256": "95968fdf0f0eaa8883632b9860a695d7df900c485b5a63b86deb53a7a0ec3c93",
+      "archive_members": 12,
+      "all_crc_unique": true,
+      "receipt_state": "TERMINAL",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed_verified": true
+    },
+    {
+      "association_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\QUALIFICATION-ASSOCIATION-E9F4-GREEN.json",
+      "association_sha256": "fceed46cf57cf6c8b061297dcbcfac26bfef780db2dd0ca71a8f222f973298ca",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-H3-E9F4-B-20261126\\result.json",
+      "result_sha256": "cef722d55160eb02df8a9d938cb5287a5ac9cc9b4dad45c4b71089f72cd2b059",
+      "head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+      "tree": "cfbd8d8cb1f9aaf6db8597d0a7e3b9f97bfc2a29",
+      "full_pregate_exit": 0,
+      "verdict": "GREEN",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 173
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      },
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P6-H3-E9F4-B-20261126.zip",
+      "archive_sha256": "1dc63b0cdecabe9a69765c27a306fffb27446a05d5269e8e0f88325a9dec2415",
+      "archive_members": 12,
+      "all_crc_unique": true,
+      "receipt_state": "TERMINAL",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed_verified": true
+    }
+  ],
+  "own_fd_control_credit": "Both parametrized own-FD faults were included by the original entire SI9 test module in A947 A8; no failures/skips/deselection for either. Actual original refusal/FD control credit only; no Root-positive or App child access claim.",
+  "findings": [],
+  "limits": [
+    "A947 A8 stays RED: 1438 PASS and 2 stale expected-membership FAIL, with exact original archive preserved.",
+    "E9F4 B1 entire precondition module alone GREEN173/zeroother/deselected0, pytest6.07s; no A8 GREEN or summed qualifying union is manufactured.",
+    "Actual native H3 Gate read and dropped App exec/import remain UNRUN/UNACCEPTED by this record. B346 installed-role is a distinct source/case and cannot supply H3 App child evidence.",
+    "No slot/CP4/final image/runtime-creation/phase/PAPER/default whole-path or deployment acceptance.",
+    "No source body/test/verifier/native/job replay, target/network/sync/source mutation was performed by reviewer.",
+    "Pending per-slice review is not an execution approval gate; final integrated train obligations remain."
+  ]
+}

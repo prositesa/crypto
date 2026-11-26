@@ -1,0 +1,87 @@
+{
+  "review_kind": "Continuation of the ONE integrated source review; source content only, no execution approval",
+  "reviewed_at_utc": "2026-11-26T05:13:25.783896+00:00",
+  "status": "CORRECTIVE_SOURCE_BATCH_FINDINGS0_RUNTIME_ASSOCIATION_PENDING",
+  "actual_head": "a9475046ad17757d09b194d441b0a9d30c5e6c0a",
+  "actual_tree": "c602df073b870dec7e72ed441980315ac824b56d",
+  "working_tree_clean": true,
+  "source5_sha256": {
+    "scripts/linux_gate.py": "27a957228aba38828888b106cbe6d525017e4898d36053a2cbd4625823390f0b",
+    "scripts/linux_si9_root_control.py": "9c4019be0303d9ecc332fb5d3b730f5c4b679f7822014e62af213487a782b018",
+    "tests/unit/service/paper_gate_native_controls.py": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35",
+    "tests/unit/scaffold/test_linux_gate_precondition.py": "1bfb16c8acefd0ae8db2609258601ba6d38157f6eaa69aa5483859c501597035",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "fb2d283769aaa3c39978d27d7da5093587853ad7c80cca7f322774ff9df2f621"
+  },
+  "baseline_open_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\integrated-h3-baseline-complete-batch-open.json",
+    "sha256": "7a821fddcf0f9ce87be0e8e8465dd6c1443e5cc7cb61b26fa486d8ea76a488f3",
+    "preserved": true
+  },
+  "source_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\SOURCE-CONTEXT.json",
+    "sha256": "cadc473aab080f315f8d9c7444d7919fa3d286933e2710d0ef7c94698494fecd"
+  },
+  "static_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\STATIC.json",
+    "sha256": "7e842ef00ee51670527c33ebf6c99de4333fe974d739e37c57f31324c08738c3",
+    "observed": "AST5/Ruff/format/normal strict Mypy5 GREEN, metadata read only"
+  },
+  "corrective_delta_actual_ast": {
+    "scripts/linux_gate.py": {
+      "new_top_level_definitions": [],
+      "changed_top_level_definitions": [
+        "_RootRoleFence",
+        "root_role_findings"
+      ],
+      "removed": []
+    },
+    "scripts/linux_si9_root_control.py": {
+      "new_top_level_definitions": [
+        "_role_gate_copy",
+        "_role_gate_data",
+        "_role_gate_window_retire"
+      ],
+      "changed_top_level_definitions": [
+        "_role_cleanup",
+        "_role_gate_cohort",
+        "role_payload_document",
+        "run_installed_role"
+      ],
+      "removed": []
+    }
+  },
+  "resolved_in_source": [
+    {
+      "finding": "H3-P2-CHILD-APP-PATH-ACCESS",
+      "assessment": "Original unchanged DataWindow is captured with its own parent/anchor/read FDs. Before-record publication precedes activation; actual UID1000/1001/1010 absence is checked before activation. The legacy directory becomes Root0755 only for this owned window. Actual child retirement precedes independent restoration under the SAME original cleanup2; prefix/descriptor failure does not skip the restoration attempt. Window FDs close independently. Host validates original closed data_window grammar and physical prove_restored before marker/fence completion.",
+      "source_refs": [
+        "scripts/linux_si9_root_control.py:1236",
+        "scripts/linux_si9_root_control.py:1963",
+        "scripts/linux_si9_root_control.py:1993",
+        "scripts/linux_si9_root_control.py:2118",
+        "scripts/linux_gate.py:3158",
+        "scripts/linux_gate.py:9941"
+      ],
+      "unchanged_data_helper_sha256": "bff2f9abf117887947d2156df6bf65debf0f7faa836a04b05de3623b407cf548",
+      "limit": "Root interpreter exists/access checks are NOT dropped-child exec/import proof; complete cached-venv accessibility and real child behavior remain for actual native outcome."
+    },
+    {
+      "finding": "H3-P2-COHORT-FD-HANDOFF-PRIMARY",
+      "assessment": "_role_gate_copy owns following in fd before closing previous. Its final close preserves the initiating exception on retirement failure. Added parametrized mechanical test uses actual owned Prefix/directory FDs, actual original _role_write UID refusal, real close then injected errno, FD-set equality and owned sentinel results; no UID/profile/guard monkeypatch.",
+      "source_refs": [
+        "scripts/linux_si9_root_control.py:1281",
+        "tests/unit/scaffold/test_linux_si9_root_control.py:2279"
+      ],
+      "limit": "Source/contract review only here; new test runtime is not yet credited."
+    }
+  ],
+  "findings": [],
+  "evidence_limits": [
+    "Retained complete baseline helper/call-chain review reused; unchanged helper c55 and precondition tuple were pinned, not replayed.",
+    "A947 full PG0 was reported by owner; original whole required A8 still RUNNING at this read, no qualifying runtime pass credited here.",
+    "Actual native gate_read/dropped App exec/import has not been performed or accepted by this reviewer.",
+    "No CP4/slot/runtime creation/final image/PAPER/default whole path or phase acceptance.",
+    "Review pending alone is not an execution gate; ONE final integrated review before merge remains.",
+    "No tests, imports, product execution, target/network/sync or source edits were performed by reviewer."
+  ]
+}

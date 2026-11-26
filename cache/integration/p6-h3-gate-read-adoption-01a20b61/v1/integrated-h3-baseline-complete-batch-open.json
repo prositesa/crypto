@@ -1,0 +1,68 @@
+{
+  "created_utc": "2026-11-26T05:02:44.172191+00:00",
+  "reviewer": "/root/p6_integrated_review",
+  "status": "H3_ACTUAL_BASELINE_COMPLETE_CHANGED_BATCH_TWO_RESOURCE_FINDINGS_OPEN",
+  "scope": "One integrated source review of actual uncommitted claimedH3 four-path baseline from testedb346, retained before DataWindow author repair. No new reviewer, per-slice execution gate or body/runtime replay.",
+  "base": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\CLAIM.json",
+    "sha256": "9d68fd161ac3f536f36d55566d8caae2862cf3a00c4b2265fb4d4e3f009f6581"
+  },
+  "snapshot_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\initial-before-data-window\\SOURCE.json",
+    "sha256": "ae95a87ea87c29b94ae9ce6f9c6321d51be18cf27eee0ca9e3bd5085cb53f145"
+  },
+  "actual_baseline_files": {
+    "scripts/linux_gate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\initial-before-data-window\\scripts\\linux_gate.py",
+      "sha256": "20a6a0340eb5839eff1c9c13c90937d87cad24592d4fd343d8663fc6097fb379"
+    },
+    "scripts/linux_si9_root_control.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\initial-before-data-window\\scripts\\linux_si9_root_control.py",
+      "sha256": "6420935b46347ec423b94c5c279afffd930ecd7f003af2949de3dbeb0123c1e3"
+    },
+    "tests/unit/service/paper_gate_native_controls.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\initial-before-data-window\\tests\\unit\\service\\paper_gate_native_controls.py",
+      "sha256": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-h3-gate-read-adoption-01a20b61\\v1\\initial-before-data-window\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "sha256": "1bfb16c8acefd0ae8db2609258601ba6d38157f6eaa69aa5483859c501597035"
+    }
+  },
+  "findings": [
+    {
+      "id": "H3-P2-CHILD-APP-PATH-ACCESS",
+      "severity": "P2",
+      "at": "linux_gate._root_role_cached_app -> paper_gate_native_controls.run_native_gate_controls.start",
+      "source_proof": "App interpreter is /data/test-venv/<key>/bin/python, checked only using Root is_file/os.access. Actual ServiceSpec/setpriv drops Sbox1010 and Core1001 to matching GID, clear groups, no capabilities before exec; actualDATA2b9 retained1000:1000:0750. IMAGE._prepare_role/_role_live publish role metadata and do not open DATA search. No original DataWindow in this baseline gate_read path.",
+      "actual_state_reference": "C:/Users/NSDAA/CRYPTO/.cache/integration/p6-critical-executor-01a20b61/v1/installed-role-2b9-namespace-only-r3/ACTUAL-SUCCESS-INSPECTION.json SHA71752bb059134b06a1aa658f87873924c6de546825ed79437b194294cf7d2c28",
+      "meaning": "Current known/data ancestry refuses these dropped profiles reaching the interpreter; Root access is not child accessibility proof. Readable/opt cohort alone does not resolve it.",
+      "bounded_repair_scope": "Actual per-profile accessible App interpreter/cache chain using existing lifecycle as authorized; preserve realDATA custody/full9/legacy restoration. Existing DataWindow can address known/data search, but nestedvenv access is not proven solely by Root marker/access.",
+      "runtime_cause_claim": "NONE; H3 native not run."
+    },
+    {
+      "id": "H3-P2-COHORT-FD-HANDOFF-PRIMARY",
+      "severity": "P2",
+      "at": "scripts/linux_si9_root_control.py::_role_gate_cohort",
+      "close_line_numbers": [
+        1279,
+        1274
+      ],
+      "source_proof": "following=os.open succeeds, then os.close(fd) occurs before fd=following. If old close raises, new following is not represented by fd in finally. Final os.close(fd) can also replace an initiating open/write error.",
+      "bounded_repair_scope": "Only new copier FD ownership handoff and primary/prior-cause-safe independent final retirement; do not alter source selection, packet/distro guards or operation budgets.",
+      "runtime_occurrence_claim": "NONE; concrete static failure path, not attributed to a prior native."
+    }
+  ],
+  "independent_held_contract_checks": {
+    "original_role_fresh_artifacts_exact_definition_bytes_equal_b346": true,
+    "gate_read_declared_preconditions_exact_metadata_tuple": true,
+    "purpose_flags_mutually_exclusive_before_effects": true,
+    "payload": "Original v2metadata=True verifier/8artifacts, exact current source/input/distribution checks retained; helper/config/support/initfiles included in closed source payload. No old82 producer or canonical writes.",
+    "helper_API": "Actual sbx.Layout/serve/default_seams, SboxGateReader/NativeReadOpener/Profile and actualIMAGE/ServiceSpec/drop/cwd/FD3 contracts examined; helperc55 exact. Root module imports stdlib shell/kernel; application imports only after drop.",
+    "lifetime": "Outer original _RoleChildren actual PPID census+subreaper owns direct and adopted descendants regardless of helper start function. Thus local cleanup uncertainty remains contained before prefix retirement. Original Role180/cleanup2 timers remain.",
+    "data_op_semantics": "Unkeyed SafeBox honestNOT_READY(KEY_MISSING), wrong-purpose read link refused before frame send and publisher withdrawal expected; no secret/provider request, active slot/init/CP4 or financial result implied."
+  },
+  "author_continuation": "Root permits exact DataWindow and bounded copier repairs on owned paths now; no formal completebatch/C0 wait is requested. This baseline remains immutable; next read only actual corrective deltas and real evidence.",
+  "actions": "Source/constructor/AST/JSON reads only, ignored CACHE review file write. No tests/product import/build/target/network/Root query/signal/cleanup/source/Git/sync action."
+}

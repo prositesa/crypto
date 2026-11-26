@@ -1,0 +1,54 @@
+{
+  "scope": "ACTUAL_INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY",
+  "label": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126",
+  "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+  "receipt_exit": 0,
+  "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "archive_sha256": "8d738b238d8e52ec8bd70b635170a70af3d31457f62e6d7c73e71177a47b93a0",
+  "unique_CRC_and_all_member_bytes": 19,
+  "receipt_copy_source": "original q.archive verified frozen local receipt before cleanup; current canonical receipt exactbytes matches both archivedcopies",
+  "root_control": {
+    "format": "linux-gate.root-control.sbox-installed-role.v1",
+    "case": "sbox-installed-role",
+    "root_uid": [
+      0,
+      0,
+      0
+    ],
+    "root_gid": [
+      0,
+      0,
+      0
+    ],
+    "root_pid": 7927,
+    "machine": "aarch64",
+    "python_version": "3.14.8",
+    "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+    "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+    "source_files": 2896,
+    "package_files": 170,
+    "payload_files": 7,
+    "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+    "oracle_assertions": 18,
+    "oracle_wait_status": 0,
+    "source_before_after_held": true,
+    "cleanup": "COMPLETE",
+    "removed_prefixes": [
+      "/run/trader-image-control",
+      "/run/sbox-local",
+      "/opt/sbox-bootstrap",
+      "/opt/bootstrap",
+      "/opt/wheels",
+      "/usr/local/lib/trader-vps"
+    ],
+    "runtime_fixture_precreated": true,
+    "product_runtime_creation_accepted": false,
+    "slot_or_initialization_accepted": false,
+    "final_arm_image_accepted": false
+  },
+  "source_guard_held": true,
+  "namespace_removed": true,
+  "official_q_cleanup_owned_frozen_removed": true,
+  "whole_phase_accepted": false,
+  "retained_earlier_D134_failure_unchanged": true
+}

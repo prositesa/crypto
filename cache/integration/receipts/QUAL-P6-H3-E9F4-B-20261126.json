@@ -1,0 +1,50 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-H3-E9F4-B-20261126",
+ "label": "QUAL-P6-H3-E9F4-B-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P6-H3-E9F4-B-20261126",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_precondition.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T05:17:13Z",
+  "head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+  "tree": "cfbd8d8cb1f9aaf6db8597d0a7e3b9f97bfc2a29",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2897,
+  "tracked_index_sha256": "80a6cf0dee21c8f11904a87d5d147fb7085cccf4f6fe83134b2df8b9ff90d356"
+ },
+ "after": {
+  "utc": "2026-11-26T05:18:06Z",
+  "head": "e9f4821e4ac92dca2b56e7210bcab0f3e0d957b9",
+  "tree": "cfbd8d8cb1f9aaf6db8597d0a7e3b9f97bfc2a29",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2897,
+  "tracked_index_sha256": "80a6cf0dee21c8f11904a87d5d147fb7085cccf4f6fe83134b2df8b9ff90d356"
+ },
+ "scope": {
+  "base": "a9475046ad17757d09b194d441b0a9d30c5e6c0a",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scaffold/test_linux_gate_precondition.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P6-H3-E9F4-B-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 696308
+}

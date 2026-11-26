@@ -1,0 +1,146 @@
+{
+  "root_head": "2094b514298d7c7adbea2e1ea348fae9fce08829",
+  "files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "03b502bb80feda469adf8d5027d04e45b1492f86be863bba04bfc0876a353c17",
+      "candidate_sha256": "de59be7c8f3605273d3476f677bec1b9a3228c8eaa7996397b0d30014e11601c",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "PaperVenue._install"
+      ],
+      "removed_original_assertions": {},
+      "added_assertions": {},
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before_sha256": "7d38a0a09ac2e99c9a2045bc6d1146b4876bdf05b314b4436ac6fd92bc36d56a",
+      "clock_helper_packet_manifest_sha256": "ef4754cf4f44e9cc765693f120fb235a8f169ab04ac63cfe643be0f63d4ae68c",
+      "candidate_sha256": "888e7712a12ecae5dae44ea44cf7859480f4907db9ee5b2c73c90b7990e2a796",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "_first_decision_return",
+        "test_genuine_volatile_publication_before_full_is_judged_by_content"
+      ],
+      "removed_original_assertions": {},
+      "added_assertions": {
+        "remaining > 0": 1,
+        "recovered.estimate.usable_for_signing": 1,
+        "case.paper.owner.clock.monotonic_ns() < deadline": 1
+      },
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "measured_before_archive": "af6706fa8710dc5194f7c796831785589ebcabe743281ea5fbf13f9c9fe11b00",
+  "persist_before_elapsed_ns": 1570198249,
+  "source_isolated_cost": "UNMEASURED",
+  "product_runtime_executed": false,
+  "rejected_proposals": [
+    "Domain canonical helper optimization NOT IMPLEMENTED",
+    "PaperSaved.model_construct NOT IMPLEMENTED"
+  ],
+  "clock_helper_packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\clock-recovery-candidate",
+  "clock_contracts": {
+    "ClockSync.measure_now": "refresh_round plus LagMonitor.set_estimate; clock_sync176-180",
+    "phase3_clock_source": "actual bound hub from original native controller",
+    "candle_CLOCK_UNUSABLE": "market_quality1856-1864 exchange_now_ms None; shown verdict uses MD54 hysteresis",
+    "hysteresis": "VerdictHysteresis._clear2552-2559; no reset or policy change",
+    "configured_clear_hold_default_seconds": 30,
+    "functional_io_ms": 30000,
+    "initial_declared_recovery_budget_default_seconds": 60,
+    "budget_anchor": "GENUINE_PREWRITE timeline before fresh funding preparation; no retry renewal",
+    "intent_ttl_default_seconds": 60,
+    "intent_ttl_modified": false,
+    "intent_time_or_id_modified": false,
+    "intent_ttl_source": "EXEC_INTENT_TTL_S2159 / virtual_account450 / manual_chain2581-2588,2610",
+    "Risk5s_SYSTEM6s_market_funding3s_modified": false,
+    "probe_bound": "same deadline remaining before original measure_now; HTTP-only while first returned Writer gate held",
+    "hysteresis_wait": "after first.set releases actual Stale Writer; copied subject.result/fail/deadline/sleep semantics",
+    "read_cases._stage": "unchanged globally; only this full-return wait uses shared deadline"
+  },
+  "patch_sha256": "8adbc53f7279c80e63cbadb53b31547f58ca8ecb4251485994a5ca41d0fc6adf",
+  "static_report_sha256": "d11b2a728710e29432d3bc72fbe75a70316ecb07916ae90dcc685bfcebe30e79",
+  "before_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "candidate_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "venue_boundary_proofs": {
+    "install_only_first_assignment_changed": true,
+    "scope_instrument_GENESIS_configdigest_all_engine_restore_tail_ast_equal": true,
+    "external_reader_codecs_unmodified": true,
+    "actual_store_FULL_encode_semantic_money_replay_unmodified": true,
+    "no_model_construct_or_new_cache": true,
+    "isolated_clone_cost": "UNMEASURED",
+    "after_native_gain_or_cure": "UNPROVEN"
+  },
+  "clock_proofs": {
+    "changed_defs": [
+      "_first_decision_return",
+      "test_genuine_volatile_publication_before_full_is_judged_by_content"
+    ],
+    "removed_original_assertions": {},
+    "added_assertions": {
+      "remaining > 0": 1,
+      "recovered.estimate.usable_for_signing": 1,
+      "case.paper.owner.clock.monotonic_ns() < deadline": 1
+    },
+    "unchanged_helpers": {
+      "_restore_invalidated_clock_before_recollection": true,
+      "_single_commit_outcome": true,
+      "_live_actual_manual_canaries": true,
+      "_actual_no_effect_stale_return": true,
+      "_actual_recollected_full_return": true,
+      "_genuine_decision_stale_gates": true,
+      "_join_stale_subject": true
+    },
+    "contracts": {
+      "ClockSync.measure_now": "refresh_round plus LagMonitor.set_estimate; clock_sync176-180",
+      "phase3_clock_source": "actual bound hub from original native controller",
+      "candle_CLOCK_UNUSABLE": "market_quality1856-1864 exchange_now_ms None; shown verdict uses MD54 hysteresis",
+      "hysteresis": "VerdictHysteresis._clear2552-2559; no reset or policy change",
+      "configured_clear_hold_default_seconds": 30,
+      "functional_io_ms": 30000,
+      "initial_declared_recovery_budget_default_seconds": 60,
+      "budget_anchor": "GENUINE_PREWRITE timeline before fresh funding preparation; no retry renewal",
+      "intent_ttl_default_seconds": 60,
+      "intent_ttl_modified": false,
+      "intent_time_or_id_modified": false,
+      "intent_ttl_source": "EXEC_INTENT_TTL_S2159 / virtual_account450 / manual_chain2581-2588,2610",
+      "Risk5s_SYSTEM6s_market_funding3s_modified": false,
+      "probe_bound": "same deadline remaining before original measure_now; HTTP-only while first returned Writer gate held",
+      "hysteresis_wait": "after first.set releases actual Stale Writer; copied subject.result/fail/deadline/sleep semantics",
+      "read_cases._stage": "unchanged globally; only this full-return wait uses shared deadline"
+    }
+  },
+  "clock_child_patch_sha256": "b8fae42121da582c5495b899faae0ae8fef96fcf1bbe4fd097237f94dd486a7f",
+  "preserved_boundary_files": {
+    "src/trader_domain/paper_ports.py": "388cb0da38585964443b62c0eb6000d706be0877c89c1663afa0842739b6b3c1",
+    "src/trader_domain/venue_core.py": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+    "src/trader/adapters/paper/state.py": "f288130d5257147f4cab9f27fcb695f6898508ed119a4d9493d86bfff91c24fd",
+    "src/trader/store/repos/paper.py": "d6eccfed37120aa6cf56a10c51feb1386893f155bef8a4b7b5fa9a47441fceac",
+    "src/trader/store/repos/paper_risk.py": "502e474715cce2229ef2444895d1a0329010a09ae793e2715e1d20e10703bf1d",
+    "src/trader/sys/service/paper_financial_source.py": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+    "src/trader/sys/service/paper_protection_records.py": "8f37d48363fb3d5928070d74d320c09e572987a2c96a35f75aeb0ee9ec1f30b2",
+    "src/trader/sys/service/paper_protection_source.py": "0c32515de104ba8d21b9eb2954edfafb1a47df3f3df0e5186ccb292fbb3d28ed"
+  },
+  "preserved_actual_facts": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\remaining-first-fault-20261126\\actual\\guard-observations.json",
+      "sha256": "9f8a40c3a38e89517d263ea43de8986a4d03b3c839a0cfd3614f8f700e54c463"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\remaining-first-fault-20261126\\actual\\canary-failures.json",
+      "sha256": "2bddbe5659080be7fcf2d6157c45b81d29a6aa8b650a4083b4b522e423025c92"
+    }
+  ],
+  "clock_domain_caveat": "No subtraction between perf_counter endpoint and originalmonotonic deadline; NONEfault original_response deadlinebranch and initialfinishexpiry are actualsame-domain facts. Persistelapsed separate API duration; no percentage/gain claim.",
+  "qualifying": false,
+  "runtime_executed": false
+}

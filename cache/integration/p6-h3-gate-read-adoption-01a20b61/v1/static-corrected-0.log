@@ -1,0 +1,21 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+    --> scripts\linux_si9_root_control.py:1967:5
+     |
+1965 |     descriptors: tuple[int, ...],
+1966 |     timer: int,
+1967 |     descendants_retired: bool,
+     |     ^^^^^^^^^^^^^^^^^^^
+1968 | ) -> BaseException | None:
+1969 |     """Attempt independent DATA restoration/FD retirement under the original cleanup timer."""
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> scripts\linux_si9_root_control.py:1992:5
+     |
+1992 | def _role_cleanup(
+     |     ^^^^^^^^^^^^^
+1993 |     prefixes: _RolePrefixes | None,
+1994 |     owner: _RoleChildren | None,
+     |
+
+Found 2 errors.

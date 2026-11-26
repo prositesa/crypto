@@ -2856,6 +2856,27 @@ Root assumed the prior plural files schema for an actual immutable one-file pack
 The original required B15 reported3273 passes and6 failures. Rebuilt fixed Annotated declarations missed an identity-only compiler lookup, constructing three extra adapters before the required final root validation; reuse equal declaration content while retaining all fresh value and strict JSON checks. Runtime model/schema replacement tests are explicitly canceled by the user, so remove those six definitions instead of adding self-tamper fences. The original E14/H5 baseline still required rejection solely because a quote moved beyond an unchanged bounded LIMIT, contrary to PRICE-MOVES-LIMIT-ORDERS; align the real helper and existing whole/TWAP test while preserving actual limit/cap/venue-band and uncapped MARKET refusals. Move the existing M5-91a/b pins with those files. M5-60 must mutate the actual current peer expression while retaining its real UID type check. Preserve all original failures; one current integrated review and changed failed controls precede one final whole train, rather than replaying H5 after each small repair. Native6d23 then captured the original deadline predicate true at218164ns late; that is a real original Clock comparison, not an isolated performance estimate or permission to relax the protection deadline.
 
 
+### P5-READ-TWAP-LIQUIDITY-CONTRACT-AND-REPORT-ACTUAL-MUTANT-PHASE-20261126
+
+Root changed a TWAP expectation without tracing tools.plan_twap inside-cap depth filtering. The real baseline correctly refused when every visible level was above the cap; restore that original liquidity expectation while retaining the valid whole LIMIT zero-fill/cap proof. The same original mutation protocol then reported ZERO_CREDIT:other but described only its clean final baseline, concealing actual mutant failure/mismatch data. Report all three phases, bounded failed cases, the actual mutant tail and expected/observed marker identities. Keep every classifier/marker/loader/baseline rule unchanged. These original failures remain archived; only the two remaining affected rows are rerun, not the twenty passed controls.
+
+
+### P5-LIQUIDITY-ORACLE-INDEPENDENT-WIRE-PIN-20261126
+
+Restoring the real TWAP liquidity refusal added an oracle that named the subject RiskCode constant without its independent wire pin. The existing pre-gate caught it before runtime. Read the real enum definition and compare the existing report fields with literal REFUSED and NTC.EXCESSIVE_SLIPPAGE. Keep the automated guard and the unchanged real refusal; do not alter product code or run a RED source.
+
+
+### P5-PEER-MUTATION-VALID-RELEASE-REPLY-FIXTURE-20261126
+
+M5-60 deliberately admits trader UID1000. The existing peer-refusal API fixture supplied generic ACKED rows for release.schemas, causing an unrelated ReadReply ValidationError and correctly losing mutation credit despite other real assertion failures. Read the actual exact-pair codec contract and reuse its existing _release_rows fixture only for that request. Keep both original killing nodes, every UID/request case, original peer-refusal/zero-port assertions and strict ZERO_CREDIT classification. Existing all-designated-cases mutation protocol is the automated guard: non-assertion failure cannot count. Preserve the actual failing receipt and rerun only this failed original mutation row; no new case or classifier relaxation.
+
+
+### P5-REUSE-VALIDATED-FINANCIAL-PAIR-DIGEST-20261126
+
+Actual native original write failed its unchanged deadline by56583046ns; secondary finish horizon failure obscured it until bounded original exception custody. _consume repeatedly re-encoded its already-verified in-memory financial cut for the same pair digest. Retain the digest that the original physical financial event verifier or exact known-own published payload already established; update it with the cut and reset both together. Keep actual Writer mutation fingerprints/audit/outbox/full monetary derivation/canonical boundaries and risk-to-financial digest equality. Existing durable mutation/replay/rollback/pair tests and original pre-gate own scope; no new in-process DATA-authentication test or deadline increase. Finite aggregate consume CPU is inclusive, not isolated encoder cost or proof of a gain.
+
+Existing format guard rejected the first line wrap before commit/runtime (3cc9941c); canonical Ruff layout restored with identical AST, original bytes preserved.
+
 ### P5-DIAGNOSTIC-EXCEPTION-DIRECT-ARGUMENT-20261126
 
 The first diagnostic candidate captured an except-bound variable in a lambda. Existing Ruff rejected four scope findings before commit or runtime; original candidate and static failure c94220fa remain saved. Pass the same exception directly to the existing observe(call, *args) helper. No closure, suppression, product change or test replay. The existing commit Ruff check enforces this class.

@@ -6,7 +6,10 @@ its public P-256 CSR arrives here. This module never exports a CA private holder
 creates a server key, publishes files, grants admission or runs on ordinary start.
 
 The CA subject and path length are fixed engineering literals. Trust constraints,
-20 calendar years, and the fixed sbweb 365-day profile come from SI design 4.8.
+20 calendar years, and the fixed sbweb 365-day profile come from SI design 4.8. The CSR
+check and the server-leaf builder and profile are gate.portal's (one implementation for the
+portal and sbweb leaves); this module keeps the CA profile, the canonical-CSR digest and the
+policy checks of the stored and published certificates.
 Atomic storage precedes Root's no-overwrite publication. A same-state retry uses
 identical stored public certificates; a different request or partial vault rows
 refuse. Rotation and renewal are separate operations, never implicit repair here.
@@ -155,19 +158,14 @@ def _public_der(key: ec.EllipticCurvePublicKey) -> bytes:
 
 
 def _csr(csr_pem: str) -> tuple[ec.EllipticCurvePublicKey, str]:
-    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
-    from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
+    """The shared CSR check (``gate.portal._proven_csr``) plus canonical PEM and its DER digest."""
     from cryptography.hazmat.primitives.serialization import Encoding  # noqa: PLC0415 -- Explicit operation boundary.
 
+    from trader_safebox.gate.portal import _proven_csr  # noqa: PLC0415 -- The one CSR check.
+
     try:
-        csr = x509.load_pem_x509_csr(csr_pem.encode("ascii"))
-        key = csr.public_key()
-        if (
-            not csr.is_signature_valid
-            or csr.public_bytes(Encoding.PEM).decode("ascii") != csr_pem
-            or not isinstance(key, ec.EllipticCurvePublicKey)
-            or not isinstance(key.curve, ec.SECP256R1)
-        ):
+        csr, key = _proven_csr(csr_pem)
+        if csr.public_bytes(Encoding.PEM).decode("ascii") != csr_pem:
             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Foreign crypto failures share a fixed refusal.
         digest = hashlib.sha256(csr.public_bytes(Encoding.DER)).hexdigest()
     except Exception:  # noqa: BLE001 -- Never render a CSR or backend error.
@@ -175,17 +173,17 @@ def _csr(csr_pem: str) -> tuple[ec.EllipticCurvePublicKey, str]:
     return key, digest
 
 
-def _usage(*, ca: bool) -> x509.KeyUsage:
+def _ca_usage() -> x509.KeyUsage:
     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
 
     return x509.KeyUsage(
-        digital_signature=not ca,
+        digital_signature=False,
         content_commitment=False,
         key_encipherment=False,
         data_encipherment=False,
         key_agreement=False,
-        key_cert_sign=ca,
-        crl_sign=ca,
+        key_cert_sign=True,
+        crl_sign=True,
         encipher_only=False,
         decipher_only=False,
     )
@@ -196,7 +194,7 @@ def _ca_profile(public: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.Extension
 
     return (
         (x509.BasicConstraints(ca=True, path_length=0), True),
-        (_usage(ca=True), True),
+        (_ca_usage(), True),
         (
             x509.NameConstraints(
                 permitted_subtrees=[x509.IPAddress(net) for net in PERMITTED_NETWORKS],
@@ -208,19 +206,6 @@ def _ca_profile(public: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.Extension
     )
 
 
-def _leaf_profile(issuer: ec.EllipticCurvePublicKey) -> tuple[tuple[x509.ExtensionType, bool], ...]:
-    from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
-    from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 -- Explicit operation boundary.
-
-    return (
-        (x509.SubjectAlternativeName([x509.IPAddress(SBWEB_IP)]), False),
-        (x509.BasicConstraints(ca=False, path_length=None), True),
-        (_usage(ca=False), True),
-        (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
-        (x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer), False),
-    )
-
-
 def _subject(common_name: str) -> x509.Name:
     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
     from cryptography.x509.oid import NameOID  # noqa: PLC0415 -- Explicit operation boundary.
@@ -228,28 +213,22 @@ def _subject(common_name: str) -> x509.Name:
     return x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
 
 
-def _certificate(
-    key: ec.EllipticCurvePrivateKey,
-    public: ec.EllipticCurvePublicKey,
-    *,
-    now: datetime.datetime,
-    ca: bool,
-) -> x509.Certificate:
+def _ca_certificate(key: ec.EllipticCurvePrivateKey, *, now: datetime.datetime) -> x509.Certificate:
     from cryptography import x509  # noqa: PLC0415 -- Explicit operation boundary.
     from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Explicit operation boundary.
 
     before = now - BACKDATE
-    after = _twenty_years(before) if ca else before + LEAF_VALIDITY
+    public = key.public_key()
     builder = (
         x509.CertificateBuilder()
-        .subject_name(_subject(CA_COMMON_NAME if ca else SBWEB_COMMON_NAME))
+        .subject_name(_subject(CA_COMMON_NAME))
         .issuer_name(_subject(CA_COMMON_NAME))
         .public_key(public)
         .serial_number(x509.random_serial_number())
         .not_valid_before(before)
-        .not_valid_after(after)
+        .not_valid_after(_twenty_years(before))
     )
-    for extension, critical in _ca_profile(public) if ca else _leaf_profile(key.public_key()):
+    for extension, critical in _ca_profile(public):
         builder = builder.add_extension(extension, critical=critical)
     return builder.sign(key, hashes.SHA256())
 
@@ -274,13 +253,21 @@ def _new_material(
         PrivateFormat,
     )
 
+    from trader_safebox.gate.portal import PortalCa, sign_leaf  # noqa: PLC0415 -- The one server-leaf builder.
+
     key = None
     private = certificate = record = None
     complete = False
     try:
         key = ec.generate_private_key(ec.SECP256R1())
-        ca = _certificate(key, key.public_key(), now=now, ca=True)
-        leaf = _certificate(key, public, now=now, ca=False)
+        ca = _ca_certificate(key, now=now)
+        leaf = sign_leaf(
+            public,
+            PortalCa(key, ca),
+            now_ns,
+            common_name=SBWEB_COMMON_NAME,
+            address=SBWEB_IP,
+        )
         private = Secret(key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()))
         certificate = Secret(ca.public_bytes(Encoding.PEM))
         record = Secret(
@@ -291,7 +278,7 @@ def _new_material(
                     "intent_sha256": request.intent_sha256,
                     "csr_sha256": csr_sha256,
                     "created_utc_ns": now_ns,
-                    "leaf_pem": leaf.public_bytes(Encoding.PEM).decode("ascii"),
+                    "leaf_pem": leaf.pem,
                 }
             )
         )
@@ -404,6 +391,8 @@ def _verify_public(
     from cryptography.hazmat.primitives import hashes  # noqa: PLC0415 -- Explicit operation boundary.
     from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- Explicit operation boundary.
 
+    from trader_safebox.gate.portal import leaf_extensions  # noqa: PLC0415 -- The one server-leaf profile.
+
     try:
         ca_public, leaf_public = ca.public_key(), leaf.public_key()
         created = datetime.datetime.fromtimestamp(created_ns // _NS_PER_S, tz=datetime.UTC)
@@ -430,7 +419,7 @@ def _verify_public(
         ):
             raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Every invalid public profile has one fixed refusal.
         _profile(ca, _ca_profile(ca_public))
-        _profile(leaf, _leaf_profile(ca_public))
+        _profile(leaf, leaf_extensions(SBWEB_IP, ca_public))
         ca_public.verify(ca.signature, ca.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
         ca_public.verify(leaf.signature, leaf.tbs_certificate_bytes, ec.ECDSA(hashes.SHA256()))
     except Exception:  # noqa: BLE001 -- Never render certificates, a CSR or backend details.
@@ -642,11 +631,11 @@ class TlsCa:
             PortalCa,
             PortalCaUnavailableError,
             _csr_key,
-            build_leaf,
+            sign_leaf,
         )
 
-        # Reject a foreign public CSR before opening any private material.
-        _csr_key(csr_pem)
+        # Reject a foreign public CSR before opening any private material (parsed once).
+        proven = _csr_key(csr_pem)
         key = None
         signer = None
         try:
@@ -688,7 +677,7 @@ class TlsCa:
                 if not isinstance(key, ec.EllipticCurvePrivateKey):
                     raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Never export a backend private holder.
                 signer = PortalCa(key, ca)
-                leaf = build_leaf(csr_pem, signer, now_ns)
+                leaf = sign_leaf(proven, signer, now_ns)
                 if self._vault.generation() != generation:
                     raise TlsCaError(_REFUSED)  # noqa: TRY301 -- Recheck after signing, before returning public output.
         except Exception:  # noqa: BLE001 -- No private/backend context crosses this operation.

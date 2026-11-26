@@ -12,6 +12,10 @@ Owner document: .cache/si-design/PLAN.md 4.4, the tls.portal_leaf row: root (the
 
 The CA is a seam (``PortalCa``): its key and certificate come from the safe box's trust store
 (the name-constrained CA of 4.8). Q25 is unanswered, so no name is added.
+
+The CSR check (``_proven_csr``), the server-leaf profile (``leaf_extensions``) and the builder
+(``sign_leaf``) are the safe box's one implementation: vault/tls_ca builds and checks the sbweb
+leaf (its own common name and address) with them too.
 """
 
 import datetime
@@ -30,6 +34,7 @@ from trader_safebox.vault.clock import Clock
 if TYPE_CHECKING:
     from cryptography import x509
     from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509 import ExtensionType
 
     from trader_safebox.mail.queue import Outbox
 
@@ -67,7 +72,10 @@ class Leaf:
     not_after_ns: int
 
 
-def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
+def _proven_csr(
+    csr_pem: str,
+) -> tuple["x509.CertificateSigningRequest", "ec.EllipticCurvePublicKey"]:
+    """A bounded PEM CSR with a valid signature (proof of possession) over an EC P-256 key."""
     from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
     from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
 
@@ -88,30 +96,29 @@ def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
         raise PortalLeafError("CSR refused")
     if not isinstance(key, ec.EllipticCurvePublicKey) or not isinstance(key.curve, ec.SECP256R1):
         raise PortalLeafError("only an EC P-256 key is accepted")
-    return key
+    return csr, key
 
 
-def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
-    """The leaf sbox builds: nothing of the CSR is used but its proven public key."""
+def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
+    """The CSR's proven EC P-256 public key (``_proven_csr``)."""
+    return _proven_csr(csr_pem)[1]
+
+
+def leaf_extensions(
+    address: ipaddress.IPv4Address, issuer: "ec.EllipticCurvePublicKey"
+) -> tuple[tuple["ExtensionType", bool], ...]:
+    """The one server-leaf profile, (extension, critical) in its fixed order.
+
+    SAN exactly IP:``address``, basicConstraints CA:FALSE critical, keyUsage digitalSignature
+    critical, EKU serverAuth and the issuer's authority key identifier.
+    """
     from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
-    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
-    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
 
-    key = _csr_key(csr_pem)
-    now = datetime.datetime.fromtimestamp(now_ns / _NS_PER_S, tz=datetime.UTC)
-    not_before = now - BACKDATE
-    not_after = not_before + VALIDITY
-    certificate = (
-        x509.CertificateBuilder()
-        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, PORTAL_CN)]))
-        .issuer_name(ca.certificate.subject)
-        .public_key(key)
-        .serial_number(int.from_bytes(secrets.token_bytes(16), "big") >> 1)
-        .not_valid_before(not_before)
-        .not_valid_after(not_after)
-        .add_extension(x509.SubjectAlternativeName([x509.IPAddress(PORTAL_IP)]), critical=False)
-        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
-        .add_extension(
+    return (
+        (x509.SubjectAlternativeName([x509.IPAddress(address)]), False),
+        (x509.BasicConstraints(ca=False, path_length=None), True),
+        (
             x509.KeyUsage(
                 digital_signature=True,
                 content_commitment=False,
@@ -123,18 +130,53 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
                 encipher_only=False,
                 decipher_only=False,
             ),
-            critical=True,
-        )
-        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
-        .add_extension(
-            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.key.public_key()), critical=False
-        )
-        .sign(ca.key, hashes.SHA256())
+            True,
+        ),
+        (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
+        (x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer), False),
     )
+
+
+def sign_leaf(
+    key: "ec.EllipticCurvePublicKey",
+    ca: PortalCa,
+    now_ns: int,
+    *,
+    common_name: str = PORTAL_CN,
+    address: ipaddress.IPv4Address = PORTAL_IP,
+) -> Leaf:
+    """The server leaf of an already proven public key: CN, SAN IP and ``leaf_extensions``.
+
+    notBefore is now (whole seconds) - 5 min, 365 days, signed by ``ca``.
+    """
+    from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.x509.oid import NameOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
+    now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
+    not_before = now - BACKDATE
+    not_after = not_before + VALIDITY
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)]))
+        .issuer_name(ca.certificate.subject)
+        .public_key(key)
+        .serial_number(int.from_bytes(secrets.token_bytes(16), "big") >> 1)
+        .not_valid_before(not_before)
+        .not_valid_after(not_after)
+    )
+    for extension, critical in leaf_extensions(address, ca.key.public_key()):
+        builder = builder.add_extension(extension, critical=critical)
+    certificate = builder.sign(ca.key, hashes.SHA256())
     der = certificate.public_bytes(serialization.Encoding.DER)
     pem = certificate.public_bytes(serialization.Encoding.PEM).decode("ascii")
     not_after_ns = int(not_after.timestamp()) * _NS_PER_S
     return Leaf(pem, hashlib.sha256(der).hexdigest(), not_after_ns)
+
+
+def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
+    """The portal leaf sbox builds: nothing of the CSR is used but its proven public key."""
+    return sign_leaf(_csr_key(csr_pem), ca, now_ns)
 
 
 class PortalLeaf:

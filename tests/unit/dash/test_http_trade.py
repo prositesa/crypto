@@ -33,7 +33,8 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
     from pathlib import Path
 
-    from starlette.types import Receive
+    from starlette.types import ASGIApp, Receive
+    from uvicorn import Server
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux protected Unix IPC")
 _SYMBOLS = "/api/v1/market/symbols"
@@ -208,6 +209,54 @@ async def _wire_report(security: PortalSecurity | None, phase: dict[str, bool | 
     sys.stderr.flush()
 
 
+async def _retire_wire_listener(
+    owner: Server, listener: socket.socket, phase: dict[str, bool | int | str]
+) -> Server:
+    owner.should_exit = True
+    await owner.shutdown(sockets=[listener])
+    listener.close()
+    assert listener.fileno() == -1
+    assert all(connection.transport.is_closing() for connection in owner.server_state.connections)
+    assert all(not server.sockets for server in owner.servers)
+    phase["old_listener_retired"] = True
+    phase["accepted_handlers_closing_at_shutdown"] = len(owner.server_state.connections)
+    return owner
+
+
+async def _wire_reuse(
+    client: httpx.AsyncClient, retired_owner: Server, phase: dict[str, bool | int | str]
+) -> None:
+    continued = await client.get(_SYMBOLS, params={"limit": "2"})
+    assert continued.status_code == 200
+    assert wire.TradeUniverseReply.model_validate_json(continued.content).page.rows
+    await retired_owner._wait_tasks_to_complete()
+    assert not retired_owner.server_state.connections
+    assert not retired_owner.server_state.tasks
+    phase["old_handlers_retired_after_reuse"] = True
+    phase["restart_complete"] = True
+
+
+async def _start_wire_listener(
+    settings: portal_server.ServerSettings,
+    application: ASGIApp,
+    context: ssl.SSLContext,
+    listener: socket.socket,
+) -> Server:
+    owner = portal_server.build_server(settings, application, tls_context=context)
+    owner.lifespan = owner.config.lifespan_class(owner.config)
+    try:
+        await owner.startup(sockets=[listener])
+        assert owner.started
+    except BaseException as primary:
+
+        async def shutdown() -> None:
+            await owner.shutdown(sockets=[listener])
+
+        await native._retire((shutdown,), primary)
+        raise
+    return owner
+
+
 async def _wire_scenario(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -230,8 +279,7 @@ async def _wire_scenario(
         security = None
         try:
             listener.setblocking(False)  # noqa: FBT003 -- Native socket API requires a positional flag.
-            listener.bind(("127.0.0.1", native.PORT))
-            listener.listen(16)
+            native._listen(listener)
             port = listener.getsockname()[1]
             assert 1024 <= port <= 49_151
             origin = f"https://127.0.0.1:{port}"
@@ -239,10 +287,7 @@ async def _wire_scenario(
             security = PortalSecurity(value.custody, policy)
             application = portal_app.compose_http_app(security, value.native.client)
             settings = portal_server.ServerSettings("127.0.0.1", port, value.native.path, tmp_path)
-            owner = portal_server.build_server(settings, application, tls_context=context)
-            owner.lifespan = owner.config.lifespan_class(owner.config)
-            await owner.startup(sockets=[listener])
-            assert owner.started
+            owner = await _start_wire_listener(settings, application, context, listener)
             async with httpx.AsyncClient(
                 base_url=origin,
                 verify=client_context,
@@ -255,6 +300,15 @@ async def _wire_scenario(
                 phase["page_started"] = True
                 assert await native._page(client) == expected
                 phase["page_complete"] = True
+                phase["restart_started"] = True
+                retired_owner = await _retire_wire_listener(owner, listener, phase)
+                owner = None
+                listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                listener.setblocking(False)  # noqa: FBT003 -- Native nonblocking socket API.
+                native._listen(listener)
+                application = portal_app.compose_http_app(security, value.native.client)
+                owner = await _start_wire_listener(settings, application, context, listener)
+                await _wire_reuse(client, retired_owner, phase)
         finally:
 
             async def shutdown() -> None:

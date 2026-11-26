@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from trader.adapters.paper.venue import PaperVenue
 from trader.execution import dispatch as dispatch_module
 from trader.execution import protection as protection_module
 from trader.execution.engine import ExecEngine
@@ -392,6 +393,21 @@ class _FiniteDiagnostic:
             }
         )
 
+    def response_plan(
+        self, rtt_ns: int, fault: str, operation_mono_ns: int, deadline_ns: int
+    ) -> None:
+        self._append(
+            {
+                "kind": "original_response_plan",
+                "rtt_ns": rtt_ns,
+                "fault": fault,
+                "operation_mono_ns": operation_mono_ns,
+                "deadline_ns": deadline_ns,
+                "scheduled_deadline_gap_ns": deadline_ns - operation_mono_ns - rtt_ns,
+                "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+            }
+        )
+
     def _engine_result(self, result: SystemReport) -> None:
         value = result.result
         outcome = None if value is None else value.outcome
@@ -611,6 +627,24 @@ def protection_cause(
     def economic_call(source: Any, venue: Any) -> Any:
         return diagnostic.economic(source, venue)
 
+    original_response = PaperVenue._response
+
+    async def response_call(
+        owner: PaperVenue,
+        saved: Any,
+        snapshot: Any,
+        reply_type: Any,
+        plan: Any,
+        clock: Any,
+        deadline_ns: int,
+    ) -> Any:
+        diagnostic.observe(
+            diagnostic.response_plan, plan.rtt_ns, plan.fault, clock.mono_ns, deadline_ns
+        )
+        return await original_response(
+            owner, saved, snapshot, reply_type, plan, clock, deadline_ns
+        )
+
     original_write = dispatch_module._write
     original_finish = source_module.finish_dispatch
 
@@ -632,6 +666,7 @@ def protection_cause(
     monkeypatch.setattr(ExecEngine, "submit_system", engine_call)
     monkeypatch.setattr(financial_module, "_economic_operation_current", economic_call)
     monkeypatch.setattr(dispatch_module, "_write", write_call)
+    monkeypatch.setattr(PaperVenue, "_response", response_call)
     monkeypatch.setattr(source_module, "finish_dispatch", finish_call)
     plan = plan_protection
     submit = source_module.submit_protection

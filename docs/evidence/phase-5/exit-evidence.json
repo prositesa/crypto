@@ -3,7 +3,7 @@
   "phase": 5,
   "owner": "Root Codex01a20925 / win-naji",
   "coordination_head_at_audit": "26766481a05da8adcf4600dd5d749c8f2feebe12",
-  "product_head": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "product_head": "fd60bbcbf7de2912c7f7669d0c3ae82ff2bc34a4",
   "source_change_policy": "Reuse GREEN. New runtime needs a failed case, actual changed relevant input, concrete missing required proof, or the one mandatory final workflow. A different HEAD/OPEN text alone is never a reason.",
   "rows": [
     {
@@ -231,28 +231,21 @@
   "post_audit_source_delta": {
     "base": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
     "head": "b103adb875d6a27531745e117a31eab83f9f2216",
-    "paths": [
-      {
-        "path": "AGENTS.md",
-        "sha256": "db7b50b626c00b74ff011da8682ecafc4b0b79644be996721af896b8ea544374"
-      },
-      {
-        "path": "src/trader/store/repos/paper_protection.py",
-        "sha256": "a4982d6f479700ea61876f5e816d5835449e2509962b4fc3c2aa20427bba2ef0"
-      },
-      {
-        "path": "src/trader_domain/paper_protection.py",
-        "sha256": "cee8a39e38421e678b09ee90886c45a406d166c5be85e9746655f3a600c51082"
-      },
-      {
-        "path": "tests/unit/service/test_native_paper_fill_protection.py",
-        "sha256": "b26f24a3dfed2328e9b8c95cfee2dab6d1c60f5f2376ed6dbe30872d0d903fdd"
-      }
-    ],
     "actual_static": "PG-P5-PLAN-FIELDS-B103AD GREEN7B/A0 archive631855ac",
     "actual_causal_positive": "XB1PASS dec847b9",
     "actual_old_behavior_mutant": "b3ce nevermergeFAIL1 at actual builds3/4 versus required1, c4342d42",
     "actual_native": "NB1FAIL85.34s, pre-checkpoint-FULL physical event query;74304ad6; sourceheld/complete/ownedcleanup/load33SSH0",
-    "performance_gain_or_native_cure": "NOT_PROVEN"
-  }
+    "performance_gain_or_native_cure": "NOT_PROVEN",
+    "immutable_source_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\plan-fields-last-entry-r1\\adopted-source-association.json",
+      "sha256": "639692c5817aae1df2f0528cfedfd08610a153b4360da158003a84a2a8d2705f"
+    }
+  },
+  "current_source_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\pool-ledger-read-note-r1\\adopted-source-association.json",
+    "sha256": "f6ded5886d2dc08ddaabfa637330ad6fe35ae09665316c5fff50c0242114e5ec",
+    "head": "fd60bbcbf7de2912c7f7669d0c3ae82ff2bc34a4",
+    "qualification": "HostRuffformatGREEN4; originalfullPG failed ONLY two historical ledger pins; productruntime NOT_STARTED"
+  },
+  "historical_source_rule": "Version-specific source paths+hashes remain in immutable head-bound receipts/associations. This shared ledger links those artifacts by whole-file hash; it never relabels a historical source hash as current or pins unmerged branch files onto main."
 }

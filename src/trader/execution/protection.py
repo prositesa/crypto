@@ -941,8 +941,8 @@ class ProtectionDesk:
         except ValueError as error:
             cover.incidents.append(str(error))
             return
-        if not await self._act(cover, effects):
-            await self._checkpoint(cover)
+        await self._act(cover, effects)
+        await self._checkpoint(cover)
 
     async def _query(self, cover: Cover) -> None:
         """The machine asked for a read of the stop by its client algo id (never a resend)."""

@@ -2864,3 +2864,8 @@ Root changed a TWAP expectation without tracing tools.plan_twap inside-cap depth
 ### P5-LIQUIDITY-ORACLE-INDEPENDENT-WIRE-PIN-20261126
 
 Restoring the real TWAP liquidity refusal added an oracle that named the subject RiskCode constant without its independent wire pin. The existing pre-gate caught it before runtime. Read the real enum definition and compare the existing report fields with literal REFUSED and NTC.EXCESSIVE_SLIPPAGE. Keep the automated guard and the unchanged real refusal; do not alter product code or run a RED source.
+
+
+### P5-PEER-MUTATION-VALID-RELEASE-REPLY-FIXTURE-20261126
+
+M5-60 deliberately admits trader UID1000. The existing peer-refusal API fixture supplied generic ACKED rows for release.schemas, causing an unrelated ReadReply ValidationError and correctly losing mutation credit despite other real assertion failures. Read the actual exact-pair codec contract and reuse its existing _release_rows fixture only for that request. Keep both original killing nodes, every UID/request case, original peer-refusal/zero-port assertions and strict ZERO_CREDIT classification. Existing all-designated-cases mutation protocol is the automated guard: non-assertion failure cannot count. Preserve the actual failing receipt and rerun only this failed original mutation row; no new case or classifier relaxation.

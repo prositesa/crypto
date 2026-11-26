@@ -24,7 +24,7 @@ name = "trader-desktop"
 version = "0.0.0.dev0"
 description = "Autonomous multi-AI crypto trading program for Linux (runs in a container on the user's router; read side only, no trading code)."
 # AR-T-01 / DEPLOYMENT_DESKTOP section 2: CPython 3.14.x. The code itself is kept
-# 3.13 syntax-compatible (Ruff target below); type checking targets the required 3.14 stdlib.
+# 3.13-compatible (tool target below), but only 3.14 wheels are locked and tested.
 requires-python = ">=3.14,<3.15"
 license = "LicenseRef-Proprietary"
 classifiers = [
@@ -225,7 +225,7 @@ ban-relative-imports = "all"
 # mypy: strict everywhere, tests included
 # ---------------------------------------------------------------------------
 [tool.mypy]
-python_version = "3.14"
+python_version = "3.13"
 # The product is Linux only (2026-10-15): branches for other platforms are checked as unreachable.
 platform = "linux"
 strict = true

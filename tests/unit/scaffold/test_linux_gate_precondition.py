@@ -748,7 +748,12 @@ def _oracle_data_parent_words() -> set[str]:
 def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
     assert (
         set(control.ROLE_PRECONDITIONS)
-        == {*CASES, gate.BRAIN_COMPOSED_NATIVE_CASE, gate.BRAIN_SIGNIN_TTL_NATIVE_CASE}
+        == {
+            *CASES,
+            control.GATE_READ_CASE,
+            gate.BRAIN_COMPOSED_NATIVE_CASE,
+            gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+        }
         == gate._ROOT_ROLE_CASES
     )
     source = Path(control.__file__).read_bytes()
@@ -815,6 +820,7 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
             dispatched.add(value)
     assert dispatched == {
         *CASES,
+        control.GATE_READ_CASE,
         gate.BRAIN_COMPOSED_NATIVE_CASE,
         gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         gate.RELEASE_NATIVE_CASE,

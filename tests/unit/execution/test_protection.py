@@ -491,12 +491,14 @@ def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() ->
     """DATA ordering only; this recorder proves no native Store/adoption authority."""
     rig = filled_rig()
     seen: list[tuple[str, int, bool]] = []
+    states: list[tuple[ProtectionStatus, int]] = []
 
     class Recorder:
         async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
             assert desk is rig.desk
             cover = desk.cover(trade_id)
             seen.append((trade_id, len(rig.executed("submit_algo")), cover.algo is not None))
+            states.append((cover.status, cover.depth))
 
     rig.desk._bind_native_checkpoint(Recorder())
     assert protect(rig) is ProtectionStatus.VERIFIED
@@ -504,6 +506,12 @@ def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() ->
     assert (TRADE_ID, 0, True) in seen
     assert seen[-1][1] == 1
     assert len(rig.executed("submit_algo")) == 1
+    assert states == [
+        (ProtectionStatus.PENDING, 0),
+        (ProtectionStatus.PENDING, 1),
+        (ProtectionStatus.VERIFIED, 1),
+        (ProtectionStatus.VERIFIED, 0),
+    ]
 
 
 def test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write() -> None:

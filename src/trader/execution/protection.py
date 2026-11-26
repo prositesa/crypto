@@ -941,8 +941,8 @@ class ProtectionDesk:
         except ValueError as error:
             cover.incidents.append(str(error))
             return
-        await self._act(cover, effects)
-        await self._checkpoint(cover)
+        if not await self._act(cover, effects):
+            await self._checkpoint(cover)
 
     async def _query(self, cover: Cover) -> None:
         """The machine asked for a read of the stop by its client algo id (never a resend)."""
@@ -976,7 +976,8 @@ class ProtectionDesk:
         await self._act(cover, effects)
         await self._checkpoint(cover)
 
-    async def _act(self, cover: Cover, effects: tuple[AlgoEffect, ...]) -> None:
+    async def _act(self, cover: Cover, effects: tuple[AlgoEffect, ...]) -> bool:
+        """Only direct verification may report its own completed verified checkpoint."""
         kinds = {effect.kind for effect in effects}
         if AlgoEffectKind.PROTECTION_MISSING in kinds:
             cover.status = ProtectionStatus.MISSING
@@ -987,23 +988,23 @@ class ProtectionDesk:
             cover.whole_refused = True
         if AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET in kinds:
             await self._emergency(cover, CloseRole.EMERGENCY)
-            return
+            return False
         if kinds & _REPLACING:
             await self._replace_soon(cover)
-            return
+            return False
         if AlgoEffectKind.START_PROTECTION_CHECK in kinds:
-            await self._verify(cover)
-            return
+            return await self._verify(cover) is ProtectionStatus.VERIFIED
         if AlgoEffectKind.VERIFY_POSITION in kinds:
             await self._expiry_position(cover)
-            return
+            return False
         if (
             kinds & _READS
             and not any(effect.due_mono_ns is not None for effect in effects)
             and cover.algo is not None
             and cover.algo.state is not AlgoState.REJECTED
         ):
-            await self._verify(cover)
+            return await self._verify(cover) is ProtectionStatus.VERIFIED
+        return False
 
     # --- the three-way join -----------------------------------------------------------------
     def _native_cover(self, cover: Cover, rows: tuple[VenueAlgo, ...]) -> tuple[VenueAlgo, ...]:

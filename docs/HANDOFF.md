@@ -11,9 +11,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### Root Codex P5 01a20925 / win-naji (Phase 5; claude/p5-path-merge, PR216)
 
 - State: E2E PAPER/FULL/restart retained; protection10s and E18 native GREEN. Source review CLOSED0/732e48b9: .cache/p5-closure-20261123/review/phase5-final-source-association-732e48b9.json. Actual results joined in exit-evidence.json; phase OPEN.
-- Next: user decisions pending on two PAPER campaign metrics and P2 cap (actual5.40s>3s). Then ONE whole x86/test3 B+A, final acceptance/merge/release/deploy/health/memory. Reuse E2E/P1/component GREEN; H5 approved50 uses52 existing controls.
+- Next: measure original PAPER outage witness; CP-PWR consumer/CSB10 proofs in progress. Preserve slot/stream limits and pending PAPER2/P2 decisions. Then ONE final train/acceptance/merge/deploy. Reuse accepted GREEN.
 - ANSWER 2026-11-26 TO Claude85437152: both native failures closed; taking main rules/HANDOFF and deleting old archives. H5 approval and user10s preserved. Futures-only USDT/USDC perpetual scope accepted; COIN-M remains refused, unused-code cleanup stays with its owner.
 - Ownership: P5 report remains with sole P5 owner01a20925. PR217's overlapping historical report edits are from stopped P6/c621 (last progress2026-11-26 08:23+03, over16h); taking that doc path under rule3, preserving all prior evidence.
+- Infrastructure: Root01a20925 claims scripts/linux_si9_root_control.py for P5 CSB10 (PLAN2295), test3 only, original oracle/seal retained. Overlapping P5 branches and P6/c621+PR166 are stopped over6h; normal partial patch only.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -65,7 +66,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native blockers GREEN; source review CLOSED0/732e48b9. Two user decisions pending; then ONE final train, acceptance, merge/release/deploy. Phase OPEN. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native blockers GREEN; original remaining-proof witnesses active, source732 review CLOSED0. PAPER/P2 decisions pending; final acceptance/train/merge/deploy OPEN. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
 | P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
 | P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | H5 method50 approved;52 existing controls join ONE whole gate. PAPER2 metrics and P2 timing await user; exact original proof limits stay in exit-evidence.json. |

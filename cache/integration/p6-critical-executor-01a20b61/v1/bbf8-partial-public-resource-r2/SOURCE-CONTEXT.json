@@ -1,0 +1,42 @@
+{
+  "prior_source_sha256": "41ee5ac86dd196d8f84f43f6bedbf5ed9c884e5df8232977ea6d77d9e6b7fe2a",
+  "facts_sha256": "7505e1c3aa69342c8fd05d89dbcf68e8be7b193e10c929a1a4204f403727380d",
+  "current_case": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f",
+  "present": [
+    "/run/trader-trade-portal-control",
+    "/run/trader-trade-portal-control/default-ca"
+  ],
+  "observed_prior_absent_count": 13,
+  "prior_absences_are_not_removed_progress": true,
+  "unmodified_AST": {
+    "check_parent_edges": true,
+    "active_with_parent_edges": true,
+    "CurrentResources._births": true,
+    "CurrentResources._open_parent": true,
+    "CurrentResources._parents_current": true,
+    "CurrentResources.check_data_named": true,
+    "CurrentResources.recheck_legacy_entries": true,
+    "CurrentResources.close": true
+  },
+  "dropped_unused_declarations": [
+    "RETIRE_ORDER",
+    "ROLE_PATHS",
+    "RoleLinks",
+    "RolePrefix"
+  ],
+  "actual_global_or_deferred_Name_references_to_dropped": [],
+  "core_lower_source_sha256": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+  "effect_contract": "same-directory fsync plus post-active held/named full9 before every child/root rmdir; original metadata hardlink unlink and parentfsync retained",
+  "prior_debt": "before DATArestore fsync 4 current held/named fixedparents and fresh13absence; no absent leaf open/create/delete",
+  "data_contract": "sameoriginalbirth/heldnamedfull9/threeallowedstates; DATA not in fixedinitialattrs self.edges",
+  "completion_contract": "NESTED callback only after actual nested rmdir+parentfsync; PUBLIC separately; self.removed starts empty; no subtraction; in_flight closed literal prefix/operation/confirmed only",
+  "same_interface_optional_progress": true,
+  "namespace_30_to_2_and_deadlines": "UNCHANGED",
+  "control_scope": "actual snapshot shapes\u2192genuine mismatchedDATAFD refuse; old/new own-tempFS empty/root sync ordering; nestedprogress stop;13absent no recreation; changedancestor prefix+flush refusal; trueFDcleanup",
+  "dependencies": {
+    "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+    "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+    "current_public_facts.json": "7505e1c3aa69342c8fd05d89dbcf68e8be7b193e10c929a1a4204f403727380d"
+  },
+  "no_target_network_runtime_or_tracked_source_change": true
+}

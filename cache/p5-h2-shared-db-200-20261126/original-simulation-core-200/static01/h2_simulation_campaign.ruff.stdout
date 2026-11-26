@@ -1,0 +1,121 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\integration\execution\h2_simulation_campaign.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import hashlib
+ 9 | | import json
+10 | | import random
+11 | | import signal
+12 | | import subprocess
+13 | | import sys
+14 | | from collections import Counter
+15 | | from pathlib import Path
+16 | | from typing import cast
+17 | |
+18 | | from tests.hardening.h2.test_kill_loop import (
+19 | |     CYCLES,
+20 | |     MINUTE_NS,
+21 | |     NS,
+22 | |     POINTS,
+23 | |     REACHED_VENUE,
+24 | |     SEED,
+25 | |     SERIAL_BASE,
+26 | |     STATE_AT_DEATH,
+27 | | )
+28 | | from tests.integration.execution.h2_simulation_venue import ParentSimulation, WAIT_S
+29 | | from tests.unit.execution.e11_support import CrashPoint, observe, sim_entry
+30 | | from tests.unit.store.support import Child
+31 | | from trader.store import HolderInfo, lock_path_for
+32 | | from trader_domain.risk_codes import RiskCode
+   | |_____________________________________________^
+33 |
+34 |   CHILD = Path(__file__).with_name("h2_simulation_child.py")
+   |
+help: Organize imports
+   |
+27 | )
+   - from tests.integration.execution.h2_simulation_venue import ParentSimulation, WAIT_S
+28 + from tests.integration.execution.h2_simulation_venue import WAIT_S, ParentSimulation
+29 | from tests.unit.execution.e11_support import CrashPoint, observe, sim_entry
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\integration\execution\h2_simulation_campaign.py:39:5
+   |
+37 | def _document(line: str) -> dict[str, object]:
+38 |     value = json.loads(line)
+39 |     assert isinstance(value, dict) and all(type(key) is str for key in value)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 |     return cast("dict[str, object]", value)
+   |
+help: Break down assertion into multiple parts
+   |
+38 |     value = json.loads(line)
+   -     assert isinstance(value, dict) and all(type(key) is str for key in value)
+39 +     assert isinstance(value, dict)
+40 +     assert all(type(key) is str for key in value)
+41 |     return cast("dict[str, object]", value)
+   |
+
+too-many-statements: Too many statements (77 > 50)
+   --> tests\integration\execution\h2_simulation_campaign.py:142:5
+    |
+142 | def run_original_simulation_campaign(directory: Path, cycles: int = CYCLES) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+143 |     """Actual 200 child deaths; all original unknowns stay on the shared journal."""
+144 |     assert cycles == CYCLES
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_campaign.py:178:17
+    |
+176 |                 current = _rows(before)
+177 |                 intent_id = sim_entry(serial)[0].intent_id
+178 |                 assert len(current) == cycle + 1 and set(current) == {*previous, intent_id}
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+179 |                 assert all(current[key] == value for key, value in previous.items())
+180 |                 own = current[intent_id]
+    |
+help: Break down assertion into multiple parts
+    |
+177 |                 intent_id = sim_entry(serial)[0].intent_id
+    -                 assert len(current) == cycle + 1 and set(current) == {*previous, intent_id}
+178 +                 assert len(current) == cycle + 1
+179 +                 assert set(current) == {*previous, intent_id}
+180 |                 assert all(current[key] == value for key, value in previous.items())
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_campaign.py:229:9
+    |
+227 |             assert all(count == 1 for count in Counter(posts).values())
+228 |             schedule.append("COMPLETE" if point is None else point.value)
+229 |         assert len(killed) == CYCLES and len(previous) == CYCLES
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |         assert set(schedule) == {"COMPLETE", *(point.value for point in CrashPoint)}
+231 |         assert len(venue.snapshot()) == sum(
+    |
+help: Break down assertion into multiple parts
+    |
+228 |             schedule.append("COMPLETE" if point is None else point.value)
+    -         assert len(killed) == CYCLES and len(previous) == CYCLES
+229 +         assert len(killed) == CYCLES
+230 +         assert len(previous) == CYCLES
+231 |         assert set(schedule) == {"COMPLETE", *(point.value for point in CrashPoint)}
+    |
+
+print: `print` found
+   --> tests\integration\execution\h2_simulation_campaign.py:235:9
+    |
+233 |         )
+234 |         assert boot_number > 1
+235 |         print(
+    |         ^^^^^
+236 |             "H2-ORIGINAL-SIMULATION-REAL-CHILD "
+237 |             + json.dumps(
+    |
+help: Remove `print`
+
+Found 6 errors.
+[*] 4 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

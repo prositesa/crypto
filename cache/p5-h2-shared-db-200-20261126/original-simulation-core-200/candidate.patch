@@ -1,0 +1,777 @@
+--- a/tests/hardening/h2/test_real_child_kill_loop.py
++++ b/tests/hardening/h2/test_real_child_kill_loop.py
+@@ -1,19 +1,17 @@
+-"""H2 real-child stress slice; the original in-process adversary remains unchanged.
++"""Original H2 200 actual core deaths on one FULL dispatch DB and surviving venue.
+ 
+-Two hundred actual pidfd SIGKILLs, two distinct child interpreters per case, a
+-surviving parent FakeBinance and one request log. Each kill/recovery pair reopens
+-its exact FULL database inode. Full H2 remains OPEN: one shared financial DB over
+-all 200 cycles, CP4/4s/repair, real absence settlement, protect-first, clock-jump
+-and power-loss durability are separate unmet obligations.
++The original SIMULATION ExecEngine fixtures and six-point/outage schedule are
++used across independent owned child interpreters. NativeRisk/OMS kill pairs,
++filled protection, SafeBox and physical host power loss remain separate evidence.
+ """
+ 
+ from pathlib import Path
+ 
+ import pytest
+ 
+-from tests.integration.execution.test_crash_kill import run_real_campaign
++from tests.integration.execution.h2_simulation_campaign import run_original_simulation_campaign
+ 
+ 
+ @pytest.mark.soak
+ def test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth(tmp_path: Path) -> None:
+-    run_real_campaign(tmp_path, cycles=200)
++    run_original_simulation_campaign(tmp_path / "original-simulation-200")
+--- /dev/null
++++ b/tests/integration/execution/h2_simulation_campaign.py
+@@ -0,0 +1,270 @@
++"""Original H2 six-point SIMULATION schedule, with actual owned child SIGKILLs.
++
++One surviving SimExchange and append-only request log; one FULL core.db inode
++through all 200 deaths. Controlled E11 risk/plans do not claim nativeRisk/OMS
++financial acceptance. Kernel reboots/power loss/SafeBox remain separate duties.
++"""
++
++import hashlib
++import json
++import random
++import signal
++import subprocess
++import sys
++from collections import Counter
++from pathlib import Path
++from typing import cast
++
++from tests.hardening.h2.test_kill_loop import (
++    CYCLES,
++    MINUTE_NS,
++    NS,
++    POINTS,
++    REACHED_VENUE,
++    SEED,
++    SERIAL_BASE,
++    STATE_AT_DEATH,
++)
++from tests.integration.execution.h2_simulation_venue import WAIT_S, ParentSimulation
++from tests.unit.execution.e11_support import CrashPoint, observe, sim_entry
++from tests.unit.store.support import Child
++from trader.store import HolderInfo, lock_path_for
++from trader_domain.risk_codes import RiskCode
++
++CHILD = Path(__file__).with_name("h2_simulation_child.py")
++
++
++def _document(line: str) -> dict[str, object]:
++    value = json.loads(line)
++    assert isinstance(value, dict)
++    assert all(type(key) is str for key in value)
++    return cast("dict[str, object]", value)
++
++
++def _rows(document: dict[str, object]) -> dict[str, dict[str, object]]:
++    rows = cast("list[dict[str, object]]", document["rows"])
++    indexed = {str(row["intent_id"]): row for row in rows}
++    assert len(indexed) == len(rows)
++    assert document["full_wal_integrity"] is True
++    assert document["pid"] == document["session"]
++    return indexed
++
++
++def _start(directory: Path, venue: ParentSimulation, mode: str, serial: int, boot: str) -> Child:
++    return Child(
++        subprocess.Popen(
++            [
++                sys.executable,
++                "-I",
++                str(CHILD),
++                str(directory),
++                str(venue.port),
++                mode,
++                str(serial),
++                str(venue.clock.now_utc_ns()),
++                str(venue.clock.monotonic_ns()),
++                boot,
++            ],
++            stdin=subprocess.PIPE,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            text=True,
++            encoding="utf-8",
++            close_fds=True,
++            start_new_session=True,
++        )
++    )
++
++
++def _same_records(
++    before: dict[str, dict[str, object]], after: dict[str, dict[str, object]]
++) -> None:
++    assert set(before) == set(after)
++    for key, row in before.items():
++        assert {name: value for name, value in row.items() if name != "state"} == {
++            name: value for name, value in after[key].items() if name != "state"
++        }
++
++
++def _recover(
++    directory: Path,
++    venue: ParentSimulation,
++    serial: int,
++    boot: str,
++    before: dict[str, object],
++    ever_sent: set[str],
++    *,
++    all_old: bool,
++) -> dict[str, object]:
++    previous = _rows(before)
++    created = {key for key, row in previous.items() if row["state"] == "CREATED"}
++    sent = {key for key, row in previous.items() if row["state"] == "SENT"}
++    log = venue.log_path.read_bytes()
++    later = _start(directory, venue, "recover-all" if all_old else "recover", serial, boot)
++    try:
++        result = _document(later.read_line())
++        later.read_ready()
++        reopened = cast("dict[str, object]", result["before"])
++        assert _rows(reopened) == previous
++        assert reopened["pid"] != before["pid"]
++        assert reopened["actual_kernel_boot"] == before["actual_kernel_boot"]
++        after = cast("dict[str, object]", result["after"])
++        found = cast("list[list[str]]", result["resume"])
++        again = cast("list[list[str]]", result["resume_again"])
++        expected = {(key, "NOT_SENT") for key in created} | {
++            (key, "UNKNOWN_OUTCOME") for key in sent
++        }
++        assert {tuple(row) for row in found} == expected
++        assert len(found) == len(expected)
++        assert {tuple(row) for row in again} == {(key, "UNKNOWN_OUTCOME") for key in sent}
++        assert len(again) == len(sent)
++        current = _rows(after)
++        _same_records(previous, current)
++        assert not any(row["state"] == "CREATED" for row in current.values())
++        assert all(current[key]["state"] == "SENT" for key in ever_sent)
++        assert all(
++            row["state"] == ("NOT_SENT" if key in created else previous[key]["state"])
++            for key, row in current.items()
++        )
++        duplicates = cast("list[list[str]]", result["duplicates"])
++        serials = range(SERIAL_BASE, serial + 1) if all_old else (SERIAL_BASE, serial)
++        assert {tuple(row) for row in duplicates} == {
++            (sim_entry(number)[0].intent_id, "DUPLICATE", RiskCode.DUPLICATE_INTENT.value)
++            for number in serials
++        }
++        assert venue.log_path.read_bytes() == log, "restart/repeated intent sent another request"
++        later.release()
++        assert later.process.returncode == 0
++        return after
++    finally:
++        later.dispose()
++
++
++def _kill(
++    core: Path, venue: ParentSimulation, point: CrashPoint | None, serial: int, boot: str
++) -> tuple[dict[str, object], int, tuple[int, int]]:
++    database = core / "core.db"
++    rows_before = len(venue.snapshot())
++    venue.arm(hold_reply=point is CrashPoint.CP2B)
++    first = _start(core, venue, "COMPLETE" if point is None else point.value, serial, boot)
++    try:
++        held = _document(first.read_line())
++        first.read_ready()
++        before = cast("dict[str, object]", held["snapshot"])
++        assert before["pid"] == first.real_pid
++        if point is CrashPoint.CP2B:
++            assert held["boundary"] == "TX2_BEFORE_NETWORK"
++            assert venue.arrived.wait(WAIT_S), "request never reached surviving model"
++        else:
++            assert held["boundary"] == ("COMPLETE" if point is None else point.value)
++        current = _rows(before)
++        intent_id = sim_entry(serial)[0].intent_id
++        own = current[intent_id]
++        assert own["state"] in STATE_AT_DEATH[point]
++        assert own["tx2_boot_id"] == boot
++        new_posts = venue.snapshot()[rows_before:]
++        assert [row["client_id"] for row in new_posts] == (
++            [own["client_id"]] if point in REACHED_VENUE else []
++        )
++        identity = database.stat()
++        first.kill()
++        assert first.process.returncode == -signal.SIGKILL
++        assert (
++            HolderInfo.model_validate_json(lock_path_for(database).read_text()).pid
++            == first.real_pid
++        )
++    finally:
++        first.dispose()
++        venue.release.set()
++        if point is CrashPoint.CP2B and venue.arrived.is_set():
++            assert venue.held_reply_retired.wait(WAIT_S)
++    return before, first.real_pid, (identity.st_dev, identity.st_ino)
++
++
++def _assert_log(venue: ParentSimulation, prefix: bytes) -> None:
++    log = venue.log_path.read_bytes()
++    assert log.startswith(prefix)
++    persisted = [_document(line) for line in log.decode().splitlines()]
++    assert persisted == list(venue.snapshot())
++    posts = [row["client_id"] for row in persisted]
++    assert all(count == 1 for count in Counter(posts).values())
++
++
++def run_original_simulation_campaign(directory: Path, cycles: int = CYCLES) -> None:
++    """Actual 200 child deaths; all original unknowns stay on the shared journal."""
++    assert cycles == CYCLES
++    directory.mkdir(parents=True, exist_ok=False)
++    core = directory / "core"
++    core.mkdir()
++    database = core / "core.db"
++    rng = random.Random(SEED)  # noqa: S311 -- Original reproducible outage schedule.
++    ever_sent: set[str] = set()
++    previous: dict[str, dict[str, object]] = {}
++    db_identity: tuple[int, int] | None = None
++    boot_number = 1
++    killed: list[int] = []
++    schedule: list[str] = []
++    with ParentSimulation(directory / "venue") as venue:
++        log_stat = venue.log_path.stat()
++        for cycle in range(cycles):
++            point = POINTS[cycle % len(POINTS)]
++            serial = SERIAL_BASE + cycle
++            boot = f"boot-sim-{boot_number}"
++            prefix = venue.log_path.read_bytes()
++            before, pid, identity = _kill(core, venue, point, serial, boot)
++            killed.append(pid)
++            if db_identity is None:
++                db_identity = identity
++            assert identity == db_identity
++            current = _rows(before)
++            intent_id = sim_entry(serial)[0].intent_id
++            assert len(current) == cycle + 1
++            assert set(current) == {*previous, intent_id}
++            assert all(current[key] == value for key, value in previous.items())
++            own = current[intent_id]
++            if own["state"] == "SENT":
++                ever_sent.add(intent_id)
++            # Exact original deterministic minute-scale outage and simulated boot schedule.
++            venue.clock.advance_ns(rng.randint(1, 15) * MINUTE_NS + rng.randint(0, NS))
++            observe(venue.venue, liquid=False, sequence=cycle + 2)
++            if (cycle // len(POINTS)) % 2 == 1:
++                boot_number += 1
++            after = _recover(
++                core,
++                venue,
++                serial,
++                f"boot-sim-{boot_number}",
++                before,
++                ever_sent,
++                all_old=cycle == cycles - 1,
++            )
++            previous = _rows(after)
++            stat = database.stat()
++            assert (stat.st_dev, stat.st_ino) == db_identity
++            stat = venue.log_path.stat()
++            assert (stat.st_dev, stat.st_ino) == (log_stat.st_dev, log_stat.st_ino)
++            _assert_log(venue, prefix)
++            schedule.append("COMPLETE" if point is None else point.value)
++        assert len(killed) == CYCLES
++        assert len(previous) == CYCLES
++        assert set(schedule) == {"COMPLETE", *(point.value for point in CrashPoint)}
++        assert len(venue.snapshot()) == sum(
++            POINTS[cycle % len(POINTS)] in REACHED_VENUE for cycle in range(CYCLES)
++        )
++        assert boot_number > 1
++        sys.stdout.write(
++            "H2-ORIGINAL-SIMULATION-REAL-CHILD "
++            + json.dumps(
++                {
++                    "actual_sigkills": len(killed),
++                    "records": len(previous),
++                    "shared_database_inode": db_identity,
++                    "shared_log_inode": (log_stat.st_dev, log_stat.st_ino),
++                    "request_log_sha256": hashlib.sha256(venue.log_path.read_bytes()).hexdigest(),
++                    "unreconciled_sent_retained": len(ever_sent),
++                    "scope": "SIMULATION_ENGINE_FULL_JOURNAL_NOT_NATIVE_RISK_OR_POWER_LOSS",
++                },
++                sort_keys=True,
++            )
++            + "\n"
++        )
+--- /dev/null
++++ b/tests/integration/execution/h2_simulation_child.py
+@@ -0,0 +1,291 @@
++"""One actual H2 SIMULATION ExecEngine process over the campaign's SAME FULL DB.
++
++E11's controlled risk/plans/order fixtures are deliberate: no LIVE order row,
++native financial ledger, SafeBox or production admission is manufactured. The
++parent's SimExchange, request log and model clock survive this interpreter.
++"""
++
++import asyncio
++import hashlib
++import json
++import os
++import sys
++import threading
++from collections.abc import Callable
++from pathlib import Path
++from typing import TYPE_CHECKING, NoReturn, cast
++
++ROOT = Path(__file__).resolve().parents[3]
++sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
++
++from tests.hardening.h2.test_kill_loop import SERIAL_BASE  # noqa: E402
++from tests.integration.execution.h2_simulation_venue import RemoteSimulationWrites  # noqa: E402
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
++from tests.unit.execution.e11_support import (  # noqa: E402
++    HANDOFF_NS,
++    TIMING,
++    AnsweringGate,
++    Crash,
++    CrashJournal,
++    CrashPoint,
++    CrashWrites,
++    Events,
++    Publisher,
++    RowOrders,
++    SimAdmission,
++    SimPlans,
++    Uncertainty,
++    Vacant,
++    sim_entry,
++)
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE  # noqa: E402
++from trader.execution.engine import ExecEngine, ExecJournal  # noqa: E402
++from trader.execution.intake import IntentIntake, OccupiedInstruments  # noqa: E402
++from trader.execution.oms import OrderOutcomeTransition, OrderTransition  # noqa: E402
++from trader.store import core_database_settings  # noqa: E402
++from trader.store.audit_db import AuditLog  # noqa: E402
++from trader.store.connection import WriterConnection  # noqa: E402
++from trader.store.journal_db import DbJournal  # noqa: E402
++from trader.store.repos.base import load_row  # noqa: E402
++from trader.store.repos.models import OrderRow  # noqa: E402
++from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
++from trader.sys.power.boot import read_boot_id  # noqa: E402
++from trader_domain.clock import ManualClock  # noqa: E402
++from trader_domain.exec_ids import DispatchKey  # noqa: E402
++from trader_domain.exec_journal import record_payload  # noqa: E402
++from trader_domain.exec_machine import (  # noqa: E402
++    LocalEvidence,
++    OrderEvidence,
++    OrderRecord,
++    apply_evidence,
++)
++from trader_domain.risk_intent import RiskBook  # noqa: E402
++
++if TYPE_CHECKING:
++    from trader_domain.venue_ports import VenueWrites
++
++WATCHDOG_S = FUNCTIONAL_JOURNAL_WAIT_MS * 3 / 1000
++
++
++def emit(document: object) -> None:
++    sys.stdout.write(json.dumps(document, sort_keys=True) + "\n")
++    sys.stdout.flush()
++
++
++def ready() -> None:
++    sys.stdout.write(f"READY {os.getpid()}\n")
++    sys.stdout.flush()
++
++
++def snapshot(journal: DbJournal) -> dict[str, object]:
++    rows = []
++    for key in journal.load_keys():
++        record = journal.record(key)
++        assert record is not None
++        assert record.scope.book is RiskBook.SIMULATION
++        assert record.client_id is not None
++        client_id = record.client_id
++
++        def read_order(writer: WriterConnection, client_id: str = client_id) -> OrderRow | None:
++            return load_row(writer, OrderRow, (client_id,), journal.clock)
++
++        order = journal.owner.call(read_order)
++        assert order is None, "SIMULATION stress must not leave a LIVE PRIMARY OrderRow"
++        rows.append(
++            {
++                "intent_id": key.intent_id,
++                "client_id": record.client_id,
++                "record_sha256": hashlib.sha256(record_payload(record)).hexdigest(),
++                "state": journal.dispatch_state(key),
++                "tx2_boot_id": record.tx2_boot_id,
++            }
++        )
++
++    def inspect(writer: WriterConnection) -> dict[str, object]:
++        assert writer.query("PRAGMA synchronous") == [(2,)]
++        assert writer.query("PRAGMA journal_mode") == [("wal",)]
++        assert writer.query("PRAGMA integrity_check") == [("ok",)]
++        head = AuditLog(writer, journal.clock).verify()
++        return {"audit_sequence": head.sequence, "audit_head": head.row_hash}
++
++    return {
++        "pid": os.getpid(),
++        "session": os.getsid(0),
++        "actual_kernel_boot": read_boot_id(),
++        "rows": rows,
++        "full_wal_integrity": True,
++        **journal.owner.call(inspect),
++    }
++
++
++class Hold(Crash):
++    def __init__(self, point: CrashPoint | None, facts: Callable[[], dict[str, object]]) -> None:
++        super().__init__(point=point)
++        self.facts = facts
++
++    def pause(self, boundary: str) -> NoReturn:
++        emit({"boundary": boundary, "snapshot": self.facts()})
++        ready()
++        sys.stdin.read()
++        os._exit(5)
++
++    def hit(self, point: CrashPoint) -> None:
++        if point is self.point:
++            self.pause(point.value)
++
++
++class SimulationPublisher(Publisher):
++    """Original E11 transitions, backed by actual simulation evidence/dispatch FULL.
++
++    O2 only uses never_sent for SIMULATION (which has no LIVE OrderRow). SENT
++    terminal evidence is noted and closed in the original journal transaction;
++    UNKNOWN stays SENT. No reservation or native financial state is created.
++    """
++
++    def __init__(self, journal: DbJournal, crash: Crash) -> None:
++        super().__init__(journal, crash)
++        self.db = journal
++        self._pending: OrderEvidence | LocalEvidence | None = None
++
++    def acknowledge(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
++    ) -> OrderTransition:
++        self.crash.hit(CrashPoint.CP3)
++        updated, effects = apply_evidence(order, evidence)
++        self.db.note(key, evidence)
++        self.acknowledged.append(key)
++        self.crash.hit(CrashPoint.CPC)
++        return OrderTransition(updated, effects)
++
++    def _settle(self, key: DispatchKey, state: str) -> None:
++        record = self.db.record(key)
++        assert record is not None
++        assert record.scope.book is RiskBook.SIMULATION
++        if state == "NOT_SENT":
++            self.db.never_sent(key)
++            return
++        evidence = self._pending
++        assert isinstance(evidence, OrderEvidence)
++        assert evidence.result is not None
++        result = evidence.result
++        exchange_id = None if result.snapshot is None else result.snapshot.order_id
++
++        def publish(writer: WriterConnection) -> None:
++            with writer.transaction():
++                self.db.note_pending(writer, key, evidence)
++                self.db.close_pending(
++                    writer,
++                    key,
++                    state=state,
++                    outcome_class=result.outcome.outcome_class.value,
++                    exchange_id=exchange_id,
++                )
++
++        self.db.owner.call(publish)
++
++    def outcome(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
++    ) -> OrderOutcomeTransition:
++        self._pending = evidence
++        try:
++            return super().outcome(key, order, evidence)
++        finally:
++            self._pending = None
++
++
++async def operate(
++    runtime: ExecutionStoreRuntime, clock: ManualClock, port: int, mode: str, serial: int, boot: str
++) -> None:
++    journal = runtime.journal
++    point = None if mode in {"COMPLETE", "recover", "recover-all"} else CrashPoint(mode)
++    hold = Hold(point, lambda: snapshot(journal))
++
++    def before_wire() -> None:
++        emit({"boundary": "TX2_BEFORE_NETWORK", "snapshot": snapshot(journal)})
++        ready()
++
++    before_send = before_wire if point is CrashPoint.CP2B else None
++    writes = RemoteSimulationWrites(port, before_send)
++    facade = CrashJournal(journal, hold, Events(), clock, boot)
++    publisher = SimulationPublisher(journal, hold)
++    intake = IntentIntake(AnsweringGate())
++    engine = ExecEngine(
++        clock=clock,
++        journal=cast("ExecJournal", facade),
++        writes=cast(
++            "VenueWrites", CrashWrites(cast("VenueWrites", writes), hold, Events(), clock, boot)
++        ),
++        rows=WRITE_TABLE,
++        admission=SimAdmission(facade),
++        plans=SimPlans(),
++        uncertainty=Uncertainty(),
++        orders=RowOrders(journal),
++        oms=publisher,
++        outcomes=publisher,
++        occupancy=Vacant(),
++        intake=intake,
++        timing=TIMING,
++        boot_id=boot,
++    )
++    if mode.startswith("recover"):
++        before = snapshot(journal)
++        first = await engine.resume()
++        after_first = snapshot(journal)
++        again = await engine.resume()
++        after_second = snapshot(journal)
++        assert after_first == after_second
++        serials = range(SERIAL_BASE, serial + 1) if mode == "recover-all" else (SERIAL_BASE, serial)
++        duplicates = []
++        for old_serial in dict.fromkeys(serials):
++            intent = sim_entry(old_serial)[0]
++            await intake.evaluate(intent, OccupiedInstruments({}))
++            report = await engine.submit(intent, deadline_ns=clock.monotonic_ns() + HANDOFF_NS)
++            duplicates.append(
++                (intent.intent_id, report.status.value, report.code.value if report.code else None)
++            )
++        after_duplicate = snapshot(journal)
++        assert after_duplicate == after_second
++        emit(
++            {
++                "before": before,
++                "after": after_duplicate,
++                "resume": [(row.intent_id, row.status.value) for row in first],
++                "resume_again": [(row.intent_id, row.status.value) for row in again],
++                "duplicates": duplicates,
++            }
++        )
++        ready()
++        await asyncio.to_thread(sys.stdin.read)
++        return
++    assert len(await engine.resume()) == sum(
++        journal.dispatch_state(key) == "SENT" for key in journal.load_keys()
++    )
++    intent = sim_entry(serial)[0]
++    answered = await intake.evaluate(intent, OccupiedInstruments({}))
++    assert answered.answer is not None
++    assert answered.answer.approval is not None
++    report = await engine.submit(intent, deadline_ns=clock.monotonic_ns() + HANDOFF_NS)
++    assert report.status.value == "RECORDED"
++    hold.pause("COMPLETE")
++
++
++def main() -> None:
++    timer = threading.Timer(WATCHDOG_S, os._exit, args=(3,))
++    timer.daemon = True
++    timer.start()
++    directory, port, mode, serial, utc, mono, boot = sys.argv[1:]
++    clock = ManualClock(int(utc), int(mono))
++    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    try:
++        runtime.open_writer(
++            core_database_settings(Path(directory), busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
++            wait_for_dead_holder=True,
++        )
++        asyncio.run(operate(runtime, clock, int(port), mode, int(serial), boot))
++    finally:
++        runtime.close()
++        timer.cancel()
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/tests/integration/execution/h2_simulation_venue.py
+@@ -0,0 +1,179 @@
++"""Fixed H2-only JSON bridge to ONE surviving E11 SimExchange, never LIVE.
++
++Only the real child's submit_order crosses this loopback link. Its original
++DispatchToken/request/deadline and the model's classified reply are copied through
++their native schemas; the bridge issues no production capability or classification.
++"""
++
++import asyncio
++import hashlib
++import http.client
++import json
++import os
++import threading
++from collections.abc import Callable
++from pathlib import Path
++from typing import Self
++from urllib.parse import parse_qs, urlencode, urlsplit
++
++from pydantic import BaseModel, ConfigDict, Field
++
++from tests.contract.transport.fake_server import Conn, LoopbackServer, http_response
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.execution.e11_support import sim_clock, sim_venue
++from tests.unit.sim import profile
++from trader_domain.outcomes import ClassifiedWriteOutcome
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult, VenueScope
++from trader_domain.venue_ports import DispatchToken
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++BODY_CAP = 32_768
++PATH = "/h2-simulation-order"
++
++
++class _Submit(BaseModel):
++    model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
++    token: DispatchToken
++    request: OrderRequest
++    deadline_ns: int = Field(ge=0)
++
++
++class _Reply(BaseModel):
++    model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
++    outcome: ClassifiedWriteOutcome
++    snapshot: VenueOrder | None
++    native_code: int | str | None
++
++
++class RemoteSimulationWrites:
++    """The child's sole venue verb; no retry, query, local model or authority."""
++
++    def __init__(self, port: int, before_send: Callable[[], None] | None = None) -> None:
++        self.port, self.before_send = port, before_send
++
++    @property
++    def scope(self) -> VenueScope:
++        return profile().capabilities.scope
++
++    def _request(self, data: str) -> _Reply:
++        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=WAIT_S)
++        try:
++            connection.request("POST", PATH + "?" + urlencode({"data": data}))
++            response = connection.getresponse()
++            body = response.read(BODY_CAP + 1)
++            assert response.status == 200
++            assert len(body) <= BODY_CAP
++            return _Reply.model_validate_json(body, strict=True)
++        finally:
++            connection.close()
++
++    async def submit_order(
++        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
++    ) -> VenueResult[VenueOrder]:
++        assert request.scope.book is RiskBook.SIMULATION
++        data = _Submit(token=token, request=request, deadline_ns=deadline_ns).model_dump_json()
++        if self.before_send is not None:
++            self.before_send()  # CP2b metadata is pre-wire; parent arrival proves execution.
++        reply = await asyncio.to_thread(self._request, data)
++        return VenueResult(reply.outcome, reply.snapshot, native_code=reply.native_code)
++
++
++class ParentSimulation:
++    """The same model, clock and fsynced request-log inode outlive every child."""
++
++    def __init__(self, directory: Path) -> None:
++        directory.mkdir(parents=True, exist_ok=False)
++        self.clock = sim_clock()
++        self.venue = sim_venue(self.clock, liquid=False)
++        self.log_path = directory / "simulation-requests.jsonl"
++        self.log_path.touch(exist_ok=False)
++        self.rows: list[dict[str, object]] = []
++        self._lock = threading.Lock()
++        self._hold = False
++        self.arrived, self.release = threading.Event(), threading.Event()
++        self.held_reply_retired = threading.Event()
++        self.server = LoopbackServer(self._serve)
++
++    @property
++    def port(self) -> int:
++        return self.server.port
++
++    def arm(self, *, hold_reply: bool) -> None:
++        with self._lock:
++            self._hold = hold_reply
++            self.arrived.clear()
++            self.release.clear()
++            self.held_reply_retired.clear()
++
++    def snapshot(self) -> tuple[dict[str, object], ...]:
++        with self._lock:
++            return tuple(dict(row) for row in self.rows)
++
++    def _serve(self, conn: Conn) -> None:
++        hold = False
++        try:
++            head = conn.read_head()
++            assert head is not None
++            assert head.method == "POST"
++            target = urlsplit(head.target)
++            assert target.path == PATH
++            query = parse_qs(target.query, strict_parsing=True)
++            assert set(query) == {"data"}
++            assert len(query["data"]) == 1
++            submit = _Submit.model_validate_json(query["data"][0], strict=True)
++            assert submit.request.scope.book is RiskBook.SIMULATION
++            with self._lock:
++                count = len(self.venue.log)
++                result = asyncio.run(
++                    self.venue.submit_order(
++                        submit.token, submit.request, deadline_ns=submit.deadline_ns
++                    )
++                )
++                assert len(self.venue.log) == count + 1
++                actual = self.venue.log[-1]
++                row: dict[str, object] = {
++                    "ordinal": len(self.rows) + 1,
++                    "operation": actual.operation,
++                    "client_id": actual.client_id,
++                    "executed": actual.executed,
++                    "outcome": actual.outcome.value,
++                    "request_sha256": hashlib.sha256(
++                        submit.request.model_dump_json().encode()
++                    ).hexdigest(),
++                }
++                self.rows.append(row)
++                with self.log_path.open("a", encoding="utf-8", newline="\n") as stream:
++                    stream.write(json.dumps(row, sort_keys=True) + "\n")
++                    stream.flush()
++                    os.fsync(stream.fileno())
++                assert isinstance(result.outcome, ClassifiedWriteOutcome)
++                assert result.liquidation_status is None  # This fixed ordinary E11 verb only.
++                body = (
++                    _Reply(
++                        outcome=result.outcome,
++                        snapshot=result.snapshot,
++                        native_code=result.native_code,
++                    )
++                    .model_dump_json()
++                    .encode()
++                )
++                hold, self._hold = self._hold, False
++                if hold:
++                    self.arrived.set()  # Actual model operation AND durable parent log completed.
++            if hold:
++                assert self.release.wait(WAIT_S), "H2 parent did not retire held reply"
++            conn.server.end_request()
++            conn.send(http_response(200, "Simulation", body))
++        finally:
++            conn.close()
++            if hold:
++                self.held_reply_retired.set()
++
++    def __enter__(self) -> Self:
++        self.server.start()
++        return self
++
++    def __exit__(self, *args: object) -> None:
++        self.release.set()
++        self.server.stop()

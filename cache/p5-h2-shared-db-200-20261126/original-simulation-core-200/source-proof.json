@@ -1,0 +1,33 @@
+{
+  "files": 4,
+  "product_source_changes": 0,
+  "tracked_author_changes": 0,
+  "real_core": "Each killed process constructs ExecEngine with original controlled E11 risk/plans and actual FULL DbJournal; CrashJournal delegates actual TX1/CAS. Never imports/raises SimulatedCrash. Popen has close_fds and own session; existing Child/ProcessHandle provide pidfd SIGKILL, bounded wait, real exit-code/reap and disposal.",
+  "physical_points": {
+    "COMPLETE": "Original engine submit returns RECORDED, then holds with original FULL database still open for actual SIGKILL.",
+    "CP-1": "CrashJournal hold after actual reserve FULL, before claim_sent TX2; recovered only via original LocalEvidence.NOT_SENT/apply_evidence and actual never_sent on SIMULATION CREATED.",
+    "CP-2a": "CrashJournal hold after actual claim_sent FULL, before bridge/network.",
+    "CP-2b": "Child reports ONLY TX2_BEFORE_NETWORK, not execution. Parent waits its model submit_order and fsynced request log, holds actual response unread, then pidfd-kills; held response thread retires with an explicit bounded event.",
+    "CP-3": "After actual classified JSON reply, original E11 publisher hold before evidence application/commit.",
+    "CP-C": "After original E11 reducer plus actual journal note and terminal close_pending in same FULL writer transaction, before report; nonterminal ACK note uses actual FULL journal.note."
+  },
+  "shared_state": "One ParentSimulation outside loop, one SimExchange, one append-only fsynced JSONL inode and one core/core.db path/inode through all200. Children have no local exchange or request-log writer. Exact original simulated clock/outage/boot selector, with actual kernel boot separately recorded unchanged: no physical reboot/power-loss claim.",
+  "restart_oracles": [
+    "Actual new process reacquires dead holder lock and identical record payload hashes/client ids",
+    "Every current+old SENT remains SENT/UNKNOWN_OUTCOME, regardless injected boot selector",
+    "Only CREATED settles NOT_SENT",
+    "Second original resume is idempotent (reports and actual snapshot/audit head)",
+    "Current and oldest repeated intents DUPLICATE/no added request; final restart repeats all200 original intents",
+    "Per-cycle parent log prefix/record parity, unchanged log+DB inode, global unique client ids and exact original reached-venue count"
+  ],
+  "simulation_only": "Every stored record is SIMULATION; load_row verifies no LIVE OrderRow. No native financial/Risk publication or reservation ledger is manufactured; no amount is released for SENT or accepted requests. Publisher uses existing journal APIs, no SQL data mutation/reset.",
+  "bridge": "Fixed loopback POST only, bounded original LoopbackServer/HTTPConnection, strict native token/request/deadline JSON copy and actual ClassifiedWriteOutcome/VenueOrder JSON copy; no reclassification, retry, caller permission or LIVE BinanceTradeFace change.",
+  "unchanged_real_guards": "All product/OS/UID/secret policy sources and genuine existing native kill/power/filled tests byte-held; only new test-only fixture transport uses SIMULATION. No runtime/gate/SSH/RouterOS by author.",
+  "not_claimed": [
+    "NativeRisk200 admissions",
+    "Native financial settlement/reconciliation of these unresolved simulation rows",
+    "Host power loss/page-cache durability",
+    "SafeBox/Guard/CP4/protection obligations",
+    "Any runtime PASS,phase closure or speed improvement"
+  ]
+}

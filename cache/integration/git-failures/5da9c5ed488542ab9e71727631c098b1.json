@@ -1,0 +1,18 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\paper\\test_delta_storage.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\service\\test_native_paper_inputs.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\unit\\store\\test_paper_commit_admission_placement.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "exit": 1,
+  "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_native_paper_inputs.py:337:13\n    |\n335 |             # Service startup composes PAPER; execution has not been started here.\n336 |             execution = service.execution\n337 |             assert execution is not None and execution[0] is False\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n338 |             repository = runtime.require_started_repository()\n339 |             snapshot = repository.read(RiskBook.PAPER)\n    |\nhelp: Break down assertion into multiple parts\n    |\n336 |             execution = service.execution\n    -             assert execution is not None and execution[0] is False\n337 +             assert execution is not None\n338 +             assert execution[0] is False\n339 |             repository = runtime.require_started_repository()\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+  "stderr": ""
+}

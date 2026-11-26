@@ -1,0 +1,123 @@
+{
+  "probe": {
+    "input_sha256": "d16f78bd7ddf6597123f79f977d3f65140e068db9b3e092f80f2ea504ea196ca",
+    "output_sha256": "d16f78bd7ddf6597123f79f977d3f65140e068db9b3e092f80f2ea504ea196ca",
+    "removed": [],
+    "preserved": [
+      {
+        "name": "ObservationRefusedError",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "core": {
+    "input_sha256": "adf0b83df762f8b7c2378121b12957470891a1e6f76998bcdd8fc64e27e3319c",
+    "output_sha256": "adf0b83df762f8b7c2378121b12957470891a1e6f76998bcdd8fc64e27e3319c",
+    "removed": [],
+    "preserved": [
+      {
+        "name": "RetirementRefusedError",
+        "reason": "sole-body"
+      },
+      {
+        "name": "ParentLease",
+        "reason": "decorated"
+      },
+      {
+        "name": "_no_active",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "namespace": {
+    "input_sha256": "0ea5eed34fb47bf08c16ed78de086d0d02982a5bf65440844e1cdb402024ce2e",
+    "output_sha256": "0ea5eed34fb47bf08c16ed78de086d0d02982a5bf65440844e1cdb402024ce2e",
+    "removed": [],
+    "preserved": [
+      {
+        "name": "NamespaceRefusedError",
+        "reason": "sole-body"
+      }
+    ],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "coordinator": {
+    "input_sha256": "9c6f5be9f6ce1d227b14b5af1757b6de8848910ee84deae3050f195975b3adda",
+    "output_sha256": "9c6f5be9f6ce1d227b14b5af1757b6de8848910ee84deae3050f195975b3adda",
+    "removed": [],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "geometry": {
+    "input_sha256": "e32ba39b9722c1b90323aa9b5b4b0a0830e2579ec2c09f4f9d8b6943aaac7343",
+    "output_sha256": "e32ba39b9722c1b90323aa9b5b4b0a0830e2579ec2c09f4f9d8b6943aaac7343",
+    "removed": [],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "resources": {
+    "input_sha256": "882de3d5894fe4e657e00ced1b62490061648518ff623904ebaebe4bf8fb4fe1",
+    "output_sha256": "3438190e5e351f5c259200b6b0563855f0383b3e7518f473c292b8967fa03870",
+    "removed": [
+      {
+        "kind": "Module",
+        "name": "<module>",
+        "line": 1,
+        "text": "Remaining PUBLIC/default-ca resources; prior absences never become removals."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "require_absent_names",
+        "line": 17,
+        "text": "Observe absence through held parents; never open or recreate an absent leaf."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "sync_directory",
+        "line": 27,
+        "text": "Unconditional own-directory sync, with fresh post-active full9 validation."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "flush_absent_parent",
+        "line": 40,
+        "text": "Settle an observed-absence parent's historical debt, without visiting leaves."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "check_parent_edges",
+        "line": 46,
+        "text": "Recheck the real fixed-parent chain retained by the caller."
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "active_with_parent_edges",
+        "line": 54,
+        "text": "Carry fixed named ancestry through the original delegated effect checks."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "DurablePrefix",
+        "line": 62,
+        "text": "Original metadata/hardlink plan; same-directory fsync before every rmdir."
+      },
+      {
+        "kind": "ClassDef",
+        "name": "CurrentResources",
+        "line": 172,
+        "text": "Thirteen measured prior absences and two current recorded present roots."
+      }
+    ],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  },
+  "runner": {
+    "input_sha256": "aa590ed916541aaafdc4192eb0fb7e0c6273b9209a6be39fadb81e8f0c4a7d51",
+    "output_sha256": "aa590ed916541aaafdc4192eb0fb7e0c6273b9209a6be39fadb81e8f0c4a7d51",
+    "removed": [],
+    "preserved": [],
+    "AST_exact_after_restoring_only_removed_documentation": true
+  }
+}

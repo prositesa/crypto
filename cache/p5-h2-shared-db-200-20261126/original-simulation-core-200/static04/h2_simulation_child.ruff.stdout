@@ -1,0 +1,11 @@
+function-uses-loop-variable: Function definition does not bind loop variable `client_id`
+  --> tests\integration\execution\h2_simulation_child.py:90:48
+   |
+89 |         def read_order(writer: WriterConnection) -> OrderRow | None:
+90 |             return load_row(writer, OrderRow, (client_id,), journal.clock)
+   |                                                ^^^^^^^^^
+91 |
+92 |         order = journal.owner.call(read_order)
+   |
+
+Found 1 error.

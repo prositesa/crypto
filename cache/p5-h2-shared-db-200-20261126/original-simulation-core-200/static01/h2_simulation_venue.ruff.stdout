@@ -1,0 +1,59 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\integration\execution\h2_simulation_venue.py:65:13
+   |
+63 |             response = connection.getresponse()
+64 |             body = response.read(BODY_CAP + 1)
+65 |             assert response.status == 200 and len(body) <= BODY_CAP
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 |             return _Reply.model_validate_json(body, strict=True)
+67 |         finally:
+   |
+help: Break down assertion into multiple parts
+   |
+64 |             body = response.read(BODY_CAP + 1)
+   -             assert response.status == 200 and len(body) <= BODY_CAP
+65 +             assert response.status == 200
+66 +             assert len(body) <= BODY_CAP
+67 |             return _Reply.model_validate_json(body, strict=True)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_venue.py:116:13
+    |
+114 |         try:
+115 |             head = conn.read_head()
+116 |             assert head is not None and head.method == "POST"
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+117 |             target = urlsplit(head.target)
+118 |             assert target.path == PATH
+    |
+help: Break down assertion into multiple parts
+    |
+115 |             head = conn.read_head()
+    -             assert head is not None and head.method == "POST"
+116 +             assert head is not None
+117 +             assert head.method == "POST"
+118 |             target = urlsplit(head.target)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_venue.py:120:13
+    |
+118 |             assert target.path == PATH
+119 |             query = parse_qs(target.query, strict_parsing=True)
+120 |             assert set(query) == {"data"} and len(query["data"]) == 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+121 |             submit = _Submit.model_validate_json(query["data"][0], strict=True)
+122 |             assert submit.request.scope.book is RiskBook.SIMULATION
+    |
+help: Break down assertion into multiple parts
+    |
+119 |             query = parse_qs(target.query, strict_parsing=True)
+    -             assert set(query) == {"data"} and len(query["data"]) == 1
+120 +             assert set(query) == {"data"}
+121 +             assert len(query["data"]) == 1
+122 |             submit = _Submit.model_validate_json(query["data"][0], strict=True)
+    |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

@@ -1,0 +1,564 @@
+"""Real service factory controls; only the external public peer supplies test DATA."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import threading
+from contextlib import asynccontextmanager, contextmanager, nullcontext
+from dataclasses import replace
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as peer
+from tests.unit.marketdata.support import run_async
+from tests.unit.risk.support import TRADE_ID, make_intent
+from tests.unit.service import test_native_paper_service as service_cases
+from tests.unit.service.test_native_paper_financial_source import actual_core
+from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
+from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
+from tests.unit.service.test_native_paper_order_records import _declared_quote_statistics_peer
+from trader.risk import engine as risk_engine_module
+from trader.risk.inputs import CollectorUnavailable
+from trader.risk.native_paper import NativeMarketQuotes
+from trader.store.repos.paper import PaperRepository
+from trader.sys.service import paper_inputs
+from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader.sys.service.paper_service import NativePaperService
+from trader_domain.candles import Timeframe
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_financial import native_paper_projection
+from trader_domain.risk_inputs import NativePaperSourceV2, ReconciliationStatus
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from pathlib import Path
+    from types import CodeType
+
+    from trader.config.settings import Settings
+    from trader.risk.engine import PreviewPacket
+    from trader.store import runtime as store_runtime
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
+    from trader_domain.risk_intent import TradeIntent
+
+
+def _closing_intent() -> TradeIntent:
+    return make_intent(
+        action="CLOSE",
+        book="PAPER",
+        origin="MANUAL",
+        trade_ref=TRADE_ID,
+        authority_ref=None,
+        authority_kind=None,
+        authority_valid_until_utc_ns=None,
+        authority_scope=None,
+        sizing=None,
+        leverage_request=None,
+        margin_type_pref=None,
+        invalidation_price=None,
+        protection=None,
+        timeframe=None,
+    )
+
+
+async def _join_actual_core_worker[T](
+    worker: asyncio.Task[T], cancellations: list[asyncio.CancelledError]
+) -> T:
+    while not worker.done():
+        try:
+            await asyncio.shield(worker)
+        except asyncio.CancelledError as error:
+            if worker.done() and worker.cancelled():
+                break
+            if not cancellations:
+                cancellations.append(error)
+    return worker.result()
+
+
+@asynccontextmanager
+async def _offloop_actual_core(
+    directory: Path, clock: SystemClock
+) -> AsyncIterator[tuple[Settings, store_runtime.ExecutionStoreRuntime, WriterThread]]:
+    manager = actual_core(directory, clock)
+    cancellations: list[asyncio.CancelledError] = []
+    opening = asyncio.create_task(asyncio.to_thread(manager.__enter__))
+    try:
+        values = await _join_actual_core_worker(opening, cancellations)
+    except BaseException as error:
+        if cancellations and error is not cancellations[0]:
+            raise BaseExceptionGroup(
+                "actual Core entry failed after observer cancellation", [cancellations[0], error]
+            ) from None
+        raise
+    interrupted = cancellations[0] if cancellations else None
+    failure: BaseException | None = interrupted
+    try:
+        if interrupted is None:
+            yield values
+    except BaseException as error:
+        failure = error
+        raise
+    finally:
+        closing = asyncio.create_task(
+            asyncio.to_thread(
+                manager.__exit__,
+                None if failure is None else type(failure),
+                failure,
+                None if failure is None else failure.__traceback__,
+            )
+        )
+        try:
+            await _join_actual_core_worker(closing, cancellations)
+        except BaseException as error:
+            first = (
+                failure if failure is not None else (cancellations[0] if cancellations else None)
+            )
+            if first is not None and error is not first:
+                raise BaseExceptionGroup("actual Core cleanup failed", [first, error]) from None
+            raise
+        if interrupted is not None:
+            raise interrupted
+        if failure is None and cancellations:
+            raise cancellations[0]
+
+
+@asynccontextmanager
+async def _factory_case(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ready_quotes: bool = False
+) -> AsyncIterator[NativePaperService]:
+    with (
+        loopback_rig() as rig,
+        peer.LoopbackStreams() as streams,
+    ):
+        clock = rig.clock
+        assert type(clock) is SystemClock
+        async with (
+            _offloop_actual_core(tmp_path, clock) as (settings, store, _core),
+            service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+        ):
+            service = NativePaperService(
+                settings,
+                store,
+                public_source=source,
+                public_parts=parts,
+                wiring=wiring,
+                keys=(service_cases.BTC,),
+            )
+            with (
+                _declared_quote_statistics_peer((rig, streams, settings, store))
+                if ready_quotes
+                else nullcontext()
+            ):
+                try:
+                    with _note_original_funding_pair_failure(), observe_original_setup_failure():
+                        assert type(await service.start()) is NativePaperRuntime
+                    if ready_quotes:
+                        market = service.market_runtime
+                        assert market is not None
+                        await market.hub.start()
+                        deadline = rig.clock.monotonic_ns() + service_cases.FUNCTIONAL_NS
+                        while market.hub.listing(ContractVenue.USD_M) is None:
+                            assert rig.clock.monotonic_ns() < deadline, (
+                                "original listing unavailable"
+                            )
+                            await asyncio.sleep(0.02)
+                        watched = market.hub.watch((service_cases.BTC.symbol,))
+                        assert service_cases.BTC.symbol in (*watched.added, *watched.already)
+                        assert not watched.unknown
+                        assert not watched.not_trading
+                        assert not watched.over_limit
+                    yield service
+                finally:
+                    await service.close()
+
+
+async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:
+    waiter = asyncio.create_task(event.wait())
+    try:
+        done, _ = await asyncio.wait(
+            (waiter, subject),
+            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if subject in done:
+            subject.result()  # Preserve the actual failure instead of waiting on an absent event.
+        assert event.is_set(), "bounded original functional stage was not reached"
+    finally:
+        waiter.cancel()
+        await asyncio.gather(waiter, return_exceptions=True)
+
+
+@contextmanager
+def _count_original_reads(extra: tuple[CodeType, ...] = ()) -> Iterator[list[CodeType]]:
+    codes = (
+        paper_inputs._RefreshingCollector._capture_native_paper.__code__,
+        paper_inputs._NativePorts.refresh.__code__,
+        *extra,
+    )
+    rows: list[CodeType] = []
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    monitor.use_tool_id(tool, "native-paper-factory-read-boundary")
+
+    def started(code: CodeType, _offset: int) -> None:
+        rows.append(code)
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, started)
+    try:
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield rows
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+def test_real_factory_reduction_captures_once_without_public_reads_or_financial_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            runtime = service.runtime
+            assert preview is not None
+            assert runtime is not None
+            repository = runtime.require_started_repository()
+            snapshot = repository.read(RiskBook.PAPER)
+            assert snapshot is not None
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            before = await paper.native_flat_history()
+            with _count_original_reads() as rows:
+                packet = await preview.collect(_closing_intent(), snapshot.stamp)
+            assert rows == [paper_inputs._RefreshingCollector._capture_native_paper.__code__]
+            assert packet.inputs.native_paper is not None
+            assert packet.limits is None
+            assert packet.policy is None
+            assert packet.stage_a is None
+            assert preview._pending == {}
+            assert preview.parts.quotes._cache == {}
+            after = await paper.native_flat_history()
+            assert after is not before
+            assert (
+                after.scopes,
+                after.latest,
+                after.financial,
+                after.risk,
+                after.fingerprint,
+            ) == (
+                before.scopes,
+                before.latest,
+                before.financial,
+                before.risk,
+                before.fingerprint,
+            )
+
+    run_async(scenario())
+
+
+def test_real_factory_scope_drains_before_caller_lifetime_ends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            runtime = service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            returned, release = asyncio.Event(), asyncio.Event()
+
+            async def borrower() -> None:
+                await preview.collect(_closing_intent(), snapshot.stamp)
+                returned.set()
+                await release.wait()
+
+            task = asyncio.create_task(borrower())
+            try:
+                await _wait_subject_event(returned, task)
+                assert not task.done()
+                await preview.quiesce()
+                assert not task.done()
+                assert preview._pending == {}
+                with pytest.raises(CollectorUnavailable, match="PAPER_INPUTS_LIFETIME_ENDED"):
+                    await preview.collect(_closing_intent(), snapshot.stamp)
+            finally:
+                release.set()
+                await task
+
+    run_async(scenario())
+
+
+def test_real_factory_reduction_does_not_block_service_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            with _count_original_reads() as reads:
+                packet = await preview.collect(_closing_intent(), snapshot.stamp)
+            assert packet.policy is None
+            assert reads == [paper_inputs._RefreshingCollector._capture_native_paper.__code__]
+            await service.close()
+            assert preview._pending == {}
+            assert preview._closed
+            assert service._closed
+
+    run_async(scenario())
+
+
+def test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            runtime = service.runtime
+            assert preview is not None
+            assert runtime is not None
+            # Service startup composes PAPER; execution has not been started here.
+            execution = service.execution
+            assert execution is not None and execution[0] is False
+            repository = runtime.require_started_repository()
+            snapshot = repository.read(RiskBook.PAPER)
+            assert snapshot is not None
+            source = await repository.capture_source_async(snapshot.stamp)
+            accounts = native_paper_projection(source).accounts
+            token = preview.ports.accounts.set(accounts)
+            try:
+                for account in accounts:
+                    facts = preview.ports.operating(account.venue_id)
+                    assert facts is not None
+                    assert facts.as_of_utc_ns == account.as_of_utc_ns
+                    assert facts.reconciliation is ReconciliationStatus.CLEAN
+                    assert account.reconciled is True
+                    assert facts.network_down is True
+                    assert facts.exchange_degraded is False
+                    assert facts.exchange_inconsistent is False
+                    assert facts.withdrawal_permission_detected is False
+                    assert facts.live_lock_passed is None
+            finally:
+                preview.ports.accounts.reset(token)
+            assert preview.ports.completeness(service_cases.BTC, Timeframe.H1) is None
+
+    run_async(scenario())
+
+
+@contextmanager
+def _collection_and_drain_entered() -> Iterator[tuple[asyncio.Event, asyncio.Event]]:
+    events = (asyncio.Event(), asyncio.Event())
+    codes = (
+        paper_inputs._RefreshingCollector._capture_native_paper.__code__,
+        paper_inputs.NativePaperInputs.quiesce.__code__,
+    )
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    monitor.use_tool_id(tool, "native-paper-factory-scope-events")
+
+    def started(code: CodeType, _offset: int) -> None:
+        events[codes.index(code)].set()
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, started)
+    try:
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield events
+    finally:
+        for code in codes:
+            monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@asynccontextmanager
+async def _held_actual_paper_writer(runtime: NativePaperRuntime) -> AsyncIterator[None]:
+    paper = runtime._paper
+    assert type(paper) is PaperRepository
+    loop = asyncio.get_running_loop()
+    entered, release = asyncio.Event(), threading.Event()
+
+    def held(writer: WriterConnection) -> None:
+        assert writer is paper.owner._writer
+        loop.call_soon_threadsafe(entered.set)
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+    worker = asyncio.create_task(paper.owner.run(held))
+    try:
+        await _wait_subject_event(entered, worker)
+        yield
+    finally:
+        release.set()
+        await worker
+
+
+def test_real_factory_cancelled_observer_retains_collection_until_original_read_returns(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            with _collection_and_drain_entered() as (collect_entered, drain_entered):
+                async with _held_actual_paper_writer(runtime):
+                    collect = asyncio.create_task(
+                        preview.collect(_closing_intent(), snapshot.stamp)
+                    )
+                    await _wait_subject_event(collect_entered, collect)
+                    assert preview._pending
+                    issued_pending = preview._pending
+
+                    observing = asyncio.Event()
+
+                    async def observe() -> None:
+                        observing.set()
+                        await asyncio.shield(collect)
+
+                    observer = asyncio.create_task(observe())
+                    await _wait_subject_event(observing, observer)
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                    assert not collect.done()
+                    assert issued_pending
+                    assert preview._pending is issued_pending
+                    drain = asyncio.create_task(preview.quiesce())
+                    await _wait_subject_event(drain_entered, drain)
+                    assert not drain.done()
+                    assert issued_pending
+                packet = await collect
+                await drain
+                assert packet.policy is None
+                assert issued_pending == {}
+                assert preview._pending == {}
+
+    run_async(scenario())
+
+
+def test_real_factory_censuses_every_book_key_before_any_public_refresh(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview = service.preview_inputs
+            assert preview is not None
+            second = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+            assert preview.parts.keys == (service_cases.BTC,)
+            assert second not in preview.parts.keys
+            with (
+                _count_original_reads((NativeMarketQuotes.refresh.__code__,)) as rows,
+                pytest.raises(CollectorUnavailable, match="PAPER_INPUTS_UNREGISTERED_BOOK_KEY"),
+            ):
+                await preview.ports.refresh((service_cases.BTC, second))
+            assert rows == [paper_inputs._NativePorts.refresh.__code__]
+            assert preview.parts.quotes._cache == {}
+            nominated = replace(
+                preview.parts,
+                keys=cast("tuple[InstrumentKey, ...]", [service_cases.BTC]),
+            )
+            with pytest.raises(
+                CollectorUnavailable, match="PAPER_INPUTS_SAME_CONFIGURATION_REQUIRED"
+            ):
+                paper_inputs.construct_native_paper_inputs(nominated)
+
+    run_async(scenario())
+
+
+def test_real_service_close_drains_pending_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            issued_pending = preview._pending
+            with _collection_and_drain_entered() as (collect_entered, drain_entered):
+                async with _held_actual_paper_writer(runtime):
+                    collect = asyncio.create_task(
+                        preview.collect(_closing_intent(), snapshot.stamp)
+                    )
+                    await _wait_subject_event(collect_entered, collect)
+                    assert issued_pending
+                    closing = asyncio.create_task(service.close())
+                    await _wait_subject_event(drain_entered, closing)
+                    assert not closing.done()
+                    assert issued_pending
+                packet = await collect
+                await closing
+            assert packet.policy is None
+            assert issued_pending == {}
+            assert service._runtime is runtime
+            assert runtime._job.physical_reaped
+            assert service._retirement is not None
+            assert service._retirement.done()
+            assert service._retirement.exception() is None
+            assert service._closed
+
+    run_async(scenario())
+
+
+def test_native_engine_collection_keeps_scope_registration_and_financial_join(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _factory_case(tmp_path, monkeypatch) as service:
+            preview, runtime = service.preview_inputs, service.runtime
+            assert preview is not None
+            assert runtime is not None
+            snapshot = runtime.require_started_repository().read(RiskBook.PAPER)
+            assert snapshot is not None
+            collection: asyncio.Task[PreviewPacket] | None = None
+            try:
+                with (
+                    _collection_and_drain_entered() as (entered, _draining),
+                    _count_original_reads(
+                        (paper_inputs.NativePaperInputs.collect.__code__,)
+                    ) as reads,
+                ):
+                    async with _held_actual_paper_writer(runtime):
+                        collection = asyncio.create_task(
+                            risk_engine_module._collect_preview_packet(
+                                preview.risk, _closing_intent(), snapshot.stamp, None
+                            )
+                        )
+                        await _wait_subject_event(entered, collection)
+                        assert tuple(preview._pending.values()) == (collection,)
+                        assert not collection.done()
+                    packet = await collection
+                assert reads == [
+                    paper_inputs.NativePaperInputs.collect.__code__,
+                    paper_inputs._RefreshingCollector._capture_native_paper.__code__,
+                ]
+                assert isinstance(packet.inputs.native_paper, NativePaperSourceV2)
+                assert packet.inputs.native_paper.risk_revision == snapshot.stamp.revision
+                assert packet.inputs.native_paper.risk_audit_head == snapshot.stamp.audit_head
+                assert preview._pending == {}
+                assert preview.risk._source is preview
+            finally:
+                if collection is not None:
+                    await asyncio.gather(collection, return_exceptions=True)
+
+    run_async(scenario())

@@ -1,0 +1,28 @@
+{
+  "decision": "H2-REAL-ENGINE-ORIGINAL-SIMULATION-SCOPE-20261126",
+  "claim": "7c41af038675b6deab473c506bfe78a6580c4368",
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "line": 1785,
+    "excerpt": "\nH2 Unknown-state recovery adversary (size M)\n- The kill -9 loop at 200 on the real child core.\n- The power-cut model with minute-scale clock jumps.\n- A lying flush (delete the last committed dispatch row: the sentinel must trip)."
+  },
+  "source": "Original test_kill_loop.check_kill_loop and _restart_checks: exact POINTS(None,CP1,CP2a,CP2b,CP3,CPC), CYCLES200, SEED20261105, SERIAL_BASE7000, deterministic1..15minute outage and same injected simulated-boot changes.",
+  "original_e11_dependencies": [
+    "AnsweringGate",
+    "SimAdmission",
+    "SimPlans",
+    "RowOrders",
+    "CrashJournal",
+    "CrashWrites",
+    "Publisher",
+    "sim_entry",
+    "sim_venue",
+    "observe",
+    "TIMING",
+    "Uncertainty",
+    "Vacant"
+  ],
+  "scope": "Actual SIMULATION ExecEngine / actual synchronous=FULL WAL DbJournal in independent owned interpreters, same parent-owned model/log/database across200. Controlled dependencies confer no LIVE/SafeBox/provider or nativeRisk admission/OMS-financial authority.",
+  "withdrawn_extras": "No percycle financial zero/release or200 nativeRisk admissions. Existing genuine nativeRisk/OMS CP/pair20/filled tests remain exact."
+}

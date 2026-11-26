@@ -1,0 +1,116 @@
+{
+  "format": "integrated-review.partial-resource-local-evidence.v1",
+  "status": "PARTIAL_PUBLIC_R2_SOURCE_AND_LOCAL_MECHANICS_ASSOCIATED_FINDINGS0_HOST_CONTEXT_PENDING",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-26T01:41:11.582491+00:00",
+  "findings": [],
+  "retained_complete_new_source_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-partial-public-resource-r2\\integrated-partial-r2-source-read.json",
+    "sha256": "bb60907fba4a45d179dc879a7ad62f832351ef6e5a8e2955509dc4e872e13360",
+    "expected_sha256": "bb60907fba4a45d179dc879a7ad62f832351ef6e5a8e2955509dc4e872e13360",
+    "body_or_test_replay": false
+  },
+  "actual_control_inputs": {
+    "partial_resource_selfcheck.py": "7e99b42fc67f754a8a1bd162f5441f0bf44bcfe40b6fd002290ae9afb3c268d8",
+    "native_current_resources.py": "091f873b04db47be02f0ba252a4f4bc3bb6f674f6ac777f3d3a5d255fce4de73",
+    "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+    "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+    "current_public_facts.json": "7505e1c3aa69342c8fd05d89dbcf68e8be7b193e10c929a1a4204f403727380d"
+  },
+  "all_current_bytes_match_original_tested_input_pins": true,
+  "native_incident_basis_unchanged": {
+    "head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+    "facts_sha256": "7505e1c3aa69342c8fd05d89dbcf68e8be7b193e10c929a1a4204f403727380d",
+    "observed13_absent_2present": "not derived by subtraction; no removal credit for priorabsences",
+    "not_relabelled_as_local_control_peer": true
+  },
+  "actual_local_control": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-partial-public-controls-r2\\FINAL.json",
+    "FINAL_sha256": "f61992c87a244ab7393d7f281b8468b0d15c8862133ecddbdcca0b96f3264cd9",
+    "actual_frozen_local_source_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "production_peer_for_shared_helpers_only": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "note_on_FINAL_incident_head_field": "RawFINAL names942c asincident_head; thisrecord uses it only as actuallocalfrozen test source. NativeBBF8 facts remain02c0.",
+    "label": "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+    "original_generic_run_exit": 0,
+    "original_Gate_run_seconds": 0.9,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "raw_stdout_line": "PARTIAL_PUBLIC_OK mixedshapes fsyncOrder nestedProgress ancestorRefusal FDclean [(2, 4), (0, 4), (1, 1), (0, 1)]",
+    "mechanical_results": {
+      "nested_old_missing_ownsync_rmdirs": 2,
+      "nested_old_rmdirs": 4,
+      "nested_new_missing_ownsync_rmdirs": 0,
+      "nested_new_rmdirs": 4,
+      "empty_old_missing_ownsync_rmdirs": 1,
+      "empty_old_rmdirs": 1,
+      "empty_new_missing_ownsync_rmdirs": 0,
+      "empty_new_rmdirs": 1
+    },
+    "other_completed_source_assertions": [
+      "actualsnapshotshape rejects realwrongDATAFD withnoRootpositive",
+      "nestedconfirmedprogress stop preservesPUBLIC",
+      "13priorabsences neverrecreated and reappearance refuses",
+      "actualnamedancestor swap refusesprefixandparentflush",
+      "ownnormalpathFDset andTempDirectoryclean"
+    ],
+    "not_a_separate_REDmutation_or_pytestcount_claim": true,
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+      "label": "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+      "command": [
+        "scripts/linux_gate.py",
+        "run",
+        "--label",
+        "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+        "--",
+        "/opt/venv/bin/python",
+        "-I",
+        "-B",
+        "/src/.cache/p6-partial-public-r2/partial_resource_selfcheck.py"
+      ],
+      "before": {
+        "utc": "2026-11-26T01:30:56Z",
+        "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+        "tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "fbd86ca579c13912be67fff97c7bfe86ee57591bdd52a4b17a307bf7b43aa7ed"
+      },
+      "after": {
+        "utc": "2026-11-26T01:33:10Z",
+        "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+        "tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "fbd86ca579c13912be67fff97c7bfe86ee57591bdd52a4b17a307bf7b43aa7ed"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126: run"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 708792
+    },
+    "archived_raw_receipt_exact_FINAL_receipt": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126.zip",
+    "archive_sha256": "d1bda931af9ee1be2b0dbc2173839e6806628894e49313ed02acbcf9e04b2229",
+    "unique_CRC_members": 8,
+    "owned_frozen_absence_checked": true
+  },
+  "scope_limits": [
+    "No actualRootprofile/currentCurrentResources nativeconstructor/realprefix cleanup or performanceacceptance inference.",
+    "Newhost composition/finalfacts/toolbinding/transport and anyseparateRootdecision remainpending notcovered by thisrecord.",
+    "Source091 baseline, prior41ee and earlierOPEN histories preserved; no deadline orguardwaiver.",
+    "No per-slice review gate/RootONE/phase/sourcequalification/mergegrant."
+  ],
+  "reviewer_actions": [
+    "localactualrawsummary/report/receipt/ZIP/CRC/inputhash/ownedabsence association reads",
+    "ignored immutable reviewrecord only"
+  ],
+  "no_reviewer_tests_jobs_native_router_network_target_source_Git_or_sync": true
+}

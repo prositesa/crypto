@@ -1,0 +1,67 @@
+{
+ "label": "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+ "incident_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+ "production_peer_for_shared_helpers_only": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+ "tested_files": {
+  "partial_resource_selfcheck.py": "7e99b42fc67f754a8a1bd162f5441f0bf44bcfe40b6fd002290ae9afb3c268d8",
+  "native_current_resources.py": "091f873b04db47be02f0ba252a4f4bc3bb6f674f6ac777f3d3a5d255fce4de73",
+  "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84",
+  "control_probe.py": "7782f75ceafb77632589a27882af8923a6ebec6076888c13b49d23518fd82926",
+  "current_public_facts.json": "7505e1c3aa69342c8fd05d89dbcf68e8be7b193e10c929a1a4204f403727380d"
+ },
+ "scope": "WORKFLOW_MECHANICS_DIAGNOSTIC_NOT_QUALIFYING_NO_TARGET_OR_EFFECT",
+ "created": true,
+ "owned_frozen_removed": false,
+ "exit": 0,
+ "receipt": {
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+  "label": "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+  "command": [
+   "scripts/linux_gate.py",
+   "run",
+   "--label",
+   "DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126",
+   "--",
+   "/opt/venv/bin/python",
+   "-I",
+   "-B",
+   "/src/.cache/p6-partial-public-r2/partial_resource_selfcheck.py"
+  ],
+  "before": {
+   "utc": "2026-11-26T01:30:56Z",
+   "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+   "tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "fbd86ca579c13912be67fff97c7bfe86ee57591bdd52a4b17a307bf7b43aa7ed"
+  },
+  "after": {
+   "utc": "2026-11-26T01:33:10Z",
+   "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+   "tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+   "detached": true,
+   "status_porcelain": [],
+   "tracked_files": 2895,
+   "tracked_index_sha256": "fbd86ca579c13912be67fff97c7bfe86ee57591bdd52a4b17a307bf7b43aa7ed"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "state": "TERMINAL",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 0,
+  "result_lines": [
+   "GREEN DIAG-P6-PARTIAL-PUBLIC-R2-942C-X86-20261126: run"
+  ],
+  "worktree_lock": "locked",
+  "child_pid": 708792
+ },
+ "after": {
+  "utc": "2026-11-26T01:33:11Z",
+  "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "tree": "2db09aa4dadb45c22755cad58df486c464f74c0d",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2895,
+  "tracked_index_sha256": "fbd86ca579c13912be67fff97c7bfe86ee57591bdd52a4b17a307bf7b43aa7ed"
+ }
+}

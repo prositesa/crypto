@@ -1,0 +1,134 @@
+typing-only-first-party-import: Move application import `trader_domain.venue_ports.VenueWrites` into a type-checking block
+  --> tests\integration\execution\h2_simulation_child.py:63:39
+   |
+61 | )
+62 | from trader_domain.risk_intent import RiskBook  # noqa: E402
+63 | from trader_domain.venue_ports import VenueWrites  # noqa: E402
+   |                                       ^^^^^^^^^^^
+64 |
+65 | WATCHDOG_S = FUNCTIONAL_JOURNAL_WAIT_MS * 3 / 1000
+   |
+help: Move into type-checking block
+
+print: `print` found
+  --> tests\integration\execution\h2_simulation_child.py:69:5
+   |
+68 | def emit(document: object) -> None:
+69 |     print(json.dumps(document, sort_keys=True), flush=True)
+   |     ^^^^^
+help: Remove `print`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\integration\execution\h2_simulation_child.py:76:9
+   |
+74 |     for key in journal.load_keys():
+75 |         record = journal.record(key)
+76 |         assert record is not None and record.scope.book is RiskBook.SIMULATION
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |         assert record.client_id is not None
+78 |         order = journal.owner.call(
+   |
+help: Break down assertion into multiple parts
+   |
+75 |         record = journal.record(key)
+   -         assert record is not None and record.scope.book is RiskBook.SIMULATION
+76 +         assert record is not None
+77 +         assert record.scope.book is RiskBook.SIMULATION
+78 |         assert record.client_id is not None
+   |
+
+print: `print` found
+   --> tests\integration\execution\h2_simulation_child.py:116:9
+    |
+114 |     def pause(self, boundary: str) -> NoReturn:
+115 |         emit({"boundary": boundary, "snapshot": self.facts()})
+116 |         print(f"READY {os.getpid()}", flush=True)
+    |         ^^^^^
+117 |         sys.stdin.read()
+118 |         os._exit(5)
+    |
+help: Remove `print`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_child.py:150:9
+    |
+148 |     def _settle(self, key: DispatchKey, state: str) -> None:
+149 |         record = self.db.record(key)
+150 |         assert record is not None and record.scope.book is RiskBook.SIMULATION
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |         if state == "NOT_SENT":
+152 |             self.db.never_sent(key)
+    |
+help: Break down assertion into multiple parts
+    |
+149 |         record = self.db.record(key)
+    -         assert record is not None and record.scope.book is RiskBook.SIMULATION
+150 +         assert record is not None
+151 +         assert record.scope.book is RiskBook.SIMULATION
+152 |         if state == "NOT_SENT":
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_child.py:155:9
+    |
+153 |             return
+154 |         evidence = self._pending
+155 |         assert isinstance(evidence, OrderEvidence) and evidence.result is not None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+156 |         result = evidence.result
+157 |         exchange_id = None if result.snapshot is None else result.snapshot.order_id
+    |
+help: Break down assertion into multiple parts
+    |
+154 |         evidence = self._pending
+    -         assert isinstance(evidence, OrderEvidence) and evidence.result is not None
+155 +         assert isinstance(evidence, OrderEvidence)
+156 +         assert evidence.result is not None
+157 |         result = evidence.result
+    |
+
+print: `print` found
+   --> tests\integration\execution\h2_simulation_child.py:191:9
+    |
+189 |     def before_wire() -> None:
+190 |         emit({"boundary": "TX2_BEFORE_NETWORK", "snapshot": snapshot(journal)})
+191 |         print(f"READY {os.getpid()}", flush=True)
+    |         ^^^^^
+192 |
+193 |     before_send = before_wire if point is CrashPoint.CP2B else None
+    |
+help: Remove `print`
+
+print: `print` found
+   --> tests\integration\execution\h2_simulation_child.py:243:9
+    |
+241 |             }
+242 |         )
+243 |         print(f"READY {os.getpid()}", flush=True)
+    |         ^^^^^
+244 |         await asyncio.to_thread(sys.stdin.read)
+245 |         return
+    |
+help: Remove `print`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\integration\execution\h2_simulation_child.py:251:5
+    |
+249 |     intent = sim_entry(serial)[0]
+250 |     answered = await intake.evaluate(intent, OccupiedInstruments({}))
+251 |     assert answered.answer is not None and answered.answer.approval is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+252 |     report = await engine.submit(intent, deadline_ns=clock.monotonic_ns() + HANDOFF_NS)
+253 |     assert report.status.value == "RECORDED"
+    |
+help: Break down assertion into multiple parts
+    |
+250 |     answered = await intake.evaluate(intent, OccupiedInstruments({}))
+    -     assert answered.answer is not None and answered.answer.approval is not None
+251 +     assert answered.answer is not None
+252 +     assert answered.answer.approval is not None
+253 |     report = await engine.submit(intent, deadline_ns=clock.monotonic_ns() + HANDOFF_NS)
+    |
+
+Found 9 errors.
+[*] 4 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

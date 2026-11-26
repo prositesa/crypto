@@ -5,19 +5,22 @@ import json
 import signal
 import subprocess
 import sys
+import uuid
 from fractions import Fraction
 from pathlib import Path
 from typing import cast
 
 from tests.integration.execution.parent_fills import FilledParentVenue
+from tests.integration.execution.parent_loopback import WAIT_S
 from tests.integration.execution.test_crash_kill import _document
 from tests.unit.store.support import Child
 from trader.store import HolderInfo, lock_path_for
+from trader_domain.clock import NS_PER_S, SystemClock
 
 CHILD = Path(__file__).with_name("filled_core.py")
 
 
-def _start(directory: Path, venue: FilledParentVenue, mode: str) -> Child:
+def _start(directory: Path, venue: FilledParentVenue, mode: str, *extra: str) -> Child:
     return Child(
         subprocess.Popen(
             [
@@ -29,6 +32,7 @@ def _start(directory: Path, venue: FilledParentVenue, mode: str) -> Child:
                 str(venue.ca_file),
                 mode,
                 "4100",
+                *extra,
             ],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -142,3 +146,131 @@ def test_actual_parent_fill_committed_full_survives_real_sigkill_before_protecti
             assert json.loads(retained)["o"]["c"] == filled["client_id"]
         finally:
             later.dispose()
+
+
+def _assert_power_request_log(venue: FilledParentVenue, client_id: object) -> None:
+    rows = venue.snapshot()
+    assert rows
+    assert rows[0].method == "POST"
+    assert rows[0].path == "/fapi/v1/order"
+    assert [row.client_id for row in rows if row.method == "POST"] == [client_id]
+    assert all(row.method == "GET" for row in rows[1:])
+    assert any(
+        row.method == "GET" and row.path == "/fapi/v1/order" and row.client_id == client_id
+        for row in rows
+    )
+
+
+def test_cp_pwr_sent_only_new_boot_queries_same_parent_fill_and_commits_full(  # noqa: PLR0915 -- One physical child/venue/restart chronology, with all original acceptance invariants.
+    tmp_path: Path,
+) -> None:
+    """PLAN2292: parent venue survives; only SENT is durable at the real kill.
+
+    This is the existing H2 supplied-boot/clock power-loss model, not a claim
+    to reboot Linux or discard its page cache. No parent stream is delivered.
+    A genuine QUERY must produce the durable financial FILLED result.
+    """
+    directory = tmp_path / "cp-pwr-core"
+    directory.mkdir()
+    physical = SystemClock()
+    with FilledParentVenue(tmp_path / "cp-pwr-venue") as venue:
+        venue.arm(hold_reply=True)
+        request_identity = venue.log_path.stat()
+        first = _start(directory, venue, "power-send")
+        try:
+            ready = _document(first.read_line())
+            assert ready["boundary"] == "CP_PWR_SENT_BEFORE_SEND"
+            sent = cast("dict[str, object]", ready["facts"])
+            assert sent["dispatch_state"] == sent["order_state"] == "SENT"
+            assert Fraction(str(sent["cumulative"])) == 0
+            assert sent["fill_rows"] == []
+            assert first.read_ready() == first.process.pid == sent["pid"] == sent["session"]
+            assert venue.snapshot() == ()
+            database = directory / "core.db"
+            database_identity = database.stat()
+            assert first.process.stdin is not None
+            # The child cannot send before this permission. An elapsed<=1s
+            # here is a conservative upper bound from the actual later send.
+            send_allowed_ns = physical.monotonic_ns()
+            first.process.stdin.write("SEND\n")
+            first.process.stdin.flush()
+            assert venue.arrived.wait(WAIT_S), "the parent saw no actual POST"
+            wire = venue.fill_entry(str(sent["client_id"]))
+            assert venue.reply_count == 0
+            first.kill()
+            killed_ns = physical.monotonic_ns()
+            assert first.process.returncode == -signal.SIGKILL
+            assert 0 <= killed_ns - send_allowed_ns <= NS_PER_S, (
+                "CP-PWR exceeded its original1s send-to-death upper bound",
+                killed_ns - send_allowed_ns,
+            )
+            holder = HolderInfo.model_validate_json(
+                lock_path_for(database).read_text(encoding="utf-8")
+            )
+            assert holder.pid == first.real_pid
+        finally:
+            first.dispose()
+            venue.release.set()
+        assert [row.method for row in venue.snapshot()] == ["POST"]
+        assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+        # This is an explicit supplied reboot identity, not a fabricated claim
+        # that the test host's real kernel boot id changed.
+        new_boot = str(uuid.uuid5(uuid.NAMESPACE_OID, str(sent["boot"]) + ":CP-PWR"))
+        assert new_boot != sent["boot"]
+        later = _start(directory, venue, "power-recover", new_boot)
+        try:
+            observed = _document(later.read_line())
+            assert observed["boundary"] == "CP_PWR_ACTUAL_QUERY_FILLED_BEFORE_PUBLICATION"
+            restored = cast("dict[str, object]", observed["facts"])
+            assert restored["pid"] == later.process.pid == restored["session"]
+            assert restored["pid"] != sent["pid"]
+            assert restored["execution_boot"] == new_boot
+            assert restored["tx2_boot"] == sent["boot"]
+            assert restored["dispatch_state"] == restored["order_state"] == "SENT"
+            assert restored["fill_rows"] == []
+            assert restored["financial_sha256"] == sent["financial_sha256"]
+            assert observed["query_source"] == "Q"
+            assert observed["query_state"] == observed["machine_candidate"] == "FILLED"
+            assert Fraction(str(observed["query_quantity"])) == Fraction(str(sent["quantity"]))
+            assert observed["resume"] == observed["resume_again"] == ["UNKNOWN_OUTCOME"]
+            assert observed["duplicate"] == "DUPLICATE"
+            _assert_power_request_log(venue, sent["client_id"])
+            assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+            assert (database.stat().st_dev, database.stat().st_ino) == (
+                database_identity.st_dev,
+                database_identity.st_ino,
+            )
+            assert (venue.log_path.stat().st_dev, venue.log_path.stat().st_ino) == (
+                request_identity.st_dev,
+                request_identity.st_ino,
+            )
+            assert (
+                venue.log_path.with_name("parent-fill-events.jsonl").read_text(encoding="utf-8")
+                == wire
+            )
+            consumed = _document(later.read_line())
+            assert consumed["boundary"] == "CP_PWR_PRODUCTION_QUERY_CONSUMER_RESULT"
+            assert consumed["consumer"] == "AsyncOmsRuntime.observed"
+            assert consumed["settled_state"] == "FILLED", consumed
+            committed = _document(later.read_line())
+            assert committed["boundary"] == "CP_PWR_QUERY_FILL_COMMITTED_FULL", committed
+            filled = cast("dict[str, object]", committed["facts"])
+            _assert_filled(filled)
+            later.release()
+            assert later.process.returncode == 0
+        finally:
+            later.dispose()
+        verifier = _start(directory, venue, "power-verify", new_boot)
+        try:
+            reopened = _document(verifier.read_line())
+            assert reopened["boundary"] == "CP_PWR_FILLED_FULL_COLD_REOPEN"
+            durable = cast("dict[str, object]", reopened["facts"])
+            _assert_filled(durable)
+            for field in ("client_id", "tables", "financial_sha256", "fill_rows"):
+                assert durable[field] == filled[field]
+            verifier.release()
+            assert verifier.process.returncode == 0
+            _assert_power_request_log(venue, sent["client_id"])
+            assert len(venue.venue.orders) == len(venue.venue.fills) == 1
+        finally:
+            verifier.dispose()

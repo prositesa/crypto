@@ -156,6 +156,8 @@ ROLE_REQUIRED_SOURCE = frozenset(
         "deploy/router/Dockerfile",
         "tests/fixtures/vault/linux_vault_v1.json",
         "tests/unit/deploy/test_safebox_role.py",
+        "tests/integration/service/test_p5_os_layout.py",
+        "tests/support/journal_wait.py",
         "src/trader_safebox/__init__.py",
         "src/trader_safebox/bootstrap.py",
         "src/trader_safebox/sbx.py",
@@ -1489,6 +1491,33 @@ def _role_oracle(work: Path, timer: int) -> None:
         finally:
             os._exit(status)
     require(_wait(pid, timer) == 0)
+    # Preserve the original two-function oracle and its exact existing AST pin.
+    # The additional native kernel subject is only the original Phase5 target.
+    if socket.gethostname() == "trader-test3":
+        _role_os_layout_oracle(work, timer)
+
+
+def _role_os_layout_oracle(work: Path, timer: int) -> None:
+    """One fixed Root-sealed CSB10 helper after the original role oracle passed."""
+    _role_active(timer)
+    require(socket.gethostname() == "trader-test3")
+    path = work / "tests/integration/service/test_p5_os_layout.py"
+    raw = _role_source_data(path)
+    name = "_governed_p5_os_layout_control"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None:
+        raise ControlError("P5_OS_LAYOUT_HELPER_LOADER_UNAVAILABLE")
+    helper = importlib.util.module_from_spec(spec)
+    sys.modules[name] = helper
+    try:
+        exec(compile(raw, str(path), "exec"), helper.__dict__)  # noqa: S102 -- Fixed captured stdlib test source under the existing Root seal.
+        result = helper.root_csb10_bind_844(sys.modules[__name__], timer)
+        _role_active(timer)
+        print(
+            "P5-OS-LAYOUT " + json.dumps(result, sort_keys=True, separators=(",", ":")), flush=True
+        )
+    finally:
+        sys.modules.pop(name, None)
 
 
 class _RoleSignals:

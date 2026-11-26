@@ -2962,3 +2962,8 @@ already-issued unit has approval before invalidating the clock. Do not infer a n
 clock race from a Stale oracle applied to an already rejected decision. Preserve
 first no-effect census, original assertions and genuine new FULL. Static5 GREEN is
 source-only; actual changed-case validation and P6 path lease remain Root-owned.
+
+
+### Diagnostic selectors must bind before creating a frozen run (2026-11-26)
+
+The earlier P6 D48 stale-name failure class recurred in Root service-eight measurement: two testnames were renamed by the released corrections, but Root copied old B22 selectors without reading current declarations. Actual exit4/zero executed (archive286f3738) is PREPARATION_FAILED, not eight product failures. Existing workflow_protection_cost_baseline.prepare now resolves explicit test/class names from exact targetHEAD Git UTF8 AST before outmkdir/worktree/Docker/SSH; original invalid names are refused and all corrected8 are admitted in selector-preflight-repair/proof.json. Existing sharedreceipt/gate/capacity/frozen/identity/cleanup guards unchanged; no product imports, runtime, extra test or general selector framework. Corrected R1 keeps originalfailedconfig/archive immutable. This is the automated guard for the repeated class; no mere text-only lesson.

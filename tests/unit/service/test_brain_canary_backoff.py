@@ -25,7 +25,7 @@ from tests.unit.service.brain_status_fixture import (
 )
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError
-from trader.agent.brain.canary_history import CanaryHistory
+from trader.agent.brain.canary_history import _project
 from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory, ScheduledCanary
 from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
@@ -269,8 +269,8 @@ def test_actual_idle_24h_boundary_runs_once_without_catchup_or_cached_status_res
             await complete(rig, owner, await frame(rig))
             accounting(rig, 3)
             assert rig.channel.sent.empty()
-            assert len(CanaryHistory(rig.journal).snapshot()) == 3
-            assert CanaryHistory(rig.journal).snapshot()[-1].source is None
+            assert len(_project(rig.journal.replay())) == 3
+            assert _project(rig.journal.replay())[-1].source is None
             rig.runtime.status(
                 rig.session,
                 ProviderStatusReport(
@@ -312,7 +312,7 @@ def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_with
                 assert request.request_id in rig.runtime._pending
                 assert rig.runtime.budget.view(data.P).hour == 1
                 assert rig.runtime.budget.view(data.P).in_flight == 1
-                assert not CanaryHistory(rig.journal).snapshot()
+                assert not _project(rig.journal.replay())
                 rig.channel.fail = False
                 rig.clock.advance_ns(request.deadline_utc_ns - rig.clock.now_utc_ns() + 1)
                 rig.runtime.wake()
@@ -329,7 +329,7 @@ def test_actual_uncertain_original_debt_expires_before_delayed_unknown_step_with
                     == 2
                 )
                 assert len([e for e in rig.journal.replay() if type(e.record) is AiCallRecord]) == 1
-                assert len(CanaryHistory(rig.journal).snapshot()) == 1
+                assert len(_project(rig.journal.replay())) == 1
                 assert rig.runtime.budget.view(data.P).hour == 2
                 assert rig.runtime.budget.view(data.P).in_flight == 0
                 assert issued.future.exception() is original_error.value
@@ -625,7 +625,7 @@ async def _actual_rejected_human(rig: data.CodexRig) -> CanaryFact:
     receipt = rig.runtime.receive(rig.session, rejected)
     assert receipt is await human_issued.future
     assert receipt is not None
-    native = CanaryHistory(rig.journal).snapshot()
+    native = _project(rig.journal.replay())
     assert len(native) == 1
     human_fact = native[0]
     verdict = human_fact.entry.record
@@ -813,7 +813,7 @@ def test_genuine_startup_status_resumes_durable_canary_timer_without_a_signin(
                     is await owner._calls[data.P].future
                 )
                 assert value.runtime.budget.view(data.P).in_flight == 0
-                assert len(CanaryHistory(value.journal).snapshot()) == 2
+                assert len(_project(value.journal.replay())) == 2
                 assert CanaryScheduleHistory(value.journal).backoff(data.P) is None
             finally:
                 owner.begin_close()

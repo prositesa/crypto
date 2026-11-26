@@ -10,7 +10,7 @@ from tests.unit.brain import record_builders as old
 from tests.unit.brain import test_budget as budget_data
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import CallBudget
-from trader.agent.brain.canary_history import CanaryHistory
+from trader.agent.brain.canary_history import _project
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook, provider_state_digest
 from trader_domain import brain_records as codec
@@ -201,7 +201,7 @@ def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(
         call = journal.append(_call(dispatch.record, clock))
         before = provider_state_digest(journal.replay())
         journal.append(_verdict(dispatch, call))
-        facts = CanaryHistory(journal).snapshot()
+        facts = _project(journal.replay())
         assert len(facts) == 1
         assert facts[0].source is None
         assert facts[0].invocation is None
@@ -223,7 +223,7 @@ def test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections(
         assert type(later.record) is AiDispatchRecord
         completed = journal.append(_call(later.record, clock))
         journal.append(_verdict(later, completed))
-        assert len(CanaryHistory(journal).snapshot()) == 2
+        assert len(_project(journal.replay())) == 2
         assert budget.view(budget_data.P).hour == 1
         assert budget.view(budget_data.P).in_flight == 0
         journal.checkpoint()
@@ -285,7 +285,7 @@ def test_hash_valid_but_inconsistent_verdict_history_refuses_without_repair(
             journal.append(verdict)
         before = tuple(entry.line() for entry in journal.replay())
         with pytest.raises(JournalBrokenError):
-            CanaryHistory(journal)
+            _project(journal.replay())
         assert tuple(entry.line() for entry in journal.replay()) == before
 
 
@@ -296,10 +296,10 @@ def test_original_ok_not_checked_without_native_verdict_remains_unknown(tmp_path
         assert type(dispatch.record) is AiDispatchRecord
         journal.append(_call(dispatch.record, clock))
         before = journal.tip
-        assert CanaryHistory(journal).snapshot() == ()
+        assert _project(journal.replay()) == ()
         assert journal.tip == before
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-        assert CanaryHistory(journal).snapshot() == ()
+        assert _project(journal.replay()) == ()
 
 
 @pytest.mark.parametrize("attack", ["wrong_provider", "after_call", "duplicate"])
@@ -343,20 +343,8 @@ def test_actual_journal_invocation_join_requires_original_unique_ordered_probe(
         journal.append(_verdict(dispatch, call))
         before = tuple(entry.line() for entry in journal.replay())
         with pytest.raises(JournalBrokenError):
-            CanaryHistory(journal)
+            _project(journal.replay())
         assert tuple(entry.line() for entry in journal.replay()) == before
-
-
-def test_history_requires_original_held_journal_and_refuses_closed_owner(tmp_path: Path) -> None:
-    clock = ManualClock(old.AT_NS)
-    journal = BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest)
-    history = CanaryHistory(journal)
-    assert history.snapshot() == ()
-    journal.close()
-    with pytest.raises(JournalBrokenError):
-        history.snapshot()
-    with pytest.raises(JournalBrokenError):
-        history.rebuild()
 
 
 def test_canary_verdict_journal_pins_its_subject_constants() -> None:

@@ -6,7 +6,7 @@ legacy calls without actual invocation/HUMAN lineage remain unqualified DATA.
 
 from dataclasses import dataclass
 
-from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+from trader.agent.brain.journal import JournalBrokenError
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import canary_scope_id_of, signin_canary_scope_id_of
@@ -190,31 +190,3 @@ def _project(entries: tuple[JournalEntry, ...]) -> tuple[CanaryFact, ...]:
             facts.append(CanaryFact(entry, dispatch, call_entry, invocation, source))
             seen.add(record.request_id)
     return tuple(facts)
-
-
-class CanaryHistory:
-    """Immutable historical rows over the actual held journal, with no call authority."""
-
-    def __init__(self, journal: BrainJournal) -> None:
-        if type(journal) is not BrainJournal:
-            raise JournalBrokenError
-        self._journal = journal
-        self._broken = False
-        self._facts: tuple[CanaryFact, ...] = ()
-        self.rebuild()
-
-    def rebuild(self) -> None:
-        if self._broken:
-            raise JournalBrokenError
-        try:
-            facts = _project(self._journal.replay())
-        except JournalBrokenError:
-            self._broken = True
-            raise
-        self._facts = facts
-
-    def snapshot(self) -> tuple[CanaryFact, ...]:
-        if self._broken:
-            raise JournalBrokenError
-        _ = self._journal.tip  # The actual held owner must still be open and healthy.
-        return self._facts

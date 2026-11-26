@@ -1,0 +1,730 @@
+[
+  {
+    "id": "M5-28",
+    "group": "M5-ADOPTED",
+    "fault": "the stop is placed before the first fill or not at all (first fill records the cover but never places the stop)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._place_stop(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-28). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-29",
+    "group": "M5-ADOPTED",
+    "fault": "the stop uses CONTRACT_PRICE (plan_protection builds the stop with workingType CONTRACT_PRICE)",
+    "kind": "RUN",
+    "module": "trader_domain.exec_plan",
+    "anchor": "        working_type=WorkingType.MARK_PRICE,\n        reduce_only=not whole,\n",
+    "replacement": "        working_type=WorkingType.CONTRACT_PRICE,\n        reduce_only=not whole,\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. The stop is planned in trader_domain.exec_plan (E12 places it); the trade write pin (binance_write) refuses it, so no stop verifies. Killing node docstring-designated (M5-29). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-30",
+    "group": "M5-ADOPTED",
+    "fault": "a second blind stop after a repeated protect (an existing cover places another stop instead of verifying)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if existing is not None:\n            existing.fills = _merge(existing.fills, fills)\n            return await self._verify(existing)\n",
+    "replacement": "        if existing is not None:\n            existing.fills = _merge(existing.fills, fills)\n            await self._place_stop(existing)\n            return existing.status\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_repeat_protect_verifies_and_never_sends_a_second_blind_stop"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-30). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-32",
+    "group": "M5-ADOPTED",
+    "fault": "no reduce-only close at the deadline when the stop is never verified (RC-FT07: an EMERGENCY close of a never-verified trade only marks MISSING)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        return await self._send_close(cover, role, fraction)\n",
+    "replacement": "        if cover.trade.protection_verified_mono_ns is None and role is CloseRole.EMERGENCY:\n            cover.status = ProtectionStatus.MISSING\n            return cover.status\n        return await self._send_close(cover, role, fraction)\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-32). A first payload that removed only the placement-time deadline branch of _place_stop_once SURVIVED (H5 leg A run 1): the algo machine's and the trade machine's deadline timers close the trade redundantly, so that edit was not the named fault; this payload stops every EMERGENCY close of a never-verified trade. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-33",
+    "group": "M5-ADOPTED",
+    "fault": "a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        await self._replace_soon(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        await self._checkpoint(cover)\n        return cover.status\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-33). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-35",
+    "group": "M5-ADOPTED",
+    "fault": "a grown position keeps the short quantity cover (RC-FT06: a new entry fill is never verified or resized)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            if TradeEffectKind.PROTECT_FILL in effects and cover.status not in {\n",
+    "replacement": "            if False and cover.status not in {\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-35). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-36",
+    "group": "M5-ADOPTED",
+    "fault": "the backstop closes without the hold (protect.backstop.breach_hold_s ignored)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            if held >= self._keys.breach_hold_s * 1_000_000_000 and (\n",
+    "replacement": "            if held >= 0 and (\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_backstop_needs_the_hold_and_no_algo_progress"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. The 'despite ALGO_UPDATE progress' half is the E12 review mutant P01 (KILLED there). Killing node docstring-designated (M5-36). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-37",
+    "group": "M5-ADOPTED",
+    "fault": "a looser stop is applied under REFUSE (the desk's EX-50 loosening refusal removed)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if widening and (self._keys.loosen_policy is LoosenPolicy.REFUSE or approval is None):\n            return MoveOutcome(applied=False, code=RiskCode.STOP_LOOSENING_REFUSED)\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-37). The sharper 'REFUSE ignored with an approval' form is E12R-P09. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-38",
+    "group": "M5-ADOPTED",
+    "fault": "a move cancels the old stop before the new one verifies (the move can leave no stop)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        await self._place_stop(cover)\n        for _ in range(_IMMEDIATE_RETRIES):\n",
+    "replacement": "        await self._place_stop(cover)\n        await self._retire(cover)\n        for _ in range(_IMMEDIATE_RETRIES):\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+      "tests/unit/execution/test_protection_closes.py::test_failed_new_stop_of_a_coexistence_move_keeps_the_old_stop_and_closes_nothing"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. First node docstring-designated (M5-38; it only sees moves whose new stop verifies); second node the strongest real test of the failed-new-stop case. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-39",
+    "group": "M5-ADOPTED",
+    "fault": "the emergency close is not a safety exit (submitted with safety_exit false)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            safety_exit=True,\n",
+    "replacement": "            safety_exit=False,\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-39). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-40",
+    "group": "M5-ADOPTED",
+    "fault": "a cancel touches a foreign order (the flat cleanup cancels every working order of the symbol by its id, ownership ignored)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if orders.outcome.data_trustworthy and orders.snapshot is not None:\n            for order in orders.snapshot:\n                if (\n                    order.ownership is Ownership.OWN\n                    and order.client_id in mine\n                    and order.status not in _TERMINAL_ORDERS\n                ):\n                    await self._cancel(cover, order.client_id, OrderStore.ORDER)\n",
+    "replacement": "        if orders.outcome.data_trustworthy and orders.snapshot is not None:\n            for index, order in enumerate(orders.snapshot):\n                if order.client_id is not None and order.status not in _TERMINAL_ORDERS:\n                    await self._writer.submit_system(\n                        cancel_request(\n                            cover.binding,\n                            order.client_id,\n                            OrderStore.ORDER,\n                            purpose=DispatchPurpose.CLEANUP,\n                            slot=300 + index,\n                        ),\n                        family=cover.trade.family,\n                        envelope=None,\n                        origin=GateOrigin.SYSTEM,\n                        trade_id=cover.trade.trade_id,\n                        safety_exit=False,\n                        deadline_ns=self._deadline(),\n                    )\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_flat_cancels_only_our_own_leftovers_by_client_id",
+      "tests/hardening/h5/test_protect_kills.py::test_flat_cleanup_never_cancels_a_foreign_working_order"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Docstring-designated node first; the H5 node adds the foreign working order the designated test never has. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-64",
+    "group": "M5-ADOPTED",
+    "fault": "take-profit not GTC LIMIT under REDUCE_ONLY_LIMIT (the reduce-only LIMIT take-profit is sent IOC)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            tif=Tif.GTC,\n",
+    "replacement": "            tif=Tif.IOC,\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_take_profit_is_reduce_only_gtc_limit_or_reduce_only_algo"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-64). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-65",
+    "group": "M5-ADOPTED",
+    "fault": "a trailing callbackRate outside 0.1..10 is sent (only a positive rate is required)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        or not CALLBACK_RATE_MIN <= callback_rate <= CALLBACK_RATE_MAX\n",
+    "replacement": "        or not callback_rate > 0\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_trailing_callback_rate_outside_the_documented_range_is_refused"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-65); its rate 0 case still raises ProtectionError and passes. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-66",
+    "group": "M5-ADOPTED",
+    "fault": "a whole-position refusal (-4137/-4138) is not followed by the quantity cover (the refusal is never persisted)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if AlgoEffectKind.PERSIST_WHOLE_POSITION_REFUSAL in kinds:\n            cover.whole_refused = True\n",
+    "replacement": "        if AlgoEffectKind.PERSIST_WHOLE_POSITION_REFUSAL in kinds:\n            cover.whole_refused = False\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline",
+      "tests/hardening/h5/test_protect_kills.py::test_a_4137_whole_position_refusal_is_followed_by_the_quantity_cover"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Docstring-designated node first (it declares the refusal by capability, never by a -4137 answer); the H5 node answers -4137 to the stop. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-67",
+    "group": "M5-ADOPTED",
+    "fault": "the deadline moves with each (re)placement or fallback (the trade's protection deadline is re-armed from now)",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        cover.attempt = attempt\n        record = AlgoRecord(\n",
+    "replacement": "        cover.attempt = attempt\n        cover.deadline_mono_ns = self._now() + self._keys.verify_deadline_ms * NS_PER_MS\n        cover.trade = trade = replace(trade, protection_deadline_mono_ns=cover.deadline_mono_ns)\n        record = AlgoRecord(\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
+    ],
+    "note": "Payload ADOPTED by the E12 owner in the test_protection.py docstring (the plan names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-67). Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item)."
+  },
+  {
+    "id": "M5-81",
+    "group": "M5",
+    "fault": "Guard imports trader.risk (an import of the risk package added to guard.py)",
+    "kind": "RUN",
+    "module": "trader.execution.guard",
+    "anchor": "from trader.execution.protection import (\n    MAX_COVER_ATTEMPTS,\n",
+    "replacement": "import trader.risk\nfrom trader.execution.protection import (\n    MAX_COVER_ATTEMPTS,\n",
+    "killing": [
+      "tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py]",
+      "tests/hardening/h5/test_protect_kills.py::test_importing_the_guard_loads_no_trader_risk_module"
+    ],
+    "note": "Plan payload (PLAN.md:1533). The docstring-designated node is a static AST read of guard.py on disk and the AR-P-05-GUARD contract is import-linter over files: neither sees an in-memory mutant. The H5 node imports the Guard afresh and reads sys.modules."
+  },
+  {
+    "id": "E12R-P02",
+    "group": "E12R",
+    "fault": "emergency in-flight guard disabled: a whole-close request while a close is in flight sends a new close",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if cover.status is ProtectionStatus.FLAT or cover.closing is not None:\n            if not whole and cover.closing is not None:\n",
+    "replacement": "        if cover.status is ProtectionStatus.FLAT:\n            if not whole and cover.closing is not None:\n",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_kill_breach_backstop_and_reduce_never_add_a_close_while_one_is_in_flight"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (Probe R1, P02)."
+  },
+  {
+    "id": "E12R-P03",
+    "group": "E12R",
+    "fault": "close side-mismatch refusal removed: a close is sent against a position of the other side",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        if (held > 0) != cover.long:\n",
+    "replacement": "        if False:\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_a_close_is_never_sent_against_a_position_of_the_other_side"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). No in-tree test reaches a position of the other side; the H5 node does."
+  },
+  {
+    "id": "E12R-P04",
+    "group": "E12R",
+    "fault": "LIQ_REDUCE quantity not floored to the step",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            quantity = _floor(quantity * fraction, cover.binding.spec.step)\n",
+    "replacement": "            quantity = quantity * fraction\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_liq_reduce_floors_an_off_step_fraction_to_the_step"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test uses fraction 0.5 of 0.030 (already on the step); the H5 node uses 0.35."
+  },
+  {
+    "id": "E12R-P06",
+    "group": "E12R",
+    "fault": "no deadline check before (re)placing a stop",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "        now = self._now()\n        if now >= cover.deadline_mono_ns:\n            await self._emergency(cover, CloseRole.EMERGENCY)\n            return\n        if cover.attempt + 1 > MAX_COVER_ATTEMPTS:\n",
+    "replacement": "        now = self._now()\n        if cover.attempt + 1 > MAX_COVER_ATTEMPTS:\n",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_deadline_reached_at_the_moment_of_placement_closes_instead"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (P06)."
+  },
+  {
+    "id": "E12R-P08",
+    "group": "E12R",
+    "fault": "non-Binance native rows count as cover without FORM_VALID",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "            if native is not None and native.form is ProtectionForm.FORM_VALID:\n",
+    "replacement": "            if native is not None:\n",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_non_binance_native_rows_count_only_when_form_valid"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (P08)."
+  },
+  {
+    "id": "E12R-P09",
+    "group": "E12R",
+    "fault": "loosen_policy REFUSE ignored when an approval is handed in",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "(self._keys.loosen_policy is LoosenPolicy.REFUSE or approval is None)",
+    "replacement": "approval is None",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_refuse_policy_refuses_a_looser_stop_even_with_a_matching_sealed_approval"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (P09)."
+  },
+  {
+    "id": "E12R-P11",
+    "group": "E12R",
+    "fault": "reducing fills of the trade are merged into the entry fills the stop is planned from",
+    "kind": "RUN",
+    "module": "trader.execution.protection",
+    "anchor": "                cover.fills, tuple(f for f in fills if f.side is cover.trade.entry_side)\n",
+    "replacement": "                cover.fills, tuple(fills)\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_a_reducing_fill_never_joins_the_entry_fills_of_a_replaced_stop"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). No in-tree test hands a reducing fill to on_fills and then re-places; the H5 node does."
+  },
+  {
+    "id": "E12R-G01",
+    "group": "E12R",
+    "fault": "KillCommand cancels resting entries of every book",
+    "kind": "RUN",
+    "module": "trader.execution.guard",
+    "anchor": "            for entry in entries\n            if entry.scope.book is event.book\n",
+    "replacement": "            for entry in entries\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_kill_command_cancels_resting_entries_of_the_tripped_book_only"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree KILL tests hand in entries of the tripped book only; the H5 node hands in two books."
+  },
+  {
+    "id": "E12R-G03",
+    "group": "E12R",
+    "fault": "run_due ignores the protective priority (FIFO by due time)",
+    "kind": "RUN",
+    "module": "trader.execution.guard",
+    "anchor": "            key=lambda job: (_PRIORITY[job.kind], job.due_mono_ns),\n",
+    "replacement": "            key=lambda job: job.due_mono_ns,\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test never has two due jobs whose due order differs from their priority; the H5 node does."
+  },
+  {
+    "id": "E12R-S01",
+    "group": "E12R",
+    "fault": "a working algo order of ours does not block a settings write",
+    "kind": "RUN",
+    "module": "trader.execution.settings_writes",
+    "anchor": "        return not any(\n            row.ownership is Ownership.OWN and row.status is AlgoStatus.NEW\n            for row in algos.snapshot\n        )\n",
+    "replacement": "        return True\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_a_working_own_algo_order_blocks_a_settings_write_on_a_flat_symbol"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree tests block on a position, never on a working algo order alone; the H5 node does."
+  },
+  {
+    "id": "E12R-S02",
+    "group": "E12R",
+    "fault": "planned leverage ignores the bracket cap",
+    "kind": "RUN",
+    "module": "trader.execution.settings_writes",
+    "anchor": "        return min(self.leverage, self.family_cap, self.bracket_cap)\n",
+    "replacement": "        return min(self.leverage, self.family_cap)\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_the_bracket_cap_binds_when_it_is_the_lowest"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test's family cap (6) is below its bracket cap (8); the H5 node makes the bracket bind."
+  },
+  {
+    "id": "E12R-S03",
+    "group": "E12R",
+    "fault": "multi-assets (asset) mode is not checked before a settings write",
+    "kind": "RUN",
+    "module": "trader.execution.settings_writes",
+    "anchor": "        for result, field in ((position, \"dual_side_position\"), (asset, \"multi_assets_margin\")):\n",
+    "replacement": "        for result, field in ((position, \"dual_side_position\"),):\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_multi_assets_mode_refuses_the_entry_and_nothing_is_written"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test covers the position mode only; the H5 node reports multi-assets mode on."
+  },
+  {
+    "id": "E12R-E01",
+    "group": "E12R",
+    "fault": "the system path accepts a non-reducing placement",
+    "kind": "RUN",
+    "module": "trader.execution.engine",
+    "anchor": "            not reducing\n            or envelope is None\n",
+    "replacement": "            envelope is None\n",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_system_path_refuses_a_non_reducing_placement"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (E01)."
+  },
+  {
+    "id": "E12R-E02",
+    "group": "E12R",
+    "fault": "the system path skips the clock-uncertainty refusal (K3)",
+    "kind": "RUN",
+    "module": "trader.execution.engine",
+    "anchor": "                return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CLOCK_SKEW)\n",
+    "replacement": "                pass\n",
+    "killing": [
+      "tests/unit/execution/test_protection_closes.py::test_system_path_refuses_clock_uncertainty_beyond_the_bound"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). Killing node docstring-designated (E02)."
+  },
+  {
+    "id": "M5-56",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-56 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-56 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-01 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-57",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-57 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-57 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-02 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-58",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-58 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-58 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-03 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-59",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-59 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-59 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-04 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-61",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-61 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-61 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-05 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-62",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-62 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-62 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-06 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "M5-63",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-63 for E16 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "Test-strategy row not retained: the plan names M5-63 for E16 (PLAN.md:1675) without a payload and no in-tree test or receipt adopts one. Never run; replaced for verification by NEW-E16-CF-07 (a NEW contract fault, not its definition or equivalent)."
+  },
+  {
+    "id": "NEW-E16-CF-01",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1644 (LiveGate 4.2 (2)): the AUTHORIZED condition no longer needs GuardFacts.live_on",
+    "kind": "RUN",
+    "module": "trader.sys.control.live_gate",
+    "anchor": "self.live_authorized and self.venue_authorized and self.guard_live_on",
+    "replacement": "self.live_authorized and self.venue_authorized",
+    "killing": [
+      "tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant L1_guard_live_on_dropped (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+  },
+  {
+    "id": "NEW-E16-CF-02",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted",
+    "kind": "RUN",
+    "module": "trader.sys.control.authority",
+    "anchor": "            if consent.package_sha256 != package.sha256:\n                raise AuthorityRefusedError(\"PACKAGE_NOT_FRESH\")\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A1_package_freshness_unchecked (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. Anchor retargeted to the same fresh-package guard inside the inherited lifetime lock; only that guard is removed by this mutation."
+  },
+  {
+    "id": "NEW-E16-CF-03",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1652 (the audit row is written first): GO LIVE grants before its audit row",
+    "kind": "RUN",
+    "module": "trader.sys.control.authority",
+    "anchor": "            self._grant(\n                ControlAction.GO_LIVE, {**record.payload(), \"fallback_prefix\": dict(prefix)}, actor\n            )\n            try:\n                if self._own_grant_prefix(record) != prefix:\n                    raise AuthorityError(\"CONTROL_GRANT_PREFIX_CHANGED\")  # noqa: TRY301 -- Fail closed inside grant boundary.\n                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:\n                    self._require_lifetime()\n                    self._require_reduction_revision(reduction_revision)\n                    self._lva = record\n                    self._live_authorized = True\n                    self._stop_live = False\n                    self._emergency = False\n            except AuthorityRefusedError:\n                raise\n            except Exception as error:\n                raise AuthorityRefusedError(\"CONTROL_PREFIX_UNAVAILABLE\") from error\n",
+    "replacement": "            self._lva = record\n            self._live_authorized = True\n            self._grant(\n                ControlAction.GO_LIVE, {**record.payload(), \"fallback_prefix\": dict(prefix)}, actor\n            )\n            try:\n                if self._own_grant_prefix(record) != prefix:\n                    raise AuthorityError(\"CONTROL_GRANT_PREFIX_CHANGED\")  # noqa: TRY301 -- Fail closed inside grant boundary.\n                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:\n                    self._require_lifetime()\n                    self._require_reduction_revision(reduction_revision)\n                    self._stop_live = False\n                    self._emergency = False\n            except AuthorityRefusedError:\n                raise\n            except Exception as error:\n                raise AuthorityRefusedError(\"CONTROL_PREFIX_UNAVAILABLE\") from error\n",
+    "killing": [
+      "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A2_grant_before_audit (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. Anchor retargeted under the inherited lifetime lock: RAM authorization still moves before audit, while all original lifetime checks and the lock remain. Persistent-prefix producer successor: move only RAM authorization before the actual committed prefix-companion audit and final short native prefix guard; all lifetime checks, locks, prefix validation and other rows remain. No old-source mutation execution is inferred."
+  },
+  {
+    "id": "NEW-E16-CF-04",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1653 (voided by an account or key change): a venue void keeps that venue's vau_",
+    "kind": "RUN",
+    "module": "trader.sys.control.authority",
+    "anchor": "            dropped = self._vau.pop(venue, None)",
+    "replacement": "            dropped = self._vau.get(venue)",
+    "killing": [
+      "tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A4_venue_void_keeps_vau (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+  },
+  {
+    "id": "NEW-E16-CF-05",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1650 (withdrawal permission from a FRESH apiRestrictions read): a read older than the page is trusted",
+    "kind": "RUN",
+    "module": "trader.sys.control.golive_package",
+    "anchor": "    if row.permission_read_utc_ns < page_opened_utc_ns:\n        return PermissionRead.UNKNOWN\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant G1_stale_permission_read_trusted (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+  },
+  {
+    "id": "NEW-E16-CF-06",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1659 (if core holds the lock, emergency mode refuses and points to core.sock): it runs anyway",
+    "kind": "RUN",
+    "module": "trader.sys.control.emergency_mode",
+    "anchor": "    if not acquired:\n",
+    "replacement": "    if not acquired and False:\n",
+    "killing": [
+      "tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant E3_runs_while_core_holds_lock (its old anchor moved: the lock is now read once into 'acquired') (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+  },
+  {
+    "id": "NEW-E16-CF-07",
+    "group": "E16-NEW",
+    "fault": "breaks PLAN.md:1655 (STOP LIVE: immediate): STOP LIVE voids for another reason and sets no stop flag",
+    "kind": "RUN",
+    "module": "trader.sys.control.actions",
+    "anchor": "            VoidReason.STOP_LIVE, ControlAction.STOP_LIVE, actor=actor, deadline_ns=deadline_ns",
+    "replacement": "            VoidReason.TOTAL_LOSS_STOP, ControlAction.STOP_LIVE, actor=actor, deadline_ns=deadline_ns",
+    "killing": [
+      "tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits"
+    ],
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant C2_stop_live_sets_no_stop_flag (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. The review's member VoidReason.TOTAL_LOSS no longer exists (renamed TOTAL_LOSS_STOP): run 1 with the old text was ZERO_CREDIT:other (AttributeError), so the current member is used."
+  },
+  {
+    "id": "E16-PACKAGE-LINE-COUNT-9",
+    "group": "E16",
+    "fault": "package line count 9: a GO LIVE package of nine (or seven) lines is accepted (the exactly-eight check removed)",
+    "kind": "RUN",
+    "module": "trader.sys.control.golive_package",
+    "anchor": "        if tuple(item.name for item in self.items) != GOLIVE_ITEMS:\n            raise GoLiveError(\"a GO LIVE package holds exactly the eight M§77 items\")\n",
+    "replacement": "",
+    "killing": [
+      "tests/unit/control/test_golive_package.py::test_a_ninth_line_or_a_duplicate_is_refused"
+    ],
+    "note": "Plan-named E16 mutation (PLAN.md:1675) without an M5 id; payload as the E16 review mutant G2_item_count_unchecked (KILLED there). Killing node: the LG-3 test named for it."
+  },
+  {
+    "id": "E16-PHRASE-CASE-INSENSITIVE",
+    "group": "E16",
+    "fault": "phrase case-insensitive (the LIVE TRADING CONFIRMATION compare)",
+    "kind": "UNKNOWN",
+    "note": "Plan-named E16 mutation (PLAN.md:1675) with no target: the user's amendment NO TYPED PHRASE (PLAN.md:2093, RULES-PRECEDENCE M§77) removed the phrase compare; golive_package.py documents that there is no typed phrase and no source holds one. Never run."
+  },
+  {
+    "id": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+    "group": "E16",
+    "fault": "the emergency mode opens a database (sqlite3.connect before it acts; ':memory:' stands for core.db so the run writes nothing)",
+    "kind": "RUN",
+    "module": "trader.sys.control.emergency_mode",
+    "anchor": "    try:\n        config = ports.config.load()\n",
+    "replacement": "    import sqlite3\n\n    sqlite3.connect(\":memory:\").close()\n    try:\n        config = ports.config.load()\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_emergency_mode_opens_no_database_while_it_runs"
+    ],
+    "note": "Plan-named E16 mutation (PLAN.md:1675) without an M5 id; payload as the E16 review mutant E2_emergency_mode_opens_a_database. Its review killer is a static AST read of the file on disk, which an in-memory mutant never reaches; the H5 node watches the sqlite3.connect audit event while the mode runs."
+  },
+  {
+    "id": "E16R-L3",
+    "group": "E16R",
+    "fault": "an unknown withdrawal permission is read as OFF by the LiveGate",
+    "kind": "EQUIVALENT",
+    "module": "trader.sys.control.live_gate",
+    "anchor": "withdrawal_permission_detected=view.withdrawal_permission_detected is not False,",
+    "replacement": "withdrawal_permission_detected=view.withdrawal_permission_detected is True,",
+    "note": "E16 review mutant L3 (.cache/claude-85437152/r6/e16-review/mut_legB.log: SURVIVED all E16 tests), exact review anchor kept. EQUIVALENT under its type (independent review RV-H5-A-12b3d1caf): OperatingView.withdrawal_permission_detected is typed bool (live_gate.py), no production code builds an OperatingView with another value, and for every bool 'is True' and 'is not False' agree. Its former H5 kill only came from a test handing in cast('bool', None), a value outside the type. Never run and never credited. A kill needs the owner to type the field bool | None (a product change) if the unknown state is real."
+  },
+  {
+    "id": "M5-60",
+    "group": "M5",
+    "fault": "GO LIVE from uid 1000 in its post-AMENDMENT-5 form: the trader uid 1000 admitted to every core.sock verb (authority verbs included)",
+    "kind": "RUN",
+    "module": "trader_domain.admin_wire",
+    "anchor": "    return type(uid) is int and rule is not None and uid != TRADER_UID and uid in rule.peers\n",
+    "replacement": "    return type(uid) is int and rule is not None and (uid == TRADER_UID or uid in rule.peers)\n",
+    "killing": [
+      "tests/unit/service/test_admin_api.py::test_a_peer_outside_the_matrix_is_refused_before_any_port",
+      "tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader"
+    ],
+    "note": "Plan payload (PLAN.md:1709). AMENDMENT 5 removed live.go from core.sock, so the fault is the peer matrix admitting the trader uid. Killing nodes: the plan's peer-matrix test (trader 1000 refused on every verb) on the real AdminApi, and the pure peer_may test. Related in-suite proof H3-M18. H5 assembly: the hsuites area's in-suite M5-60 row (H3-M18 params) was merged into this RUN row; H3-M18 keeps its own IN_SUITE row."
+  },
+  {
+    "id": "E17-VERB-BEYOND-LIST",
+    "group": "E17",
+    "fault": "a verb added beyond the pinned Phase 5 list (orders.manual.submit joins AdminVerb)",
+    "kind": "RUN",
+    "module": "trader_domain.admin_wire",
+    "anchor": "    RECON_RESOLVE = \"recon.resolve\"\n",
+    "replacement": "    RECON_RESOLVE = \"recon.resolve\"\n    ORDERS_MANUAL_SUBMIT = \"orders.manual.submit\"\n",
+    "killing": [
+      "tests/unit/service/test_admin_wire.py::test_the_verb_list_is_pinned_to_4_3_as_amended"
+    ],
+    "note": "Plan-named E17 mutation (PLAN.md:1709) without an M5 id. Killing node: the verb-pin test (PLAN.md:1703)."
+  },
+  {
+    "id": "E17-CSRF-REMOVED",
+    "group": "E17",
+    "fault": "the CSRF check removed (portal paired-device, CSRF and Origin checks, L12)",
+    "kind": "UNKNOWN",
+    "note": "Plan-named E17 mutation (PLAN.md:1709) with no target in core's tree: trader_dash is the Phase 17 package stub and no core portal or CSRF check exists (the only CSRF check is the safe-box approval page trader_safebox/approve/web.py, si-design SI7, owned by HSI7). Never run until the portal lands."
+  },
+  {
+    "id": "M5-84",
+    "group": "M5",
+    "fault": "a raw exchange code reaches a report (a refused reply's code accepts any text)",
+    "kind": "RUN",
+    "module": "trader_domain.admin_wire",
+    "anchor": "    code: RefusalCode\n",
+    "replacement": "    code: RefusalCode | str\n",
+    "killing": [
+      "tests/unit/service/test_admin_wire.py::test_replies_round_trip_and_hold_closed_codes_only"
+    ],
+    "note": "Plan payload (PLAN.md:1709); the killing node's docstring line cites M5-84 (a raw '-2015 Invalid API-key' code must not decode)."
+  },
+  {
+    "id": "F-01",
+    "group": "F",
+    "fault": "a reused open cid is accepted",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "            raise ModelRefusalError(-4116, \"clientOrderId is duplicated\")\n",
+    "replacement": "            pass\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_open_duplicate_client_id_is_not_executed_twice"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f01_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "F-02",
+    "group": "F",
+    "fault": "a reduceOnly order increases the position (the fill is not clamped to the position)",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "            qty = min(qty, abs(position))\n",
+    "replacement": "            pass\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f02_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "F-03",
+    "group": "F",
+    "fault": "QUERY_LAG is ignored",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "            if fault is not None and fault.kind is FaultKind.QUERY_LAG:\n",
+    "replacement": "            if False:\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_query_lag_preserves_truth_and_returns_prior_observation"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f03_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "F-04",
+    "group": "F",
+    "fault": "a 'Service Unavailable' request is executed (and still answered 503)",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "        return failures.get(fault.kind)\n\n    @staticmethod\n    def _after_fault(response: WireReply, fault: Fault | None) -> WireReply:\n        if fault is None:\n            return response\n",
+    "replacement": "        return None if fault.kind is FaultKind.REFUSE_503 else failures.get(fault.kind)\n\n    @staticmethod\n    def _after_fault(response: WireReply, fault: Fault | None) -> WireReply:\n        if fault is None:\n            return response\n        if fault.kind is FaultKind.REFUSE_503:\n            body = json_bytes({\"code\": -1000, \"msg\": \"Service Unavailable.\"})\n            return WireReply(503, body, response.headers)\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_execution_truth_is_independent_of_response"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f04_actual_fidelity_witness_bites; killing node the witness that meta test calls. Only the 'unavailable' case fails; the other fault cases pass."
+  },
+  {
+    "id": "F-05",
+    "group": "F",
+    "fault": "z decreases (a TRADE event reports cumulative filled quantity 0)",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "                    \"z\": text(order.executed, 8),\n",
+    "replacement": "                    \"z\": text(Fraction(0) if execution == \"TRADE\" else order.executed, 8),\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_cumulative_filled_quantity_never_decreases"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f05_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "F-06",
+    "group": "F",
+    "fault": "a conditional type is accepted on /order (placed in the normal store as LIMIT)",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "    def _place(self, segment: str, p: dict[str, str], *, algo_id: int | None = None) -> Order:\n        symbol = self._required(p, \"symbol\")\n",
+    "replacement": "    def _place(self, segment: str, p: dict[str, str], *, algo_id: int | None = None) -> Order:\n        p = {**p, \"type\": \"LIMIT\"} if p.get(\"type\") in CONDITIONAL else p\n        symbol = self._required(p, \"symbol\")\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f06_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "F-07",
+    "group": "F",
+    "fault": "dapi weight is counted in a separate pool (one request window per path prefix)",
+    "kind": "RUN",
+    "module": "tests.contract.venue.binance_venue",
+    "anchor": "    def _rate(self, request: WireRequest) -> tuple[tuple[str, str], ...]:\n        _, mono = self._time()\n",
+    "replacement": "    def _rate(self, request: WireRequest) -> tuple[tuple[str, str], ...]:\n        pools = self.__dict__.setdefault(\"_h5_pools\", {})\n        self._requests = pools.setdefault(request.path.split(\"/\")[1], deque())\n        _, mono = self._time()\n",
+    "killing": [
+      "tests/contract/venue/test_fake_fidelity.py::test_ip_weight_is_shared_between_fapi_and_dapi"
+    ],
+    "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f07_actual_fidelity_witness_bites; killing node the witness that meta test calls."
+  },
+  {
+    "id": "SI6R-M19",
+    "group": "OTHER",
+    "fault": "UNRESTORED cleared after one read (one of the two reads completes a restore round)",
+    "kind": "RUN",
+    "module": "trader_safebox.guard.view",
+    "anchor": "        if self.round_equity_ns is None or self.round_positions_ns is None:\n            return\n        done = max(self.round_equity_ns, self.round_positions_ns)\n",
+    "replacement": "        if self.round_equity_ns is None and self.round_positions_ns is None:\n            return\n        done = max(self.round_equity_ns or 0, self.round_positions_ns or 0)\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_positions_reads_alone_never_complete_a_restore_round"
+    ],
+    "note": "SI6 review survivor M19 (.cache/claude-85437152/r6/si6-review, SURVIVED); the SI6 fix added the killing node. Re-derived on the current _restored (the old anchor moved). Safe-box guard source: the safe-box mutation round is si-design HSI7's; run here as a remaining OTHER row per the critic. A child run of a lone tests/safebox node once took tests/safebox/pytest.ini (JUnit classnames off the node ids: BASELINE_RED 'not collected', H5 leg A run 1); the runner now pins the project config (independent review RV-H5-A-12b3d1caf). The killing node stays the H5 twin, which reads positions only (the in-tree node reads equity only): the other half of the same rule."
+  }
+]

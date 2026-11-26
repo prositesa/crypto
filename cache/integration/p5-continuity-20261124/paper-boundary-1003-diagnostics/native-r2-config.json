@@ -1,0 +1,24 @@
+{
+  "head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "label": "DIAG-P5-PAPER-BOUNDARY-1003B9-NB-R2",
+  "target": "test3",
+  "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+  "review_sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PAPER-BOUNDARY-1003B9\\result.json",
+  "expected_source_changes": [
+    "src/trader/adapters/paper/venue.py",
+    "src/trader_domain/paper_ports.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/paper/test_financial_schema_adapters.py",
+    "tests/unit/paper/test_wire.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "review_scope_note": "Exact1003 four-file source C0. Original protection only after changed codec; passed clock oracle is reused, no timing or native cure claim.",
+  "resource_delta": "Actual oldH3 source-only namespace removed with archive36050c4a. EarlierBUSY refusedbeforetest, unchanged source/deadlines; no permissionrepair yet."
+}

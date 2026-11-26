@@ -1,0 +1,65 @@
+{
+  "config": {
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "a390832caf01cbc054afe9358566611cf9f258d2",
+    "label": "DIAG-P5-PAPER-BOUNDARY-1003B9-NB-R2",
+    "target": "test3",
+    "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+    "review_sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-PAPER-BOUNDARY-1003B9\\result.json",
+    "expected_source_changes": [
+      "src/trader/adapters/paper/venue.py",
+      "src/trader_domain/paper_ports.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "tests/unit/paper/test_wire.py"
+    ],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_scope_note": "Exact1003 four-file source C0. Original protection only after changed codec; passed clock oracle is reused, no timing or native cure claim.",
+    "resource_delta": "Actual oldH3 source-only namespace removed with archive36050c4a. EarlierBUSY refusedbeforetest, unchanged source/deadlines; no permissionrepair yet."
+  },
+  "config_sha256": "22e5ddf10345a284c5d9c92b3609e221cb7c33efe248c06f5ab9776605449223",
+  "head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "label": "DIAG-P5-PAPER-BOUNDARY-1003B9-NB-R2",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T08:52:25Z",
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T08:52:11Z",
+    "head": "7519d340ae81aa446a90022da91709d8f562cff5",
+    "tree": "d42c6c887cefb3852be3db2a126ecd869cfca5cb",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2733,
+    "tracked_index_sha256": "07e1024cc6091edb685bd16bf6f38ae8e0d943d3c0e6ed4df52edb64e6af9e0e"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-PAPER-BOUNDARY-1003B9-NB-R2",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

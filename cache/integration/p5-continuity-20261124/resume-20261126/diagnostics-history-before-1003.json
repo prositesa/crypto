@@ -1,0 +1,301 @@
+{
+  "head": "efb316f8d943361fc5e43023284d6c997e7eff30",
+  "all_terminal": false,
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "label": "DIAG-P5-CURRENT-GUARD-efb316-NB",
+  "state": "TERMINAL_RED1_ARCHIVED_OWNED_CLEANUP",
+  "run_session": 55391,
+  "source_worktree": "C:/Users/NSDAA/.codex/worktrees/d4ff/CRYPTO/.cache/p5-workers/guard-result-current-20261125",
+  "docs_head": "0be330347bdc487bbc3a4ca18f8cd1ab8a5a39b8",
+  "product_002cfd_unchanged": true,
+  "original_subject_AST_held": true,
+  "qualification": false,
+  "exit": 1,
+  "pytest_seconds": 97.6,
+  "runner_seconds": 101.9,
+  "archive_sha256": "e5874c4206ccdbef71044576f8574bb90aad82df0a76080a7775ffbbc257b0cd",
+  "owned_cleanup": true,
+  "observer_session": 33563,
+  "load_samples": 21,
+  "results_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\current-guard-result-diagnostic-20261125\\results.json",
+  "current_guard_inner": {
+    "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+    "product_head": "c1af5771692a2ef5ea03490a730bac4b40369749",
+    "label": "DIAG-P5-GUARD-INNER-c577b0-NB",
+    "session": 80522,
+    "observer_session": 94714,
+    "config": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\current-guard-inner-diagnostic-20261125\\NB.json",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "result": {
+      "head": "c577b09972fdd4556b037cb6b9465a3a436f7df0",
+      "product_head": "c1af5771692a2ef5ea03490a730bac4b40369749",
+      "exit": 1,
+      "pytest_seconds": 97.19,
+      "runner_pytest_seconds": 101.4,
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-GUARD-INNER-c577b0-NB.zip",
+        "sha256": "ae64e0e313cbecccb08005f6647c4b1f0055e545be52beffae9692de5ed5c962"
+      },
+      "observation": {
+        "exception_messages_or_values": false,
+        "overhead": "NOT_ISOLATED",
+        "rows": [
+          {
+            "code": null,
+            "has_result": true,
+            "kind": "system_report_before_finish",
+            "status": "RECORDED"
+          },
+          {
+            "depth": 0,
+            "frames": [
+              [
+                "test_native_paper_fill_protection.py",
+                124,
+                "captured_economic"
+              ],
+              [
+                "paper_financial_source.py",
+                6468,
+                "_economic_operation_current"
+              ]
+            ],
+            "kind": "fault",
+            "stage": "first_economic_refusal",
+            "type": "NativePaperFinancialUnavailableError"
+          },
+          {
+            "code": null,
+            "has_result": true,
+            "kind": "system_report_before_finish",
+            "status": "RECORDED"
+          },
+          {
+            "depth": 0,
+            "frames": [
+              [
+                "test_native_paper_fill_protection.py",
+                76,
+                "captured_guard"
+              ],
+              [
+                "guard.py",
+                323,
+                "_run"
+              ],
+              [
+                "protection.py",
+                740,
+                "protect"
+              ],
+              [
+                "protection.py",
+                761,
+                "_protect"
+              ],
+              [
+                "protection.py",
+                805,
+                "_place_stop"
+              ],
+              [
+                "protection.py",
+                871,
+                "_place_stop_once"
+              ],
+              [
+                "paper_protection.py",
+                133,
+                "submit_system"
+              ],
+              [
+                "paper_protection_source.py",
+                1164,
+                "finish_dispatch"
+              ],
+              [
+                "paper_protection_source.py",
+                261,
+                "_stage_current"
+              ]
+            ],
+            "kind": "fault",
+            "stage": "guard",
+            "type": "InvalidCommit"
+          }
+        ],
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING"
+      },
+      "observer": {
+        "index": 0,
+        "started_utc": "2026-11-25T16:18:01.490137+00:00",
+        "receipt_state": "RUNNING",
+        "exit": 255,
+        "status": "INCOMPLETE_NONZERO",
+        "finished_utc": "2026-11-25T16:18:11.531993+00:00",
+        "seconds": 10.041849500034004
+      },
+      "whole_router_load": "UNKNOWN_INCOMPLETE_BANNER_TIMEOUT",
+      "adapter_success": "NOT_ESTABLISHED_BY_SYSTEM_RECORDED",
+      "qualified": false,
+      "phase_acceptance": false
+    },
+    "owned_cleanup": true
+  },
+  "paper_local_control": {
+    "head": "23badcc74eb361c8c6d1c1d0af2a662e5a44bc01",
+    "state": "TERMINAL_GREEN_DIAGNOSTIC",
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PAPER-LOCAL-23badc-B.zip",
+      "sha256": "c4bf1a3d46743b21a0f16f34201a7945d4f720285e0e4b405e1049a89a90772d"
+    },
+    "pytest_seconds": 19.95,
+    "passed": 1,
+    "qualified": false,
+    "owned_cleanup": true
+  },
+  "current_guard_cost": {
+    "head": "752ca78836f9b648b33beb37575df144816e53b3",
+    "product_head": "f58ae3cadc809f6586c96d9dd856d0670b557c0f",
+    "label": "DIAG-P5-GUARD-COST-752ca7-NB",
+    "session": 85451,
+    "state": "TERMINAL_RED_INVALID_PROFILE_STATISTICS",
+    "metadata": "INSIDE_DIAGNOSTIC_PROC_START_END",
+    "config": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\guard-cost-current-20261125\\NB.json",
+    "archive_sha256": "b1e81debf38fb93c6d0b235f346a8b415b8b4b4d13a1926b8ef52e5489360890",
+    "pytest_seconds": 163.4,
+    "owned_cleanup": true,
+    "kernel_samples": 2,
+    "profile_cost": "INVALID_NO_HOTSPOT_OR_PERFORMANCE_CREDIT"
+  },
+  "native_listing_failed5": {
+    "head": "8b5fde8cabbc0b6d086f7b3a01d29a2e659b8fe8",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 0,
+    "failed": 5,
+    "pytest_seconds": 66.22,
+    "archive_sha256": "f7fc8909e007f15436ea08681ee9e65c35cb82e10b787ef2691bea8de556fbc0",
+    "owned_cleanup": true,
+    "next_reason": "SIZE_BELOW_MINIMUM"
+  },
+  "B33_repair_controls": {
+    "head": "c6652ad0784cea67af22badef76c611ebaf85f16",
+    "label": "DIAG-P5-B33-REPAIRS-c6652a-CAUSAL-B",
+    "session": 75093,
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 3,
+    "failed": 2,
+    "pytest_seconds": 37.75,
+    "archive_sha256": "606d18bbf855257b4538fbb5678e4c5b770983e211d8b637544d5debd45c93f0",
+    "owned_cleanup": true
+  },
+  "positive_size_failed5": {
+    "head": "c39ccbd355f1a3addbefb26d859b5259b7bc166a",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 2,
+    "failed": 3,
+    "pytest_seconds": 79.45,
+    "archive_sha256": "3d55d1398774220bf76138d5628b187932ec98111fc8a57ddfbd331672b6a674",
+    "owned_cleanup": true
+  },
+  "B33_two_controls": {
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 1,
+    "failed": 1,
+    "archive_sha256": "151aae4f39c1ff21540bf9b995710279dbd9e6b489955f1022a23aa4656322be",
+    "owned_cleanup": true
+  },
+  "finite_guard": {
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 0,
+    "failed": 1,
+    "archive_sha256": "85271be7588b72e9a2febdb9bc971b6394f99a49467a388d98e6b403721456df",
+    "owned_cleanup": true,
+    "finite_events": 208,
+    "capped": false,
+    "observer_errors": 0,
+    "overhead": "NOT_ISOLATED"
+  },
+  "IOC_recovery_controls": {
+    "head": "b5ca93a31c0249d96d196c17d74c89c1da0955a8",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 92,
+    "failed": 3,
+    "pytest_seconds": 53.48,
+    "archive_sha256": "53d0b67d0aec73d1515cd6507fa5e66cfab057b191e658dbf3c06df432e2c730",
+    "owned_cleanup": true
+  },
+  "assembled_causal": {
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 12,
+    "failed": 3,
+    "pytest_seconds": 95.22,
+    "archive_sha256": "aa001540c36c7e71da5cc22bc46786814e2fa12a75f4ff9d923de3c2fec2e9da",
+    "owned_cleanup": true
+  },
+  "assembled_native": {
+    "head": "1d82eaff175cf505d899b628ccb53b8a254f3c1a",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 0,
+    "failed": 1,
+    "pytest_seconds": 96.75,
+    "archive_sha256": "93d3b126cec19c1c6a5a05a6864e75629a11f9f2f283b4c0a6effe56d6853c0e",
+    "owned_cleanup": true,
+    "load_complete_samples": 22,
+    "unprofiled_original": true
+  },
+  "audit_body_control": {
+    "head": "a20aadea3d71b21a8c4e0c8345d861dabd6e3eae",
+    "state": "TERMINAL_GREEN_DIAGNOSTIC",
+    "passed": 1,
+    "pytest_seconds": 0.49,
+    "archive_sha256": "fcc6b83b04f53c51bad6626272a210b580b1556c0385610518418230e8eb7fe5",
+    "owned_cleanup": true
+  },
+  "recovery_join_probe": {
+    "head": "6b71ff2abf367cef6274363591c2fd23e9456198",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 0,
+    "failed": 2,
+    "pytest_seconds": 53.66,
+    "archive_sha256": "7113a142b34b8b58fc32ab7f0bb48a682e4bfa1e245efaa4fe2a1168d8535f80",
+    "owned_cleanup": true,
+    "valid_rows": 2,
+    "sent": {
+      "first_true": "unresolved_dispatches",
+      "unresolved": 1,
+      "cash_holds": 1,
+      "pending": 0
+    },
+    "ioc": {
+      "first_true": "pending_effects",
+      "pending": 2,
+      "unresolved": 0,
+      "cash_holds": 0
+    },
+    "other_predicates_false": true
+  },
+  "codec_E19_new3": {
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 2,
+    "failed": 1,
+    "pytest_seconds": 21.22,
+    "archive_sha256": "569f40afc25a6f8ea50b12c41ede82ec613811bc548aae6df9da85489043dc2e",
+    "owned_cleanup": true,
+    "real_CP2b_pass": true,
+    "physical_constructed_replay_pass": true
+  },
+  "codec_native": {
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "state": "TERMINAL_RED_DIAGNOSTIC",
+    "passed": 0,
+    "failed": 1,
+    "pytest_seconds": 95.78,
+    "archive_sha256": "8b2a643392b5fa1068c4d91d77070054216837d63c8926a988966f95ee17719d",
+    "owned_cleanup": true,
+    "load_complete_samples": 24,
+    "load_window": "WINDOW_ENDED_RECEIPT_NOT_DECLARED_TERMINAL"
+  }
+}

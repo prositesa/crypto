@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P5-OWN-DATA-DUPLICATE-MUTANT-20261126-X86",
+ "head": "657c0fa661a9481bc42fdb2bf00c0450a3bcf09d",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+ ],
+ "started_utc": "2026-11-26T08:22:04.745812+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126888,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 60.7,
+   "tail": "{\"files\": 2734, \"directories\": 206, \"skipped\": 0}",
+   "files": 2734,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+      "kind": "failed",
+      "fingerprint": "66a10f75e81ad23bb76ba94beca2d6c4a5e1f36acf02eddfbea4c47773279e09",
+      "lines": [
+       "E   AssertionError: assert PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, ",
+       "E    +  where PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='GENESIS', input_digest='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', expected_revision=0, utc_ns=1800000000000000000, state=PaperState(format_version=1, fill_model_ve"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

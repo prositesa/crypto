@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-PAPER-BOUNDARY-1003B9-XB",
+  "head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T08:22:45.219435+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 298740,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 61.5,
+      "tail": "{\"files\": 2734, \"directories\": 206, \"skipped\": 0}",
+      "files": 2734,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 30.6,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

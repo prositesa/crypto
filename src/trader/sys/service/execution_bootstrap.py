@@ -85,6 +85,7 @@ from trader_domain.market_models import Listing
 from trader_domain.market_ports import MarketRestError
 from trader_domain.market_quality import Admission
 from trader_domain.outcomes import ExchangeReadError
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import (
     InstrumentKey,
     VenueId,
@@ -100,10 +101,14 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecutionReport
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
+    from trader.risk.inputs import AuthoritySource
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.paper_service import NativePaperService
+    from trader.sys.service.tool_intake import ToolSubmission
+    from trader.sys.service.tool_simulation import ConfiguredSimulationJob
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
@@ -277,6 +282,9 @@ class ProductionExecutionBootstrap:
         # Every operating-facts builder of this service reads this one slot; the service binds
         # its AI-health producer once, before PAPER or execution start (AI-HEALTH-PRODUCER).
         self._ai_health = BoundAiHealth()
+        self._tool_authorities: AuthoritySource | None = None
+        self._tool_simulation: ConfiguredSimulationJob | None = None
+        self._tool_closed = False
 
     def bind_ai_health(self, producer: AiHealthPort) -> None:
         """Bind the service's one AI-health producer; unknown until then, refused twice."""
@@ -316,6 +324,43 @@ class ProductionExecutionBootstrap:
 
     def paper_service_selector(self) -> Callable[[object], NativePaperService | None]:
         return paper_service._service_child  # noqa: SLF001 -- Read the parent's actual child slot.
+
+    def bind_tool_authorities(self, source: BrainOrderAuthorities | None) -> None:
+        if self._paper_startup is not None or self._closed:
+            raise RuntimeInputsUnavailableError("TOOL_AUTHORITY_BINDING_AFTER_START")
+        self._tool_authorities = None if source is None else source.for_book(RiskBook.PAPER)
+
+    def configure_simulation(self, job: ConfiguredSimulationJob) -> None:
+        """Explicit deterministic job, never an automatically started daemon."""
+        if self._closed or self._tool_closed or self._tool_simulation is not None:
+            raise RuntimeInputsUnavailableError("TOOL_SIMULATION_JOB_ALREADY_CONFIGURED")
+        self._tool_simulation = job
+
+    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+        if self._closed or self._tool_closed:
+            raise RuntimeInputsPendingError("TOOL_EXECUTION_CLOSED")
+        if intent.book is RiskBook.SIMULATION:
+            job = self._tool_simulation
+            if job is None:
+                raise RuntimeInputsPendingError("TOOL_SIMULATION_JOB_NOT_CONFIGURED")
+            return await job.submit(intent, deadline_ns=deadline_ns)
+        service = self._paper_service
+        if (
+            intent.book is not RiskBook.PAPER
+            or service is None
+            or self._paper_ready_runtime is None
+        ):
+            raise RuntimeInputsPendingError("PAPER_EXECUTION_STARTUP_REQUIRED")
+        return await service.submit_tool(intent, deadline_ns=deadline_ns)
+
+    async def quiesce_tool_books(self) -> None:
+        """Stop Tool and physically retire its borrowers before brain journal/pack close."""
+        self._tool_closed = True
+        if self._tool_simulation is not None:
+            await self._tool_simulation.close()
+        cancelled = await self._retire_paper()
+        if cancelled is not None:
+            raise cancelled
 
     async def submit_paper(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
         service = self._paper_service
@@ -419,6 +464,7 @@ class ProductionExecutionBootstrap:
             wiring=self._public,
             keys=keys,
             ai_health=self._ai_health,
+            authorities=self._tool_authorities,
         )
         return await self._observe_paper_service(service, deadline)
 
@@ -833,15 +879,21 @@ class ProductionExecutionBootstrap:
             await inputs.quiesce()
 
     def revoke(self) -> None:
+        self._tool_closed = True
         self._closed = True
         if self._configuration is not None:
             self._configuration.close()
         if self.inputs is not None:
             self.inputs.revoke()
 
-    async def _reap(self) -> None:
+    async def _reap(self) -> None:  # noqa: C901 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
         self.revoke()
         failures: list[BaseException] = []
+        if self._tool_simulation is not None:
+            try:
+                await self._tool_simulation.close()
+            except BaseException as error:  # noqa: BLE001 -- Retain actual SIM writer/task retirement debt.
+                failures.append(error)
         # A failed PAPER drain must stop before borrowed graph/HTTP/Store disposal.
         cancelled_start = await self._retire_paper()
         failures.extend(() if cancelled_start is None else (cancelled_start,))
@@ -896,6 +948,7 @@ class ProductionExecutionBootstrap:
         )
         return (
             paper_retired
+            and (self._tool_simulation is None or self._tool_simulation.retired)
             and all(
                 job is None or job.physical_reaped
                 for job in (self._restore, self._inputs_job, self._preflight_job)

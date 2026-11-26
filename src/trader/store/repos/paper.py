@@ -701,6 +701,7 @@ class PaperRepository:
         self._chains: dict[str, _Chain] = {}
         self._after = 0
         self._financial_cut: PaperFinancialCut | None = None
+        self._financial_cut_sha256: str | None = None
         self._financial_saved: PaperSaved | None = None
         self._unpublished: dict[int, PaperSaved] = {}
         self._known: dict[str, _Known] = {}
@@ -2691,6 +2692,7 @@ class PaperRepository:
         self._chains = {}
         self._after = 0
         self._financial_cut = None
+        self._financial_cut_sha256 = None
         self._financial_saved = None
         self._unpublished = {}
         self._known = {}
@@ -2955,8 +2957,7 @@ class PaperRepository:
                 raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
             if self._risk_publication is not None and (
                 self._financial_cut is None
-                or self._risk_publication.value.economic_cut_sha256
-                != sha256(encode_financial(self._financial_cut)).hexdigest()
+                or self._risk_publication.value.economic_cut_sha256 != self._financial_cut_sha256
             ):
                 raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
 
@@ -3151,11 +3152,15 @@ class PaperRepository:
         known = self._known.pop(event.event_id, None)
         if known is not None and known.cut is not None and known.text == canonical_json(payload):
             self._financial_cut = known.cut
+            self._financial_cut_sha256 = cast("str", payload["cut_sha256"])
             self._financial_saved = saved
             return
         self._financial_cut = self.financial.verify(
             writer, payload, saved, self._financial_cut, event.audit_sequence
         )
+        # The original financial verifier established these canonical bytes and digest.
+        # Reuse that verified pair DATA until the next actual financial event or reset.
+        self._financial_cut_sha256 = cast("str", payload["cut_sha256"])
         self._financial_saved = saved
 
     def _replay_mirrors(self, chain: _Chain, transition: PaperTransition) -> None:

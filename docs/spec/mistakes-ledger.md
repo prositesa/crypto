@@ -2869,3 +2869,10 @@ Restoring the real TWAP liquidity refusal added an oracle that named the subject
 ### P5-PEER-MUTATION-VALID-RELEASE-REPLY-FIXTURE-20261126
 
 M5-60 deliberately admits trader UID1000. The existing peer-refusal API fixture supplied generic ACKED rows for release.schemas, causing an unrelated ReadReply ValidationError and correctly losing mutation credit despite other real assertion failures. Read the actual exact-pair codec contract and reuse its existing _release_rows fixture only for that request. Keep both original killing nodes, every UID/request case, original peer-refusal/zero-port assertions and strict ZERO_CREDIT classification. Existing all-designated-cases mutation protocol is the automated guard: non-assertion failure cannot count. Preserve the actual failing receipt and rerun only this failed original mutation row; no new case or classifier relaxation.
+
+
+### P5-REUSE-VALIDATED-FINANCIAL-PAIR-DIGEST-20261126
+
+Actual native original write failed its unchanged deadline by56583046ns; secondary finish horizon failure obscured it until bounded original exception custody. _consume repeatedly re-encoded its already-verified in-memory financial cut for the same pair digest. Retain the digest that the original physical financial event verifier or exact known-own published payload already established; update it with the cut and reset both together. Keep actual Writer mutation fingerprints/audit/outbox/full monetary derivation/canonical boundaries and risk-to-financial digest equality. Existing durable mutation/replay/rollback/pair tests and original pre-gate own scope; no new in-process DATA-authentication test or deadline increase. Finite aggregate consume CPU is inclusive, not isolated encoder cost or proof of a gain.
+
+Existing format guard rejected the first line wrap before commit/runtime (3cc9941c); canonical Ruff layout restored with identical AST, original bytes preserved.

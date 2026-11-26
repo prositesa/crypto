@@ -9,6 +9,20 @@ The root installer, the release-tool cli-install intake, the installer's image c
 the Claude bundle builder that this lane prepared live in open PR217
 (`codex/p6-phase-join-01a20b61`, Phase 6 owner); that PR is their only live source.
 
+Handed over to the PR217 owner (audit 2026-11-27, P7-1/P7-2): this lane dropped its copies of
+`scripts/deploy/build_claude_bundle.py` and `verify_claude_bundle.py` (byte-identical to PR217's
+blobs `933947b3`/`c9a6d4e2`) together with their unit tests, which PR217 does not carry. PR217
+still uses both scripts, so the builder's dedicated tests move to PR217 until the single
+table-driven builder of P6-BRAIN/B10/CLI-BUNDLES replaces it:
+`git show d7b610564e:tests/unit/deploy/test_build_claude_bundle.py` (14 tests, written against
+the same builder blob: symlink, check-to-open swap, nonregular and oversized inputs, malformed
+manifest, no-overwrite, the B5 Claude pin and the safe-box decider profile). The offline
+verifier's refusal cases are in `d7b610564e:tests/unit/deploy/test_verify_claude_bundle.py`;
+PR217's `test_brain_cli_install.py` already covers PAX/GNU, gzip trailing bytes and second
+member, tar checksum/end of archive and member order against the live
+`brain_cli_install.verify_bundle`, so only cases still missing there are ported when the
+offline verifier is retired.
+
 ## Qualified foundation
 
 - Existing provider source resumed in PR46 at reviewed `7c1629f52`.
@@ -110,15 +124,21 @@ only for its exact source and input scope.
 
 | Item | Result | Source | Receipt or archive | Scope and limit |
 |---|---|---|---|---|
-| Claude bundle builder and offline verifier, affected legs | PRE-lane-p7 A and B 1,521 passed each; ROUTER-lane-p7-B 1,521 passed, DIAGNOSTIC_NOT_QUALIFYING | `0eb40fd6b4` | `continuation-20261117/retained-checks.json` | the builder now lives only on PR217; the offline verifier is retired under P6-BRAIN/B10/CLI-BUNDLES |
+| Claude bundle builder and offline verifier, affected legs | PRE-lane-p7 A and B 1,521 passed each; ROUTER-lane-p7-B 1,521 passed, DIAGNOSTIC_NOT_QUALIFYING | `0eb40fd6b4` | `continuation-20261117/retained-checks.json` | both scripts now live only on PR217 (identical blobs), where P6-BRAIN/B10/CLI-BUNDLES folds the builder into the one builder and retires the offline verifier; their unit tests are handed over (above) |
 | B10 Linux two-build proof | two builds and verifications agree; tar 250,808,320 B, sha256 `ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576`; candidate installed tree `4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238` | `0eb40fd6b4` | `continuation-20261117/two-build-result.json`, sha256 `79814f83890210d61a7beacb4997f36308038311264c8aeb17d7abbed7827bb0` | binary neither executed nor installed; the candidate digest is not the measured installed-tree pin; rerun only if the builder or its inputs change |
 | P7-S1/S2 simplified source, affected scope | x86 B 2,168 and A 350; native test2 B 2,168 and A 350, all PROVEN_CLEAN_AND_UNCHANGED | `5473b3f73b` | P7-SIMPLIFIED-B2/-A/-NATIVE-B/-NATIVE-A-20261124; archives `c078a697…`, `80bcfbaf…`, `6f828b04…`, `e286538e…` | affected scope, not a whole gate; the source is carried by PR217 |
 | Integrated source review of P7-S1/S2 | CLOSED, 0 findings | `ee23d99ca2` | `continuation-20261124/integrated-review.json`, sha256 `e8681a37954eec4a54a02714f5f94e633e56917fb646c9d4894c2ab25ee69be4` | source review only |
-| New mutation controls | three S1/S2 source mutants and the quota-precedence mutant `87b6711de6` killed on x86 B by their intended tests | `5473b3f73b`, `d307a65f38` | `continuation-20261124/mutant-results.json`; DIAG-P7-QUOTA-MUTANT-B-20261124 archive `ebbfb27c…` | inherited full-phase mutation obligations stay open |
+| New mutation controls | three S1/S2 source mutants killed on x86 B by their intended tests; the quota-precedence mutant `87b6711de6` killed on x86 B by the pre-audit parametrized test | `5473b3f73b`; quota kill `d307a65f38` (pre-audit source) | `continuation-20261124/mutant-results.json`; DIAG-P7-QUOTA-MUTANT-B-20261124 archive `ebbfb27c…` | the quota kill is evidence for `d307a65f38` only: its killing test changed in the audit (P7-11), so it is rerun on the new head (below); inherited full-phase mutation obligations stay open |
+| Quota-precedence control | 2 passed on x86 B (P7-QUOTA-PRECEDENCE-B2-20261124), the pre-audit parametrized test | `d307a65f38` (pre-audit source) | `.cache/integration/receipts/P7-QUOTA-PRECEDENCE-B2-20261124.json` | evidence for `d307a65f38` only; the audit (P7-11) renamed the test and dropped its failed-call parameter, so it is rerun on the new head (below) |
 | Official native installer component | COMPONENT_GREEN: 55 controls on test2/aarch64 as Root, namespace and frozen tree removed | `e0c1066910` | archive `ffd1874660c6446d514a84ea4f41af3206996652ed30deb5b80a8d0f829bd9c8`; x86 B1598/A133 reused | component only; production invocation, installed tree and release channel stay open |
 | Account reader repair | x86 and native test2 B 263 passed each, A empty (QUAL-P7-ACCOUNT-545A8-NATIVE-B-20261125) | `545a8090` | archives `83ca2b74` (x86), `c26c84bd` (native) | account affected scope only |
-| OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
+| OpenMausBot scoped reference | COMPLETED, REFERENCE_ONLY | `6680ffb9fb` | [openmausbot-reference.md](openmausbot-reference.md); `continuation-20261124/openmausbot-final-disposition/disposition-6680.json`, sha256 `3b4ce84784380b1921ee77d1e67295347c601a0945027eb586f16b1318806553` | reference and comparison only |
 | Native sign-in TTL attempts on test2 (DIAG-P7-SIGNIN-TTL-7376895-TEST2-20261125, then a24/e134) | both INFRA/UNQUALIFIED: in the first, attestd's report byte at fixture 3829 was not `L`; in the second, the final attester wait returned nonzero; neither cause was recorded; the runner and the real TTL never started | `7376895` | archive `9e6b1bfa`, result `d02689b0` | the cause is measured in the next normal run; the TTL proof follows P7-CLOSURE/EXIT-TTL900 |
+
+Owed on the audited head (P7-CLOSURE/EXIT-MUTATIONS: a recorded kill is rerun when its killing
+test changes): one x86 leg-B run of `tests/unit/brain/test_claude_quota_precedence.py`
+(`test_rejected_quota_preserves_a_valid_answer`) and one rerun of mutant `87b6711de6` on x86
+leg B against it, each with a source receipt on the exact new head.
 
 test2 run folder: the branch's last record (2026-11-25) states that the namespace-only removal
 confirmed the held namespace absent, while main's HANDOFF still names the held folder as the

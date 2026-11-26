@@ -25,13 +25,18 @@ claiming that changed whole files or runtime compositions were retested.
 | OMB-P6-14: license | Reuse exact license disposition: root Apache-2.0, enterprise not selected, relevant egress source retains T3 MIT notice. No source copying or runtime installation occurred. | Any later copied selection requires its own exact license/dependency qualification. |
 
 The new test input is explicitly **SYNTHETIC**, derived from our retained CAPTURED
-Claude S01 init/answer shape. It is not a new provider capture. Its two cases passed
-Linux x86B on exact `d307a65f38d85e8ba7d52ebb0664043155fd1863`, label
-`P7-QUOTA-PRECEDENCE-B2-20261124`,0.43s pytest, no failures/skips/deselections,
-receipt `PROVEN_CLEAN_AND_UNCHANGED`. The selected A subset was empty. The qualifier
-byte-verified the archive and removed its owned frozen worktree. The audit of
+Claude S01 init/answer shape. It is not a new provider capture. On the pre-audit
+source `d307a65f38d85e8ba7d52ebb0664043155fd1863` the test was parametrized
+(`test_rejected_quota_preserves_a_valid_answer_but_classifies_a_failed_call`); its
+two cases passed Linux x86B there, label `P7-QUOTA-PRECEDENCE-B2-20261124`,0.43s
+pytest, no failures/skips/deselections, receipt `PROVEN_CLEAN_AND_UNCHANGED`. The
+selected A subset was empty. The qualifier byte-verified the archive and removed its
+owned frozen worktree. That run is evidence for `d307a65f38` only. The audit of
 2026-11-27 (P7-11) dropped the failed-call parameter, which repeated main's
-rejected-rate-limit test; the kept successful case is the one the mutant below kills.
+rejected-rate-limit test, and kept the successful case as the plain test
+`test_rejected_quota_preserves_a_valid_answer` with its asserts unchanged.
+OPEN on the audited head: one x86 leg-B run of the changed test file and one rerun
+of the mutant below against it (P7-CLOSURE/EXIT-MUTATIONS), each with a source receipt.
 
 Receipt: `.cache/integration/receipts/P7-QUOTA-PRECEDENCE-B2-20261124.json`.
 Archive: `.cache/integration/run-logs/P7-QUOTA-PRECEDENCE-B2-20261124.zip`, SHA256
@@ -41,7 +46,9 @@ SHA256 `acaade009b3c0e7f5ebd55c0e4fcab57cd8dfd05a6c85c015de48fbe081d66cd`.
 
 Mutant to demonstrate the new control: evaluate structured quota before the
 successful-answer branch in `classify`; the successful case must become RED while
-the failed-call control retains QUOTA_EXHAUSTED. Mutation `87b6711de60eedf4bf3bc2467d9d25ff0c263639` was killed on Linux x86B:1 failed/1 passed0.49s, `DIAG-P7-QUOTA-MUTANT-B-20261124`; the successful case caught exactly the intended precedence defect. Source identity held; the byte-verified archive SHA256 is `ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535`, and the owned mutation source worktree was removed.
+the failed-call control retains QUOTA_EXHAUSTED. Against the pre-audit parametrized test on `d307a65f38`, mutation `87b6711de60eedf4bf3bc2467d9d25ff0c263639` was killed on Linux x86B:1 failed/1 passed0.49s, `DIAG-P7-QUOTA-MUTANT-B-20261124`; the successful case caught exactly the intended precedence defect. Source identity held; the byte-verified archive SHA256 is `ebbfb27c48446e7d21ce6f4e7460e49b74aac6b3bbb6eec23a3780a8e212b535`, and the owned mutation source worktree was removed.
+That kill is evidence for `d307a65f38` only; its killing test changed in the audit, so the
+rerun against `test_rejected_quota_preserves_a_valid_answer` on x86 leg B stays OPEN.
 The whole P7 component exit is not declared closed by this bounded x86 result.
 
 ## Final current-source reconciliation
@@ -50,8 +57,9 @@ The scoped P7 OpenMausBot obligation is completed as **REFERENCE_ONLY** on exact
 shared source6680ffb9fb: all12 cited source observations and11 existing scoped
 controls match their retained bytes/ASTs. The useful quota comparison delivered the
 saved explicitly SYNTHETIC paired control (2PASS, clean receipt) and its killed
-priority mutant (1 expectedFAIL/1PASS); both archives and the existing integrated
-review are retained. Exact root Apache-2.0/NOTICE/T3 MIT texts are rehashed;
+priority mutant (1 expectedFAIL/1PASS) on that source; both archives and the existing
+integrated review are retained. After the 2026-11-27 audit change of the test, its
+leg-B run and the mutant rerun on the new head are open (above). Exact root Apache-2.0/NOTICE/T3 MIT texts are rehashed;
 enterprise and upstream runtime/dependencies are not selected. Canonical
 `continuation-20261124/openmausbot-final-disposition/disposition-6680.json` binds the
 current Git blobs, control anchors, license and original receipts. This closes only

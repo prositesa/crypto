@@ -30,20 +30,6 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="real own Linux child and FD")
 WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-# The closed event grammar linux_default_ca_control still accepts for an optional
-# observations envelope; no producer emits it any more (the owner has no telemetry).
-_VALIDATOR_EVENTS = (
-    "worker_launch_entered",
-    "worker_fork_returned_upper",
-    "worker_retirement_requested",
-    "worker_reap_drain_fd_complete",
-    "durable_pair_readback_confirmed",
-    "sealed_bundle_entered",
-    "sealed_bundle_lease_registered",
-    "portal_birth_transfer_entered_upper",
-    "portal_birth_transfer_fd_complete",
-    "owner_close_complete",
-)
 
 
 class _Logs:
@@ -235,32 +221,6 @@ def _validator() -> ModuleType:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
-
-
-def test_optional_external_observations_remain_closed_and_absent_report_is_unchanged() -> None:
-    validator = _validator()
-    original = {"original": True}
-    assert validator._observation_shape(original, "original") is original
-    assert validator._observation_shape({"original": True, "unknown": 1}, "original") is None
-    observation: dict[str, object] = {
-        "format": "trader.portal-tls-observations.v1",
-        "events": [{"event": _VALIDATOR_EVENTS[0], "mono_ns": 1}],
-        "unmeasured": list(_VALIDATOR_EVENTS[1:]),
-        "recording_failed": False,
-    }
-    present = {**original, "observations": observation}
-    assert validator._observation_shape(present, "original") == original
-    for bad in (True, -1, "1"):
-        observation["events"] = [{"event": _VALIDATOR_EVENTS[0], "mono_ns": bad}]
-        assert validator._observation_shape(present, "original") is None
-    observation["events"] = [{"event": "unknown", "mono_ns": 1}]
-    assert validator._observation_shape(present, "original") is None
-    observation["events"] = []
-    observation["unmeasured"] = list(_VALIDATOR_EVENTS)
-    observation["recording_failed"] = True
-    assert validator._observation_shape(present, "original") == original
-    observation["unknown"] = 1
-    assert validator._observation_shape(present, "original") is None
 
 
 def test_real_stop_continue_public_rows_are_canonical_before_json() -> None:

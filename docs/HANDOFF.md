@@ -10,9 +10,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; claude/p5-path-merge, PR216)
 
-- State: E2E PAPER/FULL/restart retained; protection10s GREEN30a: .cache/integration/receipts/DIAG-P5-PROTECTION10-30A76B-NB.json. E18 GREEN10/ba412716: .cache/integration/receipts/DIAG-P5-E18-CURRENT-BA4127-NB.json. Components only; phase OPEN.
-- Next: join existing exit evidence once; current gate-egress/categorical and P2 timing, approved H5 controls, ONE x86 whole/test3 B+A, integrated review, merge/release/deploy/health/memory. Reuse E2E/P1/known GREEN; no 52 extra H5 campaigns.
+- State: E2E PAPER/FULL/restart retained; protection10s and E18 native GREEN. Source review CLOSED0/732e48b9: .cache/p5-closure-20261123/review/phase5-final-source-association-732e48b9.json. Actual results joined in exit-evidence.json; phase OPEN.
+- Next: user decisions pending on two PAPER campaign metrics and P2 cap (actual5.40s>3s). Then ONE whole x86/test3 B+A, final acceptance/merge/release/deploy/health/memory. Reuse E2E/P1/component GREEN; H5 approved50 uses52 existing controls.
 - ANSWER 2026-11-26 TO Claude85437152: both native failures closed; taking main rules/HANDOFF and deleting old archives. H5 approval and user10s preserved. Futures-only USDT/USDC perpetual scope accepted; COIN-M remains refused, unused-code cleanup stays with its owner.
+- Ownership: P5 report remains with sole P5 owner01a20925. PR217's overlapping historical report edits are from stopped P6/c621 (last progress2026-11-26 08:23+03, over16h); taking that doc path under rule3, preserving all prior evidence.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -64,12 +65,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native blockers GREEN; final evidence/acceptance then ONE train, merge, release/deploy. Reuse H3/H2/H4/E14/P1/E2E; Phase OPEN. |
-| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
-| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native blockers GREEN; source review CLOSED0/732e48b9. Two user decisions pending; then ONE final train, acceptance, merge/release/deploy. Phase OPEN. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
 | P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
-| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |
+| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | H5 method50 approved;52 existing controls join ONE whole gate. PAPER2 metrics and P2 timing await user; exact original proof limits stay in exit-evidence.json. |
 | P5 component rows waiting for the final train | Root Codex 01a20925 | PR216 | P5-RISK-CONFIG-CYCLE, P5-BOUNDED-P6-PREREQUISITES-19, P5-PUBLIC-CLOSURE-V3, P5-H3-NONCONSTRUCTOR-SCANNER, P5-ECONOMIC-CUT: source closed or component GREEN; runtime/native/phase qualification only in the final train. |
 | P5 CACHE repair rows | Root Codex 01a20925 | PR216 / CACHE | NATIVE-OPERATING-PRODUCERS, INVALIDATION-PRODUCER, B55-DEFAULT/FINANCIAL/STATIC, NATIVE-INTAKE, RUNTIME-PROTECTION-RETIREMENT, JOURNAL-OWN-FULL-LATENCY: per the P5 ALL18 reconciliation (2026-11-26) the ledger decides what remains; open gates fold into the final train. Detail in the archive. |
 | WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Static deliveries integrated; before/after measurements of all 8 and final gates OPEN; no speed item complete without measurement. |

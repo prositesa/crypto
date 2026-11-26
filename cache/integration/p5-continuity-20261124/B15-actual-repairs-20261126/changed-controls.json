@@ -1,0 +1,28 @@
+{
+  "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+  "context_reference": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+  "review_sha256": "b5504f1de31a56b28769ed61ebfdb084fae74547862292e7c36e54a6fd27fe92",
+  "review_scope_note": "Current joined sourcef9bd reviewedall7 deltaC0b550/staticc49d. Only changed financial schema helper real validation/resource controls plus three affected original mutation rows. Their required before/after baselines already execute the exact original execution/peer nodes, so do NOT also run those nodes separately. Canceled runtime class/schema replacement subjects removed under explicit1a; no replacement donors/new tests. M91b source+anchor changed, so actual cap mutant must still die. Whole current43-path scope remains final-train debt, not qualified by this diagnostic. Prior3273 passes retained without optional full H5 replay.",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-B15-REPAIRS-f9bd75\\result.json",
+  "expected_source_changes": [
+    "src/trader/execution/tools.py",
+    "src/trader_domain/paper_financial.py"
+  ],
+  "expected_test_changes": [
+    "tests/hardening/h5/rows/exec.json",
+    "tests/hardening/h5/rows/protect.json",
+    "tests/unit/execution/test_execution_tools.py",
+    "tests/unit/paper/test_financial_schema_adapters.py"
+  ],
+  "label": "DIAG-P5-B15-REPAIRS-f9bd75-B",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/paper/test_financial_schema_adapters.py",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91b]"
+  ]
+}

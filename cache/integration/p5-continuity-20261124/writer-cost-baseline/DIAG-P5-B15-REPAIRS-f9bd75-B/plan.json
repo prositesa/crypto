@@ -1,0 +1,69 @@
+{
+  "config": {
+    "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+    "context_reference": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "test_sha256": "09cf1184c0b376addea4c4b0f24f5af615bc46755e6df918f7fc573f2692e8f4",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-f9bd75.json",
+    "review_sha256": "b5504f1de31a56b28769ed61ebfdb084fae74547862292e7c36e54a6fd27fe92",
+    "review_scope_note": "Current joined sourcef9bd reviewedall7 deltaC0b550/staticc49d. Only changed financial schema helper real validation/resource controls plus three affected original mutation rows. Their required before/after baselines already execute the exact original execution/peer nodes, so do NOT also run those nodes separately. Canceled runtime class/schema replacement subjects removed under explicit1a; no replacement donors/new tests. M91b source+anchor changed, so actual cap mutant must still die. Whole current43-path scope remains final-train debt, not qualified by this diagnostic. Prior3273 passes retained without optional full H5 replay.",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-B15-REPAIRS-f9bd75\\result.json",
+    "expected_source_changes": [
+      "src/trader/execution/tools.py",
+      "src/trader_domain/paper_financial.py"
+    ],
+    "expected_test_changes": [
+      "tests/hardening/h5/rows/exec.json",
+      "tests/hardening/h5/rows/protect.json",
+      "tests/unit/execution/test_execution_tools.py",
+      "tests/unit/paper/test_financial_schema_adapters.py"
+    ],
+    "label": "DIAG-P5-B15-REPAIRS-f9bd75-B",
+    "target": "x86",
+    "nodes": [
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+      "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]",
+      "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91b]"
+    ]
+  },
+  "config_sha256": "88dd64adaa4678c9e397268dfa9b90645f9e881a6639ffcdc96d08c61ce50ea8",
+  "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+  "label": "DIAG-P5-B15-REPAIRS-f9bd75-B",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-25T23:35:08Z",
+    "head": "f9bd75d220fcc1ec5cc1770ccb153d87979bbbf2",
+    "tree": "71c070ac08567691b27d9653c4c973c8d10fa6ae",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "20a9b93f825c39cc2d211fd2f289c41672fb1453d4d49df01c46727488031944"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-25T23:34:36Z",
+    "head": "c5bc9476cd542cc3b1b36e9c703c1956c1e2a009",
+    "tree": "b3fed9efcad1af5271f1a61a596ba1dff32129c5",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2728,
+    "tracked_index_sha256": "70eb26de4ccdce53a8853b9556f802493e3a062d2eb91404d4fc2700651869c4"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-B15-REPAIRS-f9bd75-B",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/paper/test_financial_schema_adapters.py",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91b]"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

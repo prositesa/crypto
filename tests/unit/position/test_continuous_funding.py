@@ -3,8 +3,10 @@
 Synthetic normalized USD cost inputs exercise KR PLAN453-461/2347-2353. No wire
 read, account authentication, live NEAR replay or venue producer is claimed.
 The existing discrete helpers/goldens remain source-identical outside dispatch.
-The hourly rates and caps are risk_money's HourlyFunding and FundingCaps; their
-own coercion rules are tested with risk_money, not repeated here.
+The hourly rates and caps are risk_money's HourlyFunding and FundingCaps. A rate
+given as a float, a bool, a non-finite or an out-of-range Decimal is refused at
+this consumer (by HourlyFunding itself or by the facts' own range check); decimal
+text is risk_money's record contract and is read as its exact Decimal.
 """
 
 from dataclasses import replace
@@ -47,6 +49,17 @@ def _hourly(rate: Decimal, prediction: Decimal | None) -> HourlyFunding:
         absolute_rate=None,
         absolute_prediction=None,
     )
+
+
+def _hourly_input(rate: object, prediction: object) -> HourlyFunding:
+    # Untyped input on purpose: the refusal rows hand HourlyFunding a float, a bool or text.
+    fields: dict[str, Any] = {
+        "relative_rate": rate,
+        "relative_prediction": prediction,
+        "absolute_rate": None,
+        "absolute_prediction": None,
+    }
+    return HourlyFunding(**fields)
 
 
 def _caps(maximum: Decimal = MAX_RATE, minimum: Decimal | None = MIN_RATE) -> FundingCaps:
@@ -221,13 +234,31 @@ def test_native_money_rejects_coercion_or_unbounded_input(value: object) -> None
 
 @pytest.mark.parametrize(
     "value",
-    [D("1e1000000000"), D("1e-1000000000"), D("1.1234567890123456789012345678901234567890")],
+    [
+        0.1,
+        True,
+        D("NaN"),
+        D("Infinity"),
+        D("1e1000000000"),
+        D("1e-1000000000"),
+        D("1.1234567890123456789012345678901234567890"),
+    ],
 )
-def test_relative_rates_outside_the_decimal_range_are_refused(value: Decimal) -> None:
-    with pytest.raises(ValueError, match="range"):
-        _funding(hourly=_hourly(value, None))
-    with pytest.raises(ValueError, match="range"):
-        _funding(hourly=_hourly(D("0.0001"), value))
+def test_relative_rates_reject_coercion_or_unbounded_input(value: object) -> None:
+    # HourlyFunding refuses a float, a bool and a non-finite number (1e1000000000 is not
+    # finite to pydantic); the facts refuse a finite Decimal outside the decimal range.
+    with pytest.raises(ValueError, match=r"float|finite|range"):
+        _funding(hourly=_hourly_input(value, None))
+    with pytest.raises(ValueError, match=r"float|finite|range"):
+        _funding(hourly=_hourly_input(D("0.0001"), value))
+
+
+def test_a_relative_rate_given_as_decimal_text_is_read_as_its_exact_decimal() -> None:
+    # risk_money's record contract: a Decimal or its text, never a float, a bool or an int.
+    hourly = _hourly_input("0.0003", None)
+    assert type(hourly.relative_rate) is Decimal
+    assert hourly.relative_rate == D("0.0003")
+    assert _reading(_funding(hourly=hourly, adverse_paid_since_entry_usd=D("4.7"))) is Truth.TRUE
 
 
 @pytest.mark.parametrize("field", ["adverse_paid_since_entry_usd", "adverse_unrealised_usd"])

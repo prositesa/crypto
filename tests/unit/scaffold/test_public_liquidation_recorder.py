@@ -184,23 +184,62 @@ def test_coin_margined_bybit_contracts_are_never_requested_or_admitted() -> None
         asyncio.run(client.get("inverse", ""))
 
 
+def test_bybit_catalogue_keeps_linear_perpetuals_and_skips_dated_futures() -> None:
+    # LIQ-PERPETUALS-ONLY-20261127: USDT- and USDC-margined perpetuals only.
+    reply = catalogue("linear", ["BTCUSDT", "BTCPERP", "BTCUSDT-26DEC26", "BTC-26DEC26"])
+    for row in reply["result"]["list"][2:]:
+        row["contractType"] = "LinearFutures"
+    found = asyncio.run(
+        liquidation.bybit_catalogue(CataloguePeer({("linear", ""): reply}), "linear")
+    )
+    assert found == ["BTCPERP", "BTCUSDT"]
+    assert [spec.symbols for spec in liquidation.bybit_subscriptions("linear", found)] == [
+        ("BTCPERP", "BTCUSDT")
+    ]
+
+
 @pytest.mark.parametrize(
-    ("product", "instrument", "coin_margined"),
+    ("contract", "admitted"), [("LinearPerpetual", "BTCUSDT"), ("LinearFutures", None)]
+)
+def test_bybit_instrument_admits_perpetuals_and_skips_dated_futures(
+    contract: str, admitted: str | None
+) -> None:
+    row = {"symbol": "BTCUSDT", "status": "Trading", "contractType": contract}
+    assert liquidation.bybit_instrument(row) == admitted
+
+
+@pytest.mark.parametrize("contract", ["InversePerpetual", "InverseFutures", "Option", None])
+def test_bybit_instrument_refuses_every_other_contract_type(contract: str | None) -> None:
+    row = {"symbol": "BTCUSDT", "status": "Trading", "contractType": contract}
+    with pytest.raises(ValueError, match="contract type differs"):
+        liquidation.bybit_instrument(row)
+
+
+def test_bybit_liquidation_of_an_unsubscribed_dated_future_is_refused() -> None:
+    spec = liquidation.Subscription("bybit", "linear", ("BTCUSDT",))
+    with pytest.raises(ValueError, match="outside subscribed contracts"):
+        liquidation.liquidation_frame(spec, bybit_frame("BTCUSDT-26DEC26"))
+
+
+@pytest.mark.parametrize(
+    ("product", "instrument", "recorded"),
     [
-        ("SWAP", "BTC-USD-SWAP", True),
-        ("FUTURES", "BTC-USD-250328", True),
-        ("SWAP", "BTC-USDT-SWAP", False),
-        ("SWAP", "BTC-USDC-SWAP", False),
+        ("SWAP", "BTC-USDT-SWAP", True),
+        ("SWAP", "BTC-USDC-SWAP", True),
+        ("SWAP", "BTC-USD-SWAP", False),
         ("FUTURES", "BTC-USDT-250328", False),
+        ("FUTURES", "BTC-USD-250328", False),
         ("MARGIN", "BTC-USDT", False),
         ("OPTION", "BTC-USD-250328-100000-C", False),
     ],
 )
-def test_okx_coin_margined_contracts_are_classified_by_their_quote_and_settlement(
-    product: str, instrument: str, *, coin_margined: bool
+def test_okx_records_only_usdt_and_usdc_margined_swaps(
+    product: str, instrument: str, *, recorded: bool
 ) -> None:
+    # LIQ-PERPETUALS-ONLY-20261127 and COIN-M-REMOVED-20261127.
+    assert liquidation.OKX_PRODUCTS == ("SWAP",)
     row = {"instType": product, "instId": instrument}
-    assert liquidation.okx_coin_margined(row) is coin_margined
+    assert liquidation.okx_stablecoin_perpetual(row) is recorded
 
 
 def test_large_unicode_catalogue_shards_under_documented_args_limit_without_losing_symbols() -> (
@@ -228,15 +267,8 @@ def test_bybit_keeps_liquidated_position_side_and_exact_source_decimal_text(side
     assert json.dumps(frame, sort_keys=True) == original
 
 
-@pytest.mark.parametrize("product", ["SWAP", "FUTURES", "MARGIN", "OPTION"])
-def test_okx_nested_events_keep_source_order_and_raw_contract_units(product: str) -> None:
-    frame = okx_frame(product)
-    if product == "OPTION":
-        frame["data"][0]["details"] = [{"ts": str(STAMP + 1)}, {"ts": str(STAMP)}]
-    if product == "MARGIN":
-        for detail in frame["data"][0]["details"]:
-            detail["ccy"] = "BTC"
-            detail["bkPx"] = ""
+def test_okx_nested_events_keep_source_order_and_raw_contract_units() -> None:
+    frame = okx_frame("SWAP")
     original = json.dumps(frame, sort_keys=True)
     assert liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame) == [
         STAMP + 1,
@@ -245,28 +277,40 @@ def test_okx_nested_events_keep_source_order_and_raw_contract_units(product: str
     assert json.dumps(frame, sort_keys=True) == original
 
 
+@pytest.mark.parametrize("product", ["FUTURES", "MARGIN", "OPTION"])
+def test_okx_dated_margin_and_option_frames_are_never_liquidations(product: str) -> None:
+    # LIQ-PERPETUALS-ONLY-20261127: only the SWAP channel is subscribed and validated.
+    frame = okx_frame(product)
+    with pytest.raises(ValueError, match="unexpected OKX liquidation channel"):
+        liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
+
+
+def test_observed_okx_margin_frame_is_not_a_liquidation() -> None:
+    # Exact text frame retained from the real production public feed, not the decoder.
+    assert hashlib.sha256(OBSERVED_OKX_MARGIN_RAW).hexdigest() == (
+        "cdb5d380f9c564bda776e74f07bde1a107bcb8756a8ae4b01a66ba51a6029455"
+    )
+    frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
+    with pytest.raises(ValueError, match="unexpected OKX liquidation channel"):
+        liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
+
+
 @pytest.mark.parametrize("field", ["sz", "bkPx", "side", "posSide"])
-def test_okx_futures_missing_applicable_field_is_not_counted_as_liquidation(field: str) -> None:
-    frame = okx_frame("FUTURES")
+def test_okx_swap_missing_applicable_field_is_not_counted_as_liquidation(field: str) -> None:
+    frame = okx_frame("SWAP")
     del frame["data"][0]["details"][0][field]
     with pytest.raises((ValueError, TypeError)):
         liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
 
 
-def test_okx_margin_missing_currency_is_not_counted_as_liquidation() -> None:
-    frame = okx_frame("MARGIN")
-    with pytest.raises((ValueError, TypeError)):
-        liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
-
-
-@pytest.mark.parametrize(
-    "invalid", [None, 0, False, [], {}], ids=["null", "integer", "boolean", "array", "object"]
-)
-def test_observed_okx_margin_nonstring_currency_is_rejected(invalid: object) -> None:
-    frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
-    frame["data"][0]["details"][0]["ccy"] = invalid
-    with pytest.raises((ValueError, TypeError)):
-        liquidation.liquidation_frame(liquidation.Subscription("okx", "all"), frame)
+def test_okx_swap_bankruptcy_loss_is_a_published_decimal_when_present() -> None:
+    spec = liquidation.Subscription("okx", "all")
+    frame = okx_frame("SWAP")
+    frame["data"][0]["details"][0]["bkLoss"] = "0"
+    assert liquidation.liquidation_frame(spec, frame) == [STAMP + 1, STAMP]
+    frame["data"][0]["details"][0]["bkLoss"] = "NaN"
+    with pytest.raises(ValueError, match="outside its valid range"):
+        liquidation.liquidation_frame(spec, frame)
 
 
 @pytest.mark.parametrize(
@@ -316,20 +360,13 @@ async def acknowledge(ws: ServerConnection, venue: str) -> None:
         assert request == {
             "id": "liquidations",
             "op": "subscribe",
-            "args": [
-                {"channel": "liquidation-orders", "instType": product}
-                for product in ("SWAP", "FUTURES", "MARGIN", "OPTION")
-            ],
+            "args": [{"channel": "liquidation-orders", "instType": "SWAP"}],
         }
-        for product in ("SWAP", "FUTURES", "MARGIN", "OPTION"):
-            await ws.send(
-                json.dumps(
-                    {
-                        "event": "subscribe",
-                        "arg": {"channel": "liquidation-orders", "instType": product},
-                    }
-                )
+        await ws.send(
+            json.dumps(
+                {"event": "subscribe", "arg": {"channel": "liquidation-orders", "instType": "SWAP"}}
             )
+        )
 
 
 @pytest.mark.parametrize("venue", ["bybit", "okx"])
@@ -376,65 +413,6 @@ def test_real_socket_retains_malformed_bytes_then_durably_records_valid_liquidat
         assert valid["source_timestamps_ms"] == (
             [STAMP] if venue == "bybit" else [STAMP + 1, STAMP]
         )
-
-    asyncio.run(exercise())
-
-
-def test_observed_okx_margin_empty_currency_reaches_durable_gzip(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Exact text frame retained from the real production public feed, not the decoder.
-    assert hashlib.sha256(OBSERVED_OKX_MARGIN_RAW).hexdigest() == (
-        "cdb5d380f9c564bda776e74f07bde1a107bcb8756a8ae4b01a66ba51a6029455"
-    )
-    frame = json.loads(OBSERVED_OKX_MARGIN_RAW)
-    room(monkeypatch)
-    spec = liquidation.Subscription("okx", "all")
-
-    async def exercise() -> None:
-        classified = asyncio.Event()
-        buffer = liquidation.Buffer(shared.Journal(tmp_path))
-
-        async def emit(area: str, row: dict[str, Any]) -> None:
-            await buffer.emit(area, row)
-            if row["kind"] in ("liquidations", "invalid_frame"):
-                classified.set()
-
-        async def peer(ws: ServerConnection) -> None:
-            await acknowledge(ws, "okx")
-            await ws.send(OBSERVED_OKX_MARGIN_RAW.decode("utf-8"))
-            await ws.wait_closed()
-
-        async with (
-            websockets.serve(peer, "127.0.0.1", 0) as server,
-            connector(server)(spec) as socket,
-        ):
-            task = asyncio.create_task(
-                liquidation.session(
-                    spec,
-                    socket,
-                    emit,
-                    liquidation.Clock(lambda: 1795572041634, shared.monotonic_s),
-                )
-            )
-            try:
-                await asyncio.wait_for(classified.wait(), WAIT_S)
-                await buffer.flush()
-            finally:
-                await cancel(task)
-        stored = rows(tmp_path)
-        invalid = [row for row in stored if row["kind"] == "invalid_frame"]
-        assert not invalid, invalid
-        valid = [row for row in stored if row["kind"] == "liquidations"]
-        assert len(valid) == 1
-        assert valid[0]["data"] == frame
-        assert valid[0]["source_timestamps_ms"] == [1795572039158]
-        assert valid[0]["ts"] == 1795572041634
-        assert valid[0]["complete_market_coverage"] is False
-        detail = valid[0]["data"]["data"][0]["details"][0]
-        assert detail["ccy"] == ""
-        assert detail["sz"] == "1.071"
-        assert detail["bkPx"] == "0"
 
     asyncio.run(exercise())
 
@@ -590,25 +568,41 @@ def test_actual_disconnect_reconnect_records_gap_and_new_payload_without_erasing
     asyncio.run(exercise())
 
 
-def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledgements() -> None:
-    async def exercise() -> None:
-        observed: list[dict[str, Any]] = []
-        done = asyncio.Event()
-        first = okx_frame("SWAP")
-        later = okx_frame("FUTURES")
-        spec = liquidation.Subscription("okx", "all")
+def test_okx_session_subscribes_swaps_only_and_never_records_other_products(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # LIQ-PERPETUALS-ONLY-20261127: dated futures, margin and options are not recorded.
+    room(monkeypatch)
+    early = json.dumps(okx_frame("SWAP"))
+    unsolicited = json.dumps(
+        {"event": "subscribe", "arg": {"channel": "liquidation-orders", "instType": "FUTURES"}}
+    )
+    others = [
+        json.dumps(okx_frame("FUTURES")),
+        OBSERVED_OKX_MARGIN_RAW.decode("utf-8"),
+        json.dumps(okx_frame("OPTION")),
+    ]
+    usdc = okx_frame("SWAP")
+    usdc["data"][0].update(instId="BTC-USDC-SWAP", instFamily="BTC-USDC")
+    spec = liquidation.Subscription("okx", "all")
 
-        async def emit(_area: str, row: dict[str, Any]) -> None:
-            observed.append(row)
-            if row["kind"] == "liquidations" and row["data"] == later:
+    async def exercise() -> None:
+        buffer = liquidation.Buffer(shared.Journal(tmp_path))
+        done = asyncio.Event()
+
+        async def emit(area: str, row: dict[str, Any]) -> None:
+            await buffer.emit(area, row)
+            if row["kind"] == "liquidations" and row["data"] == usdc:
                 done.set()
 
         async def peer(ws: ServerConnection) -> None:
             request = json.loads(await ws.recv())
-            assert request["args"] == [
-                {"channel": "liquidation-orders", "instType": product}
-                for product in ("SWAP", "FUTURES", "MARGIN", "OPTION")
-            ]
+            assert request == {
+                "id": "liquidations",
+                "op": "subscribe",
+                "args": [{"channel": "liquidation-orders", "instType": "SWAP"}],
+            }
+            await ws.send(early)
             await ws.send(
                 json.dumps(
                     {
@@ -617,17 +611,10 @@ def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledg
                     }
                 )
             )
-            await ws.send(json.dumps(first))
-            for product in ("FUTURES", "MARGIN", "OPTION"):
-                await ws.send(
-                    json.dumps(
-                        {
-                            "event": "subscribe",
-                            "arg": {"channel": "liquidation-orders", "instType": product},
-                        }
-                    )
-                )
-            await ws.send(json.dumps(later))
+            await ws.send(unsolicited)
+            for frame in others:
+                await ws.send(frame)
+            await ws.send(json.dumps(usdc))
             await ws.wait_closed()
 
         async with (
@@ -637,19 +624,24 @@ def test_okx_acknowledged_swap_data_is_kept_before_other_subscription_acknowledg
             task = asyncio.create_task(liquidation.session(spec, socket, emit, clock()))
             try:
                 await asyncio.wait_for(done.wait(), WAIT_S)
+                await buffer.flush()
             finally:
                 await cancel(task)
-        accepted = [row["data"] for row in observed if row["kind"] == "liquidations"]
-        assert accepted == [first, later]
-        assert [row["ready"] for row in observed if row["kind"] == "subscribed"] == [
-            False,
-            False,
-            False,
-            True,
-        ]
-        assert not any(row["kind"] == "invalid_frame" for row in observed)
 
     asyncio.run(exercise())
+    stored = rows(tmp_path)
+    assert [row["data"] for row in stored if row["kind"] == "liquidations"] == [usdc]
+    assert [row["ready"] for row in stored if row["kind"] == "subscribed"] == [True]
+    invalid = [row for row in stored if row["kind"] == "invalid_frame"]
+    assert [row["data"]["raw_text"] for row in invalid] == [early, unsolicited, *others]
+    assert [row["error"] for row in invalid] == [
+        "liquidation data preceded its subscription acknowledgement",
+        "unexpected OKX subscription acknowledgement",
+        "liquidation data preceded its subscription acknowledgement",
+        "liquidation data preceded its subscription acknowledgement",
+        "liquidation data preceded its subscription acknowledgement",
+    ]
+    assert all(row["observed_gap"] is True for row in invalid)
 
 
 def test_okx_coin_margined_rows_are_dropped_before_writing_and_others_kept() -> None:
@@ -658,8 +650,6 @@ def test_okx_coin_margined_rows_are_dropped_before_writing_and_others_kept() -> 
         done = asyncio.Event()
         inverse = okx_frame("SWAP")
         inverse["data"][0].update(instId="BTC-USD-SWAP", instFamily="BTC-USD")
-        dated = okx_frame("FUTURES")
-        dated["data"][0].update(instId="BTC-USD-250328", instFamily="BTC-USD")
         mixed = okx_frame("SWAP")
         mixed["data"].append(json.loads(json.dumps(inverse["data"][0])))
         usdc = okx_frame("SWAP")
@@ -673,7 +663,7 @@ def test_okx_coin_margined_rows_are_dropped_before_writing_and_others_kept() -> 
 
         async def peer(ws: ServerConnection) -> None:
             await acknowledge(ws, "okx")
-            for frame in (inverse, dated, mixed, usdc):
+            for frame in (inverse, mixed, usdc):
                 await ws.send(json.dumps(frame))
             await ws.wait_closed()
 
@@ -1214,15 +1204,8 @@ def test_run_stop_closes_both_transports_and_keeps_actual_durable_payloads(
                     )
                     await ws.send(json.dumps(bybit_frame(symbol)))
                 else:
-                    for product in ("SWAP", "FUTURES", "MARGIN", "OPTION"):
-                        await ws.send(
-                            json.dumps(
-                                {
-                                    "event": "subscribe",
-                                    "arg": {"channel": "liquidation-orders", "instType": product},
-                                }
-                            )
-                        )
+                    for arg in request["args"]:
+                        await ws.send(json.dumps({"event": "subscribe", "arg": arg}))
                     await ws.send(json.dumps(okx_frame()))
                 await ws.wait_closed()
             finally:
@@ -1315,15 +1298,8 @@ raise SystemExit(module.main())
                 )
                 await ws.send(json.dumps(bybit_frame(symbol)))
             else:
-                for product in ("SWAP", "FUTURES", "MARGIN", "OPTION"):
-                    await ws.send(
-                        json.dumps(
-                            {
-                                "event": "subscribe",
-                                "arg": {"channel": "liquidation-orders", "instType": product},
-                            }
-                        )
-                    )
+                for arg in request["args"]:
+                    await ws.send(json.dumps({"event": "subscribe", "arg": arg}))
                 await ws.send(json.dumps(okx_frame()))
             await ws.wait_closed()
 

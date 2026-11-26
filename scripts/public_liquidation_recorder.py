@@ -1,8 +1,11 @@
 """Free public Bybit/OKX liquidations beside the existing Binance/Kraken tape.
 
-Bybit covers its published linear contract streams. Coin-margined (inverse)
-contracts are not recorded (COIN-M-REMOVED-20261127): no Bybit inverse stream, and
-coin-margined OKX swap/futures rows are dropped before writing. OKX explicitly
+Only USDT- and USDC-margined perpetual contracts are recorded
+(LIQ-PERPETUALS-ONLY-20261127): Bybit's linear perpetuals (its LinearFutures are not
+subscribed) and OKX's USDT- and USDC-margined swaps (its FUTURES, MARGIN and OPTION
+channels are not subscribed). Coin-margined (inverse) contracts are not recorded
+(COIN-M-REMOVED-20261127): no Bybit inverse stream, and coin-margined OKX swap rows
+are dropped before writing. OKX explicitly
 publishes only a subset of liquidations; neither reconnects nor this recorder can
 reconstruct events missed while disconnected. Raw payloads, receive timestamps,
 subscription observations and gaps remain available for honest downstream use.
@@ -39,7 +42,8 @@ BYBIT_HTTP = "https://api.bybit.com/v5/market/instruments-info"
 BYBIT_WS = "wss://stream.bybit.com/v5/public/"
 OKX_WS = "wss://ws.okx.com/ws/v5/public"
 BYBIT_CATEGORIES = ("linear",)
-OKX_PRODUCTS = ("SWAP", "FUTURES", "MARGIN", "OPTION")
+OKX_PRODUCTS = ("SWAP",)
+OKX_SETTLEMENTS = ("USDT", "USDC")
 MAX_ARGS_BYTES = 21_000
 MAX_SYMBOLS = 20_000
 MAX_PAGES = 100
@@ -274,7 +278,10 @@ def bybit_instrument(value: object) -> str | None:
         raise ValueError("invalid public Bybit contract symbol")
     if row.get("status") != "Trading":
         return None
-    if row.get("contractType") not in ("LinearPerpetual", "LinearFutures"):
+    contract = row.get("contractType")
+    if contract == "LinearFutures":
+        return None  # Dated futures are not recorded (LIQ-PERPETUALS-ONLY-20261127).
+    if contract != "LinearPerpetual":
         raise ValueError("Bybit contract type differs from requested category")
     return symbol
 
@@ -350,30 +357,19 @@ def bybit_frame(spec: Subscription, frame: Record) -> list[int]:
     return timestamps
 
 
-def okx_detail(detail: Record, product: str) -> int:
-    if product in ("SWAP", "FUTURES"):
-        number(detail.get("bkPx"), positive=True)
-        number(detail.get("sz"), positive=True)
-        if detail.get("side") not in ("buy", "sell") or detail.get("posSide") not in (
-            "long",
-            "short",
-            "net",
-        ):
-            raise ValueError("OKX contract liquidation side and position side required")
-    elif product == "MARGIN":
-        number(detail.get("sz"), positive=True)
-        if not isinstance(detail.get("ccy"), str):
-            raise ValueError("OKX margin liquidation currency required")
-    for name in ("bkPx", "sz", "bkLoss"):
-        if detail.get(name) not in (None, ""):
-            positive = (name == "sz" and product in ("SWAP", "FUTURES", "MARGIN")) or (
-                name == "bkPx" and product in ("SWAP", "FUTURES")
-            )
-            number(detail[name], positive=positive)
-    if detail.get("side") not in (None, "", "buy", "sell"):
-        raise ValueError("invalid OKX liquidation order side")
-    if detail.get("posSide") not in (None, "", "long", "short", "net"):
-        raise ValueError("invalid OKX liquidation position side")
+def okx_detail(detail: Record) -> int:
+    """One liquidation of an OKX SWAP row: bankruptcy price, size, side and position side are
+    required; a published bankruptcy loss must be a decimal."""
+    number(detail.get("bkPx"), positive=True)
+    number(detail.get("sz"), positive=True)
+    if detail.get("side") not in ("buy", "sell") or detail.get("posSide") not in (
+        "long",
+        "short",
+        "net",
+    ):
+        raise ValueError("OKX contract liquidation side and position side required")
+    if detail.get("bkLoss") not in (None, ""):
+        number(detail["bkLoss"])
     return stamp(detail.get("ts"))
 
 
@@ -393,26 +389,26 @@ def liquidation_frame(spec: Subscription, frame: Record) -> list[int]:
             or not row["instId"]
         ):
             raise ValueError("OKX liquidation instrument type or identity differs")
-        timestamps.extend(
-            okx_detail(mapping(item), row["instType"]) for item in sequence(row.get("details"))
-        )
+        timestamps.extend(okx_detail(mapping(item)) for item in sequence(row.get("details")))
     return timestamps
 
 
-def okx_coin_margined(row: Record) -> bool:
-    """An OKX inverse swap or future: it quotes USD and settles in the coin.
+def okx_stablecoin_perpetual(row: Record) -> bool:
+    """A USDT- or USDC-margined OKX perpetual swap, the only OKX rows recorded
+    (LIQ-PERPETUALS-ONLY-20261127).
 
-    BTC-USD-SWAP and BTC-USD-250328 are coin-margined; BTC-USDT-SWAP and
-    BTC-USDC-250328 are not. Margin and option rows are not classified here.
+    BTC-USDT-SWAP and BTC-USDC-SWAP are; the coin-margined BTC-USD-SWAP is not
+    (COIN-M-REMOVED-20261127), and no FUTURES, MARGIN or OPTION row is.
     """
     quote = row["instId"].split("-")[1:2]
-    return row["instType"] in ("SWAP", "FUTURES") and quote == ["USD"]
+    return row["instType"] == "SWAP" and len(quote) == 1 and quote[0] in OKX_SETTLEMENTS
 
 
 def okx_recorded(frame: Record) -> Record | None:
-    """A validated frame without coin-margined rows; None when nothing else remains."""
+    """A validated frame with only its USDT- and USDC-margined swap rows; None when no such
+    row remains."""
     rows = sequence(frame.get("data"))
-    kept = [row for row in rows if not okx_coin_margined(mapping(row))]
+    kept = [row for row in rows if okx_stablecoin_perpetual(mapping(row))]
     if rows and not kept:
         return None
     return frame if len(kept) == len(rows) else {**frame, "data": kept}
@@ -526,7 +522,7 @@ async def session(spec: Subscription, socket: Socket, emit: Emit, clock: Clock) 
                 if spec.venue == "okx":
                     recorded = okx_recorded(frame)
                     if recorded is None:
-                        continue  # Coin-margined rows only: not recorded (COIN-M-REMOVED).
+                        continue  # No USDT- or USDC-margined swap row: nothing recorded.
                     if recorded is not frame:
                         frame, timestamps = recorded, liquidation_frame(spec, recorded)
                 await emit(

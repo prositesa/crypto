@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_gate.py", line 12746, in _dispatch
+    return router_main(label, job)
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_gate.py", line 12541, in router_main
+    return router_role_main(label, job, link)
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_gate.py", line 12414, in router_role_main
+    _trade_portal_control_module().findings(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        result or {},
+        ^^^^^^^^^^^^^
+    ...<10 lines>...
+        },
+        ^^
+    )
+    ^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_trade_portal_control.py", line 1572, in findings
+    if not valid_data_window(report.get("data_window")) or not _default_module().valid_report(
+                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        report.get("default_ca_control")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_default_ca_control.py", line 380, in valid_report
+    and _valid_cancel(report["inflight_cancel"])
+        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-CORE-PORTAL-942C-TEST-20261126\scripts\linux_default_ca_control.py", line 282, in _valid_cancel
+    or not os.WIFSIGNALED(status)
+           ^^^^^^^^^^^^^^
+AttributeError: module 'os' has no attribute 'WIFSIGNALED'

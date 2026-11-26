@@ -1,0 +1,192 @@
+{
+  "review": "SAME integrated independent P5 source review; coherent B32 receiver/H2 and Root test delta",
+  "created_at_utc": "2026-11-26T01:53:03.703519+00:00",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "source_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+  "source_base": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+  "cohort_adoption_head": "df9399acfc436d89f18b8b03284e4cdf4ab9a32a",
+  "reviewer": "/root/p5_financial_review",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-B32-H2-3a67d2.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-coherent-B32-H2-3a67d2.json",
+  "inherited_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-pair-9290a3.json",
+    "sha256": "7559d02692b4efb2372b0b6b74020d0a530e84a44e73e71b4f1e3c9d0e7fada6"
+  },
+  "reviewed_paths": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "c81723e3d002ffa03477fbfc605cd9cff099acee1a89d1e52828cfff21976a1b"
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "sha256": "97904b64e7d5e9bb7fe94237f8cebf306338ae755101a1659a2699492e39b11a"
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_campaign.py",
+      "sha256": "10c083248fa6e643f723da72b092ebe8a8c43cc1cd385ae1252a7558d13a58b4"
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_child.py",
+      "sha256": "287146dda0d1f1fb08e79d876fd41927c247561a86c0d18ddf789c23e8e8dbfc"
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_venue.py",
+      "sha256": "0df47e97b39fd6d356909a5050efbb720b01c92a6dc42e9014310ee9c6a37f5b"
+    },
+    {
+      "path": "tests/unit/paper/test_delta_storage.py",
+      "sha256": "fec321df876d8579e756bda8c1c7b751d3248209ee834725dafb2387dc72ad51"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "646a0dae626b8bb243dbc2404fed00580b131ead49974412a01c547698ed6cc1"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "014971b93748c9970b3d59ad78014bdd63ea66a41789b6423652c27957f3cb6c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "a26ab612e74bbaeaf2fe1a9886bd76c023a1bde4ceac06d62d239f9740ba4cf2"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "82c90fa8eb7f08244d47962ff5a5c1a30c9d3da439cd5e4faef19a269b91b24b"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "2efbbd734fd8ae3c2457e0ceff1795a3b4443cb4134415858c9839af3e07e588"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "2eaacc3ab7541b42332b6753385e11ca2e2f6b7b26d144e682952b34d05608da"
+    },
+    {
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "sha256": "b7ccafbec641b1f6f13a98ec6b27de7bb47bd7f5cf971b90320de5da9ca0118b"
+    },
+    {
+      "path": "tests/unit/store/test_paper_commit_admission_placement.py",
+      "sha256": "02d2d69dd17ba7700812afbcc8c4154d6ef75c98c6acceee9960349a0187255e"
+    }
+  ],
+  "exact_scope": {
+    "product_sources": 1,
+    "test_paths": 13,
+    "other_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-5/report.md",
+      "docs/spec/mistakes-ledger.md"
+    ],
+    "P6_owned_paths": "not changed or reviewed",
+    "source_review_not_phase_acceptance": true
+  },
+  "input_packets": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-h2-shared-db-200-20261126\\original-simulation-core-200\\manifest.json",
+      "sha256": "6e6254182753e98a771503019a7fe07b9eb693f2b6b6a231a5ab5ec4e2659b42"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B32-receiver-return-20261126\\manifest.json",
+      "sha256": "6311fc39fbeafc4a2e10cf31f400074a506a4351c8d0e947512644231b23828c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-B32-receiver-return-20261126\\candidate.patch",
+      "sha256": "e294141132aa796a5dd1284b0dc344cbf49ea1c44f402738b036bfd991e820b5"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "F1_REQUIRED200_DESELECTED",
+      "status": "CLOSED_SOURCE_FIXED",
+      "original_head": "df9399acfc436d89f18b8b03284e4cdf4ab9a32a",
+      "defect": "The required real-child H2 entry carried @pytest.mark.soak, excluded by the unchanged default not probes and not soak selector.",
+      "fix_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "verified_delta": "Only the pytest import and soak decorator were removed. Full remaining module AST, test body, 200-cycle count, six-point schedule and all assertions are identical.",
+      "default_collection_contract": "tests/conftest.py marks only named top-level directories from MARKED_DIRECTORIES; hardening is absent, so this entry receives no automatic soak marker.",
+      "proof_path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-continuity-20261124/B32-H2-coherent-adoption-20261126/default-collection-source-union.json",
+      "runtime_collection_or_200_result": "UNRUN by reviewer; final official workflow remains required"
+    }
+  ],
+  "assessments": {
+    "receiver_source": {
+      "change": "primary_effect_debts owns the existing PAPER admission inside the original once-calculated bounded timeout and captures Root/machine after acquisition.",
+      "preserved": [
+        "actual caller Task and economic actor custody",
+        "one original synchronous Writer read",
+        "all four original return guards: same Task, financial Root continuity, same machine, original deadline",
+        "original financial-only Root comparison",
+        "Source/economic actor recheck after acquisition and after await"
+      ],
+      "caller_context": "Read the actual pending_primary_effects delegation and call sites. The sole redundant outer admission in the default full-path fixture is removed; no other nested self-lock was found in these callers.",
+      "limits": "The earlier compound RC20 failure did not identify its exact failed operand; this review does not claim that a particular guard or contention was measured."
+    },
+    "H2_simulation_campaign": {
+      "actual_subjects": "Original SIMULATION ExecEngine, real DbJournal FULL/WAL transactions, real owned Popen children and PID/pidfd SIGKILL, one surviving parent SimExchange and fsynced request log.",
+      "schedule": "Original CYCLES=200, SEED=20261105, SERIAL_BASE=7000 and six points None/CP1/CP2A/CP2B/CP3/CPC retained, with deterministic minute-scale modeled outage/boot schedule.",
+      "durability_and_replay": [
+        "Same database device/inode and surviving request-log inode through the campaign",
+        "Actual integrity_check and audit verification in child snapshots",
+        "SENT stays UNKNOWN and is never resent during either recovery resume",
+        "Only CREATED can become NOT_SENT; actual non-UNKNOWN outcome settlement follows the original publisher path",
+        "Second resume is idempotent and duplicate original intents produce no new wire requests",
+        "Previously recorded dispatch hashes/client identifiers/boot metadata and full prior-row inventory remain checked",
+        "CP2B waits for actual parent venue submission and fsynced request log before killing the owned child",
+        "Bounded child sessions, timer, actual kill/reap, pipe/thread and server cleanup"
+      ],
+      "boundary": "The bridge is fixed loopback SIMULATION-only and delegates original venue work once; it grants no native execution authority.",
+      "explicit_nonclaims": [
+        "No native Risk/OMS financial 200-cycle proof",
+        "No physical power-loss, lying-flush or SafeBox proof",
+        "No runtime pass inferred from source or author static checks"
+      ]
+    },
+    "receiver_test_contracts": [
+      "Bulk all-symbol 24h statistics fixture uses the actual declared parser schema; the original single-symbol response is preserved.",
+      "A physical completion referring to a publication without primary-effect debt is ORPHANED by the actual repository lookup before shared verification; other hostile completion refusal controls remain.",
+      "Genuine volatile-publication retry uses the existing production observation hook and functional journal wait; it does not repair or retry under admission.",
+      "Post-FULL wrapper refusal checks PAPER_RUNTIME_LIFETIME_CHANGED while preserving identity of the original runtime/economic body error and the original physical retirement, raw-debt, cursor and financial oracles.",
+      "Default terminal read still uses the same first deadline, actual EXPIRED result and empty whole-debt assertion; only its redundant outer admission was removed."
+    ],
+    "Root_test_delta": [
+      "Delta-storage expected job/call census includes the actual existing offloop transition normalization before commit/install; physical integrity and durable row assertions remain.",
+      "Native-input factory oracle distinguishes not-started PAPER tasks from a running service while retaining actual local Store/reconciliation facts, AI-unknown and LIVE lock behavior.",
+      "Commit-admission mutation anchor loses only an obsolete noqa comment; actual restrictive-root mutation remains.",
+      "Five manual cost/profile diagnostic functions receive diag_ names only; bodies/decorators/signatures remain held and these are not acceptance evidence."
+    ]
+  },
+  "review_method": {
+    "performed": "Read exact immutable tracked source, complete delivered H2/receiver deltas and actual constructors/callers/Store, ExecEngine, Child and replay contracts; checked hashes and only the bounded final marker AST inverse. Reused unchanged prior financial source review.",
+    "not_performed": [
+      "No product imports or tests on Windows",
+      "No runtime/native/router execution",
+      "No profiler or additional workflow",
+      "No tracked source, docs or HANDOFF edits",
+      "No new reviewer, mapping task or own-code/DATA donor fence"
+    ]
+  },
+  "evidence_separation": {
+    "Root_reported_prior_static": {
+      "head": "df9399acfc436d89f18b8b03284e4cdf4ab9a32a",
+      "result": "GREEN",
+      "B": 19,
+      "A": 2,
+      "archive_prefix": "5a69c8c7"
+    },
+    "final_head_static": "Root owns fresh official PG3a67; no outcome inferred here",
+    "original_seven_changed_runtime_cases": "UNRUN in this review; still require exact-source runtime evidence",
+    "H2_required_200": "UNRUN in this review; must run in the unfiltered qualifying route",
+    "native_first_fill_5s": "Previous RED remains unresolved; no speedup or native cure claimed"
+  },
+  "remaining_obligations": [
+    "Actual changed-case Linux runtime and original required H2 200-child qualifying run",
+    "Whole selected B and required file-I/O A plus applicable affected-importer obligations",
+    "Native Phase5 test3 acceptance with actual router load and unchanged production deadlines",
+    "Financial/native Risk/OMS and filled/recovery obligations not supplied by SIMULATION H2",
+    "Applicable mutations, all phase exits/project obligations, final integrated train, merge, release/deploy and memory closure remain Root-owned OPEN"
+  ],
+  "disposition": "No open concrete source safety defect in the reviewed actual union. F1 collection exclusion is fixed at this exact head. This is source review only and does not close any phase or runtime gate."
+}

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-NATIVE-BOUNDARY-100ABD-NB",
+ "label": "DIAG-P5-NATIVE-BOUNDARY-100ABD-NB",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--target",
+  "test3",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-NATIVE-BOUNDARY-100ABD-NB",
+  "--",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T02:06:00Z",
+  "head": "100abd64280af9e571a58242eb64aba1e44f526c",
+  "tree": "af6160f626656653c50783b86bb601c73ef80138",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "30df85e2c0e93b4f74516eee7c646e38d6d4a89f12952fe57d6ac4093bf71cbf"
+ },
+ "after": {
+  "utc": "2026-11-26T02:08:36Z",
+  "head": "100abd64280af9e571a58242eb64aba1e44f526c",
+  "tree": "af6160f626656653c50783b86bb601c73ef80138",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "30df85e2c0e93b4f74516eee7c646e38d6d4a89f12952fe57d6ac4093bf71cbf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-NATIVE-BOUNDARY-100ABD-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-NATIVE-BOUNDARY-100ABD-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 727388
+}

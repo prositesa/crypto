@@ -4,9 +4,9 @@
   "ownership_main_commit": "fc90d87d8ebabc9ed5cb3910adf2c0a2853c83ac",
   "coordination_checkout_exclusive_owner": "/root/p6_closure_executor_current",
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
-  "coordination_published_main": "e825c3d694f7c2f1212fd62c9c05eea7cc81dbfa",
+  "coordination_published_main": "92cffcc425f6b601b5ce5c3e19e185857a2c4217",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "SAFE_STATIC_GUARD_R1_HOST_CANDIDATE_ONLY_BBF8_TARGET_HELD",
+  "state": "NATIVE942C_SUBJECT_SUCCESS_HOST_VALIDATOR_FAILURE_ARCHIVED",
   "target": "test",
   "target_host": "root@172.31.0.3",
   "incident_source": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
@@ -53,7 +53,7 @@
     "1914739e38080f7b5adb452293f7a36cb5bd2c122c07cff8e1b6a0d280ac20f1",
     "a4ac74795f88966d41af3bbd2512a55f009476d965d30e22a17987cead019bce"
   ],
-  "target_still_held": true,
+  "target_still_held": false,
   "new_target_read_effect_or_native_operations": 1,
   "actual_root_one_attempt": {
     "decision_sha256": "edd61b650dd78a81605e2f4f3949c2ab90ae0b8f887fe6db968f03f64c2c132a",
@@ -1370,12 +1370,33 @@
     "start_ticks": 38003325,
     "at_read": "ABSENT"
   },
-  "current_case_public_facts_sha256": "841408c529f1fd8948aa7ddc1cc35ad876028d73880f4fe0ab4aabb89290c4ea",
+  "current_case_public_facts_sha256": "fe9646483aebc755a2e86cdae1025a4d8cf40a5fd001bc4123e066c59e15b390",
   "current_cleanup": {
-    "state": "REFUSED_PRECHECK_NO_RESOURCE_EFFECTS",
-    "reason": "CURRENT_OBSERVED_PRESENT_SET: old adapter expects1, actual15PRESENT",
-    "archive_sha256": "525e9d3b008e3ae0d96b4cc911164cbd956d31bba275808cee2930d3c5d6bc4a",
-    "repair": "bounded current15 adapter against original producer contracts"
+    "R1_session": 34094,
+    "R1_exit": 1,
+    "R1_phase": "PREFIX:CURRENT_CLOSED15/resource30",
+    "R1_archive": "6a6fa0401decd155eaf6779bb20dd4f365b6273dfaf0a3aa4d83697542a13ad3",
+    "R2_session": 80624,
+    "R2_decision": "c2f829e92ff1fe456690a428c113aacff589886331a7ff04a30e72fae5b89d79",
+    "R2_state": "TERMINAL1_RESOURCE_DEADLINE",
+    "operator": "Root only",
+    "R2_terminal": {
+      "session": 80624,
+      "exit": 1,
+      "phase": "LEAF_UNLINK_OR_BARRIER/originalresource30",
+      "archive_sha256": "ff6b95a492f05106380045f91fbe6b531a8b456212f4481dde31377c79dbd9a",
+      "CRC_members": 11,
+      "source_tool_held": true,
+      "PUBLIC_preflight_entries": 2084,
+      "namespace_preflight_entries": 4192,
+      "confirmed_prefixes": [],
+      "in_flight": "UNCONFIRMED",
+      "prior_absent_parent_debt_settled": false,
+      "DATArestore_or_namespace_effects_claimed": false,
+      "post_remaining_count": "UNOBSERVED_NO_SUBTRACTION",
+      "stopped_no_retry_or_new_target_query": true,
+      "operator": "Root only"
+    }
   },
   "current_native_result": {
     "archive_sha256": "f76db05c79dca75965e352f2e94755be5cbf50d61494bc05db19e7171b209813",
@@ -1389,7 +1410,7 @@
     "historical_TCP_state": "UNOBSERVED",
     "secondary": "TRADE_PORTAL_RETIREMENT_UNCONFIRMED"
   },
-  "next_step": "Root reviews actual safe-static candidate and final local guard-r1 association; no target/native/cleanup/transport authority from this static task",
+  "next_step": "SAFE LOCAL R3 context-only host binding; Root owns any separate operational decision. No executor target/native/sync/tests/retry.",
   "full_phase_accepted": false,
   "deployed": false,
   "current_restart_candidate": {
@@ -1428,5 +1449,89 @@
   "continuity_preupdate_snapshot": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\CURRENT-before-continuity-update.json",
     "sha256": "8c4c6a282293271321f112af421aea823e7d0581ff037d6dda5bc17015a51861"
+  },
+  "current_case_observed_state": {
+    "source": "fixed readfe964 AFTER R2, noeffects/source+toolheld",
+    "absent": 13,
+    "present": [
+      "/run/trader-trade-portal-control",
+      "/run/trader-trade-portal-control/default-ca"
+    ],
+    "DATA": "same22549396 root0755/legacy4",
+    "namespace": "RETAINED_AT_READ",
+    "owner": "7343 ABSENT; unobserved[]",
+    "prefix_removal_count": "UNOBSERVED_NOT_SUBTRACTED"
+  },
+  "current_HYG_status": {
+    "coherent_carrier": "942c",
+    "isolated_WIP4": "bc01b4f9fc2eb0e4674d9c83c2a811e053d877f7",
+    "fifth": "held for complete existing P5 lifecycle.read_queries producer/debt guards; no PFS lease assumed"
+  },
+  "continuity_before_this_update": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\continuity-before-r2-terminal\\CURRENT.json",
+    "sha256": "919f76e846df890bb6f9815c338dea555ed234165efd457adf0ba7d7822c1961"
+  },
+  "continuity_before_fresh_fe964": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\CURRENT-before-fresh-fe964-R3.json",
+    "sha256": "79034d0a3c0a381d6859d036d8ec86e313c3c2546744aa0d593c5b849789155d"
+  },
+  "current_BBF8_release": {
+    "status": "BBF8_R4_SUCCESS_OFFICIAL_FROZEN_CLEANUP_COMPLETE",
+    "inspection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-restored-namespace-static-r4\\ROOT-ACTUAL-SUCCESS-INSPECTION.json",
+    "inspection_sha256": "59f9f6f3808c6a3053536aba0292ae3797b3cdb4dcdbb807d0af8de621fb20f3",
+    "archive_sha256": "3e86c1b15720c216a4880e912ea7aee8199269252469467b2c1bd77b9ea8fde8",
+    "CRC_members": 11,
+    "all15_absent": true,
+    "DATA": "same22549396 1000:1000:0750 legacy4hash74f9 xattrs[]",
+    "namespace_removed": true,
+    "fresh_namespace_entries_including_marker": 2457,
+    "confirmed_namespace_mutations": 2456,
+    "directory_syncs": 395,
+    "pending_durability": false,
+    "in_flight": null,
+    "runner_lock_unchanged": true,
+    "official_cleanup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-restored-namespace-static-r4\\OFFICIAL-OWNED-CLEANUP.json",
+    "official_cleanup_sha256": "c014edd157e71d90718b8ff444d33ee5faf39b88c1e62a2baa832042eb6e2ef1",
+    "owned_frozen_removed": true,
+    "native_or_phase_acceptance": false
+  },
+  "current_critical_next": {
+    "target_test": "NATIVE942C_NAMESPACE_GONE_NO_NEW_TARGET_JOB",
+    "operator": "/root/p6_closure_executor_current; no target job running",
+    "source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "qualification": "QUAL-P6-RESTART-942C-A-20261126: fullPG0, A[] NOT_REQUIRED/legfalse; archiveb82fb; not runtimePASS",
+    "next": "Portable Linux waitstatus metadata decoder fix +Linux control +HOST_REPLAY_OF_EXISTING_NATIVE_RESULT; preserve oldwrapper1 and do not rerun successful native; then P5 completed producer/HYG4/current wholeQA/finaltrain",
+    "HYG4_WIP": "bc01b4f9 separate/unadopted",
+    "PFS_producer": "existing full read_queries producer bundle requested; P5 ownership retained",
+    "whole_phase": "OPEN"
+  },
+  "current_native_942C": {
+    "label": "DIAG-P6-CORE-PORTAL-942C-TEST-20261126",
+    "exec_session": 49254,
+    "source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "build_source": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+    "state": "TERMINAL_HOST_VALIDATOR_FAILURE",
+    "stage": "original wrapper started; subject start not yet observed",
+    "RootONE_sha256": "a2b93348b2aeac2ad62aa8e425ed91e987c10cce8e974c096ce81df392bb7c88",
+    "operator": "/root/p6_closure_executor_current sole test owner",
+    "native_acceptance": "PENDING_ACTUAL_OUTCOME",
+    "native_root_exit": 0,
+    "original_wrapper_exit": 1,
+    "receipt_exit": 1,
+    "receipt_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "archive_sha256": "65f9d46d3bfc6a7f614022a7b45fa54a89e96ee1feaa2e28e2e141f5f45672f3",
+    "archive_members": 16,
+    "namespace_removed": true,
+    "host_failure": "Windows lacks POSIX os waitstatus macros and Linux signal constants",
+    "inspection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-ACTUAL-NATIVE-AND-HOST-FAILURE.json",
+    "inspection_sha256": "d30c25ed6190d6b479dd6fa7954efb84e7b6058b0e501ccdc8d0e32bd807081f"
+  },
+  "actual_remaining_obligations": "P6-01 whole P5/default/PAPER start→durable result→restart/recovery; current wholeQA/mutations/native-image/default/release applicable exits17; one final integrated review/train/main reconciliation/merge/officialdeploy/startup/memory. No provider sign-in/capture/account probe P6 gate, calendar soak, p99 or fresh name approval.",
+  "native942C_policy_observed": {
+    "operation_timeout_ns": 5000000000,
+    "retirement_timeout_ns": 1000000000,
+    "scope": "actual native mechanism only; installed image/PAPER/phase false flags preserved",
+    "raw_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\NATIVE942C-VALIDATED-PUBLIC-REPORT.raw.json",
+    "raw_report_sha256": "03d4bd7a4483cfc5c2e5f24f31aeeedbb607ebaffb587d9127b4959016da2d10"
   }
 }

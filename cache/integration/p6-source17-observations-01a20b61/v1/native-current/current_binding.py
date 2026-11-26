@@ -16,11 +16,12 @@ if TYPE_CHECKING:
 C = Path("C:/Users/NSDAA/CRYPTO")
 A = Path(__file__).resolve().parent
 V11 = C / ".cache/integration/p6-default-native-control-01a20b61/v11-current-tls-preparation"
-HEAD = "02c0f397e9075ca959c5da71d3ee2c9a992db608"
+HEAD = "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f"
+RESTART_BASE = "02c0f397e9075ca959c5da71d3ee2c9a992db608"
 SNAPSHOT_HEAD = "1d414df5f003698a85dfcda1c3bab313111f431a"
 B626 = "b626eb91cb6e657fea0d9871f1293f17b4a2c55c"
 J7244 = "7244bf96c0a0ce6118f1a9a4d0ef28aaa0278f16"
-TREE = "77da5abcfdb61c45e52e76018dcf785663cbec8e"
+TREE = "2db09aa4dadb45c22755cad58df486c464f74c0d"
 PRIOR = "f99d808823af9dee0fb42087750a4c61468a75c6"
 D8 = "d8cb624bfdff848db595d3443a4a5ab5972a046c"
 J4177 = "4177bbdd76ff12f96cd73d9d571ddc1b2375c95e"
@@ -93,16 +94,26 @@ def _verify_joined_paths(
     adoption = _pinned(binding["unicode_adoption"])
     _require(
         unicode["base"] == adoption["base"] == SNAPSHOT_HEAD
-        and adoption["head"] == HEAD
+        and adoption["head"] == RESTART_BASE
         and adoption["source_after_sha256"] == unicode["current_sha256"]
         and adoption["outside3_non_docs_mode_objects_held"] is True
         and unicode["all_objects_modes_outside_source3_and_owned_docs_held"] is True,
         "Actual original-domain Unicode source3 context changed",
     )
+    restart = _pinned(binding["restart_guard"])
+    _pinned(binding["restart_review"])
+    _require(
+        restart["base"] == RESTART_BASE
+        and restart["fixture_whole_AST_inverse_helper_factor_plus_SO_REUSEADDR_only"] is True
+        and restart["control_whole_bytes_inverse_FIXTURE_SHA_only"] is True
+        and restart["all_outside_source3_and_owned_docs_objects_modes_held"] is True,
+        "Actual bounded listener restart source3 changed",
+    )
     current_rows = {
         **historical_rows,
         **snapshot["source_after_sha256"],
         **unicode["current_sha256"],
+        **restart["source_after_sha256"],
     }
     _require(
         finite["base"] == diagnostic["base"] == J7244
@@ -309,9 +320,17 @@ def verify_ready(source: Path, before: Mapping[str, Any]) -> None:
     success = _pinned(binding["ddb_success"])
     cleanup = _pinned(binding["ddb_official_cleanup"])
     _require(
-        success["current_physical_custody_released"] is True
-        and success["result"]["namespace_removed"] is True
-        and success["result"]["namespace_progress"]["pending_durability"] is False
+        success["actual_result"]["head"] == RESTART_BASE
+        and success["actual_result"]["exit"] == 0
+        and success["actual_result"]["source_held"] is True
+        and success["actual_result"]["tool_source_held"] is True
+        and success["namespace_removed"] is True
+        and success["all15_absent"] is True
+        and success["DATA_original_attributes_and_legacy4_verified"] is True
+        and success["pending_durability"] is False
+        and success["runner_lock_record_unchanged"] is True
+        and success["cleanup_only"] is True
+        and cleanup["incident_head"] == RESTART_BASE
         and cleanup["original_q_cleanup"] is True
         and cleanup["actual_success_sha256"] == binding["ddb_success"]["sha256"]
         and cleanup["owned_frozen_removed"] is True
@@ -332,7 +351,7 @@ def _verify_current_qualification(
     text = stdout.decode("utf-8")
     _require(
         result["head"] == HEAD
-        and result["base"] == SNAPSHOT_HEAD
+        and result["base"] == RESTART_BASE
         and result["before"]["tree"] == before["tree"]
         and result["leg"] == "A"
         and result["target"] == "x86"

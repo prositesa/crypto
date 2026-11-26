@@ -1,0 +1,16 @@
+{
+  "scope": "OWN_COMMIT_CHEAP_RUFF_NOT_QUALIFYING",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126\\tests\\unit\\service\\test_native_paper_fill_protection.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+  "exit": 1,
+  "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\service\\test_native_paper_fill_protection.py:632:5\n    |\n631 | @pytest.fixture\n632 | def protection_cause(\n    |     ^^^^^^^^^^^^^^^^\n633 |     monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]\n634 | ) -> Iterator[list[dict[str, Any]]]:\n    |\n\nFound 1 error.\n",
+  "stderr": ""
+}

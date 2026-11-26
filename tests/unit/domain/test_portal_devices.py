@@ -28,7 +28,6 @@ from trader_domain.portal_devices import (
     DEFAULT_DEVICE_POLICY,
     DEVICE_COOKIE_NAME,
     DEVICE_TOKEN_CHARS,
-    LOCKOUT_SCOPE,
     MAX_COOKIE_HEADER_CHARS,
     MAX_MS,
     PAIR_CODE_CHARS,
@@ -38,7 +37,6 @@ from trader_domain.portal_devices import (
     DevicePolicy,
     DeviceRecord,
     DeviceStatus,
-    LockoutScope,
     PairingAttempt,
     PairingState,
     PairOutcome,
@@ -560,8 +558,6 @@ def test_the_lockout_end_saturates_at_the_largest_instant() -> None:
 
 def test_the_lockout_scope_is_global_and_takes_no_client_identity() -> None:
     """The recorded choice: one count and one lockout for the whole pairing endpoint."""
-    assert LOCKOUT_SCOPE is LockoutScope.GLOBAL
-    assert list(LockoutScope) == [LockoutScope.GLOBAL]
     assert list(inspect.signature(attempt).parameters) == ["state", "presented", "now_ms", "policy"]
     assert list(inspect.signature(issue_pairing).parameters) == ["digest", "now_ms", "previous"]
 
@@ -1019,8 +1015,6 @@ def test_no_repr_str_or_error_text_holds_a_raw_code_or_token() -> None:
 
 def test_portal_devices_pins_its_subject_constants() -> None:
     assert DeviceStatus.ACTIVE.value == "ACTIVE"
-    assert LockoutScope.GLOBAL.value == "GLOBAL"
-    assert LOCKOUT_SCOPE == "GLOBAL"
     assert MAX_COOKIE_HEADER_CHARS == 8192
     assert MAX_MS == 9223372036854775807
     assert PairOutcome.ACCEPTED.value == "ACCEPTED"

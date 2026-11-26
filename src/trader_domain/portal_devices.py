@@ -31,7 +31,7 @@ code was issued, whether it was consumed, the failures counted and the end of th
 
 The digests are compared with ``hmac.compare_digest``. Every answer but ACCEPTED raises a
 SECURITY_EVENT (``PairingAttempt.security_event``). CHOICE (the plan is silent on the lockout
-scope): GLOBAL to the pairing endpoint (``LOCKOUT_SCOPE``). ``attempt`` takes no client identity,
+scope): GLOBAL to the pairing endpoint. ``attempt`` takes no client identity,
 so the failures of every client count toward one lockout that refuses every client, and
 ``issue_pairing`` carries the endpoint's failures and lockout over to a newly issued code, so a new
 code never lifts a lockout. A per-client count would let a guesser with several source addresses
@@ -184,15 +184,6 @@ def parse_pair_code(text: object) -> str:
 def code_digest(code: str) -> str:
     """The SHA-256 hex of the upper case pair code: the only form stored."""
     return _sha256_hex(parse_pair_code(code))
-
-
-class LockoutScope(StrEnum):
-    """Who a lockout refuses. One member on purpose: the whole pairing endpoint."""
-
-    GLOBAL = "GLOBAL"
-
-
-LOCKOUT_SCOPE: Final = LockoutScope.GLOBAL
 
 
 class PairOutcome(StrEnum):

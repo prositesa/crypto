@@ -1,0 +1,66 @@
+{
+  "config": {
+    "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\pool-read-fd60bbcbf7",
+    "context_reference": "b103adb875d6a27531745e117a31eab83f9f2216",
+    "label": "DIAG-P5-POOL-READ-FC8B78-NB",
+    "target": "test3",
+    "test_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\pool-ledger-read-note-r1\\adopted-source-association.json",
+    "review_sha256": "f6ded5886d2dc08ddaabfa637330ad6fe35ae09665316c5fff50c0242114e5ec",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-POOL-READ-FC8B78\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader_domain/paper_financial.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "expected_other_tracked_changes": [],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_scope_note": "SameC0f825 candidate associated exactASTtofd60 source; fc8 docs-only pinfix leaves all productbytes exactfd60. ActualfullPGdfdb GREEN45B/A0; originalderive andprotection positive2PASS/28.7s1ef2 archived; DIAGnotqualification. Realconstructors/money/externalchecks5s6s held, fixedfailureonlynotes retainoneoriginalclockread.",
+    "resource_delta": "Originalunprofiledb103 samecase failed74304 beforecheckpointFULL/eventquery; actualload33allSSH0. NewonlyPoolLedgerexact-instance reuse avoidsdiscardedowncopy; isolatedcost/gainUNKNOWN. Physicalreadfailure nowcapturesactualoriginalCLOCK_CHANGED ornow/deadline/late inoneexistingexceptionnote; no addedClock/profiler/read/timer/window. Router-specific reason is unresolved originalnative5s protectionfailure, notpassed-clock replay."
+  },
+  "config_sha256": "b4c0052098bb922a52706dd021024afb95134e36804f98f6cba919684b87d44f",
+  "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+  "label": "DIAG-P5-POOL-READ-FC8B78-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T16:40:02Z",
+    "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+    "tree": "f0bc426afd5556b222e1dd3b41acc00f2f5168a9",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2735,
+    "tracked_index_sha256": "72a06031c0d4ec7bed35310f9a0db8c3ab98785bba5831f7d1454685f8a58ad5"
+  },
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\pool-read-fd60bbcbf7",
+  "source_state": {
+    "utc": "2026-11-26T16:39:57Z",
+    "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+    "tree": "f0bc426afd5556b222e1dd3b41acc00f2f5168a9",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2735,
+    "tracked_index_sha256": "72a06031c0d4ec7bed35310f9a0db8c3ab98785bba5831f7d1454685f8a58ad5"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-POOL-READ-FC8B78-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

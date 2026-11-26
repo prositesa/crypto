@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P5-POOL-READ-FC8B78-XB",
+ "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-26T16:34:10.320396+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 301032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.7,
+   "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+   "files": 2736,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 28.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

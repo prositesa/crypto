@@ -1,0 +1,131 @@
+{
+  "schema": "PHASE5_INTEGRATED_SOURCE_REVIEW_V1",
+  "review": "E18 original intake delta, continuing the existing Phase5 integrated review",
+  "head": "81e0bef09ff3fce5baf2179c1c944472cd1ed1c6 plus immutable E18 v2 contextual patch",
+  "base": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "status": "OPEN_SOURCE_REVIEW_ONLY",
+  "reviewer": "/root/p5_integrated_review",
+  "packet": ".cache/p5-e18-original-source-20261126/v2/DELIVERY.json",
+  "integrity": {
+    "manifest_sha256": "e7968a1d424d1ead85318a8c414f33fa0e129547cc7dc90e4a83a3c760e0361a",
+    "forward_patch_sha256": "6055ca32dcedb3392878fa7c3c00ba9139d1e39cba37584b6c95e7413ec70f1c",
+    "inverse_patch_sha256": "aa9ee3a96816a083b51b054a5b8a52f539838f2bf75e65df5533d435b18228a3",
+    "all_30_candidate_hashes_verified": true,
+    "candidate_hash_mismatches": 0
+  },
+  "scope": [
+    "All 29 E18 source/test diffs in the frozen 30-path cohort, with unchanged schema/golden anchors carried forward.",
+    "Actual affected RiskEngine, MemoryRiskRepository, ExecEngine, IntentIntake, DbJournal, PackStore, ProtectionDesk, E2 order/trade machine, CoreServer lifecycle and service disposal contracts.",
+    "Original E18 contract read at canonical .cache/p5-design/PLAN.md:1716-1739; no whole-Phase6 or replacement acceptance requirement.",
+    "Prior G0 f825, plan-field c807 and workflow 4e321 source closures carried forward as provided by coordinator; unrelated prior source not reopened."
+  ],
+  "source_sha256": {
+    "src/trader/sys/service/tool_simulation.py": "68b095279b7cd9083d814ab4439098f6aac2aae3e923d7eba7fe94b938ae9561",
+    "src/trader/sys/service/paper_brain_authority.py": "cfa342063c7deac0575a10d9e478b1d0f995dd52c057c6f63fa588fadaab41fb",
+    "src/trader/sys/service/tool_intake.py": "aafb72ff8d910f7c39208b04cceb7f31418c872a4b4d85085f2db6a4da1bf8d8",
+    "src/trader/sys/service/server.py": "8fe4d3028cdafc81ba07c7b564db9d9562960cfa62b2bcfdeb24197bd55995d6",
+    "src/trader/sys/service/app.py": "6387ac52ad86bb931888ff9e3f6b50646b6bea2b82ce80073abd88d35cdd8873",
+    "src/trader/sys/service/execution_bootstrap.py": "30cd722cc244bd6feedf69fbb4c7642ef0640da7dde568535fdb91ede6f9736d",
+    "src/trader_domain/brain_records.py": "d2e5f7de0adaf3acac171abacaf0a49f49c8b9dff826785b03a789154c602bcb",
+    "src/trader/agent/brain/runtime.py": "e772017709aac4e3a9362edfc8d473b5d204732798fd69919c5ec7e5c1d669ff"
+  },
+  "consumer_sha256": {
+    "src/trader/execution/engine.py": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "src/trader/execution/protection.py": "04b136a7fe03353ec905eef3475c0685e4f734d0bd86494561c80ab10451f83f",
+    "src/trader/risk/memory_store.py": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad",
+    "src/trader/risk/engine.py": "99736808c6d51c548faf7471d4ca2a6e4a6fac8b907efa6a877b89350f0481f8",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+  },
+  "findings": [
+    {
+      "id": "P5-E18-IR-01",
+      "priority": "P1",
+      "file": "src/trader/sys/service/tool_simulation.py",
+      "line": 100,
+      "end_line": 114,
+      "title": "SIM TX1 accepts an approval after its governing state has changed",
+      "scenario": "ExecEngine rechecks the intake, then awaits plans.inputs before entering this admission. A genuine SIM kill/state transition can commit during that await. admit() then takes the book lease but merely reads the old intake approval. commit() validates its TTL and reservation quantity, reads the NEW snapshot, and later applies DISPATCH using that NEW snapshot stamp, without comparing it with the approval's decision/recheck financial coordinates or revalidating its governing restrictions. The reservation survives an ordinary state transition, so the old approval reaches TX1/TX2 despite the new restriction.",
+      "contracts": [
+        "ExecEngine._submit:694-708, _stored:1041",
+        "MemoryRiskRepository.commit_state_events:2118-2144 retains book.ledger while advancing its stamp",
+        "ConfiguredSimulationJob.admit:293-303 and _lifecycle:335-347"
+      ],
+      "requested_change": "Under the actual book lease, bind the retained approval to its genuine current decision/recheck receipt and governing financial/configuration/state content, refusing or rechecking changes before reserve. Preserve the original TTL and real CAS; do not turn clock-only movement into blanket identity refusal.",
+      "source_only": true
+    },
+    {
+      "id": "P5-E18-IR-02",
+      "priority": "P1",
+      "file": "src/trader/sys/service/tool_simulation.py",
+      "line": 450,
+      "end_line": 454,
+      "title": "Later SIM fills never advance the existing protection trade quantity",
+      "scenario": "A resting entry first fills q1 and creates a genuine cover. A later model advance fills the same entry further to q2. _protect_fills constructs a new q2 TradeRecord but calls protect() again with the existing trade id. ProtectionDesk._protect ignores that replacement binding: it only merges fills and verifies the existing cover whose trade.open_quantity remains q1. The real venue position q2 now differs from that ledger quantity, so protection_read returns UNKNOWN indefinitely; the new PROTECT_FILL is never applied through the trade machine or resized/verified correctly.",
+      "contracts": [
+        "ProtectionDesk._protect:745-749",
+        "ProtectionDesk.on_fills:1409-1430 performs the actual TradeFillEvidence transition",
+        "ProtectionDesk._join:1045",
+        "exec_machine.protection_read:2534-2535"
+      ],
+      "requested_change": "Use protect only for the first actual fill and route subsequent unique fills through the existing on_fills/trade transition (including genuine reducing fills as applicable). Retain the original first-fill deadline, actual cover identity and SYSTEM verification.",
+      "source_only": true
+    },
+    {
+      "id": "P5-E18-IR-03",
+      "priority": "P2",
+      "file": "src/trader/sys/service/paper_brain_authority.py",
+      "line": 168,
+      "end_line": 185,
+      "title": "Accepted V2 discussions are stranded by the publication crash window",
+      "scenario": "The actual runtime durably appends the PARSED FINAL AiCallRecord, then invokes observe_result which separately appends DecisionRecordV2. A process interruption between those durable appends leaves the original accepted FINAL, PackStore content and complete quorum in the journal. On restart a fresh BrainOrderAuthorities only maps already-existing DecisionRecordV2 rows; neither construction nor authorities() resumes _publish for these accepted episodes. With no further callback for the already completed final, the still-valid explicit decision never becomes available to PAPER/SIM again.",
+      "contracts": [
+        "BrainRuntime result publication:2298-2308",
+        "BrainOrderAuthorities.observe_result:97-102 is the only _publish caller",
+        "BrainOrderAuthorities._publish:109-166"
+      ],
+      "requested_change": "Recover pending accepted V2 episodes from the actual journal/PackStore before exposing the map, publishing idempotently only after the same quorum/veto/structured/hash/book checks. Keep original as_of and expiry; do not reinterpret V1/EARLY.",
+      "source_only": true
+    },
+    {
+      "id": "P5-E18-IR-04",
+      "priority": "P2",
+      "file": "src/trader/sys/service/tool_simulation.py",
+      "line": 230,
+      "end_line": 232,
+      "title": "A handled operation error permanently masquerades as unretired SIM resources",
+      "scenario": "An ordinary handoff TimeoutError or SimulationProtectionHeld is retained by _completed, while ToolIntake already handles it as TOOL.UNAVAILABLE. At shutdown _retire first awaits every retained task and successfully closes the actual WriterThread, then raises the saved operation errors. retired requires the close task to have no exception, so it stays false forever even after physical retirement. ProductionExecutionBootstrap.workers_retired therefore stays false, and Core's dependent close/Store disposal chain is blocked by a past handled operation error rather than outstanding work.",
+      "contracts": [
+        "ConfiguredSimulationJob._completed:276-283, _retire:515-522",
+        "ToolIntake.handle:106-109",
+        "ProductionExecutionBootstrap.workers_retired:945-947",
+        "app.close_brain_dependents:778-779 and _ResourceClose._run:500-506"
+      ],
+      "requested_change": "Track confirmed task/writer retirement separately from saved business-operation failures. Preserve and report failures without claiming physical borrowers remain alive once their real join/close has completed; real close failures must still retain debt.",
+      "source_only": true
+    },
+    {
+      "id": "P5-E18-IR-05",
+      "priority": "P2",
+      "file": "src/trader/sys/service/tool_simulation.py",
+      "line": 251,
+      "end_line": 253,
+      "title": "A valid but unsupported SIM action escapes the structured TOOL refusal boundary",
+      "scenario": "A kernel-authorized UID1000 sends a schema-valid AI SIMULATION CANCEL_ENTRY/REDUCE intent. The closed TradeIntent codec accepts its valid action shape and ToolIntake checks only book/origin, so it dispatches into ConfiguredSimulationJob. _submit raises plain ValueError for a non-entry action. ToolIntake does not catch it, and ToolServer._serve does not catch ValueError, so the connection closes without the required structured reply and the serve task exception is unobserved. The failure also enters the SIM job's retained error list.",
+      "contracts": [
+        "ToolIntake.handle:91-109",
+        "ToolServer._serve:1265-1280 catches codec/WireError and IO/timeout, not this backend refusal",
+        "TradeIntent._shaped_for_its_action and _SHAPES include valid non-entry actions"
+      ],
+      "requested_change": "Reject unsupported actions with a closed typed refusal before creating SIM work, or expose a narrow expected-refusal type handled by ToolIntake. Do not broadly suppress ValueError or unexpected backend faults.",
+      "source_only": true
+    }
+  ],
+  "limits": [
+    "Independent source review only. No product import, execution, test, gate, Docker, native/router, SSH, sync or git/source/docs mutation by this reviewer.",
+    "Packet-provided AST PASS30 was read; it is not runtime or qualification credit. Author Ruff timeout and Mypy/format not run remain as recorded; Root owns host checks.",
+    "Native Core1001 filesystem/tool reachability and required exact qualification/mutations/final phase acceptance remain separate Root obligations.",
+    "No new whole-P6 gate, second production protection mount, canceled own-code/DATA authentication fence or donor test requested."
+  ],
+  "remaining_findings": 5,
+  "complete_integrated_delta_pass": true
+}

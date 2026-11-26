@@ -1,0 +1,53 @@
+{
+  "label": "DIAG-P5-POOL-READ-FC8B78-XB",
+  "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+  "target": "x86",
+  "exit": 0,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-POOL-READ-FC8B78-XB",
+    "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-26T16:34:10.320396+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 301032,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 89.7,
+        "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+        "files": 2736,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 28.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "caf4c649b80531c3e38547a08de904ef54e342f2c78f3132763623a5ca9d8d61",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-POOL-READ-FC8B78-XB.zip",
+  "archive_sha256": "1ef2d51f9aa23846b46b2fc2b5859a98c0dcb08cce3d78247cd681e535f2f72c",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\pool-read-fd60bbcbf7",
+  "qualified": false
+}

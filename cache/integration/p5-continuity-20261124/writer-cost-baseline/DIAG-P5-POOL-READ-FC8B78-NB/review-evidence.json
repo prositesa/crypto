@@ -1,0 +1,28 @@
+{
+  "base": "b103adb875d6a27531745e117a31eab83f9f2216",
+  "head": "fd60bbcbf7de2912c7f7669d0c3ae82ff2bc34a4",
+  "clean": true,
+  "paths": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "sha256": "c78c6277e874fddef56d44cd2d5e02459bb907022f7965505bde224caf03b737"
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "sha256": "77a35290ef2c59834ee8f96dad7d23cc9cfd790e5be08d2bf88bd7750d67791c"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_fill_protection.py",
+      "sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560"
+    }
+  ],
+  "review_candidate_sha256": "f825203ebce5cb8fec8301483a3de6b94dc9381c9b2ef818b106b8b767958215",
+  "frozen_to_carrier_whole_AST_exact": true,
+  "actual_host_Ruff_format": "GREEN4",
+  "mypy": "NOT_RUN_NORMAL_FULL_PG_NEXT",
+  "native_cure": "UNPROVEN"
+}

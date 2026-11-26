@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "81e0bef09ff3fce5baf2179c1c944472cd1ed1c6",
+  "p5_root_head": "002379b2e8a10bf7f40563cd3db29dcd5c429d6c",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -196,30 +196,28 @@
   },
   "p5_runtime_source": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
   "p5_current_diagnostics": {
-    "head": "b103adb875d6a27531745e117a31eab83f9f2216",
+    "head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
     "all_terminal": true,
     "scope": "DIAGNOSTIC_NOT_QUALIFYING",
     "rows": [
       {
-        "label": "DIAG-P5-PLAN-FIELDS-B103AD-XB",
-        "metadata": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P5-PLAN-FIELDS-B103AD-XB\\diagnostic.json",
-        "state": "TERMINAL",
+        "label": "DIAG-P5-POOL-READ-FC8B78-XB",
         "exit": 0,
-        "archive": "dec847b961fe32667af49921739e2d87a6faeb4a8a1488a2915c7d93ba0b8187"
+        "passed": 2,
+        "archive": "1ef2d51f9aa23846b46b2fc2b5859a98c0dcb08cce3d78247cd681e535f2f72c"
       },
       {
-        "label": "DIAG-P5-PLAN-FIELDS-B3CE6D-XM",
-        "state": "TERMINAL",
+        "label": "DIAG-P5-POOL-OLD-A47B14-XM",
         "exit": 1,
-        "expected_causal_failure_verified": true,
-        "archive": "c4342d42e16796a4b730442322361abfa7a1ea24cac21d24e678d309d53865a3"
+        "expected_identity_mutant_kill": true,
+        "archive": "2d646efa86664c6c3c2d8bd556b027af2ae4c77593c4c40a4c8213fc23942da4"
       },
       {
-        "label": "DIAG-P5-PLAN-FIELDS-B103AD-NB",
-        "state": "TERMINAL",
+        "label": "DIAG-P5-POOL-READ-FC8B78-NB",
         "exit": 1,
-        "archive": "74304ad664fe866bd137e666792c91d3c44770514ca1db8bfa98a00dd6605e6b",
-        "original_cleanup": true
+        "archive": "9a5cd723b6bc25dbd3642e51d1f3fb86a5c779abb760fa68e5e627cf8b232a2d",
+        "complete_ownedcleanup": true,
+        "load_samples": 21
       }
     ]
   },
@@ -21478,5 +21476,15 @@
     "code_held": true,
     "corrected_context_head": "fc8b7810e50679afdacf5fd13ff100c97198203f",
     "guard": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\phase-exit-audit-20261126\\historical-pin-guard.json"
+  },
+  "p5_exact_checkpoint_coalescing_claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\exact-checkpoint-coalescing-claim.json",
+    "commit": "002379b2e8a10bf7f40563cd3db29dcd5c429d6c"
+  },
+  "p5_E18_review": {
+    "manifest": "e7968a1d424d1ead85318a8c414f33fa0e129547cc7dc90e4a83a3c760e0361a",
+    "review_sha256": "710be818558cf5193c5bb8a561f6fce00a2374e01588b1acc356fe0b2a5ccf50",
+    "status": "OPEN5_SOURCE_V3_REPAIR_IN_PROGRESS",
+    "phase_credit": false
   }
 }

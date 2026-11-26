@@ -1,0 +1,68 @@
+{
+  "label": "DIAG-P5-POOL-OLD-A47B14-XM",
+  "head": "a47b1491d393d7a7d9bb87c084dc2fe77e392327",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-POOL-OLD-A47B14-XM",
+    "head": "a47b1491d393d7a7d9bb87c084dc2fe77e392327",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+    ],
+    "started_utc": "2026-11-26T16:37:58.055024+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 126792,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 91.6,
+        "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+        "files": 2736,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+              "kind": "failed",
+              "fingerprint": "ee04d03a1ccb3af2d3121d6c0cdb50763a32919888657b116d5be729de4b6018",
+              "lines": [
+                "E   AssertionError: (False, False)",
+                "E   assert False",
+                "E    +  where False = all((False, False))"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "b61e8ca0ec4e38161cca57fc333eb38fe14f8c81607b79b275fa5c154e511fbf",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-POOL-OLD-A47B14-XM.zip",
+  "archive_sha256": "2d646efa86664c6c3c2d8bd556b027af2ae4c77593c4c40a4c8213fc23942da4",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\pool-old-policy-mutant-20261126",
+  "qualified": false
+}

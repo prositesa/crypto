@@ -43,7 +43,6 @@ _OPERATION: Final = re.compile(r"[0-9a-f]{32}")
 _DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 _VERSION: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _DESCRIPTORS: Final = 3
-_UNWIRED_EXIT: Final = 78
 
 
 class ExportOwnerError(ValueError):
@@ -249,12 +248,3 @@ class ExportOwner:
             return _reserve_and_sign(
                 self._ledger, self._producer, slot, operation, database=TARGET / LEDGER_NAME
             )
-
-
-def main() -> int:
-    """No standalone signing/publication route; the original owners are required."""
-    return _UNWIRED_EXIT
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

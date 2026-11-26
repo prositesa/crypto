@@ -1,3 +1,5 @@
+> **NON-BINDING ARCHIVE (RULES-SIMPLIFY-ALL-APPROVED-20261126).** This is the old full rule text, kept for history. The binding working rules are the 12 rules of [AGENTS.md](../../AGENTS.md) and the facts in [operations.md](operations.md). Where this text differs, AGENTS.md and operations.md win.
+
 # AGENTS.md: read this first (every AI, every session, every machine)
 
 This project is worked on from several places at once: the user's Windows laptop

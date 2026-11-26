@@ -1,5 +1,6 @@
 """Existing tape producer: retained-window recovery, durable gaps and single-writer controls,
-plus the COIN-M filter of the all-market liquidation stream and the perpetual-only depth poll."""
+plus the USDT/USDC-perpetual filter of the all-market liquidation stream and the perpetual-only
+depth poll."""
 
 from __future__ import annotations
 
@@ -50,6 +51,18 @@ COIN_M_FRAME = (
     '{"e":"forceOrder","E":1795651820158,"o":{"s":"BTCUSD_PERP","S":"SELL","o":"LIMIT",'
     '"f":"IOC","q":"3","p":"89000","ap":"89000","X":"FILLED","l":"3","z":"3",'
     '"T":1795651819150,"ps":"BOTH","st":2}}'
+)
+USDC_FRAME = (
+    '{"e":"forceOrder","E":1795651820159,"o":{"s":"BTCUSDC","S":"BUY","o":"LIMIT",'
+    '"f":"IOC","q":"0.002","p":"91000","ap":"91000","X":"FILLED","l":"0.002","z":"0.002",'
+    '"T":1795651819151,"ps":"BOTH","st":1}}'
+)
+# A USD-M perpetual margined in BTC, not a stablecoin (ETHBTC is listed with marginAsset BTC in
+# tests/unit/binance_market/rest_data/exchange_info_fapi.json).
+BTC_MARGINED_FRAME = (
+    '{"e":"forceOrder","E":1795651820160,"o":{"s":"ETHBTC","S":"SELL","o":"LIMIT",'
+    '"f":"IOC","q":"1","p":"0.03","ap":"0.03","X":"FILLED","l":"1","z":"1",'
+    '"T":1795651819152,"ps":"BOTH","st":1}}'
 )
 LOBSTER = "\u9f99\u867eUSDT"  # a listed USD-M perpetual with a non-ASCII name
 
@@ -488,20 +501,45 @@ def test_actual_help_cli_creates_no_recorder_data(argument: str, tmp_path: Path)
     assert list(tmp_path.iterdir()) == []
 
 
-def test_all_market_liquidation_filter_drops_only_coin_m_frames() -> None:
-    assert tape.not_coin_m(json.loads(USDM_FRAME))
-    assert tape.not_coin_m(json.loads(DATED_USDM_FRAME))
-    assert not tape.not_coin_m(json.loads(COIN_M_FRAME))
-    # Frames without the marker, or of another shape, are written as received.
-    assert tape.not_coin_m({"e": "forceOrder", "o": {"s": "SAHARAUSDT"}})
-    assert tape.not_coin_m({"result": None, "id": 1})
-    assert tape.not_coin_m([json.loads(COIN_M_FRAME)])
+@pytest.mark.parametrize(
+    "symbol",
+    ["SAHARAUSDT", "BTCUSDC", "IPUSDC", "1000PEPEUSDT", "XAUUSDT", LOBSTER],
+)
+def test_all_market_liquidation_filter_keeps_usdt_and_usdc_perpetuals(symbol: str) -> None:
+    assert tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"s": symbol, "st": 1}})
+    # A row without the stream-type marker is judged by its symbol alone.
+    assert tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"s": symbol}})
 
 
-def test_liquidation_stream_writes_usdm_rows_unchanged_and_drops_coin_m(
+@pytest.mark.parametrize(
+    "symbol",
+    # Dated USD-M delivery contracts, USD-M perpetuals margined in BTC, USD1 or U (all listed in
+    # tests/unit/binance_market/rest_data/exchange_info_fapi.json), and COIN-M names.
+    ["BTCUSDT_270326", "ETHUSDT_261225", "ETHBTC", "BTCUSD1", "BTCU", "BTCUSD_PERP"],
+)
+def test_all_market_liquidation_filter_drops_every_other_contract(symbol: str) -> None:
+    assert not tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"s": symbol, "st": 1}})
+
+
+def test_all_market_liquidation_filter_on_measured_frames() -> None:
+    assert tape.stablecoin_perpetual_row(json.loads(USDM_FRAME))
+    assert tape.stablecoin_perpetual_row(json.loads(USDC_FRAME))
+    assert not tape.stablecoin_perpetual_row(json.loads(DATED_USDM_FRAME))
+    assert not tape.stablecoin_perpetual_row(json.loads(BTC_MARGINED_FRAME))
+    assert not tape.stablecoin_perpetual_row(json.loads(COIN_M_FRAME))
+    # The COIN-M marker drops a row even when its symbol looks like a USDT perpetual.
+    assert not tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"s": "BTCUSDT", "st": 2}})
+    # Messages that name no contract, or of another shape, are written as received.
+    assert tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"st": 1}})
+    assert tape.stablecoin_perpetual_row({"e": "forceOrder", "o": {"s": 7, "st": 1}})
+    assert tape.stablecoin_perpetual_row({"result": None, "id": 1})
+    assert tape.stablecoin_perpetual_row([json.loads(COIN_M_FRAME)])
+
+
+def test_liquidation_stream_writes_perpetual_rows_unchanged_and_drops_the_rest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    frames = [COIN_M_FRAME, USDM_FRAME, DATED_USDM_FRAME]
+    frames = [COIN_M_FRAME, USDM_FRAME, DATED_USDM_FRAME, BTC_MARGINED_FRAME, USDC_FRAME]
     connected: list[str] = []
 
     async def scenario() -> None:
@@ -528,7 +566,9 @@ def test_liquidation_stream_writes_usdm_rows_unchanged_and_drops_coin_m(
 
         monkeypatch.setattr(websockets, "connect", connect)
         await asyncio.wait_for(
-            tape.record_stream("um", lambda: tape.UM_LIQUIDATIONS, stop, keep=tape.not_coin_m),
+            tape.record_stream(
+                "um", lambda: tape.UM_LIQUIDATIONS, stop, keep=tape.stablecoin_perpetual_row
+            ),
             WAIT_S,
         )
 
@@ -539,10 +579,11 @@ def test_liquidation_stream_writes_usdm_rows_unchanged_and_drops_coin_m(
         for path in sorted((tmp_path / "liquidations" / "um").glob("*.jsonl"))
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
-    # Each USD-M row is byte-identical to the row written before the filter existed.
+    # Each kept USDT/USDC perpetual row is byte-identical to the row written before the filter
+    # existed; the COIN-M, dated and BTC-margined rows are not written.
     assert rows == [
         json.dumps({"rt": NOW, "m": json.loads(frame)}, separators=(",", ":"))
-        for frame in (USDM_FRAME, DATED_USDM_FRAME)
+        for frame in (USDM_FRAME, USDC_FRAME)
     ]
     gaps = [
         line

@@ -7,10 +7,14 @@ records them as they happen:
 
 * liquidations: USD-M from the all-market stream ``!forceOrder@arr`` on fstream's routed
   ``/market/ws`` path (the legacy ``/ws`` path went silent when Binance decommissioned it on
-  2026-04-23). The stream also carries the COIN-M liquidations (``"o": {"st": 2}``; USD-M rows
-  have ``"st": 1``, measured on 2026-11-27); they are dropped before writing
-  (COIN-M-REMOVED-20261127) and every other message is written as received. Binance pushes at
-  most one liquidation per symbol per second, so counts are lower bounds.
+  2026-04-23). Only the liquidations of USDT- and USDC-margined perpetuals are written
+  (LIQ-PERPETUALS-ONLY-20261127). The stream also carries the COIN-M liquidations
+  (``"o": {"st": 2}``; USD-M rows have ``"st": 1``, measured on 2026-11-27;
+  COIN-M-REMOVED-20261127), the USD-M dated delivery contracts (``BTCUSDT_270326``) and the
+  USD-M perpetuals margined in another asset (``ETHBTC``, ``BTCUSD1``, ``BTCU``); those rows are
+  dropped before writing (stablecoin_perpetual_row) and every other message is written as
+  received. Binance pushes at most one liquidation per symbol per second, so counts are lower
+  bounds.
   One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
 * futures statistics for every TRADING USD-M perpetual: takerlongshortRatio and basis at period
   5m (open interest comes from the daily metrics archive that mirror.py downloads). The first pass
@@ -106,6 +110,8 @@ import websockets
 ROOT = Path(os.environ.get("TAPE_ROOT", "/data/tape"))
 UM_LIQUIDATIONS = "wss://fstream.binance.com/market/ws/!forceOrder@arr"
 COIN_M_STREAM_TYPE = 2  # "o": {"st"} of a COIN-M row on UM_LIQUIDATIONS (USD-M rows have 1)
+# The margin assets whose perpetuals' liquidations are recorded (LIQ-PERPETUALS-ONLY-20261127).
+STABLECOIN_MARGIN_ASSETS = ("USDT", "USDC")
 FAPI = "https://fapi.binance.com"
 METRICS = {
     # name: (path, symbol parameter name, extra parameters)
@@ -541,12 +547,22 @@ def join_gzip_workers(timeout: float | None = None) -> None:
         worker.join(timeout)
 
 
-def not_coin_m(message: object) -> bool:
-    """False only for a COIN-M liquidation ("o": {"st": 2}) on the all-market stream, which carries
-    both venues (COIN-M-REMOVED-20261127: coin-margined contracts are not recorded); every other
-    message, each USD-M row included, is kept exactly as received."""
+def stablecoin_perpetual_row(message: object) -> bool:
+    """False for a liquidation on the all-market stream that is not of a USDT- or USDC-margined
+    perpetual (LIQ-PERPETUALS-ONLY-20261127): a COIN-M row ("o": {"st": 2}; COIN-M-REMOVED-20261127)
+    and a USD-M row whose symbol is a dated delivery contract (a "_<yymmdd>" suffix, BTCUSDT_270326)
+    or a perpetual margined in another asset (ETHBTC, BTCUSD1, BTCU). A USD-M perpetual's symbol is
+    its base followed by its margin asset, with no "_" (Binance's USD-M exchangeInfo listing). Every
+    other message, a row without a string symbol included, is kept exactly as received."""
     order = message.get("o") if isinstance(message, dict) else None
-    return not (isinstance(order, dict) and order.get("st") == COIN_M_STREAM_TYPE)
+    if not isinstance(order, dict):
+        return True
+    if order.get("st") == COIN_M_STREAM_TYPE:
+        return False
+    symbol = order.get("s")
+    if not isinstance(symbol, str):
+        return True
+    return "_" not in symbol and symbol.endswith(STABLECOIN_MARGIN_ASSETS)
 
 
 async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve one existing connection lifetime and its cleanup ordering.
@@ -586,9 +602,9 @@ async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve on
     loss to that
     message; observe may return extra gap rows (Kraken's per-product trade_snapshot gaps), written
     to the gap folder.
-    keep (added on 2026-11-27, COIN-M-REMOVED-20261127): when given, a message for which
-    keep(message) is false is not written (it still closes a gap: the connection was up); every
-    other row is written unchanged.
+    keep (added on 2026-11-27, COIN-M-REMOVED-20261127 and LIQ-PERPETUALS-ONLY-20261127): when
+    given, a message for which keep(message) is false is not written (it still closes a gap: the
+    connection was up); every other row is written unchanged.
     Without them (the Binance stream) the connection, the backoff, the files, the rows and the
     log lines are
     exactly as before."""
@@ -1624,7 +1640,9 @@ async def main() -> None:
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     tasks = [
-        asyncio.create_task(record_stream("um", lambda: UM_LIQUIDATIONS, stop, keep=not_coin_m)),
+        asyncio.create_task(
+            record_stream("um", lambda: UM_LIQUIDATIONS, stop, keep=stablecoin_perpetual_row)
+        ),
     ]
     tasks.append(asyncio.create_task(poll_statistics(stop)))
     tasks.append(asyncio.create_task(poll_books(stop)))

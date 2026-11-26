@@ -1,0 +1,85 @@
+{
+  "label": "DIAG-P5-TWO-FAILURES-1444FB-XB",
+  "head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]",
+    "failed: tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[True]",
+    "failed: tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+    "failed: tests/unit/service/test_tool_simulation.py::test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadline"
+  ],
+  "started_utc": "2026-11-26T19:14:27.466669+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 345944,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 78.0,
+      "tail": "{\"files\": 2745, \"directories\": 206, \"skipped\": 0}",
+      "files": 2745,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.5,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 91.7,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 4,
+          "passed": 40
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[False]",
+            "kind": "failed",
+            "fingerprint": "f582a643aa1654ee5487e8c6675b618bb5888c0718a9a93408dcf7c8dd2212f2",
+            "lines": [
+              "E   AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.FILLED: 'FILLED'>",
+              "E    +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entS00AAZMHYN9Z741PVB3BFSV744M9Z', quantity=Decimal('0.",
+              "E    +  and   <OrderState.FILLED: 'FILLED'> = OrderState.FILLED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection[True]",
+            "kind": "failed",
+            "fingerprint": "4801066df5abbd224068ec0be122def48956889a36d6287a946fabc1af4b5e1b",
+            "lines": [
+              "E   assert 2 == 1",
+              "E    +  where 2 = sum(<generator object test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection.<locals>.scenario.<locals>.<genexpr> at 0x?>)"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_later_unique_partial_and_reducing_fills_advance_same_actual_cover",
+            "kind": "failed",
+            "fingerprint": "30031ce6c4a5eb05b92e231dabe783f953f40dc7ca6e2f1f4b3778945a118084",
+            "lines": [
+              "E   AssertionError: assert <ProtectionStatus.FLAT: 'FLAT'> is <ProtectionStatus.VERIFIED: 'VERIFIED'>",
+              "E    +  where <ProtectionStatus.FLAT: 'FLAT'> = Cover(binding=TradeBinding(trade=TradeRecord(trade_id='trd_KD1YSXBRQ4FEMEHP7YR7YXANC7', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO",
+              "E    +  and   <ProtectionStatus.VERIFIED: 'VERIFIED'> = ProtectionStatus.VERIFIED"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_tool_simulation.py::test_transient_first_cover_read_failure_recovers_with_same_fills_and_deadline",
+            "kind": "failed",
+            "fingerprint": "6ecdce0974f2d850f2512eb20e29d97237ce211cfae600d63994f6ea3266c3ff",
+            "lines": [
+              "E   Failed: DID NOT RAISE SimulationProtectionHeldError"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

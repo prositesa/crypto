@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "47644630457c77333128144d8462ec38b18ab3db",
+  "p5_root_head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -338,7 +338,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "p5_current_root_code_head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21802,5 +21802,27 @@
       "sha256": "b3e88ce46d1bf2738ce9d6d7f6eac25af8b87521df67b0d87fc934f4b7f4c9ba"
     }
   },
-  "p5_native_original_0996_state_at_h5_decision": "RUNNING"
+  "p5_native_original_0996_state_at_h5_decision": "RUNNING",
+  "p5_system_own_full_origin_union": {
+    "base": "3a927a74e510d66f734bb87473798b745dd7daeb",
+    "head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "sha256": "55d84ef45f344718d41c4eb6521f45f5803dc7d25cdd9e9532660cf3cdcc69c6"
+      },
+      {
+        "path": "src/trader/store/repos/paper_protection.py",
+        "sha256": "9589c689f1151799d5d4cdbcd62529b8558d95f9ac0020a9ff9dfbf5c48f11ac"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "sha256": "7411741c8db508a18c930e037501fbec9d8ba4b0bf8710065c6d0565fbfc3c44"
+      }
+    ],
+    "review_sha256": "02271b8caac15470c8e3f1c917fa82ee12df512f0b5fc8fcac18cc1cfc29c383",
+    "whole_AST_exact_to_frozen": true,
+    "host_Ruff": "GREEN3",
+    "runtime": "NOT_RUN"
+  }
 }

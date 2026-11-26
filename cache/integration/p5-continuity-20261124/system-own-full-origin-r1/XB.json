@@ -1,0 +1,30 @@
+{
+  "head": "1444fb22e0a3bebe34a556b459200bd25d57f70f",
+  "label": "DIAG-P5-TWO-FAILURES-1444FB-XB",
+  "target": "x86",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper.py",
+    "src/trader/store/repos/paper_protection.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_tool_simulation.py"
+  ],
+  "expected_other_tracked_changes": [],
+  "test_sha256": "7411741c8db508a18c930e037501fbec9d8ba4b0bf8710065c6d0565fbfc3c44",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-system-own-full-origin-r1-candidate-source-review.json",
+  "review_sha256": "02271b8caac15470c8e3f1c917fa82ee12df512f0b5fc8fcac18cc1cfc29c383",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-OWN-FULL-1444FB\\result.json",
+  "nodes": [
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/store/test_system_incremental_after_own_full.py",
+    "tests/unit/store/test_paper_protection_checkpoint.py"
+  ],
+  "reason": "Only two actual failures and their blocking regression controls: corrected fixture setup changes previously early-refused SIM paths, so rerun affected consumer modules; SYSTEM own-FULL reuse must preserve real foreign/rollback/physical-checkpoint cases. Unchanged tool-wire/old default recovery/broad B40 retained; no final qualification claim."
+}

@@ -64,6 +64,7 @@ from tests.unit.service.test_native_paper_initial_state import physical_census
 from tests.unit.store.test_paper_primary_effect_completion import (
     synthetic_verify_order_discharge,
 )
+from trader.config.keys import DATA_CLEAR_HOLD_S
 from trader.execution.engine import ExecStatus
 from trader.risk import engine as risk_engine
 from trader.risk import memory_store as clock_owner
@@ -116,6 +117,7 @@ if TYPE_CHECKING:
     from typing import Literal
 
     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
+    from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.risk.native_paper import PaperPrimaryEffectDebt
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
@@ -2340,6 +2342,8 @@ async def _first_decision_return(
     returns: list[tuple[NativePaperWork, object]],
     metadata_change: str,
     gates: tuple[threading.Event, asyncio.Event],
+    *,
+    deadline: int,
 ) -> None:
     """The first Work's actual return: Stale only for an unusable clock, else its FULL, then a
     clock publication after that FULL (design (j)); releases the first-return gate."""
@@ -2348,9 +2352,23 @@ async def _first_decision_return(
     if metadata_change == "invalidate":
         result = _actual_no_effect_stale_return(case, work, returns[0])
         assert await physical_census(case) == census
-        await _restore_invalidated_clock_before_recollection(case, metadata_change)
+        source = cast("BinanceMarketSource", case.owner.market_source()._owner)
+        remaining = deadline - case.paper.owner.clock.monotonic_ns()
+        assert remaining > 0, "functional clock recovery budget expired before its round"
+        async with asyncio.timeout(remaining / domain_clock.NS_PER_S):
+            recovered = await source._hub_required()._clock_sync.measure_now()
+        assert recovered.estimate.usable_for_signing
         first.set()
-        await read_cases._stage(case, full_returned, subject)
+        # Clock recovery retains Phase3's real clear hold; this one wait shares
+        # the case's predeclared recovery deadline, not a new 30s stage budget.
+        while not full_returned.is_set():
+            if subject.done():
+                subject.result()
+                pytest.fail("original subject ended before its required stage")
+            assert case.paper.owner.clock.monotonic_ns() < deadline, (
+                "functional clock recovery stage unavailable"
+            )
+            await asyncio.sleep(0.002)
         assert result.after is None
         _actual_recollected_full_return(case, work, returns[-1])
         return
@@ -2394,13 +2412,14 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
                 ) as timeline:
+                    deadline = (
+                        case.paper.owner.clock.monotonic_ns()
+                        + initial_inputs[2].get(DATA_CLEAR_HOLD_S) * domain_clock.NS_PER_S
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
+                    )
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
-                        deadline = (
-                            case.paper.owner.clock.monotonic_ns()
-                            + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
-                        )
                         census = await _positive_actual_manual_census(actual, deadline)
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
@@ -2447,6 +2466,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                     returns,
                                     metadata_change,
                                     (first, full_returned),
+                                    deadline=deadline,
                                 )
                                 full.set()
                                 intake = await subject

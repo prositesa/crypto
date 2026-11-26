@@ -45,7 +45,6 @@ from trader_domain.paper_ports import (
     PaperState,
     PaperStore,
     PaperTransition,
-    decode_state,
     encode_state,
     native_facts,
     project_algo,
@@ -233,7 +232,9 @@ class PaperVenue:
         return self.market.capture_clock()
 
     def _install(self, saved: PaperSaved) -> None:
-        state = decode_state(encode_state(saved.transition.state))
+        # Store has already validated these typed bytes at commit or durable read.
+        # Reuse its immutable state; keep the actual restore/configuration checks below.
+        state = saved.transition.state
         if state.scope != self.scope or {r.profile.key for r in state.engines} != {
             r.key for r in self.settings.profiles
         }:

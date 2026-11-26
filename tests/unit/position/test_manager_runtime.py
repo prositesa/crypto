@@ -41,7 +41,6 @@ from trader_domain.manage_vocab import (
     ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
-    FundingModel,
     HoldNote,
     ManageAction,
     ReviewDirective,
@@ -52,6 +51,7 @@ from trader_domain.manage_vocab import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentAction, IntentEffect, IntentOrigin, TradeIntent
+from trader_domain.risk_money import FundingCaps, FundingModel, HourlyFunding
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import FeasibilityAnswer, VerdictDecision
 
@@ -878,10 +878,13 @@ def test_continuous_funding_publication_dispatches_close_through_real_management
         publication = ContinuousFundingFacts(
             adverse_paid_since_entry_usd=D("4.9"),
             adverse_unrealised_usd=D(0),
-            relative_rate=D("0.0001"),
-            relative_rate_prediction=D("0.0001"),
-            min_relative_rate=D("-0.005"),
-            max_relative_rate=D("0.005"),
+            hourly=HourlyFunding(
+                relative_rate=D("0.0001"),
+                relative_prediction=D("0.0001"),
+                absolute_rate=None,
+                absolute_prediction=None,
+            ),
+            caps=FundingCaps(max_rate=D("0.005"), min_rate=D("-0.005")),
             published_ns=clock.now,
             next_publication_ns=clock.now + HOUR_NS,
         )
@@ -910,10 +913,13 @@ def test_missing_continuous_publication_is_unknown_and_other_triggers_do_not_rep
         publication = ContinuousFundingFacts(
             adverse_paid_since_entry_usd=D(10),
             adverse_unrealised_usd=D(0),
-            relative_rate=D("0.0001"),
-            relative_rate_prediction=D("0.0001"),
-            min_relative_rate=D("-0.005"),
-            max_relative_rate=D("0.005"),
+            hourly=HourlyFunding(
+                relative_rate=D("0.0001"),
+                relative_prediction=D("0.0001"),
+                absolute_rate=None,
+                absolute_prediction=None,
+            ),
+            caps=FundingCaps(max_rate=D("0.005"), min_rate=D("-0.005")),
             published_ns=clock.now,
             next_publication_ns=clock.now + HOUR_NS,
         )

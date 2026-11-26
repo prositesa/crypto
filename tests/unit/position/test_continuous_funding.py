@@ -3,6 +3,8 @@
 Synthetic normalized USD cost inputs exercise KR PLAN453-461/2347-2353. No wire
 read, account authentication, live NEAR replay or venue producer is claimed.
 The existing discrete helpers/goldens remain source-identical outside dispatch.
+The hourly rates and caps are risk_money's HourlyFunding and FundingCaps; their
+own coercion rules are tested with risk_money, not repeated here.
 """
 
 from dataclasses import replace
@@ -30,9 +32,25 @@ from trader_domain.manage_vocab import (
     TrailSpec,
     Truth,
 )
+from trader_domain.risk_money import FundingCaps, HourlyFunding
 
 D = Decimal
 NOW = FILL_NS + HOUR_NS
+MAX_RATE = D("0.005")
+MIN_RATE = D("-0.005")
+
+
+def _hourly(rate: Decimal, prediction: Decimal | None) -> HourlyFunding:
+    return HourlyFunding(
+        relative_rate=rate,
+        relative_prediction=prediction,
+        absolute_rate=None,
+        absolute_prediction=None,
+    )
+
+
+def _caps(maximum: Decimal = MAX_RATE, minimum: Decimal | None = MIN_RATE) -> FundingCaps:
+    return FundingCaps(max_rate=maximum, min_rate=minimum)
 
 
 def _funding(**changes: Any) -> ContinuousFundingFacts:
@@ -40,10 +58,8 @@ def _funding(**changes: Any) -> ContinuousFundingFacts:
         ContinuousFundingFacts(
             adverse_paid_since_entry_usd=D(0),
             adverse_unrealised_usd=D(0),
-            relative_rate=D("0.0001"),
-            relative_rate_prediction=D("0.0001"),
-            min_relative_rate=D("-0.005"),
-            max_relative_rate=D("0.005"),
+            hourly=_hourly(D("0.0001"), D("0.0001")),
+            caps=_caps(),
             published_ns=NOW,
             next_publication_ns=NOW + HOUR_NS,
         ),
@@ -95,23 +111,28 @@ def test_next_hour_uses_the_larger_adverse_capped_relative_rate(short: bool) -> 
     sign = -1 if short else 1
     rate = D("0.0001") * sign
     predicted = D("0.0003") * sign
+    facts = _funding(hourly=_hourly(rate, predicted), adverse_paid_since_entry_usd=D("4.7"))
+    assert _reading(facts, short=short) is Truth.TRUE
+    assert _reading(replace(facts, hourly=_hourly(rate, rate)), short=short) is Truth.FALSE
+
+
+@pytest.mark.parametrize("short", [False, True])
+def test_a_missing_prediction_uses_the_relative_rate_alone(short: bool) -> None:
+    # risk_money's rule: a REST row without the prediction is read by its rate alone.
+    sign = -1 if short else 1
     facts = _funding(
-        relative_rate=rate,
-        relative_rate_prediction=predicted,
-        adverse_paid_since_entry_usd=D("4.7"),
+        hourly=_hourly(D("0.0003") * sign, None), adverse_paid_since_entry_usd=D("4.7")
     )
     assert _reading(facts, short=short) is Truth.TRUE
-    assert _reading(replace(facts, relative_rate_prediction=rate), short=short) is Truth.FALSE
+    slower = replace(facts, hourly=_hourly(D("0.0001") * sign, None))
+    assert _reading(slower, short=short) is Truth.FALSE
 
 
 @pytest.mark.parametrize("short", [False, True])
 def test_instrument_minimum_and_maximum_cap_both_observed_rates(short: bool) -> None:
     sign = -1 if short else 1
     facts = _funding(
-        relative_rate=D("0.1") * sign,
-        relative_rate_prediction=D("0.2") * sign,
-        min_relative_rate=D("-0.0002"),
-        max_relative_rate=D("0.0002"),
+        hourly=_hourly(D("0.1") * sign, D("0.2") * sign), caps=_caps(D("0.0002"), D("-0.0002"))
     )
     assert _reading(facts, short=short) is Truth.FALSE
     assert (
@@ -119,15 +140,16 @@ def test_instrument_minimum_and_maximum_cap_both_observed_rates(short: bool) -> 
     )
 
 
+def test_a_missing_instrument_minimum_bounds_the_rate_at_minus_the_maximum() -> None:
+    # risk_money FundingCaps.lower: only pre-IPO perpetuals publish a minimum.
+    facts = _funding(hourly=_hourly(D("-0.1"), D("-0.2")), caps=_caps(D("0.0002"), None))
+    assert _reading(facts, short=True) is Truth.FALSE
+    assert _reading(replace(facts, adverse_paid_since_entry_usd=D("4.8")), short=True) is Truth.TRUE
+
+
 def test_received_funding_is_not_an_adverse_next_hour_cost() -> None:
-    assert (
-        _reading(_funding(relative_rate=D("-0.1"), relative_rate_prediction=D("-0.2")))
-        is Truth.FALSE
-    )
-    assert (
-        _reading(_funding(relative_rate=D("0.1"), relative_rate_prediction=D("0.2")), short=True)
-        is Truth.FALSE
-    )
+    assert _reading(_funding(hourly=_hourly(D("-0.1"), D("-0.2")))) is Truth.FALSE
+    assert _reading(_funding(hourly=_hourly(D("0.1"), D("0.2"))), short=True) is Truth.FALSE
 
 
 @pytest.mark.parametrize(
@@ -135,10 +157,8 @@ def test_received_funding_is_not_an_adverse_next_hour_cost() -> None:
     [
         "adverse_paid_since_entry_usd",
         "adverse_unrealised_usd",
-        "relative_rate",
-        "relative_rate_prediction",
-        "min_relative_rate",
-        "max_relative_rate",
+        "hourly",
+        "caps",
         "published_ns",
         "next_publication_ns",
     ],
@@ -177,8 +197,8 @@ def test_continuous_rule_uses_no_discrete_lead_window_or_soft_hold_fraction() ->
 
 
 def test_explicit_observed_zero_is_known_and_not_a_missing_cost() -> None:
-    assert _reading(_funding(relative_rate=D(0), relative_rate_prediction=D(0))) is Truth.FALSE
-    assert _reading(_funding(relative_rate=None, relative_rate_prediction=D(0))) is Truth.UNKNOWN
+    assert _reading(_funding(hourly=_hourly(D(0), D(0)))) is Truth.FALSE
+    assert _reading(_funding(hourly=None)) is Truth.UNKNOWN
 
 
 @pytest.mark.parametrize(
@@ -194,9 +214,20 @@ def test_explicit_observed_zero_is_known_and_not_a_missing_cost() -> None:
         D("1.1234567890123456789012345678901234567890"),
     ],
 )
-def test_native_money_and_relative_rates_reject_coercion_or_unbounded_input(value: object) -> None:
+def test_native_money_rejects_coercion_or_unbounded_input(value: object) -> None:
     with pytest.raises((TypeError, ValueError), match=r"Decimal|range"):
-        _funding(relative_rate=value)
+        _funding(adverse_paid_since_entry_usd=value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [D("1e1000000000"), D("1e-1000000000"), D("1.1234567890123456789012345678901234567890")],
+)
+def test_relative_rates_outside_the_decimal_range_are_refused(value: Decimal) -> None:
+    with pytest.raises(ValueError, match="range"):
+        _funding(hourly=_hourly(value, None))
+    with pytest.raises(ValueError, match="range"):
+        _funding(hourly=_hourly(D("0.0001"), value))
 
 
 @pytest.mark.parametrize("field", ["adverse_paid_since_entry_usd", "adverse_unrealised_usd"])
@@ -222,7 +253,7 @@ def test_actual_kr_relative_prediction_numeric_witness_does_not_use_absolute_rat
     profile = make_profile(
         entry_price=D(49), stop=D("48.01"), quantity=D(1), trail=TrailSpec(exchange_trail=False)
     )
-    funding = _funding(relative_rate=D("0.0000191"), relative_rate_prediction=D("0.0000191"))
+    funding = _funding(hourly=_hourly(D("0.0000191"), D("0.0000191")))
     facts = make_facts(now_ns=NOW, mark=D(49), funding=funding)
     assert Fraction("0.0000191") * 49 == Fraction("0.0009359")
     assert (
@@ -233,10 +264,7 @@ def test_actual_kr_relative_prediction_numeric_witness_does_not_use_absolute_rat
 
 def test_normalized_decimal_input_limits_are_safe_at_the_equal_bounds() -> None:
     assert _reading(_funding(adverse_paid_since_entry_usd=D("1e30"))) is Truth.TRUE
-    assert (
-        _reading(_funding(relative_rate=D("1e-30"), relative_rate_prediction=D("1e-30")))
-        is Truth.FALSE
-    )
+    assert _reading(_funding(hourly=_hourly(D("1e-30"), D("1e-30")))) is Truth.FALSE
     boundary = D("1.123456789012345678901234567890123456789")
     assert len(boundary.as_tuple().digits) == 40
     assert _reading(_funding(adverse_paid_since_entry_usd=boundary)) is Truth.FALSE

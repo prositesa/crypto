@@ -133,6 +133,7 @@ from trader_domain.manage_vocab import (
     TrailSpec,
     Truth,
 )
+from trader_domain.risk_money import adverse_hourly_rate
 
 # ---------------------------------------------------------------------------------------------
 # The rules designer's constants (OP15)
@@ -490,33 +491,31 @@ def continuous_funding_close_due(
     """KR 4.5 / P10 amendment 4: cumulative adverse cost plus next hourly cost.
 
     Complete normalized current-publication facts are required. Missing costs,
-    rates, caps or times are UNKNOWN, never an observed zero. The hard fraction
-    alone applies; the discrete pre-funding window and short-hold rule do not.
+    the hourly publication, its caps or times are UNKNOWN, never an observed
+    zero. The next-hour adverse rate is risk_money's ``adverse_hourly_rate``
+    (its clamp, its rate-alone rule for a missing prediction and its
+    ``-max_rate`` lower bound for a missing instrument minimum). The hard
+    fraction alone applies; the discrete pre-funding window and short-hold
+    rule do not.
     """
     funding = facts.funding
     if not isinstance(funding, ContinuousFundingFacts):
         return Truth.UNKNOWN
     paid, unrealised = funding.adverse_paid_since_entry_usd, funding.adverse_unrealised_usd
-    rate, predicted = funding.relative_rate, funding.relative_rate_prediction
-    low, high = funding.min_relative_rate, funding.max_relative_rate
+    hourly, caps = funding.hourly, funding.caps
     published, next_publication = funding.published_ns, funding.next_publication_ns
     if (
         paid is None
         or unrealised is None
-        or rate is None
-        or predicted is None
-        or low is None
-        or high is None
+        or hourly is None
+        or caps is None
         or published is None
         or next_publication is None
     ):
         return Truth.UNKNOWN
     if not published <= facts.now_ns < next_publication:
         return Truth.UNKNOWN
-    sign = side_sign(profile.side)
-    current = min(Fraction(high), max(Fraction(low), Fraction(rate)))
-    prediction = min(Fraction(high), max(Fraction(low), Fraction(predicted)))
-    adverse_next = max(_ZERO, sign * current, sign * prediction)
+    adverse_next = Fraction(adverse_hourly_rate(profile.side, hourly, caps))
     held = Fraction(state.quantity)
     notional = notional_usd(filters, held, Fraction(facts.mark))
     total = Fraction(paid) + Fraction(unrealised) + adverse_next * notional

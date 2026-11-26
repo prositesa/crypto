@@ -39,7 +39,6 @@ from trader_domain.manage_vocab import (
     ContinuousFundingFacts,
     ExitProfile,
     FundingFacts,
-    FundingModel,
     ManageAction,
     ManageDecision,
     ManageFacts,
@@ -62,6 +61,7 @@ from trader_domain.risk_intent import (
     TradeRef,
     WorkingType,
 )
+from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.risk_verdict import VerdictDecision
 
@@ -555,10 +555,8 @@ class PositionManager:
                     funding = ContinuousFundingFacts(
                         adverse_paid_since_entry_usd=None,
                         adverse_unrealised_usd=None,
-                        relative_rate=None,
-                        relative_rate_prediction=None,
-                        min_relative_rate=None,
-                        max_relative_rate=None,
+                        hourly=None,
+                        caps=None,
                         published_ns=None,
                         next_publication_ns=None,
                     )

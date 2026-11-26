@@ -34,8 +34,9 @@ from trader.plans.review import (
 from trader.positions.manager import DispatchState, EventKind, ExecutionProgress
 from trader_domain.clock import NS_PER_S
 from trader_domain.manage_eval import observe_mark, shorten_hold, start_state
-from trader_domain.manage_vocab import ExitCategory, FundingModel, ReviewDirective
+from trader_domain.manage_vocab import ExitCategory, ReviewDirective
 from trader_domain.risk_intent import IntentAction, RiskBook
+from trader_domain.risk_money import FundingModel
 
 INTERVAL_NS = 4 * HOUR_NS
 TIMEOUT_NS = 120 * NS_PER_S

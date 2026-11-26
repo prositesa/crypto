@@ -62,6 +62,7 @@ from typing import Final
 
 from trader_domain.exchange_models import PositionDirection, to_decimal
 from trader_domain.risk_intent import MAX_TAKE_PROFITS, IntentAction
+from trader_domain.risk_money import FundingCaps, HourlyFunding
 
 # ---------------------------------------------------------------------------------------------
 # Plan constants (OP15; the formulas are the rules designer's)
@@ -625,60 +626,49 @@ class FundingFacts:
             raise ValueError("the following funding time is after the funding time")
 
 
-class FundingModel(StrEnum):
-    """KR 4.5 funding models; selected from instrument data, not listing venue."""
-
-    DISCRETE = "DISCRETE"
-    CONTINUOUS_HOURLY = "CONTINUOUS_HOURLY"
-
-
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ContinuousFundingFacts:
     """Normalized current hourly publication and adverse trade cost, in USD.
 
     The producer sums adverse account-log funding since entry and supplies the
     adverse unrealised funding cost separately. Credits never erase adverse
-    cost. Rates are RELATIVE (never absolute USD fundingRate), capped by the
-    instrument's own observed minimum/maximum. This DTO authenticates no feed.
-    A missing read stays None; zero is an explicit observed value. The market
-    producer resolves documented wire omission/fallback semantics before here.
+    cost. The hourly rates and the instrument's caps are risk_money's
+    ``HourlyFunding`` (RELATIVE rates, never the absolute USD fundingRate) and
+    ``FundingCaps``, whose rules apply unchanged: a missing prediction means the
+    rate alone and a missing instrument minimum means ``-max_rate``. This DTO
+    authenticates no feed. A missing read stays None; zero is an explicit
+    observed value. The market producer resolves documented wire omission and
+    fallback semantics before here.
     """
 
     adverse_paid_since_entry_usd: Decimal | None
     adverse_unrealised_usd: Decimal | None
-    relative_rate: Decimal | None
-    relative_rate_prediction: Decimal | None
-    min_relative_rate: Decimal | None
-    max_relative_rate: Decimal | None
+    hourly: HourlyFunding | None
+    caps: FundingCaps | None
     published_ns: int | None
     next_publication_ns: int | None
 
     def __post_init__(self) -> None:
-        for name in (
-            "adverse_paid_since_entry_usd",
-            "adverse_unrealised_usd",
-            "relative_rate",
-            "relative_rate_prediction",
-            "min_relative_rate",
-            "max_relative_rate",
-        ):
-            value = getattr(self, name)
-            if value is not None:
-                to_decimal(_decimal(value, name))
         for name in ("adverse_paid_since_entry_usd", "adverse_unrealised_usd"):
             value = getattr(self, name)
             if value is not None:
-                _not_negative(value, name)
+                to_decimal(_not_negative(value, name))
+        if self.hourly is not None:
+            if not isinstance(self.hourly, HourlyFunding):
+                raise TypeError("the hourly funding is a risk_money HourlyFunding")
+            to_decimal(self.hourly.relative_rate)
+            if self.hourly.relative_prediction is not None:
+                to_decimal(self.hourly.relative_prediction)
+        if self.caps is not None:
+            if not isinstance(self.caps, FundingCaps):
+                raise TypeError("the funding caps are a risk_money FundingCaps")
+            to_decimal(self.caps.max_rate)
+            if self.caps.min_rate is not None:
+                to_decimal(self.caps.min_rate)
         for name in ("published_ns", "next_publication_ns"):
             value = getattr(self, name)
             if value is not None:
                 _integer(value, 0, name)
-        if (
-            self.min_relative_rate is not None
-            and self.max_relative_rate is not None
-            and self.min_relative_rate > self.max_relative_rate
-        ):
-            raise ValueError("instrument relative funding minimum exceeds maximum")
         if (
             self.published_ns is not None
             and self.next_publication_ns is not None

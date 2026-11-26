@@ -127,3 +127,7 @@ ROUTER-PHASE-DEDICATED-TARGETS-20261124 in readme-answers assigns Phase5 to test
 ## PAPER local operating evidence (2026-11-25)
 
 PAPER-LOCAL-OPERATING-EVIDENCE-20261125 in readme-answers supersedes any general requirement that isolated internal PAPER establish actual exchange-account health or permissions. PAPER establishes its own readiness from actual local execution, storage/reconciliation and enforced absence of real-order/withdrawal paths. This evidence makes no statement about a real exchange account. Public-market quality/freshness, money/risk limits, actual quorum-one brain evidence including manual mode, and refusal on unknown facts remain mandatory. LIVE keeps its actual exchange-account health, permissions and authorization requirements and cannot consume PAPER-local evidence. The decision authorizes no fabricated healthy flags, paid requests, sign-ins, credentials, RouterOS acts or LIVE.
+
+## Safe-box backstops (M§58 amendment, 2026-11-26)
+
+SAFEBOX-BACKSTOPS-M58 (readme-answers PLAN-SIMPLIFY-P6-P7-P8-SI-APPROVED-20261126): besides the Execution Engine, the safe box's backstops B1-B4 may submit orders, but only risk-reducing ones (reduce-only or closePosition, on the bot's own positions, roles gps/gfl/gfd). Every other M§58 rule stands: no other component submits orders and no backstop may open or increase exposure.

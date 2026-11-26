@@ -1,7 +1,7 @@
-"""Native PAPER clock adapters registered by the service without an admin import cycle."""
+"""Native PAPER clock resource operations without process-wide registration."""
 
 from collections.abc import Callable, Mapping
-from typing import Any, Protocol, TypeGuard
+from typing import Any, Protocol, TypeGuard, runtime_checkable
 
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
@@ -17,8 +17,9 @@ from trader_domain.clock_service import OwnedClockService, OwnedExchangeTime
 from trader_domain.market_quality import RestRttWindow
 
 
+@runtime_checkable
 class NativePaperMarketBundle(Protocol):
-    """Read-only composition contract; structural equality grants nothing."""
+    """Ordinary native/legacy routing port; resource operations enforce their lifetime."""
 
     _clock: Clock
     _raw_client: ReadClient
@@ -50,33 +51,22 @@ class NativePaperMarketBundle(Protocol):
     @property
     def metered_rest(self) -> MeteredRest: ...
 
+    def native_paper_market_bundle_values(self) -> dict[str, Any]: ...
 
-_clock_kind: type[object] | None = None
-_clock_values: Callable[[object], dict[str, Any]] | None = None
-_clock_reader: Callable[[Any], _OwnedExchangeTime] | None = None
-
-
-def register_native_paper_clock(
-    kind: type[object],
-    values: Callable[[object], dict[str, Any]],
-    reader: Callable[[Any], _OwnedExchangeTime],
-) -> None:
-    """Publish the service's clock adapters without an admin-to-service import."""
-    global _clock_kind, _clock_values, _clock_reader
-    _clock_kind, _clock_values, _clock_reader = kind, values, reader
+    def native_paper_market_owned_reader(self) -> _OwnedExchangeTime: ...
 
 
 def is_native_paper_market_bundle(value: object) -> TypeGuard[NativePaperMarketBundle]:
-    return _clock_kind is not None and isinstance(value, _clock_kind)
+    return isinstance(value, NativePaperMarketBundle)
 
 
 def native_paper_market_bundle_values(value: object) -> dict[str, Any]:
-    if not is_native_paper_market_bundle(value) or _clock_values is None:
+    if not is_native_paper_market_bundle(value):
         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
-    return _clock_values(value)
+    return value.native_paper_market_bundle_values()
 
 
 def native_paper_market_owned_reader(value: object) -> _OwnedExchangeTime:
-    if not is_native_paper_market_bundle(value) or _clock_reader is None:
+    if not is_native_paper_market_bundle(value):
         raise RuntimeError("PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED")
-    return _clock_reader(value)
+    return value.native_paper_market_owned_reader()

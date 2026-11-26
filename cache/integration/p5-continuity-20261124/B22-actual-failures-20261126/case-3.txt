@@ -1,0 +1,77 @@
+____________ test_the_module_reaches_no_store_brain_vault_or_socket ____________
+tests/unit/service/test_operating_reader.py:124: in test_the_module_reaches_no_store_brain_vault_or_socket
+    assert imported == {
+E   AssertionError: assert {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'trader.risk.memory_store', 'trader_domain.ai_health', 'trader.store.repos.risk_publication', 'trader_domain.risk_inputs', 'trader.risk.inputs', 'trader.marketdata.session'} == {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'types', 'trader.risk.memory_store', 'trader_domain.ai_health', 'trader.store.repos.risk_publication', 'trader_domain.risk_inputs', 'trader.risk.inputs', 'trader.marketdata.session'}
+E     
+E     Extra items in the right set:
+E     'types'
+E     
+E     Full diff:
+E       {
+E           'trader.marketdata.session',
+E           'trader.risk.durable_repository',
+E           'trader.risk.inputs',
+E           'trader.risk.memory_store',
+E           'trader.store.repos.risk_publication',
+E           'trader.store.runtime',
+E           'trader_domain.ai_health',
+E           'trader_domain.clock',
+E           'trader_domain.risk_inputs',
+E     -     'types',
+E       }
+_ test_service_pending_observation_retains_same_startup_on_cancel_until_release _
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_production_execution_inputs.py:120: in scenario
+    await asyncio.wait_for(observed.wait(), timeout=5)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_production_execution_inputs.py:139: in test_service_pending_observation_retains_same_startup_on_cancel_until_release
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_production_execution_inputs.py:131: in scenario
+    await service
+src/trader/sys/service/app.py:848: in run_service
+    await shutdown.aclose()
+/usr/local/lib/python3.14/contextlib.py:705: in aclose
+    await self.__aexit__(None, None, None)
+/usr/local/lib/python3.14/contextlib.py:768: in __aexit__
+    raise exc
+/usr/local/lib/python3.14/contextlib.py:751: in __aexit__
+    cb_suppress = await cb(*exc_details)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:651: in _exit_wrapper
+    await callback(*args, **kwds)
+src/trader/sys/service/app.py:543: in close
+    await asyncio.shield(self._task)
+src/trader/sys/service/app.py:524: in _run
+    raise failures[0]
+src/trader/sys/service/app.py:458: in _run
+    await asyncio.shield(self.startup)
+src/trader/sys/service/app.py:759: in start_owned
+    server = ports.server_factory(
+tests/unit/service/test_app.py:250: in server
+    assert cast("object", hub) is wiring.hub
+E   AssertionError: assert <tests.unit.service.test_app.FakeHub object at 0x71a0477a2e10> is <tests.unit.service.test_app.FakeHub object at 0x71a0477a3890>
+E    +  where <tests.unit.service.test_app.FakeHub object at 0x71a0477a2e10> = cast('object', <tests.unit.service.test_app.FakeHub object at 0x71a0477a2e10>)
+E    +  and   <tests.unit.service.test_app.FakeHub object at 0x71a0477a3890> = <tests.unit.service.test_app.FakeWiring object at 0x71a0477a1c70>.hub

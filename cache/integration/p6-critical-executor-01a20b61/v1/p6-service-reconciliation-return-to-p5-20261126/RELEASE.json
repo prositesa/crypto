@@ -1,0 +1,237 @@
+{
+  "format": "p6-service-reconciliation-exclusive-hunk-release.v1",
+  "state": "RELEASED_EXCLUSIVELY_TO_ROOT_P5_FOR_CONTEXTUAL_ADOPTION",
+  "authority": "RootP6 explicit task/release 2026-11-26; existing source claims/terminal finish49039 reused; no new source/sync/runtime",
+  "from_owner": "RootP6 / Codex session01a20b61 win-naji",
+  "exclusive_receiving_owner": "RootP5 session01a20925 win-naji",
+  "active_P6_writer_on_released_hunks": false,
+  "path_count": 7,
+  "actual_changed_hunk_paths": [
+    "src/trader/sys/service/selfcheck.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_operating_reader.py",
+    "tests/unit/service/test_production_execution_inputs.py"
+  ],
+  "unchanged_context_only_paths": [
+    "tests/unit/service/test_selfcheck.py"
+  ],
+  "rows": {
+    "src/trader/sys/service/selfcheck.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+        "repaired_union": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+        "reconciled_report": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+        "current_P6": "2e9a6874d66cb74ac46f587d12b3a7a2e8bb416ded5423468cdfa68e4ef29ee8",
+        "current_P5": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+        "current_P5_B22_source": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3"
+      },
+      "git_blob": {
+        "original_base": "8e8b1c839a728859f3c5865965ad2c36e217dbe9",
+        "repaired_union": "0fa97793d3037dcfec03a2e2e396e00e0b28540c",
+        "reconciled_report": "0fa97793d3037dcfec03a2e2e396e00e0b28540c",
+        "current_P6": "0fa97793d3037dcfec03a2e2e396e00e0b28540c",
+        "current_P5": "8e8b1c839a728859f3c5865965ad2c36e217dbe9",
+        "current_P5_B22_source": "8e8b1c839a728859f3c5865965ad2c36e217dbe9"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+        "repaired_union": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+        "reconciled_report": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+        "current_P6": "b909e2f2aadbbc3726a22118e0fb0a809bf7dcb346ad0e386c21efc874703607",
+        "current_P5": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457",
+        "current_P5_B22_source": "753062fb3bdd6b9d0b0b8ee4ca29fc955764bdeb1c7997e7a60c305e7c3fa457"
+      },
+      "git_blob": {
+        "original_base": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf",
+        "repaired_union": "804817c51bfda183ebaf41fa8a6f539597119058",
+        "reconciled_report": "804817c51bfda183ebaf41fa8a6f539597119058",
+        "current_P6": "804817c51bfda183ebaf41fa8a6f539597119058",
+        "current_P5": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf",
+        "current_P5_B22_source": "fff277abc1a204ffe585f52a4dd103cca6f0dcdf"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_app.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+        "repaired_union": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+        "reconciled_report": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+        "current_P6": "803d781ba3c541b3fe9c638fa0c66582ff0bf72aa7015c19069d312abfc6c153",
+        "current_P5": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b",
+        "current_P5_B22_source": "2625bf3a29ef8233630e9ae0346b44878bc5d7a5599df572b8525e0fb774c90b"
+      },
+      "git_blob": {
+        "original_base": "6895e54c095eb9167460c350b9dea0d4be344efd",
+        "repaired_union": "bcddb254c6f57f75fa2fe9ee458dc086b0bb1e5e",
+        "reconciled_report": "bcddb254c6f57f75fa2fe9ee458dc086b0bb1e5e",
+        "current_P6": "bcddb254c6f57f75fa2fe9ee458dc086b0bb1e5e",
+        "current_P5": "6895e54c095eb9167460c350b9dea0d4be344efd",
+        "current_P5_B22_source": "6895e54c095eb9167460c350b9dea0d4be344efd"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_binance_capabilities.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+        "repaired_union": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361",
+        "reconciled_report": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361",
+        "current_P6": "703cd435160fcac4d727ac7afb040f431aadffaa0a2a5d9a206a862bc64c2361",
+        "current_P5": "9916b545dd823dbaa4f92a7e542f7eeac96e66b4ebc56c5e09389ab8b53061f3",
+        "current_P5_B22_source": "9916b545dd823dbaa4f92a7e542f7eeac96e66b4ebc56c5e09389ab8b53061f3"
+      },
+      "git_blob": {
+        "original_base": "8a2fe37abedbffd44385103091332f4bd408a183",
+        "repaired_union": "25d59f42ccc6a4b66c45f78df4b74390995c151c",
+        "reconciled_report": "25d59f42ccc6a4b66c45f78df4b74390995c151c",
+        "current_P6": "25d59f42ccc6a4b66c45f78df4b74390995c151c",
+        "current_P5": "183f6fcb363e2747330686f0879867658674d687",
+        "current_P5_B22_source": "183f6fcb363e2747330686f0879867658674d687"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_operating_reader.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea",
+        "repaired_union": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+        "reconciled_report": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+        "current_P6": "d1301ae3d142e56c42f61a52a7112160505de6e67095328ba3539277b6a2e522",
+        "current_P5": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea",
+        "current_P5_B22_source": "bac7c23d0e237abdc284bc084652c2fee11ccc67d42d09de5cda724610a363ea"
+      },
+      "git_blob": {
+        "original_base": "8a34e66004985627fc408adbfb541156c3f26988",
+        "repaired_union": "5f88eb3ec03ba5bcd5cabc45c868c9c62c15d00d",
+        "reconciled_report": "5f88eb3ec03ba5bcd5cabc45c868c9c62c15d00d",
+        "current_P6": "5f88eb3ec03ba5bcd5cabc45c868c9c62c15d00d",
+        "current_P5": "8a34e66004985627fc408adbfb541156c3f26988",
+        "current_P5_B22_source": "8a34e66004985627fc408adbfb541156c3f26988"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "has_released_hunk": true,
+      "sha256": {
+        "original_base": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+        "repaired_union": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7",
+        "reconciled_report": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7",
+        "current_P6": "bc2ed7b53d6701b96351f1dae0a3ab04c47c83afaa0cd89f85d3381f59ef3bc7",
+        "current_P5": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858",
+        "current_P5_B22_source": "2dc77ae9c1a02ba0b58844dd1e21aea718a5bb3274b7198c05e26eae8abfb858"
+      },
+      "git_blob": {
+        "original_base": "718028988597cf732d85479c4586ac5472014231",
+        "repaired_union": "82e8e791006f98ad2dab6fbc8859d4d13dbaf581",
+        "reconciled_report": "82e8e791006f98ad2dab6fbc8859d4d13dbaf581",
+        "current_P6": "82e8e791006f98ad2dab6fbc8859d4d13dbaf581",
+        "current_P5": "718028988597cf732d85479c4586ac5472014231",
+        "current_P5_B22_source": "718028988597cf732d85479c4586ac5472014231"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "CONTEXTUAL_HUNKS_ONLY_PRESERVE_NEWER_P5_CHANGES"
+    },
+    "tests/unit/service/test_selfcheck.py": {
+      "has_released_hunk": false,
+      "sha256": {
+        "original_base": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+        "repaired_union": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+        "reconciled_report": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+        "current_P6": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+        "current_P5": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+        "current_P5_B22_source": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07"
+      },
+      "git_blob": {
+        "original_base": "506adbf7ea2388d256a3e4f63679c0914f5cd53d",
+        "repaired_union": "506adbf7ea2388d256a3e4f63679c0914f5cd53d",
+        "reconciled_report": "506adbf7ea2388d256a3e4f63679c0914f5cd53d",
+        "current_P6": "506adbf7ea2388d256a3e4f63679c0914f5cd53d",
+        "current_P5": "506adbf7ea2388d256a3e4f63679c0914f5cd53d",
+        "current_P5_B22_source": "506adbf7ea2388d256a3e4f63679c0914f5cd53d"
+      },
+      "current_P6_exact_repaired_union": true,
+      "P5_context": "ALREADY_EXACT_REPAIRED_BYTES_DO_NOT_OVERWRITE"
+    }
+  },
+  "heads": {
+    "original_base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+    "repaired_union": "8fc49877567ebf9f05362be66a931586be0b91ba",
+    "reconciled_report": "f6f239c02184088cefeafcc9753ea1f789212484",
+    "current_P6": "d13450912708bf717db7c271deeaf466a20f0134",
+    "current_P5": "82da06718ec5bebda3b52beab6e2b6b924910e08",
+    "current_P5_B22_source": "10be4494aed6e34b58fc28ba605266c8df44fbde"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\p6-service-reconciliation-return-to-p5-20261126\\service-reconciliation-released-hunks.patch",
+    "sha256": "d642c7ee5d2e20da66a5e1fb4a0d9acb76b1fce13d3f3b09b0b3df14c228fed8",
+    "base": "4c2399027f0b965601146b8a547e6bbeddbb40fd",
+    "after": "8fc49877567ebf9f05362be66a931586be0b91ba",
+    "changed_paths": [
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_binance_capabilities.py",
+      "tests/unit/service/test_operating_reader.py",
+      "tests/unit/service/test_production_execution_inputs.py"
+    ],
+    "application": "CONTEXTUAL_HUNKS_ONLY; NOT whole old file copy or automatic replacement of current P5 source"
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\final-source-delivery\\independent-selfcheck-review-b32.json",
+    "sha256": "a607ca8b234a19a7957f792179978db7654ce82428fc915c42ab1d1d38834f56",
+    "scope": "selfcheck production delta ONLY; source SHA2e9a is not a commit ID; actual source CODEb32, d48 test-only namespace correction",
+    "findings": []
+  },
+  "runtime": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SERVICE-D48B-20261124.zip",
+    "sha256": "f7f2d09f6bea4eb23ed136588d6dedd26d5ce5eb6c8435977e331c09f54cac34",
+    "head": "d48a620244ff9755e6dbd91a0a8dac4fbc0df7b1",
+    "outcomes": {
+      "passed": 14
+    },
+    "selectors": [
+      "tests/unit/service/test_admin_composition.py::test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read",
+      "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+      "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+      "tests/unit/service/test_operating_reader.py::test_operating_reader_reaches_no_brain_vault_or_socket",
+      "tests/unit/service/test_selfcheck.py"
+    ],
+    "pytest_seconds": 42.34,
+    "step_seconds": 44.6,
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING; five selected test modules; binance capability hunk NOT covered by this14",
+    "source_clean_unchanged": true,
+    "replayed": false
+  },
+  "existing_evidence": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\final-source-delivery\\independent-selfcheck-review-b32.json": "a607ca8b234a19a7957f792179978db7654ce82428fc915c42ab1d1d38834f56",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\final-source-delivery\\SOURCE-DELIVERY.json": "7d5b72cd54e981f4fffb80296295f4ae3e7fdd23000dd706877179737854efd8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-schema-failure-reconcile-01a20b61\\namespace-correction\\SOURCE-DELIVERY.json": "44c2013ac5d00bf3c2318c8fefaa7e62ace86bba4d033e9fd44b7a6f6a5ef214",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-phase-join-01a20b61\\MEASURED-UNION-8FC.json": "82431f2a91545b12fcfd8cc22b582a3d9e028dd37446cf1af6f3cba0c8ce9701",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\tracked-review-repair-v3\\SOURCE-DELIVERY.json": "c882193ac5d3560d62c60e52b734b8d2df05ba5c5b80165df0cfa193399e7d81",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-architecture-reconcile-01a20b61\\candidate-v1\\CANCELED-RISK-VARIANTS-INVERSE.json": "03b6b459c7d1d59e9e44e2d12e0dcb32e9c97118428ebf61987eee4ffb2fef42",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-SERVICE-D48B-20261124\\ROOT-ARCHIVE-INSPECTION.json": "7d5ac0e9aaa26b1c19a0822a6cc2dd0b561c536503e4a8ab66e57a0e45c0ee51"
+  },
+  "not_released": [
+    "all financial/private source beyond selfcheck measured hunk",
+    "Source17",
+    "shared scripts/Gate/SI9",
+    "P6 five-finished/PFS/native_paper/receiver hunks",
+    "all other paths and unreleased hunks in the seven paths"
+  ],
+  "source_objects_verified": "ONE git cat-file --batch pass; repaired8fc==f6f==currentd134 all seven paths",
+  "new_CODE_mutation_PG_tests_review_sync": 0,
+  "whole_P5_current_B22_or_phase_acceptance": false
+}

@@ -1,0 +1,449 @@
+{
+  "label": "DIAG-P5-SAME-CALLER-AFTER-6BCF4D-NB",
+  "observations": [
+    {
+      "association": "RETURN_ORDER_ONLY_NOT_PROVEN_FINAL_JUDGED_PACKET",
+      "capture_faults": [],
+      "caveats": "Existing packet UTC moments only; report age is not quote freshness. No new clock/query/freshness decision/re-evaluation/retry. Probe overhead NOT_ISOLATED; no packets or any fault/cap is incomplete. Identity associations are exact; full projection/as-of matches are not identity. Unassociated or absent quality calls and retained-alias symbol inputs are UNKNOWN.",
+      "completeness": "PARTIAL; only observed original calls, returned packets and bounded fields",
+      "dropped_packets": 0,
+      "dropped_quality_calls": 0,
+      "market_cap": 4,
+      "ntc_code_cap": 8,
+      "packet_cap": 8,
+      "packets": [
+        {
+          "global_quality": {
+            "age_at_collected_now_ns": 131231243,
+            "as_of_utc_ns": 1795664608832155562,
+            "codes_truncated": false,
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "state": "NO_TRADE"
+          },
+          "markets": [
+            {
+              "book_judged": true,
+              "excluded": false,
+              "gate_open": false,
+              "instrument": "USD_M:BTCUSDT",
+              "last_price_age_ns": 100386805,
+              "last_price_as_of_utc_ns": 1795664608863000000,
+              "mark_age_ns": 665483529,
+              "mark_as_of_utc_ns": 1795664608297903276,
+              "provisional": false,
+              "quality": {
+                "age_at_collected_now_ns": 131232336,
+                "as_of_utc_ns": 1795664608832154469,
+                "codes_truncated": false,
+                "ntc_codes": [
+                  "NTC.STALE_MARKET_DATA"
+                ],
+                "state": "DISCONNECTED"
+              },
+              "top_age_ns": 227703259,
+              "top_as_of_utc_ns": 1795664608735683546
+            }
+          ],
+          "markets_truncated": false,
+          "method_verdict_max_age_ns": 3000000000,
+          "now_utc_ns": 1795664608963386805,
+          "policy_verdict_max_age_ns": 30000000000,
+          "stage_a_now_utc_ns": 1795664608963386805
+        }
+      ],
+      "quality_call_cap": 16,
+      "quality_calls": [
+        {
+          "as_of_utc_ns_argument": 1795664608832154469,
+          "capture_index": 0,
+          "input": {
+            "as_of_mono_ns": 398607338281287,
+            "book_judged": true,
+            "codes_truncated": false,
+            "excluded": false,
+            "family": "CRYPTO_PERPETUAL",
+            "gate_open": false,
+            "inputs": [
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "silence_ms",
+                    3005
+                  ],
+                  [
+                    "limit_ms",
+                    3000
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "CONNECTION",
+                "reasons": [
+                  "MD-01.CONNECTION_SILENT"
+                ],
+                "reasons_truncated": false,
+                "since_mono_ns": 398607338281287,
+                "state": "DISCONNECTED",
+                "status": "FAIL"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "age_ms",
+                    534
+                  ],
+                  [
+                    "limit_ms",
+                    4000
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "MARK",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398601826960372,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [],
+                "evidence_truncated": false,
+                "kind": "BOOK_TOP",
+                "reasons": [
+                  "MD-10.DEPENDENCY_DISCONNECTED"
+                ],
+                "reasons_truncated": false,
+                "since_mono_ns": 398607338281287,
+                "state": "DISCONNECTED",
+                "status": "FAIL"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "deviation_cbps",
+                    270
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "PRICE",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398601826960372,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "resyncs",
+                    0
+                  ],
+                  [
+                    "mismatch_streak",
+                    0
+                  ],
+                  [
+                    "verify_age_ms",
+                    96
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "BOOK",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398603947060808,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "frames",
+                    3
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "CANDLES",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398603947060808,
+                "state": "FRESH",
+                "status": "PASS"
+              }
+            ],
+            "inputs_truncated": false,
+            "kind": "SYMBOL",
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "own_state": "DISCONNECTED",
+            "provisional": false,
+            "reasons": [
+              "MD-01.CONNECTION_SILENT",
+              "MD-10.DEPENDENCY_DISCONNECTED"
+            ],
+            "reasons_truncated": false,
+            "session_group": "NONE",
+            "state": "DISCONNECTED",
+            "status": "FAIL",
+            "symbol": "BTCUSDT",
+            "symbol_truncated": false
+          },
+          "result": {
+            "as_of_utc_ns": 1795664608832154469,
+            "book_judged": true,
+            "excluded": false,
+            "gate_open": false,
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "provisional": false,
+            "state": "DISCONNECTED",
+            "symbol": "BTCUSDT",
+            "venue": "USD_M"
+          },
+          "returned_packet_associations": [
+            {
+              "location": "USD_M:BTCUSDT",
+              "match": "IDENTITY",
+              "packet_index": 0
+            }
+          ],
+          "venue_argument": "USD_M"
+        },
+        {
+          "as_of_utc_ns_argument": 1795664608832155562,
+          "capture_index": 1,
+          "input": {
+            "as_of_mono_ns": 398607338281287,
+            "clock_state": "OK",
+            "codes_truncated": false,
+            "connections": [
+              {
+                "connection_id": "fstream/market",
+                "verdict": {
+                  "enter_hold_ms": 0,
+                  "evidence": [
+                    [
+                      "silence_ms",
+                      534
+                    ],
+                    [
+                      "limit_ms",
+                      3000
+                    ]
+                  ],
+                  "evidence_truncated": false,
+                  "kind": "CONNECTION",
+                  "reasons": [],
+                  "reasons_truncated": false,
+                  "since_mono_ns": 398601826960372,
+                  "state": "FRESH",
+                  "status": "PASS"
+                }
+              },
+              {
+                "connection_id": "fstream/public",
+                "verdict": {
+                  "enter_hold_ms": 0,
+                  "evidence": [
+                    [
+                      "silence_ms",
+                      3005
+                    ],
+                    [
+                      "limit_ms",
+                      3000
+                    ]
+                  ],
+                  "evidence_truncated": false,
+                  "kind": "CONNECTION",
+                  "reasons": [
+                    "MD-01.CONNECTION_SILENT"
+                  ],
+                  "reasons_truncated": false,
+                  "since_mono_ns": 398607338281287,
+                  "state": "DISCONNECTED",
+                  "status": "FAIL"
+                }
+              }
+            ],
+            "connections_truncated": false,
+            "floor_reasons": [],
+            "floor_reasons_truncated": false,
+            "inputs": [
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "samples",
+                    46
+                  ],
+                  [
+                    "lag_p95_ms",
+                    162
+                  ],
+                  [
+                    "excess_ms",
+                    0
+                  ],
+                  [
+                    "lag_plus_uncertainty_ms",
+                    165
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "LATENCY",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398602917222982,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "rtt_dapi_ms",
+                    658
+                  ],
+                  [
+                    "rtt_fapi_ms",
+                    41
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "REST_RTT",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398601826960372,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "samples",
+                    39
+                  ],
+                  [
+                    "loop_p99_ms",
+                    485
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "LOOP_LAG",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398601826960372,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "reconnects",
+                    0
+                  ],
+                  [
+                    "storm_n",
+                    5
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "RECONNECTS",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398600825649318,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [],
+                "evidence_truncated": false,
+                "kind": "RESUME",
+                "reasons": [],
+                "reasons_truncated": false,
+                "since_mono_ns": 398600825649318,
+                "state": "FRESH",
+                "status": "PASS"
+              },
+              {
+                "enter_hold_ms": 0,
+                "evidence": [
+                  [
+                    "scored",
+                    61
+                  ],
+                  [
+                    "counted",
+                    61
+                  ],
+                  [
+                    "bad",
+                    61
+                  ]
+                ],
+                "evidence_truncated": false,
+                "kind": "BREADTH",
+                "reasons": [
+                  "MD-52.BREADTH_FEED_FAULT"
+                ],
+                "reasons_truncated": false,
+                "since_mono_ns": 398607338281287,
+                "state": "STALE",
+                "status": "FAIL"
+              }
+            ],
+            "inputs_truncated": false,
+            "kind": "GLOBAL",
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "reasons": [
+              "MD-52.BREADTH_FEED_FAULT"
+            ],
+            "reasons_truncated": false,
+            "rest_state": "PASS",
+            "state": "NO_TRADE",
+            "symbol_floor": "FRESH"
+          },
+          "result": {
+            "as_of_utc_ns": 1795664608832155562,
+            "ntc_codes": [
+              "NTC.STALE_MARKET_DATA"
+            ],
+            "state": "NO_TRADE"
+          },
+          "returned_packet_associations": [
+            {
+              "location": "GLOBAL",
+              "match": "IDENTITY",
+              "packet_index": 0
+            }
+          ],
+          "venue_argument": null
+        }
+      ],
+      "quality_connection_cap": 16,
+      "quality_input_cap": 16,
+      "quality_reason_and_evidence_cap": 16,
+      "scope": "DIAGNOSTIC_ONLY_NOT_ACCEPTANCE_OR_PERFORMANCE",
+      "symbol_coverage": "UNKNOWN_RETAINED_BOUND_ALIAS_MAY_BYPASS_CLASSMETHOD_PATCH"
+    }
+  ],
+  "persist_measurement": "NOT_REACHED",
+  "same_public_failure": false,
+  "archive_sha256": "c7dc4bab818166e5700b106f6ec28299013b6d8656552d43fb86851e4b6086bf",
+  "source_after82": "6bcf4d56d59537c1c4ae6bb63c46f919bcf8ae62"
+}

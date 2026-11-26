@@ -1,0 +1,18 @@
+{
+  "head": "6bcf4d56d59537c1c4ae6bb63c46f919bcf8ae62",
+  "context_reference": "82da06718ec5bebda3b52beab6e2b6b924910e08",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-workers\\native-quality-current-20261126",
+  "label": "DIAG-P5-SAME-CALLER-AFTER-6BCF4D-NB",
+  "target": "test3",
+  "test_sha256": "c99b638bd96156a49728831fa657dcf54fe4b84fb7a0790256c27616b87290d2",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\once-full-transition-validation-20261126\\same-observer-after\\same-source-review-association.json",
+  "review_sha256": "b23410743f394350a2b3de6fe200c5ea59c7cf6a3eb4c53a32c129c8582b6357",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-SAME-CALLER-AFTER-6BCF4D\\result.json",
+  "expected_source_changes": [
+    "src/trader/sys/service/paper_financial_source.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_market_refresh.py"
+  ]
+}

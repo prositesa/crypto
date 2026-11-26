@@ -1,0 +1,33 @@
+________ test_the_public_verb_list_is_exact_and_contains_no_write_path _________
+tests/unit/service/test_health_wire.py:52: in test_the_public_verb_list_is_exact_and_contains_no_write_path
+    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+E   AssertionError: assert ('health', 'market.snapshot', 'market.subscribe', 'trade.universe', 'trade.detail') == ('health', 'market.snapshot', 'market.subscribe')
+E     
+E     Left contains 2 more items, first extra item: 'trade.universe'
+E     
+E     Full diff:
+E       (
+E           'health',
+E           'market.snapshot',
+E           'market.subscribe',
+E     +     'trade.universe',
+E     +     'trade.detail',
+E       )
+_ test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate] _
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2372: in test_genuine_volatile_publication_before_full_is_judged_by_content
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:1255: in _join_stale_subject
+    await subject
+E   ValueError: Phase3 market verdict does not permit current Paper matching
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": false, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 84799160], ["refresh_return", 85137895], ["fresh_validation_return", 701169783], ["fresh_helper_return", 701175021], ["fault_observer_armed", 1054865367], ["gates_armed", 1054906020], ["before_intake_task", 1054907004], ["original_decide_enter", 1055690958], ["funding_capture_enter", 1099525863], ["funding_capture_enter", 1779212559], ["funding_capture_enter", 1781223592], ["preparation_exit", 1785516778]], "scope": "GENUINE_PREWRITE", "unknown": false}

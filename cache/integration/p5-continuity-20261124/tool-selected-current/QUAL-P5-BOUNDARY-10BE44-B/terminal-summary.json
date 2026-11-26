@@ -1,0 +1,193 @@
+{
+  "label": "QUAL-P5-BOUNDARY-10BE44-B",
+  "head": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "verdict": "RED",
+  "findings": [
+    "step pytest-B failed with exit 1",
+    "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "failed: tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+    "failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+    "failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+    "failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+    "failed: tests/unit/service/test_health_wire.py::test_the_public_verb_list_is_exact_and_contains_no_write_path",
+    "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+    "failed: tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket",
+    "failed: tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "failed: tests/unit/service/test_selfcheck.py::test_selfcheck_validates_metadata_without_opening_content",
+    "failed: tests/unit/service/test_selfcheck.py::test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor"
+  ],
+  "started_utc": "2026-11-26T02:09:26.030820+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 944480,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 79.2,
+      "tail": "{\"files\": 2732, \"directories\": 206, \"skipped\": 0}",
+      "files": 2732,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 1.9,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 5185.5,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 11,
+          "passed": 4074
+        },
+        "deselected": 1,
+        "failures": [
+          {
+            "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+            "kind": "failed",
+            "fingerprint": "f3287ff530f005a1aa0264ab777c37fbaa98cf2a6a34128665038e9cda20de5d",
+            "lines": [
+              "E   AssertionError: assert ['tests/integration/execution/h2_simulation_campaign.py:N [ENC-1] .read_text(): text mode without an explicit encoding'] == []",
+              "E",
+              "E     Left contains one more item: 'tests/integration/execution/h2_simulation_campaign.py:N [ENC-1] .read_text(): text mode without an explicit encoding'",
+              "E",
+              "E     Full diff:",
+              "E     - []",
+              "E     + [",
+              "E     +     'tests/integration/execution/h2_simulation_campaign.py:N [ENC-1] '",
+              "E     +     '.read_text(): text mode without an explicit encoding',",
+              "E     + ]"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_admin_composition.py::test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime",
+            "kind": "failed",
+            "fingerprint": "6ba71835f953cd37eef817591c940fe2a9c120f148f64c88e1b77b9a6b56d86f",
+            "lines": [
+              "E   AssertionError: assert <class 'trader_domain.admin_wire.ReadReply'> is RefusedReply",
+              "E    +  where <class 'trader_domain.admin_wire.ReadReply'> = type(ReadReply(v=1, request_id='composed-schemas', verb='release.schemas', as_of_utc_ns=1795661203505424492, rows=((('database_name', 'core.db'), ('version', 5), ('migration_name', '0005_order_machine.sql'), ('checksum', '77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837'), ('schema_sha256', '6d0b4456310faf2abb54ddd6e32234"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+            "kind": "failed",
+            "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError",
+              "E   TimeoutError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+            "kind": "failed",
+            "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError",
+              "E   TimeoutError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+            "kind": "failed",
+            "fingerprint": "79e6137bb97faab43dc72fa6ea2bfc1102fa01b68e7d1ef6a726f78e23fffc9d",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError",
+              "E   TimeoutError",
+              "E   Failed: DID NOT RAISE CancelledError"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_health_wire.py::test_the_public_verb_list_is_exact_and_contains_no_write_path",
+            "kind": "failed",
+            "fingerprint": "ba66b27db0834aa40730b4e2eb560298c11bc20d174a26a7dd6859c5029fa7ba",
+            "lines": [
+              "E   AssertionError: assert ('health', 'market.snapshot', 'market.subscribe', 'trade.universe', 'trade.detail') == ('health', 'market.snapshot', 'market.subscribe')",
+              "E",
+              "E     Left contains 2 more items, first extra item: 'trade.universe'",
+              "E",
+              "E     Full diff:",
+              "E       (",
+              "E           'health',",
+              "E           'market.snapshot',",
+              "E           'market.subscribe',",
+              "E     +     'trade.universe',",
+              "E     +     'trade.detail',",
+              "E       )"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+            "kind": "failed",
+            "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+            "lines": [
+              "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_operating_reader.py::test_the_module_reaches_no_store_brain_vault_or_socket",
+            "kind": "failed",
+            "fingerprint": "3e5fb187a936dca207aa9d03460e21dcd02548c406c897a4450d14345ae2b041",
+            "lines": [
+              "E   AssertionError: assert {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'trader.risk.memory_store', 'trader_domain.ai_health', 'trader.store.repos.risk_publication', 'trader_domain.risk_inputs', 'trader.risk.inputs', 'trader.marketdata.session'} == {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'types', 'trader.risk.memory_sto",
+              "E",
+              "E     Extra items in the right set:",
+              "E     'types'",
+              "E",
+              "E     Full diff:",
+              "E       {",
+              "E           'trader.marketdata.session',",
+              "E           'trader.risk.durable_repository',",
+              "E           'trader.risk.inputs',",
+              "E           'trader.risk.memory_store',",
+              "E           'trader.store.repos.risk_publication',",
+              "E           'trader.store.runtime',",
+              "E           'trader_domain.ai_health',",
+              "E           'trader_domain.clock',",
+              "E           'trader_domain.risk_inputs',",
+              "E     -     'types',",
+              "E       }"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+            "kind": "failed",
+            "fingerprint": "2dbdcacb623d8ea99728e957b9e55f994ba07af5a97e3b7260d60e875b67df92",
+            "lines": [
+              "E   asyncio.exceptions.CancelledError",
+              "E   TimeoutError",
+              "E   AssertionError: assert <tests.unit.service.test_app.FakeHub object at 0x?> is <tests.unit.service.test_app.FakeHub object at 0x?>",
+              "E    +  where <tests.unit.service.test_app.FakeHub object at 0x?> = cast('object', <tests.unit.service.test_app.FakeHub object at 0x?>)",
+              "E    +  and   <tests.unit.service.test_app.FakeHub object at 0x?> = <tests.unit.service.test_app.FakeWiring object at 0x?>.hub"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_selfcheck.py::test_selfcheck_validates_metadata_without_opening_content",
+            "kind": "failed",
+            "fingerprint": "3319b7f5efb0ca647c279ef532a1e558ff85c5cc8795923db39cb34e9c856ab0",
+            "lines": [
+              "E   AssertionError: assert False",
+              "E    +  where False = <function check at 0x?>(Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='<tmp>', backups_dir='<tmp>', logs_dir='<tmp>', run_dir='<tmp>'), dashboard=DashboardSection(port=8765, host='127.0.0.1'), ipc=IpcSection(kind=<IpcKind.UNIX_SOCKET: 'unix_socket'>, socket_path=None, allowed_peer_uids=(0, 1002, 1003)), release=ReleaseSection(current='0.0.0.dev0'), service=Se",
+              "E    +    where <function check at 0x?> = selfcheck.check"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_selfcheck.py::test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor",
+            "kind": "failed",
+            "fingerprint": "d56fe963d383e12e45d5fd9c1487e826854ed4639ff4dcdff4499a5212e98d53",
+            "lines": [
+              "E   AssertionError: assert 1 == 0",
+              "E    +  where 1 = <function main at 0x?>(('--bootstrap', '<tmp>'))",
+              "E    +    where <function main at 0x?> = selfcheck.main"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+tests/architecture/test_tripwires.py:351: in test_every_text_open_and_decode_names_utf8
+    assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E   AssertionError: assert ['tests/integration/execution/h2_simulation_campaign.py:173 [ENC-1] .read_text(): text mode without an explicit encoding'] == []
+E     
+E     Left contains one more item: 'tests/integration/execution/h2_simulation_campaign.py:173 [ENC-1] .read_text(): text mode without an explicit encoding'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'tests/integration/execution/h2_simulation_campaign.py:173 [ENC-1] '
+E     +     '.read_text(): text mode without an explicit encoding',
+E     + ]

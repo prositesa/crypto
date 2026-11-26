@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P5-UTF8-H2-0CCD92-A",
+ "label": "QUAL-P5-UTF8-H2-0CCD92-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P5-UTF8-H2-0CCD92-A",
+  "--",
+  "tests/hardening/h2/test_real_child_kill_loop.py"
+ ],
+ "before": {
+  "utc": "2026-11-26T03:54:22Z",
+  "head": "0ccd923d0107767607b2e12531432112ab842850",
+  "tree": "74b0c73ca45b068fae40f5a3142a298b72b26c9a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2731,
+  "tracked_index_sha256": "07d80f548521da7c381a5cb89d773876822ddba63df8acb053d6a0181404dd3b"
+ },
+ "after": null,
+ "scope": {
+  "base": "10be4494aed6e34b58fc28ba605266c8df44fbde",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/hardening/h2/test_real_child_kill_loop.py"
+  ],
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 243276
+}

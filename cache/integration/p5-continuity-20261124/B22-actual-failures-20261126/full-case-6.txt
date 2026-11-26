@@ -1,0 +1,15 @@
+________ test_the_public_verb_list_is_exact_and_contains_no_write_path _________
+tests/unit/service/test_health_wire.py:52: in test_the_public_verb_list_is_exact_and_contains_no_write_path
+    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+E   AssertionError: assert ('health', 'market.snapshot', 'market.subscribe', 'trade.universe', 'trade.detail') == ('health', 'market.snapshot', 'market.subscribe')
+E     
+E     Left contains 2 more items, first extra item: 'trade.universe'
+E     
+E     Full diff:
+E       (
+E           'health',
+E           'market.snapshot',
+E           'market.subscribe',
+E     +     'trade.universe',
+E     +     'trade.detail',
+E       )

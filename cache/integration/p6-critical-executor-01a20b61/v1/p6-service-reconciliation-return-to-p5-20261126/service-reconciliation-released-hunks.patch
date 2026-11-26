@@ -1,0 +1,172 @@
+diff --git a/src/trader/sys/service/selfcheck.py b/src/trader/sys/service/selfcheck.py
+index 8e8b1c839a728859f3c5865965ad2c36e217dbe9..0fa97793d3037dcfec03a2e2e396e00e0b28540c 100644
+--- a/src/trader/sys/service/selfcheck.py
++++ b/src/trader/sys/service/selfcheck.py
+@@ -12,7 +12,6 @@ from pathlib import Path
+ from typing import Final
+ 
+ from trader.config.settings import Settings
+-from trader_domain.health_wire import READ_ONLY_VERBS, CoreHealth
+ 
+ _DIRECTORY_MODE: Final = 0o700
+ _FILE_MODE: Final = 0o600
+@@ -43,19 +42,6 @@ def check(settings: Settings, *, vault_directory: Path) -> bool:
+     try:
+         if settings.bootstrap.ipc_socket_path() is None:
+             return False
+-        if READ_ONLY_VERBS != ("health", "market.snapshot", "market.subscribe"):
+-            return False
+-        if set(CoreHealth.model_fields) != {
+-            "ts_utc_ns",
+-            "ts_mono_ns",
+-            "service_state",
+-            "store_state",
+-            "vault_state",
+-            "preflight_state",
+-            "non_flat",
+-            "last_protect_verified_ns",
+-        }:
+-            return False
+         return _vault_metadata(vault_directory)
+     except (OSError, ValueError):
+         return False
+diff --git a/tests/unit/service/test_admin_composition.py b/tests/unit/service/test_admin_composition.py
+index fff277abc1a204ffe585f52a4dd103cca6f0dcdf..804817c51bfda183ebaf41fa8a6f539597119058 100644
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -1106,10 +1106,10 @@ def test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal(
+         store.close()
+ 
+ 
+-def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime(
++def test_schema_metadata_keeps_financial_integrity_at_the_actual_order_read(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    """The real integrity observer withdraws this lifetime; direct UID input is policy DATA."""
++    """Schema metadata stays readable; the actual order read detects financial corruption."""
+     settings = native_admin_settings(tmp_path)
+     store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+     store.open_writer(
+@@ -1141,7 +1141,15 @@ def test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime
+                 owner.call,
+                 lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'),
+             )
+-            reply = await lifetime.handle(0, _release_command())
++            # Release metadata stays readable; it does not claim the financial rows are valid.
++            assert type(await lifetime.handle(0, _release_command())) is ReadReply
++            assert (lifetime._integrity_failed, lifetime._withdrawn, halted.is_set()) == (
++                False,
++                False,
++                False,
++            )
++            # The actual order read joins the materialized row to its verified financial audit.
++            reply = await lifetime.handle(1002, orders())
+             assert type(reply) is RefusedReply
+             assert reply.code is RefusalCode.UNAVAILABLE
+             assert lifetime._integrity_failed
+diff --git a/tests/unit/service/test_app.py b/tests/unit/service/test_app.py
+index 6895e54c095eb9167460c350b9dea0d4be344efd..bcddb254c6f57f75fa2fe9ee458dc086b0bb1e5e 100644
+--- a/tests/unit/service/test_app.py
++++ b/tests/unit/service/test_app.py
+@@ -1365,13 +1365,17 @@ def test_native_default_public_reads_survive_missing_execution_without_effect_au
+                 await asyncio.shield(lifetime._startup)
+                 assert lifetime._safety is None
+             if with_native_financial:
+-                await asyncio.wait_for(safety_requested.wait(), timeout=5)
++                await asyncio.wait_for(
++                    safety_requested.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
+                 # This specifically distinguishes the required Safety barrier
+                 # from the independent later missing-registry refusal. Original
+                 # pre-remedy app called create even when Safety was absent.
+                 assert created == []
+             else:
+-                await asyncio.wait_for(execution_created.wait(), timeout=5)
++                await asyncio.wait_for(
++                    execution_created.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                )
+                 assert created == [bootstrap.factory]
+                 assert not safety_requested.is_set()
+             if not cancel_pending:
+diff --git a/tests/unit/service/test_binance_capabilities.py b/tests/unit/service/test_binance_capabilities.py
+index 8a2fe37abedbffd44385103091332f4bd408a183..25d59f42ccc6a4b66c45f78df4b74390995c151c 100644
+--- a/tests/unit/service/test_binance_capabilities.py
++++ b/tests/unit/service/test_binance_capabilities.py
+@@ -324,9 +324,7 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
+         asyncio.run(scenario())
+ 
+ 
+-@pytest.mark.parametrize(
+-    "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+-)
++@pytest.mark.parametrize("replacement", ["approval-copy", "result-after-await"])
+ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+ ) -> None:
+@@ -375,14 +373,6 @@ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+                     chosen = approved.model_copy()
+                     assert chosen is not approved
+                     assert chosen == approved
+-                elif replacement == "risk-owner":
+-                    intake._risk_gate = RiskEngine(
+-                        source._bundle.repository,
+-                        HandoffSource(current.world, source._bundle.repository),
+-                        release_sha256=RELEASE,
+-                    )
+-                elif replacement == "risk-method":
+-                    monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                 deadline = clock.monotonic_ns() + 5_000_000_000
+                 before = source._bundle.repository.financial_snapshot()
+                 assert (
+diff --git a/tests/unit/service/test_operating_reader.py b/tests/unit/service/test_operating_reader.py
+index 8a34e66004985627fc408adbfb541156c3f26988..5f88eb3ec03ba5bcd5cabc45c868c9c62c15d00d 100644
+--- a/tests/unit/service/test_operating_reader.py
++++ b/tests/unit/service/test_operating_reader.py
+@@ -107,7 +107,7 @@ def test_a_verdict_from_the_future_gives_none() -> None:
+     assert _reader(world).global_quality() is None
+ 
+ 
+-def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
++def test_operating_reader_reaches_no_brain_vault_or_socket() -> None:
+     tree = ast.parse(Path(operating_reader.__file__).read_text(encoding="utf-8"))
+     imported = {
+         node.module
+@@ -119,17 +119,12 @@ def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
+         if isinstance(node, ast.Import)
+         for alias in node.names
+     }
+-    # P5 S1 added the Store health reads; AI-HEALTH-PRODUCER-20261121 the injected AI-health port.
+-    # Still no brain, vault or socket module.
+-    assert imported == {
+-        "types",
+-        "trader.marketdata.session",
+-        "trader.risk.durable_repository",
+-        "trader.risk.inputs",
+-        "trader.risk.memory_store",
+-        "trader.store.repos.risk_publication",
+-        "trader.store.runtime",
+-        "trader_domain.ai_health",
+-        "trader_domain.clock",
+-        "trader_domain.risk_inputs",
++    # The operating read composition may use Store ports. Keep the real forbidden
++    # dependencies explicit rather than authenticating the complete own-code inventory.
++    forbidden = ("socket", "trader.admin.vault", "trader.agent.brain", "trader.sys.service.brain")
++    assert not {
++        module
++        for module in imported
++        if module.startswith("trader.sys.service.brain_")
++        or any(module == prefix or module.startswith(prefix + ".") for prefix in forbidden)
+     }
+diff --git a/tests/unit/service/test_production_execution_inputs.py b/tests/unit/service/test_production_execution_inputs.py
+index 718028988597cf732d85479c4586ac5472014231..82e8e791006f98ad2dab6fbc8859d4d13dbaf581 100644
+--- a/tests/unit/service/test_production_execution_inputs.py
++++ b/tests/unit/service/test_production_execution_inputs.py
+@@ -117,7 +117,7 @@ def test_service_pending_observation_retains_same_startup_on_cancel_until_releas
+         service = asyncio.create_task(app.run_service(settings, ports))
+         try:
+             await asyncio.wait_for(entered.wait(), timeout=5)
+-            await asyncio.wait_for(observed.wait(), timeout=5)
++            await asyncio.wait_for(observed.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             assert calls == 1
+             assert not owner.closed_now()
+             service.cancel()

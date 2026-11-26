@@ -1,0 +1,40 @@
+LINUX-GATE-PRECONDITION-RECORD {"case":"sbox-installed-role","census":{"format":"linux-gate.precondition-census.v1","purpose":"control","raw":{"adv12":{"mounted":[],"production":["ABSENT","ABSENT","ABSENT"]},"caps":{"CapAmb":0,"CapBnd":274877906943,"CapEff":274877906943,"CapInh":0,"CapPrm":274877906943,"NoNewPrivs":0},"container":{"boot_id":"bf5edb1e-b251-441e-b85f-64aefc464634","machine":"aarch64","namespaces":{"format":"linux-gate.native-namespace-view.v1","mandatory":{"mnt":{"dev":4,"ino":4026533653},"pid":{"dev":4,"ino":4026533655},"user":{"dev":4,"ino":4026533305}},"time_interface":{"paths":["ns/time","ns/time_for_children","timens_offsets"],"state":"LSTAT_ABSENT"}},"nodename":"trader-test"},"credentials":{"gid":[0,0,0],"group_count":1,"groups":[0],"uid":[0,0,0]},"paths":{"/":["d",0,0,493],"/data":["d",1000,1000,488,"ABSENT"],"/opt":["d",0,0,493],"/run":["d",0,0,493],"/usr":["d",0,0,493],"/usr/local":["d",0,0,493],"/usr/local/lib":["d",0,0,493]},"prefixes":{"/opt/bootstrap":"ABSENT","/opt/sbox-bootstrap":"ABSENT","/opt/wheels":"ABSENT","/run/sbox-local":"ABSENT","/run/trader-image-control":"ABSENT","/run/trader-sbox-channel":"ABSENT","/usr/local/lib/trader-vps":"ABSENT"},"uids":[]},"words":{"adv12_mounts":"ABSENT","adv12_production":"ABSENT","caps_drop":"PRESENT","caps_required":"PRESENT","container":"TRADER_TEST","credentials":"ROOT","data_acl":"ABSENT","data_search_capped":"DENIED","groups":"ROOT_ONLY","prefix_metadata":"ABSENT","prefix_parents":"ROOT_SAFE","prefixes":"ABSENT","uids_adv12":"ABSENT","uids_role":"ABSENT"}},"census_sha256":"b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e","control_sha256":"c6dd052026b5c95a349cb15540ec9ff5f98cbc9b9fb201a440478c5b220d0930","declaration_sha256":"43739c7fb906949e4cb5f2526764fd7688cf4d6f95e6128b2d452b885305a6b1","declared":{"caps_drop":["PRESENT"],"caps_required":["PRESENT"],"container":["TRADER_TEST"],"credentials":["ROOT"],"prefix_parents":["ROOT_SAFE"],"prefixes":["ABSENT"],"uids_role":["ABSENT"]},"enforced":[],"format":"linux-gate.precondition-record.v1","linux_gate_sha256":"5861c7f2d0528943258f99a015deb18ed8f0c94f1a08a4d5d1fc2f47737f8d96","mode":"RECORD_ONLY","native":{"adv12_production":"UNSAMPLED","prefix_parents":"ROOT_SAFE","uids_adv12":"UNSAMPLED","uids_role":"ABSENT"},"program_sha256":"dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c","purpose":"control","recorded_refusals":[],"refusals":[],"run":"DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da","site":"control-before-fence","verdict":"ADMITTED"}
+Looking in links: /opt/wheels/safebox
+Processing /opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from -r /opt/wheels/safebox.lock (line 18))
+Processing /opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl (from -r /opt/wheels/safebox.lock (line 23))
+Processing /opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+Processing /opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from -r /opt/wheels/safebox.lock (line 31))
+Installing collected packages: websockets, pycparser, cryptography, cffi
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
+Processing /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Installing collected packages: trader-safebox-bootstrap
+Successfully installed trader-safebox-bootstrap-0
+SBOX-FIXTURE-FD3 {"reader": 3, "before_fix_inheritable": false, "after_fix_inheritable": true}
+SBOX_UNRESTORED_MOUNT
+SBOX_WEB_ADDRESS_UNAVAILABLE
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 12849, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 12800, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 12731, in _dispatch
+    return handler(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 12708, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 9436, in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_gate.py", line 9363, in _root_role_case
+    report = module.run_installed_role()
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_si9_root_control.py", line 1900, in run_installed_role
+    _role_oracle(work, timer)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_si9_root_control.py", line 1504, in _role_oracle
+    require(_wait(pid, timer) == 0)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da/source/work/scripts/linux_si9_root_control.py", line 51, in require
+    raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+_governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED
+ROOT_ROLE_CLEANUP_UNCONFIRMED

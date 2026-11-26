@@ -1,0 +1,16 @@
+_ test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime _
+tests/unit/service/test_admin_composition.py:1160: in test_release_schema_audit_failure_withdraws_the_actual_native_admin_lifetime
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_admin_composition.py:1145: in scenario
+    assert type(reply) is RefusedReply
+E   AssertionError: assert <class 'trader_domain.admin_wire.ReadReply'> is RefusedReply
+E    +  where <class 'trader_domain.admin_wire.ReadReply'> = type(ReadReply(v=1, request_id='composed-schemas', verb='release.schemas', as_of_utc_ns=1795661203505424492, rows=((('database_name', 'core.db'), ('version', 5), ('migration_name', '0005_order_machine.sql'), ('checksum', '77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837'), ('schema_sha256', '6d0b4456310faf2abb54ddd6e32234bc4ef38721d312ec14e82bb2851b1b486a'), ('observed_utc_ns', 1795661203500122332)), (('database_name', 'market.db'), ('version', 5), ('migration_name', '0005_market.sql'), ('checksum', 'f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9'), ('schema_sha256', '3b7c98d9cb5814b89efbf06d70f068ca00b6ca22d4c3777aa656d1bf621f5ffe'), ('observed_utc_ns', 1795661203503854895)))))

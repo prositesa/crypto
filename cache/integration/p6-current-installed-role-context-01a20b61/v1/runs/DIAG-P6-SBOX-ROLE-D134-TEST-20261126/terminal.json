@@ -1,0 +1,101 @@
+{
+  "scope": "ORIGINAL_NATIVE_COMPONENT_RECEIPT_NOT_PHASE_OR_PYTEST_QUALIFICATION",
+  "label": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+  "source_head": "d13450912708bf717db7c271deeaf466a20f0134",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+  "case": "sbox-installed-role",
+  "target": "test",
+  "args": [
+    "router-pytest",
+    "--target",
+    "test",
+    "--leg",
+    "A",
+    "--root-control",
+    "sbox-installed-role",
+    "--label",
+    "DIAG-P6-SBOX-ROLE-D134-TEST-20261126"
+  ],
+  "router_specific_reason": "Actual installed Root/aarch64/UID1010 roles, fixedFD3, filesystem and capability boundaries require the dedicated router target; no emulation",
+  "original_outer_seconds": 180,
+  "build_head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+  "canonical_publication_sha256": "d1e7f1008eae17aa7978c0ce3fab9885df01ec833e6fb4e7ebad14d67a12a5f5",
+  "maximum_native_invocations": 1,
+  "new_build_jobs": 0,
+  "phase_accepted": false,
+  "load_before_at_read": {
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "phase": "before",
+    "read_started_utc": "2026-11-26T03:32:51.275623+00:00",
+    "read_ended_utc": "2026-11-26T03:32:51.502960+00:00",
+    "target": {
+      "name": "test",
+      "hostname": "trader-test",
+      "host": "root@172.31.0.3",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+    },
+    "exit": 0,
+    "raw": "1.29 2.08 2.34 3/378 7769\nMemTotal:       16409944 kB\nMemFree:         1472656 kB\nMemAvailable:   13619120 kB\nBuffers:         1752988 kB\nCached:         10081804 kB\nSwapCached:            0 kB\nActive:         12729572 kB\nInactive:        1139012 kB\nActive(anon):    2035356 kB\nInactive(anon):      308 kB\nActive(file):   10694216 kB\nInactive(file):  1138704 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               652 kB\nWriteback:            24 kB\nAnonPages:       1839784 kB\nMapped:            44640 kB\nShmem:              1680 kB\nKReclaimable:     626608 kB\nSlab:             943224 kB\nSReclaimable:     626608 kB\nSUnreclaim:       316616 kB\nKernelStack:        6256 kB\nPageTables:         7188 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2469192 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17972 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1128448 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n"
+  },
+  "receipt_return": 3,
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+    "label": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126",
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--target",
+      "test",
+      "--leg",
+      "A",
+      "--root-control",
+      "sbox-installed-role",
+      "--label",
+      "DIAG-P6-SBOX-ROLE-D134-TEST-20261126"
+    ],
+    "before": {
+      "utc": "2026-11-26T03:32:51Z",
+      "head": "d13450912708bf717db7c271deeaf466a20f0134",
+      "tree": "b71d96dbc46fdc1c2012fe467254340357565293",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "d934fd115cb1379874aa1127549061603655023ad31ecb155d101cccfae07555"
+    },
+    "after": {
+      "utc": "2026-11-26T03:53:54Z",
+      "head": "d13450912708bf717db7c271deeaf466a20f0134",
+      "tree": "b71d96dbc46fdc1c2012fe467254340357565293",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 2895,
+      "tracked_index_sha256": "d934fd115cb1379874aa1127549061603655023ad31ecb155d101cccfae07555"
+    },
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "state": "TERMINAL",
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "exit": 3,
+    "result_lines": [],
+    "worktree_lock": "locked",
+    "child_pid": 475880
+  },
+  "load_after_at_read": {
+    "scope": "PUBLIC_AT_READ_LOAD_AND_MEMORY_NOT_PEAK_OR_CAUSAL_PERFORMANCE",
+    "phase": "after",
+    "read_started_utc": "2026-11-26T03:53:55.460300+00:00",
+    "read_ended_utc": "2026-11-26T03:53:55.606644+00:00",
+    "target": {
+      "name": "test",
+      "hostname": "trader-test",
+      "host": "root@172.31.0.3",
+      "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+    },
+    "exit": 0,
+    "raw": "2.27 2.31 2.27 2/369 7843\nMemTotal:       16409944 kB\nMemFree:         1261736 kB\nMemAvailable:   13622100 kB\nBuffers:         1759508 kB\nCached:         10275380 kB\nSwapCached:            0 kB\nActive:         12775592 kB\nInactive:        1286164 kB\nActive(anon):    2028448 kB\nInactive(anon):      308 kB\nActive(file):   10747144 kB\nInactive(file):  1285856 kB\nUnevictable:         168 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:               684 kB\nWriteback:            20 kB\nAnonPages:       1833344 kB\nMapped:            41124 kB\nShmem:              1680 kB\nKReclaimable:     640428 kB\nSlab:             956908 kB\nSReclaimable:     640428 kB\nSUnreclaim:       316480 kB\nKernelStack:        6112 kB\nPageTables:         6756 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     8204972 kB\nCommitted_AS:    2457180 kB\nVmallocTotal:   135290290112 kB\nVmallocUsed:       17860 kB\nVmallocChunk:          0 kB\nPercpu:             4992 kB\nAnonHugePages:   1128448 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\n"
+  },
+  "error_type": "RuntimeError",
+  "error": "Original component receipt failed; retain actual raw evidence and owned frozen source",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-SBOX-ROLE-D134-TEST-20261126.zip",
+  "archive_sha256": "8cc105266eb68bcbb4c955cb8577c5ef46f2f5d57c9b9a4d4b8e16e8637f8656",
+  "owned_frozen_removed": false
+}

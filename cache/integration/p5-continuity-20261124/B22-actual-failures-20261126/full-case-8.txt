@@ -1,0 +1,21 @@
+____________ test_the_module_reaches_no_store_brain_vault_or_socket ____________
+tests/unit/service/test_operating_reader.py:124: in test_the_module_reaches_no_store_brain_vault_or_socket
+    assert imported == {
+E   AssertionError: assert {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'trader.risk.memory_store', 'trader_domain.ai_health', 'trader.store.repos.risk_publication', 'trader_domain.risk_inputs', 'trader.risk.inputs', 'trader.marketdata.session'} == {'trader_domain.clock', 'trader.store.runtime', 'trader.risk.durable_repository', 'types', 'trader.risk.memory_store', 'trader_domain.ai_health', 'trader.store.repos.risk_publication', 'trader_domain.risk_inputs', 'trader.risk.inputs', 'trader.marketdata.session'}
+E     
+E     Extra items in the right set:
+E     'types'
+E     
+E     Full diff:
+E       {
+E           'trader.marketdata.session',
+E           'trader.risk.durable_repository',
+E           'trader.risk.inputs',
+E           'trader.risk.memory_store',
+E           'trader.store.repos.risk_publication',
+E           'trader.store.runtime',
+E           'trader_domain.ai_health',
+E           'trader_domain.clock',
+E           'trader_domain.risk_inputs',
+E     -     'types',
+E       }

@@ -1,0 +1,8 @@
+_________ test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor __________
+tests/unit/service/test_selfcheck.py:69: in test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor
+    assert selfcheck.main(args) == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <function main at 0x71a07b7a3ed0>(('--bootstrap', '/scratch/basetemp/test_selfcheck_cli_is_guarded_0/bootstrap.toml'))
+E    +    where <function main at 0x71a07b7a3ed0> = selfcheck.main
+----------------------------- Captured stdout call -----------------------------
+{"event":"selfcheck","state":"REFUSED"}

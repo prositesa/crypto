@@ -1,0 +1,53 @@
+{
+  "source_only": true,
+  "product_runtime_executed": false,
+  "files": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "d6eccfed37120aa6cf56a10c51feb1386893f155bef8a4b7b5fa9a47441fceac",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "5fdc53f46b06207bae5d7a9885ece49706b66b8f72801bce14a207c3e9be043a",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "tests/unit/paper/test_delta_storage.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "cd8b7f65aa09cb888e7e62c2c1c4e55b78e2bba1e5a828618a3f00a03d5469dd",
+      "tracked_source_unchanged": true
+    }
+  ],
+  "mypy_exit": 0,
+  "mypy_args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--no-incremental",
+    "--cache-dir",
+    "nul",
+    "--shadow-file",
+    "src/trader/store/repos/paper.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\product\\candidate\\src\\trader\\store\\repos\\paper.py",
+    "--shadow-file",
+    "src/trader/sys/service/paper_financial_source.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\product\\candidate\\src\\trader\\sys\\service\\paper_financial_source.py",
+    "--shadow-file",
+    "tests/unit/paper/test_delta_storage.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\product\\candidate\\tests\\unit\\paper\\test_delta_storage.py",
+    "src/trader/store/repos/paper.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/unit/paper/test_delta_storage.py"
+  ]
+}

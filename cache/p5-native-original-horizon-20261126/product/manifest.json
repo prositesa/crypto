@@ -1,0 +1,75 @@
+{
+  "claim": "6766605156b729e70762bc9417ce301e432acb64",
+  "root_head": "e838e1febe225599db740cf711eeeb5ab1ca844e",
+  "files": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "before_sha256": "3a7eb68a454d8def22442bfa53db3fdfbddb237d2a46ab4de58825f853b4c63b",
+      "candidate_sha256": "d6eccfed37120aa6cf56a10c51feb1386893f155bef8a4b7b5fa9a47441fceac",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "PaperRepository.commit"
+      ],
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "before_sha256": "c81723e3d002ffa03477fbfc605cd9cff099acee1a89d1e52828cfff21976a1b",
+      "candidate_sha256": "5fdc53f46b06207bae5d7a9885ece49706b66b8f72801bce14a207c3e9be043a",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "NativePaperFinancialSource.economic_commit_operation",
+        "NativePaperFinancialSource.prepare_commit"
+      ],
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    },
+    {
+      "path": "tests/unit/paper/test_delta_storage.py",
+      "before_sha256": "fec321df876d8579e756bda8c1c7b751d3248209ee834725dafb2387dc72ad51",
+      "candidate_sha256": "cd8b7f65aa09cb888e7e62c2c1c4e55b78e2bba1e5a828618a3f00a03d5469dd",
+      "actual_tracked_unchanged": true,
+      "changed_defs": [
+        "_commit_causes",
+        "test_work_per_call_stays_bounded_as_history_grows"
+      ],
+      "inverse_whole_module_bytes_equal": true,
+      "inverse_whole_module_ast_equal": true
+    }
+  ],
+  "product_runtime_executed": false,
+  "native_before_archive": "9a440f1203368d5d8099edee92f708553c2136cf41e197847660059f4fea8d81",
+  "persist_before_elapsed_ns": 2057942013,
+  "patch_sha256": "2083c73014f2ce3986ca22b74ead9af400cea42fd4119e65ab5c0d31e8978484",
+  "static_report_sha256": "09a37f4073d0b837b6ae2def6f1c585fb908b8b2598e555c54ad0f0a6ce4b6bb",
+  "before_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "candidate_check": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "preserved_guard_ast": {
+    "PaperRepository._commit_pending": true,
+    "PaperRepository._storage": true,
+    "PaperRepository._sync": true,
+    "PaperRepository.verify_economic_commit": true,
+    "PaperRepository.retire_economic_operation": true,
+    "NativePaperFinancialSource.before_full": true,
+    "NativePaperFinancialSource.after_full": true,
+    "NativePaperFinancialSource._run_economic": true,
+    "NativePaperFinancialSource.enroll_economic": true,
+    "NativePaperFinancialSource.capture": true,
+    "NativePaperFinancialSource.account_economic_commit": true
+  },
+  "unchanged_codec_sha256": "388cb0da38585964443b62c0eb6000d706be0877c89c1663afa0842739b6b3c1",
+  "native_before_observation": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\native-quality-current-20261126\\complete-caller-cost\\actual-observation.json",
+    "sha256": "3255907ad89fe97af6d0e4ad0d9275c18884757cb6dbfc0da71e130e38f63644"
+  },
+  "coordinator_design_decision": "P5-ONCE-IN-FULL-TRANSITION-VALIDATION-20261126",
+  "qualifying": false,
+  "runtime_executed": false
+}

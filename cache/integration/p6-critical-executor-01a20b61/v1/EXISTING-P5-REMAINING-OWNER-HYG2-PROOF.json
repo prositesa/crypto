@@ -1,0 +1,25 @@
+{
+  "observed_utc": "2026-11-26T03:24:56.334083+00:00",
+  "state": "EXISTING_COMPLETED_HYG_TWO_OWNER_SLICES_ISOLATED_INDEX_ONLY; NO_TRACKED_SOURCE_WRITE",
+  "head": "d13450912708bf717db7c271deeaf466a20f0134",
+  "origin_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-hyg-owner-repair-01a20b61\\assembly-v1\\p5\\HYG_SEVEN_OWNER_REPAIR.patch",
+  "origin_patch_sha256": "d89f899af8253a0bae060b9ec415026ffd78004070e045c5f47dc63a46870c50",
+  "slice_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\EXISTING-P5-REMAINING-OWNER-HYG2.patch",
+  "slice_sha256": "80a8642618a3c3cdbe2e3bd26a46166f25b9c6b2f047108ddcec50576afee484",
+  "scopes": {
+    "src/trader/risk/native_paper.py": {
+      "before_sha256": "9b55b102b31c83884e3e161c525e9218863d13eb6e6b3f22d4d4eb650f1458b6",
+      "after_sha256": "149d27ad4f93814a5f7080af1fe870cb76c38e90d2d5fec380880a154689d62a"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "before_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9",
+      "after_sha256": "db2cc9f77ed53f47362b0db62a50792ef19a79c75ad853cd59fb00f5edc4476a"
+    }
+  },
+  "isolated_index_check_apply_exact_afters": true,
+  "original_tracked_head_index_entries_worktree_unchanged": true,
+  "new_product_design_or_source_implementation": false,
+  "product_test_Docker_build_native_SSH": false,
+  "source_lease": "NONE; both remain P5-owned. Request bounded release of ALREADY COMPLETED compatible HYG hunks, without disturbing active P5 financial work.",
+  "qualifying_review_phase_acceptance_granted": false
+}

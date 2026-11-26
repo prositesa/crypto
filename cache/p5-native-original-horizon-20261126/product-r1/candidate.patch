@@ -1,0 +1,105 @@
+diff --git a/src/trader/store/repos/paper.py b/src/trader/store/repos/paper.py
+index 8a8216c23854165142026fda74f5d0936334d65a..e9cf9765de06d0f4ecbf11fb0d55abafef3b39f3 100644
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -3870,12 +3870,11 @@ class PaperRepository:
+         )
+ 
+     async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
+-        # SAVE-ENCODE-IN-WRITER-20261121: the transition's one canonical encode and lossless
+-        # decode (the boundary check of its state too) run in a Writer job, off the event loop
+-        # (measured DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.9 s loop blocks per MARKET save).
+-        proposed = await self.owner.run(
+-            _in_job_scope(lambda _writer: decode_transition(encode_transition(transition)))
+-        )
++        # The venue already constructed this typed transition. Its canonical/semantic
++        # encoding belongs to _commit_pending's actual Writer job before authored SQL;
++        # do not serialize/decode an in-process copy in another job first. Measured
++        # native original protection: _persist consumed 2.058 s of the same deadline.
++        proposed = transition
+         financial_inputs = None
+         ports = self._native_flat_ports
+         source = cast(
+diff --git a/src/trader/sys/service/paper_financial_source.py b/src/trader/sys/service/paper_financial_source.py
+index 961a654c8a809cc0c7da517d35f686f7a2a8a81b..cc4b03f8e57fc6f7237b36145745e9d1f9dd749d 100644
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -4161,9 +4161,7 @@ class NativePaperFinancialSource:
+             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ISSUED_TRANSITION_REQUIRED")
+         _economic_issued(self, paper, operation)
+         _physical_operation_current(self, operation.binding.venue)
+-        if operation.phase.proposed is not None or encode_transition(original) != encode_transition(
+-            proposed
+-        ):
++        if operation.phase.proposed is not None:
+             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_TRANSITION_BODY_CHANGED")
+         operation.phase.proposed = proposed
+         return operation
+@@ -4931,7 +4929,6 @@ class NativePaperFinancialSource:
+             _paper(binding) is not paper
+             or admitted is None
+             or admitted[1] is not original
+-            or encode_transition(original) != encode_transition(proposed)
+             or id(proposed) in binding.prepared
+         ):
+             raise NativePaperFinancialUnavailableError(
+diff --git a/tests/unit/paper/test_delta_storage.py b/tests/unit/paper/test_delta_storage.py
+index fbf4c3929a6ec6ceafd912b91ad0ff4ea12fb260..3787fa3e82746b3d0db7f71cb89b9c90f420dbf4 100644
+--- a/tests/unit/paper/test_delta_storage.py
++++ b/tests/unit/paper/test_delta_storage.py
+@@ -324,13 +324,12 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
+     audit: list[Statement] = [
+         *sync,  # job 1, the venue's read
+         ("publish", anchor, (old,), 1),
+-        ("publish", anchor, (old,), 1),  # job 2: off-loop transition normalization
+-        *sync,  # job 3, the commit
++        *sync,  # job 2, the commit
+         ("", tip, (), 1),
+         ("", insert, (), -1),
+         ("authored", one_row, (new,), 1),
+         ("publish", anchor, (new,), 1),
+-        ("", cached, (old,), 1),  # job 4, the install read: the replay of the new row
++        ("", cached, (old,), 1),  # job 3, the install read: the replay of the new row
+         ("", after, (old, batch), 1),
+         ("", after, (new, batch), 0),
+         ("", event, (new,), 1),  # its outbox event's binding to that row
+@@ -341,12 +340,10 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
+     ]
+     assert readers == 0
+     prefix = [s for s in statements if s[0]]
+-    assert work.prefix_calls == {"authored": 1, "publish": 4}
++    assert work.prefix_calls == {"authored": 1, "publish": 3}
+     if native_prefix:
+         assert work.verified == [("authored", new), ("replay", new)]
+         assert prefix == [
+-            ("publish", version, (), 1),
+-            ("publish", anchor, (new - 1,), 1),
+             ("publish", version, (), 1),
+             ("publish", anchor, (new - 1,), 1),
+             ("authored", version, (), 1),
+@@ -433,12 +430,12 @@ def test_work_per_call_stays_bounded_as_history_grows(
+         assert samples[0]["genesis"] == {}
+         # The work per call does not grow with history.
+         assert samples[0] == samples[1]
+-    # One commit: its own audit row and outbox event, verified once by the replay. The one
+-    # decode is commit()'s normalization of its input; replaying the new row would be a second.
+-    assert off[0]["commit"] == {"audit_rows": 1, "events": 1, "decoded": 1}
++    # One commit: its own audit row and outbox event, verified once by the replay.
++    # Its typed transition is encoded at the Writer boundary, not decoded into an own copy.
++    assert off[0]["commit"] == {"audit_rows": 1, "events": 1}
+     # The native prefix adds exactly one hash of that same new row, its next-row
+     # authentication (accounted above), and changes no other counted work of any call.
+-    assert on[0]["commit"] == {"audit_rows": 2, "events": 1, "decoded": 1}
++    assert on[0]["commit"] == {"audit_rows": 2, "events": 1}
+     assert {k: v for k, v in on[0].items() if k != "commit"} == {
+         k: v for k, v in off[0].items() if k != "commit"
+     }
+@@ -672,7 +669,7 @@ def test_a_commit_whose_bytes_no_reader_can_rebuild_writes_nothing(
+ 
+     def noncanonical(value: PaperTransition) -> bytes:
+         raw = encode(value)
+-        # Inside the commit only: commit() itself must still normalize its input.
++        # Break only the actual Writer encoding: its stored bytes must remain reproducible.
+         return raw.replace(b",", b", ", 1) if inside else raw
+ 
+     async def scenario() -> None:

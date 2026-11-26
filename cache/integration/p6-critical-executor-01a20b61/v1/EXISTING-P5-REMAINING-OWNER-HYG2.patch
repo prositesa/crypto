@@ -1,0 +1,204 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -1220,7 +1220,13 @@
+     return PaperSystemCalculation
+ 
+ 
+-_SYSTEM_ACTOR_OPERATIONS: dict[str, FunctionType] = {}
++def _journal_actor_operations() -> Mapping[str, FunctionType]:
++    """Read the ordinary immutable table already owned by the completed Sys actor."""
++    module = sys.modules.get("trader.sys.service.paper_order_records")
++    issuer: _NativePaperJournalIssuer | None = (
++        getattr(module, "_NATIVE_PAPER_JOURNAL_ISSUER", None) if module is not None else None
++    )
++    return MappingProxyType({}) if issuer is None else issuer.operations
+ 
+ 
+ def _system_actor_operation(name: str, captured: object = None) -> FunctionType:
+@@ -1233,7 +1239,7 @@
+         if selected is not None:
+             return selected
+     try:
+-        return _SYSTEM_ACTOR_OPERATIONS[name]
++        return _journal_actor_operations()[name]
+     except KeyError as error:
+         raise InvalidCommit("PAPER_SYSTEM_ACTOR_OPERATION_UNAVAILABLE") from error
+ 
+@@ -4354,7 +4360,7 @@
+ @dataclass(frozen=True, slots=True)
+ class _NativePaperJournalIssuer:
+     actor: type[object]
+-    operations: dict[str, FunctionType]
++    operations: Mapping[str, FunctionType]
+ 
+     def check(self) -> None:
+         """Compatibility shim for the actor's former origin validation."""
+@@ -4396,10 +4402,9 @@
+         "_finish_system_capture",
+     )
+     operations = {name: getattr(module, name) for name in names}
+-    _SYSTEM_ACTOR_OPERATIONS.update(operations)
+     return _NativePaperJournalIssuer(
+         module.NativePaperOrderRecords,
+-        operations,
++        MappingProxyType(operations),
+     )
+ 
+ 
+@@ -4791,7 +4796,7 @@
+ def _issue_native_paper_journal(
+     actor: object, record: DispatchRecord, action: LocalAction, deadline_ns: int | None
+ ) -> _NativePaperJournalLoan:
+-    captured = _SYSTEM_ACTOR_OPERATIONS["_journal_request"](actor, record, action, deadline_ns)
++    captured = _journal_actor_operations()["_journal_request"](actor, record, action, deadline_ns)
+     if type(captured) is not _NativePaperJournalInput:
+         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_REQUIRED")
+     loan = _NativePaperJournalLoan(captured)
+@@ -4814,7 +4819,7 @@
+     if caller and asyncio.current_task() is not captured.task():
+         raise InvalidCommit("PAPER_JOURNAL_TASK_CHANGED")
+     if current:
+-        _SYSTEM_ACTOR_OPERATIONS["_journal_capture_current"](captured, caller=caller)
++        _journal_actor_operations()["_journal_capture_current"](captured, caller=caller)
+     return captured
+ 
+ 
+@@ -4917,4 +4922,3 @@
+     _system_execution_originals,
+     _require_native_paper_system_execution,
+ ) = _make_system_execution_originals()
+-del _make_system_execution_originals
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -188,7 +188,7 @@
+ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Awaitable, Callable
++    from collections.abc import Awaitable, Callable, Mapping
+ 
+     from trader.execution.engine import ExecEngine
+     from trader.execution.intake import IntakeResult
+@@ -212,7 +212,11 @@
+     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
+     from trader.sys.service.paper_plans import _Owners
+     from trader.sys.service.paper_protection import NativePaperProtection
+-    from trader.sys.service.paper_protection_source import _ProtectionPlanOwners, _ProtectionStage
++    from trader.sys.service.paper_protection_source import (
++        _ProtectionPlanOwners,
++        _ProtectionStage,
++        _ReceiverQuery,
++    )
+     from trader.sys.service.retained_job import RetainedJob
+     from trader_domain.market_models import HubQuoteStatistics24hRead
+     from trader_domain.paper_financial import PaperNativeProjection
+@@ -244,7 +248,7 @@
+ 
+ 
+ # SHIM-UNTIL-S13/S14: paper_inputs and paper_service read this name-to-function table.
+-_FUNDING = dict(_OWNER_METHODS)
++_FUNDING = _OWNER_METHODS
+ _UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
+ _FINANCIAL_ROOT_PARTS = ("books", "receipts", "contexts", "records")
+ _NATIVE_QUOTE_OWNER_FIELDS = 4
+@@ -408,6 +412,7 @@
+     deadline_ns: int
+     state: Literal["OPENING", "OPEN", "READY", "HELD", "FAULTED"] = "OPENING"
+     keys: dict[DispatchKey, _PrimaryKey] = field(default_factory=dict)
++    read_queries: dict[object, _ReceiverQuery] = field(default_factory=dict)
+     tasks: set[asyncio.Task[object]] = field(default_factory=set)
+     errors: list[BaseException] = field(default_factory=list)
+     terminal: PaperPrimaryStageTerminal | None = None
+@@ -1254,6 +1259,7 @@
+                     and old.terminal is not None
+                     and old.terminal.protection_only
+                     and not old.tasks
++                    and not old.read_queries
+                     and not old.errors
+                     and all(key.loan is None and key.capture is None for key in old.keys.values())
+                     and all(
+@@ -1359,7 +1365,7 @@
+         self, receiver: NativePaperPrimaryReceiver, dispatch_key: DispatchKey
+     ) -> None:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.state != "OPEN" or life.tasks or life.errors or life.revoked:
++        if life.state != "OPEN" or life.tasks or life.read_queries or life.errors or life.revoked:
+             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED")
+         key = life.keys.get(dispatch_key)
+         if type(key) is not _PrimaryKey or key.state != "NEW":
+@@ -1835,7 +1841,7 @@
+         self, receiver: NativePaperPrimaryReceiver
+     ) -> PaperPrimaryStageTerminal:
+         life = self._primary_lifecycle(receiver, caller=True)
+-        if life.tasks or life.errors or life.revoked or life.state != "OPEN":
++        if life.tasks or life.read_queries or life.errors or life.revoked or life.state != "OPEN":
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+             )
+@@ -1885,6 +1891,7 @@
+         return life is not None and (
+             life.state in {"OPENING", "OPEN"}
+             or bool(life.tasks)
++            or bool(life.read_queries)
+             or any(key.loan is not None for key in life.keys.values())
+             or any(
+                 key.capture is not None or (key.resources_started and not key.resources_closed)
+@@ -1899,6 +1906,7 @@
+             life is None
+             or life.state != "HELD"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or binding.s9_started is not None
+@@ -1918,6 +1926,7 @@
+         if (
+             life.state != "READY"
+             or life.tasks
++            or life.read_queries
+             or life.errors
+             or life.revoked
+             or any(key.loan is not None or key.capture is not None for key in life.keys.values())
+@@ -1950,11 +1959,15 @@
+             await asyncio.gather(
+                 *(asyncio.shield(task) for task in tuple(life.tasks)), return_exceptions=True
+             )
+-        if life.tasks or any(
+-            key.loan is not None
+-            or key.capture is not None
+-            or (key.resources_started and not key.resources_closed)
+-            for key in life.keys.values()
++        if (
++            life.tasks
++            or life.read_queries
++            or any(
++                key.loan is not None
++                or key.capture is not None
++                or (key.resources_started and not key.resources_closed)
++                for key in life.keys.values()
++            )
+         ):
+             raise NativePaperFinancialUnavailableError(
+                 "PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT"
+@@ -5676,6 +5689,7 @@
+                         key.revoked = True
+                 retained = retained or bool(
+                     life.tasks
++                    or life.read_queries
+                     or any(
+                         key.loan is not None
+                         or key.capture is not None
+@@ -6047,11 +6061,11 @@
+     *,
+     source: NativePaperFinancialSource,
+     worker: bool = False,
+-) -> tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]:
++) -> tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]:
+     _economic_venue_binding(source, binding.venue)
+     protection = _protection_operation("actor_operations")(binding)
+     if protection is not None:
+-        return cast("tuple[_ActorOwner, ExecEngine, dict[str, FunctionType]]", protection)
++        return cast("tuple[_ActorOwner, ExecEngine, Mapping[str, FunctionType]]", protection)
+     from trader.sys.service.paper_order_records import (  # noqa: PLC0415 -- The records module imports this module; resolved after both exist.
+         _NATIVE_PAPER_JOURNAL_ISSUER,
+     )

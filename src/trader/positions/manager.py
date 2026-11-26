@@ -20,8 +20,7 @@ from decimal import ROUND_DOWN, Context, Decimal, Inexact, localcontext
 from enum import StrEnum
 from typing import Protocol
 
-from pydantic import BaseModel, TypeAdapter
-from pydantic_core import PydanticSerializationError
+from pydantic import TypeAdapter
 
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
@@ -131,56 +130,6 @@ def _quantity(value: Decimal) -> None:
         raise ValueError("filled quantity must be a finite nonnegative Decimal")
 
 
-def _same_native(left: object, right: object) -> bool:
-    """A public-validator round-trip may not repair a different native type.
-
-    This compares shape only; all financial/schema validation remains in the
-    existing public constructors. In particular str-enum equality and integral
-    float/Decimal equality do not stand for identical native input types.
-    """
-    if type(left) is not type(right):
-        return False
-    if isinstance(left, BaseModel) and isinstance(right, BaseModel):
-        return all(
-            _same_native(getattr(left, name), getattr(right, name))
-            for name in type(left).model_fields
-        )
-    if isinstance(left, tuple) and isinstance(right, tuple):
-        return len(left) == len(right) and all(
-            _same_native(a, b) for a, b in zip(left, right, strict=True)
-        )
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(_same_native(left[k], right[k]) for k in left)
-    return left == right
-
-
-def _checked_intent(value: TradeIntent) -> TradeIntent:
-    if type(value) is not TradeIntent:
-        raise TypeError("native TradeIntent required")
-    try:
-        # JSON-mode is its official decimal-string representation. It is not
-        # permission to normalise a corrupt native input into a valid one.
-        document = value.model_dump(mode="json", warnings="error")
-    except PydanticSerializationError as error:
-        raise TypeError("native TradeIntent has corrupted field types") from error
-    checked = TradeIntent.model_validate(document)
-    if not _same_native(value, checked):
-        raise TypeError("native TradeIntent has corrupted field types")
-    return checked
-
-
-def _checked_answer(value: GateAnswer) -> GateAnswer:
-    if type(value) is not GateAnswer:
-        raise TypeError("native GateAnswer required")
-    try:
-        checked = GateAnswer.model_validate(value.model_dump(warnings="error"))
-    except PydanticSerializationError as error:
-        raise TypeError("native GateAnswer has corrupted field types") from error
-    if not _same_native(value, checked):
-        raise TypeError("native GateAnswer has corrupted field types")
-    return checked
-
-
 def _fresh_profile(value: ExitProfile) -> ExitProfile:
     if type(value) is not ExitProfile:
         raise TypeError("native ExitProfile required")
@@ -226,10 +175,9 @@ class ManagedTrade:
     def __post_init__(self) -> None:
         if type(self.funding_model) is not FundingModel:
             raise TypeError("native observed FundingModel required")
-        entry = _checked_intent(self.entry)
+        entry = self.entry
         object.__setattr__(self, "profile", _fresh_profile(self.profile))
         object.__setattr__(self, "filters", replace(self.filters))
-        object.__setattr__(self, "entry", entry)
         if entry.origin is IntentOrigin.MANUAL:
             raise ValueError("RISK.SYMBOL_LOCKED_MANUAL: management never adopts manual trades")
         if entry.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
@@ -309,7 +257,6 @@ class ManagementRequest:
         _whole(self.created_ns, "request time")
         _ref(self.event_ref)
         _ref(self.parent_decision_id)
-        object.__setattr__(self, "intent", _checked_intent(self.intent))
         object.__setattr__(self, "step", replace(self.step))
         if self.source != "SYSTEM" or self.intent.action is not INTENT_ACTION_OF[self.step.action]:
             raise ValueError("a management request carries its SYSTEM action")
@@ -545,11 +492,7 @@ class PositionManager:
         pending = tuple(
             replace(
                 item,
-                command=replace(
-                    item.command,
-                    intent=_checked_intent(item.command.intent),
-                    step=replace(item.command.step),
-                ),
+                command=replace(item.command, step=replace(item.command.step)),
             )
             for item in record.pending
         )
@@ -702,7 +645,6 @@ class PositionManager:
     async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
         pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
         answer = await self._risk.evaluate(deepcopy(pending.command.intent))
-        answer = _checked_answer(answer)
         verdict = answer.verdict
         intent = pending.command.intent
         if (

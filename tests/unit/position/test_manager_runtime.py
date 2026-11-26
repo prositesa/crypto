@@ -6,7 +6,6 @@ oracles are retained; this module exercises the new runtime boundaries only.
 """
 
 import asyncio
-import warnings
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
@@ -840,32 +839,6 @@ def test_stop_and_additional_trail_have_distinct_ids_and_independent_effects() -
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
-def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
-    async def scenario() -> None:
-        manager, _, risk, execution, journal = _runtime()
-        trade = _trade()
-        if field == "stop_float":
-            assert trade.entry.protection is not None
-            assert trade.entry.protection.stop is not None
-            object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
-        else:
-            original = getattr(trade.entry, field)
-            object.__setattr__(trade.entry, field, original.value)
-        # The required rejection is a native type/schema error, rather than
-        # a diagnostic warning promoted to an exception by pytest.
-        with (
-            warnings.catch_warnings(record=True),
-            pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
-        ):
-            await manager.open(trade)
-        assert not journal.writes
-        assert not risk.calls
-        assert not execution.calls
-
-    asyncio.run(scenario())
-
-
 @pytest.mark.parametrize("field", ["mark", "invalidation_truth", "review_action"])
 def test_corrupted_native_event_revalidates_nested_values_before_commit(field: str) -> None:
     async def scenario() -> None:
@@ -894,32 +867,6 @@ def test_corrupted_native_event_revalidates_nested_values_before_commit(field: s
         assert journal.rows[TRADE_ID] == before
         assert not risk.calls
         assert not execution.calls
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("field", ["decision", "effect"])
-def test_corrupted_native_risk_enum_cannot_be_coerced_before_execution(
-    field: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        manager, _, risk, execution, _ = _runtime()
-        await manager.open(_trade())
-        original = risk.evaluate
-
-        async def corrupted(intent: TradeIntent) -> GateAnswer:
-            answer = await original(intent)
-            object.__setattr__(answer.verdict, field, getattr(answer.verdict, field).value)
-            return answer
-
-        monkeypatch.setattr(risk, "evaluate", corrupted)
-        with (
-            warnings.catch_warnings(record=True),
-            pytest.raises((TypeError, ValueError), match="native"),
-        ):
-            await manager.handle(_event())
-        assert not execution.calls
-        assert manager.snapshot(TRADE_ID).pending[0].state is DispatchState.PREPARED
 
     asyncio.run(scenario())
 

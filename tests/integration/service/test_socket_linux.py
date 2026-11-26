@@ -170,6 +170,7 @@ def test_phase3_recorded_frames_reach_the_actual_local_socket_client(tmp_path: P
 # Keep one native case, its primary failure, and the same owned retirement together.
 def test_real_uid1000_reaches_core_owned_tool_but_not_core_socket() -> None:  # noqa: PLR0915
     """Original C4/E18: real pathname DAC and SO_PEERCRED, never abstract peer credit."""
+    assert MAX_FRAME_BYTES == 262_144
     import errno  # noqa: PLC0415 -- Linux native fixture.
     import stat  # noqa: PLC0415
 

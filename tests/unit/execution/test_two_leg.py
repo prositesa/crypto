@@ -645,7 +645,7 @@ def test_a_funding_change_is_re_evaluated_at_the_next_funding_time(
 
 
 def test_an_unverified_stop_closes_both_at_the_verify_deadline() -> None:
-    """E12: a stop accepted but not verified AT protect.verify_deadline_ms (5000) of the leg's
+    """E12: a stop accepted but not verified AT protect.verify_deadline_ms (10000) of the leg's
     first fill closes both; an accepted stop is waited for, never doubled inside the deadline."""
     r = rig()
     okx = r.venues[VenueId.OKX]

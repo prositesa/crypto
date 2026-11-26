@@ -297,17 +297,18 @@ def test_configured_ai_sim_order_full_idempotence_and_later_real_fill_protection
             assert duplicate.report.status is ExecStatus.DUPLICATE
             assert tuple(job.journal.load_keys()) == all_saved
             assert sum(row.operation == "submit_order" for row in exchange.log) == 1
-            # Real script/frame movement fills the original resting order.
-            # The job then queries it and runs the same E12 desk/SYSTEM engine.
+            # A later real script event crosses the resting maker strictly;
+            # an equal-price level does not prove a queue fill in VenueCore.
+            # The same original handoff/protection deadlines remain in force.
             exchange.observe(
                 p.key,
                 frame(
                     sequence=2,
-                    now=clock.now_utc_ns(),
+                    now=clock.now_utc_ns() + NS_PER_MS,
                     mark=str(price),
                     contract=str(price),
                     bids=((str(price - 1), "10"),),
-                    asks=((str(price), "10"),),
+                    asks=((str(price - p.price_tick), "10"),),
                 ),
             )
             await job.advance_to(clock.now_utc_ns(), deadline_ns=deadline)
@@ -417,15 +418,16 @@ def test_later_unique_partial_and_reducing_fills_advance_same_actual_cover(tmp_p
             assert first_quantity == Decimal("0.001")
             assert cover.status is ProtectionStatus.VERIFIED
             await job.advance_to(clock.now_utc_ns() + NS_PER_MS, deadline_ns=deadline)
+            p = profile()
             exchange.observe(
-                profile().key,
+                p.key,
                 frame(
                     sequence=2,
                     now=clock.now_utc_ns(),
                     mark=str(price),
                     contract=str(price),
                     bids=((str(price - 1), "10"),),
-                    asks=((str(price), "10"),),
+                    asks=((str(price - p.price_tick), "10"),),
                 ),
             )
             await job.advance_to(clock.now_utc_ns(), deadline_ns=deadline)

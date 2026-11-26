@@ -12,6 +12,7 @@ import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
 from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics
+from trader.config.keys import PROTECT_VERIFY_DEADLINE_MS
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
@@ -42,6 +43,7 @@ if TYPE_CHECKING:
 initial_inputs = delivery.initial_inputs
 crossing_peer = delivery.crossing_peer
 __all__ = ["crossing_peer", "initial_inputs"]
+PROTECTION_VERIFY_MS = 10_000
 
 
 def _retain_guard_failure(rows: list[dict[str, Any]], error: Exception) -> None:
@@ -358,6 +360,7 @@ def test_delayed_fill_reaches_durable_cover_or_flat(  # noqa: PLR0915 -- Keep th
     monkeypatch.setattr(protection_journal, "_protection_origin_at", counted_origin)
     # Reuse the exact genuine ENTRY/peer crossing/FULL/debt assertions, with no fake state.
     initial_inputs = diagnostics._functional_volatile_inputs(initial_inputs, "protection")
+    assert initial_inputs[2].get(PROTECT_VERIFY_DEADLINE_MS) == PROTECTION_VERIFY_MS
     try:
         with diagnostics._functional_volatile_market(initial_inputs, monkeypatch, "protection"):
             delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(

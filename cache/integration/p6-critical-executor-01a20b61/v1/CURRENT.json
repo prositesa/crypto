@@ -4,19 +4,19 @@
   "ownership_main_commit": "fc90d87d8ebabc9ed5cb3910adf2c0a2853c83ac",
   "coordination_checkout_exclusive_owner": "/root/p6_closure_executor_current",
   "coordination_ownership_commit": "dc1f9ed424307e65eb21b5a4152776a63f8f550f",
-  "coordination_published_main": "eccc79a7294b61aa91d77688fa68e1f66dda8a8c",
+  "coordination_published_main": "e825c3d694f7c2f1212fd62c9c05eea7cc81dbfa",
   "objective": "Complete Phase6 through real acceptance and release, continuing after the immediate custody/CorePortal path",
-  "state": "CURRENT02C0_NATIVE_RESTART_BIND98_FAILED_BBF8_ALL15_HELD",
+  "state": "SAFE_STATIC_GUARD_R1_HOST_CANDIDATE_ONLY_BBF8_TARGET_HELD",
   "target": "test",
   "target_host": "root@172.31.0.3",
-  "incident_source": "b626eb91cb6e657fea0d9871f1293f17b4a2c55c",
-  "incident_run": "DIAG-P6-CORE-PORTAL-B626-R2-TEST-20261125--role-a4cbbcb224da77d2a03b796ce9bfa845",
+  "incident_source": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "incident_run": "DIAG-P6-CORE-PORTAL-02C0-TEST-20261126--role-bbf82b713a102d278a81950c5432e37f",
   "incident_staging": {
     "dev": 19,
-    "ino": 23074372
+    "ino": 23074460
   },
-  "current_source": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
-  "current_docs_head": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+  "current_source": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "current_docs_head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
   "tool_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/TOOL-P6-TARGET-WITNESS-53273BD3-20261125",
   "tool_source_candidate": "53273bd3d0af12ccabe84f97cc61ba5d7d422948",
   "tool_source_candidate_status": "ACTUAL5327_C0_689D_CHANGED_LINUX3_GREEN050A_EXPLICIT_RETURN1BB_NON_DOCS_EXACT_TOOL_FROZEN_CLEAN",
@@ -78,7 +78,7 @@
     "transport_chars": 30204,
     "no_extra_target_read_retry_after_failure": true
   },
-  "next_fixed_readonly_diagnostic": "p6_native_courier exclusively prepares CACHE v7-prefix-kind-read, original predicate unchanged with stable actualstat/path metadata, entry calls open/guard/FixedResources.preflight/close ONLY; no execute/retire/restore/retain_marker. Meaningful own-UID workflow diagnostic authorized, SAME review and new RootONE required before target read.",
+  "next_fixed_readonly_diagnostic": "HISTORICAL older-case preparation only; not the current next step. Current case is retained BBF8/sourcefrozen02c0.",
   "actual_v7_read": {
     "decision_sha256": "75e6549a6b232753d9fb06b5396511095e725b78409847601d32df85c854d899",
     "decision_main": "a10c6c979018cd346f0818492b5089dc30205f78",
@@ -1389,7 +1389,7 @@
     "historical_TCP_state": "UNOBSERVED",
     "secondary": "TRADE_PORTAL_RETIREMENT_UNCONFIRMED"
   },
-  "next_step": "Correct actualcurrent15 cleanup; parallel samewriter restart listener SOURCE3 + actual Linux causal checks; no unchanged native retry",
+  "next_step": "Root reviews actual safe-static candidate and final local guard-r1 association; no target/native/cleanup/transport authority from this static task",
   "full_phase_accepted": false,
   "deployed": false,
   "current_restart_candidate": {
@@ -1398,5 +1398,35 @@
     "actual_coherent_TLS_case": "PASS1/29.26s all31 -> sameport restart/clientreuse -> old handler/task retirement",
     "archive_sha256": "f3479ab05bb40d0ae7a70f7445654baf2c58de93c3d74f0de0e8fd8ee0e1c43c",
     "native_or_phase_acceptance": false
+  },
+  "current_qualification": {
+    "result": "C:/Users/NSDAA/CRYPTO/.cache/integration/qualifications/QUAL-P6-RESTART-942C-A-20261126/result.json",
+    "head": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+    "status": "NOT_REQUIRED",
+    "required_A": [],
+    "leg_launched": false,
+    "pregate_exit": 0,
+    "runtime_test_pass": false,
+    "archive_sha256": "b82fbf117f7ab38f97d3e478bbcf8f13fb586983393bc46928c8458a38f2e72d"
+  },
+  "no_new_native_cleanup_or_transport_under_safe_local_task": true,
+  "missed_full_closure_deploy_target": "2026-11-25 Asia/Riyadh; full goal continues, no waiver",
+  "current_incident_frozen_source": "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/DIAG-P6-CORE-PORTAL-02C0-TEST-20261126",
+  "current_static_candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\cleanup_bbf8_current15_guard_r1_candidate.py",
+    "sha256": "064ca00d571047dceb45efec5e9ed94de0bc58a749d6d7f2d943a565af8f058e",
+    "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\FINAL.json",
+    "proof_sha256": "d3b94f5ca8a300c232bc893d4e569df1ad1aaafa18297cfaf5ea854d7441ccdc",
+    "new_resource_sha256": "41ee5ac86dd196d8f84f43f6bedbf5ed9c884e5df8232977ea6d77d9e6b7fe2a",
+    "template_chars": 30990,
+    "historical_W_chars": 31075,
+    "original_limit": 32000,
+    "fresh_actual_W_still_required": true,
+    "generated_program_executed": false,
+    "target_action": false
+  },
+  "continuity_preupdate_snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\CURRENT-before-continuity-update.json",
+    "sha256": "8c4c6a282293271321f112af421aea823e7d0581ff037d6dda5bc17015a51861"
   }
 }

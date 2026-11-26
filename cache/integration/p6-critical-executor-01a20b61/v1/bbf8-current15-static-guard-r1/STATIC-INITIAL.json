@@ -1,0 +1,48 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\cleanup_bbf8_current15_guard_r1_candidate.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\documentation_minify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files reformatted\n",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--select",
+      "E9,F63,F7,F82",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\ruff-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\cleanup_bbf8_current15_guard_r1_candidate.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\documentation_minify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\documentation_minify.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py"
+    ],
+    "exit": 1,
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py:196: error: Incompatible types in assignment (expression has type \"AST\", variable has type \"stmt\")  [assignment]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py:251: error: \"expr\" has no attribute \"args\"  [attr-defined]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\build_static.py:261: error: Incompatible types in assignment (expression has type \"AST\", variable has type \"stmt\")  [assignment]\nC:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-static-guard-r1\\documentation_minify.py:48: error: Incompatible types in assignment (expression has type \"stmt\", variable has type \"Expr\")  [assignment]\nFound 4 errors in 1 file (checked 2 source files)\n",
+    "stderr": ""
+  }
+]

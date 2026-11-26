@@ -1,0 +1,19 @@
+_ test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown _
+tests/unit/service/test_native_paper_inputs.py:357: in test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:348: in scenario
+    assert facts.network_down is None
+E   AssertionError: assert True is None
+E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down

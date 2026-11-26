@@ -1,0 +1,184 @@
+{
+  "started_utc": "2026-11-26T00:32:33.280759+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 652544,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 88.3,
+      "tail": "{\"files\": 2729, \"directories\": 206, \"skipped\": 0}",
+      "files": 2729,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.4,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 1,
+      "seconds": 2485.9,
+      "tail": "",
+      "report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 7,
+          "passed": 2115
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+            "kind": "failed",
+            "fingerprint": "b535d72d08a2a3ae508be567610e6e70cd99e99ad008052bc47d4626da4f5b36",
+            "lines": [
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+            ]
+          },
+          {
+            "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+            "kind": "failed",
+            "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d",
+            "lines": [
+              "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_",
+              "E",
+              "E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)",
+              "E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)",
+              "E",
+              "E     Full diff:",
+              "E       [",
+              "E           (",
+              "E               '',",
+              "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+              "E               (",
+              "E                   24,",
+              "E               ),",
+              "E               1,",
+              "E           ),",
+              "E           (",
+              "E               '',",
+              "E               'SELECT '",
+              "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+              "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+              "E               (",
+              "E                   24,",
+              "E                   256,",
+              "E               ),",
+              "E               0,",
+              "E     +     ),",
+              "E     +     (",
+              "E     +         'publish',",
+              "E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+              "E     +         (",
+              "E     +             24,",
+              "E     +         ),",
+              "E     +         1,",
+              "E           ),",
+              "E           (",
+              "E               'publish',",
+              "E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+              "E               (",
+              "E                   24,",
+              "E               ),",
+              "E               1,",
+              "E           ),",
+              "E           (",
+              "E               '',",
+              "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+              "E               (",
+              "E                   24,",
+              "E               ),",
+              "E               1,",
+              "E           ),",
+              "E           (",
+              "E               '',",
+              "E               'SELECT '",
+              "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+              "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+              "E               (",
+              "E                   24,",
+              "E                   256,",
+              "E               ),",
+              "E               0,",
+              "E           ),",
+              "E           (",
+              "E               '',",
+              "E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',",
+              "E               (),",
+              "E               1,",
+              "E           ),",
+              "E           (",
+              "E               '',",
+              "E               'INSERT INTO '",
+              "E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '",
+              "E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',",
+              "E               (),",
+              "E               -1,",
+              "E           ),",
+              "E           (",
+              "E               'authored',",
+              "E               'SELECT '",
+              "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+              "E               'FROM audit_log WHERE seq=?',"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+            "kind": "failed",
+            "fingerprint": "86ee5d3ea952b054f69b603b2b3e1a93039445f3994b732dfddd304bf12ea1a6",
+            "lines": [
+              "E   AssertionError: assert True is None",
+              "E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+            "kind": "failed",
+            "fingerprint": "5faef4107b04a05e7eda04ff56a2394ec9ea1dc8c83ba95bda01d3dee29b22cc",
+            "lines": [
+              "E   AssertionError: Regex pattern did not match.",
+              "E     Expected regex: 'PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED'",
+              "E     Actual message: 'PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED'"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+            "kind": "failed",
+            "fingerprint": "97b5bf3dd1f6e552b821b5f23801d75d5ad4e078e70da0b7bb10ab7bc5a3648f",
+            "lines": [
+              "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+              "E   assert None is not None",
+              "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+              "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+            ]
+          },
+          {
+            "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+            "kind": "failed",
+            "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+            "lines": [
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+              "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+              "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+            ]
+          },
+          {
+            "id": "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]",
+            "kind": "failed",
+            "fingerprint": "6af3d2b8583557f21407c9ef43bfd710c906ad9e5678ff52d6cd135cd10640d5",
+            "lines": [
+              "E   assert 0 == 1",
+              "E    +  where 0 = <built-in method count of str object at 0x?>('                            latest = work._owner._capture_root()  # noqa: SLF001\\n')",
+              "E    +    where <built-in method count of str object at 0x?> = '# ruff: noqa: SLF001 -- Same-package Writer, native Work and physical-result custody.\\n\"\"\"One original FULL paper.db transaction owns mirrors and complete replay state.\\n\\nThe audited outbox is the append-only versioned engine journal. It is not a\\nPAPER risk-root issuer, virtual-account importer or a LIVE repository.\\n\\nStorage (PR #"
+            ]
+          }
+        ],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

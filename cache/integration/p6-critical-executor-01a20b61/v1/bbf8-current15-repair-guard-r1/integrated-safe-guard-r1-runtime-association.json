@@ -1,0 +1,129 @@
+{
+  "format": "integrated-review.safe-local-finding-resolution.v1",
+  "status": "FIXED_PARENT_FINDING_RESOLVED_IN_LOCAL_TESTED_STATED_SCOPE",
+  "reviewer": "/root/p6_integrated_review",
+  "recorded_utc": "2026-11-26T00:56:41.136161+00:00",
+  "findings": [],
+  "resolved_finding_id": "P6-CURRENT15-FIXED-PARENT-EFFECT-GUARD",
+  "historical_OPEN_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair\\integrated-current15-review-open-7b2.json",
+    "sha256": "0f9198f76337bf7509b06438d868dedf84b2b72204b056260c054d303af3e5fb",
+    "preserved_unchanged": true,
+    "not_relabelled_original7b2_fixed": true
+  },
+  "retained_complete_new_source_control_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair-guard-r1\\integrated-safe-guard-r1-read-complete.json",
+    "sha256": "e5065553ddb37b2cef3509fe6e3879dddc13f13f03ec046f71909143bbf19065",
+    "expected_sha256": "e5065553ddb37b2cef3509fe6e3879dddc13f13f03ec046f71909143bbf19065",
+    "body_or_test_replay": false
+  },
+  "actual_tested_input_pins": {
+    "guard_selfcheck.py": "9451379a0bfc73475be96e68395003606fd99e4967d6248203be0a4e34aa09b8",
+    "native_current_resources.py": "41ee5ac86dd196d8f84f43f6bedbf5ed9c884e5df8232977ea6d77d9e6b7fe2a",
+    "legacy_resources.py": "7b2b51eaa4166c1e606ba26dabc1962fc3547c31226614538601c730910b4fd9",
+    "control_core.py": "807bfd4754a18777ac3412d2af2acb456d00608c46a4f94fe9ccb2ba5d8d7d84"
+  },
+  "all_current_input_bytes_match_pinned_actualcontrol": true,
+  "actual_control": {
+    "FINAL_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-critical-executor-01a20b61\\v1\\bbf8-current15-repair-guard-r1\\control-result\\FINAL.json",
+    "FINAL_sha256": "92dfbae872f55367105a2ff3bde8efa87946b7583e6045102c1cf382aaa116b8",
+    "label": "DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126",
+    "scope": "LOCAL_OWN_TEMP_FILES_FD_ONLY_NO_TARGET_NETWORK_OR_REAL_RESOURCE_ACTION",
+    "frozen_source_head": "65332605e5f3f7f916c50f7b9e7fa04d82a9eac9",
+    "production_peer_for_shared_helpers_only": "02c0f397e9075ca959c5da71d3ee2c9a992db608",
+    "original_Gate_run_exit": 0,
+    "original_Gate_run_seconds": 0.4,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "raw_rows": [
+      {
+        "role_prefix": false,
+        "guarded": false,
+        "original_oracle_failed": true,
+        "only_owned_payload_removed": true,
+        "all_owned_temp_files_and_FDs_retired": true
+      },
+      {
+        "role_prefix": false,
+        "guarded": true,
+        "refused_before_mutation": true,
+        "owned_payload_preserved": true,
+        "all_owned_temp_files_and_FDs_retired": true
+      },
+      {
+        "role_prefix": true,
+        "guarded": false,
+        "original_oracle_failed": true,
+        "only_owned_payload_removed": true,
+        "all_owned_temp_files_and_FDs_retired": true
+      },
+      {
+        "role_prefix": true,
+        "guarded": true,
+        "refused_before_mutation": true,
+        "owned_payload_preserved": true,
+        "all_owned_temp_files_and_FDs_retired": true
+      }
+    ],
+    "receipt": {
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126",
+      "label": "DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126",
+      "command": [
+        "scripts/linux_gate.py",
+        "run",
+        "--label",
+        "DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126",
+        "--",
+        "/opt/venv/bin/python",
+        "-I",
+        "-B",
+        "/src/.cache/p6-current15-guard-r1/guard_selfcheck.py"
+      ],
+      "before": {
+        "utc": "2026-11-26T00:52:32Z",
+        "head": "65332605e5f3f7f916c50f7b9e7fa04d82a9eac9",
+        "tree": "4a60a8a1209b842c8eae7cebcf25eed6175083bc",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "69d1bc729b740bd6c6c8a68130157c8970489a76128da32792659c656cf3f38a"
+      },
+      "after": {
+        "utc": "2026-11-26T00:54:08Z",
+        "head": "65332605e5f3f7f916c50f7b9e7fa04d82a9eac9",
+        "tree": "4a60a8a1209b842c8eae7cebcf25eed6175083bc",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2895,
+        "tracked_index_sha256": "69d1bc729b740bd6c6c8a68130157c8970489a76128da32792659c656cf3f38a"
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126: run"
+      ],
+      "worktree_lock": "locked",
+      "child_pid": 567232
+    },
+    "raw_ARCHIVE_receipt_exact_FINAL_receipt": true,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-FIXED-PARENT-GUARD-R1-X86-20261126.zip",
+    "sha256": "ab3128a10bde0b7b8626480dd0cd6fab1fcb666a2454e9cff8cfbdc7046bdeff",
+    "CRC_unique_members": 8,
+    "owned_frozen_absence_checked": true
+  },
+  "scope_judgement": "New41ee source propagates originaldeadline/owner callback plus fixedheld/namededges to both delegated Prefix and RolePrefix. Exactsourceinverse plusgenuineownTempFD races showfixedcallback rejects ancestor replacement beforemutation, whilelegacyrawactive demonstrablyviolates sameownedpreservation oracle. Alloldoriginalbytes remainpreserved.",
+  "evidence_precision": [
+    "One original genericrun diagnostic exit0, four own-temp scenarios; not four pytest passes or a separately run REDmutation.",
+    "Legacyfailure is an actual caught owned-preservation assertion inside one control, not a fabricated externalgate RED.",
+    "No actualCurrentResources nativeconstructor, RootUID/profile, fixedrealpaths, target or completecleanup positive was executed.",
+    "No hostcomposition/capacity/transport/newcodec work or approval/effect grant in this association."
+  ],
+  "remaining_scope": "Any lateractualhost binding/composition and realnative/resource outcomes remain separate; no per-slice review gate or wholephase/merge permission.",
+  "reviewer_actions": [
+    "local actualrawreceipt/report/ZIP/CRC/inputhash/ownedabsence reads",
+    "one ignored immutable reviewassociation JSON only"
+  ],
+  "no_reviewer_tests_jobs_target_router_network_source_Git_or_sync": true
+}

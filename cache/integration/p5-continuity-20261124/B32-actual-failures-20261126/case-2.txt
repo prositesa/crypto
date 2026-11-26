@@ -1,0 +1,157 @@
+______________ test_work_per_call_stays_bounded_as_history_grows _______________
+tests/unit/paper/test_delta_storage.py:421: in test_work_per_call_stays_bounded_as_history_grows
+    on, on_reads, on_writes = asyncio.run(scenario(native_prefix=True))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_delta_storage.py:416: in scenario
+    _commit_causes(r, work, saved.audit_sequence, native_prefix=native_prefix)
+tests/unit/paper/test_delta_storage.py:338: in _commit_causes
+    assert [s for s in statements if "audit_log" in s[1].lower()] == [
+E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('', 'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1', (), 1), ('', 'INSERT INTO audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (), -1), ('authored', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq=?', (25,), 1), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1), ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (25, 256), 0), ('', 'SELECT payload_json FROM audit_log WHERE seq=?', (25,), 1), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)] == [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('', 'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1', (), 1), ('', 'INSERT INTO audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (), -1), ('authored', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq=?', (25,), 1), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1), ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (25, 256), 0), ('', 'SELECT payload_json FROM audit_log WHERE seq=?', (25,), 1), ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)]
+E     
+E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)
+E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)
+E     
+E     Full diff:
+E       [
+E           (
+E               '',
+E               'SELECT row_hash FROM audit_log WHERE seq=?',
+E               (
+E                   24,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT '
+E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '
+E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',
+E               (
+E                   24,
+E                   256,
+E               ),
+E               0,
+E     +     ),
+E     +     (
+E     +         'publish',
+E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',
+E     +         (
+E     +             24,
+E     +         ),
+E     +         1,
+E           ),
+E           (
+E               'publish',
+E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',
+E               (
+E                   24,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT row_hash FROM audit_log WHERE seq=?',
+E               (
+E                   24,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT '
+E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '
+E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',
+E               (
+E                   24,
+E                   256,
+E               ),
+E               0,
+E           ),
+E           (
+E               '',
+E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',
+E               (),
+E               1,
+E           ),
+E           (
+E               '',
+E               'INSERT INTO '
+E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '
+E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+E               (),
+E               -1,
+E           ),
+E           (
+E               'authored',
+E               'SELECT '
+E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '
+E               'FROM audit_log WHERE seq=?',
+E               (
+E                   25,
+E               ),
+E               1,
+E           ),
+E           (
+E               'publish',
+E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',
+E               (
+E                   25,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT row_hash FROM audit_log WHERE seq=?',
+E               (
+E                   24,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT '
+E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '
+E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',
+E               (
+E                   24,
+E                   256,
+E               ),
+E               1,
+E           ),
+E           (
+E               '',
+E               'SELECT '
+E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '
+E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',
+E               (
+E                   25,
+E                   256,
+E               ),
+E               0,
+E           ),
+E           (
+E               '',
+E               'SELECT payload_json FROM audit_log WHERE seq=?',
+E               (
+E                   25,
+E               ),
+E               1,
+E           ),
+E           (
+E               'publish',
+E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',
+E               (
+E                   25,
+E               ),
+E               1,
+E           ),
+E       ]

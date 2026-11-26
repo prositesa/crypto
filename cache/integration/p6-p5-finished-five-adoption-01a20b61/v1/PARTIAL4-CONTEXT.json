@@ -1,0 +1,27 @@
+{
+  "base": "942cbbdfbf89c096afd2d7f4c6aba212b04dce2f",
+  "release_sha256": "c67364fb1f9075b66bffe13944801dcb4978998306226a66db32e2a44c9e46d9",
+  "patch_sha256": "13df254b43330f2aeab6b1fc7c0feac07a6662f282e8f705d0606bca050103d9",
+  "applied_exact_released_files": {
+    "src/trader/admin/ctl/paper_clock_binding.py": "6bcf4be4005a7a676e5f044c9c4cb13b9f61a98c53618918cd4c0ebc5638a606",
+    "src/trader/risk/paper_protection.py": "d926525745bdf963a8cda38d27f86fbf84595b1dd8aadd8161320376382a4101",
+    "src/trader/sys/service/paper_clock.py": "fc49dd5f81164000c2ea3cdf83f1c265a3d1d5ea34c8cbd6572e9af87ea3ac57",
+    "tests/unit/service/test_native_paper_market_clock.py": "d6cf5e09bc0b60fcab88a44c8070f0d2bce1c958da32546ca8ba80be64e754f1"
+  },
+  "all_applied_bytes_equal_existing_P5_completed_after": true,
+  "fifth_held_byteexact_before": {
+    "src/trader/sys/service/paper_protection_source.py": "00679fb86e4d7a7d85101075528799f9f20c875c65afc9452b0dc9e23271aac5"
+  },
+  "unreleased_producer_gap": "PFS._PrimaryLifecycle.read_queries absent; PFS excluded/read-only",
+  "known_failing_Mypy_PG_not_run": true,
+  "ordinary_runtime_or_qualifying_credit": false,
+  "claim": "63f10a7ff6bde4a9ef14378be9200d049535c8b5",
+  "claim_sync_exit": 1,
+  "claim_sync_refusal": "LOCK_HELD",
+  "status": "PARTIAL4_APPLIED_AST_RUFF_FORMAT_GREEN; FIFTH_DEPENDENCY_HELD_NONFINAL",
+  "wip_head": "bc01b4f9fc2eb0e4674d9c83c2a811e053d877f7",
+  "wip_tree": "3fe3ace3de4e9437e4043461a60240835885a09f",
+  "final_RETURN": false,
+  "strict_Mypy_fullPG_runtime": "UNRUN_NOT_COHERENT",
+  "protected_PFS_current_sha256": "e36b143140c2b467b2744f0d874eaca27996682a1d4592c005d22567e8ea38b9"
+}

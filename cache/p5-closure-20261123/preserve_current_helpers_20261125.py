@@ -18,6 +18,7 @@ names += ['finish_native_quality_worker_20261126.py', 'configure_current_native_
 names += ['prepare_B15_changed_checks_20261126.py']
 names += ['merge_current_repairs_into_native_probe_20261126.py', 'configure_native_after_schema_20261126.py', 'claim_remaining_B15_two_20261126.py', 'commit_B15_remaining_reporting_20261126.py', 'fix_remaining_slippage_oracle_pin_20261126.py', 'configure_remaining_two_B15_20261126.py']
 names += ['record_remaining_actual_and_claim_20261126.py', 'commit_peer_schema_fixture_20261126.py', 'commit_native_exception_custody_20261126.py', 'prepare_final_failed_row_and_native_cause_20261126.py']
+names += ['claim_shared_db_original_h2_20261126.py', 'record_peer_pass_and_integrated_delta_20261126.py', 'claim_verified_pair_digest_20261126.py', 'commit_verified_pair_digest_20261126.py', 'merge_pair_digest_into_same_native_probe_20261126.py', 'record_pair_static_and_correct_h2_contract_20261126.py', 'configure_native_pair_digest_20261126.py']
 for n in names:
  p=R/n;assert p.is_file() and not p.is_symlink();b=p.read_bytes();pending.append((n,b))
 for n,b in pending:

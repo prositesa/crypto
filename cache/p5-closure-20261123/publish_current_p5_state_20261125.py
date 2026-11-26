@@ -36,6 +36,8 @@ additional_layers += ('p5_cancel_primary_saved_join_union',)
 additional_layers += ('p5_B15_actual_repairs_union',)
 additional_layers += ('p5_B15_remaining_reporting_union', 'p5_B15_liquidity_oracle_pin_union')
 additional_layers += ('p5_peer_schema_fixture_union',)
+additional_layers += ('p5_verified_pair_digest_union',)
+additional_layers += ('p5_manual_diagnostic_collection_union',)
 for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 'p5_causal_observer_union', 'p5_runtime_cause_repairs_union', 'p5_guard_codec_reservation_union', 'p5_detached_risk_event_union', 'p5_protection_job_scope_union', 'p5_setting_model_union', 'p5_dispatch_intake_union', 'p5_physical_observer_union', 'p5_query_capture_union', 'p5_checkpoint_own_full_union', 'p5_history_delivery_union', 'p5_query_evidence_replay_union', 'p5_delivery_lifecycle_test_union', 'p5_delivery_scope_fixture_union', 'p5_query_whole_observer_union', 'p5_query_semantic_money_union', 'p5_bare_delivery_observer_retirement_union', 'p5_functional_protection_collector_union', 'p5_publish_pair_union', 'p5_main_integration_union', 'p5_current_repair_union', 'p5_receiver_lifetime_setup_union', 'p5_three_contract_tests_union', 'p5_B55_three_lane_union', 'p5_store_invalidation_union'):
     layer = continuation.get(layer_key)
     if layer is None:

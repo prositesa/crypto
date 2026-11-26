@@ -1112,7 +1112,6 @@ def test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock() -> No
     assert {name for name in modules if not name.startswith("trader_domain.")} == {
         "__future__",
         "re",
-        "sys",
         "dataclasses",
         "decimal",
         "fractions",

@@ -11,7 +11,6 @@ import pytest
 from tests.unit.risk.support import make_intent
 from trader.sys.service.tool_intake import ToolIntake, ToolQuota
 from trader_domain.clock import ManualClock
-from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_records import plain_object
 from trader_domain.tool_wire import ToolErrorCode, ToolWireError, decode_request
 
@@ -81,7 +80,9 @@ def test_closed_nested_json_refuses_before_admission(attack: str) -> None:
     elif attack == "float_version":
         encoded = encoded.replace('"v":1', '"v":1.0', 1)
     elif attack == "text_intent":
-        encoded = frame(make_intent(), intent=json.dumps(plain_object(make_intent())))[4:].decode()
+        external = json.loads(encoded)
+        external["intent"] = json.dumps(external["intent"])
+        encoded = json.dumps(external, separators=(",", ":"))
     else:
         encoded += "{}"
     with pytest.raises(ToolWireError, match="BAD_REQUEST"):
@@ -122,7 +123,7 @@ def test_live_is_typed_ntc_refusal_and_non_ai_cannot_bypass_authority() -> None:
         assert reply.risk is None
         assert reply.execution is not None
         assert reply.execution.status == "REFUSED"
-        assert reply.execution.code is RiskCode.LIVE_NOT_AUTHORIZED
+        assert reply.execution.code == "NTC.LIVE_NOT_AUTHORIZED"
         manual = make_intent(
             origin="MANUAL",
             authority_ref=None,

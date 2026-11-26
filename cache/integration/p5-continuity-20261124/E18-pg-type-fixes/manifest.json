@@ -1,0 +1,86 @@
+{
+  "task": "E18 actual PG ab1 type / new-test-oracle repair",
+  "PG_code": "ab1f8b7ecaf82db42f4ce16fec5c6f3cace6d171",
+  "PG_archive": "4bcc1a2f1fd487b5b17c9818a6d5d7470e456f71fd843fd49e1a370d99c92a4c",
+  "candidate_root": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e18-original-source-20261126\\pg-ab1-type-fixes\\after",
+  "mutable_W": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\e18-v3-integration-20261126",
+  "paths": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "before_sha256": "fc89691be65ca10ca9950ab1efcf89bfebbc95da07751327ad2da0b45f1f85b3",
+      "after_sha256": "2023eb7b84a7261ddf4c06a871e74732160889258c8cc39bf8dacb1ee6a45f62",
+      "before_bytes": 70174,
+      "after_bytes": 70189,
+      "before_matches_actual_PG_AST": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "1f30e7a27538549fed5a48868cbe84740643413a5e20506f38a7bb0c250f5c55",
+      "after_sha256": "cf3660d2452a2373b2cbefc3b2a0a8fc64d874de32e6bcae87742452c1dece65",
+      "before_bytes": 31237,
+      "after_bytes": 31417,
+      "before_matches_actual_PG_AST": true
+    },
+    {
+      "path": "tests/unit/service/test_tool_sock.py",
+      "before_sha256": "79c3f42c9bdfaeb2d8a75e04aed682a0d56e503aaf6d13d3294f35c728daa3fd",
+      "after_sha256": "fcf48123f7086e22eb34667b60bbad66180feaf5ef65de276dd9a7ad3912fc0b",
+      "before_bytes": 4823,
+      "after_bytes": 4835,
+      "before_matches_actual_PG_AST": true
+    },
+    {
+      "path": "tests/unit/service/test_tool_simulation.py",
+      "before_sha256": "199370d59374786f6e3978eaa1d6bbd67d0f160d7e3c40743ad4a73ffc1cf427",
+      "after_sha256": "bcee1103d82b6c093a510bab49b096d06fbddb0621e73ed44f4787b5928a8705",
+      "before_bytes": 25133,
+      "after_bytes": 25515,
+      "before_matches_actual_PG_AST": true
+    },
+    {
+      "path": "tests/integration/service/test_tool_intake.py",
+      "before_sha256": "44dc4aba25e35f95c63108223702b3cc1a3bcdd68180e12e25a50c5dd522975e",
+      "after_sha256": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7",
+      "before_bytes": 13027,
+      "after_bytes": 13113,
+      "before_matches_actual_PG_AST": true
+    },
+    {
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "before_sha256": "59f739743764799e38e0771fb3493338df208d9835fc692b0d8214c940276e82",
+      "after_sha256": "b9173717342b4b9b27bf44f2a6719019d80b3650bb7954043b8c9dcff4d05b35",
+      "before_bytes": 67301,
+      "after_bytes": 67252,
+      "before_matches_actual_PG_AST": true
+    }
+  ],
+  "checks": {
+    "AST_six": "PASS",
+    "unlisted_definitions_AST": "EXACT",
+    "host_format_exit": 0,
+    "host_Ruff_exit": 0,
+    "host_Ruff_findings": 0,
+    "Mypy": "NOT RUN, Root owned",
+    "runtime": "NOT RUN, Root owned",
+    "whole_PG": "NOT RUN, Root owned"
+  },
+  "immutable_predecessors": "v2/v3/v4 and transferred test_socket_linux.py untouched",
+  "writes": "Only the six authorized W files and this owned evidence directory",
+  "artifacts_sha256": {
+    "baseline.json": "5daf5531425cafe0a4e8f233890f30fb03230de8697c84f9131e8f6dc5d17e43",
+    "paths.json": "8c2d37bbff95463102db4c98e88ca9095bff02d80ab00b6151745ac56d37a592",
+    "approval-review.json": "60e57da67a6b42ef6407019f60bec9935910009bec0721cc3115f5bb9eb9a679",
+    "format.process.json": "97b75ac3e056efca8348f5eda6747ede3f4ae502ced9da1953c62dd1ebdd24ed",
+    "format.stdout.txt": "18e6d980f3240b191032244b3052f2ba69c5625810c41885654eb7d5488ac1e1",
+    "format.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ruff.process.json": "ec88398e567a3cfad85f86b6c9faefd112ca8839d3d29b55bc25136cfc60c4aa",
+    "ruff.stdout.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "ruff.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ast-scope.json": "d0fa903334f7893c3278f9a41a42ecd00c34699f88102d81799eb6629ab91c5d",
+    "source-proof.json": "2f31c57a2f2db07502b9f3e72c4ce514cb5c240b339d3203120532ca1c737200",
+    "changes.json": "62c46f4a5d64a1b318de37ad843cd8e5988a08b53face441a2ff7f3b3fc3714f",
+    "W-vs-PG-scope-observation.json": "b7acc5c9084dd9493aff48b59109da7fbc9b7830a611f77a7738445eee7c0b71",
+    "source.patch": "42b74d720e6c5135cce415ea48307a04ac6370fe5233938c2350598985b88f73",
+    "source.inverse.patch": "70c22688075a2430aa9e7d091dbdd22c6a522246cac9170e926d275721bab659"
+  }
+}

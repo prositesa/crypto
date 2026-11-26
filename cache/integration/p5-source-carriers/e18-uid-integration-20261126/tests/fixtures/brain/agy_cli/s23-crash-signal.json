@@ -1,0 +1,25 @@
+{
+ "scenario": "S23",
+ "provider": "agy_cli",
+ "title": "the CLI dies by SIGSEGV",
+ "provenance": "SYNTHETIC",
+ "source": "POSIX signal 11; a crash is a CLI fault, never a stop",
+ "derivation": "no output, signal 11",
+ "redactions": "none",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": 11,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "signal:11",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

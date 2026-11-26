@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "002379b2e8a10bf7f40563cd3db29dcd5c429d6c",
+  "p5_root_head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -50,7 +50,7 @@
     "result": "LOCK_HELD",
     "lock_preserved": true
   },
-  "report_checkpoint": "Current checkpoint (2026-11-26): Current product b103/PR216, all18 evidence ledger reconciled. Default PAPER/durable/restart alreadyDONE6ed/b48b; oldGreen retained. Source3 immutable plan reuse has actual normalPG GREEN7B/A0/631855, x86originalcase1PASS/dec847, old-behavior mutant1FAIL at builds3/4/c4342 (nevermerge). Native ORIGINALsamecase remainsRED1/85.34s/74304ad6 before checkpointFULL event-query read budget; sourceheld/complete/ownedfreeze removed/load33SSH0. No native cure/isolated gain claimed. E18 original Tool+realnonLIVEauthority+configuredSIM is being implemented only in privateCACHE,28-path claim; source/runtime acceptance pending. Exact hardening/campaign/container/timing proof gaps remain named in ledger. Workflow native-scope2 candidate27metadatacontrols/review0 ready, canonicaladoption stillpending. ONE final whole x86+nativeB/A+same integrated review, then exact merge/release/deploy/health/docs/delegatedapproval; no new default30E2E/secondwhole/wholeP6 gate. No active product run after this recorded batch.",
+  "report_checkpoint": "Current checkpoint (2026-11-26): Current productab1/PR216. Default PAPER/durable/restart alreadyDONE6ed/b48b; retain unaffected GREEN. Latest original native protection178 FAIL1/84.21s/archive00544295 at final requireddepth0FULL/read_items, originalread late43564030ns; cleanup/load22SSH0 verified, no cure. Original E18 source29 adoptedab1; same integratedv4/style reviews CLOSED0/4ac213fa+380921a4. First officialnormalPG RED10Mypy+3newliteralpins/archive4bcc1a2f/ownedfreeze removed; sameauthor exact6path repair batch, productruntimeUNRUN. Disjoint sameauthorCoverencodeonce candidate2 and originalrealUIDfixture3 are private only. Four remaining groups: nativefailure, E18acceptance, precise18rowproofgaps, ONE finalworkflow/review/merge/release/deploy/closure. No olddefaultE2E/B40 replay.",
   "p5_bounded_prerequisites": "18exact590+publicR3f501/private950+public17 closure; actual integrated fullstatic0/C0 closes source F3F4; fullruntime stillOPEN",
   "root_active_diagnostic": {
     "label": "DIAG-P5-INNER-COST-1003-X86-20261126",
@@ -338,7 +338,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "fd60bbcbf7de2912c7f7669d0c3ae82ff2bc34a4",
+  "p5_current_root_code_head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21216,7 +21216,7 @@
   },
   "p5_exit_evidence_ledger": {
     "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\evidence\\phase-5\\exit-evidence.json",
-    "sha256": "00f88c6317011dfb636ec8c0501e4788aef2056d6b568c9b9302773caf2720aa",
+    "sha256": "ff7e2db82c348faf06d2dfa7f2891c36ac3d70c0db85045e06da2816203ef3ba",
     "all18": true,
     "product_tests_launched_during_audit": 0,
     "formal_phase_closed": false
@@ -21394,16 +21394,14 @@
     ]
   },
   "p5_next_runtime_reason": {
-    "kind": "OWN_IMMUTABLE_INSTANCE_DUPLICATE_REMOVED_AND_ACTUAL_FAILURE_DETAIL_CHANGED",
-    "actual_native_before": "b103/74304/load33",
+    "kind": "MEASURED_NATIVE_NUMERIC_EXPIRY_PLUS_REACHED_CONDITIONAL_DUPLICATE_FULL",
+    "before": "fc8/9a5cd723/load21",
     "changed_paths": [
-      "src/trader_domain/paper_financial.py",
-      "tests/unit/paper/test_financial_schema_adapters.py",
-      "src/trader/store/repos/paper_protection.py",
-      "tests/unit/service/test_native_paper_fill_protection.py"
+      "src/trader/execution/protection.py",
+      "tests/unit/execution/test_protection.py"
     ],
-    "isolated_pool_cost": "UNKNOWN",
-    "plan": "actualfullPG; originalx86derive identity+oldpolicy mutant then originalnative failedprotection/test3/load; DIAGonly"
+    "plan": "normalfullPG/originalrecorderx86+oldunconditionalmutant thenunchangednativefilltest3/load",
+    "native_cure": "NOT_PROVEN"
   },
   "p5_G0_source_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\plan-fields-last-entry-r1\\source-worktree",
   "p5_E18_claim": {
@@ -21486,5 +21484,277 @@
     "review_sha256": "710be818558cf5193c5bb8a561f6fce00a2374e01588b1acc356fe0b2a5ccf50",
     "status": "OPEN5_SOURCE_V3_REPAIR_IN_PROGRESS",
     "phase_credit": false
+  },
+  "p5_verified_checkpoint_coalescing_union": {
+    "base": "fd60bbcbf7de2912c7f7669d0c3ae82ff2bc34a4",
+    "head": "17822381fb92c86bb10d2ea0453a951322882905",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/execution/protection.py",
+        "sha256": "3c6df3077ab0902c17cc3e64c4adc02465507db810108fbd24bf9bb91f455dc8"
+      },
+      {
+        "path": "tests/unit/execution/test_protection.py",
+        "sha256": "55813fdefdd5c3771c2512f499001af9efc0866d0c9112643e2afc3341ec1f81"
+      }
+    ],
+    "review_candidate_sha256": "4f31efb298626d71b64617b3c7247b4344abbd800bf01f9782b713fc1aa3ac8f",
+    "whole_AST_exact_to_reviewed_candidate": true,
+    "Ruff_format": "GREEN2",
+    "fullPG_runtime": "NOT_RUN",
+    "cure": "UNPROVEN"
+  },
+  "p5_verified_checkpoint_source_carrier": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\verified-cp-17822381fb",
+  "p5_E18_native_uid_claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\E18-native-uid-proof-claim.json",
+    "commit": "259a0314e250d23efba85e3184aad68a89e7caf8",
+    "cleanup_extension_commit": "3edb243ede4d077f2ed429864356b8596a3ff483",
+    "paths": 3
+  },
+  "p5_latest_native_actual_cause": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\verified-checkpoint-coalescing-r1\\NB-original-cause.json",
+    "sha256": "8a7bc1378fc2b2aed9bab61ed193e2e24afbaa0f0e1184d0df0031e6984d5df6"
+  },
+  "p5_latest_native_result": {
+    "label": "DIAG-P5-VERIFIED-CP-178223-NB",
+    "exit": 1,
+    "archive": "00544295a0a45b03ce61f70427a5e149fc5df92c5a602337f0cee880f81aaa8c",
+    "original_cleanup": true
+  },
+  "p5_E18_source_union": {
+    "base": "3edb243ede4d077f2ed429864356b8596a3ff483",
+    "integration_base": "259a0314e250d23efba85e3184aad68a89e7caf8",
+    "head": "ab1f8b7ecaf82db42f4ce16fec5c6f3cace6d171",
+    "paths": [
+      {
+        "path": "src/trader_domain/tool_wire.py",
+        "before_sha256": null,
+        "sha256": "c9d649c259fa040657cc183c8bcb65661c39cb5ad998f7062471572bbcec26f4"
+      },
+      {
+        "path": "src/trader_domain/risk_intent.py",
+        "before_sha256": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+        "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178"
+      },
+      {
+        "path": "src/trader/sys/service/server.py",
+        "before_sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+        "sha256": "e3083e8dadc551125998c9a6b5bbd58039394c7ea2ff7bec61d58cb19e7b8fe4"
+      },
+      {
+        "path": "src/trader/sys/service/tool_intake.py",
+        "before_sha256": null,
+        "sha256": "1d9e60cdcfba431e04c3c0497837c2ab77cbbaa6b96fe50c9a95021f0bd84af4"
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "before_sha256": "b59f8338d121e212d474de840848b42b57f1e134379a4e11d900b1841485a77c",
+        "sha256": "5647e89901ad9a45544515dacda44b45b40defe2cea50d64be68776c2c53c743"
+      },
+      {
+        "path": "src/trader/config/bootstrap.py",
+        "before_sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+        "sha256": "e1e818ae23f7bbfdb76a7cb33e16276b68a0cca6063199793cb6d10737b87cf4"
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "before_sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+        "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903"
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "before_sha256": "8f442b02507bb180d09e39e2c7f9d728f3b657f6c47109d9fb8f7b1b22daea1e",
+        "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68"
+      },
+      {
+        "path": "src/trader/sys/service/execution_bootstrap.py",
+        "before_sha256": "e61e94c6a1b378ecc5d2f3ad4f3735c7d17b3587c239e2a3bc7002f320f0d0c9",
+        "sha256": "598a2f28d66ffb5f7e1fc4fa73c5aaf735fc59e76a2b43583743bc70aa8f589d"
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "before_sha256": "02c038ed5118ecea0650d16feb54ae2adaf3f0ae6364bc6313431f3af62f5267",
+        "sha256": "a4c761fbd9078aa7607140d12e495b0a77ff90fcfcb4b0f6ab84d103b7b9b7f1"
+      },
+      {
+        "path": "src/trader/sys/service/paper_execution.py",
+        "before_sha256": "7bc36ce3e692f371e09196024e4fe20ab0a7e2e20002366bf02a7594d0edbe95",
+        "sha256": "1f30e7a27538549fed5a48868cbe84740643413a5e20506f38a7bb0c250f5c55"
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "before_sha256": "6591a450d897e1f49dc526e4605ddbddeef91eb00ea688e76243d275db556150",
+        "sha256": "4317b3863c7ab04aaf0e0862a406d129e0c4170bab9f17e01ba952939c7f5744"
+      },
+      {
+        "path": "src/trader/sys/service/paper_brain_authority.py",
+        "before_sha256": null,
+        "sha256": "aad708f51b92326abfe0036ae127b77a21c52cf0de125b6560ca8a9a0b9a69ea"
+      },
+      {
+        "path": "src/trader/sys/service/tool_simulation.py",
+        "before_sha256": null,
+        "sha256": "e719188ce0106e4e028be3d8118e2ecb7e34a94db5ff6e71703ad988d345dc89"
+      },
+      {
+        "path": "src/trader_domain/brain_outputs.py",
+        "before_sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+        "sha256": "40a9d5ccf7dc8b90a633834364ed231e0513865f0d278a70ba546aec363f0357"
+      },
+      {
+        "path": "src/trader_domain/brain_ensemble.py",
+        "before_sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+        "sha256": "b4b32fcadf3d16c2b1e8fd6218693fe889343d372dd90189c9a0c71ca6c6bd7f"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "before_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+        "sha256": "fc89691be65ca10ca9950ab1efcf89bfebbc95da07751327ad2da0b45f1f85b3"
+      },
+      {
+        "path": "src/trader_domain/brain_invocation.py",
+        "before_sha256": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+        "sha256": "b4520b4b54f621009d78a2d656b417422c2089890465802e0c341a12ffff6fa9"
+      },
+      {
+        "path": "src/trader/agent/brain/runtime.py",
+        "before_sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+        "sha256": "9880077a002e108174a1ad4e837fe80303a9dac11ab861b097b615d097bda34e"
+      },
+      {
+        "path": "src/trader/agent/brain/prompts.py",
+        "before_sha256": "83399c917e84ccbf21366881022a78cadb55dca752b7d69adf0f990fec6c0cf7",
+        "sha256": "0df7a34a6161d39761dec9553083afa0b682f1e83b737d1b432d54bcec783fbf"
+      },
+      {
+        "path": "src/trader/sys/service/brain.py",
+        "before_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+        "sha256": "086cf40eb235b4c94da38a44343008728ed7c116e01380402941bd17d5fbff8a"
+      },
+      {
+        "path": "tests/unit/service/test_tool_sock.py",
+        "before_sha256": null,
+        "sha256": "79c3f42c9bdfaeb2d8a75e04aed682a0d56e503aaf6d13d3294f35c728daa3fd"
+      },
+      {
+        "path": "tests/unit/service/test_paper_brain_authority.py",
+        "before_sha256": null,
+        "sha256": "329a3e13894a0e5485031d0397a1e74f677d737088fd6c4637bf03bddc81d573"
+      },
+      {
+        "path": "tests/unit/service/test_tool_simulation.py",
+        "before_sha256": null,
+        "sha256": "199370d59374786f6e3978eaa1d6bbd67d0f160d7e3c40743ad4a73ffc1cf427"
+      },
+      {
+        "path": "tests/integration/service/test_tool_intake.py",
+        "before_sha256": null,
+        "sha256": "44dc4aba25e35f95c63108223702b3cc1a3bcdd68180e12e25a50c5dd522975e"
+      },
+      {
+        "path": "tests/hardening/h3/test_write_paths.py",
+        "before_sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+        "sha256": "59f739743764799e38e0771fb3493338df208d9835fc692b0d8214c940276e82"
+      },
+      {
+        "path": "src/trader_domain/brain_wire.py",
+        "before_sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+        "sha256": "a4fbab5360dd520b79ed35e9076bdbeb7fbf622e49df25e75484251b51b309c5"
+      },
+      {
+        "path": "tests/unit/brain/test_outputs.py",
+        "before_sha256": "541af944e8713e2b01e9ad090b3bd385455e421d9669e13095b9d4dd6c05580a",
+        "sha256": "81d2a71c7226e9b31b75faa4d6cdc1043b085e029a1035e7dbf30f78ab91afc6"
+      },
+      {
+        "path": "tests/unit/brain/test_record_v2.py",
+        "before_sha256": "628003906b2e035b857c6312a40a0a95abf904f2824224f9c3dbec0497c878b9",
+        "sha256": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa"
+      }
+    ],
+    "review": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-source-review-5b1d9e96a7.json",
+      "sha256": "4ac213fab1599aa0799548191405277f01097b0c659558b9a06ae1086647bc31"
+    },
+    "host_style_manifest": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e18-original-source-20261126\\host-style-v4\\manifest.json",
+      "sha256": "d0d5895a15cb2149305dfb5a7bfe266770c2f58d8181747f7a861ef4c6ccb8d9"
+    },
+    "source_bytes_exact_to_returned_integration": true,
+    "fullPG_runtime": "NOT_RUN",
+    "phase_acceptance": false
+  },
+  "p5_E18_next_reason": "NEW_ORIGINAL_CONTRACT_SOURCE_REQUIRES_FULL_NORMAL_STATIC_THEN_NEW_GENUINE_LINUX_REGRESSIONS",
+  "p5_E18_current_static": {
+    "pre_gate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-AB1F8B\\result.json",
+      "sha256": "7d3d298886f5214a688f0eea70e54bc58c9b59b5d3895731c63c95c252889a8d"
+    },
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-AB1F8B\\archive.json",
+      "sha256": "bfdf89bf23cd1d53d489fefde72e5398532203c7ed90a2f846029fb88c401b88"
+    },
+    "same_review_style_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-e18-style-association-d0d5895a15.json",
+      "sha256": "380921a462c07e91608b98c2e8f741d5754ae3b00af9b001da0b3cdfda0a8c30"
+    },
+    "repair_owner": "SAME p5_default_contract_repairs, original integration W, exact6 actual failure paths",
+    "product_runtime_started": false
+  },
+  "p5_cover_encode_once_union": {
+    "base": "954903517ed59ea7cce621ef5642bff59e8a597b",
+    "head": "6d7ed1652c4b4bf168753f4db7634da5580ee691",
+    "paths": [
+      {
+        "path": "src/trader/sys/service/paper_protection_records.py",
+        "sha256": "e8dcae61f1031c2356c3a664f11ff27bb7e95705420e59174231d0013e907094"
+      },
+      {
+        "path": "tests/unit/execution/test_protection.py",
+        "sha256": "67c81dbe8e02735640d9bf78c816ceefb80c0bcbbf1ac4f5a06e6668329b6bfc"
+      }
+    ],
+    "review_sha256": "ffb3eb4a29ae170fef79e0c6a248a0af360987c2a9f6046c45f7c75f954dc452",
+    "whole_AST_exact_to_frozen": false,
+    "mechanical_delta": "RET504 direct return of identical expression; PT018 split identical short-circuit predicates, no predicate dropped",
+    "host_Ruff": "GREEN2",
+    "fullPG_runtime": "NOT_RUN",
+    "native_cure": "UNPROVED"
+  },
+  "p5_E18_actual_PG_repair_union": {
+    "base": "6d7ed1652c4b4bf168753f4db7634da5580ee691",
+    "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+    "paths": [
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "sha256": "2023eb7b84a7261ddf4c06a871e74732160889258c8cc39bf8dacb1ee6a45f62"
+      },
+      {
+        "path": "src/trader/sys/service/paper_execution.py",
+        "sha256": "cf3660d2452a2373b2cbefc3b2a0a8fc64d874de32e6bcae87742452c1dece65"
+      },
+      {
+        "path": "tests/unit/service/test_tool_sock.py",
+        "sha256": "fcf48123f7086e22eb34667b60bbad66180feaf5ef65de276dd9a7ad3912fc0b"
+      },
+      {
+        "path": "tests/unit/service/test_tool_simulation.py",
+        "sha256": "bcee1103d82b6c093a510bab49b096d06fbddb0621e73ed44f4787b5928a8705"
+      },
+      {
+        "path": "tests/integration/service/test_tool_intake.py",
+        "sha256": "2e620690e64473432842f7450caae287acd237ede564b7117219f0fcfe0e9fa7"
+      },
+      {
+        "path": "tests/hardening/h3/test_write_paths.py",
+        "sha256": "b9173717342b4b9b27bf44f2a6719019d80b3650bb7954043b8c9dcff4d05b35"
+      }
+    ],
+    "manifest_sha256": "44acb1712d79700d0cfee30fb8dc045f0383e5e8eab2e3bc99d8cf3ab28a5c6b",
+    "byte_exact_to_frozen": true,
+    "host_Ruff": "GREEN6",
+    "fullPG_runtime": "NOT_RUN",
+    "phase_acceptance": false
   }
 }

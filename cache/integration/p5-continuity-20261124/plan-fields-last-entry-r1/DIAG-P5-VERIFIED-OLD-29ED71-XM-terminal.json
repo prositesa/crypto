@@ -1,0 +1,93 @@
+{
+  "label": "DIAG-P5-VERIFIED-OLD-29ED71-XM",
+  "head": "29ed712a2ac898d5b3d82477bd95ce78285ae105",
+  "target": "x86",
+  "exit": 1,
+  "diagnostic_identity": "HEAD_AND_CLEAN_BEFORE_AFTER_PLUS_ACTUAL_RUNNER_SUMMARY_NOT_QUALIFYING_RECEIPT",
+  "summary": {
+    "label": "DIAG-P5-VERIFIED-OLD-29ED71-XM",
+    "head": "29ed712a2ac898d5b3d82477bd95ce78285ae105",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write"
+    ],
+    "started_utc": "2026-11-26T17:16:02.568052+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 144576,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 77.4,
+        "tail": "{\"files\": 2736, \"directories\": 206, \"skipped\": 0}",
+        "files": 2736,
+        "directories": 206,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+              "kind": "failed",
+              "fingerprint": "07d5d684599c357246b3261174e8b1be029552ffcbfe484320448c9b4c7d7179",
+              "lines": [
+                "E   AssertionError: assert [(<ProtectionStatus.PENDING: 'PENDING'>, 0), (<ProtectionStatus.PENDING: 'PENDING'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)] == [(<ProtectionStatus.PENDING: 'PENDING'>, 0), (<ProtectionStatus.PENDING: 'PENDING'>, 1), (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1), (<Protec",
+                "E",
+                "E     At index 3 diff: (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 1) != (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)",
+                "E     Left contains one more item: (<ProtectionStatus.VERIFIED: 'VERIFIED'>, 0)",
+                "E",
+                "E     Full diff:",
+                "E       [",
+                "E           (",
+                "E               <ProtectionStatus.PENDING: 'PENDING'>,",
+                "E               0,",
+                "E           ),",
+                "E           (",
+                "E               <ProtectionStatus.PENDING: 'PENDING'>,",
+                "E               1,",
+                "E           ),",
+                "E           (",
+                "E               <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+                "E               1,",
+                "E           ),",
+                "E           (",
+                "E               <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+                "E     +         1,",
+                "E     +     ),",
+                "E     +     (",
+                "E     +         <ProtectionStatus.VERIFIED: 'VERIFIED'>,",
+                "E               0,",
+                "E           ),",
+                "E       ]"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata_sha256": "2cb3c36440fa8888ee35a2af1a70c6d3b09cf112d24b1e0e0be305b98a979edd",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-VERIFIED-OLD-29ED71-XM.zip",
+  "archive_sha256": "5ce31f3bef7c1495d1e814ef57e0a052a863094811f8cd80cf00ed1dc8f43308",
+  "owned_runtime_container_absent": true,
+  "pinned_source_worktree_retained_for_next_same_source_job": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\verified-cp-unconditional-mutant-20261126",
+  "qualified": false
+}

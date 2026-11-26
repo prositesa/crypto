@@ -1,0 +1,20 @@
+{
+  "base": "954903517ed59ea7cce621ef5642bff59e8a597b",
+  "head": "6d7ed1652c4b4bf168753f4db7634da5580ee691",
+  "paths": [
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "sha256": "e8dcae61f1031c2356c3a664f11ff27bb7e95705420e59174231d0013e907094"
+    },
+    {
+      "path": "tests/unit/execution/test_protection.py",
+      "sha256": "67c81dbe8e02735640d9bf78c816ceefb80c0bcbbf1ac4f5a06e6668329b6bfc"
+    }
+  ],
+  "review_sha256": "ffb3eb4a29ae170fef79e0c6a248a0af360987c2a9f6046c45f7c75f954dc452",
+  "whole_AST_exact_to_frozen": false,
+  "mechanical_delta": "RET504 direct return of identical expression; PT018 split identical short-circuit predicates, no predicate dropped",
+  "host_Ruff": "GREEN2",
+  "fullPG_runtime": "NOT_RUN",
+  "native_cure": "UNPROVED"
+}

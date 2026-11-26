@@ -1,0 +1,11 @@
+src\trader_domain\brain_records.py:999: error: Incompatible types in assignment (expression has type "Literal[2]", base class "BrainRecord" defined the type as "Literal[1]")  [assignment]
+src\trader\sys\service\paper_execution.py:492: error: Left operand of "or" is always false  [redundant-expr]
+tests\unit\service\test_tool_sock.py:84: error: "frame" gets multiple values for keyword argument "intent"  [misc]
+tests\unit\service\test_tool_sock.py:84: error: Argument "intent" to "frame" has incompatible type "str"; expected "TradeIntent"  [arg-type]
+tests\unit\service\test_tool_simulation.py:154: error: Item "GuardFacts" of "GuardFacts | PaperNativeGuardFacts" has no attribute "model_copy"  [union-attr]
+tests\unit\service\test_tool_simulation.py:154: error: Item "PaperNativeGuardFacts" of "GuardFacts | PaperNativeGuardFacts" has no attribute "model_copy"  [union-attr]
+tests\unit\service\test_tool_simulation.py:477: error: Statement is unreachable  [unreachable]
+tests\unit\service\test_tool_simulation.py:571: error: Non-overlapping identity check (left operand type: "Literal[ProtectionStatus.UNKNOWN]", right operand type: "Literal[ProtectionStatus.VERIFIED]")  [comparison-overlap]
+tests\unit\service\test_tool_simulation.py:572: error: Statement is unreachable  [unreachable]
+tests\integration\service\test_tool_intake.py:112: error: Argument 2 to "_offloop_actual_core" has incompatible type "Clock"; expected "SystemClock"  [arg-type]
+Found 10 errors in 5 files (checked 29 source files)

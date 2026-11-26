@@ -195,7 +195,6 @@ from trader_domain.guard_wire import GateEffect, GateOutcome, WriteRequest
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.recon_model import ReadSet, ReconVerdicts, RepairAction, RepairKind
-from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.stream_seam import normalize_stream_origin
 from trader_domain.tool_wire import decode_request as decode_tool_request
@@ -1704,6 +1703,6 @@ def test_actual_tool_ai_live_book_refuses_before_any_write_with_real_nonlive_bra
         assert reply.error is None
         assert reply.execution is not None
         assert reply.execution.status == "REFUSED"
-        assert reply.execution.code is RiskCode.LIVE_NOT_AUTHORIZED
+        assert reply.execution.code == "NTC.LIVE_NOT_AUTHORIZED"
         assert backend.calls == 0
         assert_contained(log)

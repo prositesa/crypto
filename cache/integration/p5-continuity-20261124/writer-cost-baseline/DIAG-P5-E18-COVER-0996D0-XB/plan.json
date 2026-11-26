@@ -1,0 +1,104 @@
+{
+  "config": {
+    "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+    "label": "DIAG-P5-E18-COVER-0996D0-XB",
+    "target": "x86",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "3edb243ede4d077f2ed429864356b8596a3ff483",
+    "expected_source_changes": [
+      "src/trader/agent/brain/prompts.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/config/bootstrap.py",
+      "src/trader/config/keys.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/paper_brain_authority.py",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_protection_records.py",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/tool_intake.py",
+      "src/trader/sys/service/tool_simulation.py",
+      "src/trader_domain/brain_ensemble.py",
+      "src/trader_domain/brain_invocation.py",
+      "src/trader_domain/brain_outputs.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/tool_wire.py"
+    ],
+    "expected_test_changes": [
+      "tests/hardening/h3/test_write_paths.py",
+      "tests/integration/service/test_tool_intake.py",
+      "tests/unit/brain/test_outputs.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/execution/test_protection.py",
+      "tests/unit/service/test_paper_brain_authority.py",
+      "tests/unit/service/test_tool_simulation.py",
+      "tests/unit/service/test_tool_sock.py"
+    ],
+    "expected_other_tracked_changes": [
+      "deploy/router/supervisor_image.py"
+    ],
+    "test_sha256": "46950483e0a3cdc0f4e9d7d8127ebc2c076392b02f7db2351717eecdf84d5560",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\E18-pg-type-fixes\\0996-source-review-association.json",
+    "review_sha256": "cc7fcb35eaf1af2f80858abe2bd4ca18150a1a993d804b34db48d68a837c4048",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-E18-COVER-0996D0\\result.json",
+    "nodes": [
+      "tests/unit/service/test_tool_sock.py",
+      "tests/unit/service/test_paper_brain_authority.py",
+      "tests/unit/service/test_tool_simulation.py",
+      "tests/integration/service/test_tool_intake.py",
+      "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "reason": "New original E18 Tool/PAPER/SIM/authority/recovery regressions plus changed Cover encoder causal recorder and previously failed original protection case. Default MANUAL recovery and old B40 are retained, no whole-phase qualification claim."
+  },
+  "config_sha256": "987f4620514699d4927b1fa395a12af88d1c6eafa3efea24addc906e72b1cde1",
+  "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+  "label": "DIAG-P5-E18-COVER-0996D0-XB",
+  "target": "x86",
+  "before": {
+    "utc": "2026-11-26T17:58:42Z",
+    "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+    "tree": "d1487bd3710cb106aac9ac8ac48346ef74da2940",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2743,
+    "tracked_index_sha256": "69cb74320477b1c50c22cf965355fb83e1952f218c98f7b542d64fabaef078d0"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T17:58:25Z",
+    "head": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
+    "tree": "d1487bd3710cb106aac9ac8ac48346ef74da2940",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2743,
+    "tracked_index_sha256": "69cb74320477b1c50c22cf965355fb83e1952f218c98f7b542d64fabaef078d0"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-E18-COVER-0996D0-XB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "159e02de643edcb44c80d1e28d6c937a06af995b65c93c0bf594a33b11c81456",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "ebb5b928b9621c329f81eb3480791063413cb96e70b9f4ae29ff1be099fb600e"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_tool_sock.py",
+    "tests/unit/service/test_paper_brain_authority.py",
+    "tests/unit/service/test_tool_simulation.py",
+    "tests/integration/service/test_tool_intake.py",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

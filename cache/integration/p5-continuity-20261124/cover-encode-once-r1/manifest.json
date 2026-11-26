@@ -1,0 +1,31 @@
+{
+  "status": "FROZEN_EXACT2_CACHE_CANDIDATE_AST_ONLY_NO_RUNTIME",
+  "base_claim_docs": "d4bb611a073d5d023e361eb6d439cdbc43985dc5",
+  "source_files": [
+    {
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "before_sha256": "8f37d48363fb3d5928070d74d320c09e572987a2c96a35f75aeb0ee9ec1f30b2",
+      "after_sha256": "c8af0400031b5b2d9e83f5b4a85b27cf677dbc1f2290132b8cab551f63c532d5",
+      "frozen_path": "frozen/src/trader/sys/service/paper_protection_records.py"
+    },
+    {
+      "path": "tests/unit/execution/test_protection.py",
+      "before_sha256": "55813fdefdd5c3771c2512f499001af9efc0866d0c9112643e2afc3341ec1f81",
+      "after_sha256": "5f6d6a55a5181fe2c7a8eeb73c6b429bfbe568776136e44028c543e634984f83",
+      "frozen_path": "frozen/tests/unit/execution/test_protection.py"
+    }
+  ],
+  "patch_sha256": "0b0e1b0f7a402729e1c792597086333de9a9d60bbfdd619c976c4b8ef06c87b3",
+  "inverse_sha256": "b6faa77e65f4181c4e2ecaa4d3a3400a9b2e176a426e13da1c3536fa47c1baeb",
+  "scope_proof_sha256": "38c4436e036b013efe76b4979ad73789257cf29b0f2647d2f92a6a09c74637ed",
+  "patch_roundtrip_sha256": "aaae51c1b51b845df1a974591c053631fe4d7948320efdcb3891060d800ea64b",
+  "nevermerge_mutant_patch_sha256": "b878c46596f4735ccccab6e8064fc65e8c1e615e462c8ca622b739f34503dcff",
+  "nevermerge_mutant_receipt_sha256": "006e2a9de36ae261a734ebf8cd9ea9e0099c0f4a04148e7dfd1d4eb5e9c7bc32",
+  "static_status_sha256": "a377456012870fd27bbfc0f6a6f52829dac3630dde8904cea413fe111f9c6a25",
+  "Ruff": "NOT_RUN_ROOT_HOST_ONCE",
+  "strict_Mypy": "NOT_RUN_ROOT_HOST_CONTEXT_REQUIRED",
+  "Root_next": "Host Ruff/source statics/normalPG/exact review; SAME original recorder positive and old-roundtrip mutant x86; unchanged original native protection fill only when required/authorized with actual load. No author tests or default/restart replay.",
+  "root_tracked_status_at_release": "",
+  "Root_tracked_edits_Git_commit_registration_sync_SSH_runtime_new_agent": false,
+  "gain_cure_phase_credit": "UNPROVED_NONE"
+}

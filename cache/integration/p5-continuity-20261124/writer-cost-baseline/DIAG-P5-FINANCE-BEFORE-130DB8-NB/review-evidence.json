@@ -1,0 +1,59 @@
+{
+  "review": "Same integrated Phase5 financial source review; immutable adopted-source association",
+  "created_at_utc": "2026-11-26T10:52:24.337487+00:00",
+  "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+  "base": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "actual_delta_source_review_complete": true,
+  "candidate_assessment_inherited_without_replay": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-r1-candidate-source-review.json",
+    "canonical_path": "C:/Users/NSDAA/CRYPTO/.cache/p5-closure-20261123/review/p5-historical-target-reuse-r1-candidate-source-review.json",
+    "sha256": "01815c68439d839e090a3d3fe8a9f1fc90c3c4b8371e759e6f4963bdbfa47510"
+  },
+  "prior_financial_source_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+    "sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a"
+  },
+  "reviewed_files": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "ce9a340597f5fba727ed4ed52aeceed9303751538f19c85edd9d2ee11cca972b",
+      "git_blob": "dc4a4683115c1e26c80e87b962a21636e771aef4"
+    },
+    {
+      "path": "tests/unit/paper/test_delta_storage.py",
+      "sha256": "47ba514208f1b9fe6d71cc36b688131a8301cbddca886c6c04b7ce7ea043c129",
+      "git_blob": "50ccab0a1618e3e20ab80209c09a9eed573d49da"
+    }
+  ],
+  "verified_association": {
+    "all_two_git_bytes_equal_reviewed_candidate": true,
+    "all_other_non_docs_unchanged_from_authoring_context": true,
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\manifest.json",
+      "sha256": "0af81d1a967572aee7955497e08e9adb1fed874119d674bad6f489e792d28bc6"
+    },
+    "patch": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\candidate.patch",
+      "sha256": "d6b9f084cd1df43ea47c941772c91f96fe645699e9453d33390c07d103d2c700"
+    }
+  },
+  "assessment_summary": [
+    "The historical target decoder is reached only after original read-budget, physical payload/delta and digest checks; each Saved coordinate wrapper is rebuilt from actual history.",
+    "The memo holds only immutable transition DATA in the existing job scope. Presence of trust is reuse eligibility, never a new authorization, refusal or currency exception. All original sync, foreign-write fallback, own-FULL and two-origin checks remain.",
+    "Full/untrusted replay bypasses lookup and insertion. An earlier warm memo may remain until the same scope finally clears it; no total-job 256-entry or constant-memory bound is claimed. Distinct target count and memory bytes remain unmeasured.",
+    "Existing real-history test retains all 95 original assertion ASTs and adds three causal assertions for equal actual results, one decode and repeated physical payload reads; no new test node or await."
+  ],
+  "root_reported_evidence_not_independent_runtime": {
+    "full_pregate": "GREEN2py/32B/A[]",
+    "archive_sha256": "5031d27aafc9aa61f289f2434c2103972fbbaa30b3200681ab6ae7629f5c827c",
+    "causal_test_mutant_and_original_x86": "Root reports running; no verdict inherited or inferred",
+    "native": "Pending Root-owned dedicated-target execution; H3 evidence separate"
+  },
+  "limits": [
+    "This is source review and exact-byte association only. Reviewer ran no product tests, imports, native jobs, workflow, static gate, sync or probes and edited no tracked source.",
+    "No measured per-decode savings, native timing gain, protection cure, 5s/6s acceptance, whole-phase gate, deployment or phase closure is certified.",
+    "Earlier candidate, financial and H3 reports remain immutable. Runtime, mutations, required full scopes, final integrated train and all phase exit obligations remain Root-owned OPEN."
+  ]
+}

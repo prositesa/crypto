@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+ "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+  "--",
+  "tests/unit/paper/test_financial_schema_adapters.py",
+  "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+ ],
+ "before": {
+  "utc": "2026-11-26T12:37:46Z",
+  "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+ },
+ "after": {
+  "utc": "2026-11-26T12:39:37Z",
+  "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 724540
+}

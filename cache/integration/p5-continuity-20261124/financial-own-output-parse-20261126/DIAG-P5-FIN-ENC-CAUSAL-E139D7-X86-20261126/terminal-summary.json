@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+ "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-26T12:37:57.902379+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 301464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 64.0,
+   "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+   "files": 2735,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 32.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

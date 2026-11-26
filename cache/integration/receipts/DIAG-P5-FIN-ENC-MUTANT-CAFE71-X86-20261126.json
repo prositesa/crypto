@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+ "label": "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+  "--",
+  "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+ ],
+ "before": {
+  "utc": "2026-11-26T12:37:51Z",
+  "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+  "tree": "280c92ebf4ae8a43b4360029f1606ad7c1154379",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "e894fe2a3079dd0cdbe9a5b3109532fb6e4cea04e69a5a3d1b456976c07a0c98"
+ },
+ "after": {
+  "utc": "2026-11-26T12:39:08Z",
+  "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+  "tree": "280c92ebf4ae8a43b4360029f1606ad7c1154379",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "e894fe2a3079dd0cdbe9a5b3109532fb6e4cea04e69a5a3d1b456976c07a0c98"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 411668
+}

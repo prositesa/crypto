@@ -1,0 +1,72 @@
+{
+ "label": "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+ "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+ ],
+ "started_utc": "2026-11-26T12:38:02.016900+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 59.8,
+   "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+   "files": 2735,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+      "kind": "failed",
+      "fingerprint": "27021d09b96d153821d11db7bb385c6a7984218fbe07fc65ae2e45b903aad115",
+      "lines": [
+       "E   AssertionError: assert [(<class 'trader_domain.paper_financial.PaperFinancialPolicy'>, True), (<class 'trader_domain.paper_financial.PaperFinancialCut'>, True), (<class 'trader_domain.paper_financial.PaperFinancialCut'>, True)] == []",
+       "E",
+       "E     Left contains 3 more items, first extra item: (<class 'trader_domain.paper_financial.PaperFinancialPolicy'>, True)",
+       "E",
+       "E     Full diff:",
+       "E     - []",
+       "E     + [",
+       "E     +     (",
+       "E     +         <class 'trader_domain.paper_financial.PaperFinancialPolicy'>,",
+       "E     +         True,",
+       "E     +     ),",
+       "E     +     (",
+       "E     +         <class 'trader_domain.paper_financial.PaperFinancialCut'>,",
+       "E     +         True,",
+       "E     +     ),",
+       "E     +     (",
+       "E     +         <class 'trader_domain.paper_financial.PaperFinancialCut'>,",
+       "E     +         True,",
+       "E     +     ),",
+       "E     + ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

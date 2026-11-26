@@ -32,6 +32,7 @@
   "sync-backup/win-naji/codex/okx-funding-outcome-ten-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/okx-funding-ten-negative-never-merge-20261125",
   "sync-backup/win-naji/codex/p5-coordination-20261124",
+  "sync-backup/win-naji/codex/p5-financial-own-output-parse-mutant-20261126",
   "sync-backup/win-naji/codex/p5-historical-target-duplicate-mutant-20261126",
   "sync-backup/win-naji/codex/p5-paper-own-data-duplicate-mutant-20261126",
   "sync-backup/win-naji/codex/p5-verification-cost-current-1003-20261126",
@@ -61062,6 +61063,181 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 73,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14821,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65195,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/PRE-P5-FINANCIAL-E139D7-B40/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 59,
    "path": "cache/integration/frozen/PRE-P6V-4C2-B/.git",
    "reason": "unsafe name"
@@ -62997,11 +63173,6 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 870158,
-   "path": "cache/integration/p5-continuity-20261124/current-v7.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 64575,
    "path": "cache/integration/p5-continuity-20261124/guard-codec-reservation-20261125/prior-native22-result.json",
    "reason": "possible secret (secret assignment)"
@@ -63094,6 +63265,16 @@
   {
    "bytes": 2887,
    "path": "cache/integration/p5-continuity-20261124/writer-cost-baseline/DIAG-P5-EVENT-a3b670-NB/terminal-summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3372,
+   "path": "cache/integration/p5-continuity-20261124/writer-cost-baseline/DIAG-P5-FINANCE-AFTER-E139D7-NB/terminal-summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3374,
+   "path": "cache/integration/p5-continuity-20261124/writer-cost-baseline/DIAG-P5-FINANCE-BEFORE-130DB8-NB/terminal-summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -95602,6 +95783,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 25584,
+   "path": "cache/integration/receipts/DIAG-P5-FINANCE-AFTER-E139D7-NB.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 22167,
+   "path": "cache/integration/receipts/DIAG-P5-FINANCE-BEFORE-130DB8-NB.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 27603,
    "path": "cache/integration/receipts/DIAG-P5-FINITE-CURRENT-e7de93-NB.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -96230,6 +96421,11 @@
    "bytes": 17036,
    "path": "cache/integration/receipts/P7-SIMPLIFIED-NATIVE-B-20261124.stdout.txt",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2816,
+   "path": "cache/integration/receipts/PRE-P5-FINANCIAL-E139D7-B40.stdout.txt",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 2178,
@@ -97569,6 +97765,31 @@
   {
    "bytes": 19428,
    "path": "cache/integration/run-logs/DIAG-P5-FILL-REQUEST-164280-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 6088,
+   "path": "cache/integration/run-logs/DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7556,
+   "path": "cache/integration/run-logs/DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 19481,
+   "path": "cache/integration/run-logs/DIAG-P5-FINANCE-AFTER-E139D7-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 19496,
+   "path": "cache/integration/run-logs/DIAG-P5-FINANCE-BEFORE-130DB8-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11071,
+   "path": "cache/integration/run-logs/DIAG-P5-FINANCE-BEFORE-130DB8-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -99914,6 +100135,11 @@
   {
    "bytes": 3500,
    "path": "cache/integration/run-logs/PG-P5-EXISTING-SERVICE-CB4D53.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3577,
+   "path": "cache/integration/run-logs/PG-P5-FINANCIAL-OWN-OUTPUT-E139D7.zip",
    "reason": "excluded suffix"
   },
   {
@@ -279877,7 +280103,7 @@
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "62eb73a25bce7e1f5f8799bfd87d3549a8c39981",
+   "commit": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -279904,6 +280130,12 @@
    "commit": "a51a44b99e5859160a6cef1272fcd07147926d6b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-fixture-production-20261124"
+  },
+  {
+   "branch": "codex/p5-financial-own-output-parse-mutant-20261126",
+   "commit": "cafe713341da7a62b0df4dce29435584f8b169de",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\mutant-worktree"
   },
   {
    "branch": "codex/p5-historical-target-duplicate-mutant-20261126",
@@ -280126,6 +280358,12 @@
    "commit": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p07r6a-src"
+  },
+  {
+   "branch": "",
+   "commit": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FINANCE-AFTER-E139D7-NB"
   },
   {
    "branch": "",

@@ -1,0 +1,105 @@
+{
+  "review": "Continuation of the same integrated independent Phase5 financial source review; exact two-file candidate only",
+  "created_at_utc": "2026-11-26T12:32:08.534586+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_head": null,
+  "adopted_source_review_complete": false,
+  "Root_context_at_authoring": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-codec-own-validation-r1-candidate-source-review.json",
+  "canonical_report_path": "C:/Users/NSDAA/CRYPTO/.cache/p5-closure-20261123/review/p5-financial-codec-own-validation-r1-candidate-source-review.json",
+  "reviewed_files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "before_sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981",
+      "candidate_sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "before_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
+      "candidate_sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719"
+    }
+  ],
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\manifest.json",
+    "sha256": "ea4e012218ea905a997b0605d57e9c0fdaef88b9faa5ba2456165597692023d8"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\candidate.patch",
+    "sha256": "97d3c03b6746e7c52b41ebea35c299d70f69f018b5fc676e463c97f428a91462"
+  },
+  "scope_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\scope-proof.json",
+    "sha256": "ba37bd2d41c7c5e2d6456bd722c9136e8afeacd4b437de41f4e8af4bc0befc46"
+  },
+  "author_static_receipt_not_replayed": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\static-r2\\report.json",
+    "sha256": "8bcdbba73824c383e35d503f8d4bf916c6dca60d6797b870a05b6757ee042624"
+  },
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-audit\\proposal.json",
+    "sha256": "40aebb03182994c86e48029fdc512364077993ff6c4348cd1d925f4cb398902c"
+  },
+  "lesson": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\LESSON.txt",
+    "sha256": "9491a60d106ce4e265f9a709ac0d221a1a257b214df2cb0bd993eefb49646155"
+  },
+  "inherited_immutable_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-fed00e-source-review.json",
+      "sha256": "8c762be28adbfc4166940c39be17c71b6d0435e02bd3d847092e0572bb52854b"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+      "sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a"
+    }
+  ],
+  "independent_scope_checks": {
+    "before_files_equal_git_Root_context": true,
+    "only_source_AST_change": "_encode_financial_full body becomes return _codec_data(value); the discarded TypeAdapter(type(value)).validate_json(data, strict=True) and redundant temporary disappear",
+    "all_other_domain_module_AST_exact": true,
+    "external_decoder_comment_only": true,
+    "surviving_changed_test_functions": [
+      "test_derive_encodes_its_own_transition_and_policy_once_per_job",
+      "test_original_declared_proxy_policy_bytes_remain_exact"
+    ],
+    "retired_test_functions": [
+      "test_original_final_strict_json_validation_runs_for_every_encode",
+      "test_proxy_policy_builds_only_required_final_root_adapter"
+    ],
+    "new_test_functions": [],
+    "all_original_assertions_in_surviving_changed_functions_retained": true,
+    "all_other_test_definitions_AST_exact": true
+  },
+  "complete_assessment": {
+    "real_constructors": "The actual new Cut construction in derive_financial still calls PaperFinancialCut.model_validate_json(_codec_data(complete_fields, PaperFinancialCut), strict=True). Policy/Cut _Frozen configuration, field validators, policy scope/pool joins and Cut identity/day/cash-component joins are unchanged. Normal policy creation and repository/account strict-copy constructors remain.",
+    "numeric_and_wire": "Public exact Cut/Policy root selection and _numbers traversal remain. _codec_data, declared-field validation/dumping, proxy handling, complete-field requirement, canonical byte generation and current job encoding reuse are unchanged. Returned bytes are identical for the same normally constructed values; no new codec, normalization tolerance or byte cache is introduced.",
+    "external_input": "decode_financial still requires exact bytes, strict canonical JSON, TypeAdapter(PaperFinancialCut).validate_json(strict=True), and complete lossless re-encoding equality. Repository durable _decode still binds actual payload/hash/transition; verify still re-derives financial state and compares actual audit payload. NativePaperSource still strictly constructs incoming Policy and checks canonical policy/cut identities.",
+    "ownership_and_aliasing": "copy_financial_inputs still performs strict fresh construction plus lossless canonical check. Removed parsed result never escaped before; return type remains immutable bytes and no new alias, context, registry, lifetime, task, store or authority cache appears. The ordinary _adopt_stored_policy copied observation fields are used only for canonical comparison and return the originally validated stored Policy.",
+    "money_and_lifecycle": "All derive reservation/pool/flow/funding/economic-id guards and financial_guard decode/checks remain AST-exact. No Store/currentness/FULL/replay/rollback/SQL/Task/loan/clock/5s/6s code is changed.",
+    "policy_scope": "Retiring the two tests that mandate the canceled own-output JSON reparse implements the user baseline; it does not waive real external-input validation, durable financial replay, acceptance or an exit obligation. Genuine proxy-backed canonical parity and distinct-value guarantees remain in existing functions."
+  },
+  "actual_test_assessment": {
+    "genuine_behavior": "Existing native and funded policy parity uses normally constructed values and the prior independent codec path. A different normally constructed Policy changes bytes and retains old-codec parity. Existing derived Cut parity/roundtrip, finite/nonfinite/Decimal, malformed fields, unknown mutable schema and fresh-value controls are unchanged.",
+    "causal_observer": "The real existing derive path runs under financial_job_scope and delegates original transition/financial encoders. It retains saved.transition identity, once-transition/once-policy and golden assertions, adds once-Cut encoding and same-object byte reuse, and records zero discarded own-output TypeAdapter.validate_json calls.",
+    "important_count_limit": "The TypeAdapter wrapper does not intercept or count PaperFinancialCut.model_validate_json. The real first Cut constructor is intentionally still executed by derive; zero own-output parses must not be described as zero total JSON validation.",
+    "real_input_control": "After the job the same actual Cut bytes are passed to the production external decoder. One strict external TypeAdapter parse is observed, lossless canonical roundtrip is asserted, and trailing-space noncanonical bytes still refuse with the original FinancialError.",
+    "mutant": {
+      "patch": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\old-self-parse-mutant.patch",
+        "sha256": "d98f82d9d50b640da7a5ec633544e9731610f49b28ed6e0835a57f8fd5f137d9"
+      },
+      "contract": "Restores only old own-output validation while candidate test is held; the causal zero-own-parse assertion must distinguish it.",
+      "runtime": "UNRUN by reviewer; Root-owned evidence required"
+    }
+  },
+  "evidence_limits": [
+    "Author simultaneous AST/Ruff/format/strict Mypy2 receipt is read and source-bound; reviewer did not rerun it.",
+    "No tracked source/docs edits, product imports, tests, native/SSH, workflows, sync, builds or target calls were performed by reviewer. Only immutable source, contracts, SHA and stdlib AST comparison were used.",
+    "The earlier inclusive FinancialRepository.propose279.511ms/CPU203.638ms is not isolated encoder cost and cannot be claimed saved. Same-fixture current-source before/after timing with actual router load remains Root-owned.",
+    "No runtime improvement, native protection cure, deadline extension, whole gate, mutation pass, final integrated train, release/deploy, phase or all18 exit acceptance is certified.",
+    "Current report is candidate only. Exact adopted Git head and byte association remain pending; prior fed00/1003/H3 review records remain immutable."
+  ],
+  "disposition": "No concrete financial correctness, external-input validation, mutable-alias, currentness or lifecycle regression found in the exact two-file proposal. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY."
+}

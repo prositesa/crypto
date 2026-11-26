@@ -1,0 +1,24 @@
+{
+  "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+  "baseline": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\financial-codec-own-validation-r1\\mutant-worktree",
+  "before": {
+    "utc": "2026-11-26T12:37:45Z",
+    "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+    "tree": "280c92ebf4ae8a43b4360029f1606ad7c1154379",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "e894fe2a3079dd0cdbe9a5b3109532fb6e4cea04e69a5a3d1b456976c07a0c98"
+  },
+  "label": "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-FINANCIAL-OWN-OUTPUT-E139D7",
+  "intentional_mutant": true,
+  "mutant_expected_first_failure": "assert json_reads == []: original discarded own JSON reads observed",
+  "phase_acceptance": false
+}

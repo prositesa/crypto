@@ -1,0 +1,51 @@
+{
+  "review": "Same integrated Phase5 financial review; immutable exact adopted-source association only",
+  "created_at_utc": "2026-11-26T12:34:38.608648+00:00",
+  "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "actual_delta_source_review_complete": true,
+  "candidate_review_inherited": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-codec-own-validation-r1-candidate-source-review.json",
+    "canonical_path": "C:/Users/NSDAA/CRYPTO/.cache/p5-closure-20261123/review/p5-financial-codec-own-validation-r1-candidate-source-review.json",
+    "sha256": "b3b07c70f2789fd5ce5231f573c74f1512c7eec7305188b074ade16eaa995749"
+  },
+  "reviewed_files": [
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "baseline_sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981",
+      "adopted_sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9",
+      "git_blob": "81ee8d740a776455baaa9762561f9ad623a197d8"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "baseline_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
+      "adopted_sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719",
+      "git_blob": "9618879d567b8841a035084db619e03da4a24d25"
+    }
+  ],
+  "git_delta": {
+    "all_non_docs_exactly_two_reviewed_paths": true,
+    "actual_paths_including_docs": [
+      "docs/HANDOFF.md",
+      "docs/spec/lessons.md",
+      "docs/spec/mistakes-ledger.md",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/paper/test_financial_schema_adapters.py"
+    ],
+    "candidate_bytes_match_actual_Git": true
+  },
+  "assessment": "The complete prior source assessment is inherited without rereview. Only discarded own-output JSON parsing is removed; actual Cut construction, external canonical/strict/lossless decoding, numeric/schema/copy/funds/currentness/FULL/replay/ownership and original 5s/6s checks remain unchanged. Two canceled selfparse nodes retire, while genuine guarantees and every original assertion in surviving changed nodes are retained.",
+  "root_reported_evidence_not_runtime_review": {
+    "before_source": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "before_original_x86": "PASS1/27.29s, reported by Root",
+    "before_native": "Root reports preparing/running from saved same-fixture source; verdict not inferred",
+    "new_source_full_pregate": "Root-owned, about to start at association request; no result inferred"
+  },
+  "limits": [
+    "Only immutable Git delta and SHA/blob association performed; no tracked edits, source rereview, runtime imports, tests, native/SSH, PG, sync or probes by reviewer.",
+    "Source-only CLOSED0 is not runtime improvement, native deadline cure, phase acceptance, mutation qualification, final merge/release/deploy or all18 exit completion.",
+    "Prior candidate report and all older immutable reports remain unchanged."
+  ]
+}

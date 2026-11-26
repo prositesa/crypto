@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "62eb73a25bce7e1f5f8799bfd87d3549a8c39981",
+  "p5_root_head": "e749e32f29464e0feb6bb203f693587b9e6aa36c",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -335,6 +335,83 @@
         "frozen_removed": true,
         "performance_after": "INDETERMINATE",
         "qualification": false
+      },
+      {
+        "label": "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+        "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+        "state": "TERMINAL",
+        "exit": 0,
+        "original_judge_findings": [],
+        "archive_sha256": "4915e0275664b5c1e909bf751557fcd8d051d4aad419fb58c47473ebcd9ee904",
+        "namespace_removed": true,
+        "frozen_removed": true,
+        "qualification": "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY",
+        "phase_acceptance": false
+      },
+      {
+        "label": "DIAG-P5-FINANCE-BEFORE-130DB8-XB",
+        "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+        "state": "TERMINAL",
+        "exit": 0,
+        "archive_sha256": "a17c7bfacdab88f22df98763758e66824d61aba306ab57ebc052d33f9c04fd40",
+        "frozen_removed": true,
+        "receipt_sha256": "cdf1719dbec473434be9df7d8c616f82da2775aaa60c97e035ca05f8f02dbabb",
+        "qualification": false,
+        "phase_acceptance": false
+      },
+      {
+        "label": "DIAG-P5-FINANCE-BEFORE-130DB8-NB",
+        "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+        "state": "TERMINAL",
+        "exit": 1,
+        "archive_sha256": "b59bd9a177fc0780b4446dabc8f7943fc4d64a9e4af7f4204f2c3a6baea3e2a9",
+        "frozen_removed": true,
+        "receipt_sha256": "624b03a4944eed4db17d86f6a762ede21641b88c62464d5191dc8acfaddbcec8",
+        "qualification": false,
+        "phase_acceptance": false
+      },
+      {
+        "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "state": "TERMINAL",
+        "exit": 0,
+        "archive_sha256": "8f681e63fcd4eba03297692c3c78da86f354f21b8d53e9ef545e800c0b64305e",
+        "frozen_removed": true,
+        "receipt_sha256": "d986f319f341b19b1884aa921cb160d738da4efbbf25972762dc5e2b543d7719",
+        "qualification": false,
+        "phase_acceptance": false
+      },
+      {
+        "label": "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+        "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+        "state": "TERMINAL",
+        "exit": 1,
+        "archive_sha256": "0236b0424e3c1c15161703b61271f8478b205f4663e7ce4ddbc6514fe237f9cd",
+        "frozen_removed": true,
+        "receipt_sha256": "3cff0aa75b0e04f783689344b7aa8f8ba62ece8bf0e52ec1a68e91e969c0ab35",
+        "qualification": false,
+        "phase_acceptance": false
+      },
+      {
+        "label": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "state": "TERMINAL",
+        "exit": 1,
+        "qualification": false,
+        "phase_acceptance": false,
+        "archive_sha256": "0558b32fc3d0ed213ac3fd235989d90d07b03a484c78e4c90257f8e6c566a4f7",
+        "frozen_removed": true,
+        "load_samples": 17,
+        "first_stage": "POST_CHECKPOINT_FULL_SYNC_PHYSICAL_READ_BUDGET",
+        "native_cure": false
+      },
+      {
+        "label": "PRE-P5-FINANCIAL-E139D7-B40",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "state": "RUNNING",
+        "exit": null,
+        "qualification": "TOOL_SELECTED_40B_NOT_WHOLE_PHASE",
+        "phase_acceptance": false
       }
     ],
     "old_history": {
@@ -345,15 +422,9 @@
     "qualifying_legs_separate": "A23 terminal546PASS/e90b; B26 terminal3429PASS10FAIL/2327; exact original results retained",
     "native_test_verdict": null,
     "native_busy_freeze_preserved": true,
-    "active": {
-      "label": "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
-      "session": 2593,
-      "observer": 33614,
-      "source": "69a5fdedb32a551c77b65752af6b328c4618b443",
-      "target": "test3",
-      "state": "RUNNING",
-      "qualification": false
-    }
+    "active": [
+      "PRE-P5-FINANCIAL-E139D7-B40"
+    ]
   },
   "p5_live_runtime_jobs": 1,
   "p5_current_A66": {
@@ -472,7 +543,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+  "p5_current_root_code_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21233,6 +21304,52 @@
         "path": "tests/unit/service/paper_gate_native_write_controls.py",
         "before_sha256": "ccae81416bdf8c4fbdbe3ceb381abe6b981b3b8331da97c290cd853a06877f98",
         "sha256": "fb1d74f5bb00a95bf00546284ba402f94e76dcf903a51b9320add757c606f199"
+      }
+    ]
+  },
+  "p5_functional_protection_hold_union": {
+    "base": "69a5fdedb32a551c77b65752af6b328c4618b443",
+    "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "clean": true,
+    "paths": [
+      {
+        "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+        "before_sha256": "10d4905dace6feee9db7d09d803a36377a239c503c10cebf5e60bbdd2d3421fa",
+        "sha256": "827910b768a5541db3ae18489676bc5d96b4002a73486047f05f4e64abef0aaf"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_fill_protection.py",
+        "before_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+        "sha256": "813e164e93f3046a4848e1905ce98c1f268b9b1601eaf1a528b4db863bca1168"
+      }
+    ]
+  },
+  "p5_last_sync": {
+    "session": 83120,
+    "state": "TERMINAL",
+    "exit": 0,
+    "state_up": 278,
+    "state_down": 0,
+    "conflicts": 0,
+    "refused_local_deletions": 262137,
+    "override_used": false,
+    "local_canonical_main_prefix": "2b7ae209",
+    "actual_remote_main": "a28b5f6ed943b16107e21a5e3a2651d471a87305"
+  },
+  "p5_financial_own_output_parse_union": {
+    "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader_domain/paper_financial.py",
+        "before_sha256": "0025a96e47f46c25cff583e72e9508fd6bd526e377fbd1e9ed4ed6ea8a914981",
+        "sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9"
+      },
+      {
+        "path": "tests/unit/paper/test_financial_schema_adapters.py",
+        "before_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
+        "sha256": "efbea751ba3fbfc25dfe6c4b60e111b08d4f71c2eda7ead9befcda56697d2719"
       }
     ]
   }

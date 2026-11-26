@@ -1,0 +1,62 @@
+{
+  "config": {
+    "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "69a5fdedb32a551c77b65752af6b328c4618b443",
+    "label": "DIAG-P5-FINANCE-BEFORE-130DB8-NB",
+    "target": "test3",
+    "test_sha256": "813e164e93f3046a4848e1905ce98c1f268b9b1601eaf1a528b4db863bca1168",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-fed00e-source-review.json",
+    "review_sha256": "8c762be28adbfc4166940c39be17c71b6d0435e02bd3d847092e0572bb52854b",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-FUNCTIONAL-PROTECTION-130DB8\\result.json",
+    "expected_source_changes": [],
+    "expected_test_changes": [
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "tests/unit/service/test_native_paper_fill_protection.py"
+    ],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_scope_note": "Product src/scripts/deploy exactly69 (financialfed00 sourceC08c762). Only same original Guard test functional datahold1 via audited durablecfg beforeHub, Guardverify5/handoff6 unchanged. Baseline BEFORE canceled ownJSONencoder validation removal; after must retain exactly same two fixturebytes.",
+    "resource_delta": "OldH3 namespace/prefixes actuallyremoved/8f66; newH3repaired69 originalcaseGREEN4915 namespace/prefixesgone/DATArestored; test3no current nativejob. Previousfed00 native failedbeforeGuard canarysetup/27118 andis not a valid post-repair performance verdict."
+  },
+  "config_sha256": "34b57e1915efaf65fc0402db74a0a63569d4e49c4f76e559b8875b5adad83c22",
+  "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+  "label": "DIAG-P5-FINANCE-BEFORE-130DB8-NB",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T12:30:15Z",
+    "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "tree": "419ecccd532cd70ad216e77c3ce19dac0a32753c",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "a88a4abc1d449d3bef5a616d64283d8445c6fb27d9fd55e466bb74234dfd4bc1"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T12:30:05Z",
+    "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+    "tree": "419ecccd532cd70ad216e77c3ce19dac0a32753c",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "a88a4abc1d449d3bef5a616d64283d8445c6fb27d9fd55e466bb74234dfd4bc1"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-FINANCE-BEFORE-130DB8-NB",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

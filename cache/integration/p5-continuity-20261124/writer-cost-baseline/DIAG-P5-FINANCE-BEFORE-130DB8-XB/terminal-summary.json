@@ -1,0 +1,40 @@
+{
+  "label": "DIAG-P5-FINANCE-BEFORE-130DB8-XB",
+  "head": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+  "verdict": "GREEN",
+  "findings": [],
+  "started_utc": "2026-11-26T12:30:29.539703+00:00",
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "max_rss_kib": 301964,
+  "steps": {
+    "snapshot": {
+      "exit": 0,
+      "seconds": 75.8,
+      "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+      "files": 2735,
+      "directories": 206,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 2.3,
+      "tail": ""
+    },
+    "pytest-B": {
+      "exit": 0,
+      "seconds": 29.9,
+      "tail": "",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {},
+        "skip_ids": {}
+      }
+    }
+  }
+}

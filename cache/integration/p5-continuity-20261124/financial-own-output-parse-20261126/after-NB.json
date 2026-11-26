@@ -1,0 +1,22 @@
+{
+  "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+  "label": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+  "target": "test3",
+  "test_sha256": "813e164e93f3046a4848e1905ce98c1f268b9b1601eaf1a528b4db863bca1168",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-financial-codec-e139d7-source-association.json",
+  "review_sha256": "f2eef4156c66e8404e59a9c1ed7e6d550672eddd20a31301fa3a858ab9f3d893",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-FINANCIAL-OWN-OUTPUT-E139D7\\result.json",
+  "expected_source_changes": [
+    "src/trader_domain/paper_financial.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/paper/test_financial_schema_adapters.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "review_scope_note": "Actual exact2 source-association f2eef inherits SAME integrated candidateC0 b3b07; encoder only discarded own parse removed, true newCut constructor/external strictdecode/money/5s6s held. Same original Guard node/functional fixture813e as unchanged130before; no profiler/newclock/helpertest mutation.",
+  "resource_delta": "BEFORE130 valid native reached Guard then RepositoryConflictError, terminal85.20s/archiveb59bd sourceheld/complete/original ownedremote andlocalcleanup done;19loadsamples retained. OldH3 namespace disposed, newH3 componentGreen cleanupcomplete. AFTER e139 paired sourceeffect remains UNKNOWN until actual samefixture native withload."
+}

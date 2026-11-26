@@ -58,6 +58,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.paper_ports import PaperSaved
@@ -488,7 +489,7 @@ class NativePaperExecution:
             not self._started
             or type(intent) is not TradeIntent
             or intent.book is not RiskBook.PAPER
-            or intent.origin is not IntentOrigin.MANUAL
+            or intent.origin not in (IntentOrigin.MANUAL, IntentOrigin.AI)
             or intent.action not in NEW_TRADE_ACTIONS
             or intent.instrument_key not in self._keys
             or type(deadline_ns) is not int
@@ -537,7 +538,18 @@ class NativePaperExecution:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_REQUIRED")
         return await self._retain(self._submit(intent, deadline_ns))
 
+    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+        self._admit(intent, deadline_ns)
+        if intent.origin is not IntentOrigin.AI:
+            raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
+        return await self._retain(self._submit_result(intent, deadline_ns))
+
     async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
+        return (await self._submit_result(intent, deadline_ns)).report
+
+    async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
+        from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
+
         async with self._lock:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
@@ -554,7 +566,10 @@ class NativePaperExecution:
                 # market observation (the same production step), not the facts of the
                 # start-of-submit observation; every limit is unchanged.
                 await self._observe_market(deadline_ns)
-                return await self._engine.submit(intent, deadline_ns=deadline_ns)
+                report = await self._engine.submit(intent, deadline_ns=deadline_ns)
+                final = self._intake.latest(intent)
+                verdict = None if final is None or final.answer is None else final.answer.verdict
+                return ToolSubmission(verdict, report)
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         self._admit(intent, deadline_ns)

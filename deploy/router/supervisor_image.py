@@ -45,6 +45,7 @@ KERNEL: Final = LIB / "supervisor.py"
 KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
+TOOL_RUN: Final = Path("/run/trader-tool")
 STATE: Final = Path("/data/state")
 LOGS: Final = Path("/data/logs")
 PORTAL: Final = Path("/data/portal")
@@ -2014,6 +2015,44 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
     )
 
 
+def _prepare_tool_parent() -> None:
+    """Root prepares only the new fixed parent; never changes Core DAC or groups."""
+    require_root()
+    parent = os.open("/run", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        info = os.fstat(parent)
+        if info.st_uid != 0 or stat.S_IMODE(info.st_mode) & 0o022:
+            raise ImageError("TOOL runtime parent refused")
+        created = False
+        try:
+            os.mkdir(TOOL_RUN.name, 0o711, dir_fd=parent)
+            created = True
+        except FileExistsError:
+            pass
+        child = os.open(
+            TOOL_RUN.name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=parent,
+        )
+        try:
+            if created:
+                os.fchown(child, CORE_UID, CORE_UID)
+                os.fchmod(child, 0o711)
+                os.fsync(child)
+                os.fsync(parent)
+            checked = os.fstat(child)
+            if (checked.st_uid, checked.st_gid, stat.S_IMODE(checked.st_mode)) != (
+                CORE_UID,
+                CORE_UID,
+                0o711,
+            ):
+                raise ImageError("TOOL runtime parent custody refused")
+        finally:
+            os.close(child)
+    finally:
+        os.close(parent)
+
+
 def _vps_directory_inputs(
     k: Kernel,
     handles: list[kernel_types.SafeDirectory],
@@ -2041,6 +2080,7 @@ def _vps_directory_inputs(
     try:
         state = k.SafeDirectory(STATE, CORE_UID)
         handles.append(state)
+        _prepare_tool_parent()
         heartbeat = k.SafeDirectory(CORE_RUN, CORE_UID)
         handles.append(heartbeat)
         for leaf in (STATE / "core", STATE / "core-logs"):

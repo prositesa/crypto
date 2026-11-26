@@ -127,9 +127,14 @@ class AutomaticCanaryOwner:
     ) -> None:
         if type(human) is not HumanCanaryOwner:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        self.human = self._original_human = human
+        if (
+            type(human.runtime.budget) is not CallBudget
+            or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Composition: the advisory projection reads the original financial owner.
+            or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
+        ):
+            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+        self.human = human
         self.event = asyncio.Event()
-        self._event = self.event
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._seen: dict[ProviderId, str] = {}
@@ -138,26 +143,11 @@ class AutomaticCanaryOwner:
         self._waiter = waiter
         self._next_due: int | None = None
         BrainRuntime.bind_canary_event(human.runtime, self.event)
-        AutomaticCanaryOwner.check_binding(self)
 
     def check_binding(self) -> None:
-        human = self.human
-        if (
-            type(self) is not AutomaticCanaryOwner
-            or human is not self._original_human
-            or type(human) is not HumanCanaryOwner
-            or self.event is not self._event
-            or type(self.event) is not asyncio.Event
-            or human.runtime._canary_event is not self.event  # noqa: SLF001 -- Exact notification binding, not a readiness assertion.
-            or type(human.runtime.budget) is not CallBudget
-            or human.runtime.budget._journal is not human.runtime.journal  # noqa: SLF001 -- Advisory projection must read the original financial owner.
-            or human.runtime.budget._clock is not human.runtime.clock  # noqa: SLF001
-        ):
-            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
-        HumanCanaryOwner.check_binding(human, human.runtime, human.files, human.contexts)
+        """Composition callers keep this hook; the owner holds no in-process binding census."""
 
     def start(self) -> None:
-        AutomaticCanaryOwner.check_binding(self)
         human = self.human
         if (
             self._task is not None
@@ -221,8 +211,7 @@ class AutomaticCanaryOwner:
         )
 
     def consume(self) -> None:
-        """Revalidate original owners and current native facts at every consumption."""
-        AutomaticCanaryOwner.check_binding(self)
+        """Revalidate the current native facts at every consumption."""
         human, runtime = self.human, self.human.runtime
         if self._closed or human._closed or not runtime.available:  # noqa: SLF001 -- Shared admission closes before shutdown awaits.
             return

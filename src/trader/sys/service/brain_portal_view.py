@@ -108,22 +108,17 @@ class BrainPortalProjection:
             _require(condition=type(runtime) is BrainRuntime and type(files) is SettingsFile)
             self._runtime, self._files = runtime, files
             self._journal, self._clock = runtime.journal, runtime.clock
-            _require(condition=type(self._journal) is BrainJournal)
+            _require(
+                condition=type(self._journal) is BrainJournal
+                and files._journal is self._journal  # noqa: SLF001 -- Composition: the settings file shares the runtime journal.
+                and self._journal._clock is self._clock  # noqa: SLF001 -- Composition: the journal uses the runtime clock.
+            )
             self._check()
         except _KNOWN_SOURCE_REFUSALS:
             raise PrivateProjectionRefusedError from None
 
     def _check(self) -> None:
-        _require(
-            condition=type(self._runtime) is BrainRuntime
-            and type(self._files) is SettingsFile
-            and type(self._journal) is BrainJournal
-            and self._runtime.journal is self._journal
-            and self._runtime.clock is self._clock
-            and self._files._journal is self._journal  # noqa: SLF001 -- The same actual settings/journal resource owner.
-            and self._journal._clock is self._clock  # noqa: SLF001 -- The same actual journal/clock resource owner.
-            and self._runtime.available
-        )
+        _require(condition=self._runtime.available)
         self._files.check()
         settings, models = SettingsFile.preview(self._files, self._files.values)
         _require(
@@ -131,18 +126,8 @@ class BrainPortalProjection:
         )
 
     def _now(self) -> int:
-        _require(condition=self._runtime.clock is self._clock)
-        try:
-            result: object = self._clock.now_utc_ns()
-        except BaseException as primary:
-            if self._runtime.clock is not self._clock:
-                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
-            raise
-        _require(
-            condition=self._runtime.clock is self._clock
-            and type(result) is int
-            and 0 <= result <= 2**63 - 1
-        )
+        result: object = self._clock.now_utc_ns()
+        _require(condition=type(result) is int and 0 <= result <= 2**63 - 1)
         return cast("int", result)
 
     def _stamp(self) -> tuple[object, ...]:

@@ -93,17 +93,24 @@ class HumanCanaryOwner:
             or type(producer) is not CoreInvocationProducer
         ):
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+        if (
+            type(runtime.journal) is not BrainJournal
+            or files._journal is not runtime.journal  # noqa: SLF001 -- Composition: the settings file shares the runtime journal.
+            or contexts.journal is not runtime.journal
+            or contexts.clock is not runtime.clock
+            or producer.journal is not runtime.journal
+            or producer.clock is not runtime.clock
+            or producer._publisher is not contexts  # noqa: SLF001 -- Composition: the invocation producer publishes through these contexts.
+            or runtime._invocations is not producer  # noqa: SLF001 -- Composition: the runtime already bound this producer.
+            or runtime._status_contexts is not contexts  # noqa: SLF001 -- Composition: the same native STATUS publisher.
+            or runtime._login_contexts is not contexts  # noqa: SLF001 -- Composition: the same native login publisher.
+        ):
+            raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         self.runtime, self.files, self.contexts = runtime, files, contexts
-        self._original_runtime, self._original_files, self._original_contexts = (
-            runtime,
-            files,
-            contexts,
-        )
         self._producer = producer
         self._journal, self._clock = runtime.journal, runtime.clock
         self._started = self._closed = False
         self._calls: dict[ProviderId, _Issued] = {}
-        HumanCanaryOwner.check_binding(self, runtime, files, contexts)
 
     def check_binding(
         self,
@@ -111,35 +118,11 @@ class HumanCanaryOwner:
         files: SettingsFile,
         contexts: AccountContextPublisher | None,
     ) -> None:
-        if (
-            type(self) is not HumanCanaryOwner
-            or type(runtime) is not BrainRuntime
-            or type(files) is not SettingsFile
-            or type(contexts) is not AccountContextPublisher
-            or type(self._producer) is not CoreInvocationProducer
-            or runtime is not self._original_runtime
-            or runtime is not self.runtime
-            or files is not self._original_files
-            or files is not self.files
-            or contexts is not self._original_contexts
-            or contexts is not self.contexts
-            or runtime.journal is not self._journal
-            or type(self._journal) is not BrainJournal
-            or runtime.clock is not self._clock
-            or files._journal is not self._journal  # noqa: SLF001 -- Exact same native SettingsFile owner, not a digest assertion.
-            or contexts.journal is not self._journal
-            or contexts.clock is not self._clock
-            or self._producer.journal is not self._journal
-            or self._producer.clock is not self._clock
-            or self._producer._publisher is not contexts  # noqa: SLF001 -- Original concrete invocation publisher, never a callback supplied by IPC.
-            or runtime._invocations is not self._producer  # noqa: SLF001 -- Native composition must already have bound this exact producer.
-            or runtime._status_contexts is not contexts  # noqa: SLF001 -- Same original native STATUS publisher remains bound.
-            or runtime._login_contexts is not contexts  # noqa: SLF001 -- Same original native login publisher remains bound.
-        ):
+        """A composition caller's runtime, settings and contexts must be this owner's."""
+        if runtime is not self.runtime or files is not self.files or contexts is not self.contexts:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
 
     def start(self) -> None:
-        HumanCanaryOwner.check_binding(self, self.runtime, self.files, self.contexts)
         if (
             self._started
             or self._closed
@@ -213,7 +196,6 @@ class HumanCanaryOwner:
         raise RuntimeRefusedError("CANARY_CALLS_BUSY")
 
     def prepare(self, provider: ProviderId) -> CanaryTarget:
-        HumanCanaryOwner.check_binding(self, self.runtime, self.files, self.contexts)
         if not self._started or self._closed or not self.runtime.available:
             raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
         if type(provider) is not ProviderId:

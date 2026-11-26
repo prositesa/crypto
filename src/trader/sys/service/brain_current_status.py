@@ -52,11 +52,17 @@ class CurrentStatusOwner:
             or type(producer) is not CoreStatusCurrentProducer
             or type(history) is not NativeHistory
             or history.runtime is not runtime
+            or type(runtime.journal) is not BrainJournal
+            or files._journal is not runtime.journal  # noqa: SLF001 -- Composition: the settings file shares the runtime journal.
+            or contexts.journal is not runtime.journal
+            or contexts.clock is not runtime.clock
+            or producer._runtime is not runtime  # noqa: SLF001 -- Composition: the producer reads this runtime.
+            or producer._contexts is not contexts  # noqa: SLF001 -- Composition: the producer publishes through these contexts.
+            or runtime._status_contexts is not contexts  # noqa: SLF001 -- Composition: the same native STATUS publisher.
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         self.runtime, self.files, self.contexts, self.producer = runtime, files, contexts, producer
         self.history = history
-        self._original = runtime, files, contexts, producer, history
         self._journal, self._clock = runtime.journal, runtime.clock
         self._started = self._closed = self._bound = False
         self._waiting: dict[ProviderId, Session] = {}
@@ -75,32 +81,10 @@ class CurrentStatusOwner:
         return self._clock
 
     def check_binding(self) -> None:
-        runtime, files, contexts, producer, history = self._original
-        if (
-            type(self) is not CurrentStatusOwner
-            or (
-                self.runtime is not runtime
-                or self.files is not files
-                or self.contexts is not contexts
-                or self.producer is not producer
-                or self.history is not history
-            )
-            or type(self._journal) is not BrainJournal
-            or runtime.journal is not self._journal
-            or runtime.clock is not self._clock
-            or (self._bound and runtime._current_status_owner is not self)  # noqa: SLF001 -- Exact constructor-bound native owner, never a caller flag.
-            or files._journal is not self._journal  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
-            or contexts.journal is not self._journal
-            or contexts.clock is not self._clock
-            or producer._runtime is not runtime  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
-            or producer._contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
-            or runtime._status_contexts is not contexts  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
-        ):
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        NativeHistory.check_binding(history)
-        SettingsFile.check(files)
-        policy, models = SettingsFile.preview(files, files.values)
-        if runtime.settings != policy or runtime._models != models:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
+        """The settings file on disk must still match the configured runtime."""
+        SettingsFile.check(self.files)
+        policy, models = SettingsFile.preview(self.files, self.files.values)
+        if self.runtime.settings != policy or self.runtime._models != models:  # noqa: SLF001 -- Compare the actual configured runtime with the native settings owner.
             raise RuntimeRefusedError("CURRENT_STATUS_SETTINGS_REQUIRED")
 
     def start(self) -> None:
@@ -272,18 +256,8 @@ class CurrentStatusOwner:
             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED") from None
 
     def prune_retired(self) -> None:
-        """Check actual resource ownership; no settings/file/Clock IO here."""
-        runtime, _files, contexts, producer, history = self._original
-        if (
-            type(self) is not CurrentStatusOwner
-            or self.runtime is not runtime
-            or self.contexts is not contexts
-            or self.producer is not producer
-            or self.history is not history
-        ):
-            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
-        NativeHistory.check_binding(history)
-        CoreStatusCurrentProducer.prune_retired(producer)
+        """Prune retired producer rows; no settings/file/Clock IO here."""
+        CoreStatusCurrentProducer.prune_retired(self.producer)
 
     def begin_close(self) -> None:
         """Nonthrowing admission flag; no owner check, IO or retirement here."""

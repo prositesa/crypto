@@ -318,22 +318,6 @@ def test_real_journal_change_during_original_signin_read_refuses_mixed_snapshot(
         assert healthy.signin is not None
 
 
-def test_current_clock_owner_is_rechecked_on_reads(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with _signin(tmp_path) as data:
-        with monkeypatch.context() as changed:
-            changed.setattr(data.runtime, "clock", ManualClock(data.clock.now_utc_ns()))
-            before = _disk(tmp_path)
-            with pytest.raises(PrivateProjectionRefusedError):
-                data.projection.read(data.query())
-            after = _disk(tmp_path)
-        healthy = data.projection.read(data.query())
-        assert healthy.signin is not None
-        assert data.runtime.clock is data.clock
-        assert before == after
-
-
 def test_closed_actual_settings_owner_refuses_instead_of_empty_success(tmp_path: Path) -> None:
     with native.owners(tmp_path) as (_base, _clock, journal, runtime, files, _controller):
         projection = BrainPortalProjection(runtime, files)

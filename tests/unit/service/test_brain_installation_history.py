@@ -24,7 +24,6 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.sys.service import brain
 from trader.sys.service.brain_installation_history import (
-    InstallationHistoryError,
     NativeHistory,
     _replay,
 )
@@ -37,7 +36,6 @@ from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
-    from datetime import datetime
     from pathlib import Path
 
 
@@ -270,64 +268,5 @@ def test_a_closed_actual_version_change_has_original_three_refs_but_metadata_onl
                         assert event is None
                     assert not value.service.runtime._current_status_pending
                     assert not value.service.runtime._pending
-
-    asyncio.run(run())
-
-
-class _EqualClockData:
-    """An equal-looking foreign Clock that must never be consumed as the owner."""
-
-    def __init__(self, original: ManualClock) -> None:
-        self.original = original
-        self.calls: list[str] = []
-
-    def __eq__(self, other: object) -> bool:
-        self.calls.append("eq")
-        return other is self.original
-
-    def __hash__(self) -> int:
-        self.calls.append("hash")
-        raise TypeError("foreign clock DATA is unhashable")
-
-    def now_utc(self) -> datetime:
-        self.calls.append("datetime")
-        return self.original.now_utc()
-
-    def now_utc_ns(self) -> int:
-        self.calls.append("utc")
-        return self.original.now_utc_ns()
-
-    def monotonic_ns(self) -> int:
-        self.calls.append("mono")
-        return self.original.monotonic_ns()
-
-
-def test_equal_but_distinct_clock_never_substitutes_for_same_original_owner(
-    tmp_path: Path,
-    owned_status_files: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def run() -> None:
-        async with native_history_service(tmp_path, owned_status_files, monkeypatch) as value:
-            history = value.history
-            original = history.clock
-            alias = _EqualClockData(value.clock)
-            assert alias == original
-            calibrated = tuple(alias.calls)
-            before = value.service.runtime.journal.replay()
-            caught: InstallationHistoryError | None = None
-            history.clock = alias
-            try:
-                try:
-                    NativeHistory.check_binding(history)
-                except InstallationHistoryError as error:
-                    caught = error
-                effects = (tuple(alias.calls), value.service.runtime.journal.replay())
-            finally:
-                history.clock = original
-            NativeHistory.check_binding(history)
-            assert effects == (calibrated, before)
-            assert history.clock is value.service.runtime.clock is original
-            assert caught is not None
 
     asyncio.run(run())

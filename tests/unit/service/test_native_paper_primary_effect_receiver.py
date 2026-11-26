@@ -2231,6 +2231,45 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+def _actual_manual_canary_refusal(
+    moments: tuple[int, int],
+    before: Mapping[str, int | None],
+    current: Mapping[str, quality_data.ConnectionFacts],
+    quality: tuple[quality_data.SymbolVerdict | None, quality_data.GlobalVerdict | None],
+) -> str:
+    """Failure-only classification of the last original loop read; no live read/evaluation."""
+    prefix = "the real manual peer delivered no new permitting connection canaries"
+    try:
+        symbol, overall = quality
+        detail: dict[str, object] = {
+            "scope": "LAST_ORIGINAL_LOOP_READ_NOT_FAILURE_RECHECK",
+            "observed_mono_ns": moments[0],
+            "deadline_ns": moments[1],
+            "links": [
+                {
+                    "name": name,
+                    "before_canary_mono_ns": previous,
+                    "last_canary_mono_ns": current[name].last_frame_mono_ns,
+                    "phase": current[name].phase.value,
+                    "advanced": current[name].last_frame_mono_ns is not None
+                    and (
+                        previous is None or cast("int", current[name].last_frame_mono_ns) > previous
+                    ),
+                }
+                for name, previous in before.items()
+            ],
+            "symbol": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if symbol is None
+            else _actual_manual_symbol_quality(symbol),
+            "global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if overall is None
+            else _actual_manual_global_quality(overall),
+        }
+        return prefix + ": " + json.dumps(detail, sort_keys=True)
+    except Exception:  # noqa: BLE001 -- Failure diagnostics cannot replace the original deadline refusal.
+        return prefix + ": UNKNOWN_FAILURE_CLASSIFICATION"
+
+
 @asynccontextmanager
 async def _live_actual_manual_canaries(
     actual: system_cases._ActualSettingChain, deadline: int
@@ -2243,12 +2282,18 @@ async def _live_actual_manual_canaries(
     before = {name: links[name].last_frame_mono_ns for name in ("fstream/public", "fstream/market")}
     previous_flags = case.peer_quiet[0], case.peer_emitting[0]
     case.peer_quiet[0], case.peer_emitting[0] = False, True
+    current = links
+    symbol = None
+    overall = None
     try:
         while True:
-            assert case.paper.owner.clock.monotonic_ns() < deadline, (
-                "the real manual peer delivered no new permitting connection canaries"
+            now = case.paper.owner.clock.monotonic_ns()
+            assert now < deadline, _actual_manual_canary_refusal(
+                (now, deadline), before, current, (symbol, overall)
             )
             current = hub._publisher._links.link_facts()
+            symbol = None
+            overall = None
             arrived = all(
                 (received := current[name].last_frame_mono_ns) is not None
                 and (previous is None or received > previous)
@@ -2256,11 +2301,11 @@ async def _live_actual_manual_canaries(
             )
             if arrived:
                 hub._publisher.run_pass()
-                if (
-                    hub.view.verdict(original.intent.symbol).gate_open
-                    and hub.view.global_verdict().allows_entries
-                ):
-                    break
+                symbol = hub.view.verdict(original.intent.symbol)
+                if symbol.gate_open:
+                    overall = hub.view.global_verdict()
+                    if overall.allows_entries:
+                        break
             await asyncio.sleep(0.02)
         yield
     finally:

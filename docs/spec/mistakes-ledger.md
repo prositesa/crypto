@@ -2967,3 +2967,16 @@ source-only; actual changed-case validation and P6 path lease remain Root-owned.
 ### Diagnostic selectors must bind before creating a frozen run (2026-11-26)
 
 The earlier P6 D48 stale-name failure class recurred in Root service-eight measurement: two testnames were renamed by the released corrections, but Root copied old B22 selectors without reading current declarations. Actual exit4/zero executed (archive286f3738) is PREPARATION_FAILED, not eight product failures. Existing workflow_protection_cost_baseline.prepare now resolves explicit test/class names from exact targetHEAD Git UTF8 AST before outmkdir/worktree/Docker/SSH; original invalid names are refused and all corrected8 are admitted in selector-preflight-repair/proof.json. Existing sharedreceipt/gate/capacity/frozen/identity/cleanup guards unchanged; no product imports, runtime, extra test or general selector framework. Corrected R1 keeps originalfailedconfig/archive immutable. This is the automated guard for the repeated class; no mere text-only lesson.
+
+
+### P5-PRESERVE-FIRST-FAULT-AND-COMPOUND-REFUSAL-FACTS-20261126
+
+Actual ce056 native2 RED2/139.4s/archive37da23b0: public cover/flat debt did not expose
+the original Guard._run exception swallowed by Guard.run_due; the canary deadline
+message named no failed operand. Faulthandler stacks are samples, not CPU/latency
+causes. Reuse the existing observer's fault-safe failed_call before bare-reraising
+the original Guard error, and classify the deadline using only last original loop
+LinkFacts/already-read verdict DATA. Preserve short-circuit UNKNOWN, same Clock and
+predicate/read counts, exact awaits, caps and original errors; add no timers or
+freshness waiver. Static-only GREEN does not identify the missing runtime cause.
+Root owns one composed original-case batch; repair only its actual first fault.

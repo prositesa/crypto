@@ -1,0 +1,24 @@
+{
+  "head": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
+  "baseline": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\mutant-worktree",
+  "before": {
+    "utc": "2026-11-26T10:50:05Z",
+    "head": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
+    "tree": "cfa50d46ee61cf4eb705f7098018da8c9ea10b62",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "010cb1459012206b6e43d9ec27c6ebfd487d5761e1a724bd27038b497f98520f"
+  },
+  "label": "DIAG-P5-HIST-MUTANT-0396A7-X86-20261126",
+  "target": "x86",
+  "nodes": [
+    "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows"
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-HISTORICAL-TARGET-FED00E",
+  "intentional_mutant": true,
+  "mutant_expected_first_failure": "original Work repeated decoded==1; old source decodes2",
+  "phase_acceptance": false
+}

@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-B26-E14-E99601-X86-20261126",
+ "label": "DIAG-P5-B26-E14-E99601-X86-20261126",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-B26-E14-E99601-X86-20261126",
+  "--",
+  "tests/hardening/h5/test_exec_kills.py",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+  "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]"
+ ],
+ "before": {
+  "utc": "2026-11-26T10:39:08Z",
+  "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "tree": "80bcd44b369288724fc5d6a6f27d669b621a0a4f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "e12fc7846d0b5bb01d7e703d2ca53c442e77cd333b5294adcfd1c9d7004b18ee"
+ },
+ "after": {
+  "utc": "2026-11-26T10:41:00Z",
+  "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "tree": "80bcd44b369288724fc5d6a6f27d669b621a0a4f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2734,
+  "tracked_index_sha256": "e12fc7846d0b5bb01d7e703d2ca53c442e77cd333b5294adcfd1c9d7004b18ee"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-B26-E14-E99601-X86-20261126: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 533168
+}

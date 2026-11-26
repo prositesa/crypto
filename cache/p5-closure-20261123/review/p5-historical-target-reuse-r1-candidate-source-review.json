@@ -1,0 +1,97 @@
+{
+  "review": "SAME independent integrated P5 source review extension, exact historical-target-only decode reuse R1",
+  "created_at_utc": "2026-11-26T10:49:21.865934+00:00",
+  "status": "CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "candidate_source_review_complete": true,
+  "adopted_source_review_complete": false,
+  "adopted_head": null,
+  "financial_source_base": "1003b97e36598c513947184a17bd862cc5beb930",
+  "Root_context_at_authoring": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "claim": "2516249d",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-r1-candidate-source-review.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-r1-candidate-source-review.json",
+  "reviewed_files": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "baseline_sha256": "45a9cc1f8f7db96c1942b52bd321d590183ebc6c617f7ab0fb7babfd34d17393",
+      "candidate_sha256": "ce9a340597f5fba727ed4ed52aeceed9303751538f19c85edd9d2ee11cca972b"
+    },
+    {
+      "path": "tests/unit/paper/test_delta_storage.py",
+      "baseline_sha256": "f7aab500fdddd1f5b8b5f2a13f821868f4d7a4ea1d02bbfd762a4abdf18bace4",
+      "candidate_sha256": "47ba514208f1b9fe6d71cc36b688131a8301cbddca886c6c04b7ce7ea043c129"
+    }
+  ],
+  "prior_immutable_financial_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+    "sha256": "5a7b6da85fb404161f604951c42624405400e32ff40f4b9d09ab61df39bdde5a"
+  },
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\manifest.json",
+    "sha256": "0af81d1a967572aee7955497e08e9adb1fed874119d674bad6f489e792d28bc6"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\candidate.patch",
+    "sha256": "d6b9f084cd1df43ea47c941772c91f96fe645699e9453d33390c07d103d2c700"
+  },
+  "scope_proof": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\scope-proof.json",
+    "sha256": "bdf622449400b983269fef82b5d542aa584b08493eff1b89d7e7490c123ffd82"
+  },
+  "immutability_receipt": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\decode-transition-job-reuse-audit-20261126\\immutability-field-graph.json",
+    "sha256": "728abccaed434128fe0dedbc0736679346c37fb4e1c23bc87412c9fbc4f6b3c7"
+  },
+  "public_codec": "paper_ports remains exact1003/a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1. The rejected public decoder memo is not adopted.",
+  "complete_assessment": {
+    "physical_checks_first": "Only the target transition expression in _rebuild changes. Original entry and per-prefix writer.check_read_budget, nearest checkpoint traversal, fresh audit.payload read, _stored canonical checkpoint/delta reconstruction and stored.sha256 == revision.sha256 comparison execute before every possible memo lookup. Intermediate prefix revisions are reconstructed/proven but are not cached as parsed transition models.",
+    "DATA_only_hit": "The existing once_by_bytes key is one fixed namespace plus the exact newly reconstructed canonical stored.raw. Value is only a strictly decoded immutable PaperTransition. Each read constructs its PaperSaved wrapper with that read’s actual revision, event, audit and sequence coordinates. Writer, Repository, Root, financial source, currentness verdict or Saved authority are not memoized.",
+    "eligibility_not_authority": "Existing _trust or _protection_replay_trust presence selects this optional DATA optimization only. No new refusal, query or trust predicate is introduced. Fresh audit/delta/digest/read-budget work and all caller financial/currentness/FULL checks remain; a stale mark cannot validate changed bytes by itself.",
+    "full_recovery": "Original _sync computes incremental from _trusted against the actual Writer fingerprint, clears _trust and exposes replay trust only for that original incremental prefix. A full/reset/nested-untrusted replay has both marks absent, so _rebuild calls original decode_transition directly and neither consults nor inserts memo entries during that full _consume pass. Existing warm-job memo entries may still live until scope exit, but full replay does not use or add them. After successful sync, later explicitly requested targets may be eligible, which is distinct from internal recovery replay.",
+    "foreign_and_rollback": "Original foreign data_version/total_changes/currentness behavior, audit full/incremental verification, _reset, original _stored/digests and error invalidation are held. The memo does not skip a late read or substitute a before/after fingerprint. Equal historical bytes remain pure DATA even across an intervening unrelated change; changed bytes cannot hit the old key.",
+    "job_and_native_SYSTEM": "The actual _publish_native_system continues through _native_system_context and original _in_job_scope/financial_job_scope. Both existing protection-origin checks and original read budgets, prepare_native_paper_system, pre-FULL guards, transaction, post-FULL incremental proof, every-new-row _sync, physical accounting and error/retirement paths are unchanged. No synchronous Writer await, new Task, deadline or publication is introduced.",
+    "immutable_alias_contract": "Read the source-only graph for PaperTransition:83 classes/bases/enums,374 declared fields, all reached value classes frozen, only tuple stored container shapes, immutable scalar terminals and no unresolved annotations or declared mutable/opaque field found. The target contains no Writer/clock/Repository/authority holder. Current1003 constructors/strict decoder remain the producer boundary; existing latest/genesis paths already share validated immutable data, and ordinary engine restore still detaches working mutable state. No new donor or own-DATA counterfeit fence is required.",
+    "lifetime": "Existing financial_job_scope owns the context/thread, keeps key/value only in that original synchronous job, stores a value only after successful decode, and clears entries/active state/token in finally. Outside an active owned frame once_by_bytes performs the original decode. The functools.partial thunk captures only raw bytes and is not itself retained in the memo.",
+    "retention_precision": "One raw byte value and immutable parsed graph per distinct explicitly requested historical target; no intermediate-prefix, latest or genesis memo entry is added here. No new global cache, artificial global cap or schema-currentness authority exists. A public batch/window limit256 is per call, not a total-job or full-history bound. A job intentionally requesting many distinct targets can retain that many entries until its existing scope ends; actual native unique-target count and memory bytes are UNKNOWN."
+  },
+  "actual_test_assessment": {
+    "node": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+    "real_subject": "The existing real Store histories24/96 and existing genuinely historical mid Saved are retained. Within one original _in_job_scope actual Writer callback, the test performs the original sync and two real _saved_at reads against the same physical chain.",
+    "three_new_assertions": [
+      "Both returned Saved values equal the original actual historical target",
+      "One actual full target decode within that owned job",
+      "At least two physical audit payload reads remain"
+    ],
+    "preservation": "All95 original assertion ASTs and original test nodes remain; only3 causal assertions are added. Existing fresh-job latest/genesis/batch/history-size, prefix/hash/query/write/restart/count oracles remain. This checks a real repeated historical-read property, not a fabricated authority subject.",
+    "negative_boundaries": "Original strict bad canonical-byte/mirror, corrupted delta/digest replay and real foreign-write-full-verification controls are unchanged. They are not rerun or relabelled by this source review.",
+    "mutant": "Exact old-source duplicate decode restorationba0336 retains the candidate causal test and is Root-owned/unrun. No runtime or mutant success is inferred."
+  },
+  "source_proof": {
+    "PaperRepository_changed_methods": [
+      "_rebuild"
+    ],
+    "all_other_repository_method_AST_held": true,
+    "original_test_assertions_retained": 95,
+    "added_causal_assertions": 3,
+    "new_test_nodes": 0,
+    "typed_partial": "Final candidate uses functools.partial only to bind original decode_transition to stored.raw; no source lambda inference workaround changes behavior."
+  },
+  "evidence_and_limits": {
+    "author_static": "Exact final AST/Ruff/strict Mypy2 GREEN per pinned receipt; reviewer did not rerun it.",
+    "static_receipt": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\historical-target-reuse-r1\\static-r3\\report.json",
+      "sha256": "77af68c11568716797f4e7059a9288f75090599411834d8a6296decc3448db19"
+    },
+    "timing": "Root measured native parent origin2=463.5ms including history299ms (inclusive, nonadditive); per-decode cost, retained-key census and memory bytes are not isolated/measured. No saved duration or native5s cure is claimed.",
+    "independent_scopes": "H3 keyed reviewc9fb/native execution and E14 causal/quiescence results are separate and are not this decoder-delta acceptance.",
+    "adoption": "Candidate-only until Root associates these exact two hashes with an actual clean adopted source. No guessed final commit or new per-slice approval layer."
+  },
+  "reviewer_actions": "Read original _rebuild/_sync/_consume/nativeSYSTEM/financial scope lifecycle, exact final two-file patch, immutability field receipt and real causal test. Used stdlib source/hash/AST association only. No SRC/docs edits, new tests, framework/reviewer, owner polling, runtime/target/SSH, PG/static replay, sync/probes or extra acceptance layer.",
+  "remaining_obligations": [
+    "Root actual adopted-head association, official exact-source checks and changed causal/negative/mutant/native evidence as applicable",
+    "Actual current native first-fill/protection and durable FULL/recovery acceptance",
+    "Future final integrated source train/context association, whole gates/mutations/all phase exits/project obligations/merge/release/deploy remain OPEN"
+  ],
+  "disposition": "No open concrete correctness, currentness, money, aliasing, lifetime or replay-retention defect found in the exact narrow R1 proposal. CLOSED0_CANDIDATE_SOURCE_REVIEW_ONLY; performance and runtime acceptance remain unproved."
+}

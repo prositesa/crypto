@@ -1,5 +1,5 @@
 {
-  "p5_root_head": "2fd43822cd98b4b487cf98c05e594d8530312c2e",
+  "p5_root_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
   "data_owner_head": "dec6305e791170b097dbfa04de80a59f1baac929",
   "data_qualified_source": "654a9acf81603ea25c2e8361561ce9ef74d70dc0",
   "data_input_archive": "73b4cf74645a174d1f89c226904d118a77e9bfbe5d1b69d6ba1d063bbb3d4d4e",
@@ -197,7 +197,7 @@
   "p5_runtime_source": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
   "p5_current_diagnostics": {
     "head": "1003b97e36598c513947184a17bd862cc5beb930",
-    "all_terminal": false,
+    "all_terminal": true,
     "scope": "DIAGNOSTIC_NOT_QUALIFYING_CURRENT_BATCH_ONLY",
     "rows": [
       {
@@ -244,6 +244,86 @@
         "head": "3a73d83eb33c0bf6830bd80622b8609e143e8c44",
         "state": "TERMINAL",
         "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-VERIFY-COST-1003-TEST3-20261126.json"
+      },
+      {
+        "label": "DIAG-P5-INNER-COST-1003-X86-20261126",
+        "head": "003fe26a25b5ef77a5b784454f0f7c1caddedec6",
+        "state": "TERMINAL",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-INNER-COST-1003-X86-20261126.json",
+        "receipt_sha256": "89ef1d1cca9f2cc867d60a2e4aea3a57c0c956623b2dd23f21417ba1eb665eb8"
+      },
+      {
+        "label": "DIAG-P5-INNER-COST-1003-TEST3-20261126",
+        "head": "003fe26a25b5ef77a5b784454f0f7c1caddedec6",
+        "state": "TERMINAL",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-INNER-COST-1003-TEST3-20261126.json",
+        "receipt_sha256": "2b326f30a08f9dfa60386d2a9bed32079a7a4c71cbe1ebb293fc99303597181c"
+      },
+      {
+        "label": "DIAG-P5-B26-E14-E99601-X86-20261126",
+        "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+        "state": "TERMINAL",
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-B26-E14-E99601-X86-20261126.json",
+        "receipt_sha256": "fa9440bcb0368f3adaadadb87ce87b358b785ea027cebce7c852540c145cc339",
+        "archive_sha256": "ee2cbed73ab44b322e44828988b82782e0234ad07b2ffd7403423c41642331a2",
+        "phase_qualification": false
+      },
+      {
+        "label": "DIAG-P5-B26-QUIESCE-E99601-X86-20261126",
+        "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+        "state": "TERMINAL",
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-B26-QUIESCE-E99601-X86-20261126.json",
+        "receipt_sha256": "683fa7d5e13ec37b97ae1c71b7d79ee89d33494cc9e2f895c17db56dd6fa2d20",
+        "archive_sha256": "7ab9bca96153b3d2789e959451dbe45580a14fcb3a94549471b2eb2aabdee4f5",
+        "phase_qualification": false
+      },
+      {
+        "label": "DIAG-P5-H3-KEYED-E99601-NATIVE",
+        "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+        "state": "TERMINAL",
+        "exit": 3,
+        "archive_sha256": "f99ef89d888195b9b63a7bc8bb9628b20a58449f6b3cf04c481751ab5c266413",
+        "actual_run": {
+          "dev": 21,
+          "format": "linux-gate.role-staging.v1",
+          "ino": 27792857,
+          "run": "DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3"
+        },
+        "namespace_removed": false,
+        "frozen_preserved": true,
+        "qualification": false
+      },
+      {
+        "label": "DIAG-P5-HIST-CAUSAL-FED00E-X86-20261126",
+        "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+        "state": "TERMINAL",
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-HIST-CAUSAL-FED00E-X86-20261126.json",
+        "receipt_sha256": "c4f91415d7de86ef0625046df91644d51a9593e9d01a9f75173defbca5b78860",
+        "archive_sha256": "645b15b621b8d6d3238b459f62454d1ae925856e7935a79e8b3b78fcdaf86dd1",
+        "qualification": false
+      },
+      {
+        "label": "DIAG-P5-HIST-PROTECTION-FED00E-X86-20261126",
+        "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+        "state": "TERMINAL",
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-HIST-PROTECTION-FED00E-X86-20261126.json",
+        "receipt_sha256": "4c5e6ee6cb3abda2cdaf6a3d1fda2781b11a65eaed92d954c252d5a2506474b1",
+        "archive_sha256": "6b74b9a60c3ce80db0bdfa3adc3d72d2e848890427fb0031483d0147938b27d8",
+        "qualification": false
+      },
+      {
+        "label": "DIAG-P5-HIST-MUTANT-0396A7-X86-20261126",
+        "head": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
+        "state": "TERMINAL",
+        "exit": 1,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-HIST-MUTANT-0396A7-X86-20261126.json",
+        "receipt_sha256": "22646bfcb57f8cf9fdcda6b6fd3893b7a7f2b34705d2cc9f89fff56613d81d77",
+        "archive_sha256": "0d3e3b67239dd9b26c5d24f9266cc20d09d217162bad3c8df5a1fd275b231343",
+        "qualification": false
       }
     ],
     "old_history": {
@@ -251,18 +331,10 @@
       "sha256": "99c0724134bb983fee090ce97d063bafbeb07d752b4ec9859eb8d14b0702b5a4",
       "prior_flags_not_rewritten": true
     },
-    "qualifying_legs_separate": "A20820 and B94819 RUNNING, not included in diagnostic all_terminal",
+    "qualifying_legs_separate": "A23 terminal546PASS/e90b; B26 terminal3429PASS10FAIL/2327; exact original results retained",
     "native_test_verdict": null,
     "native_busy_freeze_preserved": true,
-    "active": {
-      "label": "DIAG-P5-INNER-COST-1003-X86-20261126",
-      "session": 77029,
-      "target": "x86",
-      "source": "003fe26a25b5ef77a5b784454f0f7c1caddedec6",
-      "product": "1003b97e36598c513947184a17bd862cc5beb930",
-      "state": "RUNNING",
-      "qualification": false
-    }
+    "active": null
   },
   "p5_live_runtime_jobs": 1,
   "p5_current_A66": {
@@ -381,7 +453,7 @@
     "author_runtime": false,
     "phase_acceptance": false
   },
-  "p5_current_root_code_head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "p5_current_root_code_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
   "p5_observed_runtime_combined": {
     "head": "42f4ef4a2380ee73d932efedc0b7679f1ddf64e0",
     "base": "984f1fa54a4bea4e3cca2d83b976cfbcf1527e27",
@@ -21033,6 +21105,116 @@
     "author": "p5_default_contract_repairs",
     "source_go": "38367 TERMINAL LOCK_HELD/one attempt consumed",
     "scope": "CACHE new keyedwritecanary helper +bounded officialGate/SI9 registration/requiredpins only",
-    "state": "WRITING_CANDIDATE_NO_TARGET"
+    "state": "ADOPTED_UNQUALIFIED_FULLPG_AND_REVIEW_PENDING"
+  },
+  "p5_H3_keyed_write_union": {
+    "base": "1003b97e36598c513947184a17bd862cc5beb930",
+    "head": "ca6fc771814f6645ab2afd42bda5b0132fa6bb9f",
+    "clean": true,
+    "paths": [
+      {
+        "path": "scripts/linux_gate.py",
+        "before_sha256": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+        "sha256": "6053afd571cf79b1fd403e9b0a8913fd2f04955f1eed8f1bd648486efc344916"
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "before_sha256": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066",
+        "sha256": "fe8b7742afeeb1daa52b10d660921b839d208aa6049f700556877455a22e14aa"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "before_sha256": "30e2beb8a63320102363a79485b7d5a19d2f202205c725c35087df288331083f",
+        "sha256": "daa466be71374199632a2ea19be484ed1c707c85636f957a175599eefc8ccb4d"
+      },
+      {
+        "path": "tests/unit/service/paper_gate_native_write_controls.py",
+        "before_sha256": null,
+        "sha256": "4635b0789a2e2ad10e63201513835a044a0da1c2a2d0e7f903ccf651f33b659a"
+      }
+    ]
+  },
+  "p5_B26_E14_H3_type_clock_note_union": {
+    "base": "ca6fc771814f6645ab2afd42bda5b0132fa6bb9f",
+    "head": "bda927d43ad13ead76d2738af1f4d238d02fa6e4",
+    "clean": true,
+    "paths": [
+      {
+        "path": "tests/hardening/h5/test_exec_kills.py",
+        "before_sha256": "cc6cf1d031b2fda6fd5f1233c59d22d3813767a1246346e6bc693a849bd77815",
+        "sha256": "655898cfb780d79e1a50a8c5e85a11ecd4b92d7a085f07088772033244d56e35"
+      },
+      {
+        "path": "tests/hardening/h5/rows/exec.json",
+        "before_sha256": "de73a53c073a778dc93606a12eb8e34a6f412cd10461c76e3268f0e1b2f5a27a",
+        "sha256": "07d5f44c675ee2f87b4061b0cf1aa5d856d46011cf6870c1cc06ab87733e7637"
+      },
+      {
+        "path": "tests/unit/service/paper_gate_native_write_controls.py",
+        "before_sha256": "4635b0789a2e2ad10e63201513835a044a0da1c2a2d0e7f903ccf651f33b659a",
+        "sha256": "ccae81416bdf8c4fbdbe3ceb381abe6b981b3b8331da97c290cd853a06877f98"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_initial_state.py",
+        "before_sha256": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362",
+        "sha256": "a214d6bc217322c8caf19301fe38e35b38d3de393e5015feb5cba578b339edfe"
+      }
+    ]
+  },
+  "p5_E14_shallow_native_fixture_union": {
+    "base": "bda927d43ad13ead76d2738af1f4d238d02fa6e4",
+    "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "clean": true,
+    "paths": [
+      {
+        "path": "tests/hardening/h5/test_exec_kills.py",
+        "before_sha256": "655898cfb780d79e1a50a8c5e85a11ecd4b92d7a085f07088772033244d56e35",
+        "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab"
+      }
+    ]
+  },
+  "p5_B26_E14_static": {
+    "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "label": "PG-P5-B26-E14-SHALLOW-E99601",
+    "exit": 0,
+    "selected_B_paths": 16,
+    "selected_A": [],
+    "archive_sha256": "ad85f68e0c4bbaab23539a6dfb2b9b7990030e94fee2a446bb50eb75637d7055"
+  },
+  "p5_historical_target_reuse_union": {
+    "base": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+    "clean": true,
+    "paths": [
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "before_sha256": "45a9cc1f8f7db96c1942b52bd321d590183ebc6c617f7ab0fb7babfd34d17393",
+        "sha256": "ce9a340597f5fba727ed4ed52aeceed9303751538f19c85edd9d2ee11cca972b"
+      },
+      {
+        "path": "tests/unit/paper/test_delta_storage.py",
+        "before_sha256": "f7aab500fdddd1f5b8b5f2a13f821868f4d7a4ea1d02bbfd762a4abdf18bace4",
+        "sha256": "47ba514208f1b9fe6d71cc36b688131a8301cbddca886c6c04b7ce7ea043c129"
+      }
+    ]
+  },
+  "p5_historical_target_static": {
+    "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+    "exit": 0,
+    "selectedB": 32,
+    "selectedA": [],
+    "archive_sha256": "5031d27aafc9aa61f289f2434c2103972fbbaa30b3200681ab6ae7629f5c827c"
+  },
+  "p5_H3_fixture_disposal_union": {
+    "base": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+    "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+    "clean": true,
+    "paths": [
+      {
+        "path": "tests/unit/service/paper_gate_native_write_controls.py",
+        "before_sha256": "ccae81416bdf8c4fbdbe3ceb381abe6b981b3b8331da97c290cd853a06877f98",
+        "sha256": "fb1d74f5bb00a95bf00546284ba402f94e76dcf903a51b9320add757c606f199"
+      }
+    ]
   }
 }

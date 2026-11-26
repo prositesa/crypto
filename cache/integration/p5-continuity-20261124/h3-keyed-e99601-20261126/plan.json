@@ -1,0 +1,41 @@
+{
+  "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "label": "DIAG-P5-H3-KEYED-E99601-NATIVE",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-H3-KEYED-E99601-NATIVE",
+  "before": {
+    "utc": "2026-11-26T10:41:01Z",
+    "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "tree": "80bcd44b369288724fc5d6a6f27d669b621a0a4f",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "e12fc7846d0b5bb01d7e703d2ca53c442e77cd333b5294adcfd1c9d7004b18ee"
+  },
+  "command": [
+    "router-pytest",
+    "--target",
+    "test3",
+    "--leg",
+    "B",
+    "--label",
+    "DIAG-P5-H3-KEYED-E99601-NATIVE",
+    "--root-control",
+    "sbox-installed-gate-write"
+  ],
+  "scope": "DIAGNOSTIC_ROOT_KEYED_ENDPOINT_COMPONENT_ONLY_NOT_QUALIFYING",
+  "router_specific_reason": "Original installed-role requires actual arm64 Linux Root and kernel UIDs 1010/1001/1000/1012; official x86 Root case does not exist",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-h3-keyed-write-421b79-candidate-source-review.json",
+    "sha256": "c9fb21b701cf9be54333e7a87db898d8f977bf4ba88362c696c08ab486e9eced"
+  },
+  "full_pg": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-B26-E14-SHALLOW-E99601",
+  "selected16B": "UNRUN; no qualifying acceptance from this diagnostic",
+  "x86_first": "Two changed original x86 diagnostic jobs already dispatched; no ARM emulation",
+  "budgets": {
+    "role_s": 180,
+    "cleanup_s": 2
+  },
+  "artifact_rule": "Original current producer/source/distribution/hash guard; no build or provenance retag",
+  "prior_read": "Actual1003 GateRead7ad1 retained, not replayed",
+  "initialization_slot_final_image_or_phase_acceptance": false
+}

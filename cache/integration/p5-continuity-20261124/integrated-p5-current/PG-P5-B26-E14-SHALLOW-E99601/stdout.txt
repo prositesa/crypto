@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base 1003b97e36598c513947184a17bd862cc5beb930 merge-base 1003b97e3, HEAD e996011ca, 11 changed files (6 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-e996011caa-68dbs1xl
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=e996011caa
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening/h5/test_exec_kills.py", "tests/safebox/gate/test_si5c_system.py", "tests/sim", "tests/unit/marketdata/test_hub_quote_statistics_24h.py", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_linux_gate_serial.py", "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_root_namespace_view.py", "tests/unit/service", "tests/unit/store/test_paper_primary_effect_completion_v2_full.py", "tests/unit/store/test_paper_primary_effect_index.py", "tests/unit/store/test_paper_protection_history.py", "tests/unit/store/test_primary_observed_source_after_own_full.py", "tests/unit/store/test_system_incremental_after_own_full.py"]
+PREGATE-LEG-A []
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 16 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening/h5/test_exec_kills.py tests/safebox/gate/test_si5c_system.py tests/sim tests/unit/marketdata/test_hub_quote_statistics_24h.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_root_namespace_view.py tests/unit/service tests/unit/store/test_paper_primary_effect_completion_v2_full.py tests/unit/store/test_paper_primary_effect_index.py tests/unit/store/test_paper_protection_history.py tests/unit/store/test_primary_observed_source_after_own_full.py tests/unit/store/test_system_incremental_after_own_full.py
+  leg A: not needed (no ADDED text/file I/O line in a changed .py file that a test reaches)

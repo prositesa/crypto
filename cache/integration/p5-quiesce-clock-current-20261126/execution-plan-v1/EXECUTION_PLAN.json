@@ -1,0 +1,88 @@
+{
+  "status": "PREPARED_DESCRIPTION_ONLY_NOT_STARTED",
+  "scope": "ONE_ORIGINAL_CHANGED_QUIESCE_X86_DIAGNOSTIC_NOT_QUALIFYING",
+  "parent_packet_archive_sha256": "74eb54edaf3d0ac52b6cb751ba4c0089355cdddf89e11fbf234df11fa3af4061",
+  "before_after": {
+    "target": "tests/unit/service/test_native_paper_initial_state.py",
+    "target_before_sha256": "2171ac3931b26bf797424fcc6b2c7660cdb2bf5c7eea1878ab86594eff466362",
+    "target_after_sha256": "a214d6bc217322c8caf19301fe38e35b38d3de393e5015feb5cba578b339edfe",
+    "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-quiesce-clock-current-20261126\\v1\\failed-locals-only.patch",
+    "patch_sha256": "9744225a789466f7adf92266044968717743cd08e14c4ece0f53d572fd855547",
+    "candidate_for_comparison_only": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-quiesce-clock-current-20261126\\v1\\initial-state.failed-locals.candidate.py",
+    "receiver_target": "tests/unit/service/test_native_paper_receiver_reads.py",
+    "receiver_unchanged_sha256": "548b5dbd58508e399b64827c498c18110e12b59a52ecf58a60d8d9fc50c246be",
+    "source_of_all_sha_rows": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-quiesce-clock-current-20261126\\v1\\source-only-proof.json"
+  },
+  "node": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+  "node_argument_count": 1,
+  "source_head": "UNBOUND: Root pins exact clean committed head AFTER finite claim/adoption",
+  "label_template_not_actual_label": "DIAG-P5-QUIESCE-CLOCK-<ADOPTED_HEAD_SHORT>-B-20261126",
+  "target": "x86",
+  "leg": "B",
+  "diagnostic": true,
+  "required_root_steps_before_dispatch": [
+    "Claim ONLY initial_state._stored_point_flags plus ClockBracketRead import in current HANDOFF; commit/push and normal sync before tracked edits.",
+    "Verify current exact target BEFORE SHA and unchanged receiver SHA against BEFORE_AFTER.json. A different before file needs contextual reconciliation; never whole-copy the cached candidate.",
+    "Apply only patch9744 after current-source verification and Root first review. Verify resulting target AFTER SHA when before matches; preserve all original test/assert/helper ASTs and all clock/producer/budget code.",
+    "Commit the actual test-only hunk with HANDOFF evidence; pin exact clean source head/tree and relevant current-source proof. Reuse cache Ruff/format/strictMypy evidence where bytes/config/import inputs remain equal; actual Root static preparation must bind adopted source. No fullB/native/invalidation replay.",
+    "Resolve ONE fresh unused label from adopted head. Check official receipt/diagnostic/archive/frozen paths are absent; an existing path is preserved, never overwritten.",
+    "Use the existing Root Docker-capacity check immediately before dispatch. Run no concurrent helper job or native target for this task.",
+    "Create one dedicated clean detached frozen worktree at C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/<LABEL> from the exact adopted head. Record qualify.receipt.ident(frozen) as before; verify expected target AFTER and receiver unchanged SHA, exact function name and literal quiesce parameter.",
+    "Record exact hashes of the one shared qualify.py/run_with_receipt.py and actual frozen scripts/linux_gate.py before dispatch. Tool/source change requires reconciliation before launch, never a tool bypass."
+  ],
+  "one_authorized_call_description_not_executed": {
+    "module": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/qualify.py",
+    "api": "qualify.receipt.run_receipted",
+    "positional_arguments": [
+      "<owned frozen Path>",
+      "<fresh LABEL>",
+      [
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "<same LABEL>",
+        "--",
+        "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]"
+      ]
+    ],
+    "keyword_arguments": {
+      "diagnostic": true,
+      "expected": "<exact before identity from owned frozen>"
+    },
+    "single_invocation": true,
+    "no_launch_code_written": true,
+    "why_this_shared_api": "The reviewed shared receipt API owns clean detached admission, one original Gate child, source identity receipt and actual marker/lock. qualify.py --diagnostic CLI itself directly calls Gate and does not freeze/archive/cleanup; do not call it as an extra first/second run."
+  },
+  "unchanged_runtime_contract": [
+    "Existing FUNCTIONAL_JOURNAL_WAIT_MS and official runner limits",
+    "Actual SystemClock and owned public funding/clock producer",
+    "Original fixture chronology, held Writer read, no-effect/expiry/lifetime/resource assertions",
+    "No fake Clock, freshening call, retry, sleep, larger timeout, producer edit or weaker failure predicate"
+  ],
+  "terminal_and_cleanup": [
+    "Wait on the ONE original receipt/Gate child to terminal; do not dispatch a replacement or create a new observer process. Receipt interruption/lock/unknown status retains owned state.",
+    "Require receipt state TERMINAL, scope DIAGNOSTIC_NOT_QUALIFYING, identity PROVEN_CLEAN_AND_UNCHANGED and before/after exact adopted head/tree/index. Preserve original refusal/error output even when no pytest case launched.",
+    "Use qualify.terminal_summary(frozen, Namespace(label=LABEL,target=x86), receipt) to join the single original Gate summary/verdict/head. Preserve actual pytest-B report, raw stdout/stderr, and all INITIAL-SETUP-DIAGNOSTIC notes untruncated.",
+    "Verify the original report actually executed this one selected case: one PASS or one actual failure with exact node; no skip/xfail/no-collected outcome becomes a pass. Keep teardown errors secondary to the actual first failure.",
+    "Use existing exact-label Docker observation to prove the original owned container absent. Uncertain cleanup preserves the receipt, lock/markers, original logs and exact resource identity; never broad-kill/delete or clear a foreign lock.",
+    "Save source/plan/receipt/terminal summary and actual diagnostic extraction, then call shared qualify.archive_logs(output,frozen,LABEL) once. It writes C:/Users/NSDAA/CRYPTO/.cache/integration/run-logs/<LABEL>.zip and verifies members/CRC/hash readback.",
+    "Only after terminal identity, owned-container absence and byte-verified archive, call shared qualify.cleanup(frozen, canonical_frozen_parent, Root_source, before). It checks exact owned path, no nested worktree, clean/detached identity and no live marks/lock. Verify actual absence and save cleanup.json.",
+    "Publish one HANDOFF evidence line for the actual outcome; normal sync at finish. This diagnostic yields no wholeB/native/phase acceptance."
+  ],
+  "expected_receipt_paths": [
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/<LABEL>.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/<LABEL>.stdout.txt",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/receipts/<LABEL>.stderr.txt",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/frozen/<LABEL>/.cache/linux-gate/<LABEL>/run-*/summary.json",
+    "C:/Users/NSDAA/CRYPTO/.cache/integration/p5-quiesce-clock-current-20261126/runs/<LABEL>/"
+  ],
+  "interpretation": {
+    "same_setup_clock_failure": "Only matched original failed-frame note with overflow=false may identify stored OffsetEstimate reasons/snapshot invalidation/bracket/sample inputs. Do not recapture or infer host-clock step from a missing field or a 57ms upper bound.",
+    "pass": "Original changed quiesce case passed this invocation; old setup sample cause remains UNKNOWN if no failure note occurred. No behavioral clock fix was made.",
+    "different_failure": "Preserve the new first stack and original notes; distinguish setup from actual receiver/quiesce/lifetime phase. No automatic rerun or producer fix.",
+    "refused_or_infra": "Preserve the refusal and original receipt/owned state. No pass, no substitute source, no hidden retry."
+  },
+  "executed": false,
+  "tracked_source_changes_by_helper": false
+}

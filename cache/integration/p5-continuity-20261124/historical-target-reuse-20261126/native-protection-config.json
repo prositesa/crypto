@@ -1,0 +1,22 @@
+{
+  "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "context_reference": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+  "label": "DIAG-P5-HIST-PROTECTION-FED00E-TEST3-20261126",
+  "target": "test3",
+  "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-fed00e-source-review.json",
+  "review_sha256": "8c762be28adbfc4166940c39be17c71b6d0435e02bd3d847092e0572bb52854b",
+  "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-HISTORICAL-TARGET-FED00E\\result.json",
+  "expected_source_changes": [
+    "src/trader/store/repos/paper.py"
+  ],
+  "expected_test_changes": [
+    "tests/unit/paper/test_delta_storage.py"
+  ],
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "review_scope_note": "Same integrated exactsource2 review8c762; actualPG5031/x86causal28PASS+mutant0396kill+originalprotection1PASS. Original native protection only, original5s6s; no instrumentation/clock replay.",
+  "resource_delta": "PREPARE ONLY. ActualH3e996 cleanup failed internalVault nlink2; current namespace39bad andonefixedprefix HELD pending separate verifiedadministrative cleanup. Do not dispatch orstartobserver until realretirement."
+}

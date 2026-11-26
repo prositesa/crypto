@@ -1,0 +1,12 @@
+{
+  "status": "STATIC_SOURCE_SEMANTICS_NOT_PRODUCT_EXECUTION",
+  "observed_flags_cannot_distinguish": [
+    "empty snapshot invalidated -> INVALIDATED",
+    "empty snapshot not invalidated -> NO_SAMPLE",
+    "nonempty snapshot with all projected samples stale -> SAMPLES_STALE",
+    "nonempty snapshot with all projected samples stepped -> CLOCK_STEPPED"
+  ],
+  "why": "Each branch in _estimate_without_sample/_project_offset can yield offset=None, sample_age=None and unusable. _project_offset_bracket then sets selection_stable=false and state_reasons_stable=false when selected_sample_index is None; those flags alone do not identify the branch.",
+  "actual_branch_for_original_failure": "UNKNOWN until the omitted retained immutable snapshot/estimate/bracket facts are observed",
+  "no_attribution_to_current_host_or_simulated_examples": true
+}

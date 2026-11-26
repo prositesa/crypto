@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P5-HIST-MUTANT-0396A7-X86-20261126",
+ "head": "0396a7cf505d3fdf0432fd289e1c11fcea342e94",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows"
+ ],
+ "started_utc": "2026-11-26T10:50:14.951837+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 85.4,
+   "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+   "files": 2735,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+      "kind": "failed",
+      "fingerprint": "2f2c948bfc36523d8a283cdce08d5081c86bbf5007e23be0b0a539a8c8084512",
+      "lines": [
+       "E   assert 2 == 1"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P5-B26-E14-E99601-X86-20261126",
+ "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-26T10:39:19.752103+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 149320,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 66.5,
+   "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}",
+   "files": 2735,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 31.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 17
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

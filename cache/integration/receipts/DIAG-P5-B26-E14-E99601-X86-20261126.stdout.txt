@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h5/test_exec_kills.py tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04] tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]
+.................                                                        [100%]
+17 passed in 29.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-26T10:39:19.752103+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 149320, "steps": {"snapshot": {"exit": 0, "seconds": 66.5, "tail": "{\"files\": 2735, \"directories\": 206, \"skipped\": 0}", "files": 2735, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 31.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 17}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5-B26-E14-E99601-X86-20261126: pytest-B

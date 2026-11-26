@@ -1,0 +1,31 @@
+{
+  "status": "STATIC_PRIVACY_AND_JSON_REVIEW_COMPLETE_NO_ACTUAL_NEW_FAILURE_PAYLOAD_YET",
+  "patch_sha256": "9744225a789466f7adf92266044968717743cd08e14c4ece0f53d572fd855547",
+  "entry_point": "Existing _stored_point_flags called only while handling the original exception, after existing catch timestamp is captured.",
+  "added_serialized_groups": {
+    "states_and_reasons": "Finite enum .value strings and tuples of those strings; no exception repr or HTTP body.",
+    "counts_policies": "Integers/bools from captured immutable OffsetEstimate/ClockOffsetSnapshot policy; clock age/drift only, no account/position/risk-limit data.",
+    "host_bracket": "Three existing UTC/monotonic integer readings plus their arithmetic width; operational clock metadata, no new clock call.",
+    "sample_selection": "Existing selected index int-or-None, tuple of int-pair-or-None intervals; JSON arrays/null.",
+    "sample_anchors": "Tuple of dictionaries with fixed string keys and four native integer fields; original snapshot bounds sample count at64. No dataclass/model/Source/Root/Clock object is emitted."
+  },
+  "json_value_closure": [
+    "str",
+    "int",
+    "bool",
+    "None",
+    "dict[str, JSON value]",
+    "tuple -> JSON array"
+  ],
+  "excluded": [
+    "Credentials/tokens/API keys/vault/bootstrap/environment/config dump",
+    "HTTP/WS request or response bodies",
+    "Account, positions, orders, financial Root, private settings, source/writer/task repr",
+    "Frame/traceback/model/dataclass objects",
+    "Decimal/bytes/datetime/Path/MappingProxyType",
+    "getattr/vars/asdict or arbitrary object stringification"
+  ],
+  "lifetime_and_effect_review": "All new values come from the same held/projected/bracket/before/after locals in the original failed frame. Exact existing types are narrowed for serialization only. No recapture, refresh, projection retry, clock read, I/O, new task, owner check or error substitution. Tuples/nested dictionaries are accepted by existing stdlib json.dumps; all keys are fixed string literals.",
+  "limits": "UTC/sample timing reveals operational timing as intended by the authorized diagnostic. Runtime payload correctness and bounded-note presence remain unobserved until Root runs the original changed case. This is static review, not a product or serializer runtime test.",
+  "new_review_agent": false
+}

@@ -1,0 +1,63 @@
+{
+  "config": {
+    "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+    "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+    "context_reference": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "label": "DIAG-P5-HIST-PROTECTION-FED00E-TEST3-20261126",
+    "target": "test3",
+    "test_sha256": "388beb18a4d659a721e949d2478cad27d1ae1e1524b7dcda68af840fcb0f5300",
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-historical-target-reuse-fed00e-source-review.json",
+    "review_sha256": "8c762be28adbfc4166940c39be17c71b6d0435e02bd3d847092e0572bb52854b",
+    "pg_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\integrated-p5-current\\PG-P5-HISTORICAL-TARGET-FED00E\\result.json",
+    "expected_source_changes": [
+      "src/trader/store/repos/paper.py"
+    ],
+    "expected_test_changes": [
+      "tests/unit/paper/test_delta_storage.py"
+    ],
+    "nodes": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "review_scope_note": "Same integrated exactsource2 review8c762; actualPG5031/x86causal28PASS+mutant0396kill+originalprotection1PASS. Original native protection only, original5s6s; no instrumentation/clock replay.",
+    "resource_delta": "PREPARE ONLY. ActualH3e996 cleanup failed internalVault nlink2; current namespace39bad andonefixedprefix HELD pending separate verifiedadministrative cleanup. Do not dispatch orstartobserver until realretirement."
+  },
+  "config_sha256": "aea6052fc7d560477ef804265f200598d785a4f554882d65260103b767ef295c",
+  "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+  "label": "DIAG-P5-HIST-PROTECTION-FED00E-TEST3-20261126",
+  "target": "test3",
+  "before": {
+    "utc": "2026-11-26T11:00:12Z",
+    "head": "fed00e4a992c6125e691ebc3fc79fcfd9941b512",
+    "tree": "cfc16dc346272deaea49b95c68e891472c5b5a73",
+    "detached": true,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "ba7616b8ef3211e324553128a86f140f5a8caa67df44595ff9e1039534ee85be"
+  },
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "source_state": {
+    "utc": "2026-11-26T11:00:01Z",
+    "head": "9208e2983a7e052541602006a11070a1b427e389",
+    "tree": "f63eb97779b8183f1d6bb18c4d216d4b86a336d9",
+    "detached": false,
+    "status_porcelain": [],
+    "tracked_files": 2734,
+    "tracked_index_sha256": "2f76f6ff29e7b42a8c7c1012269d7b2db545c1b7e81d672264061e65ac87f3e7"
+  },
+  "source_code_equals_frozen_head": true,
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-HIST-PROTECTION-FED00E-TEST3-20261126",
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": "50c090b87961a9316973973c723ccec509547ec99db4bb364457ba24c5ad6144",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "15fdb4338dc02e17cba0b00d64136e00f155c1128cb9985a9556f00923d093cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": "379f315c7b9e48f7474166dace0b93d35c2c16c32ac22312f81b2e899151aec0"
+  },
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "node": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+  "nodes": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "selector_names_verified_before_freeze": [
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+  ],
+  "router_reason": "Root-authorized exact-source changed controls or before/after performance measurement with actual router load. Explicit source/test delta pinned; original5s/6s and bounded observer overhead NOT_ISOLATED. No phase/native qualification."
+}

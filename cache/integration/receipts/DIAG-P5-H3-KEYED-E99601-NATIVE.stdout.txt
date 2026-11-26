@@ -1,0 +1,55 @@
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 981, in _role_retire_prefixes
+    prefix.seal(lambda: _role_active(timer))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 445, in seal
+    self.entries = self._walk(self.fd, check=check)
+                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 408, in _walk
+    result.update(self._walk(fd, relative + "/", check))
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 408, in _walk
+    result.update(self._walk(fd, relative + "/", check))
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 408, in _walk
+    result.update(self._walk(fd, relative + "/", check))
+                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 412, in _walk
+    require(before.st_nlink == 1 and before.st_size <= ROLE_ARTIFACT_LIMIT)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 47, in require
+    raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+_governed_installed_role_control.ControlError: SI9_ROOT_CONTROL_REFUSED
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 1625, in _role_cleanup
+    removed = _role_retire_prefixes(prefixes, owner, cleanup)
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 987, in _role_retire_prefixes
+    raise ControlError("SBOX_ROLE_PREFIX_RETIREMENT_UNCONFIRMED") from failure
+_governed_installed_role_control.ControlError: SBOX_ROLE_PREFIX_RETIREMENT_UNCONFIRMED
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_gate.py", line 6311, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_gate.py", line 6301, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_gate.py", line 6242, in _dispatch
+    return ROUTER_SIDE[args.command](args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_gate.py", line 6229, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_gate.py", line 5572, in router_role_inner_main
+    module.run_installed_role(gate_write=True, app_python=_root_role_cached_app(_key))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 1813, in run_installed_role
+    removed = _role_cleanup(prefixes, owner, (payload, directory), window)
+  File "/scratch/linux-gate-installed-role/DIAG-P5-H3-KEYED-E99601-NATIVE--role-39bad6e1fc1e28d9959fb2e39eddbcd3/source/work/scripts/linux_si9_root_control.py", line 1645, in _role_cleanup
+    raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
+_governed_installed_role_control.ControlError: SBOX_ROLE_CLEANUP_UNCONFIRMED
+ROOT_ROLE_CLEANUP_UNCONFIRMED

@@ -11,8 +11,9 @@ helper has not run product tests or a long download on Windows or production.
 ## Inputs and commands
 
 Use the **same existing file** that pins the live recorder's fifty symbols.
-Never invoke `select` again for history or use the older size-ranked 396 GB
-estimate as a measurement of the current volume-ranked inventory.
+The recorder's `select` mode that wrote it was deleted on 2026-11-27, so the file
+is no longer regenerated; do not use the older size-ranked 396 GB estimate as a
+measurement of the current volume-ranked inventory.
 
 ```sh
 python -I /data/recorder/public_market_history.py list \

@@ -4161,9 +4161,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ISSUED_TRANSITION_REQUIRED")
         _economic_issued(self, paper, operation)
         _physical_operation_current(self, operation.binding.venue)
-        if operation.phase.proposed is not None or encode_transition(original) != encode_transition(
-            proposed
-        ):
+        if operation.phase.proposed is not None:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_TRANSITION_BODY_CHANGED")
         operation.phase.proposed = proposed
         return operation
@@ -4931,7 +4929,6 @@ class NativePaperFinancialSource:
             _paper(binding) is not paper
             or admitted is None
             or admitted[1] is not original
-            or encode_transition(original) != encode_transition(proposed)
             or id(proposed) in binding.prepared
         ):
             raise NativePaperFinancialUnavailableError(

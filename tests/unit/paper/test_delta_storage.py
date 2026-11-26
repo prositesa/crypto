@@ -324,13 +324,12 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
     audit: list[Statement] = [
         *sync,  # job 1, the venue's read
         ("publish", anchor, (old,), 1),
-        ("publish", anchor, (old,), 1),  # job 2: off-loop transition normalization
-        *sync,  # job 3, the commit
+        *sync,  # job 2, the commit
         ("", tip, (), 1),
         ("", insert, (), -1),
         ("authored", one_row, (new,), 1),
         ("publish", anchor, (new,), 1),
-        ("", cached, (old,), 1),  # job 4, the install read: the replay of the new row
+        ("", cached, (old,), 1),  # job 3, the install read: the replay of the new row
         ("", after, (old, batch), 1),
         ("", after, (new, batch), 0),
         ("", event, (new,), 1),  # its outbox event's binding to that row
@@ -341,12 +340,10 @@ def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> int:
     ]
     assert readers == 0
     prefix = [s for s in statements if s[0]]
-    assert work.prefix_calls == {"authored": 1, "publish": 4}
+    assert work.prefix_calls == {"authored": 1, "publish": 3}
     if native_prefix:
         assert work.verified == [("authored", new), ("replay", new)]
         assert prefix == [
-            ("publish", version, (), 1),
-            ("publish", anchor, (new - 1,), 1),
             ("publish", version, (), 1),
             ("publish", anchor, (new - 1,), 1),
             ("authored", version, (), 1),
@@ -433,12 +430,12 @@ def test_work_per_call_stays_bounded_as_history_grows(
         assert samples[0]["genesis"] == {}
         # The work per call does not grow with history.
         assert samples[0] == samples[1]
-    # One commit: its own audit row and outbox event, verified once by the replay. The one
-    # decode is commit()'s normalization of its input; replaying the new row would be a second.
-    assert off[0]["commit"] == {"audit_rows": 1, "events": 1, "decoded": 1}
+    # One commit: its own audit row and outbox event, verified once by the replay.
+    # Its typed transition is encoded at the Writer boundary, not decoded into an own copy.
+    assert off[0]["commit"] == {"audit_rows": 1, "events": 1}
     # The native prefix adds exactly one hash of that same new row, its next-row
     # authentication (accounted above), and changes no other counted work of any call.
-    assert on[0]["commit"] == {"audit_rows": 2, "events": 1, "decoded": 1}
+    assert on[0]["commit"] == {"audit_rows": 2, "events": 1}
     assert {k: v for k, v in on[0].items() if k != "commit"} == {
         k: v for k, v in off[0].items() if k != "commit"
     }
@@ -672,7 +669,7 @@ def test_a_commit_whose_bytes_no_reader_can_rebuild_writes_nothing(
 
     def noncanonical(value: PaperTransition) -> bytes:
         raw = encode(value)
-        # Inside the commit only: commit() itself must still normalize its input.
+        # Break only the actual Writer encoding: its stored bytes must remain reproducible.
         return raw.replace(b",", b", ", 1) if inside else raw
 
     async def scenario() -> None:

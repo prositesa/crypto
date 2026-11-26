@@ -35,6 +35,15 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     plan = plan_protection
     submit = source_module.submit_protection
+    payload = source_module.outcome_payload
+
+    def captured_payload(records: Any, proof: Any, *, deadline_ns: int) -> str:
+        # An actual retained FULL cannot authorize recording beyond that request's
+        # own deadline; the real captured report budget still records its truth.
+        expired = records_module._cleanup_owned(records).clock.monotonic_ns()
+        with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_STAGE_HORIZON_EXPIRED$"):
+            payload(records, proof, deadline_ns=expired)
+        return payload(records, proof, deadline_ns=deadline_ns)
 
     def captured_plan(context: Any, fills: Any, capabilities: Any) -> Any:
         result = plan(context, fills, capabilities)
@@ -64,6 +73,7 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
     monkeypatch.setattr(protection_module, "plan_protection", captured_plan)
     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
+    monkeypatch.setattr(source_module, "outcome_payload", captured_payload)
     return rows
 
 

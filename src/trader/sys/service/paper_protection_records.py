@@ -677,7 +677,7 @@ def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
     if type(actor) is not NativePaperProtectionRecords:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OUTCOME_ACTOR_REQUIRED")
     source, operation = _source_method(_cleanup_owned(actor), "protection_outcome_payload")
-    return cast("str", operation(source, actor, captured.outcome))
+    return cast("str", operation(source, actor, captured.outcome, deadline_ns=captured.deadline_ns))
 
 
 @dataclass(frozen=True, slots=True)

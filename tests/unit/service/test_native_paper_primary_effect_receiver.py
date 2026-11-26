@@ -2275,6 +2275,20 @@ async def _observe_recollected_actual_market(
         await actor_cases._observe_market_as_production(actual.original, deadline)
 
 
+async def _positive_actual_manual_census(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> object:
+    await _observe_recollected_actual_market(actual, deadline)
+    return await physical_census(actual.original.active.case)
+
+
+def _assert_original_positive_decision(work: NativePaperWork) -> None:
+    assert work._physical_commit is None
+    assert work._unit_json is not None
+    prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
+    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
+
+
 async def _first_decision_return(
     case: InitialCase,
     subject_data: tuple[NativePaperWork, asyncio.Task[object], object],
@@ -2335,7 +2349,6 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
                 ) as timeline:
-                    census = await physical_census(case)
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
@@ -2343,6 +2356,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                             case.paper.owner.clock.monotonic_ns()
                             + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
                         )
+                        census = await _positive_actual_manual_census(actual, deadline)
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
@@ -2375,7 +2389,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                 (work,) = selected
                                 assert case.owner._works[work] is work._capture
                                 assert work._task is subject
-                                assert work._physical_commit is None
+                                _assert_original_positive_decision(work)
                                 await _advance_genuine_stale_metadata(
                                     actual, case, work, metadata_change
                                 )

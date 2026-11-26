@@ -1,8 +1,9 @@
 """BT2 exact public FUTURES archive names, never a URL or a network client.
 
-P12 PLAN BT2 and retained hist-data S3 inventories: um/cm, daily/monthly, the named
-public dataset directories. Symbol/segment are routing identities; ContractFamily must
-come from an actual listing epoch, never the archive folder. Spot/microseconds are not here.
+P12 PLAN BT2 and retained hist-data S3 inventories: um, daily/monthly, the named public
+dataset directories. Coin-margined (cm) archives are not read (COIN-M-REMOVED-20261127).
+Symbol/segment are routing identities; ContractFamily must come from an actual listing
+epoch, never the archive folder. Spot/microseconds are not here.
 """
 
 import hashlib
@@ -13,7 +14,12 @@ from enum import StrEnum
 
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
-from trader_domain.venues import InstrumentKey, require_binance_segment
+from trader_domain.venues import (
+    InstrumentKey,
+    MarginModel,
+    margin_model_of,
+    require_binance_segment,
+)
 
 DAY_MS = 86_400_000
 _MONTHS_PER_YEAR = 12
@@ -40,7 +46,7 @@ class ArchiveFrequency(StrEnum):
 
 
 _KLINE_KINDS = (ArchiveKind.KLINES, ArchiveKind.MARK_KLINES, ArchiveKind.INDEX_KLINES)
-_SEGMENTS = {"um": ContractVenue.USD_M, "cm": ContractVenue.COIN_M}
+_SEGMENTS = {"um": ContractVenue.USD_M}
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +61,9 @@ class ArchivePath:
     def __post_init__(self) -> None:
         if type(self.key) is not InstrumentKey or type(self.kind) is not ArchiveKind:
             raise TypeError("archive path requires native key and dataset kind")
-        require_binance_segment(self.key.segment)
+        segment = require_binance_segment(self.key.segment)
+        if margin_model_of(segment) is not MarginModel.BINANCE_USDM:
+            raise ValueError("lab archive paths are Binance USD-M only (COIN-M-REMOVED-20261127)")
         object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
         if self.key.symbol == "__HIVE_DEFAULT_PARTITION__":
             raise ValueError("archive partition marker is not an instrument symbol")
@@ -104,8 +112,7 @@ class ArchivePath:
 
     @property
     def relative_path(self) -> str:
-        segment = "um" if self.key.segment is ContractVenue.USD_M else "cm"
-        parts = ["data", "futures", segment, self.frequency.value, self.kind.value, self.key.symbol]
+        parts = ["data", "futures", "um", self.frequency.value, self.kind.value, self.key.symbol]
         if self.timeframe is not None:
             parts.append(self.timeframe.value)
         return "/".join((*parts, self.filename))

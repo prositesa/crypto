@@ -2936,3 +2936,8 @@ observation; never wait behind the held Writer return gate. Preserve first no-ef
 census, new FULL, real freshness/risk/system deadlines and all original assertions.
 AST/Ruff/strictMypy2 GREEN is source-only. Timer causation, after82 persist cost and
 native cure remain unproved until the original case reaches the target.
+
+
+### Reuse completed released service corrections without another ACK gate (2026-11-26)
+
+B22 exposed eight service failures already corrected in delivered8fc/f6f: metadata-only release.schemas must not recensus financialrows, observers must use FUNCTIONAL_JOURNAL_WAIT_MS ratherthan5s before the original8s timeout, and selfcheck mustnot authenticate its own schema/verbtuple. Reuse the original five exactGit hunks/C0a607/prior14PASSf7f2 with currentRootbeforeSHA and unchangedoutsidebodies; no new implementation or redundant review. The published TO-P5/P7 release82431 already makes those completedsource inputs available; Rootintroducedanextra RETURN_PENDING despite the finishedsource delivery. Remove that coordinationwait, preserve actual activeSource5/sharedscript leases, and use existing Gitcontext/sourceguard to prevent overwriting newer work. Real vaultmetadata/guard/socket/noFD/noecho checks and all negativecontrols remain. CurrentRoot gates stillrequired; priorcomponentpass isnotwholephaseacceptance.

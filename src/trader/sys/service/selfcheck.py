@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Final
 
 from trader.config.settings import Settings
-from trader_domain.health_wire import READ_ONLY_VERBS, CoreHealth
 
 _DIRECTORY_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
@@ -42,19 +41,6 @@ def check(settings: Settings, *, vault_directory: Path) -> bool:
     """Observe metadata without touching a key or claiming native decryption success."""
     try:
         if settings.bootstrap.ipc_socket_path() is None:
-            return False
-        if READ_ONLY_VERBS != ("health", "market.snapshot", "market.subscribe"):
-            return False
-        if set(CoreHealth.model_fields) != {
-            "ts_utc_ns",
-            "ts_mono_ns",
-            "service_state",
-            "store_state",
-            "vault_state",
-            "preflight_state",
-            "non_flat",
-            "last_protect_verified_ns",
-        }:
             return False
         return _vault_metadata(vault_directory)
     except (OSError, ValueError):

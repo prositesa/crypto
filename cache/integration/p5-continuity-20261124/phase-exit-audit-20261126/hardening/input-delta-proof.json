@@ -1,0 +1,464 @@
+{
+  "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "whole_B26_to_current": [
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/evidence/phase-5/report.md",
+    "M\tdocs/spec/lessons.md",
+    "M\tdocs/spec/mistakes-ledger.md",
+    "M\tscripts/linux_gate.py",
+    "M\tscripts/linux_si9_root_control.py",
+    "M\tsrc/trader/store/repos/paper.py",
+    "M\tsrc/trader_domain/paper_financial.py",
+    "M\ttests/hardening/h5/rows/exec.json",
+    "M\ttests/hardening/h5/test_exec_kills.py",
+    "M\ttests/unit/paper/test_delta_storage.py",
+    "M\ttests/unit/paper/test_financial_schema_adapters.py",
+    "M\ttests/unit/scaffold/test_linux_gate_router.py",
+    "A\ttests/unit/service/paper_gate_native_write_controls.py",
+    "M\ttests/unit/service/test_native_paper_fill_protection.py",
+    "M\ttests/unit/service/test_native_paper_initial_state.py",
+    "M\ttests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "hardening_files": [
+    {
+      "path": "tests/hardening/h1/__init__.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "8a3dcaf9041199807e446d039ab3a4434ccceca0",
+      "current_blob": "8a3dcaf9041199807e446d039ab3a4434ccceca0",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/support.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "c2ad6aea82fb8b8e145fccb0c320f46ad18dcbf6",
+      "current_blob": "c2ad6aea82fb8b8e145fccb0c320f46ad18dcbf6",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_concurrency.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "4c4794d84c6d0cfd1ac237b743f67331ac6cd93b",
+      "current_blob": "4c4794d84c6d0cfd1ac237b743f67331ac6cd93b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_crash_matrix.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "6d34cb2bdcaff38a4f6036837492551e333c6b57",
+      "current_blob": "6d34cb2bdcaff38a4f6036837492551e333c6b57",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_gate_path.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "a689232e5aff13d8cae013ce7edc639e5e6cd507",
+      "current_blob": "a689232e5aff13d8cae013ce7edc639e5e6cd507",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_instances.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "fa2dc625ebf5a2e11be5c224a5ca940364be5d7c",
+      "current_blob": "fa2dc625ebf5a2e11be5c224a5ca940364be5d7c",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_mutations.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "1aca956418aee058a2ca8a5a2d3d3228231ec54d",
+      "current_blob": "1aca956418aee058a2ca8a5a2d3d3228231ec54d",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h1/test_paper.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "43c538f7b85cded89148d4819f88848cdebb4851",
+      "current_blob": "43c538f7b85cded89148d4819f88848cdebb4851",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/__init__.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "37c1910e3a56594b826743915a3238d4363fcc0b",
+      "current_blob": "37c1910e3a56594b826743915a3238d4363fcc0b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/cp_pwr_child.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "ae6770e0379e22415c260970f87bc97db0937cbf",
+      "current_blob": "ae6770e0379e22415c260970f87bc97db0937cbf",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/mutants.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "9a5cb5b77e85ee1c403e895b32fda79631c558fd",
+      "current_blob": "9a5cb5b77e85ee1c403e895b32fda79631c558fd",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_ejournal_tail.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "33ed89bbd947be83c909754c318e3fdf8d24c293",
+      "current_blob": "33ed89bbd947be83c909754c318e3fdf8d24c293",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_emergency_store.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "6bd2680917ce609387fe014c47bf3e1fd53df050",
+      "current_blob": "6bd2680917ce609387fe014c47bf3e1fd53df050",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_kill_loop.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "8b76b84881bdc58b94d4b908dbd9675333d072c8",
+      "current_blob": "8b76b84881bdc58b94d4b908dbd9675333d072c8",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_lying_flush.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "843ac3670a2c0b818152ccb184d0a7870ac27a14",
+      "current_blob": "843ac3670a2c0b818152ccb184d0a7870ac27a14",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_mutations.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "543a1a6310821afdde4b9debee765abfcab9bf8b",
+      "current_blob": "543a1a6310821afdde4b9debee765abfcab9bf8b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_paper_gap.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "a083df2844fdd1655fe9a942b44cd65ef3b3920b",
+      "current_blob": "a083df2844fdd1655fe9a942b44cd65ef3b3920b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_power_cut.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "e11a8bfe449609abaea76aeec82d32d3ea4637df",
+      "current_blob": "e11a8bfe449609abaea76aeec82d32d3ea4637df",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "eede1b301515a3219d216b2057f3dc4c837522f3",
+      "current_blob": "eede1b301515a3219d216b2057f3dc4c837522f3",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h2/test_safebox_boot.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "f0a9c3a916df759fd810887f7b8511b07acd0083",
+      "current_blob": "f0a9c3a916df759fd810887f7b8511b07acd0083",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/__init__.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "c0f89e08ccfe5ed656fd51e69d36107a75a87000",
+      "current_blob": "c0f89e08ccfe5ed656fd51e69d36107a75a87000",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/catalogue.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "e49786927c5c204b8cc604dee2f118a7bcdb42a7",
+      "current_blob": "e49786927c5c204b8cc604dee2f118a7bcdb42a7",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/drift.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "2fa0fe3c70924d721850fecafaaf8e7538284f69",
+      "current_blob": "2fa0fe3c70924d721850fecafaaf8e7538284f69",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/test_divergences.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "3c235fdb5b5e48e14547aa7a17459c12aa854def",
+      "current_blob": "3c235fdb5b5e48e14547aa7a17459c12aa854def",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/test_drift_mutations.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "da8e2da1096147d357b8d4ced68127fff721d525",
+      "current_blob": "da8e2da1096147d357b8d4ced68127fff721d525",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/test_failed_reads.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "37989d9c14b21d86d06274a7b1dfbf3cc0a6b8b8",
+      "current_blob": "37989d9c14b21d86d06274a7b1dfbf3cc0a6b8b8",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h4/test_guard_backstop.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "6a9515800cb044f77aeb93747d941876e42e4a76",
+      "current_blob": "6a9515800cb044f77aeb93747d941876e42e4a76",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/__init__.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "3327b1eb132941e2b293def69e353e7eee09a321",
+      "current_blob": "3327b1eb132941e2b293def69e353e7eee09a321",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/catalogue.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "051b96e570697e37e53d0393618d47aaaad84690",
+      "current_blob": "051b96e570697e37e53d0393618d47aaaad84690",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/fixtures/__init__.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "be885b81ae346ae1f8349e618c9be5da520ff86b",
+      "current_blob": "be885b81ae346ae1f8349e618c9be5da520ff86b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/fixtures/target.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "fe16fe6712e7d6264f92faca3d579d75f7853915",
+      "current_blob": "fe16fe6712e7d6264f92faca3d579d75f7853915",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/fixtures/test_target.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "7f0a11fd661ef91c5254a895abe89aba9fb6718a",
+      "current_blob": "7f0a11fd661ef91c5254a895abe89aba9fb6718a",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/plugin.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "7f73386665d1ede29aaee0b942af42dd51585abc",
+      "current_blob": "7f73386665d1ede29aaee0b942af42dd51585abc",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/runner.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "4e57aea305028845807bd696377cc414516a7cdf",
+      "current_blob": "4e57aea305028845807bd696377cc414516a7cdf",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_assembly_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "7aa197fa4e4d1b9f82ee268dce53c58f848c1b42",
+      "current_blob": "7aa197fa4e4d1b9f82ee268dce53c58f848c1b42",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_clock_cap_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "6f06a051a4c29d030190155f64af81fc8fe89367",
+      "current_blob": "6f06a051a4c29d030190155f64af81fc8fe89367",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_exec_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "55d396e88fb7235b8b8f47646e8fcc60592da183",
+      "current_blob": "03dc730d376eef0420996876a850d5fe4fb4ce32",
+      "exact_bytes_unchanged": false
+    },
+    {
+      "path": "tests/hardening/h5/test_gate_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "2d66440a4e6273b616234fa881518776bdc42b90",
+      "current_blob": "2d66440a4e6273b616234fa881518776bdc42b90",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_harness_self.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "4a7bd9d14a18065320dc19703a86eb1fa429bc10",
+      "current_blob": "4a7bd9d14a18065320dc19703a86eb1fa429bc10",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_hsuites_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "7db7ba5126571b1070e80e50bbdebe07d3a8c26f",
+      "current_blob": "7db7ba5126571b1070e80e50bbdebe07d3a8c26f",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_mutation_round.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "07611e4b05388987fca80a0865e3c639fa77848e",
+      "current_blob": "07611e4b05388987fca80a0865e3c639fa77848e",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_patient_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "cde7c5294dd7d4d95bdf1f03dbddd73dd79af60d",
+      "current_blob": "cde7c5294dd7d4d95bdf1f03dbddd73dd79af60d",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_protect_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "40e60f4624597da5d29e846e77cf7d81b5b2bc23",
+      "current_blob": "40e60f4624597da5d29e846e77cf7d81b5b2bc23",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_recon_kills.py",
+      "before_head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "69076c2284866579195cf7c0da299fa46c318062",
+      "current_blob": "69076c2284866579195cf7c0da299fa46c318062",
+      "exact_bytes_unchanged": true
+    }
+  ],
+  "real_200_required_inputs": [
+    {
+      "path": "tests/hardening/h2/test_real_child_kill_loop.py",
+      "before_head": "0ccd923d0107767607b2e12531432112ab842850",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "eede1b301515a3219d216b2057f3dc4c837522f3",
+      "current_blob": "eede1b301515a3219d216b2057f3dc4c837522f3",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_campaign.py",
+      "before_head": "0ccd923d0107767607b2e12531432112ab842850",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "ef917584c55fb38b1889cc6c38efa4e21088837b",
+      "current_blob": "ef917584c55fb38b1889cc6c38efa4e21088837b",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_child.py",
+      "before_head": "0ccd923d0107767607b2e12531432112ab842850",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "2cfaef1f2f0f4e2733a35bc7f946fae8385af769",
+      "current_blob": "2cfaef1f2f0f4e2733a35bc7f946fae8385af769",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/integration/execution/h2_simulation_venue.py",
+      "before_head": "0ccd923d0107767607b2e12531432112ab842850",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "272a645dca24667c2cb8770deac6447625648181",
+      "current_blob": "272a645dca24667c2cb8770deac6447625648181",
+      "exact_bytes_unchanged": true
+    }
+  ],
+  "E14_repaired_inputs": [
+    {
+      "path": "src/trader/execution/tools.py",
+      "before_head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "50b9e46ec009a5bfa2acc700a6f7614b516a85bd",
+      "current_blob": "50b9e46ec009a5bfa2acc700a6f7614b516a85bd",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/rows/exec.json",
+      "before_head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "73837f72142ca7cee342cbce0e45c7e7074dd8dd",
+      "current_blob": "73837f72142ca7cee342cbce0e45c7e7074dd8dd",
+      "exact_bytes_unchanged": true
+    },
+    {
+      "path": "tests/hardening/h5/test_exec_kills.py",
+      "before_head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "03dc730d376eef0420996876a850d5fe4fb4ce32",
+      "current_blob": "03dc730d376eef0420996876a850d5fe4fb4ce32",
+      "exact_bytes_unchanged": true
+    }
+  ],
+  "legacy_H4_fixed_regressions": [
+    {
+      "path": "src/trader/recon/recon.py",
+      "before_head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "ae45a0a31fc5c7317f3c7d78551555dfe86e8b9f",
+      "current_blob": "c92812732813aada280c7c3121f6b77c6a47efe1",
+      "exact_bytes_unchanged": false
+    },
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "before_head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "459be5dcde4d4cebc1739e823b2abd9f451f89a4",
+      "current_blob": "cad7a4d5fb137f54b340c9d0d5313ac708515a88",
+      "exact_bytes_unchanged": false
+    },
+    {
+      "path": "tests/unit/recon/test_h4_defects.py",
+      "before_head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "current_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+      "before_blob": "4692500b165b1c767f6add5f5ece5724f62540e5",
+      "current_blob": "4692500b165b1c767f6add5f5ece5724f62540e5",
+      "exact_bytes_unchanged": true
+    }
+  ],
+  "interpretation": "Exact direct bytes are evidence reuse, not a claim that every transitive import is unchanged. The only changed financial product inputs from B26 are repos/paper.py and paper_financial.py; B40 is GREEN on their affected actual financial importer scope. Root owns final official selector/importer completeness and the single final whole train. No receipt is invalidated merely by a different head; no extra duplicate whole run is requested."
+}

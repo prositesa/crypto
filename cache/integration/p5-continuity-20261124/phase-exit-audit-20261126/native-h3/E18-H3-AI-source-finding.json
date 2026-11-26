@@ -1,0 +1,67 @@
+{
+  "id": "E18_AND_H3_AI_SOURCE_GAP",
+  "authority": [
+    "P5 PLAN1716–1737",
+    "readme-answers204 U3=YES",
+    "P5 H3 original tool.sock LIVEbook path1795–1808"
+  ],
+  "exact_current_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "positive_source_refs": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\tests\\hardening\\h3\\test_write_paths.py",
+      "sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57",
+      "first_line": 1062,
+      "last_line": 1072,
+      "text": "def test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client(\n    monkeypatch: pytest.MonkeyPatch,\n) -> None:\n    \"\"\"The ordinary LIVE entry path with a MANUAL intent: IntentIntake (the intake HO9-01 names\n    for tool.sock), then ExecEngine.submit, then BinanceTradeFace, then SignedVenueClient.\n\n    Not covered (open H3 item): an IntentOrigin.AI LIVE entry, the origin tool.sock feeds, is NOT\n    driven: it needs a registered brain authority (authority_ref, authority_kind and\n    authority_scope registered with the guard, and a decision_id), fixtures this composition\n    lacks; after intake its egress path is the same face and keyless client as this MANUAL entry.\n    tool.sock itself (E18) is not built.\"\"\""
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader_domain\\brain_wire.py",
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "first_line": 304,
+      "last_line": 320,
+      "text": "class LinkVerb(StrEnum):\n    \"\"\"Every verb of the link (brain plan section 5.3). Nothing else crosses ``brain.sock``.\"\"\"\n\n    HELLO = \"hello\"\n    CALL_RESULT = \"call.result\"\n    SIGNIN_EVENT = \"signin.event\"\n    STATUS_REPORT = \"status.report\"\n    INSTALL_EVENT = \"install.event\"\n    CALL_REQUEST = \"call.request\"\n    CALL_CANCEL = \"call.cancel\"\n    SIGNIN_START = \"signin.start\"\n    SIGNIN_CODE = \"signin.code\"\n    SIGNIN_CANCEL = \"signin.cancel\"\n    SIGNOUT = \"signout\"\n    ACCOUNT_CHECK = \"account.check\"\n    PROBE_CANARY = \"probe.canary\"\n    CALL_INVOKE = \"call.invoke.v1\""
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\brain_cycle.py",
+      "sha256": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382",
+      "first_line": 1,
+      "last_line": 6,
+      "text": "\"\"\"B8 privileged composition: actual persisted packs, owned exchange clock and settings.\n\nSI6 charter/context assembly is not implemented here. Its missing production\npreparer stays None and the actual engine records a capability refusal; no call\nor authority is synthesized by the composition.\n\"\"\""
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\src\\trader\\sys\\service\\server.py",
+      "sha256": "f50194f237cfd348a53f202ef786707b9041def2642abc506fef4acf98c5b30a",
+      "first_line": 923,
+      "last_line": 943,
+      "text": "    Reuses L8 bind/stale-check/close/unlink and its existing0660 socket mode.\n    Narrower ROOT decision: parent0710 and native brainrun group; no world\n    fallback. Production factory separately verifies actual CoreUID/membership.\n    B1 limits each frame before read; the inherited reader watermark is not a\n    frame-size maximum (readexactly supports bodies beyond its watermark).\n    \"\"\"\n\n    class InstallationOwner(Protocol):\n        @property\n        def runtime(self) -> BrainRuntime: ...\n\n        async def before_attach(self, hello: bw.RunnerHello) -> None: ...\n\n    def __init__(self, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:\n        if (\n            type(runtime) is not BrainRuntime\n            or not path.is_absolute()\n            or path.name != \"brain.sock\"\n            or type(socket_gid) is not int\n            or socket_gid < 0\n        ):"
+    }
+  ],
+  "brain_link_verbs": [
+    "hello",
+    "call.result",
+    "signin.event",
+    "status.report",
+    "install.event",
+    "call.request",
+    "call.cancel",
+    "signin.start",
+    "signin.code",
+    "signin.cancel",
+    "signout",
+    "account.check",
+    "probe.canary",
+    "call.invoke.v1"
+  ],
+  "limits": [
+    "No approved replacement/removal decision found in actual readme-answers/precedence or task context. Do not silently equate brain.sock with intent.submit.",
+    "No new tests, runtime, native, provider call or source edits were performed."
+  ],
+  "queried_expected_paths": [
+    "src/trader_domain/tool_wire.py",
+    "src/trader/sys/service/tool_sock.py",
+    "src/trader/sys/service/tool_server.py",
+    "tests/unit/service/test_tool_sock.py"
+  ],
+  "git_listed_matches": [],
+  "source_search_observation": "rg tool.sock/tool_wire/ToolServer across tracked src+tests finds no production implementation: one config comment and H3 documentation; actual current Brain LinkVerb has no intent.submit."
+}

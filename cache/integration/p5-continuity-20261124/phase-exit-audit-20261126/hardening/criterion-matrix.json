@@ -1,0 +1,2521 @@
+{
+  "context_source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "rows": [
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "20-concurrent",
+      "authority": "PLAN1775",
+      "contract": "Twenty identical intents in flight: one exposure and one POST.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_concurrency.py::test_twenty_identical_intents_in_flight_together_give_one_post",
+          "line": 100,
+          "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "20-interleaved-restarts",
+      "authority": "PLAN1775",
+      "contract": "Twenty identical intents across interleaved restarts: one POST.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_concurrency.py::test_twenty_identical_intents_across_interleaved_restarts_give_one_post",
+          "line": 155,
+          "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "crash-fault-query-lag",
+      "authority": "PLAN1776",
+      "contract": "Five crash points x twenty actual response faults x four QUERY_LAG values; two restart boot labels.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_crash_matrix.py::test_every_crash_point_with_every_fault_and_query_lag_posts_at_most_once",
+          "line": 249,
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "parameters": [
+            "pytest.mark.parametrize('fault', sorted(FAULTS))",
+            "pytest.mark.parametrize('point', list(CrashPoint), ids=[item.value for item in CrashPoint])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h1/test_crash_matrix.py::test_every_crash_point_fires_in_its_matrix_row",
+          "line": 264,
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "parameters": [
+            "pytest.mark.parametrize('point', list(CrashPoint), ids=[item.value for item in CrashPoint])"
+          ]
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "800 internal schedule rows; some fault/point combinations cannot reach the hook, explicitly tested separately. Detailed parameters preserved in test-inventory and schedule matrix.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "second-core-flock",
+      "authority": "PLAN1777",
+      "contract": "Second core refused by actual Writer instance flock.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_instances.py::test_a_second_core_instance_is_refused_by_the_flock",
+          "line": 95,
+          "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "emergency-core-race",
+      "authority": "PLAN1778",
+      "contract": "Emergency races core and another emergency without duplicate exposure.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_instances.py::test_emergency_mode_racing_core_never_runs_beside_it",
+          "line": 221,
+          "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_instances.py::test_two_emergency_stops_of_one_run_racing_send_one_close",
+          "line": 258,
+          "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "lost-commit-N13",
+      "authority": "PLAN1779",
+      "contract": "Lost FULL commit plus deterministic client-ID recomputation must retain durable dispatch permission through N13.",
+      "status": "PROOF_UNRESOLVED_PRODUCTION_COMPOSITION",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_crash_matrix.py::test_a_lost_commit_recomputes_the_same_client_id_and_never_executes_twice",
+          "line": 323,
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_recon.py::test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile",
+          "line": 749,
+          "sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+          "line": 1013,
+          "sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434",
+          "parameters": [
+            "pytest.mark.parametrize('purpose', [DispatchPurpose.EXCESS_CLOSE, DispatchPurpose.EMERGENCY])"
+          ]
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "H1 component explicitly accepts two POSTs with one cid (LOST_COMMIT_POSTS_TODAY=2 at96–98), one executed exposure; this is not alone evidence of a current production defect. Recon N13 contracts have independent unit controls.",
+      "next_existing_evidence_action": "Locate existing actual durable-permission/N13 integrated caller evidence and matching receipt; never infer absence from class-name search, never change the expectation to certify one POST."
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "TWAP-crash-and-failover",
+      "authority": "PLAN1780",
+      "contract": "Six-slice TWAP crash schedule and stored-slice failover cannot resend/reslice.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_crash_matrix.py::test_a_twap_crash_after_every_slice_never_resends_or_reslices",
+          "line": 376,
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "parameters": [
+            "pytest.mark.parametrize('at', range(1, TWAP_SLICES + 1))"
+          ]
+        },
+        {
+          "node": "tests/hardening/h1/test_crash_matrix.py::test_the_live_twap_engine_never_dispatches_a_stored_slice_key_twice",
+          "line": 464,
+          "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "manual-AI-same-symbol",
+      "authority": "PLAN1781",
+      "contract": "Manual and AI intents racing in both directions produce one order.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_concurrency.py::test_a_manual_and_an_ai_intent_racing_on_one_symbol_give_one_order",
+          "line": 212,
+          "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+          "parameters": [
+            "pytest.mark.parametrize('winner', [IntentOrigin.MANUAL, IntentOrigin.AI], ids=['manual', 'ai'])"
+          ]
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "PAPER-fault-rate",
+      "authority": "PLAN1782",
+      "contract": "Real PaperVenue/repository: scripted two-in-three fault incidence exceeds 10x configured fault_rate; resubmit twice and restart replay preserve first durable outcome.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_paper.py::test_paper_faults_at_ten_times_the_rate_never_execute_a_dispatch_twice",
+          "line": 110,
+          "sha256": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Scripted fault source deliberately controls wire outcomes. Rate-driven HashFaultSource has separate tests/unit/paper/test_wire.py coverage; no claim that this script is its random chooser.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "gate-write-spare",
+      "authority": "PLAN2296",
+      "contract": "GateWrite spare single-use under twenty racing callers.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_spare_connection_is_handed_to_one_write_only",
+          "line": 297,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_write_connection_carries_one_request_only",
+          "line": 327,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m07_a_new_connection_carrying_a_stored_key",
+          "line": 166,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m13_a_spare_handed_out_twice",
+          "line": 247,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m14_a_write_connection_carrying_two_requests",
+          "line": 264,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "gate-write-refused-resent",
+      "authority": "PLAN2296",
+      "contract": "Refused envelope has no write row; genuine retry/resend once.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_refused_frame_is_never_handed_again_under_its_key",
+          "line": 157,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [GateAnswerKind.REFUSED, GateAnswerKind.NOT_READY])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_not_ready_refusal_writes_no_row_and_its_resend_leaves_once",
+          "line": 192,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_instances.py::test_a_second_core_instance_is_refused_by_the_flock",
+          "line": 95,
+          "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "gate-write-GUARD-RATE-race",
+      "authority": "PLAN2296",
+      "contract": "GUARD.RATE retry racing original maintains own request and shared order capacity.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_guard_rate_answer_of_a_racing_retry_never_settles_the_original",
+          "line": 152,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_gate_path.py::test_a_guard_rate_refusal_writes_no_row_and_its_retry_leaves_once",
+          "line": 212,
+          "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h1_pass",
+      "criterion": "defect-fixes-and-8-new",
+      "authority": "PLAN1783",
+      "contract": "Sixteen distinct real-fault H1 mutations exceed required eight; gate H1 fixed regressions plus thirteen actual RUN mutations retain atomic-use/rate defects.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m01_submit_without_its_duplicate_check",
+          "line": 92,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m02_submit_without_its_instrument_lock",
+          "line": 100,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m03_dispatch_ignoring_a_lost_claim",
+          "line": 112,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row",
+          "line": 126,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m05_ai_intent_passing_a_manual_symbol",
+          "line": 139,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m06_client_id_not_recomputed_deterministically",
+          "line": 150,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m07_a_new_connection_carrying_a_stored_key",
+          "line": 166,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m08_a_sent_row_treated_as_never_sent",
+          "line": 177,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m09_a_gate_answer_of_another_request_taken_as_its_own",
+          "line": 193,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m10_a_shared_writer_lock",
+          "line": 208,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m11_emergency_mode_beside_core",
+          "line": 221,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m12_a_begun_emergency_step_sent_again",
+          "line": 235,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m13_a_spare_handed_out_twice",
+          "line": 247,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m14_a_write_connection_carrying_two_requests",
+          "line": 264,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m15_dispatch_slice_without_its_duplicate_check",
+          "line": 271,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h1/test_mutations.py::test_m16_paper_without_its_durable_dispatch_identity",
+          "line": 279,
+          "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "H1-M01..16 are financial/concurrency/external-response fault mutations, not cancelled own-DATA counterfeit subjects. Gate OS process/socket containment is cross-owned H3 evidence, not invented here.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "actual-child-200",
+      "authority": "PLAN1786",
+      "contract": "200 actual pidfd SIGKILL/restart cycles, same FULL db inode and parent venue/log, all history immutable; CREATED only NOT_SENT, SENT remains SENT/UNKNOWN, no duplicate POST, repeated resume idempotent.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_real_child_kill_loop.py::test_two_hundred_actual_child_sigkills_preserve_parent_wire_truth",
+          "line": 13,
+          "sha256": "97904b64e7d5e9bb7fe94237f8cebf306338ae755101a1659a2699492e39b11a",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-UTF8-H2-0CCD92-A"
+      ],
+      "scope_limit": "Original SIMULATION execution scope, real child processes and FULL journal; no claim of native financial/OS safe-box/physical power-loss qualification. No invented per-cycle reservation release or zero settlement.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "power-cut-minute-clock-jump",
+      "authority": "PLAN1787",
+      "contract": "RecoverySequence S0..S11 after minute-scale clock change: clock gate before I/O; protect/reconcile before readiness.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_power_cut.py::test_a_power_cut_with_a_stop_hit_and_a_stream_gap_recovers_from_rest_after_k1",
+          "line": 124,
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Power-cut model and simulated boot chronology, not an actual hardware power interruption.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "lying-flush-sentinel",
+      "authority": "PLAN1788",
+      "contract": "Last committed dispatch forgotten on the local journal side: actual Recon reports durability violation, holds startup and preserves live stop; honest control quiet.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_lying_flush.py::test_a_lying_flush_of_the_last_dispatch_row_trips_the_durability_sentinel",
+          "line": 112,
+          "sha256": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_lying_flush.py::test_the_honest_flush_control_boots_clean",
+          "line": 116,
+          "sha256": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Intentional lying-flush model at local-state source, not a destructive real SQLite-row deletion requirement.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "stream-gap-during-outage",
+      "authority": "PLAN1789",
+      "contract": "Recovery after stop hit during outage and stream epoch change.",
+      "status": "COMPONENT_GREEN_PRODUCER_PROOF_UNRESOLVED",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_power_cut.py::test_a_power_cut_with_a_stop_hit_and_a_stream_gap_recovers_from_rest_after_k1",
+          "line": 124,
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Existing case models the gap with stream epoch movement; does not alone establish actual event-buffer loss/replay consumer.",
+      "next_existing_evidence_action": "Locate existing stream pipeline/default startup callback and its retained actual receipt; do not turn missing class literal into a new feature."
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "418-at-boot-and-recovery",
+      "authority": "PLAN1789",
+      "contract": "418 at boot produces no I/O/readiness; 418 after protection holds every read and keeps book unrestored.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_power_cut.py::test_a_418_at_boot_sends_nothing_and_the_start_is_never_running",
+          "line": 154,
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_power_cut.py::test_a_418_after_protection_holds_every_read_and_keeps_the_book_unrestored",
+          "line": 199,
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "emergency-core-db",
+      "authority": "PLAN1790",
+      "contract": "Emergency with absent/garbage/header-garbage/empty/full SQLite and hot journal/WAL; no mutation of core file identity/bytes.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_emergency_store.py::test_close_all_runs_with_core_db_absent_corrupt_or_full",
+          "line": 155,
+          "sha256": "ddebb10fdb95e7ea6f26b32f6558e29abed038590b4288b2942827fcce68003e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "EmergencyJournal-torn-tail",
+      "authority": "PLAN1791",
+      "contract": "Every interior tail byte safe, physical journal refuses append after torn tail; end-of-row missing newline defect has genuine regression.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_ejournal_tail.py::test_a_torn_tail_at_every_byte_keeps_every_complete_row_and_never_counts_a_torn_send",
+          "line": 139,
+          "sha256": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_ejournal_tail.py::test_the_physical_journal_never_appends_after_a_torn_tail_and_keeps_its_bytes",
+          "line": 148,
+          "sha256": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_ejournal_tail.py::test_nonzero_bytes_after_the_zeros_are_a_broken_source_not_a_torn_tail",
+          "line": 157,
+          "sha256": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/execution/test_ejournal_unterminated_tail.py::test_final_row_without_its_newline_is_a_torn_tail_and_the_reopen_refuses",
+          "line": 61,
+          "sha256": "a8fc7edf9bd02e5406077b179d7b8f8faa93150a987f1e3ec6158651cc2714eb",
+          "parameters": [
+            "pytest.mark.parametrize('last_row', ['dispatch', 'intent'])"
+          ]
+        },
+        {
+          "node": "tests/unit/execution/test_ejournal_unterminated_tail.py::test_a_dispatch_write_one_byte_short_then_failing_refuses_the_same_boot_reopen",
+          "line": 81,
+          "sha256": "a8fc7edf9bd02e5406077b179d7b8f8faa93150a987f1e3ec6158651cc2714eb",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/execution/test_ejournal_unterminated_tail.py::test_a_missing_newline_on_a_non_final_row_is_still_an_invalid_journal",
+          "line": 119,
+          "sha256": "a8fc7edf9bd02e5406077b179d7b8f8faa93150a987f1e3ec6158651cc2714eb",
+          "parameters": [
+            "pytest.mark.parametrize('form', ['joined', 'zeroed'])"
+          ]
+        },
+        {
+          "node": "tests/unit/execution/test_ejournal_unterminated_tail.py::test_a_well_terminated_journal_reopens_unchanged_and_appends_on_a_new_line",
+          "line": 145,
+          "sha256": "a8fc7edf9bd02e5406077b179d7b8f8faa93150a987f1e3ec6158651cc2714eb",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/execution/test_ejournal_unterminated_tail.py::test_an_empty_preallocated_journal_still_reopens_and_appends",
+          "line": 175,
+          "sha256": "a8fc7edf9bd02e5406077b179d7b8f8faa93150a987f1e3ec6158651cc2714eb",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+        "PRE-pr124-9b40",
+        "pr124-9b40-arm"
+      ],
+      "scope_limit": "Old H2-D1 report is superseded by actual source and explicit GREEN9b40 receipts. Legacy archive locator is separate evidence uncertainty; state=null does not invalidate its GREEN result.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "midnight-outage",
+      "authority": "PLAN1791",
+      "contract": "Corrected clock controls day start, start balance1003 and loss46/1003; no host-wall date shortcut.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+          "line": 283,
+          "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "recorded-PAPER-gap-functional",
+      "authority": "PLAN1792",
+      "contract": "Actual PaperGapHistoryLoader/GapReplayCore on recorded public klines: funding-before-stop, adverse bar, atomic detached candidate, repeat publication idempotent, duplicate funding/missing bar refused.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_paper_catch_up_from_recorded_klines_across_midnight",
+          "line": 162,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_a_published_catch_up_never_replays_its_minutes_twice",
+          "line": 166,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_the_midnight_funding_print_supplied_twice_is_refused_and_nothing_changes",
+          "line": 170,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_a_hole_in_the_recorded_klines_refuses_the_catch_up_without_inventing_a_bar",
+          "line": 185,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "recorded-PAPER-gap-startup-binding",
+      "authority": "PLAN1792+whole-phase-startup",
+      "contract": "Recorded-ohlc outage loader/replay must be distinguished from existing genuine stored financial-pair/startup recovery.",
+      "status": "PROOF_UNRESOLVED_EXISTING_CALLBACK_BINDING",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_paper_catch_up_from_recorded_klines_across_midnight",
+          "line": 162,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_a_published_catch_up_never_replays_its_minutes_twice",
+          "line": 166,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_the_midnight_funding_print_supplied_twice_is_refused_and_nothing_changes",
+          "line": 170,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_paper_gap.py::test_a_hole_in_the_recorded_klines_refuses_the_catch_up_without_inventing_a_bar",
+          "line": 185,
+          "sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual ProductionExecutionBootstrap→ExecutionFactory callback→RuntimeInputs, and paper_service→restore_startup_risk→paper_recovery are present. Literal constructor searches cannot prove absence. Existing default E2E6ed remains accepted.",
+      "next_existing_evidence_action": "Locate exact retained recorded-OHLC producer binding/consumer receipt; this audit does not request new implementation or reopen default E2E."
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "CP-SBX-UNKNOWN-boot",
+      "authority": "PLAN2297",
+      "contract": "Actual SafeBoxJournal persisted SENT/INTENT across reopen/new boot; UNKNOWN stays under D14. Core CP-SBX write-unknown no resend across boot.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_safebox_boot.py::test_write_status_unknown_across_a_boot_change_keeps_the_guard_order_under_d14",
+          "line": 213,
+          "sha256": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_safebox_boot.py::test_recon_binds_a_guard_order_only_on_a_sent_answer",
+          "line": 230,
+          "sha256": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_safebox_boot.py::test_cp_sbx_on_the_core_path_is_unknown_and_never_resent_over_a_reboot",
+          "line": 270,
+          "sha256": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Sbox SentStatus adapter in this component is a test bridge. Concrete default producer alias/callback qualification remains a source/evidence trace question, not demonstrated missing production code.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "CP-PWR-no-resend",
+      "authority": "PLAN2292+2297",
+      "contract": "Actual child killed within post-send boundary, one real venue POST/fill, same journal, simulated new-boot minute jump; no second attempt and no NOT_SENT.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_kill_loop.py::test_cp_pwr_core_sigkilled_after_the_send_restarts_on_a_new_boot_unknown_never_resent",
+          "line": 253,
+          "sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Positive existing no-resend/UNKNOWN proof. Actual hardware host reboot was never required by the explicitly modelled power-cut subject.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "CP-PWR-query-FILLED",
+      "authority": "PLAN2292",
+      "contract": "Original amendment explicitly requires venue QUERY to finish FILLED.",
+      "status": "PROOF_UNRESOLVED_EXACT_INTEGRATED_RECEIPT",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_kill_loop.py::test_cp_pwr_core_sigkilled_after_the_send_restarts_on_a_new_boot_unknown_never_resent",
+          "line": 253,
+          "sha256": "912185baef681e69cf177ada6eb30483bb5807e64589eb545ace118b7fbe9467",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Current CP-PWR case ends UNKNOWN/DUPLICATE, not query-FILLED. Other native filled-recovery tests may provide it but must match this real boundary/boot contract before credit.",
+      "next_existing_evidence_action": "Reconcile existing actual child/native query/fill evidence with E19 owner, no new run or source task inferred from this matrix alone."
+    },
+    {
+      "formal_exit": "hardening_h2_pass",
+      "criterion": "8-new-mutants",
+      "authority": "PLAN1793",
+      "contract": "Twelve real recovery/durability/clock/permission mutations exceed required eight.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_a_missing_anchor_never_passes_for_a_bite",
+          "line": 67,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m01_resume_settling_a_sent_row_never_sent_is_caught",
+          "line": 74,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m02_a_boot_clock_gate_without_the_wall_mark_is_caught",
+          "line": 82,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m03_reading_during_a_418_ban_is_caught",
+          "line": 95,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m04_the_day_from_the_host_clock_is_caught",
+          "line": 109,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m05_a_loss_at_exactly_midnight_dropped_from_today_is_caught",
+          "line": 120,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m06_a_silenced_durability_sentinel_is_caught",
+          "line": 133,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m07_a_guard_order_bound_on_an_unknown_write_status_is_caught",
+          "line": 146,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m08_never_sent_across_a_boot_change_is_caught",
+          "line": 163,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught",
+          "line": 196,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m10_a_torn_tail_read_as_a_chain_break_is_caught",
+          "line": 209,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m11_emergency_mode_creating_core_db_is_caught",
+          "line": 223,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h2/test_mutations.py::test_h2_m12_a_paper_catch_up_dropping_the_midnight_funding_is_caught",
+          "line": 238,
+          "sha256": "f780aeb171a55ccb122271a600df34493c5f5c7b11eac705fccb311331fde20b",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "No quotas filled with cancelled own DATA/provenance tests.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "generated-original-divergences",
+      "authority": "PLAN1811",
+      "contract": "All23 original divergence kinds plus14 seeded pairs and6 triples; exact named cases in h4-divergence-matrix.json.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "within-3",
+      "authority": "PLAN1812",
+      "contract": "Third pass fixed point, fourth same; explained converges, unexplained remains gated.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+          "line": 81,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual helper tests/hardening/h4/catalogue.py::check_convergence; scope simulation real Recon/RepairExecutor/ExecEngine, not a new native whole-phase acceptance claim.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "never-flatten",
+      "authority": "PLAN1812",
+      "contract": "No reducing writes, settings mutation, flatten proposals or unexpected position movement.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+          "line": 81,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual helper tests/hardening/h4/catalogue.py::check_never_flatten; scope simulation real Recon/RepairExecutor/ExecEngine, not a new native whole-phase acceptance claim.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "never-touch-foreign",
+      "authority": "PLAN1812",
+      "contract": "No read/write/adopt/close/reduce/cancel reaches a foreign ID/instrument.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+          "line": 81,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual helper tests/hardening/h4/catalogue.py::check_never_touch_foreign; scope simulation real Recon/RepairExecutor/ExecEngine, not a new native whole-phase acceptance claim.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "idempotent",
+      "authority": "PLAN1812",
+      "contract": "Replay pass proposals has no new write, stable reason and at most one N13 sweep.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+          "line": 81,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual helper tests/hardening/h4/catalogue.py::check_idempotent; scope simulation real Recon/RepairExecutor/ExecEngine, not a new native whole-phase acceptance claim.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "fail-closed",
+      "authority": "PLAN1812",
+      "contract": "Failed reads UNKNOWN, never missing/flat; heal only after genuine agreeing reads; cursors retained.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+          "line": 61,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+          "line": 66,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": [
+            "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+          "line": 70,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+          "line": 81,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_held_segment_fails_closed",
+          "line": 121,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('failure', sorted(FAILURES))",
+            "pytest.mark.parametrize('read', FAIL_CLOSED_READS)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_other_segment_fails_closed",
+          "line": 126,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('read', COIN_READS)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_unreadable_key_permissions_fail_closed",
+          "line": 130,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_in_a_quick_is_unknown_never_flat",
+          "line": 159,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_an_own_order_missing_from_the_stores_with_a_failed_lookup_stays_unknown",
+          "line": 188,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('failure', sorted(FAILURES))"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_not_found_lookup_alone_is_evidence_never_a_resend",
+          "line": 217,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_every_read_failing_is_an_outage_never_a_flat_account",
+          "line": 234,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_fill_inside_a_long_failed_window_is_still_found_after_it",
+          "line": 299,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Actual helper tests/hardening/h4/catalogue.py::check_fail_closed; scope simulation real Recon/RepairExecutor/ExecEngine, not a new native whole-phase acceptance claim.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "failed-read-complete-grid",
+      "authority": "PLAN1812",
+      "contract": "Nine held reads x five outcome classes; seven other-segment reads, permission/QUICK/failed lookup/not-found/outage/long failed history window controls.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_held_segment_fails_closed",
+          "line": 121,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('failure', sorted(FAILURES))",
+            "pytest.mark.parametrize('read', FAIL_CLOSED_READS)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_other_segment_fails_closed",
+          "line": 126,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('read', COIN_READS)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_unreadable_key_permissions_fail_closed",
+          "line": 130,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_in_a_quick_is_unknown_never_flat",
+          "line": 159,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_an_own_order_missing_from_the_stores_with_a_failed_lookup_stays_unknown",
+          "line": 188,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": [
+            "pytest.mark.parametrize('failure', sorted(FAILURES))"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_not_found_lookup_alone_is_evidence_never_a_resend",
+          "line": 217,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_every_read_failing_is_an_outage_never_a_flat_account",
+          "line": 234,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_failed_reads.py::test_a_fill_inside_a_long_failed_window_is_still_found_after_it",
+          "line": 299,
+          "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "late-ABSENT",
+      "authority": "PLAN1811",
+      "contract": "Late order during quarantine and after release adopted/protected within3passes.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+          "line": 171,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+          "line": 195,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "TradFi-silence",
+      "authority": "PLAN1811",
+      "contract": "Closed-session silence remains gap (including connected hour), never an exchange fault.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+          "line": 202,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+          "line": 234,
+          "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "gps-GUARD-BACKSTOP",
+      "authority": "PLAN2299",
+      "contract": "Sbox SENT gps adopted; NEVER_SENT/UNKNOWN/foreign binding fail closed; own journal avoids query; missing stop facts held; tighter guard stop never cancelled.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_sent_is_adopted_as_the_guard_backstop_with_no_trip",
+          "line": 128,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14",
+          "line": 158,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [False, None])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_sent_answer_for_another_binding_never_adopts",
+          "line": 164,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_journaled_orders_are_never_asked_of_sbox",
+          "line": 176,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_journaled_guard_role_id_is_never_asked_of_sbox",
+          "line": 185,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": [
+            "pytest.mark.parametrize('journaled', [False, True])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_without_the_pinned_facts_is_unknown_never_replaced_or_cancelled",
+          "line": 201,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_rc_p07_keeps_the_tightest_stop_and_never_cancels_a_guard_stop",
+          "line": 220,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": [
+            "pytest.mark.parametrize(('trigger', 'kept_own'), [(D('80000.00'), True), (D('82000.00'), False)])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_guard_close_sbox_never_sent_never_explains_the_position",
+          "line": 260,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [False, None])",
+            "pytest.mark.parametrize(('shown', 'quantity'), [(gfl_id(), '0.030'), (gfd_id(), '0.010')])"
+          ]
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "gfl-gfd-positive-negative",
+      "authority": "PLAN2299",
+      "contract": "Real Recon scans fills as well as order/algo stores and binds gfl/gfd only on exact SENT; False/None do not explain position.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_guard_backstop.py::test_a_guard_close_sbox_never_sent_never_explains_the_position",
+          "line": 260,
+          "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [False, None])",
+            "pytest.mark.parametrize(('shown', 'quantity'), [(gfl_id(), '0.030'), (gfd_id(), '0.010')])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d3_a_guard_close_sbox_sent_is_adopted_and_explains_the_position",
+          "line": 328,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('guard', [gfl_id(), gfd_id()])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d3_a_guard_close_sbox_did_not_send_never_explains_the_position",
+          "line": 352,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [False, None])"
+          ]
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+        "SHARD3-ef714de8-A-s0-test",
+        "SHARD3R-ef714de8-B-s0-test2"
+      ],
+      "scope_limit": "Old H4 report falsely says these positive controls absent; actual unit regressions328+ exist and prior21215PASS scopes include them. Native target reuse is historical, not a request to borrow P6/P7 targets now.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "D1-D7-fixed",
+      "authority": "PLAN1813+defect repair",
+      "contract": "All seven old H4 defects have real source repairs/regressions; no copy of stale REPORT backlog.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d1_a_failed_history_read_is_unknown_and_refuses_entries",
+          "line": 207,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('read_name', ['orders_since', 'algos_since', 'liquidations_since', 'income_window'])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d2a_no_instrument_cursor_moves_past_a_failed_window_read",
+          "line": 226,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('read_name', ['algos_since', 'liquidations_since'])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d2b_a_failed_income_read_keeps_its_segment_window_and_the_fee_explains",
+          "line": 242,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d2b_a_failed_income_read_alone_leaves_the_fee_unknown_never_inconsistent",
+          "line": 278,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d3_a_guard_close_sbox_sent_is_adopted_and_explains_the_position",
+          "line": 328,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('guard', [gfl_id(), gfd_id()])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d3_a_guard_close_sbox_did_not_send_never_explains_the_position",
+          "line": 352,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('answer', [False, None])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d4_a_delivery_settlement_fill_explains_the_close_with_no_alarm",
+          "line": 372,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d5_a_foreign_position_elsewhere_is_recorded_only",
+          "line": 396,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d5_a_foreign_position_with_its_own_resting_order_elsewhere_is_recorded_only",
+          "line": 429,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d6_a_raising_read_refuses_entries_until_two_agreeing_reads",
+          "line": 481,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": [
+            "pytest.mark.parametrize('port', ['positions', 'sbox'])"
+          ]
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d6_a_raising_quick_owes_a_full_run_on_the_next_tick",
+          "line": 514,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        },
+        {
+          "node": "tests/unit/recon/test_h4_defects.py::test_h4_d7_a_failed_user_trades_read_is_unknown_never_an_exchange_fault",
+          "line": 540,
+          "sha256": "1ee6d7e528fda8e390389fba1f72a98f2ee861a2437926a1e56b54be927e3d4b",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "SHARD3-ef714de8-A-s0-test",
+        "SHARD3R-ef714de8-B-s0-test2"
+      ],
+      "scope_limit": "Legacy source delta is explicit in input-delta-proof; current source clause persistence/receipt reconciliation, not head mismatch alone, determines final selector. No claim that B26 selected unit/recon when it did not.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h4_pass",
+      "criterion": "6-new-mutants",
+      "authority": "PLAN1813",
+      "contract": "Twelve actual failed-read/guard/cursor/no-flatten/idempotency mutation kills exceed required six.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m01_a_failed_read_captured_as_flat_is_caught",
+          "line": 129,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m02_a_skipped_per_instrument_failure_is_caught",
+          "line": 140,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught",
+          "line": 150,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught",
+          "line": 159,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m05_gps_treated_as_d14_is_caught",
+          "line": 164,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m06_a_stable_count_kept_across_a_failed_read_is_caught",
+          "line": 173,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught",
+          "line": 186,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m08_a_stop_never_resolved_by_id_is_caught",
+          "line": 191,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m09_a_cursor_moved_past_a_failed_read_is_caught",
+          "line": 200,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m10_a_void_handed_on_every_read_is_caught",
+          "line": 212,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught",
+          "line": 223,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught",
+          "line": 232,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h4/test_drift_mutations.py::test_a_missing_anchor_is_never_a_kill",
+          "line": 244,
+          "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "all-M5-01-through-94",
+      "authority": "PLAN1816",
+      "contract": "Every original slot retained, including explicit UNKNOWN definitions and separate NEW current-contract replacements.",
+      "status": "TRACEABILITY_PRESENT_ORIGINAL_DEFINITIONS_PARTLY_UNKNOWN",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "m5-slot-matrix.json contains94slots:50 UNKNOWN M5 rows,46 slots wholly UNKNOWN and4 with distinct RUN+UNKNOWN role rows. UNKNOWN is neither a survivor kill nor automatically a new missing test; Root method adoption preserves definitions without invented aliases.",
+      "next_existing_evidence_action": "Resolve catalogue/acceptance disposition from retained ROOT_METHOD_ADOPTION_20261106.json and authority notes, without generating quota fillers or silently deleting obligations."
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "F-01-through-07",
+      "authority": "PLAN1816",
+      "contract": "All seven FakeBinance contract mutants actually KILLED in B26: duplicatecid, reduceOnly, query lag, unavailable503, cumulative fill, conditional type, shared rate pool.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Exact seven source/anchor/killing rows are in h5-row-dispositions.json (group F).",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "all-H1-H4-mutants",
+      "authority": "PLAN1816",
+      "contract": "All78 IN_SUITE rows live under selected tests/hardening and actual B26 passed their bodies; 40 are H1/H2/H4 alone.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "No claim that collection-only H5 catalogue self-check kills them; the enclosing full hardening runtime executes actual bodies.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "25-new-real-mutants",
+      "authority": "PLAN1816",
+      "contract": "H1=16,H2=12,H4=12 =>40 genuine new financial/recovery/concurrency mutations, exceeding25 without donor or own-DATA subjects.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "actual-RUN-221",
+      "authority": "PLAN1816-1817",
+      "contract": "217 actual RUN kills in B26; four real E14 RUN kills in current-source17PASS diagnostic after approved fixture/cap-oracle repair.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row",
+          "line": 89,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r01_a_reduce_only_primary_entry_is_never_capped",
+          "line": 116,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r02_an_order_of_another_purpose_is_never_capped",
+          "line": 126,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+          "line": 138,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+          "line": 152,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r06_a_buy_entry_above_the_price_band_is_refused",
+          "line": 169,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r07_a_rejected_entry_with_a_fill_is_unresolved",
+          "line": 181,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r08_only_a_resting_gtx_carries_the_ttl_cancel",
+          "line": 196,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r10_an_approval_equal_to_the_trigger_share_is_sent_whole",
+          "line": 211,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r15_restore_twap_counts_only_this_intents_primary_rows",
+          "line": 225,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+          "line": 264,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+        "DIAG-P5-B26-E14-E99601-X86-20261126"
+      ],
+      "scope_limit": "The17PASS diagnostic is not the final whole qualifying gate. Exact4IDs/anchors/killers retained; no count reduction or fake price-limit weakening.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "survivors-and-E14",
+      "authority": "PLAN1817+PRICE-MOVES-LIMIT-ORDERS-20261119",
+      "contract": "Measured B26 failures repaired in tests/catalogue only: limit price/bands still reject bad request; moving best quote alone allowed by existing policy; correct R04/R06 anchors.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row",
+          "line": 89,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r01_a_reduce_only_primary_entry_is_never_capped",
+          "line": 116,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r02_an_order_of_another_purpose_is_never_capped",
+          "line": 126,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+          "line": 138,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+          "line": 152,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r06_a_buy_entry_above_the_price_band_is_refused",
+          "line": 169,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r07_a_rejected_entry_with_a_fill_is_unresolved",
+          "line": 181,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r08_only_a_resting_gtx_carries_the_ttl_cancel",
+          "line": 196,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r10_an_approval_equal_to_the_trigger_share_is_sent_whole",
+          "line": 211,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r15_restore_twap_counts_only_this_intents_primary_rows",
+          "line": 225,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+          "line": 264,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "DIAG-P5-B26-E14-E99601-X86-20261126"
+      ],
+      "scope_limit": "All old source guards unchanged; E14 same IDs/RUN counts. Current E14 direct inputs byte-identical to qualified diagnostic source.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "gate-mutations",
+      "authority": "PLAN2300",
+      "contract": "Gate H1FIX13, SI5/SI5NEW54 and H3 actual mutants selected by B26; separate56 informative HSI7 rows require existing evidence/applicability reconciliation.",
+      "status": "ACTUAL_P5_KILLS_REUSE_INFORMATIVE_ROWS_UNRESOLVED",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": null,
+      "next_existing_evidence_action": "Use each retained note and Root native-H3 audit for SI6/7/8 exact producer/receipt, not blanket56TESTS_REQUIRED and not blanket56KILLED."
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "user-cancelled-subjects",
+      "authority": "readme-answers2153+shared simplification baseline",
+      "contract": "Own Code/DATA counterfeit/donor/defining-origin/census runtime fences and tests cancelled; preserve money/OS/actualconcurrency/externalinput guards.",
+      "status": "AUTHORITY_APPLIED_NO_NEW_MUTANTS",
+      "source_nodes": [],
+      "receipt_labels": [],
+      "scope_limit": "E16R-L3 bool-vs-None forged own DATA has no kill/credit; typed phrase mutation superseded. Actual mutation monkeypatch mechanism does not cancel a genuine financial or external-input subject.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "harness-validity",
+      "authority": "PLAN1816-1817",
+      "contract": "One exact anchor/replacement/killer; original and restored baseline GREEN; wrong phase/import/setup/timeout/noop errors never count as kill; source/config held.",
+      "status": "COMPONENT_GREEN_REUSE",
+      "source_nodes": [
+        {
+          "node": "tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside",
+          "line": 27,
+          "sha256": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/fixtures/test_target.py::test_a_value_above_the_limit_is_outside",
+          "line": 31,
+          "sha256": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/fixtures/test_target.py::test_a_negative_value_is_refused",
+          "line": 35,
+          "sha256": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/fixtures/test_target.py::test_the_fixture_hands_out_the_limit",
+          "line": 40,
+          "sha256": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/fixtures/test_target.py::test_the_limit_holds_until_a_counted_run",
+          "line": 44,
+          "sha256": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_assembly_kills.py::test_the_volatile_sink_holds_safety_exits_only",
+          "line": 21,
+          "sha256": "6a6e495af3e5a54515f818e15e89860fbecd89eb40bb661a1ac790b30ad3d8e5",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06_a_later_slice_above_the_clock_cap_is_refused_and_never_stored",
+          "line": 111,
+          "sha256": "ce4864956c396a5523d21bc6a4ad401c13050a05f6e7a7a24a6db15defe2c0da",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06b_a_clock_cap_crossed_while_planning_is_refused_at_tx1",
+          "line": 141,
+          "sha256": "ce4864956c396a5523d21bc6a4ad401c13050a05f6e7a7a24a6db15defe2c0da",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row",
+          "line": 89,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r01_a_reduce_only_primary_entry_is_never_capped",
+          "line": 116,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r02_an_order_of_another_purpose_is_never_capped",
+          "line": 126,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+          "line": 138,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+          "line": 152,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r06_a_buy_entry_above_the_price_band_is_refused",
+          "line": 169,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r07_a_rejected_entry_with_a_fill_is_unresolved",
+          "line": 181,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r08_only_a_resting_gtx_carries_the_ttl_cancel",
+          "line": 196,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r10_an_approval_equal_to_the_trigger_share_is_sent_whole",
+          "line": 211,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r15_restore_twap_counts_only_this_intents_primary_rows",
+          "line": 225,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+          "line": 264,
+          "sha256": "58585f316cc0417491c3b12e29067fce5624749184d8d65a30d46cdd92d51bab",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher",
+          "line": 109,
+          "sha256": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_gate_kills.py::test_a_web_sock_peer_with_pid_0_is_refused_at_admission",
+          "line": 161,
+          "sha256": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+          "parameters": [
+            "linux_only"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_gate_kills.py::test_backstop_charges_draw_the_sbox_tier_and_leave_cores_share_whole",
+          "line": 175,
+          "sha256": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_gate_kills.py::test_cancel_unknown_is_keyed_by_venue_segment_symbol_and_client_id",
+          "line": 205,
+          "sha256": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+          "parameters": [
+            "linux_only"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_gate_kills.py::test_no_socket_is_bound_before_the_protect_phase",
+          "line": 226,
+          "sha256": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+          "parameters": [
+            "linux_only"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_an_anchor_absent_or_repeated_is_refused",
+          "line": 98,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": [
+            "pytest.mark.parametrize(('anchor', 'count'), [('return value * 3', 0), ('0..LIMIT', 2)])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_overlapping_occurrences_count_and_are_refused",
+          "line": 104,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_the_child_plugin_refuses_an_ambiguous_anchor",
+          "line": 113,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_well_formed_row_loads",
+          "line": 187,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_malformed_row_is_refused",
+          "line": 193,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": [
+            "pytest.mark.parametrize('label', sorted(MALFORMED))"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_duplicates_and_broken_fragments_are_refused",
+          "line": 210,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": [
+            "pytest.mark.parametrize(('label', 'fragments'), [('same-id', (json.dumps([GOOD]), json.dumps([{**GOOD, 'anchor': '0 <= value'}]))), ('same-payload', (json.dumps([GOOD]), json.dumps([{**GOOD, 'id': 'H5SELF-OK2'}]))), ('same-key', ('[{\"id\": \"H5SELF-A\", \"id\": \"H5SELF-B\"}]',)), ('empty-fragment', ('[]',)), ('not-json', ('[{',)), ('not-an-array', (json.dumps(GOOD),))])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_an_empty_directory_is_refused",
+          "line": 218,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_row_object_cannot_be_built_malformed",
+          "line": 223,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_only_an_assertion_or_failed_crash_line_qualifies",
+          "line": 248,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": [
+            "pytest.mark.parametrize(('message', 'qualifies'), [(\"assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE>\", True), ('AssertionError: Regex pattern did not match.', True), ('AssertionError', True), (\"Failed: DID NOT RAISE <class 'ValueError'>\", True), ('Failed: the guard let it through', True), (\"TypeError: '<=' not supported between instances of 'int' and 'NoneType'\", False), (\"AssertionError('x') [single exception in ExceptionGroup]\", False), ('[XPASS(strict)] expected to fail', False), (\"ModuleNotFoundError: No module named 'x'\", False), ('tests.support.MyAssertionError: x', False)])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_junit_addresses_follow_pytest",
+          "line": 252,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_an_assertion_in_the_call_phase_is_killed",
+          "line": 267,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_did_not_raise_in_the_call_phase_is_killed",
+          "line": 291,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_no_op_replacement_earns_zero_credit",
+          "line": 296,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_mutant_that_breaks_the_import_earns_zero_credit",
+          "line": 304,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_mutant_the_designated_test_does_not_notice_survives",
+          "line": 311,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_an_unexpected_exception_in_the_call_phase_earns_zero_credit",
+          "line": 318,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_failure_in_the_setup_phase_earns_zero_credit",
+          "line": 324,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_timeout_earns_zero_credit",
+          "line": 329,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_red_baseline_before_the_mutant_earns_nothing",
+          "line": 339,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_red_baseline_after_the_mutant_earns_nothing",
+          "line": 353,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_target_whose_bytes_changed_during_the_round_earns_nothing",
+          "line": 368,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_harness_self.py::test_a_safebox_node_alone_runs_under_the_project_configuration",
+          "line": 381,
+          "sha256": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_hsuites_kills.py::test_h3_m06_a_rogue_safe_box_allow_list_row_fails_the_venue_row_pin",
+          "line": 63,
+          "sha256": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+          "parameters": [
+            "pytest.mark.parametrize(('venue', 'template', 'row_id', 'method', 'path'), h3_tripwires.SAFE_BOX_ROGUE_ROWS, ids=[row[2] for row in h3_tripwires.SAFE_BOX_ROGUE_ROWS])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_hsuites_kills.py::test_h3_m20_the_deploy_golive_matrix_fails_the_si1_data_pin",
+          "line": 89,
+          "sha256": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_hsuites_kills.py::test_core_transport_settings_carry_and_accept_no_write_target",
+          "line": 130,
+          "sha256": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_the_table_holds_each_kind",
+          "line": 62,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target",
+          "line": 67,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": [
+            "pytest.mark.parametrize('row', CATALOGUE.of_kind(Kind.RUN), ids=_row_id)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase",
+          "line": 76,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": [
+            "pytest.mark.parametrize('row', CATALOGUE.of_kind(Kind.RUN), ids=_row_id)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test",
+          "line": 84,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": [
+            "pytest.mark.parametrize('row', CATALOGUE.of_kind(Kind.IN_SUITE), ids=_row_id)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_unknown_row_carries_its_reason_and_no_payload",
+          "line": 102,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": [
+            "pytest.mark.parametrize('row', CATALOGUE.of_kind(Kind.UNKNOWN), ids=_row_id)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_mutation_round.py::test_equivalent_row_keeps_an_exact_payload_and_names_no_killer",
+          "line": 111,
+          "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+          "parameters": [
+            "pytest.mark.parametrize('row', CATALOGUE.of_kind(Kind.EQUIVALENT), ids=_row_id)"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing",
+          "line": 62,
+          "sha256": "81aab79abcfa44baf1164568b4941ec9b5a9e79d915c8416fdbb6876442f355e",
+          "parameters": [
+            "pytest.mark.parametrize('fault', ['risk', 'untrusted_clock', 'uncertainty_cap'])"
+          ]
+        },
+        {
+          "node": "tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid",
+          "line": 67,
+          "sha256": "81aab79abcfa44baf1164568b4941ec9b5a9e79d915c8416fdbb6876442f355e",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_flat_cleanup_never_cancels_a_foreign_working_order",
+          "line": 97,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_a_4137_whole_position_refusal_is_followed_by_the_quantity_cover",
+          "line": 126,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_a_close_is_never_sent_against_a_position_of_the_other_side",
+          "line": 141,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_liq_reduce_floors_an_off_step_fraction_to_the_step",
+          "line": 158,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_a_reducing_fill_never_joins_the_entry_fills_of_a_replaced_stop",
+          "line": 170,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_kill_command_cancels_resting_entries_of_the_tripped_book_only",
+          "line": 214,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time",
+          "line": 233,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_a_working_own_algo_order_blocks_a_settings_write_on_a_flat_symbol",
+          "line": 253,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_the_bracket_cap_binds_when_it_is_the_lowest",
+          "line": 286,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_multi_assets_mode_refuses_the_entry_and_nothing_is_written",
+          "line": 295,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_importing_the_guard_loads_no_trader_risk_module",
+          "line": 322,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_an_unknown_withdrawal_permission_fails_the_live_gate",
+          "line": 342,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_emergency_mode_opens_no_database_while_it_runs",
+          "line": 387,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_protect_kills.py::test_positions_reads_alone_never_complete_a_restore_round",
+          "line": 407,
+          "sha256": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_m5_50_an_orphan_entry_of_ours_is_cancelled_by_its_own_id_never_the_foreign",
+          "line": 58,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input",
+          "line": 79,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one",
+          "line": 97,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_e9r_u10_a_held_buffer_overflow_is_a_gap_never_an_unbounded_hold",
+          "line": 134,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_e9r_s2_a_gap_of_another_venue_is_refused_by_the_per_venue_decoder",
+          "line": 174,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_e9r_r6_a_fill_join_beyond_its_lookup_bound_is_partial_and_sends_no_lookup",
+          "line": 206,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_mv17r_m20_okx_contracts_below_min_size_are_never_a_size",
+          "line": 221,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        },
+        {
+          "node": "tests/hardening/h5/test_recon_kills.py::test_mv17r_m23_a_two_sided_conditional_is_never_read_as_our_protective_stop",
+          "line": 229,
+          "sha256": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4",
+          "parameters": []
+        }
+      ],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+      ],
+      "scope_limit": "Harness input-integrity is verification machinery, not a new product own-code authorization fence.",
+      "next_existing_evidence_action": null
+    },
+    {
+      "formal_exit": "hardening_h5_pass",
+      "criterion": "formal-close-vs-component",
+      "authority": "AGENTS11+later-user-one-final-train",
+      "contract": "All four formal exits remain open until Root reconciles exact final integrated whole x86 and routerA/B with accepted component evidence.",
+      "status": "ROOT_FINAL_INTEGRATION_PENDING",
+      "source_nodes": [],
+      "receipt_labels": [
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+        "DIAG-P5-B26-E14-E99601-X86-20261126",
+        "QUAL-P5-UTF8-H2-0CCD92-A",
+        "PRE-P5-FINANCIAL-E139D7-B40"
+      ],
+      "scope_limit": "ONE serial x86 whole plus ONE routerA/B as later user instructions. No old PLAN twice, no duplicate near-whole focused leg, no component-pass=phase-close.",
+      "next_existing_evidence_action": null
+    }
+  ],
+  "count": 50,
+  "formal_exits": [
+    "hardening_h1_pass",
+    "hardening_h2_pass",
+    "hardening_h4_pass",
+    "hardening_h5_pass"
+  ],
+  "no_runtime_or_product_edits": true,
+  "statuses_are_scope_bounded": true
+}

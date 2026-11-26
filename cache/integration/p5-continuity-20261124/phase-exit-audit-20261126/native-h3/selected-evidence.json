@@ -1,0 +1,4563 @@
+{
+  "source_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "records": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-H3-CURRENT-5cec6b-A.json",
+      "sha256": "8bb231cb935033b1926da4d187c82072210e2e236126e6d6351149b1e7f7a6ee",
+      "bytes": 1543,
+      "id": "P5-H3-CURRENT-5cec6b-A",
+      "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN P5-H3-CURRENT-5cec6b-A: pytest-A"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "P5-H3-CURRENT-5cec6b-A",
+        "--",
+        "tests/hardening/h3/test_gate_adversary.py",
+        "tests/hardening/h3/test_secret_canary.py",
+        "tests/hardening/h3/test_write_paths.py"
+      ],
+      "scope": {
+        "base": "5f2f43fae104b652704340d786996909d59f6284",
+        "delta": true,
+        "leg": "A",
+        "required": [
+          "tests/hardening/h3/test_gate_adversary.py",
+          "tests/hardening/h3/test_secret_canary.py",
+          "tests/hardening/h3/test_write_paths.py"
+        ],
+        "platform": "x86",
+        "x86_only_mutation_policy": []
+      },
+      "before": {
+        "utc": "2026-11-24T18:21:59Z",
+        "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+        "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2698,
+        "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+      },
+      "after": {
+        "utc": "2026-11-24T18:24:57Z",
+        "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+        "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2698,
+        "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-H3-CURRENT-5cec6b-A.zip",
+        "members": 23,
+        "workflow/terminal-summary.json": {
+          "sha256": "e348310679388e7c1be2b4c023489e967b8935bb75aa4c80f1eca6334d623eac",
+          "machine": "x86_64",
+          "verdict": "GREEN",
+          "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+          "findings": [],
+          "pytest": {
+            "pytest-A": {
+              "exit": 0,
+              "seconds": 88.3,
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 180
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": []
+            }
+          }
+        },
+        "linux-gate/run-0001/summary.json": {
+          "sha256": "183249028f4e726800123da9248223d3c2b9ef4225d1124e7169df02c2a7b78e",
+          "machine": "x86_64",
+          "verdict": "GREEN",
+          "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+          "findings": [],
+          "pytest": {
+            "pytest-A": {
+              "exit": 0,
+              "seconds": 88.3,
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 180
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-H3-CURRENT-5cec6b-B.json",
+      "sha256": "957d077ba3b1631fbfc9463b9e800fb4bfbd381ac10aae3ba90bc3f677e4f34f",
+      "bytes": 1543,
+      "id": "P5-H3-CURRENT-5cec6b-B",
+      "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN P5-H3-CURRENT-5cec6b-B: pytest-B"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "P5-H3-CURRENT-5cec6b-B",
+        "--",
+        "tests/hardening/h3/test_gate_adversary.py",
+        "tests/hardening/h3/test_secret_canary.py",
+        "tests/hardening/h3/test_write_paths.py"
+      ],
+      "scope": {
+        "base": "5f2f43fae104b652704340d786996909d59f6284",
+        "delta": true,
+        "leg": "B",
+        "required": [
+          "tests/hardening/h3/test_gate_adversary.py",
+          "tests/hardening/h3/test_secret_canary.py",
+          "tests/hardening/h3/test_write_paths.py"
+        ],
+        "platform": "x86",
+        "x86_only_mutation_policy": []
+      },
+      "before": {
+        "utc": "2026-11-24T18:21:32Z",
+        "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+        "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2698,
+        "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+      },
+      "after": {
+        "utc": "2026-11-24T18:23:43Z",
+        "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+        "tree": "409bd500d3e8876b5f07bdab7ad02cea5948a079",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2698,
+        "tracked_index_sha256": "b163c1df471f8ef1c42ce905b9c5f12db76df11c23899fd2edb2bad4d39638b4"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-H3-CURRENT-5cec6b-B.zip",
+        "members": 23,
+        "workflow/terminal-summary.json": {
+          "sha256": "64d0d15f0ac56feec4240219a01176b467240c09f86b52174c15822b6bebee6c",
+          "machine": "x86_64",
+          "verdict": "GREEN",
+          "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+          "findings": [],
+          "pytest": {
+            "pytest-B": {
+              "exit": 0,
+              "seconds": 89.0,
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 180
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": []
+            }
+          }
+        },
+        "linux-gate/run-0001/summary.json": {
+          "sha256": "67a09b42cb9f1741eb12a46374cf590148a9b77e22845efc6d6bfc17b1a3ecfa",
+          "machine": "x86_64",
+          "verdict": "GREEN",
+          "head": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+          "findings": [],
+          "pytest": {
+            "pytest-B": {
+              "exit": 0,
+              "seconds": 89.0,
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 180
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.json",
+      "sha256": "9e61399c624343b7bdcecb91c42b05d4b49902ef420a3529fe2e2ae5a3f38906",
+      "bytes": 4151,
+      "id": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+      "head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "exit": 1,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "RED QUAL-P5-PAPER-BOUNDARY-1003B9-B: pytest-B: 11 finding(s)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+        "--",
+        "tests/architecture",
+        "tests/hardening",
+        "tests/unit/domain/test_encode_transition_once_per_job.py",
+        "tests/unit/paper",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_paper_native_inputs.py",
+        "tests/unit/service/test_native_paper_contract_prices.py",
+        "tests/unit/service/test_native_paper_economic_operation.py",
+        "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+        "tests/unit/service/test_native_paper_initial_state.py",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "tests/unit/service/test_native_paper_nonflat_recovery.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "tests/unit/service/test_native_paper_receiver_reads.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_observe_once_per_submit.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/store/test_e4_paper.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+        "tests/unit/store/test_paper_primary_effect_index.py",
+        "tests/unit/store/test_paper_protection_checkpoint.py"
+      ],
+      "scope": {
+        "base": "a390832caf01cbc054afe9358566611cf9f258d2",
+        "delta": true,
+        "leg": "B",
+        "required": [
+          "tests/architecture",
+          "tests/hardening",
+          "tests/unit/domain/test_encode_transition_once_per_job.py",
+          "tests/unit/paper",
+          "tests/unit/risk/test_paper_native_boundaries.py",
+          "tests/unit/risk/test_paper_native_context.py",
+          "tests/unit/risk/test_paper_native_inputs.py",
+          "tests/unit/service/test_native_paper_contract_prices.py",
+          "tests/unit/service/test_native_paper_economic_operation.py",
+          "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+          "tests/unit/service/test_native_paper_initial_state.py",
+          "tests/unit/service/test_native_paper_market_refresh.py",
+          "tests/unit/service/test_native_paper_nonflat_recovery.py",
+          "tests/unit/service/test_native_paper_operating_recovery.py",
+          "tests/unit/service/test_native_paper_order_records.py",
+          "tests/unit/service/test_native_paper_primary_observed.py",
+          "tests/unit/service/test_native_paper_query_lifecycle.py",
+          "tests/unit/service/test_native_paper_receiver_reads.py",
+          "tests/unit/service/test_native_paper_system_journal.py",
+          "tests/unit/service/test_observe_once_per_submit.py",
+          "tests/unit/service/test_paper_runtime.py",
+          "tests/unit/store/test_e4_paper.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+          "tests/unit/store/test_paper_primary_effect_index.py",
+          "tests/unit/store/test_paper_protection_checkpoint.py"
+        ],
+        "platform": "x86",
+        "x86_only_mutation_policy": []
+      },
+      "before": {
+        "utc": "2026-11-26T08:20:07Z",
+        "head": "1003b97e36598c513947184a17bd862cc5beb930",
+        "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2733,
+        "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+      },
+      "after": {
+        "utc": "2026-11-26T09:57:49Z",
+        "head": "1003b97e36598c513947184a17bd862cc5beb930",
+        "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2733,
+        "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-PAPER-BOUNDARY-1003B9-B.zip",
+        "members": 13,
+        "workflow/terminal-summary.json": {
+          "sha256": "c163e6f3576c55215e2dfa967ae53c2b5dc1774429067a13cc3706009762d363",
+          "machine": "x86_64",
+          "verdict": "RED",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "findings": [
+            "step pytest-B failed with exit 1",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]",
+            "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]"
+          ],
+          "pytest": {
+            "pytest-B": {
+              "exit": 1,
+              "seconds": 5769.4,
+              "report": {
+                "exit_status": 1,
+                "outcomes": {
+                  "failed": 10,
+                  "passed": 3429
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": [
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]",
+                "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]"
+              ]
+            }
+          }
+        },
+        "linux-gate/run-0001/summary.json": {
+          "sha256": "476b7ad88305eb0a0b1df9108bcd246893c228390b0743df875bd29eae797ba4",
+          "machine": "x86_64",
+          "verdict": "RED",
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "findings": [
+            "step pytest-B failed with exit 1",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+            "failed: tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+            "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]",
+            "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]"
+          ],
+          "pytest": {
+            "pytest-B": {
+              "exit": 1,
+              "seconds": 5769.4,
+              "report": {
+                "exit_status": 1,
+                "outcomes": {
+                  "failed": 10,
+                  "passed": 3429
+                },
+                "deselected": 0,
+                "skips": {},
+                "skip_ids": {}
+              },
+              "failed_ids": [
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+                "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+                "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]",
+                "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-H3-GATE-1003B9-NATIVE.json",
+      "sha256": "295671318a84f1744168788caff87fa284b1545aeb122641f6efbb34b63acf88",
+      "bytes": 1398,
+      "id": "DIAG-P5-H3-GATE-1003B9-NATIVE",
+      "head": "1003b97e36598c513947184a17bd862cc5beb930",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN DIAG-P5-H3-GATE-1003B9-NATIVE: sbox-installed-gate-read component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-GATE-1003B9-NATIVE\\run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--target",
+        "test3",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P5-H3-GATE-1003B9-NATIVE",
+        "--root-control",
+        "sbox-installed-gate-read"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-26T09:15:52Z",
+        "head": "1003b97e36598c513947184a17bd862cc5beb930",
+        "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2733,
+        "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+      },
+      "after": {
+        "utc": "2026-11-26T09:17:55Z",
+        "head": "1003b97e36598c513947184a17bd862cc5beb930",
+        "tree": "8c03404c8ec8b94f481e674291209eae2d6e6fb4",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2733,
+        "tracked_index_sha256": "7892c5f285b8be4b17155753cdb14bec69e1db0e03686a121863016dffe88acc"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-H3-GATE-1003B9-NATIVE.zip",
+        "members": 20
+      },
+      "summary.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-GATE-1003B9-NATIVE\\run-0001\\summary.json",
+          "sha256": "329dde05dccf231b9f0df720b0853a12f2e803d52baea3d8044b4ae2e4e80e3c",
+          "bytes": 4761
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-gate-read.v1",
+            "case": "sbox-installed-gate-read",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 18854,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+            "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+            "source_files": 2733,
+            "package_files": 162,
+            "payload_files": 8,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-sbox",
+              "/run/trader-sbox-channel",
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "gate_read": {
+              "server": {
+                "gid": [
+                  1010,
+                  1010,
+                  1010
+                ],
+                "mode": "serve",
+                "uid": [
+                  1010,
+                  1010,
+                  1010
+                ]
+              },
+              "ordinary": {
+                "mode": "ordinary",
+                "policy_read": "REFUSED",
+                "uid": [
+                  1000,
+                  1000,
+                  1000
+                ]
+              },
+              "core": {
+                "mode": "core",
+                "outcome": "NOT_READY",
+                "reason": "KEY_MISSING",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ],
+                "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND"
+              },
+              "revoked": {
+                "mode": "revoked",
+                "policy_read": "REFUSED",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ]
+              }
+            },
+            "data_window": {
+              "before": {
+                "stat": {
+                  "dev": 66304,
+                  "ino": 27661461,
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": 16872,
+                  "ctime_ns": 1795683351057738430
+                },
+                "disposition": "LEGACY",
+                "xattr_names": [],
+                "entry_count": 3,
+                "entry_metadata_sha256": "355b4fd761d98755eca354f4e2e985a5060c8531b08fb9c31f253db8f690a06b",
+                "reader_witness": null
+              },
+              "after": {
+                "dev": 66304,
+                "ino": 27661461,
+                "uid": 1000,
+                "gid": 1000,
+                "mode": 16872,
+                "ctime_ns": 1795684669737202945
+              },
+              "ownership_window_applied": true,
+              "entries_preserved": true,
+              "restored": true,
+              "ctime_changed": true
+            }
+          },
+          "root_control_source": {
+            "linux_gate.py": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+            "linux_si9_root_control.py": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2733
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2733
+            }
+          },
+          "router": {
+            "run": "DIAG-P5-H3-GATE-1003B9-NATIVE--role-6c9c510a0a446bed374aca60627b2863",
+            "stale_lock": ""
+          },
+          "verdict": "GREEN",
+          "qualification": "NATIVE_GATE_READ_PREREQUISITE_ONLY",
+          "findings": [],
+          "pack": {
+            "files": 2733,
+            "directories": 206,
+            "skipped": 0,
+            "refused": {},
+            "role_inputs": {
+              "binding_sha256": "c2f99ea6053732a2ea5fe8434ccf9673f51bf35a216dd2c75ec08b6ffd5602ba",
+              "source_pack_sha256": "88409789b239ddd3bcb70954e9f907fc3820e3f37acd70e78bf70e3c33b79a6d",
+              "payload_pack_sha256": "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4",
+              "source_files": 2733,
+              "sidecar_files": 8,
+              "current_producer": {
+                "format": "trader.sbox-role-artifacts.v2",
+                "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+                "input_files": 169
+              },
+              "retained_arm_wheel_sha256": {
+                "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+                "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+                "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+                "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+              },
+              "head": "1003b97e36598c513947184a17bd862cc5beb930",
+              "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+              "package_files": 162
+            }
+          },
+          "run": "\\scratch\\linux-gate-installed-role\\DIAG-P5-H3-GATE-1003B9-NATIVE--role-6c9c510a0a446bed374aca60627b2863",
+          "target": {
+            "name": "test3",
+            "hostname": "trader-test3",
+            "host": "root@172.31.0.5",
+            "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+          },
+          "namespace_removed": true,
+          "pytest_leg_accepted": false,
+          "phase_accepted": false
+        }
+      },
+      "result.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-GATE-1003B9-NATIVE\\run-0001\\result.json",
+          "sha256": "13502146dc71b0897fc0ddf76065bdb9c0cb8baf3e3906ea3a14bde0876409c6",
+          "bytes": 2771
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-gate-read.v1",
+            "case": "sbox-installed-gate-read",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 18854,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+            "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+            "source_files": 2733,
+            "package_files": 162,
+            "payload_files": 8,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-sbox",
+              "/run/trader-sbox-channel",
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "gate_read": {
+              "server": {
+                "gid": [
+                  1010,
+                  1010,
+                  1010
+                ],
+                "mode": "serve",
+                "uid": [
+                  1010,
+                  1010,
+                  1010
+                ]
+              },
+              "ordinary": {
+                "mode": "ordinary",
+                "policy_read": "REFUSED",
+                "uid": [
+                  1000,
+                  1000,
+                  1000
+                ]
+              },
+              "core": {
+                "mode": "core",
+                "outcome": "NOT_READY",
+                "reason": "KEY_MISSING",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ],
+                "wrong_purpose": "REFUSED_BEFORE_FRAME_SEND"
+              },
+              "revoked": {
+                "mode": "revoked",
+                "policy_read": "REFUSED",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ]
+              }
+            },
+            "data_window": {
+              "before": {
+                "stat": {
+                  "dev": 66304,
+                  "ino": 27661461,
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": 16872,
+                  "ctime_ns": 1795683351057738430
+                },
+                "disposition": "LEGACY",
+                "xattr_names": [],
+                "entry_count": 3,
+                "entry_metadata_sha256": "355b4fd761d98755eca354f4e2e985a5060c8531b08fb9c31f253db8f690a06b",
+                "reader_witness": null
+              },
+              "after": {
+                "dev": 66304,
+                "ino": 27661461,
+                "uid": 1000,
+                "gid": 1000,
+                "mode": 16872,
+                "ctime_ns": 1795684669737202945
+              },
+              "ownership_window_applied": true,
+              "entries_preserved": true,
+              "restored": true,
+              "ctime_changed": true
+            }
+          },
+          "root_control_source": {
+            "linux_gate.py": "fffefaec4e6aba602073eda18a437f196c8fc84e980d9982e0990909cb9ca95d",
+            "linux_si9_root_control.py": "6d269172be6aa8d114e7e16ced1f6208e2337e2e9f4bb75c8ba5daa601842066"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2733
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2733
+            }
+          },
+          "router": {
+            "run": "DIAG-P5-H3-GATE-1003B9-NATIVE--role-6c9c510a0a446bed374aca60627b2863",
+            "stale_lock": ""
+          }
+        }
+      },
+      "source-guard.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-GATE-1003B9-NATIVE\\run-0001\\source-guard.json",
+          "sha256": "6173654adf067f1f400323b65aa647e705f66086ca6327eb93bcd236aa02d899",
+          "bytes": 1441
+        },
+        "data": {
+          "held": true,
+          "head": "1003b97e36598c513947184a17bd862cc5beb930",
+          "source_pack_sha256": "88409789b239ddd3bcb70954e9f907fc3820e3f37acd70e78bf70e3c33b79a6d",
+          "inputs": {
+            "binding_sha256": "c2f99ea6053732a2ea5fe8434ccf9673f51bf35a216dd2c75ec08b6ffd5602ba",
+            "source_pack_sha256": "88409789b239ddd3bcb70954e9f907fc3820e3f37acd70e78bf70e3c33b79a6d",
+            "payload_pack_sha256": "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4",
+            "source_files": 2733,
+            "sidecar_files": 8,
+            "current_producer": {
+              "format": "trader.sbox-role-artifacts.v2",
+              "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+              "input_files": 169
+            },
+            "retained_arm_wheel_sha256": {
+              "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+              "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+              "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+              "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+            },
+            "head": "1003b97e36598c513947184a17bd862cc5beb930",
+            "source_sha256": "6a379b1cc897142343afd74a10eb6697b5ced38c12f12567a12d633b5415e609",
+            "package_files": 162
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-H3-KEYED-69A5FD-NATIVE.json",
+      "sha256": "181ecc6b477e013f4adeb78f2dedf26b0843412cbf99201fdbe656b179fb2657",
+      "bytes": 1404,
+      "id": "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+      "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN DIAG-P5-H3-KEYED-69A5FD-NATIVE: sbox-installed-gate-write component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-KEYED-69A5FD-NATIVE\\run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--target",
+        "test3",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+        "--root-control",
+        "sbox-installed-gate-write"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-26T11:43:13Z",
+        "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+        "tree": "4a8cd6c267e73528ea37ba8ad8fe48ae75804faf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "fc1e2cf1f0d023773198c32e8f18cb2bc2c8c795b3b39b93899d528ce581409c"
+      },
+      "after": {
+        "utc": "2026-11-26T11:46:12Z",
+        "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+        "tree": "4a8cd6c267e73528ea37ba8ad8fe48ae75804faf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "fc1e2cf1f0d023773198c32e8f18cb2bc2c8c795b3b39b93899d528ce581409c"
+      },
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-H3-KEYED-69A5FD-NATIVE.zip",
+        "members": 76,
+        "linux-gate/run-0001/summary.json": {
+          "sha256": "7f07e9bf83bc58e3d854196837df000e5ee10945a657212f7fe9210fd8d0c240",
+          "machine": "aarch64",
+          "verdict": "GREEN",
+          "head": null,
+          "findings": [],
+          "pytest": {}
+        }
+      },
+      "summary.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-KEYED-69A5FD-NATIVE\\run-0001\\summary.json",
+          "sha256": "7f07e9bf83bc58e3d854196837df000e5ee10945a657212f7fe9210fd8d0c240",
+          "bytes": 5448
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-gate-write.v1",
+            "case": "sbox-installed-gate-write",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 19825,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+            "source_sha256": "fbbf2f844639761f9cbb037a4641688b0d20930d18dbfff3431edbbf63631583",
+            "source_files": 2734,
+            "package_files": 162,
+            "payload_files": 8,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-sbox",
+              "/run/trader-sbox-channel",
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "gate_write": {
+              "server": {
+                "gid": [
+                  1010,
+                  1010,
+                  1010
+                ],
+                "mode": "serve-keyed",
+                "uid": [
+                  1010,
+                  1010,
+                  1010
+                ]
+              },
+              "core": {
+                "attacks": {
+                  "envelope": "GUARD.ALLOWLIST",
+                  "noncanonical_unicode": "CLOSED_NONCANONICAL",
+                  "oversize": "CLOSED_FRAME_CAP",
+                  "smuggled_auth": "GUARD.ALLOWLIST",
+                  "write_as_read": "GUARD.ALLOWLIST"
+                },
+                "mode": "core-keyed",
+                "positive": "SENT_200",
+                "process_canary": "ABSENT",
+                "software_lock": "SBOX_SOFTWARE_LOCK_MISSING",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ],
+                "vault_read": "EACCES"
+              },
+              "ordinary": {
+                "mode": "uid-negative",
+                "process_canary": "ABSENT",
+                "socket": "CLOSED_AT_ACCEPT",
+                "uid": [
+                  1000,
+                  1000,
+                  1000
+                ],
+                "vault_read": "EACCES"
+              },
+              "adversary": {
+                "mode": "uid-negative",
+                "process_canary": "ABSENT",
+                "socket": "CLOSED_AT_ACCEPT",
+                "uid": [
+                  1012,
+                  1012,
+                  1012
+                ],
+                "vault_read": "EACCES"
+              },
+              "complete": {
+                "audit": "VERIFIED",
+                "canary": "ABSENT",
+                "forbidden_uids": [
+                  1000,
+                  1012
+                ],
+                "journal": "SENT",
+                "mode": "complete-keyed",
+                "posts": 1,
+                "signed": "VERIFIED",
+                "time": "PROBED"
+              }
+            },
+            "data_window": {
+              "before": {
+                "stat": {
+                  "dev": 66304,
+                  "ino": 27661461,
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": 16872,
+                  "ctime_ns": 1795692668913269105
+                },
+                "disposition": "LEGACY",
+                "xattr_names": [],
+                "entry_count": 3,
+                "entry_metadata_sha256": "355b4fd761d98755eca354f4e2e985a5060c8531b08fb9c31f253db8f690a06b",
+                "reader_witness": null
+              },
+              "after": {
+                "dev": 66304,
+                "ino": 27661461,
+                "uid": 1000,
+                "gid": 1000,
+                "mode": 16872,
+                "ctime_ns": 1795693567456079367
+              },
+              "ownership_window_applied": true,
+              "entries_preserved": true,
+              "restored": true,
+              "ctime_changed": true
+            }
+          },
+          "root_control_source": {
+            "linux_gate.py": "6053afd571cf79b1fd403e9b0a8913fd2f04955f1eed8f1bd648486efc344916",
+            "linux_si9_root_control.py": "fe8b7742afeeb1daa52b10d660921b839d208aa6049f700556877455a22e14aa"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2734
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2734
+            }
+          },
+          "router": {
+            "run": "DIAG-P5-H3-KEYED-69A5FD-NATIVE--role-32bec4da20b71bb36fc99caa911d7dd6",
+            "stale_lock": ""
+          },
+          "verdict": "GREEN",
+          "qualification": "NATIVE_GATE_KEYED_WRITE_COMPONENT_ONLY",
+          "findings": [],
+          "pack": {
+            "files": 2734,
+            "directories": 206,
+            "skipped": 0,
+            "refused": {},
+            "role_inputs": {
+              "binding_sha256": "a035709f321de66cb15ad058b940f59de890afe649bd731f6cc95d949ee6735c",
+              "source_pack_sha256": "7b684f4958cd929fc847bc1c0c8c6234c2c305d678e14c338470d09b0cb33c16",
+              "payload_pack_sha256": "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4",
+              "source_files": 2734,
+              "sidecar_files": 8,
+              "current_producer": {
+                "format": "trader.sbox-role-artifacts.v2",
+                "source_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+                "input_files": 169
+              },
+              "retained_arm_wheel_sha256": {
+                "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+                "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+                "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+                "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+              },
+              "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+              "source_sha256": "fbbf2f844639761f9cbb037a4641688b0d20930d18dbfff3431edbbf63631583",
+              "package_files": 162
+            }
+          },
+          "run": "\\scratch\\linux-gate-installed-role\\DIAG-P5-H3-KEYED-69A5FD-NATIVE--role-32bec4da20b71bb36fc99caa911d7dd6",
+          "target": {
+            "name": "test3",
+            "hostname": "trader-test3",
+            "host": "root@172.31.0.5",
+            "lock": "root@172.31.0.5:/data/test-runs/.runner.lock"
+          },
+          "namespace_removed": true,
+          "pytest_leg_accepted": false,
+          "phase_accepted": false
+        }
+      },
+      "result.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-KEYED-69A5FD-NATIVE\\run-0001\\result.json",
+          "sha256": "610ee1ee173e1c40ce3cef8ddbfab2730996365cb06be0f6896f911395d697cc",
+          "bytes": 3428
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-gate-write.v1",
+            "case": "sbox-installed-gate-write",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 19825,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+            "source_sha256": "fbbf2f844639761f9cbb037a4641688b0d20930d18dbfff3431edbbf63631583",
+            "source_files": 2734,
+            "package_files": 162,
+            "payload_files": 8,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-sbox",
+              "/run/trader-sbox-channel",
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "gate_write": {
+              "server": {
+                "gid": [
+                  1010,
+                  1010,
+                  1010
+                ],
+                "mode": "serve-keyed",
+                "uid": [
+                  1010,
+                  1010,
+                  1010
+                ]
+              },
+              "core": {
+                "attacks": {
+                  "envelope": "GUARD.ALLOWLIST",
+                  "noncanonical_unicode": "CLOSED_NONCANONICAL",
+                  "oversize": "CLOSED_FRAME_CAP",
+                  "smuggled_auth": "GUARD.ALLOWLIST",
+                  "write_as_read": "GUARD.ALLOWLIST"
+                },
+                "mode": "core-keyed",
+                "positive": "SENT_200",
+                "process_canary": "ABSENT",
+                "software_lock": "SBOX_SOFTWARE_LOCK_MISSING",
+                "uid": [
+                  1001,
+                  1001,
+                  1001
+                ],
+                "vault_read": "EACCES"
+              },
+              "ordinary": {
+                "mode": "uid-negative",
+                "process_canary": "ABSENT",
+                "socket": "CLOSED_AT_ACCEPT",
+                "uid": [
+                  1000,
+                  1000,
+                  1000
+                ],
+                "vault_read": "EACCES"
+              },
+              "adversary": {
+                "mode": "uid-negative",
+                "process_canary": "ABSENT",
+                "socket": "CLOSED_AT_ACCEPT",
+                "uid": [
+                  1012,
+                  1012,
+                  1012
+                ],
+                "vault_read": "EACCES"
+              },
+              "complete": {
+                "audit": "VERIFIED",
+                "canary": "ABSENT",
+                "forbidden_uids": [
+                  1000,
+                  1012
+                ],
+                "journal": "SENT",
+                "mode": "complete-keyed",
+                "posts": 1,
+                "signed": "VERIFIED",
+                "time": "PROBED"
+              }
+            },
+            "data_window": {
+              "before": {
+                "stat": {
+                  "dev": 66304,
+                  "ino": 27661461,
+                  "uid": 1000,
+                  "gid": 1000,
+                  "mode": 16872,
+                  "ctime_ns": 1795692668913269105
+                },
+                "disposition": "LEGACY",
+                "xattr_names": [],
+                "entry_count": 3,
+                "entry_metadata_sha256": "355b4fd761d98755eca354f4e2e985a5060c8531b08fb9c31f253db8f690a06b",
+                "reader_witness": null
+              },
+              "after": {
+                "dev": 66304,
+                "ino": 27661461,
+                "uid": 1000,
+                "gid": 1000,
+                "mode": 16872,
+                "ctime_ns": 1795693567456079367
+              },
+              "ownership_window_applied": true,
+              "entries_preserved": true,
+              "restored": true,
+              "ctime_changed": true
+            }
+          },
+          "root_control_source": {
+            "linux_gate.py": "6053afd571cf79b1fd403e9b0a8913fd2f04955f1eed8f1bd648486efc344916",
+            "linux_si9_root_control.py": "fe8b7742afeeb1daa52b10d660921b839d208aa6049f700556877455a22e14aa"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2734
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2734
+            }
+          },
+          "router": {
+            "run": "DIAG-P5-H3-KEYED-69A5FD-NATIVE--role-32bec4da20b71bb36fc99caa911d7dd6",
+            "stale_lock": ""
+          }
+        }
+      },
+      "source-guard.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P5-H3-KEYED-69A5FD-NATIVE\\run-0001\\source-guard.json",
+          "sha256": "bc545e69f3928364235dd1ca564169246a77ef2ac8a183f06bae74c1c0d85f0c",
+          "bytes": 1441
+        },
+        "data": {
+          "held": true,
+          "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+          "source_pack_sha256": "7b684f4958cd929fc847bc1c0c8c6234c2c305d678e14c338470d09b0cb33c16",
+          "inputs": {
+            "binding_sha256": "a035709f321de66cb15ad058b940f59de890afe649bd731f6cc95d949ee6735c",
+            "source_pack_sha256": "7b684f4958cd929fc847bc1c0c8c6234c2c305d678e14c338470d09b0cb33c16",
+            "payload_pack_sha256": "e8c64acf51e9cf91e0d76cad11a117da348503d90adb10b98e3f1255ced8efa4",
+            "source_files": 2734,
+            "sidecar_files": 8,
+            "current_producer": {
+              "format": "trader.sbox-role-artifacts.v2",
+              "source_head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+              "input_files": 169
+            },
+            "retained_arm_wheel_sha256": {
+              "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+              "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+              "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+              "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+            },
+            "head": "69a5fdedb32a551c77b65752af6b328c4618b443",
+            "source_sha256": "fbbf2f844639761f9cbb037a4641688b0d20930d18dbfff3431edbbf63631583",
+            "package_files": 162
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\NATIVE-PATH-6c383c93-B.json",
+      "sha256": "fa494b3f4ca8d962a3707aa07cf05d2ec7b3d82fea84361ea401bb3f9116a5f5",
+      "bytes": 2163,
+      "id": "NATIVE-PATH-6c383c93-B",
+      "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN NATIVE-PATH-6c383c93-B: router pytest-B: strict checks passed; pytest-B {'passed': 8}; .cache/linux-gate/NATIVE-PATH-6c383c93-B/run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "NATIVE-PATH-6c383c93-B",
+        "--",
+        "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+        "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+        "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+        "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+        "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+        "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_startup_selector_read_runs_in_one_replay_job",
+        "tests/unit/service/test_paper_profiles.py::test_settings_identity_runs_once_per_immutable_snapshot",
+        "tests/unit/service/test_paper_profiles.py::test_settings_values_replacement_recomputes_loan_identity"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-23T15:56:46Z",
+        "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+        "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+        "status_porcelain": [],
+        "tracked_files": 2631,
+        "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+      },
+      "after": {
+        "utc": "2026-11-23T16:05:56Z",
+        "head": "6c383c937c7d219758e26dc366b321e98d1fe1ef",
+        "tree": "4e475debd6cd65231b158d3ff015e512c3d6f68b",
+        "status_porcelain": [],
+        "tracked_files": 2631,
+        "tracked_index_sha256": "b01885698eff95e9bd867a022f285c1a387660f12573ac07eee8da628a74a18a"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3-ef714de8-A-s0-test.json",
+      "sha256": "bbed9a4ae6e19f02477770c9c619624fcc6b4e8b84eef7d8b88f4e11508ab174",
+      "bytes": 1502,
+      "id": "SHARD3-ef714de8-A-s0-test",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SHARD3-ef714de8-A-s0-test: router pytest-A: strict checks passed; pytest-A {'passed': 21215}; .cache/linux-gate/SHARD3-ef714de8-A-s0-test/run-0001; target test (trader-test at root@172.31.0.3)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test",
+        "--label",
+        "SHARD3-ef714de8-A-s0-test",
+        "--",
+        "tests/unit/risk",
+        "tests/unit/execution",
+        "tests/unit/domain",
+        "tests/architecture",
+        "tests/unit/store",
+        "tests/unit/binance_read",
+        "tests/unit/recon",
+        "tests/unit/transport",
+        "tests/unit/boundary",
+        "tests/unit/clock",
+        "tests/unit/position",
+        "tests/security"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T10:00:03Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T12:08:17Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3-ef714de8-A-s1-test2.json",
+      "sha256": "8291c6dfd908db6886617ed49c751ba6dea363d6e976ca1c57d62264d26b5bbe",
+      "bytes": 1643,
+      "id": "SHARD3-ef714de8-A-s1-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 1,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "  - new pytest failed in leg A: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999",
+        "RED SHARD3-ef714de8-A-s1-test2: router pytest-A: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 18178}; .cache/linux-gate/SHARD3-ef714de8-A-s1-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test2",
+        "--label",
+        "SHARD3-ef714de8-A-s1-test2",
+        "--",
+        "tests/safebox",
+        "tests/unit/deploy",
+        "tests/unit/service",
+        "tests/unit/adapters",
+        "tests/unit/scaffold",
+        "tests/unit/config",
+        "tests/unit/paper",
+        "tests/unit/venues",
+        "tests/unit/trigger",
+        "tests/unit/sys",
+        "tests/unit/stream",
+        "tests/unit/exchange_core"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T10:00:18Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T11:40:38Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-A-s2-test3.json",
+      "sha256": "3e827a8acd074115712383c4d3b7235f21f806907d40ae828d942781d2fcd1a3",
+      "bytes": 1628,
+      "id": "SHARD3R-ef714de8-A-s2-test3",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SHARD3R-ef714de8-A-s2-test3: router pytest-A: strict checks passed; pytest-A {'passed': 17384}; .cache/linux-gate/SHARD3R-ef714de8-A-s2-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test3",
+        "--label",
+        "SHARD3R-ef714de8-A-s2-test3",
+        "--",
+        "tests/unit/brain",
+        "tests/unit/ctl",
+        "tests/unit/marketdata",
+        "tests/contract",
+        "tests/hardening",
+        "tests/unit/vault",
+        "tests/unit/binance_market",
+        "tests/integration",
+        "tests/unit/scanner",
+        "tests/unit/marketcheck",
+        "tests/unit/sim",
+        "tests/unit/control",
+        "tests/unit/test_laptop_consolidation.py",
+        "tests/unit/bus",
+        "tests/probes"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T21:01:35Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-19T00:49:11Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s0-test2.json",
+      "sha256": "b54bd751abea3b5a3ddebf0eede12c2a0aa18f5818ed978dc32b969d7dec70b3",
+      "bytes": 1514,
+      "id": "SHARD3R-ef714de8-B-s0-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SHARD3R-ef714de8-B-s0-test2: router pytest-B: strict checks passed; pytest-B {'passed': 21215}; .cache/linux-gate/SHARD3R-ef714de8-B-s0-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test2",
+        "--label",
+        "SHARD3R-ef714de8-B-s0-test2",
+        "--",
+        "tests/unit/risk",
+        "tests/unit/execution",
+        "tests/unit/domain",
+        "tests/architecture",
+        "tests/unit/store",
+        "tests/unit/binance_read",
+        "tests/unit/recon",
+        "tests/unit/transport",
+        "tests/unit/boundary",
+        "tests/unit/clock",
+        "tests/unit/position",
+        "tests/security"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T13:50:56Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T15:58:02Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s1-test3.json",
+      "sha256": "73fdd0d9bce34923f3190de2bc178071ca785ae1ef41187f9c472c3469e45ee6",
+      "bytes": 1658,
+      "id": "SHARD3R-ef714de8-B-s1-test3",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 1,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+        "RED SHARD3R-ef714de8-B-s1-test3: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 18178}; .cache/linux-gate/SHARD3R-ef714de8-B-s1-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test3",
+        "--label",
+        "SHARD3R-ef714de8-B-s1-test3",
+        "--",
+        "tests/safebox",
+        "tests/unit/deploy",
+        "tests/unit/service",
+        "tests/unit/adapters",
+        "tests/unit/scaffold",
+        "tests/unit/config",
+        "tests/unit/paper",
+        "tests/unit/venues",
+        "tests/unit/trigger",
+        "tests/unit/sys",
+        "tests/unit/stream",
+        "tests/unit/exchange_core"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T13:51:12Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T15:40:10Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s2-test2.json",
+      "sha256": "b748b7eab1b22d41080f13bf4b067f1a5dee9687c0ac08a45f320637f5a2ef07",
+      "bytes": 1597,
+      "id": "SHARD3R-ef714de8-B-s2-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SHARD3R-ef714de8-B-s2-test2: router pytest-B: strict checks passed; pytest-B {'passed': 17384}; .cache/linux-gate/SHARD3R-ef714de8-B-s2-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test2",
+        "--label",
+        "SHARD3R-ef714de8-B-s2-test2",
+        "--",
+        "tests/unit/brain",
+        "tests/unit/ctl",
+        "tests/unit/marketdata",
+        "tests/contract",
+        "tests/hardening",
+        "tests/unit/vault",
+        "tests/unit/binance_market",
+        "tests/integration",
+        "tests/unit/scanner",
+        "tests/unit/marketcheck",
+        "tests/unit/sim",
+        "tests/unit/control",
+        "tests/unit/test_laptop_consolidation.py",
+        "tests/unit/bus",
+        "tests/probes"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-18T15:58:03Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T19:44:11Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\FORMAL206-armA-ba89f2ecc.json",
+      "sha256": "a0b53f3f8b806320565ec795054790f4b76ccba0d9b90c880d0f7f18d5be2d1c",
+      "bytes": 1565,
+      "id": "FORMAL206-armA-ba89f2ecc",
+      "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN FORMAL206-armA-ba89f2ecc: router pytest-A: strict checks passed; pytest-A {'passed': 1983}; .cache/linux-gate/FORMAL206-armA-ba89f2ecc/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--label",
+        "FORMAL206-armA-ba89f2ecc",
+        "--target",
+        "test2",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-17T09:49:20Z",
+        "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+        "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+        "status_porcelain": [],
+        "tracked_files": 2487,
+        "tracked_index_sha256": "566662f9dec312037ef4de55421492839b1cfd2704e5e0f0fa861ada5288a9a5"
+      },
+      "after": {
+        "utc": "2026-11-17T10:14:23Z",
+        "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+        "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+        "status_porcelain": [],
+        "tracked_files": 2487,
+        "tracked_index_sha256": "566662f9dec312037ef4de55421492839b1cfd2704e5e0f0fa861ada5288a9a5"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\FORMAL206-armB-41a7dcedf.json",
+      "sha256": "735c55a21370f148e1083e0c724b963f8dc46e2e16a8014c12071d8b4f7aed29",
+      "bytes": 1565,
+      "id": "FORMAL206-armB-41a7dcedf",
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN FORMAL206-armB-41a7dcedf: router pytest-B: strict checks passed; pytest-B {'passed': 1983}; .cache/linux-gate/FORMAL206-armB-41a7dcedf/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "FORMAL206-armB-41a7dcedf",
+        "--target",
+        "test3",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-17T10:37:45Z",
+        "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+        "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+        "status_porcelain": [],
+        "tracked_files": 2487,
+        "tracked_index_sha256": "cf988b0179418c6a26056c7acbf1cbe4c022d8aec9dcffbe67faf5f49cd2db37"
+      },
+      "after": {
+        "utc": "2026-11-17T11:03:18Z",
+        "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+        "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+        "status_porcelain": [],
+        "tracked_files": 2487,
+        "tracked_index_sha256": "cf988b0179418c6a26056c7acbf1cbe4c022d8aec9dcffbe67faf5f49cd2db37"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\train7b-db48-arm.json",
+      "sha256": "e2a65a5d7a70175286b18b71dc65499e6940c33df2ae79ecd9d4fd4be451dc57",
+      "bytes": 11147,
+      "id": "train7b-db48-arm",
+      "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN train7b-db48-arm: router pytest-B: strict checks passed; pytest-B {'passed': 11522}; .cache/linux-gate/train7b-db48-arm/run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "train7b-db48-arm",
+        "--",
+        "tests/architecture",
+        "tests/hardening",
+        "tests/architecture/test_source_text.py",
+        "tests/architecture/test_status_current_scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/hardening/h2/test_mutations.py",
+        "tests/integration/brain/test_core_runner_loopback.py",
+        "tests/probes/test_router_p0.py",
+        "tests/safebox/attestd/test_account_execution.py",
+        "tests/safebox/attestd/test_account_status_operation.py",
+        "tests/safebox/attestd/test_account_status_protocol.py",
+        "tests/safebox/attestd/test_accounts.py",
+        "tests/safebox/attestd/test_answer.py",
+        "tests/safebox/attestd/test_backend_profile_held.py",
+        "tests/safebox/attestd/test_cancel_send_completion.py",
+        "tests/safebox/attestd/test_drain.py",
+        "tests/safebox/attestd/test_execution.py",
+        "tests/safebox/attestd/test_export.py",
+        "tests/safebox/attestd/test_helper_client.py",
+        "tests/safebox/attestd/test_helper_terminal_eof.py",
+        "tests/safebox/attestd/test_live_watch.py",
+        "tests/safebox/attestd/test_nonattested_episode.py",
+        "tests/safebox/attestd/test_output.py",
+        "tests/safebox/attestd/test_production_inputs.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_render.py",
+        "tests/safebox/attestd/test_reply.py",
+        "tests/safebox/attestd/test_runtime.py",
+        "tests/safebox/attestd/test_sbox_client.py",
+        "tests/safebox/attestd/test_server.py",
+        "tests/safebox/attestd/test_server_output.py",
+        "tests/safebox/attestd/test_signin.py",
+        "tests/safebox/attestd/test_signin_protocol.py",
+        "tests/safebox/attestd/test_signin_server.py",
+        "tests/safebox/attestd/test_spawn_profile.py",
+        "tests/safebox/attestd/test_status_core_custody.py",
+        "tests/safebox/attestd/test_status_core_rpc.py",
+        "tests/safebox/attestd/test_status_current_release.py",
+        "tests/safebox/attestd/test_status_current_wire.py",
+        "tests/safebox/attestd/test_status_identity_match.py",
+        "tests/safebox/attestd/test_status_identity_rpc.py",
+        "tests/safebox/attestd/test_status_runtime.py",
+        "tests/safebox/attestd/test_status_slot_ownership.py",
+        "tests/safebox/attestd/test_transport_policy.py",
+        "tests/safebox/gate/test_attest.py",
+        "tests/safebox/gate/test_http.py",
+        "tests/safebox/test_charter.py",
+        "tests/safebox/test_existing_state_startup.py",
+        "tests/safebox/test_root_initialization_transport.py",
+        "tests/safebox/test_unrestored_root_runtime.py",
+        "tests/safebox/vault/test_import_legacy.py",
+        "tests/unit/boundary/test_mojibake_rule.py",
+        "tests/unit/boundary/test_scope_kr_rule.py",
+        "tests/unit/brain/test_account_context_cleanup.py",
+        "tests/unit/brain/test_account_control.py",
+        "tests/unit/brain/test_account_controls_lifecycle_causal.py",
+        "tests/unit/brain/test_account_operation_control.py",
+        "tests/unit/brain/test_account_operation_current_rpc.py",
+        "tests/unit/brain/test_account_operation_journal.py",
+        "tests/unit/brain/test_account_operation_wire.py",
+        "tests/unit/brain/test_account_status_wire.py",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/brain/test_admin_account_rules.py",
+        "tests/unit/brain/test_admin_accounts.py",
+        "tests/unit/brain/test_adminwire.py",
+        "tests/unit/brain/test_attest_output.py",
+        "tests/unit/brain/test_attest_result.py",
+        "tests/unit/brain/test_attest_transport.py",
+        "tests/unit/brain/test_brain_context.py",
+        "tests/unit/brain/test_budget.py",
+        "tests/unit/brain/test_calibration_cohort.py",
+        "tests/unit/brain/test_control_worker.py",
+        "tests/unit/brain/test_cycle.py",
+        "tests/unit/brain/test_cycle_repair.py",
+        "tests/unit/brain/test_cycle_runtime.py",
+        "tests/unit/brain/test_invocation_runtime.py",
+        "tests/unit/brain/test_invocation_session.py",
+        "tests/unit/brain/test_invocation_wire.py",
+        "tests/unit/brain/test_journal.py",
+        "tests/unit/brain/test_link_client.py",
+        "tests/unit/brain/test_link_server.py",
+        "tests/unit/brain/test_pack_builder.py",
+        "tests/unit/brain/test_pack_store.py",
+        "tests/unit/brain/test_pool_runtime.py",
+        "tests/unit/brain/test_prep_grok.py",
+        "tests/unit/brain/test_provider_book.py",
+        "tests/unit/brain/test_record_v2.py",
+        "tests/unit/brain/test_records.py",
+        "tests/unit/brain/test_runner_startup.py",
+        "tests/unit/brain/test_runner_startup_controls.py",
+        "tests/unit/brain/test_runtime.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+        "tests/unit/brain/test_wire.py",
+        "tests/unit/brain/test_work.py",
+        "tests/unit/config/test_bootstrap.py",
+        "tests/unit/config/test_brain_keys.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/config/test_properties.py",
+        "tests/unit/control/test_authority.py",
+        "tests/unit/control/test_authority_lifetime.py",
+        "tests/unit/ctl/test_market_real_wiring.py",
+        "tests/unit/ctl/test_market_watch.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/deploy/test_account_operation_policy_projection.py",
+        "tests/unit/deploy/test_brain_account_composition.py",
+        "tests/unit/deploy/test_brain_account_homes.py",
+        "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+        "tests/unit/deploy/test_brain_account_operation_policy.py",
+        "tests/unit/deploy/test_brain_child_census.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_clock_domain.py",
+        "tests/unit/deploy/test_brain_clock_observer.py",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_brain_clock_probe.py",
+        "tests/unit/deploy/test_brain_clock_proc_identity.py",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_brain_installation_owner.py",
+        "tests/unit/deploy/test_brain_native_census_diagnostic.py",
+        "tests/unit/deploy/test_brain_offline_release.py",
+        "tests/unit/deploy/test_brain_release.py",
+        "tests/unit/deploy/test_brain_root_policy.py",
+        "tests/unit/deploy/test_brain_runner_release_access.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_startup.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_brain_status_root.py",
+        "tests/unit/deploy/test_brain_terminal_control.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py",
+        "tests/unit/deploy/test_brain_version_startup.py",
+        "tests/unit/deploy/test_bundle.py",
+        "tests/unit/deploy/test_container_checks.py",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "tests/unit/deploy/test_health_brain.py",
+        "tests/unit/deploy/test_image_channel_profile.py",
+        "tests/unit/deploy/test_image_context.py",
+        "tests/unit/deploy/test_image_registry_metadata.py",
+        "tests/unit/deploy/test_image_release_coupling.py",
+        "tests/unit/deploy/test_image_role_kernel_view.py",
+        "tests/unit/deploy/test_image_supervisor.py",
+        "tests/unit/deploy/test_p0_probe.py",
+        "tests/unit/deploy/test_release_tool.py",
+        "tests/unit/deploy/test_safebox_bootstrap_context.py",
+        "tests/unit/deploy/test_safebox_initialization.py",
+        "tests/unit/deploy/test_safebox_proc_metadata.py",
+        "tests/unit/deploy/test_safebox_role.py",
+        "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+        "tests/unit/deploy/test_supervisor.py",
+        "tests/unit/deploy/test_wrappers_static.py",
+        "tests/unit/execution/test_ejournal_existing.py",
+        "tests/unit/execution/test_ejournal_unterminated_tail.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py",
+        "tests/unit/scaffold/test_router_test_image.py",
+        "tests/unit/scaffold/test_uid_peer_filesystem_target.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_admin_live_status.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_brain_account_context.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_account_status.py",
+        "tests/unit/service/test_brain_account_status_transport.py",
+        "tests/unit/service/test_brain_clock_domain.py",
+        "tests/unit/service/test_brain_context_crash.py",
+        "tests/unit/service/test_brain_context_startup_recovery.py",
+        "tests/unit/service/test_brain_context_temporary.py",
+        "tests/unit/service/test_brain_guarded_clock.py",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/service/test_brain_installation_factory.py",
+        "tests/unit/service/test_brain_installation_refresh.py",
+        "tests/unit/service/test_brain_status_current.py",
+        "tests/unit/service/test_brain_status_framing.py",
+        "tests/unit/service/test_brain_status_listener.py",
+        "tests/unit/service/test_brain_status_listener_recovery.py",
+        "tests/unit/service/test_brain_status_query.py",
+        "tests/unit/service/test_brain_status_rpc.py",
+        "tests/unit/service/test_brain_status_rpc_admission.py",
+        "tests/unit/service/test_control_fallback.py",
+        "tests/unit/service/test_control_fallback_codec.py",
+        "tests/unit/service/test_control_fallback_files.py",
+        "tests/unit/service/test_control_runtime.py",
+        "tests/unit/service/test_core_shutdown_owner.py",
+        "tests/unit/service/test_current_safety_owner_integration.py",
+        "tests/unit/service/test_kernel_boot.py",
+        "tests/unit/service/test_safety_admin_binding.py",
+        "tests/unit/service/test_safety_boot.py",
+        "tests/unit/service/test_safety_boot_causal.py",
+        "tests/unit/service/test_safety_provision_entry.py",
+        "tests/unit/service/test_safety_runtime.py",
+        "tests/unit/service/test_safety_shutdown_deadline.py",
+        "tests/unit/service/test_server.py",
+        "tests/unit/service/test_server_admin.py",
+        "tests/unit/store/test_execution_runtime.py",
+        "tests/unit/store/test_single_writer.py",
+        "tests/unit/vault/test_file_vault_io.py",
+        "tests/unit/vault/test_linux_cli.py",
+        "tests/unit/vault/test_vault_commands.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-08T04:30:01Z",
+        "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+        "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+        "status_porcelain": [],
+        "tracked_files": 2472,
+        "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+      },
+      "after": {
+        "utc": "2026-11-08T06:48:57Z",
+        "head": "db48a89184d0e2f35284755ae31c0f78e86b41f8",
+        "tree": "b7c08a2820ad0136ad172ff54a96987bf0366278",
+        "status_porcelain": [],
+        "tracked_files": 2472,
+        "tracked_index_sha256": "444b68d27b9d059f353c1d1a8f7ad623957c1544ff3e5e75d6f4aeddb7a61950"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\train7c-bc3d-arm.json",
+      "sha256": "0bec5cc780cf6a1e526b62e04c9707c30cb05a19fe531d770933f3a89cfdf218",
+      "bytes": 3148,
+      "id": "train7c-bc3d-arm",
+      "head": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN train7c-bc3d-arm: router pytest-B: strict checks passed; pytest-B {'passed': 4104}; .cache/linux-gate/train7c-bc3d-arm/run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "train7c-bc3d-arm",
+        "--",
+        "tests/architecture",
+        "tests/hardening",
+        "tests/unit/brain/test_account_control.py",
+        "tests/unit/brain/test_account_controls_lifecycle_causal.py",
+        "tests/unit/brain/test_account_operation_control.py",
+        "tests/unit/brain/test_account_operation_current_rpc.py",
+        "tests/unit/brain/test_account_operation_journal.py",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/brain/test_admin_accounts.py",
+        "tests/unit/deploy/test_brain_account_composition.py",
+        "tests/unit/deploy/test_brain_account_homes.py",
+        "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+        "tests/unit/deploy/test_brain_account_operation_policy.py",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "tests/unit/deploy/test_brain_clock_domain.py",
+        "tests/unit/deploy/test_brain_clock_observer.py",
+        "tests/unit/deploy/test_brain_clock_probe.py",
+        "tests/unit/deploy/test_brain_clock_proc_churn.py",
+        "tests/unit/deploy/test_brain_clock_proc_identity.py",
+        "tests/unit/deploy/test_brain_installation_owner.py",
+        "tests/unit/deploy/test_brain_root_policy.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_status_cancel_native.py",
+        "tests/unit/deploy/test_brain_status_root.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py",
+        "tests/unit/deploy/test_brain_version_startup.py",
+        "tests/unit/deploy/test_container_checks.py",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "tests/unit/deploy/test_image_context.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_account_status.py",
+        "tests/unit/service/test_brain_clock_domain.py",
+        "tests/unit/service/test_brain_context_startup_recovery.py",
+        "tests/unit/service/test_brain_guarded_clock.py",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/service/test_brain_installation_factory.py",
+        "tests/unit/service/test_brain_installation_refresh.py",
+        "tests/unit/service/test_brain_status_current.py",
+        "tests/unit/service/test_brain_status_listener.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-08T10:46:45Z",
+        "head": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+        "tree": "e7146acbee59ea293c751e63d252979e0a5b0569",
+        "status_porcelain": [],
+        "tracked_files": 2473,
+        "tracked_index_sha256": "26d606a112b5f8b2c698bff398c37dcf5e2c83db19542a0fc55ed262728b68b8"
+      },
+      "after": {
+        "utc": "2026-11-08T12:44:55Z",
+        "head": "bc3d37391a02c21ce88b6862508ae83d26767f25",
+        "tree": "e7146acbee59ea293c751e63d252979e0a5b0569",
+        "status_porcelain": [],
+        "tracked_files": 2473,
+        "tracked_index_sha256": "26d606a112b5f8b2c698bff398c37dcf5e2c83db19542a0fc55ed262728b68b8"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\train7e-2ea3-arm.json",
+      "sha256": "4257e657515c4b6afd8eecabf2c23fef50cecebaed9636f75be2d17ce092760a",
+      "bytes": 1668,
+      "id": "train7e-2ea3-arm",
+      "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN train7e-2ea3-arm: router pytest-B: strict checks passed; pytest-B {'passed': 1983}; .cache/linux-gate/train7e-2ea3-arm/run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "train7e-2ea3-arm",
+        "--",
+        "tests/architecture",
+        "tests/unit/service/test_control_fallback.py",
+        "tests/unit/service/test_control_fallback_codec.py",
+        "tests/unit/service/test_control_fallback_decode_once.py",
+        "tests/unit/service/test_control_fallback_files.py",
+        "tests/unit/service/test_control_runtime.py",
+        "tests/unit/service/test_safety_boot.py",
+        "tests/unit/service/test_safety_boot_causal.py",
+        "tests/unit/service/test_safety_runtime.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-08T17:25:50Z",
+        "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+        "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+        "status_porcelain": [],
+        "tracked_files": 2475,
+        "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+      },
+      "after": {
+        "utc": "2026-11-08T17:55:54Z",
+        "head": "2ea3da335746bc516a91c353da972e1f4cd6491a",
+        "tree": "cab141d509b5ba42ab88babbd691b7188b9a9211",
+        "status_porcelain": [],
+        "tracked_files": 2475,
+        "tracked_index_sha256": "fd0974cad48cd422d546a6393531ac1ac02602a16f1d8c51288abdbb1cd47232"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\train8b-1f93-arm.json",
+      "sha256": "9464ac6265d7d519cecbab99de480bbbd5b94224b9c7cb89211c1b453686291d",
+      "bytes": 3393,
+      "id": "train8b-1f93-arm",
+      "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN train8b-1f93-arm: router pytest-B: strict checks passed; pytest-B {'passed': 8008}; .cache/linux-gate/train8b-1f93-arm/run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "train8b-1f93-arm",
+        "--",
+        "tests/architecture",
+        "tests/hardening",
+        "tests/security/test_h3_control_gaps.py",
+        "tests/security/test_live_unreachable.py",
+        "tests/security/test_no_withdraw_path.py",
+        "tests/security/test_write_path_confinement.py",
+        "tests/unit/adapters/test_face_production_context.py",
+        "tests/unit/bus/test_outbox.py",
+        "tests/unit/control/test_actions.py",
+        "tests/unit/control/test_desk_authority.py",
+        "tests/unit/control/test_emergency_sim.py",
+        "tests/unit/ctl",
+        "tests/unit/execution/test_dispatch.py",
+        "tests/unit/execution/test_dispatch_runtime.py",
+        "tests/unit/execution/test_ej_replay.py",
+        "tests/unit/execution/test_ejournal.py",
+        "tests/unit/execution/test_engine.py",
+        "tests/unit/execution/test_journal_sink_contract.py",
+        "tests/unit/execution/test_native_oms_outcome.py",
+        "tests/unit/execution/test_native_tx1.py",
+        "tests/unit/execution/test_oms.py",
+        "tests/unit/execution/test_oms_fills.py",
+        "tests/unit/execution/test_ownership_supplier.py",
+        "tests/unit/execution/test_rc_ft.py",
+        "tests/unit/execution/test_reservations_handoff.py",
+        "tests/unit/execution/test_risk_delta.py",
+        "tests/unit/execution/test_venue_ports.py",
+        "tests/unit/paper",
+        "tests/unit/risk/test_collector.py",
+        "tests/unit/risk/test_engine_recheck.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_admin_controls.py",
+        "tests/unit/service/test_admin_fills.py",
+        "tests/unit/service/test_admin_journal.py",
+        "tests/unit/service/test_admin_live_status.py",
+        "tests/unit/service/test_admin_native.py",
+        "tests/unit/service/test_admin_read_isolation.py",
+        "tests/unit/service/test_admin_reads.py",
+        "tests/unit/service/test_admin_risk_status.py",
+        "tests/unit/service/test_admin_schema_refusal.py",
+        "tests/unit/service/test_admin_unavailable_effects.py",
+        "tests/unit/service/test_admin_wiring.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_execution_store.py",
+        "tests/unit/service/test_native_risk_reads.py",
+        "tests/unit/service/test_oms_runtime.py",
+        "tests/unit/service/test_retained_job.py",
+        "tests/unit/store",
+        "tests/unit/sys/venues",
+        "tests/unit/transport/test_signing.py",
+        "tests/unit/transport/test_signing_rsa.py",
+        "tests/unit/vault/test_keypairs_rsa.py"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-08T00:18:23Z",
+        "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+        "tree": "bb51b5df2e01f9ec96e585ad87aba2a212fff842",
+        "status_porcelain": [],
+        "tracked_files": 2222,
+        "tracked_index_sha256": "d4bbc41ca03095ee478247770aed79bd50dc51eba3ad310d05f8b8bd9b0f3219"
+      },
+      "after": {
+        "utc": "2026-11-08T04:03:41Z",
+        "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+        "tree": "bb51b5df2e01f9ec96e585ad87aba2a212fff842",
+        "status_porcelain": [],
+        "tracked_files": 2222,
+        "tracked_index_sha256": "d4bbc41ca03095ee478247770aed79bd50dc51eba3ad310d05f8b8bd9b0f3219"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROOT-SI9-ADV12-8E96-ARM-A.json",
+      "sha256": "2cdf27a05aacd67c88d19db5db2084925855e0b9d3a0c157b48c5334f241f80e",
+      "bytes": 1182,
+      "id": "ROOT-SI9-ADV12-8E96-ARM-A",
+      "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN ROOT-SI9-ADV12-8E96-ARM-A: sbox-installed-adv12 component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--root-control",
+        "sbox-installed-adv12",
+        "--label",
+        "ROOT-SI9-ADV12-8E96-ARM-A"
+      ],
+      "scope": null,
+      "before": {
+        "utc": "2026-11-09T20:03:39Z",
+        "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+        "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+        "status_porcelain": [],
+        "tracked_files": 2506,
+        "tracked_index_sha256": "dbdae1c8bba66c75092dca08094dbc9b8b90628273b9ea0f9dd040e9f807c465"
+      },
+      "after": {
+        "utc": "2026-11-09T20:05:19Z",
+        "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+        "tree": "348a3c40b7dbecfc4414b638536aff17c461129b",
+        "status_porcelain": [],
+        "tracked_files": 2506,
+        "tracked_index_sha256": "dbdae1c8bba66c75092dca08094dbc9b8b90628273b9ea0f9dd040e9f807c465"
+      },
+      "summary.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\summary.json",
+          "sha256": "67b3a96d1407c2553155b8a299f0429f06f36559d79439abd4989b00e3c81f8f",
+          "bytes": 11336
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-adv12.v1",
+            "case": "sbox-installed-adv12",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 25377,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+            "source_sha256": "763a93743abcc8033031e2d943f3bb61a64b3137f41fabb2d2181e27275e6ad0",
+            "source_files": 2506,
+            "package_files": 164,
+            "payload_files": 7,
+            "oracle_ast_sha256": "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
+            "oracle_assertions": 53,
+            "oracle_wait_status": 0,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "layout_removed": true,
+            "route": "A",
+            "route_b_claimed": false,
+            "controls": [
+              "C-SB-ADV12-1",
+              "C-SB-ADV12-2",
+              "C-SB-ADV12-3",
+              "C-SB-ADV12-4",
+              "C-WS-ADV12-1",
+              "C-WS-ADV12-3",
+              "C-WS-ADV12-5"
+            ],
+            "root_init_end_to_end": "ROUTE_B_ONLY",
+            "root_initial_dac_caps": "PRESENT",
+            "observations": {
+              "C-SB-ADV12-1": {
+                "custody": {
+                  "keys": [
+                    0,
+                    0,
+                    457,
+                    [
+                      "sbgk"
+                    ]
+                  ],
+                  "keys/sbgk": [
+                    0,
+                    1011,
+                    488,
+                    [
+                      "sbgk.key"
+                    ]
+                  ],
+                  "sb": [
+                    0,
+                    0,
+                    493,
+                    [
+                      "keys",
+                      "trust"
+                    ]
+                  ],
+                  "sbgk.identity": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    149,
+                    "ENCODED"
+                  ],
+                  "sbgk.key": [
+                    1011,
+                    1011,
+                    384,
+                    1,
+                    32
+                  ],
+                  "trust": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "sbgk.identity"
+                    ]
+                  ]
+                },
+                "first_start": {
+                  "forks": [
+                    [
+                      "track_pidfd"
+                    ],
+                    [
+                      "track_pidfd"
+                    ]
+                  ],
+                  "key": "HEX64_NONZERO",
+                  "spawns": [
+                    [
+                      "sbgk",
+                      "keygen"
+                    ],
+                    [
+                      "sbgk",
+                      "derive"
+                    ]
+                  ]
+                },
+                "observer_process": [
+                  {
+                    "caps": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "fds": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "groups": [],
+                    "identity": "OBSERVER_UID_GID",
+                    "nnp": 1
+                  }
+                ],
+                "observers": {
+                  "1000": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1010": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1011": [
+                    "OK",
+                    "OK",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1012": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1013": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ]
+                },
+                "probes": [
+                  "open_key",
+                  "stat_key",
+                  "list_keys",
+                  "open_identity"
+                ],
+                "restart": {
+                  "forks": [
+                    [
+                      "track_pidfd"
+                    ]
+                  ],
+                  "identity_record": "UNCHANGED",
+                  "key": "SAME",
+                  "key_directory": "UNCHANGED",
+                  "key_identity": "UNCHANGED",
+                  "spawns": [
+                    [
+                      "sbgk",
+                      "derive"
+                    ]
+                  ]
+                }
+              },
+              "C-SB-ADV12-2": {
+                "data_parent": "DENIED",
+                "mount_census": {
+                  "capped_after_serve": [
+                    "UNMOUNTED",
+                    "UNMOUNTED"
+                  ],
+                  "uncapped_before_drop": [
+                    "UNMOUNTED",
+                    "UNMOUNTED"
+                  ]
+                },
+                "mount_table": "UNCHANGED",
+                "owner_level": {
+                  "data_entries": [],
+                  "data_identity": "UNCHANGED",
+                  "forks": [],
+                  "spawns": [],
+                  "word": "MISSING_IDENTITY"
+                },
+                "route_b_mounted_contrast": "OPEN",
+                "serve_sbox": {
+                  "exit": 78,
+                  "fd3": "DEV_NULL_RDONLY",
+                  "literal_data_sb": {
+                    "capped": [
+                      "EACCES",
+                      "EACCES"
+                    ],
+                    "uncapped_before_drop": "ABSENT"
+                  },
+                  "prepare_exit": 0,
+                  "stderr": [
+                    "SBOX_UNRESTORED_MOUNT",
+                    "IMAGE operation refused"
+                  ]
+                }
+              },
+              "C-SB-ADV12-3": {
+                "after_drop": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "at_end": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "dropped": [
+                  "CAP_DAC_OVERRIDE",
+                  "CAP_DAC_READ_SEARCH"
+                ],
+                "sbgk_key_open": "EACCES"
+              },
+              "C-SB-ADV12-4": {
+                "custody": {
+                  "bench.identity": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    154,
+                    "ENCODED"
+                  ],
+                  "bench.key": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    32
+                  ],
+                  "keys": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "bench",
+                      "bench.identity"
+                    ]
+                  ],
+                  "keys/bench": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "bench.key"
+                    ]
+                  ]
+                },
+                "derive_private_read": "BENCH_KEY_0400",
+                "fd7_observer": {
+                  "caps": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "exit": 0,
+                  "fd0": "CHR",
+                  "fd1_fd2": "SAME_FIFO",
+                  "fd7": [
+                    "REG",
+                    0,
+                    0,
+                    256,
+                    32,
+                    "O_RDONLY",
+                    "BENCH_KEY"
+                  ],
+                  "fds": [
+                    0,
+                    1,
+                    2,
+                    7
+                  ],
+                  "gid": [
+                    1210,
+                    1210,
+                    1210
+                  ],
+                  "groups": [],
+                  "nnp": 1,
+                  "open_by_name": "EACCES",
+                  "uid": [
+                    1210,
+                    1210,
+                    1210
+                  ]
+                },
+                "forks": [
+                  [
+                    "track_pidfd"
+                  ],
+                  [
+                    "private_read",
+                    "track_pidfd"
+                  ]
+                ],
+                "observer_process": [
+                  {
+                    "caps": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "fds": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "groups": [],
+                    "identity": "OBSERVER_UID_GID",
+                    "nnp": 1
+                  }
+                ],
+                "observers": {
+                  "1201": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1202": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1203": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1204": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1205": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1206": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1210": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1221": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1222": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1223": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1224": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1225": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1226": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ]
+                },
+                "probes": [
+                  "open_key",
+                  "stat_key",
+                  "open_identity"
+                ],
+                "root_open_bench_key": "OK",
+                "spawns": [
+                  [
+                    "bench",
+                    "keygen"
+                  ],
+                  [
+                    "bench",
+                    "derive"
+                  ]
+                ]
+              },
+              "C-WS-ADV12-1": {
+                "first_start": {
+                  "export": [
+                    0,
+                    0,
+                    292,
+                    1,
+                    154,
+                    "EQUALS_OWNER_RECORD"
+                  ],
+                  "key": "HEX64_NONZERO",
+                  "si_out_entries": [
+                    "bench.identity"
+                  ]
+                },
+                "grade": "ROUTE_A_SETUP_COMPONENT_ONLY",
+                "restart": {
+                  "export": "UNCHANGED",
+                  "forks": [
+                    [
+                      "private_read",
+                      "track_pidfd"
+                    ]
+                  ],
+                  "identity_record": "UNCHANGED",
+                  "key": "SAME",
+                  "key_identity": "UNCHANGED",
+                  "spawns": [
+                    [
+                      "bench",
+                      "derive"
+                    ]
+                  ]
+                }
+              },
+              "C-WS-ADV12-3": {
+                "export": "UNCHANGED",
+                "forks": [],
+                "si_entries": [],
+                "si_out_entries": [
+                  "bench.identity"
+                ],
+                "spawns": [],
+                "word": "FROZEN_KEY_MISSING"
+              },
+              "C-WS-ADV12-5": {
+                "literal_data_si": {
+                  "capped": [
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "uncapped_before_drop": "ABSENT"
+                },
+                "literal_data_si_out": {
+                  "capped": [
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "uncapped_before_drop": "ABSENT"
+                },
+                "mount_census": [
+                  "UNMOUNTED",
+                  "UNMOUNTED"
+                ],
+                "mount_table": "UNCHANGED",
+                "no_key_counter": [
+                  78,
+                  [
+                    "WORKSHOP_UNRESTORED_MOUNT"
+                  ]
+                ],
+                "placeholder_reported": false,
+                "prepare_exits": [
+                  0,
+                  0,
+                  0
+                ],
+                "vault_key": [
+                  78,
+                  [
+                    "WORKSHOP_VAULT_KEY_REFUSED"
+                  ]
+                ],
+                "vault_key_next": [
+                  78,
+                  [
+                    "WORKSHOP_VAULT_KEY_REFUSED"
+                  ]
+                ]
+              }
+            },
+            "literal_data_uncapped_after_oracle": [
+              "ABSENT",
+              "ABSENT",
+              "ABSENT"
+            ]
+          },
+          "root_control_source": {
+            "linux_gate.py": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+            "linux_si9_root_control.py": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2506
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2506
+            }
+          },
+          "router": {
+            "run": "ROOT-SI9-ADV12-8E96-ARM-A--role-01bdf711473b0fc97172ccfe74c416e1",
+            "stale_lock": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
+          },
+          "verdict": "GREEN",
+          "qualification": "INSTALLED_ARM_ADV12_COMPONENT_ONLY",
+          "findings": [],
+          "pack": {
+            "files": 2506,
+            "directories": 203,
+            "skipped": 0,
+            "refused": {},
+            "role_inputs": {
+              "binding_sha256": "9820300ceb0e03cbf577b9a32708ffa3916093f39c0fd136d74c5f0e4cf086d0",
+              "source_pack_sha256": "cccdeafa98c60d433825d14a8ab9db977048a2c9ca3de65a34a3a1ca54521f30",
+              "payload_pack_sha256": "fb01484c964b6ce11debf46b21a368f3ebf3251be205addd6cb5e77f9584f77e",
+              "source_files": 2506,
+              "sidecar_files": 7,
+              "current_producer": {
+                "format": "trader.sbox-role-artifacts.v2",
+                "source_head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+                "input_files": 167
+              },
+              "retained_arm_wheel_sha256": {
+                "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+                "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+                "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+                "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+              },
+              "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+              "source_sha256": "763a93743abcc8033031e2d943f3bb61a64b3137f41fabb2d2181e27275e6ad0",
+              "package_files": 164
+            }
+          },
+          "run": "\\scratch\\linux-gate-installed-role\\ROOT-SI9-ADV12-8E96-ARM-A--role-01bdf711473b0fc97172ccfe74c416e1",
+          "namespace_removed": true,
+          "pytest_leg_accepted": false,
+          "phase_accepted": false
+        }
+      },
+      "result.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\result.json",
+          "sha256": "0702f1ea0d6f9645dd29e43352ce90bf5efab0d10e892f6e0c954fc97c62e128",
+          "bytes": 9071
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-adv12.v1",
+            "case": "sbox-installed-adv12",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 25377,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+            "source_sha256": "763a93743abcc8033031e2d943f3bb61a64b3137f41fabb2d2181e27275e6ad0",
+            "source_files": 2506,
+            "package_files": 164,
+            "payload_files": 7,
+            "oracle_ast_sha256": "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0",
+            "oracle_assertions": 53,
+            "oracle_wait_status": 0,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false,
+            "layout_removed": true,
+            "route": "A",
+            "route_b_claimed": false,
+            "controls": [
+              "C-SB-ADV12-1",
+              "C-SB-ADV12-2",
+              "C-SB-ADV12-3",
+              "C-SB-ADV12-4",
+              "C-WS-ADV12-1",
+              "C-WS-ADV12-3",
+              "C-WS-ADV12-5"
+            ],
+            "root_init_end_to_end": "ROUTE_B_ONLY",
+            "root_initial_dac_caps": "PRESENT",
+            "observations": {
+              "C-SB-ADV12-1": {
+                "custody": {
+                  "keys": [
+                    0,
+                    0,
+                    457,
+                    [
+                      "sbgk"
+                    ]
+                  ],
+                  "keys/sbgk": [
+                    0,
+                    1011,
+                    488,
+                    [
+                      "sbgk.key"
+                    ]
+                  ],
+                  "sb": [
+                    0,
+                    0,
+                    493,
+                    [
+                      "keys",
+                      "trust"
+                    ]
+                  ],
+                  "sbgk.identity": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    149,
+                    "ENCODED"
+                  ],
+                  "sbgk.key": [
+                    1011,
+                    1011,
+                    384,
+                    1,
+                    32
+                  ],
+                  "trust": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "sbgk.identity"
+                    ]
+                  ]
+                },
+                "first_start": {
+                  "forks": [
+                    [
+                      "track_pidfd"
+                    ],
+                    [
+                      "track_pidfd"
+                    ]
+                  ],
+                  "key": "HEX64_NONZERO",
+                  "spawns": [
+                    [
+                      "sbgk",
+                      "keygen"
+                    ],
+                    [
+                      "sbgk",
+                      "derive"
+                    ]
+                  ]
+                },
+                "observer_process": [
+                  {
+                    "caps": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "fds": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "groups": [],
+                    "identity": "OBSERVER_UID_GID",
+                    "nnp": 1
+                  }
+                ],
+                "observers": {
+                  "1000": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1010": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1011": [
+                    "OK",
+                    "OK",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1012": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1013": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ]
+                },
+                "probes": [
+                  "open_key",
+                  "stat_key",
+                  "list_keys",
+                  "open_identity"
+                ],
+                "restart": {
+                  "forks": [
+                    [
+                      "track_pidfd"
+                    ]
+                  ],
+                  "identity_record": "UNCHANGED",
+                  "key": "SAME",
+                  "key_directory": "UNCHANGED",
+                  "key_identity": "UNCHANGED",
+                  "spawns": [
+                    [
+                      "sbgk",
+                      "derive"
+                    ]
+                  ]
+                }
+              },
+              "C-SB-ADV12-2": {
+                "data_parent": "DENIED",
+                "mount_census": {
+                  "capped_after_serve": [
+                    "UNMOUNTED",
+                    "UNMOUNTED"
+                  ],
+                  "uncapped_before_drop": [
+                    "UNMOUNTED",
+                    "UNMOUNTED"
+                  ]
+                },
+                "mount_table": "UNCHANGED",
+                "owner_level": {
+                  "data_entries": [],
+                  "data_identity": "UNCHANGED",
+                  "forks": [],
+                  "spawns": [],
+                  "word": "MISSING_IDENTITY"
+                },
+                "route_b_mounted_contrast": "OPEN",
+                "serve_sbox": {
+                  "exit": 78,
+                  "fd3": "DEV_NULL_RDONLY",
+                  "literal_data_sb": {
+                    "capped": [
+                      "EACCES",
+                      "EACCES"
+                    ],
+                    "uncapped_before_drop": "ABSENT"
+                  },
+                  "prepare_exit": 0,
+                  "stderr": [
+                    "SBOX_UNRESTORED_MOUNT",
+                    "IMAGE operation refused"
+                  ]
+                }
+              },
+              "C-SB-ADV12-3": {
+                "after_drop": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "at_end": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "dropped": [
+                  "CAP_DAC_OVERRIDE",
+                  "CAP_DAC_READ_SEARCH"
+                ],
+                "sbgk_key_open": "EACCES"
+              },
+              "C-SB-ADV12-4": {
+                "custody": {
+                  "bench.identity": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    154,
+                    "ENCODED"
+                  ],
+                  "bench.key": [
+                    0,
+                    0,
+                    256,
+                    1,
+                    32
+                  ],
+                  "keys": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "bench",
+                      "bench.identity"
+                    ]
+                  ],
+                  "keys/bench": [
+                    0,
+                    0,
+                    448,
+                    [
+                      "bench.key"
+                    ]
+                  ]
+                },
+                "derive_private_read": "BENCH_KEY_0400",
+                "fd7_observer": {
+                  "caps": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "exit": 0,
+                  "fd0": "CHR",
+                  "fd1_fd2": "SAME_FIFO",
+                  "fd7": [
+                    "REG",
+                    0,
+                    0,
+                    256,
+                    32,
+                    "O_RDONLY",
+                    "BENCH_KEY"
+                  ],
+                  "fds": [
+                    0,
+                    1,
+                    2,
+                    7
+                  ],
+                  "gid": [
+                    1210,
+                    1210,
+                    1210
+                  ],
+                  "groups": [],
+                  "nnp": 1,
+                  "open_by_name": "EACCES",
+                  "uid": [
+                    1210,
+                    1210,
+                    1210
+                  ]
+                },
+                "forks": [
+                  [
+                    "track_pidfd"
+                  ],
+                  [
+                    "private_read",
+                    "track_pidfd"
+                  ]
+                ],
+                "observer_process": [
+                  {
+                    "caps": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "fds": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4
+                    ],
+                    "groups": [],
+                    "identity": "OBSERVER_UID_GID",
+                    "nnp": 1
+                  }
+                ],
+                "observers": {
+                  "1201": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1202": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1203": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1204": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1205": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1206": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1210": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1221": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1222": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1223": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1224": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1225": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "1226": [
+                    "EACCES",
+                    "EACCES",
+                    "EACCES"
+                  ]
+                },
+                "probes": [
+                  "open_key",
+                  "stat_key",
+                  "open_identity"
+                ],
+                "root_open_bench_key": "OK",
+                "spawns": [
+                  [
+                    "bench",
+                    "keygen"
+                  ],
+                  [
+                    "bench",
+                    "derive"
+                  ]
+                ]
+              },
+              "C-WS-ADV12-1": {
+                "first_start": {
+                  "export": [
+                    0,
+                    0,
+                    292,
+                    1,
+                    154,
+                    "EQUALS_OWNER_RECORD"
+                  ],
+                  "key": "HEX64_NONZERO",
+                  "si_out_entries": [
+                    "bench.identity"
+                  ]
+                },
+                "grade": "ROUTE_A_SETUP_COMPONENT_ONLY",
+                "restart": {
+                  "export": "UNCHANGED",
+                  "forks": [
+                    [
+                      "private_read",
+                      "track_pidfd"
+                    ]
+                  ],
+                  "identity_record": "UNCHANGED",
+                  "key": "SAME",
+                  "key_identity": "UNCHANGED",
+                  "spawns": [
+                    [
+                      "bench",
+                      "derive"
+                    ]
+                  ]
+                }
+              },
+              "C-WS-ADV12-3": {
+                "export": "UNCHANGED",
+                "forks": [],
+                "si_entries": [],
+                "si_out_entries": [
+                  "bench.identity"
+                ],
+                "spawns": [],
+                "word": "FROZEN_KEY_MISSING"
+              },
+              "C-WS-ADV12-5": {
+                "literal_data_si": {
+                  "capped": [
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "uncapped_before_drop": "ABSENT"
+                },
+                "literal_data_si_out": {
+                  "capped": [
+                    "EACCES",
+                    "EACCES"
+                  ],
+                  "uncapped_before_drop": "ABSENT"
+                },
+                "mount_census": [
+                  "UNMOUNTED",
+                  "UNMOUNTED"
+                ],
+                "mount_table": "UNCHANGED",
+                "no_key_counter": [
+                  78,
+                  [
+                    "WORKSHOP_UNRESTORED_MOUNT"
+                  ]
+                ],
+                "placeholder_reported": false,
+                "prepare_exits": [
+                  0,
+                  0,
+                  0
+                ],
+                "vault_key": [
+                  78,
+                  [
+                    "WORKSHOP_VAULT_KEY_REFUSED"
+                  ]
+                ],
+                "vault_key_next": [
+                  78,
+                  [
+                    "WORKSHOP_VAULT_KEY_REFUSED"
+                  ]
+                ]
+              }
+            },
+            "literal_data_uncapped_after_oracle": [
+              "ABSENT",
+              "ABSENT",
+              "ABSENT"
+            ]
+          },
+          "root_control_source": {
+            "linux_gate.py": "8cfbd445212db4ddd8a4615f121929d44c51d79e44ebe0fcfbecd7af7bb567c2",
+            "linux_si9_root_control.py": "250150425032cd6730c752da32ffd84c78288779ac1ae67e3a9270d80654f8f1"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2506
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2506
+            }
+          },
+          "router": {
+            "run": "ROOT-SI9-ADV12-8E96-ARM-A--role-01bdf711473b0fc97172ccfe74c416e1",
+            "stale_lock": "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
+          }
+        }
+      },
+      "source-guard.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\ROOT-SI9-ADV12-8E96-ARM-A\\run-0001\\source-guard.json",
+          "sha256": "128d54630da4863acd692694cd162d0afd2d1fac964883840a5a95847f449320",
+          "bytes": 1441
+        },
+        "data": {
+          "held": true,
+          "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+          "source_pack_sha256": "cccdeafa98c60d433825d14a8ab9db977048a2c9ca3de65a34a3a1ca54521f30",
+          "inputs": {
+            "binding_sha256": "9820300ceb0e03cbf577b9a32708ffa3916093f39c0fd136d74c5f0e4cf086d0",
+            "source_pack_sha256": "cccdeafa98c60d433825d14a8ab9db977048a2c9ca3de65a34a3a1ca54521f30",
+            "payload_pack_sha256": "fb01484c964b6ce11debf46b21a368f3ebf3251be205addd6cb5e77f9584f77e",
+            "source_files": 2506,
+            "sidecar_files": 7,
+            "current_producer": {
+              "format": "trader.sbox-role-artifacts.v2",
+              "source_head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+              "input_files": 167
+            },
+            "retained_arm_wheel_sha256": {
+              "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+              "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+              "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+              "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+            },
+            "head": "8e96edfe40701ad4d4504073d46d5d563a830023",
+            "source_sha256": "763a93743abcc8033031e2d943f3bb61a64b3137f41fabb2d2181e27275e6ad0",
+            "package_files": 164
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126.json",
+      "sha256": "57c56884964c0d1fbcee4b028a8dce5c1cc9327755f4f6ac55ec9a9bc7fe8ea2",
+      "bytes": 1420,
+      "id": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126",
+      "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN DIAG-P6-SBOX-ROLE-B346-TEST-20261126: sbox-installed-role component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126\\run-0001; target test (trader-test at root@172.31.0.3)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--target",
+        "test",
+        "--leg",
+        "A",
+        "--root-control",
+        "sbox-installed-role",
+        "--label",
+        "DIAG-P6-SBOX-ROLE-B346-TEST-20261126"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-26T04:58:14Z",
+        "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+        "tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2896,
+        "tracked_index_sha256": "dc23a37943c25fa620c7955db0d9e25b7726243d59104b32fbeba8012672386c"
+      },
+      "after": {
+        "utc": "2026-11-26T05:15:39Z",
+        "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+        "tree": "627492978dabd92deb0c49b77034020eeafa4f16",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2896,
+        "tracked_index_sha256": "dc23a37943c25fa620c7955db0d9e25b7726243d59104b32fbeba8012672386c"
+      },
+      "summary.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126\\run-0001\\summary.json",
+          "sha256": "7d3b43ca27c10cd7995b0d35b8d9281a08f8ac9eba6ec1890e255b855ed62d33",
+          "bytes": 7866
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-role.v1",
+            "case": "sbox-installed-role",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 7927,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+            "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+            "source_files": 2896,
+            "package_files": 170,
+            "payload_files": 7,
+            "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+            "oracle_assertions": 18,
+            "oracle_wait_status": 0,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false
+          },
+          "root_control_source": {
+            "linux_gate.py": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+            "linux_si9_root_control.py": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2896
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2896
+            }
+          },
+          "router": {
+            "run": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126--role-a8a72505b691f6483a6a97564f02dddf",
+            "stale_lock": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+          },
+          "precondition_census": {
+            "format": "linux-gate.precondition-record.v1",
+            "site": "control-before-fence",
+            "purpose": "control",
+            "mode": "RECORD_ONLY",
+            "enforced": [],
+            "run": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126--role-a8a72505b691f6483a6a97564f02dddf",
+            "case": "sbox-installed-role",
+            "program_sha256": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+            "linux_gate_sha256": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+            "control_sha256": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079",
+            "declaration_sha256": "43739c7fb906949e4cb5f2526764fd7688cf4d6f95e6128b2d452b885305a6b1",
+            "declared": {
+              "caps_drop": [
+                "PRESENT"
+              ],
+              "caps_required": [
+                "PRESENT"
+              ],
+              "container": [
+                "TRADER_TEST"
+              ],
+              "credentials": [
+                "ROOT"
+              ],
+              "prefix_parents": [
+                "ROOT_SAFE"
+              ],
+              "prefixes": [
+                "ABSENT"
+              ],
+              "uids_role": [
+                "ABSENT"
+              ]
+            },
+            "native": {
+              "adv12_production": "UNSAMPLED",
+              "prefix_parents": "ROOT_SAFE",
+              "uids_adv12": "UNSAMPLED",
+              "uids_role": "ABSENT"
+            },
+            "census_sha256": "b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e",
+            "census": {
+              "format": "linux-gate.precondition-census.v1",
+              "purpose": "control",
+              "raw": {
+                "adv12": {
+                  "mounted": [],
+                  "production": [
+                    "ABSENT",
+                    "ABSENT",
+                    "ABSENT"
+                  ]
+                },
+                "caps": {
+                  "CapAmb": 0,
+                  "CapBnd": 274877906943,
+                  "CapEff": 274877906943,
+                  "CapInh": 0,
+                  "CapPrm": 274877906943,
+                  "NoNewPrivs": 0
+                },
+                "container": {
+                  "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+                  "machine": "aarch64",
+                  "namespaces": {
+                    "format": "linux-gate.native-namespace-view.v1",
+                    "mandatory": {
+                      "mnt": {
+                        "dev": 4,
+                        "ino": 4026533653
+                      },
+                      "pid": {
+                        "dev": 4,
+                        "ino": 4026533655
+                      },
+                      "user": {
+                        "dev": 4,
+                        "ino": 4026533305
+                      }
+                    },
+                    "time_interface": {
+                      "paths": [
+                        "ns/time",
+                        "ns/time_for_children",
+                        "timens_offsets"
+                      ],
+                      "state": "LSTAT_ABSENT"
+                    }
+                  },
+                  "nodename": "trader-test"
+                },
+                "credentials": {
+                  "gid": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "group_count": 1,
+                  "groups": [
+                    0
+                  ],
+                  "uid": [
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "paths": {
+                  "/": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/data": [
+                    "d",
+                    1000,
+                    1000,
+                    488,
+                    "ABSENT"
+                  ],
+                  "/opt": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/run": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr/local": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr/local/lib": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ]
+                },
+                "prefixes": {
+                  "/opt/bootstrap": "ABSENT",
+                  "/opt/sbox-bootstrap": "ABSENT",
+                  "/opt/wheels": "ABSENT",
+                  "/run/sbox-local": "ABSENT",
+                  "/run/trader-image-control": "ABSENT",
+                  "/run/trader-sbox-channel": "ABSENT",
+                  "/usr/local/lib/trader-vps": "ABSENT"
+                },
+                "uids": []
+              },
+              "words": {
+                "adv12_mounts": "ABSENT",
+                "adv12_production": "ABSENT",
+                "caps_drop": "PRESENT",
+                "caps_required": "PRESENT",
+                "container": "TRADER_TEST",
+                "credentials": "ROOT",
+                "data_acl": "ABSENT",
+                "data_search_capped": "DENIED",
+                "groups": "ROOT_ONLY",
+                "prefix_metadata": "ABSENT",
+                "prefix_parents": "ROOT_SAFE",
+                "prefixes": "ABSENT",
+                "uids_adv12": "ABSENT",
+                "uids_role": "ABSENT"
+              }
+            },
+            "refusals": [],
+            "recorded_refusals": [],
+            "verdict": "ADMITTED"
+          },
+          "verdict": "GREEN",
+          "qualification": "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY",
+          "findings": [],
+          "pack": {
+            "files": 2896,
+            "directories": 213,
+            "skipped": 0,
+            "refused": {},
+            "role_inputs": {
+              "binding_sha256": "5716e0df17a0b72e78439548a8487bfc539f2de8f40eff19dc2afe52d238e9f5",
+              "source_pack_sha256": "b39babb7a57a53eb6ede3ce714ad902c8cf426923bb7edc474ec1272c94a1ae2",
+              "payload_pack_sha256": "5fb0656bd2f7231796e58dc679d99b6e31a1119e01ea655223a6b5a3ae873a67",
+              "source_files": 2896,
+              "sidecar_files": 7,
+              "current_producer": {
+                "format": "trader.sbox-role-artifacts.v2",
+                "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+                "input_files": 173
+              },
+              "retained_arm_wheel_sha256": {
+                "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+                "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+                "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+                "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+              },
+              "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+              "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+              "package_files": 170
+            }
+          },
+          "run": "\\scratch\\linux-gate-installed-role\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126--role-a8a72505b691f6483a6a97564f02dddf",
+          "target": {
+            "name": "test",
+            "hostname": "trader-test",
+            "host": "root@172.31.0.3",
+            "lock": "root@172.31.0.3:/data/test-runs/.runner.lock"
+          },
+          "namespace_removed": true,
+          "pytest_leg_accepted": false,
+          "phase_accepted": false,
+          "precondition_census_before_mkrun": {
+            "file": "precondition-census.json",
+            "sha256": "44fa40e64d41f6c5a113e61bfd1e3d2b34a34e5179852f03d2bbc9638ec97335",
+            "mode": "RECORD_ONLY",
+            "verdict": "ADMITTED",
+            "refusals": [],
+            "recorded_refusals": [
+              "MARKER:markers"
+            ]
+          },
+          "precondition_census_comparison": {
+            "state": "UNQUALIFIED",
+            "reasons": [
+              "S2_RECORDED"
+            ]
+          }
+        }
+      },
+      "result.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126\\run-0001\\result.json",
+          "sha256": "e83cc76a8a8fe02c32faff956d412e3bec03ac7deffc7a57f58d9d4027b2cb79",
+          "bytes": 5355
+        },
+        "data": {
+          "machine": "aarch64",
+          "root_control": {
+            "format": "linux-gate.root-control.sbox-installed-role.v1",
+            "case": "sbox-installed-role",
+            "root_uid": [
+              0,
+              0,
+              0
+            ],
+            "root_gid": [
+              0,
+              0,
+              0
+            ],
+            "root_pid": 7927,
+            "machine": "aarch64",
+            "python_version": "3.14.8",
+            "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+            "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+            "source_files": 2896,
+            "package_files": 170,
+            "payload_files": 7,
+            "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
+            "oracle_assertions": 18,
+            "oracle_wait_status": 0,
+            "source_before_after_held": true,
+            "cleanup": "COMPLETE",
+            "removed_prefixes": [
+              "/run/trader-image-control",
+              "/run/sbox-local",
+              "/opt/sbox-bootstrap",
+              "/opt/bootstrap",
+              "/opt/wheels",
+              "/usr/local/lib/trader-vps"
+            ],
+            "runtime_fixture_precreated": true,
+            "product_runtime_creation_accepted": false,
+            "slot_or_initialization_accepted": false,
+            "final_arm_image_accepted": false
+          },
+          "root_control_source": {
+            "linux_gate.py": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+            "linux_si9_root_control.py": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079"
+          },
+          "complete": true,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "files": 2896
+            },
+            "root-control": {
+              "exit": 0
+            },
+            "snapshot-after": {
+              "exit": 0,
+              "files": 2896
+            }
+          },
+          "router": {
+            "run": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126--role-a8a72505b691f6483a6a97564f02dddf",
+            "stale_lock": "DIAG-P6-SBOX-ROLE-D134-TEST-20261126--role-2b9cad1166fe96461bf8eac1cc86a6da"
+          },
+          "precondition_census": {
+            "format": "linux-gate.precondition-record.v1",
+            "site": "control-before-fence",
+            "purpose": "control",
+            "mode": "RECORD_ONLY",
+            "enforced": [],
+            "run": "DIAG-P6-SBOX-ROLE-B346-TEST-20261126--role-a8a72505b691f6483a6a97564f02dddf",
+            "case": "sbox-installed-role",
+            "program_sha256": "dd8e03dc1100e17c45021d7baba42f121da81f4583051aef31c4bbc24eb83e9c",
+            "linux_gate_sha256": "99bb548d1f3ed55dba295ff69ec9db60319202b1399d43f2f864de2f908569ab",
+            "control_sha256": "0cd8446de50d0110ada62958a6d7afb13479286282f8d9ec3b247efc30613079",
+            "declaration_sha256": "43739c7fb906949e4cb5f2526764fd7688cf4d6f95e6128b2d452b885305a6b1",
+            "declared": {
+              "caps_drop": [
+                "PRESENT"
+              ],
+              "caps_required": [
+                "PRESENT"
+              ],
+              "container": [
+                "TRADER_TEST"
+              ],
+              "credentials": [
+                "ROOT"
+              ],
+              "prefix_parents": [
+                "ROOT_SAFE"
+              ],
+              "prefixes": [
+                "ABSENT"
+              ],
+              "uids_role": [
+                "ABSENT"
+              ]
+            },
+            "native": {
+              "adv12_production": "UNSAMPLED",
+              "prefix_parents": "ROOT_SAFE",
+              "uids_adv12": "UNSAMPLED",
+              "uids_role": "ABSENT"
+            },
+            "census_sha256": "b059ce53331f250407246ba12a515ec95b44e999a139570020959ede5a65998e",
+            "census": {
+              "format": "linux-gate.precondition-census.v1",
+              "purpose": "control",
+              "raw": {
+                "adv12": {
+                  "mounted": [],
+                  "production": [
+                    "ABSENT",
+                    "ABSENT",
+                    "ABSENT"
+                  ]
+                },
+                "caps": {
+                  "CapAmb": 0,
+                  "CapBnd": 274877906943,
+                  "CapEff": 274877906943,
+                  "CapInh": 0,
+                  "CapPrm": 274877906943,
+                  "NoNewPrivs": 0
+                },
+                "container": {
+                  "boot_id": "bf5edb1e-b251-441e-b85f-64aefc464634",
+                  "machine": "aarch64",
+                  "namespaces": {
+                    "format": "linux-gate.native-namespace-view.v1",
+                    "mandatory": {
+                      "mnt": {
+                        "dev": 4,
+                        "ino": 4026533653
+                      },
+                      "pid": {
+                        "dev": 4,
+                        "ino": 4026533655
+                      },
+                      "user": {
+                        "dev": 4,
+                        "ino": 4026533305
+                      }
+                    },
+                    "time_interface": {
+                      "paths": [
+                        "ns/time",
+                        "ns/time_for_children",
+                        "timens_offsets"
+                      ],
+                      "state": "LSTAT_ABSENT"
+                    }
+                  },
+                  "nodename": "trader-test"
+                },
+                "credentials": {
+                  "gid": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "group_count": 1,
+                  "groups": [
+                    0
+                  ],
+                  "uid": [
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "paths": {
+                  "/": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/data": [
+                    "d",
+                    1000,
+                    1000,
+                    488,
+                    "ABSENT"
+                  ],
+                  "/opt": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/run": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr/local": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ],
+                  "/usr/local/lib": [
+                    "d",
+                    0,
+                    0,
+                    493
+                  ]
+                },
+                "prefixes": {
+                  "/opt/bootstrap": "ABSENT",
+                  "/opt/sbox-bootstrap": "ABSENT",
+                  "/opt/wheels": "ABSENT",
+                  "/run/sbox-local": "ABSENT",
+                  "/run/trader-image-control": "ABSENT",
+                  "/run/trader-sbox-channel": "ABSENT",
+                  "/usr/local/lib/trader-vps": "ABSENT"
+                },
+                "uids": []
+              },
+              "words": {
+                "adv12_mounts": "ABSENT",
+                "adv12_production": "ABSENT",
+                "caps_drop": "PRESENT",
+                "caps_required": "PRESENT",
+                "container": "TRADER_TEST",
+                "credentials": "ROOT",
+                "data_acl": "ABSENT",
+                "data_search_capped": "DENIED",
+                "groups": "ROOT_ONLY",
+                "prefix_metadata": "ABSENT",
+                "prefix_parents": "ROOT_SAFE",
+                "prefixes": "ABSENT",
+                "uids_adv12": "ABSENT",
+                "uids_role": "ABSENT"
+              }
+            },
+            "refusals": [],
+            "recorded_refusals": [],
+            "verdict": "ADMITTED"
+          }
+        }
+      },
+      "source-guard.json": {
+        "reference": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-SBOX-ROLE-B346-TEST-20261126\\run-0001\\source-guard.json",
+          "sha256": "2629a0495166d1f15bd029ff212cd4ff1dcc3b9adf826cfb4455cdfe392d5dc7",
+          "bytes": 1441
+        },
+        "data": {
+          "held": true,
+          "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+          "source_pack_sha256": "b39babb7a57a53eb6ede3ce714ad902c8cf426923bb7edc474ec1272c94a1ae2",
+          "inputs": {
+            "binding_sha256": "5716e0df17a0b72e78439548a8487bfc539f2de8f40eff19dc2afe52d238e9f5",
+            "source_pack_sha256": "b39babb7a57a53eb6ede3ce714ad902c8cf426923bb7edc474ec1272c94a1ae2",
+            "payload_pack_sha256": "5fb0656bd2f7231796e58dc679d99b6e31a1119e01ea655223a6b5a3ae873a67",
+            "source_files": 2896,
+            "sidecar_files": 7,
+            "current_producer": {
+              "format": "trader.sbox-role-artifacts.v2",
+              "source_head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+              "input_files": 173
+            },
+            "retained_arm_wheel_sha256": {
+              "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+              "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+              "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+              "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+            },
+            "head": "b346b4e45747f393d289a8195156d1d29ac347e1",
+            "source_sha256": "bb71913180c1d72d06227f1327674ed5fb8cc956155c657fed0a8828c795ed20",
+            "package_files": 170
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SI5-2000-ALONE-ef714de8-r1-test3.json",
+      "sha256": "1b95a32eaa622aebdddcfd2a80bffa81643e4d92f88e53207b2ce2297279a10a",
+      "bytes": 1362,
+      "id": "SI5-2000-ALONE-ef714de8-r1-test3",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SI5-2000-ALONE-ef714de8-r1-test3: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/SI5-2000-ALONE-ef714de8-r1-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test3",
+        "--label",
+        "SI5-2000-ALONE-ef714de8-r1-test3",
+        "--",
+        "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-18T19:44:28Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T19:45:30Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SI5-2000-ALONE-ef714de8-r2-test3.json",
+      "sha256": "b363250315c0eeff290fcb204c23542795cbc54377bbc6867a42492388ad7da0",
+      "bytes": 1362,
+      "id": "SI5-2000-ALONE-ef714de8-r2-test3",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SI5-2000-ALONE-ef714de8-r2-test3: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/SI5-2000-ALONE-ef714de8-r2-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test3",
+        "--label",
+        "SI5-2000-ALONE-ef714de8-r2-test3",
+        "--",
+        "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-18T19:45:31Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T19:45:50Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SI5-ALONE-ef714de8-r1-test2.json",
+      "sha256": "2ee8143e1d589e1a742b473efa504208876d649bc4174cdc2793e563a4d036e4",
+      "bytes": 1331,
+      "id": "SI5-ALONE-ef714de8-r1-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SI5-ALONE-ef714de8-r1-test2: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/SI5-ALONE-ef714de8-r1-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test2",
+        "--label",
+        "SI5-ALONE-ef714de8-r1-test2",
+        "--",
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-18T13:43:19Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T13:44:30Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SI5-ALONE-ef714de8-r2-test2.json",
+      "sha256": "7d848a46ccfef2e8295eb5b3ccc6e2d0fe9f3b24a4c23e8d3260f4c6158e0d86",
+      "bytes": 1331,
+      "id": "SI5-ALONE-ef714de8-r2-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SI5-ALONE-ef714de8-r2-test2: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/SI5-ALONE-ef714de8-r2-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test2",
+        "--label",
+        "SI5-ALONE-ef714de8-r2-test2",
+        "--",
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-18T13:44:31Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T13:44:59Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SI5-ALONE-ef714de8-r3-test2.json",
+      "sha256": "f50cf1914b158224ad824b39f961d4c5ae4fc8215266b3c46a1550ad10977ce9",
+      "bytes": 1331,
+      "id": "SI5-ALONE-ef714de8-r3-test2",
+      "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+      "exit": 0,
+      "state": null,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN SI5-ALONE-ef714de8-r3-test2: router pytest-A: strict checks passed; pytest-A {'passed': 1}; .cache/linux-gate/SI5-ALONE-ef714de8-r3-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--target",
+        "test2",
+        "--label",
+        "SI5-ALONE-ef714de8-r3-test2",
+        "--",
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-18T13:45:03Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      },
+      "after": {
+        "utc": "2026-11-18T13:45:30Z",
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+        "status_porcelain": [],
+        "tracked_files": 2488,
+        "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-ROUTER-3WAY-P5-20261124-R1-B.json",
+      "sha256": "94b74c88a218eb950e64eba00fd28c7d2ac6ffff822feb6653175a574bfe3e8e",
+      "bytes": 1533,
+      "id": "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+      "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN DIAG-ROUTER-3WAY-P5-20261124-R1-B: router pytest-B: strict checks passed; pytest-B {'passed': 96}; .cache/linux-gate/DIAG-ROUTER-3WAY-P5-20261124-R1-B/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--leg",
+        "B",
+        "--target",
+        "test3",
+        "--label",
+        "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+        "--",
+        "tests/unit/store/test_store_properties.py",
+        "tests/unit/store/test_e4_audit.py",
+        "tests/unit/store/test_fault_kill.py",
+        "tests/unit/store/test_volume.py"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-24T08:45:23Z",
+        "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+        "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2501,
+        "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+      },
+      "after": {
+        "utc": "2026-11-24T08:46:40Z",
+        "head": "aef8ed12193cf4899d7610202198d03992689f5d",
+        "tree": "840507135e3c307422bed55baa24a78bb398f3d0",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2501,
+        "tracked_index_sha256": "781b20821ce6bc6045788e028f13bd3931afcdcf90997b442419552913abe09e"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P5-FINANCIAL-E139D7-B40.json",
+      "sha256": "d1b20fc25e7c8f3dcb694ca7f3ce5a40840f02301756ae1dca26906516d2a8c4",
+      "bytes": 5629,
+      "id": "PRE-P5-FINANCIAL-E139D7-B40",
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "exit": 0,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "GREEN PRE-P5-FINANCIAL-E139D7-B40: pytest-B"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "PRE-P5-FINANCIAL-E139D7-B40",
+        "--",
+        "tests/architecture",
+        "tests/unit/ctl/test_risk_engine_native_paper.py",
+        "tests/unit/paper/test_financial_guard.py",
+        "tests/unit/paper/test_financial_job_scope.py",
+        "tests/unit/paper/test_financial_restart.py",
+        "tests/unit/paper/test_financial_root.py",
+        "tests/unit/paper/test_financial_schema_adapters.py",
+        "tests/unit/paper/test_native_flat_pool.py",
+        "tests/unit/paper/test_policy_identity.py",
+        "tests/unit/paper/test_read_job_scope.py",
+        "tests/unit/paper/test_validate_at_boundary.py",
+        "tests/unit/risk/test_entry_predecessor.py",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_paper_native_inputs.py",
+        "tests/unit/risk/test_paper_native_issuer.py",
+        "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "tests/unit/service/test_native_paper_market_delivery.py",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "tests/unit/service/test_native_paper_operating_recovery.py",
+        "tests/unit/service/test_native_paper_order_records.py",
+        "tests/unit/service/test_native_paper_primary_observed.py",
+        "tests/unit/service/test_native_paper_query_lifecycle.py",
+        "tests/unit/service/test_native_paper_receiver_reads.py",
+        "tests/unit/service/test_native_paper_service.py",
+        "tests/unit/service/test_native_paper_system_journal.py",
+        "tests/unit/service/test_native_stage_a_account.py",
+        "tests/unit/service/test_observe_reserved_not_sent.py",
+        "tests/unit/service/test_paper_runtime.py",
+        "tests/unit/service/test_runtime_inputs.py",
+        "tests/unit/store/test_e4_paper.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+        "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+        "tests/unit/store/test_paper_primary_effect_index.py",
+        "tests/unit/store/test_paper_risk_constructed_replay.py",
+        "tests/unit/store/test_primary_observed_source_after_own_full.py",
+        "tests/unit/store/test_publish_validates_once.py",
+        "tests/unit/store/test_system_incremental_after_own_full.py"
+      ],
+      "scope": {
+        "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+        "delta": true,
+        "leg": "B",
+        "required": [
+          "tests/architecture",
+          "tests/unit/ctl/test_risk_engine_native_paper.py",
+          "tests/unit/paper/test_financial_guard.py",
+          "tests/unit/paper/test_financial_job_scope.py",
+          "tests/unit/paper/test_financial_restart.py",
+          "tests/unit/paper/test_financial_root.py",
+          "tests/unit/paper/test_financial_schema_adapters.py",
+          "tests/unit/paper/test_native_flat_pool.py",
+          "tests/unit/paper/test_policy_identity.py",
+          "tests/unit/paper/test_read_job_scope.py",
+          "tests/unit/paper/test_validate_at_boundary.py",
+          "tests/unit/risk/test_entry_predecessor.py",
+          "tests/unit/risk/test_native_paper_prepared_entry.py",
+          "tests/unit/risk/test_paper_native_boundaries.py",
+          "tests/unit/risk/test_paper_native_context.py",
+          "tests/unit/risk/test_paper_native_inputs.py",
+          "tests/unit/risk/test_paper_native_issuer.py",
+          "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+          "tests/unit/service/test_native_paper_inputs.py",
+          "tests/unit/service/test_native_paper_market_delivery.py",
+          "tests/unit/service/test_native_paper_market_refresh.py",
+          "tests/unit/service/test_native_paper_operating_recovery.py",
+          "tests/unit/service/test_native_paper_order_records.py",
+          "tests/unit/service/test_native_paper_primary_observed.py",
+          "tests/unit/service/test_native_paper_query_lifecycle.py",
+          "tests/unit/service/test_native_paper_receiver_reads.py",
+          "tests/unit/service/test_native_paper_service.py",
+          "tests/unit/service/test_native_paper_system_journal.py",
+          "tests/unit/service/test_native_stage_a_account.py",
+          "tests/unit/service/test_observe_reserved_not_sent.py",
+          "tests/unit/service/test_paper_runtime.py",
+          "tests/unit/service/test_runtime_inputs.py",
+          "tests/unit/store/test_e4_paper.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+          "tests/unit/store/test_paper_primary_effect_index.py",
+          "tests/unit/store/test_paper_risk_constructed_replay.py",
+          "tests/unit/store/test_primary_observed_source_after_own_full.py",
+          "tests/unit/store/test_publish_validates_once.py",
+          "tests/unit/store/test_system_incremental_after_own_full.py"
+        ],
+        "platform": "x86",
+        "x86_only_mutation_policy": []
+      },
+      "before": {
+        "utc": "2026-11-26T12:46:22Z",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+      },
+      "after": {
+        "utc": "2026-11-26T13:23:35Z",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FINANCE-AFTER-E139D7-NB.json",
+      "sha256": "6e7bb7a0d365a8469864464144cf4be19cc83ab63d59f08b1120ae57301c015e",
+      "bytes": 1466,
+      "id": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "exit": 1,
+      "state": "TERMINAL",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "result_lines": [
+        "RED DIAG-P5-FINANCE-AFTER-E139D7-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-FINANCE-AFTER-E139D7-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+      ],
+      "command": [
+        "scripts/linux_gate.py",
+        "router-pytest",
+        "--target",
+        "test3",
+        "--leg",
+        "B",
+        "--label",
+        "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+        "--",
+        "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+      ],
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "before": {
+        "utc": "2026-11-26T12:40:26Z",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+      },
+      "after": {
+        "utc": "2026-11-26T12:42:54Z",
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "tree": "d4b4f6b1daa710c2934d0d4924d1291e54abbdaf",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2734,
+        "tracked_index_sha256": "013ef7ab82198428c1b92375012f2c74cfd8b0cf78057ad125b7a50b7b589f32"
+      }
+    }
+  ],
+  "limits": [
+    "Receipt GREEN plus clean before/after is valid historical evidence even if the older schema has no state field.",
+    "Mixed RED shard evidence is credited only to cases outside its explicitly named failures, never relabeled whole GREEN.",
+    "Old native summary directories/ZIPs for several historical labels are absent at the exact canonical locations inspected. Original signed/hash-bound receipt metadata is retained; no new absence-of-evidence claim is inferred.",
+    "Archive metadata and summaries are reused; this audit did not re-run subjects or re-hash every already byte-verified archive."
+  ]
+}

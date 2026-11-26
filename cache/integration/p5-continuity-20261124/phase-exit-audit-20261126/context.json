@@ -1,0 +1,263 @@
+{
+  "goal": "Verify every remaining Phase5 obligation against actual saved evidence; no product tests/gates/edits in audit",
+  "user_request": "تاكد من كل شغل المرحلة الخامسه اللي متبقي تاكد ميه بالميه بدل ماتجلس تعيدلي الشغل كل شوي",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "canonical": "C:\\Users\\NSDAA\\CRYPTO",
+  "continuity": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124",
+  "source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "source_code_equal_product": true,
+  "phase_report": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\evidence\\phase-5\\report.md",
+  "plan": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+  "user_answers": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\readme-answers.md",
+  "precedence": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md",
+  "simplification": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\docs\\spec\\simplification-baseline.md",
+  "continuation": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-continuity-20261124\\current-v7.json",
+  "receipt_corpus": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts",
+  "exit_rows": [
+    {
+      "key": "duplicate_orders",
+      "criterion": "0 duplicate exposure-carrying orders in every campaign, kill test and H1 run",
+      "source": "AR-P-05; E19; H1",
+      "formal_status": "OPEN",
+      "report_line": 244
+    },
+    {
+      "key": "unprotected_after_recovery",
+      "criterion": "0 positions without verified protection after any recovery",
+      "source": "AR-P-05; E19; H2",
+      "formal_status": "OPEN",
+      "report_line": 245
+    },
+    {
+      "key": "live_writes_enabled",
+      "criterion": "false: the transport spy on the PRODUCTION wiring (after SI9 the safe-box gate's egress spy) sees zero non-GET requests to any non-loopback origin",
+      "source": "AR-P-05; E19; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 246
+    },
+    {
+      "key": "required_sim_contracts",
+      "criterion": "every SIM case of AR-DEMO-02 for this phase passes (the BX-PROBE-02, 03, 04, 06, 09, 10, 11, 13 campaigns and the BX-PROBE-16 clock case)",
+      "source": "AR-P-05; AR-DEMO-02; E19",
+      "formal_status": "OPEN",
+      "report_line": 247
+    },
+    {
+      "key": "categorical_gate_refusals",
+      "criterion": "0 categorical safe-box gate refusals in every campaign",
+      "source": "AMENDMENT 5, E19",
+      "formal_status": "OPEN",
+      "report_line": 248
+    },
+    {
+      "key": "p_file_limits",
+      "criterion": "P-file 1 (E2) under 3 s and P-file 2 (E11) at or under 3 s at the dev profile, examples never lowered",
+      "source": "E2, E11; user 2026-10-28 «اعتمد ٣ ثوانٍ»",
+      "formal_status": "OPEN",
+      "report_line": 249
+    },
+    {
+      "key": "router_arm64_green",
+      "criterion": "the arm64 legs of E4, E5, E7-E9 and E16-E19 GREEN on the router (trader-test), never emulated",
+      "source": "plan section 3; readme-answers 2026-10-29",
+      "formal_status": "OPEN",
+      "report_line": 250
+    },
+    {
+      "key": "container_checks_green",
+      "criterion": "container checks of E16-E19, C1-C4 with core.sock and tool.sock (H3), C-SB1..C-SB10 GREEN",
+      "source": "plan sections 3, 9, 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 251
+    },
+    {
+      "key": "hardening_h1_pass",
+      "criterion": "H1 duplicate-order adversary done, including through gate.write (spare-connection reuse, refused-then-resent, a GUARD.RATE retry racing the original), every defect fixed with a regression test, at least 8 new mutations",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 252
+    },
+    {
+      "key": "hardening_h2_pass",
+      "criterion": "H2 unknown-state recovery adversary (kill -9 loop at 200, power-cut model, lying flush, CP-SBX, CP-PWR, write.status UNKNOWN across a boot-id change) done",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 253
+    },
+    {
+      "key": "hardening_h3_pass",
+      "criterion": "H3 write-path containment adversary and secret canary done, with the gate adversary (envelope mismatch, parameter smuggling, a write smuggled as a read, unicode and encoding tricks, oversize frames, peer spoofing as vps root with uid 1012, mail.send imitating a safe-box e-mail, timing)",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 254
+    },
+    {
+      "key": "hardening_h4_pass",
+      "criterion": "H4 reconciliation drift adversary, with sbox view differences and the GUARD_BACKSTOP adoption of gps, gfl and gfd orders: convergence within 3 passes, never flatten on drift",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 255
+    },
+    {
+      "key": "hardening_h5_pass",
+      "criterion": "H5 mutation round: every M5-01..M5-94, F-01..F-07, H1-H4 and safe-box gate mutation killed, at least 25 new",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 256
+    },
+    {
+      "key": "verifier_v_pass",
+      "criterion": "V: strict gate on x86_64 twice, arm64, container, the thorough exit, the scope scan, report matches code, and the scan \"no signer, no vault and no listenKey in any core module; core sends no signed or non-GET request to an exchange host\"",
+      "source": "plan section 10; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 257
+    },
+    {
+      "key": "user_acceptance_checks",
+      "criterion": "the user-run acceptance checks of section 15 (section 6 below)",
+      "source": "plan section 15",
+      "formal_status": "OPEN",
+      "report_line": 258
+    },
+    {
+      "key": "regression_green",
+      "criterion": "the authoritative gate GREEN on the final Phase 5 source",
+      "source": "AR-P-00",
+      "formal_status": "OPEN",
+      "report_line": 259
+    },
+    {
+      "key": "docs_updated",
+      "criterion": "owner documents and this report match the code",
+      "source": "AR-P-00",
+      "formal_status": "OPEN",
+      "report_line": 260
+    },
+    {
+      "key": "user_approval",
+      "criterion": "the user approves closing Phase 5",
+      "source": "AR-P-00",
+      "formal_status": "OPEN",
+      "report_line": 261
+    }
+  ],
+  "latest_receipts": [
+    {
+      "label": "PRE-P5-FINANCIAL-E139D7-B40",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-P5-FINANCIAL-E139D7-B40.json",
+      "sha256": "d1b20fc25e7c8f3dcb694ca7f3ce5a40840f02301756ae1dca26906516d2a8c4",
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "exit": 0,
+      "scope": {
+        "base": "130db84d22aabcaad03ec37d93f40477bf93b74d",
+        "delta": true,
+        "leg": "B",
+        "required": [
+          "tests/architecture",
+          "tests/unit/ctl/test_risk_engine_native_paper.py",
+          "tests/unit/paper/test_financial_guard.py",
+          "tests/unit/paper/test_financial_job_scope.py",
+          "tests/unit/paper/test_financial_restart.py",
+          "tests/unit/paper/test_financial_root.py",
+          "tests/unit/paper/test_financial_schema_adapters.py",
+          "tests/unit/paper/test_native_flat_pool.py",
+          "tests/unit/paper/test_policy_identity.py",
+          "tests/unit/paper/test_read_job_scope.py",
+          "tests/unit/paper/test_validate_at_boundary.py",
+          "tests/unit/risk/test_entry_predecessor.py",
+          "tests/unit/risk/test_native_paper_prepared_entry.py",
+          "tests/unit/risk/test_paper_native_boundaries.py",
+          "tests/unit/risk/test_paper_native_context.py",
+          "tests/unit/risk/test_paper_native_inputs.py",
+          "tests/unit/risk/test_paper_native_issuer.py",
+          "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+          "tests/unit/service/test_native_paper_inputs.py",
+          "tests/unit/service/test_native_paper_market_delivery.py",
+          "tests/unit/service/test_native_paper_market_refresh.py",
+          "tests/unit/service/test_native_paper_operating_recovery.py",
+          "tests/unit/service/test_native_paper_order_records.py",
+          "tests/unit/service/test_native_paper_primary_observed.py",
+          "tests/unit/service/test_native_paper_query_lifecycle.py",
+          "tests/unit/service/test_native_paper_receiver_reads.py",
+          "tests/unit/service/test_native_paper_service.py",
+          "tests/unit/service/test_native_paper_system_journal.py",
+          "tests/unit/service/test_native_stage_a_account.py",
+          "tests/unit/service/test_observe_reserved_not_sent.py",
+          "tests/unit/service/test_paper_runtime.py",
+          "tests/unit/service/test_runtime_inputs.py",
+          "tests/unit/store/test_e4_paper.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+          "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+          "tests/unit/store/test_paper_primary_effect_index.py",
+          "tests/unit/store/test_paper_risk_constructed_replay.py",
+          "tests/unit/store/test_primary_observed_source_after_own_full.py",
+          "tests/unit/store/test_publish_validates_once.py",
+          "tests/unit/store/test_system_incremental_after_own_full.py"
+        ],
+        "platform": "x86",
+        "x86_only_mutation_policy": []
+      },
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    {
+      "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.json",
+      "sha256": "d986f319f341b19b1884aa921cb160d738da4efbbf25972762dc5e2b543d7719",
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "exit": 0,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    {
+      "label": "DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FIN-ENC-MUTANT-CAFE71-X86-20261126.json",
+      "sha256": "3cff0aa75b0e04f783689344b7aa8f8ba62ece8bf0e52ec1a68e91e969c0ab35",
+      "head": "cafe713341da7a62b0df4dce29435584f8b169de",
+      "exit": 1,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    {
+      "label": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FINANCE-AFTER-E139D7-NB.json",
+      "sha256": "6e7bb7a0d365a8469864464144cf4be19cc83ab63d59f08b1120ae57301c015e",
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "exit": 1,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    {
+      "label": "DIAG-P5-INNER-COST-E139-X86-20261126",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-INNER-COST-E139-X86-20261126.json",
+      "sha256": "41454265f109b7b58843fdc1d0dc331a2beb1c4349c9ede751394b6dcdad2604",
+      "head": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
+      "exit": 0,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    },
+    {
+      "label": "DIAG-P5-INNER-COST-E139-TEST3-R2-20261126",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-INNER-COST-E139-TEST3-R2-20261126.json",
+      "sha256": "a62bc99f0d52474c8aba3695d83464e7460ce4b85e3947a17df4a34fe3109c07",
+      "head": "0b9ab7458f918d95fcea29d2d3db78c09d08577e",
+      "exit": 1,
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+    }
+  ],
+  "E2E_correction": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e2e-evidence-correction-20261126\\evidence-table.json",
+  "H3_keyed_archive": "4915e0275664b5c1e909bf751557fcd8d051d4aad419fb58c47473ebcd9ee904",
+  "B40_archive": "6b17add58ac8612d3f6079cf0ee884ef0beb8d96946c1ffcf835a375b1d27955",
+  "current_product_native_block": "Unprofiled e139 after0558 post-checkpoint-FULL sync physical read budget; profiled0b9 ca733 is measurement-only and may fail earlier from overhead",
+  "rules": [
+    "No inferred missing work from OPEN or missing-current-head alone",
+    "Keep proven full default E2E, no new default30 acceptancegate",
+    "Reuse GREEN unless actual input changed/failed/concrete uncertainty or explicit required finalgate",
+    "Canceled own-code/DATA/donor fences stay canceled; classify exact user decision, not missing work",
+    "Separate actualP5 prerequisites from unrelated P6/P7 future flags using spec/amendments",
+    "No LIVE/paid/provider/credentials/RouterOS/helper sync/watchers/runtime/PR mutations",
+    "Every claimed done/remaining item needs actual receipt+source/input/delta provenance, preserve uncertainty explicitly",
+    "Do not claim100% if unresolved evidence remains; exhaustive18row audit must disclose gaps"
+  ]
+}

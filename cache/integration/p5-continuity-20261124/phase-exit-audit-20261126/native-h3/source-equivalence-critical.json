@@ -1,0 +1,526 @@
+{
+  "comparisons": [
+    {
+      "id": "H3_5cec",
+      "baseline": "5cec6bc3201e3aec181ec845bcb05c2768697f59",
+      "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "paths": [
+        "tests/hardening/h3",
+        "tests/security",
+        "src/trader_safebox",
+        "src/trader/adapters/base/transport",
+        "src/trader/sys/control",
+        "src/trader/admin/api"
+      ],
+      "changed": [],
+      "paths_count": 205
+    },
+    {
+      "id": "H3_1003",
+      "baseline": "1003b97e36598c513947184a17bd862cc5beb930",
+      "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "paths": [
+        "src",
+        "scripts",
+        "deploy",
+        "deps",
+        "tests/hardening/h3",
+        "tests/security"
+      ],
+      "changed": [
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader_domain/paper_financial.py"
+      ],
+      "paths_count": 870
+    },
+    {
+      "id": "KEYED69",
+      "baseline": "69a5fdedb32a551c77b65752af6b328c4618b443",
+      "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "paths": [
+        "src",
+        "scripts",
+        "deploy",
+        "deps",
+        "tests/hardening/h3",
+        "tests/unit/service/paper_gate_native_controls.py",
+        "tests/unit/service/paper_gate_native_write_controls.py"
+      ],
+      "changed": [
+        "src/trader_domain/paper_financial.py"
+      ],
+      "paths_count": 866
+    },
+    {
+      "id": "FORMAL41a",
+      "baseline": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "paths": [
+        "src/trader_safebox/gate",
+        "tests/safebox/gate/test_si5c_system.py"
+      ],
+      "changed": [],
+      "paths_count": 25
+    }
+  ],
+  "file_hashes": [
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/__init__.py",
+      "git_oid": "5b50287ff179fe1f7f2672a6cbdb8d45c352c93c",
+      "bytes": 319,
+      "sha256": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/__init__.py",
+      "git_oid": "5b50287ff179fe1f7f2672a6cbdb8d45c352c93c",
+      "bytes": 319,
+      "sha256": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/admission.py",
+      "git_oid": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+      "bytes": 14000,
+      "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/admission.py",
+      "git_oid": "4e6d2a9c2e1e5daf9f8fea7b28bc2e01d270ec8c",
+      "bytes": 14000,
+      "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/attest.py",
+      "git_oid": "147637c058cdee77c5e035fa40852f7fc4a551de",
+      "bytes": 21699,
+      "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/attest.py",
+      "git_oid": "147637c058cdee77c5e035fa40852f7fc4a551de",
+      "bytes": 21699,
+      "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/bench.py",
+      "git_oid": "3c257407e6867bb1829657dd42486ea3c496d5e8",
+      "bytes": 14594,
+      "sha256": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/bench.py",
+      "git_oid": "3c257407e6867bb1829657dd42486ea3c496d5e8",
+      "bytes": 14594,
+      "sha256": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/clock.py",
+      "git_oid": "c851a81801b2f1380382274d7aa36ed7601ea3e5",
+      "bytes": 9025,
+      "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/clock.py",
+      "git_oid": "c851a81801b2f1380382274d7aa36ed7601ea3e5",
+      "bytes": 9025,
+      "sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/conn.py",
+      "git_oid": "8c11131f2e0c548d654f9231e3a021815ee44edd",
+      "bytes": 14701,
+      "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/conn.py",
+      "git_oid": "8c11131f2e0c548d654f9231e3a021815ee44edd",
+      "bytes": 14701,
+      "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/decoder.py",
+      "git_oid": "8306788f03ab04791bcc41838c73f8d25285d85c",
+      "bytes": 8017,
+      "sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/decoder.py",
+      "git_oid": "8306788f03ab04791bcc41838c73f8d25285d85c",
+      "bytes": 8017,
+      "sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/http.py",
+      "git_oid": "85a01750cba6539f361612a8df68e57e1c96dab7",
+      "bytes": 13938,
+      "sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/http.py",
+      "git_oid": "85a01750cba6539f361612a8df68e57e1c96dab7",
+      "bytes": 13938,
+      "sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/journal.py",
+      "git_oid": "7280c89417d3538be28ef32eb93df8f8e97ac323",
+      "bytes": 35743,
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/journal.py",
+      "git_oid": "7280c89417d3538be28ef32eb93df8f8e97ac323",
+      "bytes": 35743,
+      "sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/listenkey.py",
+      "git_oid": "23eab2de98a2a40609bcff33cd6bb746c749eccd",
+      "bytes": 9164,
+      "sha256": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/listenkey.py",
+      "git_oid": "23eab2de98a2a40609bcff33cd6bb746c749eccd",
+      "bytes": 9164,
+      "sha256": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/peerauth.py",
+      "git_oid": "c2dd353f559216dfef14e4269c2683080f5892d4",
+      "bytes": 19148,
+      "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/peerauth.py",
+      "git_oid": "c2dd353f559216dfef14e4269c2683080f5892d4",
+      "bytes": 19148,
+      "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/peers.py",
+      "git_oid": "9c038cb934fbeb0f8f4d037ce4ee98412b5120c9",
+      "bytes": 4015,
+      "sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/peers.py",
+      "git_oid": "9c038cb934fbeb0f8f4d037ce4ee98412b5120c9",
+      "bytes": 4015,
+      "sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/portal.py",
+      "git_oid": "6e0eea11d7f973a6d94a880f60e13b4649591d08",
+      "bytes": 7478,
+      "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/portal.py",
+      "git_oid": "6e0eea11d7f973a6d94a880f60e13b4649591d08",
+      "bytes": 7478,
+      "sha256": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/relay.py",
+      "git_oid": "14264247df9490ccb9a6c28f187792bd3fc0b468",
+      "bytes": 10985,
+      "sha256": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/relay.py",
+      "git_oid": "14264247df9490ccb9a6c28f187792bd3fc0b468",
+      "bytes": 10985,
+      "sha256": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "git_oid": "7bb0eb0989eaf40bf26c3e7e46798151b84ae125",
+      "bytes": 6311,
+      "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "git_oid": "7bb0eb0989eaf40bf26c3e7e46798151b84ae125",
+      "bytes": 6311,
+      "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/senders.py",
+      "git_oid": "febbd59012e008d36e52ff7a644a816ca9f7ba42",
+      "bytes": 20427,
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/senders.py",
+      "git_oid": "febbd59012e008d36e52ff7a644a816ca9f7ba42",
+      "bytes": 20427,
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/server.py",
+      "git_oid": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522",
+      "bytes": 56001,
+      "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/server.py",
+      "git_oid": "481c6bcb2c320c41400dd4c3ab5fc28362ea0522",
+      "bytes": 56001,
+      "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/stops.py",
+      "git_oid": "af63be47571273e9ec5b8a2a4876795bb429ba32",
+      "bytes": 9217,
+      "sha256": "6a0575017b17d8f396f245dc924e389a683c2ec438347eb15c27ece80ea35912"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/stops.py",
+      "git_oid": "af63be47571273e9ec5b8a2a4876795bb429ba32",
+      "bytes": 9217,
+      "sha256": "6a0575017b17d8f396f245dc924e389a683c2ec438347eb15c27ece80ea35912"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/timeprobe.py",
+      "git_oid": "30d276f66b216ce17f8459ac949cffa62ae10173",
+      "bytes": 7254,
+      "sha256": "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/timeprobe.py",
+      "git_oid": "30d276f66b216ce17f8459ac949cffa62ae10173",
+      "bytes": 7254,
+      "sha256": "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/venueio.py",
+      "git_oid": "dc73b5bf5ba754c44e48bf22c5b0068bd3ec5a29",
+      "bytes": 4342,
+      "sha256": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/venueio.py",
+      "git_oid": "dc73b5bf5ba754c44e48bf22c5b0068bd3ec5a29",
+      "bytes": 4342,
+      "sha256": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/verbs.py",
+      "git_oid": "9bf896f2c278b643baa37c63b9ff5894720d10ab",
+      "bytes": 31065,
+      "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/verbs.py",
+      "git_oid": "9bf896f2c278b643baa37c63b9ff5894720d10ab",
+      "bytes": 31065,
+      "sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/web.py",
+      "git_oid": "8d46dd848624a216f16b978b964effc038b8cb06",
+      "bytes": 16133,
+      "sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/web.py",
+      "git_oid": "8d46dd848624a216f16b978b964effc038b8cb06",
+      "bytes": 16133,
+      "sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/websock.py",
+      "git_oid": "15d90ca57bbe2e69e8cdec92abe035658d7c5e63",
+      "bytes": 36614,
+      "sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/websock.py",
+      "git_oid": "15d90ca57bbe2e69e8cdec92abe035658d7c5e63",
+      "bytes": 36614,
+      "sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "src/trader_safebox/gate/weight.py",
+      "git_oid": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5",
+      "bytes": 27697,
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_safebox/gate/weight.py",
+      "git_oid": "3ede436280b7725bbfb11fb1bf4b05f0f9cd47f5",
+      "bytes": 27697,
+      "sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "path": "tests/safebox/gate/test_si5c_system.py",
+      "git_oid": "9276f48989d7300a12c27f4c5b3e02bdd951f89b",
+      "bytes": 26291,
+      "sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/safebox/gate/test_si5c_system.py",
+      "git_oid": "9276f48989d7300a12c27f4c5b3e02bdd951f89b",
+      "bytes": 26291,
+      "sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/hardening/h3/test_gate_adversary.py",
+      "git_oid": "574a79fbe38175ef079fdb133a4709a9729bc5da",
+      "bytes": 29890,
+      "sha256": "ea5baad09a7e5d308bba9b120654c721b24c7d89f665e813821d76ad8e5e5848"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/hardening/h3/test_secret_canary.py",
+      "git_oid": "17482b99c42e39bf3a98888d624b0099a3705765",
+      "bytes": 31793,
+      "sha256": "3c0c7d6da9aa27749eda47b54eda595fde0705ff3b74dfb9ecdfcc6236590814"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/hardening/h3/test_write_paths.py",
+      "git_oid": "540fc2939bf89e21f4abe34c4f007c74c46dc52e",
+      "bytes": 65361,
+      "sha256": "25754e7580bfa8cf039a343bf37a50d0d521349e7a068a48b95e2671ac5abd57"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/security/test_h3_control_gaps.py",
+      "git_oid": "d084ad9efd8eaa857bbeea9220556490fd4f35f3",
+      "bytes": 4345,
+      "sha256": "37b52427df8ee7bd4b19cb55adddb4a07bae6fa7ac84fa8ed131162be54a067c"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/unit/service/paper_gate_native_controls.py",
+      "git_oid": "3e58e42bfa2a63a4da1467e7182b03b617baf3b7",
+      "bytes": 14461,
+      "sha256": "c55c20ec289242c6b2bee0a70992337269e07f8a999345dae951bf9d0b81bf35"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/unit/service/paper_gate_native_write_controls.py",
+      "git_oid": "28b7a0dfa1f7712d6f3dc9508a58c201ab60c0db",
+      "bytes": 24837,
+      "sha256": "fb1d74f5bb00a95bf00546284ba402f94e76dcf903a51b9320add757c606f199"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "scripts/linux_gate.py",
+      "git_oid": "40cba4de998c1afffcf8180799667ff71f7eeb67",
+      "bytes": 276389,
+      "sha256": "6053afd571cf79b1fd403e9b0a8913fd2f04955f1eed8f1bd648486efc344916"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "scripts/linux_si9_root_control.py",
+      "git_oid": "14e40152fb24e8d329372283314a157b5302be19",
+      "bytes": 84931,
+      "sha256": "fe8b7742afeeb1daa52b10d660921b839d208aa6049f700556877455a22e14aa"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "scripts/container_checks.py",
+      "git_oid": "3ca9de2055db760ad4f23f4e9ebb337f719b3035",
+      "bytes": 103893,
+      "sha256": "352d4b0b6e1a7c578f6015f87714fd4e6075e93a71dc27e35a9df24423c4e132"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "git_oid": "6539d290f845c236d29040eeacef15c8f20e7bd6",
+      "bytes": 54211,
+      "sha256": "3a317dd4a541b3c10d24f40e045604245efcb84aab1a44ba081e9d780c974769"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "git_oid": "0b42b8f725ee74fa5067f31c974758d3989a359e",
+      "bytes": 13236,
+      "sha256": "a72468fb9c09ad0271f03208e7877d9544fe59a580185569d16f878560479268"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/safebox/approve/test_load.py",
+      "git_oid": "0854b62f25d9a4f9cd39c6d601c12e9e5a5634e7",
+      "bytes": 9901,
+      "sha256": "238f02240244d9b7bc8a4f2e1f4a59858e36adbcfb7fd1a6a32f29cd69ae0d19"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "tests/unit/paper/__init__.py",
+      "git_oid": "4ce9cb28f02608fa6683f2e457a8abb09b5a98ed",
+      "bytes": 9782,
+      "sha256": "1bfb818f9c0f013c4640a98681e664e5d11cf8d331f50af380416f8f55abee60"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader/store/repos/paper.py",
+      "git_oid": "dc4a4683115c1e26c80e87b962a21636e771aef4",
+      "bytes": 220737,
+      "sha256": "ce9a340597f5fba727ed4ed52aeceed9303751538f19c85edd9d2ee11cca972b"
+    },
+    {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "path": "src/trader_domain/paper_financial.py",
+      "git_oid": "81ee8d740a776455baaa9762561f9ad623a197d8",
+      "bytes": 87337,
+      "sha256": "c599bba665d6b9d8cec13a6cbada5b8a831356b1bdf60fe98e67499d181732d9"
+    }
+  ],
+  "proof": "Actual git diff scopes plus exact Git blob bytes; SHA256 computed host-only. No product execution, import, test or target read."
+}

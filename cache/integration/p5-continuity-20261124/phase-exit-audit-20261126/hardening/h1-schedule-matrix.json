@@ -1,0 +1,818 @@
+{
+  "faults": [
+    "none",
+    "drop-response",
+    "http-503-unknown",
+    "http-408",
+    "error-1006",
+    "error-1007",
+    "write-unknown",
+    "refuse-503",
+    "refuse-1008",
+    "refuse-1001",
+    "connect-fail",
+    "rate-429",
+    "ban-418",
+    "clock-skew",
+    "symbol-restrict",
+    "permission-flip",
+    "guard-rate",
+    "guard-allowlist",
+    "gate-down",
+    "not-ready-clock"
+  ],
+  "query_lag_seconds": [
+    0,
+    3,
+    12,
+    90
+  ],
+  "declared_crash_contract": "Five real CrashPoint enum members; parameterized list(CrashPoint), exact decorator preserved below.",
+  "source_nodes_and_parameters": [
+    {
+      "node": "tests/hardening/h1/test_concurrency.py::test_twenty_identical_intents_in_flight_together_give_one_post",
+      "line": 100,
+      "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_concurrency.py::test_twenty_identical_intents_across_interleaved_restarts_give_one_post",
+      "line": 155,
+      "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_concurrency.py::test_a_manual_and_an_ai_intent_racing_on_one_symbol_give_one_order",
+      "line": 212,
+      "sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+      "parameters": [
+        "pytest.mark.parametrize('winner', [IntentOrigin.MANUAL, IntentOrigin.AI], ids=['manual', 'ai'])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h1/test_crash_matrix.py::test_every_crash_point_with_every_fault_and_query_lag_posts_at_most_once",
+      "line": 249,
+      "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "parameters": [
+        "pytest.mark.parametrize('fault', sorted(FAULTS))",
+        "pytest.mark.parametrize('point', list(CrashPoint), ids=[item.value for item in CrashPoint])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h1/test_crash_matrix.py::test_every_crash_point_fires_in_its_matrix_row",
+      "line": 264,
+      "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "parameters": [
+        "pytest.mark.parametrize('point', list(CrashPoint), ids=[item.value for item in CrashPoint])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h1/test_crash_matrix.py::test_a_lost_commit_recomputes_the_same_client_id_and_never_executes_twice",
+      "line": 323,
+      "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_crash_matrix.py::test_a_twap_crash_after_every_slice_never_resends_or_reslices",
+      "line": 376,
+      "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "parameters": [
+        "pytest.mark.parametrize('at', range(1, TWAP_SLICES + 1))"
+      ]
+    },
+    {
+      "node": "tests/hardening/h1/test_crash_matrix.py::test_the_live_twap_engine_never_dispatches_a_stored_slice_key_twice",
+      "line": 464,
+      "sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_guard_rate_answer_of_a_racing_retry_never_settles_the_original",
+      "line": 152,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_refused_frame_is_never_handed_again_under_its_key",
+      "line": 157,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": [
+        "pytest.mark.parametrize('answer', [GateAnswerKind.REFUSED, GateAnswerKind.NOT_READY])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_not_ready_refusal_writes_no_row_and_its_resend_leaves_once",
+      "line": 192,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_guard_rate_refusal_writes_no_row_and_its_retry_leaves_once",
+      "line": 212,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_spare_connection_is_handed_to_one_write_only",
+      "line": 297,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_gate_path.py::test_a_write_connection_carries_one_request_only",
+      "line": 327,
+      "sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_instances.py::test_a_second_core_instance_is_refused_by_the_flock",
+      "line": 95,
+      "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_instances.py::test_emergency_mode_racing_core_never_runs_beside_it",
+      "line": 221,
+      "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_instances.py::test_two_emergency_stops_of_one_run_racing_send_one_close",
+      "line": 258,
+      "sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m01_submit_without_its_duplicate_check",
+      "line": 92,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m02_submit_without_its_instrument_lock",
+      "line": 100,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m03_dispatch_ignoring_a_lost_claim",
+      "line": 112,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row",
+      "line": 126,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m05_ai_intent_passing_a_manual_symbol",
+      "line": 139,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m06_client_id_not_recomputed_deterministically",
+      "line": 150,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m07_a_new_connection_carrying_a_stored_key",
+      "line": 166,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m08_a_sent_row_treated_as_never_sent",
+      "line": 177,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m09_a_gate_answer_of_another_request_taken_as_its_own",
+      "line": 193,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m10_a_shared_writer_lock",
+      "line": 208,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m11_emergency_mode_beside_core",
+      "line": 221,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m12_a_begun_emergency_step_sent_again",
+      "line": 235,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m13_a_spare_handed_out_twice",
+      "line": 247,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m14_a_write_connection_carrying_two_requests",
+      "line": 264,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m15_dispatch_slice_without_its_duplicate_check",
+      "line": 271,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_mutations.py::test_m16_paper_without_its_durable_dispatch_identity",
+      "line": 279,
+      "sha256": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h1/test_paper.py::test_paper_faults_at_ten_times_the_rate_never_execute_a_dispatch_twice",
+      "line": 110,
+      "sha256": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+      "parameters": []
+    }
+  ],
+  "fault_lag_grid": [
+    {
+      "fault": "none",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "none",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "none",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "none",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "drop-response",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "drop-response",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "drop-response",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "drop-response",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-503-unknown",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-503-unknown",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-503-unknown",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-503-unknown",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-408",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-408",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-408",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "http-408",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1006",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1006",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1006",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1006",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1007",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1007",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1007",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "error-1007",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "write-unknown",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "write-unknown",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "write-unknown",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "write-unknown",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-503",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-503",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-503",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-503",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1008",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1008",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1008",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1008",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1001",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1001",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1001",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "refuse-1001",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "connect-fail",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "connect-fail",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "connect-fail",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "connect-fail",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "rate-429",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "rate-429",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "rate-429",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "rate-429",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "ban-418",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "ban-418",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "ban-418",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "ban-418",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "clock-skew",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "clock-skew",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "clock-skew",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "clock-skew",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "symbol-restrict",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "symbol-restrict",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "symbol-restrict",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "symbol-restrict",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "permission-flip",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "permission-flip",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "permission-flip",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "permission-flip",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-rate",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-rate",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-rate",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-rate",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-allowlist",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-allowlist",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-allowlist",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "guard-allowlist",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "gate-down",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "gate-down",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "gate-down",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "gate-down",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "not-ready-clock",
+      "query_lag_s": 0,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "not-ready-clock",
+      "query_lag_s": 3,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "not-ready-clock",
+      "query_lag_s": 12,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "fault": "not-ready-clock",
+      "query_lag_s": 90,
+      "all_five_points": true,
+      "two_boot_labels": true,
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    }
+  ],
+  "internal_cells_count": 800,
+  "unreachable_hook_control_is_explicit": true,
+  "lost_commit_component_limit": {
+    "posts": 2,
+    "executed_exposures": 1,
+    "source_line": 96,
+    "production_N13_evidence": "PROOF_UNRESOLVED, not a product-bug inference"
+  }
+}

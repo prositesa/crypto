@@ -1,0 +1,254 @@
+[
+  {
+    "label": "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+    "head": "1003b97e36598c513947184a17bd862cc5beb930",
+    "steps": {
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 5769.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 10,
+            "passed": 3429
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+              "kind": "failed",
+              "fingerprint": "aa94d0df9ba28b7912e6f51cf24f1405b8eb3290654b764d19bf8d4bf5036144",
+              "lines": [
+                "E   AssertionError: assert None == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)",
+                "E    +  where None = <function check_entry_cap at 0x?>(OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, s",
+                "E    +    where <function check_entry_cap at 0x?> = tools.check_entry_cap",
+                "E    +    and   InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_s"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused",
+              "kind": "failed",
+              "fingerprint": "c275cfa51a54597634d42c8a7d153a80198f9bbbf282ce44a5f631c2eecdf5a8",
+              "lines": [
+                "E   AssertionError: assert None == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)",
+                "E    +  where None = <function check_entry_cap at 0x?>(OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, s",
+                "E    +    where <function check_entry_cap at 0x?> = tools.check_entry_cap",
+                "E    +    and   InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_s"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+              "kind": "failed",
+              "fingerprint": "6e5b9bd0bb660185ac937333c8cf030b6c309146fde4836a252482ec794bec54",
+              "lines": [
+                "E   AssertionError: assert OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelo",
+                "E    +  where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<Ga",
+                "E    +    where shape = <trader.execution.tools.TwapRunner object at 0x?>.shape",
+                "E    +    and   InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_s"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R04]",
+              "kind": "failed",
+              "fingerprint": "611d11fc315a7786623bf51804c922da3b981ed2588decb1c32baf5161707c97",
+              "lines": [
+                "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '        beyond = price < cap or price < lower or best < cap\\n' occurs 0 times (exactly once required)"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R06]",
+              "kind": "failed",
+              "fingerprint": "17210d2511253e8db765e043cbff7f72f225722799b80685d5ec9de924c45983",
+              "lines": [
+                "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '        beyond = price > cap or price > upper or best > cap\\n' occurs 0 times (exactly once required)"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]",
+              "kind": "failed",
+              "fingerprint": "1f133ae01f4877bf39b379de230e635595ff304a3169ffc1a4497ccbdb804ec9",
+              "lines": [
+                "E   AssertionError: E14R-R03: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_exec_kills::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused did not pass: (('failure', \"AssertionError: assert None == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)\\n +  where None = <function check_entry_cap at 0x?>(OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPE",
+                "E     phase=before returncode=1 timed_out=False failed_cases=1",
+                "E     tests.hardening.h5.test_exec_kills::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused: (('failure', \"AssertionError: assert None == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)\\n +  where None = <function check_entry_cap at 0x?>(OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal(",
+                "E     F                                                                        [100%]",
+                "E     =================================== FAILURES ===================================",
+                "E     __________ test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused __________",
+                "E",
+                "E         def test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused() -> None:",
+                "E             \"\"\"R03 (check_entry_cap leaves FOK uncapped): a FOK entry is capped like an IOC.\"\"\"",
+                "E             request, facts = _planned()",
+                "E             cap = _cap(Side.BUY, facts)",
+                "E             fok = request.model_copy(update={\"tif\": Tif.FOK, \"price\": cap})",
+                "E             assert tools.check_entry_cap(fok, make_spec(), replace(facts, best_opposite=cap)) is None",
+                "E             beyond = fok.model_copy(update={\"price\": cap + D(\"0.1\")})",
+                "E             assert tools.check_entry_cap(beyond, make_spec(), replace(facts, best_opposite=cap)) == REFUSED",
+                "E             into = replace(facts, best_opposite=cap + D(\"0.1\"))",
+                "E     >       assert tools.check_entry_cap(fok, make_spec(), into) == REFUSED",
+                "E     E       AssertionError: assert None == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)",
+                "E     E        +  where None = <function check_entry_cap at 0x?>(OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal('0.030'), price=Decimal('82884.10'), tif=<TimeInForce.FOK: 'FOK'>, good_till_date_ms=None, reduce_only=False), InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<Qua",
+                "E     E        +    where <function check_entry_cap at 0x?> = tools.check_entry_cap",
+                "E     E        +    and   InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, ...800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000) = make_spec()",
+                "E",
+                "E     tests/hardening/h5/test_exec_kills.py:N: AssertionError",
+                "E     =========================== short test summary info ============================",
+                "E     FAILED tests/hardening/h5/test_exec_kills.py::test_e14r_r03_a_fok_entry_priced_beyond_its_cap_is_refused",
+                "E     1 failed in 1.07s",
+                "E",
+                "E   assert 'BASELINE_RED' == 'KILLED'",
+                "E",
+                "E     - KILLED",
+                "E     + BASELINE_RED"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]",
+              "kind": "failed",
+              "fingerprint": "611d11fc315a7786623bf51804c922da3b981ed2588decb1c32baf5161707c97",
+              "lines": [
+                "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '        beyond = price < cap or price < lower or best < cap\\n' occurs 0 times (exactly once required)"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]",
+              "kind": "failed",
+              "fingerprint": "17210d2511253e8db765e043cbff7f72f225722799b80685d5ec9de924c45983",
+              "lines": [
+                "E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '        beyond = price > cap or price > upper or best > cap\\n' occurs 0 times (exactly once required)"
+              ]
+            },
+            {
+              "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]",
+              "kind": "failed",
+              "fingerprint": "e74e2b77cff104c83d8a7cf2f31465ecea97e133827735c1ed9acc0ad20a4dcd",
+              "lines": [
+                "E   AssertionError: E14R-R17: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_exec_kills::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper did not pass: (('failure', \"AssertionError: assert OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal('0.030'), price=Decimal('82760.00'), tif=<Time",
+                "E     phase=before returncode=1 timed_out=False failed_cases=1",
+                "E     tests.hardening.h5.test_exec_kills::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper: (('failure', \"AssertionError: assert OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False) == Refusal",
+                "E     F                                                                        [100%]",
+                "E     =================================== FAILURES ===================================",
+                "E     _____ test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper _____",
+                "E",
+                "E         def test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper() -> None:",
+                "E             \"\"\"R17 (the slice shaper skips check_entry_cap): a slice whose market moved beyond its cap",
+                "E             is refused EXCESSIVE_SLIPPAGE, never stored.\"\"\"",
+                "E             approved = plan_cases.approval()",
+                "E             request, facts = _planned()",
+                "E             shaper = tools.TwapRunner(",
+                "E                 clock=ManualClock(0, 0),",
+                "E                 journal=cast(\"ExecJournal\", MemoryJournal()),",
+                "E                 gate=cast(\"tools.SliceGate\", None),",
+                "E                 control=cast(\"tools.TwapControl\", None),",
+                "E                 waiter=cast(\"tools.Waiter\", None),",
+                "E                 fills=cast(\"tools.SliceFills\", None),",
+                "E                 protection=cast(\"tools.SliceProtection\", None),",
+                "E                 depth=cast(\"tools.DepthReading\", None),",
+                "E                 admission=cast(\"tools.SliceLedger\", None),",
+                "E                 config=CONFIG,",
+                "E             )",
+                "E             cap = _cap(Side.BUY, facts)",
+                "E             quantity = request.quantity",
+                "E             shaped = shaper.shape(",
+                "E                 approved, request, quantity, make_spec(), replace(facts, best_opposite=cap)",
+                "E             )",
+                "E             assert isinstance(shaped, OrderRequest)",
+                "E             assert (shaped.quantity, shaped.price) == (quantity, request.price)",
+                "E             beyond = replace(facts, best_opposite=cap + D(\"0.1\"))",
+                "E     >       assert shaper.shape(approved, request, quantity, make_spec(), beyond) == REFUSED",
+                "E     E       AssertionError: assert OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False) == Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>)",
+                "E     E        +  where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...y=Decimal('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False) = shape(ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44ea...cccccc",
+                "E     E        +    where shape = <trader.execution.tools.TwapRunner object at 0x?>.shape",
+                "E     E        +    and   InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, ...800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000) = make_spec()",
+                "E",
+                "E     tests/hardening/h5/test_exec_kills.py:N: AssertionError",
+                "E     =========================== short test summary info ============================",
+                "E     FAILED tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper",
+                "E     1 failed in 1.20s",
+                "E",
+                "E   assert 'BASELINE_RED' == 'KILLED'",
+                "E",
+                "E     - KILLED",
+                "E     + BASELINE_RED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+              "kind": "failed",
+              "fingerprint": "fd9cd27585c4c1c862202fcf4e02a348c2ca3d1f691d356b7c64f6bd267de1dd",
+              "lines": [
+                "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE",
+                "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":942927427,\"events\":[[\"DRAIN\",\"START\",139259193004928,425017],[\"BOOTSTRAP\",\"START\",139259193004928,279080036],[\"FUNDING_REFRESH\",\"START\",139259193004928,281729142],[\"OWNED_POINT\",\"START\",139259193004928,281754618],[\"OWNED_POINT\",\"RETURN\",139259193004928,282090691],[\"HISTORY_IO\",\"START\",1392"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  {
+    "label": "QUAL-P5-UTF8-H2-0CCD92-A",
+    "head": "0ccd923d0107767607b2e12531432112ab842850",
+    "steps": {
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 1470.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  {
+    "label": "DIAG-P5-B26-E14-E99601-X86-20261126",
+    "head": "e996011caabf7289fcc2a9b6213f10e907e2ad49",
+    "steps": {
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 31.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 17
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  {
+    "label": "PRE-P5-FINANCIAL-E139D7-B40",
+    "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "steps": {
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2133.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1959
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,262 @@
+{
+  "E4": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/store/",
+      "src/trader/admin/audit/",
+      "tests/unit/store/"
+    ],
+    "changed_paths": [
+      "src/trader/admin/audit/replay.py",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/journal_db.py",
+      "src/trader/store/market_schema.py",
+      "src/trader/store/migrate.py",
+      "src/trader/store/migrations/0005_market.sql",
+      "src/trader/store/migrations/0005_order_machine.sql",
+      "src/trader/store/repos/configuration.py",
+      "src/trader/store/repos/events.py",
+      "src/trader/store/repos/models.py",
+      "src/trader/store/repos/order_machine.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_financial.py",
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/recon_runtime.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/store/runtime.py",
+      "src/trader/store/writer_thread.py",
+      "tests/unit/store/test_e4_journal.py",
+      "tests/unit/store/test_e4_paper.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "tests/unit/store/test_journal_incremental_after_own_full.py",
+      "tests/unit/store/test_market_schema.py",
+      "tests/unit/store/test_native_configuration.py",
+      "tests/unit/store/test_native_store_health.py",
+      "tests/unit/store/test_order_machine.py",
+      "tests/unit/store/test_outbox_job_decode.py",
+      "tests/unit/store/test_paper_commit_admission_placement.py",
+      "tests/unit/store/test_paper_primary_effect_completion.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "tests/unit/store/test_paper_primary_effect_index.py",
+      "tests/unit/store/test_paper_protection_checkpoint.py",
+      "tests/unit/store/test_paper_protection_history.py",
+      "tests/unit/store/test_paper_risk_constructed_replay.py",
+      "tests/unit/store/test_paper_startup_repository.py",
+      "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "tests/unit/store/test_publish_validates_once.py",
+      "tests/unit/store/test_single_writer.py",
+      "tests/unit/store/test_system_incremental_after_own_full.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E5": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/execution/ejournal.py",
+      "src/trader/execution/volatile.py",
+      "src/trader/execution/emergency_config.py",
+      "src/trader/admin/audit/replay.py",
+      "tests/unit/execution/test_ejournal.py",
+      "tests/unit/execution/test_ej_replay.py",
+      "tests/unit/execution/test_emergency_config.py"
+    ],
+    "changed_paths": [
+      "src/trader/admin/audit/replay.py",
+      "src/trader/execution/ejournal.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E7": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/adapters/base/transport/",
+      "src/trader/adapters/base/sbox_client.py",
+      "src/trader_safebox/gate/",
+      "tests/contract/transport/test_write_contract.py"
+    ],
+    "changed_paths": [
+      "src/trader/adapters/base/transport/httpx2_transport.py",
+      "src/trader_safebox/gate/admission.py",
+      "src/trader_safebox/gate/attest.py",
+      "src/trader_safebox/gate/conn.py",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/gate/server.py",
+      "src/trader_safebox/gate/web.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E8": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/adapters/binance/trade_face.py",
+      "src/trader/adapters/binance/recon_reads.py",
+      "src/trader/adapters/binance/parse_trade.py",
+      "src/trader/adapters/base/license.py",
+      "src/trader/adapters/binance/trade_endpoints.py"
+    ],
+    "changed_paths": [
+      "src/trader/adapters/binance/recon_reads.py",
+      "src/trader/adapters/binance/trade_face.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E9": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/adapters/binance/user_stream.py",
+      "src/trader_domain/stream_seam.py",
+      "src/trader_safebox/gate/relay.py",
+      "tests/unit/adapters/binance/test_user_stream.py",
+      "tests/contract/stream/"
+    ],
+    "changed_paths": [],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E16": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/sys/control/",
+      "src/trader/execution/emergency.py",
+      "tests/unit/control/",
+      "tests/security/test_live_unreachable.py"
+    ],
+    "changed_paths": [
+      "src/trader/sys/control/authority.py",
+      "tests/unit/control/support.py",
+      "tests/unit/control/test_authority.py",
+      "tests/unit/control/test_authority_lifetime.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E17": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader/admin/api/",
+      "src/trader/sys/service/",
+      "src/trader/admin/ctl/",
+      "src/trader_dash/",
+      "tests/integration/service/test_socket_linux.py"
+    ],
+    "changed_paths": [
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/paper_clock_binding.py",
+      "src/trader/admin/ctl/risk_wiring.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/admin_reads.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/binance_capabilities.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain_cycle.py",
+      "src/trader/sys/service/brain_installation.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain_packs.py",
+      "src/trader/sys/service/brain_status_current.py",
+      "src/trader/sys/service/brain_status_framing.py",
+      "src/trader/sys/service/brain_status_listener.py",
+      "src/trader/sys/service/brain_status_query.py",
+      "src/trader/sys/service/brain_status_rpc.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_codec.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "src/trader/sys/service/control_runtime.py",
+      "src/trader/sys/service/entry_admission.py",
+      "src/trader/sys/service/entry_publication.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/financial_owner.py",
+      "src/trader/sys/service/kernel_boot.py",
+      "src/trader/sys/service/oms_publication.py",
+      "src/trader/sys/service/oms_runtime.py",
+      "src/trader/sys/service/operating_reader.py",
+      "src/trader/sys/service/order_records.py",
+      "src/trader/sys/service/paper_clock.py",
+      "src/trader/sys/service/paper_configuration.py",
+      "src/trader/sys/service/paper_contract_prices.py",
+      "src/trader/sys/service/paper_entry.py",
+      "src/trader/sys/service/paper_entry_cancel.py",
+      "src/trader/sys/service/paper_entry_publication.py",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_funding.py",
+      "src/trader/sys/service/paper_inputs.py",
+      "src/trader/sys/service/paper_order_records.py",
+      "src/trader/sys/service/paper_plans.py",
+      "src/trader/sys/service/paper_primary_effects.py",
+      "src/trader/sys/service/paper_profiles.py",
+      "src/trader/sys/service/paper_protection.py",
+      "src/trader/sys/service/paper_protection_records.py",
+      "src/trader/sys/service/paper_protection_source.py",
+      "src/trader/sys/service/paper_recovery.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/sys/service/paper_settings.py",
+      "src/trader/sys/service/recon_runtime.py",
+      "src/trader/sys/service/runtime_config.py",
+      "src/trader/sys/service/runtime_inputs.py",
+      "src/trader/sys/service/safety_boot.py",
+      "src/trader/sys/service/safety_runtime.py",
+      "src/trader/sys/service/sbox_channel.py",
+      "src/trader/sys/service/selfcheck.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/trade_wiring.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E18": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "src/trader_domain/tool_wire.py",
+      "src/trader/sys/service/tool_sock.py",
+      "src/trader/sys/service/tool_server.py",
+      "tests/unit/service/test_tool_sock.py"
+    ],
+    "changed_paths": [],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  },
+  "E19": {
+    "baseline": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "current": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "path_scope": [
+      "tests/sim/",
+      "tests/integration/execution/",
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py"
+    ],
+    "changed_paths": [
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "tests/integration/execution/__init__.py",
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/filled_core.py",
+      "tests/integration/execution/h2_simulation_campaign.py",
+      "tests/integration/execution/h2_simulation_child.py",
+      "tests/integration/execution/h2_simulation_venue.py",
+      "tests/integration/execution/parent_fills.py",
+      "tests/integration/execution/parent_loopback.py",
+      "tests/integration/execution/test_crash_kill.py",
+      "tests/integration/execution/test_filled_kill.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/sim/test_campaign_rc.py",
+      "tests/sim/test_exit_keys.py"
+    ],
+    "limit": "Source intersections only; not a generated mandatory rerun list. Actual final import-graph tool/disposition remains Root-owned."
+  }
+}

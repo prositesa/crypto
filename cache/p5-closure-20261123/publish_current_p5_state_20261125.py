@@ -55,6 +55,11 @@ for layer_key in ('p5_finite_observer_union', 'p5_three_concrete_repair_union', 
         assert hashlib.sha256(raw).hexdigest() == row['sha256']
     verified_code_head = layer['head']
 additional_layers += ('p5_H3_functional_fixture_union', 'p5_autostart_skip_oracle_union', 'p5_full_digest_clock_order_union', 'p5_paper_boundary_union')
+additional_layers += ('p5_H3_keyed_write_union', 'p5_B26_E14_H3_type_clock_note_union', 'p5_E14_shallow_native_fixture_union')
+additional_layers += ('p5_historical_target_reuse_union',)
+additional_layers += ('p5_H3_fixture_disposal_union',)
+additional_layers += ('p5_functional_protection_hold_union',)
+additional_layers += ('p5_financial_own_output_parse_union',)
 for layer_key in additional_layers:
     layer = continuation.get(layer_key)
     if layer is None:
@@ -66,7 +71,22 @@ for layer_key in additional_layers:
         assert hashlib.sha256(raw).hexdigest() == row['sha256']
     verified_code_head = layer['head']
 assert code_head == verified_code_head
-assert not g.git(ROOT, 'diff', '--name-only', code_head, head, '--', '.', ':(exclude)docs/**')
+# Prevent a stale OPEN/HEAD label from publishing an unverified remaining-work list.
+ledger = json.loads((ROOT / 'docs/evidence/phase-5/exit-evidence.json').read_text(encoding='utf-8'))
+assert ledger['schema'] == 'phase-exit-evidence/v1' and ledger['product_head'] == code_head
+assert len(ledger['rows']) == 18 and len({r['key'] for r in ledger['rows']}) == 18
+for row in ledger['rows']:
+    assert row['established'] and row['remaining'] and row['evidence_group'] in ledger['groups']
+    assert row['status'] in {'GREEN_RETAINED_PROOF_JOIN_PENDING','ACTUAL_FAILURE','PROOF_UNRESOLVED','MISSING_IMPLEMENTATION','GREEN_RETAINED_FINAL_TRAIN_PENDING','REQUIRED_FINAL_GATE','FINALIZATION'}
+for refs in ledger['groups'].values():
+    for ref in refs:
+        assert hashlib.sha256(Path(ref['path']).read_bytes()).hexdigest() == ref['sha256']
+assert ledger['already_done_e2e']['default_full_path_passed'] is True
+assert ledger['final_workflow']['x86_whole_count'] == 1
+non_docs = g.git(ROOT, 'diff', '--name-only', code_head, head, '--', '.', ':(exclude)docs/**').splitlines()
+if non_docs:
+    assert non_docs == ['AGENTS.md']
+    assert hashlib.sha256((ROOT / 'AGENTS.md').read_bytes()).hexdigest() == continuation['p5_phase_entry_rule']['sha256']
 root_lines = (ROOT / 'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines(keepends=True)
 checkpoint, = [row for row in (ROOT / 'docs/evidence/phase-5/report.md').read_text(encoding='utf-8').splitlines(keepends=True) if row.startswith('Current checkpoint (')]
 prefixes = ('- **P5-FUNCTIONAL-SUBMIT-ACTION-BUDGET-', '- **P5-VERIFIED-SOURCE-UNION-', '- **P5-PR216-CURRENT-MAIN-DOC-UNION-', '- **P5-SYSTEM-SOURCE-REUSE-CURRENT-', '- **P5-CAUSAL-QUERY-CHECKPOINT-PAIR-', '- **P5-OBSERVED-CAPTURE-REPAIR-', '- **P5 OWNER11 CURRENT DISPOSITION,', '- **Current P5 source:**', '| Phase5 full closure |', '| P5-FILL-PROTECTION-20261124 |', '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |', '| P5-JOURNAL-OWN-FULL-LATENCY-CACHE |', '| P5-NATIVE-INTAKE-CACHE-20261125 |', '| P5-B55-STATIC-CACHE-20261125 |', '| P5-B55-FINANCIAL-CACHE-20261125 |', '| P5-B55-DEFAULT-CACHE-20261125 |')
@@ -82,8 +102,20 @@ prefixes += ('| P5-H3-NATIVE-GATE-REUSE-20261126 |', '- **P5 ORIGINAL NATIVE HOR
 prefixes += ('- **P5 REAL CANARY AT POSITIVE READ DECISION,', '- **P5 DURABLE OUTCOME RECORDING DEADLINE DECISION,', '- **P5 ALREADY DELIVERED SERVICE SOURCE REUSE,', '- **P5 RETURNED OUTCOME HUNKS ADOPTED,', '- **P5 ONE REMAINING NATIVE CLASSIFICATION ADOPTION,')
 prefixes += ('- **P5 MINIMAL INSTALL REUSE AND REAL CLOCK RECOVERY,',)
 prefixes += ('- **P5 PAPER FACTS VALIDATE ONCE DECISION,', '- **P5 PAPER BOUNDARY ADOPTED / H3 ACTUAL TERMINAL,', '- **P5 PAPER BOUNDARY ACTUAL CONTROLS,', '- **P5 ACTUAL A546 / NATIVE VERIFICATION / H3 ADMIN,', '- **P5-H3-NATIVE-KEYED-WRITE-CANARY-20261126 CLAIM / actual prerequisites,')
+prefixes += ('- **P5 RESUME BOUNDED REPAIR CLAIM /', '- **P5 B26 TEST REPAIR /', '- **P5 HISTORICAL TARGET DECODE CLAIM AMENDMENT /', '- **P5 E14 STRICT PROJECTION FIRST FAILURE FIX /')
+prefixes += ('- **P5 B26 CHANGED ORIGINAL CONTROLS ACTUAL GREEN /', '- **P5 HISTORICAL TARGET REUSE SOURCE2 ADOPTED /')
+prefixes += ('- **P5 HISTORICAL CONTROLS ACTUAL / H3 FIXTURE DISPOSAL CONDITIONAL CLAIM,',)
+prefixes += ('- **P5 H3 ACTUAL INTERNAL VAULT LINKS / FIXTURE DISPOSAL ADOPTED,',)
+prefixes += ('- **P5 CURRENT NATIVE SETUP FIRST FAILURE / TWO DISJOINT NEXT CLAIMS,', '- **P5 FUNCTIONAL PROTECTION RECOVERY CONFIG ADOPTED / H3 ACTUAL GREEN,')
+prefixes += ('- **P5 FINANCIAL OWN OUTPUT PARSE SOURCE2 ADOPTED /',)
+prefixes += ('- **P5 CODEC ORIGINAL CONTROLS ACTUAL /',)
+prefixes += ('- **P5 PAIRED AFTER ACTUAL /',)
+prefixes += ('- **P5 PR213 ORDINARY CONTAINMENT JOIN /',)
+prefixes += ('- **P5 PRIVATE CACHE MEASUREMENT PREPARATION GO /', '- **P5 ALL18 VERIFIED REMAINING /', '- **P5 PLAN FIELDS REUSE SOURCE CLAIM,')
 for prefix in prefixes:
-    values[prefix], = [row for row in root_lines if row.startswith(prefix)]
+    matches = {row for row in root_lines if row.startswith(prefix)}
+    assert len(matches) == 1, 'Conflicting HANDOFF evidence for ' + prefix
+    values[prefix], = matches
 assert not g.git(COORD, 'status', '--porcelain')
 g.git(COORD, 'fetch', 'origin', 'main')
 g.git(COORD, 'merge', '--ff-only', 'origin/main')
@@ -94,8 +126,9 @@ rows = [row for row in raw.decode('utf-8').splitlines(keepends=True) if not row.
 for prefix, value in values.items():
     indices = [i for i, row in enumerate(rows) if row.startswith(prefix)]
     if indices:
-        assert len(indices) == 1
-        rows[indices[0]] = value
+        assert len({rows[i] for i in indices}) == 1, 'Conflicting main HANDOFF rows for ' + prefix
+        for i in indices:
+            rows[i] = value
     else:
         if prefix.startswith('|'):
             prior = '| P5-RUNTIME-PROTECTION-RETIREMENT-CACHE |' if prefix.startswith('| P5-JOURNAL-') else '| P5-FILL-PROTECTION-20261124 |'
@@ -114,8 +147,33 @@ rows[index] = checkpoint
 assert path.read_bytes() == raw
 path.write_text(''.join(rows), encoding='utf-8', newline='\n')
 files = ['docs/HANDOFF.md', 'docs/evidence/phase-5/report.md']
+# Preserve other main history while publishing the current Phase5 exit dispositions.
+root_report = (ROOT / 'docs/evidence/phase-5/report.md').read_text(encoding='utf-8')
+target = COORD / 'docs/evidence/phase-5/report.md'
+current_report = target.read_text(encoding='utf-8')
+for item in ledger['rows']:
+    prefix = '| `' + item['key'] + '` |'
+    original, = [s for s in current_report.splitlines() if s.startswith(prefix)]
+    actual, = [s for s in root_report.splitlines() if s.startswith(prefix)]
+    current_report = current_report.replace(original, actual)
+current_report = current_report.replace('None has run. Each is **OPEN**.', root_report.split('## 6. User acceptance checks (plan section 15, after V)\n\n',1)[1].split('\n\n',1)[0])
+target.write_text(current_report,encoding='utf-8',newline='\n')
+target = COORD / 'docs/evidence/phase-5/exit-evidence.json'
+target.write_bytes((ROOT / 'docs/evidence/phase-5/exit-evidence.json').read_bytes())
+files.append('docs/evidence/phase-5/exit-evidence.json')
+for name in ('docs/spec/lessons.md','docs/spec/mistakes-ledger.md'):
+    marker = '## Verify remaining work before every phase or resume (2026-11-26)'
+    source_text = (ROOT / name).read_text(encoding='utf-8')
+    section = marker + source_text.split(marker,1)[1].split('\n## ',1)[0]
+    target = COORD / name
+    current_text = target.read_text(encoding='utf-8')
+    if marker not in current_text:
+        target.write_text(current_text.rstrip()+'\n\n'+section.rstrip()+'\n',encoding='utf-8',newline='\n')
+        files.append(name)
+    else:
+        assert section.rstrip() == (marker + current_text.split(marker,1)[1].split('\n## ',1)[0]).rstrip()
 answers = (ROOT / 'docs/spec/readme-answers.md').read_text(encoding='utf-8')
-for marker in ('## SYNC-LOCK-AUTO-CONTINUE-20261125', '## PAPER-LOCAL-OPERATING-EVIDENCE-20261125', '## P5-CLOSE-DEPLOY-TODAY-20261125'):
+for marker in ('## SYNC-LOCK-AUTO-CONTINUE-20261125', '## PAPER-LOCAL-OPERATING-EVIDENCE-20261125', '## P5-CLOSE-DEPLOY-TODAY-20261125', '## P5-REMAINING-BEFORE-ANY-PHASE-20261126'):
     if marker not in answers:
         continue
     section = marker + answers.split(marker, 1)[1].split('\n## ', 1)[0]

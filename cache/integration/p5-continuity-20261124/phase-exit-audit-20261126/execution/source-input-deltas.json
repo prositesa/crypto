@@ -1,0 +1,758 @@
+{
+  "product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "node_proofs": [
+    {
+      "id": "RC20",
+      "old": {
+        "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+        "path": "tests/sim/test_campaign_rc.py",
+        "definition": "test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+        "line": 56,
+        "end_line": 68,
+        "file_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+        "ast_sha256": "8b0725a1b23d199b2661da81e8012561c29dc0a0b4ad044465ad011f167c133c",
+        "assertions": []
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/sim/test_campaign_rc.py",
+        "definition": "test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+        "line": 56,
+        "end_line": 68,
+        "file_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+        "ast_sha256": "8b0725a1b23d199b2661da81e8012561c29dc0a0b4ad044465ad011f167c133c",
+        "assertions": []
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py"
+      ]
+    },
+    {
+      "id": "RC28",
+      "old": {
+        "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+        "path": "tests/sim/test_campaign_rc.py",
+        "definition": "test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+        "line": 71,
+        "end_line": 113,
+        "file_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+        "ast_sha256": "7afbd1616cc43143749b64a469e964c7a736b4e9cea8f8c57e45ad31854c4558",
+        "assertions": [
+          "d0820df27afd67521eae747a26ee985cf65f32597406dc146be354692d9ce175",
+          "6111e8cbe9eb1d728783999d9d84887a90ab94a0a84f55f78963deec9bf51cb9",
+          "6ffeb2cc16db80f86955018812b4c0231196d8ec46b9e25e7357f4a0ae7cebe7",
+          "a488600c88ffdeaa5697dcf77fd6213d38cb8a08908e26e93663d939d591a367",
+          "e89f7cc91ebca83300bf5ea906a112aeec841a82c06cfc261ac0dd9c39975f5e",
+          "d8d92827ed7fe54ed39739d28c9e31662bc00c52efb20519e2bf7809ba6b08a6",
+          "26d27a187b24cf074b916a630f067383b6af3f55fcccda91911bd0271e85e55e",
+          "995f6608debd40bddaca564e871da5fd4fcfb522f4d40f11b138776fb90b583a",
+          "10ba47c870161a4e6759012b57ee6ecd3cc8a4ace459ed3dd0880c8fefc35260",
+          "adcb51c48749166cfaff21ced890519e1e71841a7bc280fa3643533140459c0f",
+          "23cac0ab19d24babda8f797bfddd012f5288f342aadcc5674f73b45fda72e1d0",
+          "17a3c0c09c0a7102f3fdfa6f4b1eb7773e809c8a2d4b9a221a1b85ba2431cf0d"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/sim/test_campaign_rc.py",
+        "definition": "test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+        "line": 71,
+        "end_line": 113,
+        "file_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+        "ast_sha256": "7afbd1616cc43143749b64a469e964c7a736b4e9cea8f8c57e45ad31854c4558",
+        "assertions": [
+          "d0820df27afd67521eae747a26ee985cf65f32597406dc146be354692d9ce175",
+          "6111e8cbe9eb1d728783999d9d84887a90ab94a0a84f55f78963deec9bf51cb9",
+          "6ffeb2cc16db80f86955018812b4c0231196d8ec46b9e25e7357f4a0ae7cebe7",
+          "a488600c88ffdeaa5697dcf77fd6213d38cb8a08908e26e93663d939d591a367",
+          "e89f7cc91ebca83300bf5ea906a112aeec841a82c06cfc261ac0dd9c39975f5e",
+          "d8d92827ed7fe54ed39739d28c9e31662bc00c52efb20519e2bf7809ba6b08a6",
+          "26d27a187b24cf074b916a630f067383b6af3f55fcccda91911bd0271e85e55e",
+          "995f6608debd40bddaca564e871da5fd4fcfb522f4d40f11b138776fb90b583a",
+          "10ba47c870161a4e6759012b57ee6ecd3cc8a4ace459ed3dd0880c8fefc35260",
+          "adcb51c48749166cfaff21ced890519e1e71841a7bc280fa3643533140459c0f",
+          "23cac0ab19d24babda8f797bfddd012f5288f342aadcc5674f73b45fda72e1d0",
+          "17a3c0c09c0a7102f3fdfa6f4b1eb7773e809c8a2d4b9a221a1b85ba2431cf0d"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "EX18",
+      "old": {
+        "head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+        "path": "tests/sim/test_campaign_ex.py",
+        "definition": "test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+        "line": 60,
+        "end_line": 100,
+        "file_sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+        "ast_sha256": "1e363a18963ac2603fd1e86bc77281ccba81bea579569edc702c5883810d3881",
+        "assertions": [
+          "10ba47c870161a4e6759012b57ee6ecd3cc8a4ace459ed3dd0880c8fefc35260",
+          "a4e11964d1f6f6ec8bf333ced38b80685b3abf48854608cd894d906c3a65cd28",
+          "ececaba07bfb9aae21be8e33f95bd77dc41637fcd3ffe244f5d01a98fbadbb41",
+          "6099612be712cd34f1b77281e6a66ffe84486dee644588886c43ce7cfdb16f82",
+          "ef187d03d1df0306854f096f8dc6eade341a2d6ea441155d852fa33120b2450c",
+          "d843eb02fb4c6badd8f6fdf7fc88bebe76e3aa2d904236703886f78a11a9c238",
+          "d28ede7fac249f70830be09d0d04973ef36898292ce860ddb6511e541ccecf0e",
+          "448732954809207243803eeac9c54471c3c58a1ed2be8faf0ea038a3669cdbed"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/sim/test_campaign_ex.py",
+        "definition": "test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+        "line": 60,
+        "end_line": 100,
+        "file_sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+        "ast_sha256": "1e363a18963ac2603fd1e86bc77281ccba81bea579569edc702c5883810d3881",
+        "assertions": [
+          "10ba47c870161a4e6759012b57ee6ecd3cc8a4ace459ed3dd0880c8fefc35260",
+          "a4e11964d1f6f6ec8bf333ced38b80685b3abf48854608cd894d906c3a65cd28",
+          "ececaba07bfb9aae21be8e33f95bd77dc41637fcd3ffe244f5d01a98fbadbb41",
+          "6099612be712cd34f1b77281e6a66ffe84486dee644588886c43ce7cfdb16f82",
+          "ef187d03d1df0306854f096f8dc6eade341a2d6ea441155d852fa33120b2450c",
+          "d843eb02fb4c6badd8f6fdf7fc88bebe76e3aa2d904236703886f78a11a9c238",
+          "d28ede7fac249f70830be09d0d04973ef36898292ce860ddb6511e541ccecf0e",
+          "448732954809207243803eeac9c54471c3c58a1ed2be8faf0ea038a3669cdbed"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py"
+      ]
+    },
+    {
+      "id": "LIVE_REFUSAL",
+      "old": {
+        "head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+        "path": "tests/sim/test_exit_keys.py",
+        "definition": "test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+        "line": 25,
+        "end_line": 48,
+        "file_sha256": "58985c81b71d2618cddd18bd23cdc9b242398f8b4282be25543466b2905ec22c",
+        "ast_sha256": "29cbe6d7fc4858e4a09a9cb706998d78be60e25ef79f74e04f74862c3354e671",
+        "assertions": [
+          "be92b4bfa45ceb6446542a60a9260f86370fb74ea8d065d691b2b0c4c5419ad5",
+          "b12cd4d36f26d4952dd8d345819bf4ad97ee6d8edae272dcebdc996a15515e27",
+          "9db45f3ad99c88a0c420b980e85bd481790b0aa0f94a0655b451e3e24982bbe0"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/sim/test_exit_keys.py",
+        "definition": "test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+        "line": 25,
+        "end_line": 48,
+        "file_sha256": "58985c81b71d2618cddd18bd23cdc9b242398f8b4282be25543466b2905ec22c",
+        "ast_sha256": "29cbe6d7fc4858e4a09a9cb706998d78be60e25ef79f74e04f74862c3354e671",
+        "assertions": [
+          "be92b4bfa45ceb6446542a60a9260f86370fb74ea8d065d691b2b0c4c5419ad5",
+          "b12cd4d36f26d4952dd8d345819bf4ad97ee6d8edae272dcebdc996a15515e27",
+          "9db45f3ad99c88a0c420b980e85bd481790b0aa0f94a0655b451e3e24982bbe0"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py"
+      ]
+    },
+    {
+      "id": "M78",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_rc_ft.py",
+        "definition": "test_m78_crash_after_submit_before_response_does_not_duplicate",
+        "line": 80,
+        "end_line": 110,
+        "file_sha256": "f02be5154e96d132ba1faa5ccd1a75fbc1c56f5ce95dbe10804f9bb285d40c20",
+        "ast_sha256": "65dc4d056c7db83b56aff2021ffeb68d068f8b0afcefaf0f4b3a60bae12e3a59",
+        "assertions": [
+          "7485ddc7c2f216f2019c7f0ffc1f4f1c60793e5e6c84028b463a9e703dc0b4ff",
+          "cb3290717c5c390c3814fea530f77860865f6fd50197695e351ebe7ad8602874",
+          "ef156cc1a0b1b964190064960119b3970c7b6814da19cd1990c42d1a0eb25f9d",
+          "49a13cace71c15c42ead93a20d13547dd05dc3261e7c6c3e291d06001e9b5279",
+          "5114fa27c5bf57ce097f67c77fc47c0ddeec3e728b3e8641eaf639132b1d597f",
+          "08363c787704d8b32063e00d6fe06a7da3b7398ceb1ef59534c0f7882d590f73",
+          "ef156cc1a0b1b964190064960119b3970c7b6814da19cd1990c42d1a0eb25f9d",
+          "86e10ef483ca7c7561bbaa083ce96f5af2e598ea18380efd4a7e6dfeab5b67fd",
+          "6fa5ba14c296fa48a6b0a2dc1ea4b8b40b0bcf2cac2dd8635fb664572175ab53",
+          "5e6c11de697e5aa9158635dac58222336555ccd03d6a75e94227319db55d115d",
+          "c240689dc3a7638f29aa99eadd6d6608f7f47df2ea3b0ff0a357bb03a88d4c13",
+          "cb3290717c5c390c3814fea530f77860865f6fd50197695e351ebe7ad8602874"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_rc_ft.py",
+        "definition": "test_m78_crash_after_submit_before_response_does_not_duplicate",
+        "line": 81,
+        "end_line": 111,
+        "file_sha256": "53b5236920026ac4abc4a3e16804064a21ceb28fbc72a73936c809af77b94966",
+        "ast_sha256": "65dc4d056c7db83b56aff2021ffeb68d068f8b0afcefaf0f4b3a60bae12e3a59",
+        "assertions": [
+          "7485ddc7c2f216f2019c7f0ffc1f4f1c60793e5e6c84028b463a9e703dc0b4ff",
+          "cb3290717c5c390c3814fea530f77860865f6fd50197695e351ebe7ad8602874",
+          "ef156cc1a0b1b964190064960119b3970c7b6814da19cd1990c42d1a0eb25f9d",
+          "49a13cace71c15c42ead93a20d13547dd05dc3261e7c6c3e291d06001e9b5279",
+          "5114fa27c5bf57ce097f67c77fc47c0ddeec3e728b3e8641eaf639132b1d597f",
+          "08363c787704d8b32063e00d6fe06a7da3b7398ceb1ef59534c0f7882d590f73",
+          "ef156cc1a0b1b964190064960119b3970c7b6814da19cd1990c42d1a0eb25f9d",
+          "86e10ef483ca7c7561bbaa083ce96f5af2e598ea18380efd4a7e6dfeab5b67fd",
+          "6fa5ba14c296fa48a6b0a2dc1ea4b8b40b0bcf2cac2dd8635fb664572175ab53",
+          "5e6c11de697e5aa9158635dac58222336555ccd03d6a75e94227319db55d115d",
+          "c240689dc3a7638f29aa99eadd6d6608f7f47df2ea3b0ff0a357bb03a88d4c13",
+          "cb3290717c5c390c3814fea530f77860865f6fd50197695e351ebe7ad8602874"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "CLOCK",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_rc_ft.py",
+        "definition": "test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop",
+        "line": 265,
+        "end_line": 289,
+        "file_sha256": "f02be5154e96d132ba1faa5ccd1a75fbc1c56f5ce95dbe10804f9bb285d40c20",
+        "ast_sha256": "1ba68e2259b082179a3a487da3b01de826f169b14868cdafd67f7ca1f72c63ed",
+        "assertions": [
+          "03fd093d787b04746f909ca2728a84ec67d6e7f5f7aaa7ff322df7007ba8b879",
+          "bc3ac1e50073c902e4d75868ce392f9fed14104fb39199008c5af7813e1e0cfa",
+          "cc70a6c48cfbd263f37187ba291aa4c8da82bbf411541d6a0cee869820a6bf66",
+          "e42e05bb44bca2cd42d71d466959f8a5cd111d22627d2f58dc7eae708f430ea6",
+          "5709847f523e9e6a42f41a8011801631ee354185c8e3a5d125d4d60052eeebf2",
+          "2e1c455e3aa8345ec539238224e9d08dce775727644eae22c0deda769ff07357",
+          "9dacd832b77553e64fc12a5e560f296cf12eb5b834cfd0db183bc4b54f49d633",
+          "1147432dc89845be8072c522a0289dca4801c92dbd95c8c9324b221439e56c1b",
+          "62121be2076cd8caf11385c13b9af2d8876f7edbbd291cb3a4d92051e14d8097"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_rc_ft.py",
+        "definition": "test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop",
+        "line": 266,
+        "end_line": 290,
+        "file_sha256": "53b5236920026ac4abc4a3e16804064a21ceb28fbc72a73936c809af77b94966",
+        "ast_sha256": "1ba68e2259b082179a3a487da3b01de826f169b14868cdafd67f7ca1f72c63ed",
+        "assertions": [
+          "03fd093d787b04746f909ca2728a84ec67d6e7f5f7aaa7ff322df7007ba8b879",
+          "bc3ac1e50073c902e4d75868ce392f9fed14104fb39199008c5af7813e1e0cfa",
+          "cc70a6c48cfbd263f37187ba291aa4c8da82bbf411541d6a0cee869820a6bf66",
+          "e42e05bb44bca2cd42d71d466959f8a5cd111d22627d2f58dc7eae708f430ea6",
+          "5709847f523e9e6a42f41a8011801631ee354185c8e3a5d125d4d60052eeebf2",
+          "2e1c455e3aa8345ec539238224e9d08dce775727644eae22c0deda769ff07357",
+          "9dacd832b77553e64fc12a5e560f296cf12eb5b834cfd0db183bc4b54f49d633",
+          "1147432dc89845be8072c522a0289dca4801c92dbd95c8c9324b221439e56c1b",
+          "62121be2076cd8caf11385c13b9af2d8876f7edbbd291cb3a4d92051e14d8097"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "PROTECT_FIRST_FILL",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_first_fill_places_one_pinned_whole_position_stop_and_verifies",
+        "line": 81,
+        "end_line": 102,
+        "file_sha256": "cc3602bd223654e17f6a216431eac45a208d08756e7e9281a4f3bd1ff108287c",
+        "ast_sha256": "d21bae7fa8832dcb0f10753aaf6c1af9060bcd79952020b7a1d8f55daac4bce4",
+        "assertions": [
+          "907bf264d90d86c9f7567527a239fbaae7525c520ca41967d4b7faa6ede76fd8",
+          "46e06573836bc6613706623ca44524b7162b97766afa0029433fff99718a0924",
+          "26c973e2ab99e7c1a5f4ed15cb89cc2398531a47ccbe7f45bb496bb9678151bb",
+          "9e0ca5475519e505ef2feaaf822ef66bc10714f0e1a6c72532cbc443fd33865a",
+          "a3ee0d6bc5ddced5bc1a55a418f2f2f685bd907694cb0c26da04712d289b9901",
+          "582cd8965399617e3af9f17489c868fa201b01a9e9d8ad0dc98a5a21461a8c39",
+          "d63058bf414109454d32d3c9ad073d5e6617b926d82dfcc4406a589543941d2c",
+          "9d6b37ba7418e799c9f2e381fbc5c1ed3c8a3498e438675eb322f5e1c8035159",
+          "1b8db4703f4e240ecdaf423f69990ef40b3f33910fce8bc12d8225ce15f988a8",
+          "d6211e5b448a5fc7b371a4ceedbb10913e4828b12ca3460949cf2551cc6c99b7",
+          "bb283ef47b48540893177efaf7c94063fd9fd3779521a88a5c78ac20d066f26f",
+          "6d30cb9ee3c4214c79f985a4770bff0cc8724b865f6bda1e7f723e5abc611ea9",
+          "fbcc5e67323675fa4cba5fa5702466811ef87f1c0136ab0fd8109a9a689be6f5",
+          "5b643e0cf5209d34a0fa02dbc27f946a3d23dc697f291ec826703fc6095164e0",
+          "768786771b18a6a7c3b25fd8b5749b89bac9047ad50b2fd994281d5b892ac439",
+          "81f27e4e5bbf9057e1038dcfe8d59bbb33f0ed57f9e5540c39e928dd8e582f1c"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_first_fill_places_one_pinned_whole_position_stop_and_verifies",
+        "line": 93,
+        "end_line": 114,
+        "file_sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+        "ast_sha256": "d21bae7fa8832dcb0f10753aaf6c1af9060bcd79952020b7a1d8f55daac4bce4",
+        "assertions": [
+          "907bf264d90d86c9f7567527a239fbaae7525c520ca41967d4b7faa6ede76fd8",
+          "46e06573836bc6613706623ca44524b7162b97766afa0029433fff99718a0924",
+          "26c973e2ab99e7c1a5f4ed15cb89cc2398531a47ccbe7f45bb496bb9678151bb",
+          "9e0ca5475519e505ef2feaaf822ef66bc10714f0e1a6c72532cbc443fd33865a",
+          "a3ee0d6bc5ddced5bc1a55a418f2f2f685bd907694cb0c26da04712d289b9901",
+          "582cd8965399617e3af9f17489c868fa201b01a9e9d8ad0dc98a5a21461a8c39",
+          "d63058bf414109454d32d3c9ad073d5e6617b926d82dfcc4406a589543941d2c",
+          "9d6b37ba7418e799c9f2e381fbc5c1ed3c8a3498e438675eb322f5e1c8035159",
+          "1b8db4703f4e240ecdaf423f69990ef40b3f33910fce8bc12d8225ce15f988a8",
+          "d6211e5b448a5fc7b371a4ceedbb10913e4828b12ca3460949cf2551cc6c99b7",
+          "bb283ef47b48540893177efaf7c94063fd9fd3779521a88a5c78ac20d066f26f",
+          "6d30cb9ee3c4214c79f985a4770bff0cc8724b865f6bda1e7f723e5abc611ea9",
+          "fbcc5e67323675fa4cba5fa5702466811ef87f1c0136ab0fd8109a9a689be6f5",
+          "5b643e0cf5209d34a0fa02dbc27f946a3d23dc697f291ec826703fc6095164e0",
+          "768786771b18a6a7c3b25fd8b5749b89bac9047ad50b2fd994281d5b892ac439",
+          "81f27e4e5bbf9057e1038dcfe8d59bbb33f0ed57f9e5540c39e928dd8e582f1c"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "PROTECT_UNKNOWN",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop",
+        "line": 114,
+        "end_line": 123,
+        "file_sha256": "cc3602bd223654e17f6a216431eac45a208d08756e7e9281a4f3bd1ff108287c",
+        "ast_sha256": "2389778fccd9189036696696bd086da11fa747ccd150d01352eb25762a171ab8",
+        "assertions": [
+          "bd675f1a60534ae556c82b7bad21d94d22d031b9e9772dc9a03f19368b3e87bd",
+          "67db33ba51bedadb94926acf2a4d4bafe6251732a5d5fae6b6973a2ce1ce21d5",
+          "17aacaa3345b898a328a320885a68ed7b56bc021e6c7094520b70ad729cc1da1",
+          "b18aaf2291880c9f983b79970029b8a29694296c9d6283bcbf8b9d2568b3e1f6"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop",
+        "line": 126,
+        "end_line": 135,
+        "file_sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+        "ast_sha256": "2389778fccd9189036696696bd086da11fa747ccd150d01352eb25762a171ab8",
+        "assertions": [
+          "bd675f1a60534ae556c82b7bad21d94d22d031b9e9772dc9a03f19368b3e87bd",
+          "67db33ba51bedadb94926acf2a4d4bafe6251732a5d5fae6b6973a2ce1ce21d5",
+          "17aacaa3345b898a328a320885a68ed7b56bc021e6c7094520b70ad729cc1da1",
+          "b18aaf2291880c9f983b79970029b8a29694296c9d6283bcbf8b9d2568b3e1f6"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "PROTECT_REPLACE",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+        "line": 324,
+        "end_line": 347,
+        "file_sha256": "cc3602bd223654e17f6a216431eac45a208d08756e7e9281a4f3bd1ff108287c",
+        "ast_sha256": "bd25ce014f5b5c98264f429a73334b522fe126cfb322f1a19501ac20616be40d",
+        "assertions": [
+          "32d81bc972eeadea8f0aa696d3fc8882c2479714f42c5f20578aec55d5e1b2e1",
+          "d7565040d534ce454f9a7d5bf55c1f030bf4196bb70e27aa73aeb7d2484e3e99",
+          "0425526cc5125f1f43d88937068f99f617c725c6489c8d80ed6e00770da181cf",
+          "8b080a5f4a5e5deeb85cc8e1a2968aa3ef9ab8a8a63dcd2d67c683826803143f",
+          "edfa21a9edc168df654d5d3bd73974b59f4d881cc1836dae3ee64d20db0a05da",
+          "8913b72515eb9a4c7f7e18c7376dd92d72d69f84d80b3518c3951547baf0b491",
+          "45578711b2e3cb44c4a84492c8fb3c23a71189ba1e22ca3d01c6bea7fb242605"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_protection.py",
+        "definition": "test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+        "line": 336,
+        "end_line": 359,
+        "file_sha256": "f3336a118cf11f5250715a904ffef97aaeb40c8a4250626db22edbbec92c9f82",
+        "ast_sha256": "bd25ce014f5b5c98264f429a73334b522fe126cfb322f1a19501ac20616be40d",
+        "assertions": [
+          "32d81bc972eeadea8f0aa696d3fc8882c2479714f42c5f20578aec55d5e1b2e1",
+          "d7565040d534ce454f9a7d5bf55c1f030bf4196bb70e27aa73aeb7d2484e3e99",
+          "0425526cc5125f1f43d88937068f99f617c725c6489c8d80ed6e00770da181cf",
+          "8b080a5f4a5e5deeb85cc8e1a2968aa3ef9ab8a8a63dcd2d67c683826803143f",
+          "edfa21a9edc168df654d5d3bd73974b59f4d881cc1836dae3ee64d20db0a05da",
+          "8913b72515eb9a4c7f7e18c7376dd92d72d69f84d80b3518c3951547baf0b491",
+          "45578711b2e3cb44c4a84492c8fb3c23a71189ba1e22ca3d01c6bea7fb242605"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "RECON_FILL_DEDUPE",
+      "old": {
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "path": "tests/unit/recon/test_recon.py",
+        "definition": "test_rc_ft12_a_fill_delivered_twice_is_one_fill",
+        "line": 190,
+        "end_line": 200,
+        "file_sha256": "d56d53c9996e3c48f351d12c2755710826103de6eeb1ea7b6ad948b0e510ad3a",
+        "ast_sha256": "21140b16f4030a12f2e0c688a1d03b98e2fb23a61d4389f4ccd649df72c695bf",
+        "assertions": [
+          "d079df558b7c7ea2dbb7c139b44012b5df3ced123b7ee5638054e345ba1d60bd",
+          "50bbf268e555f3744ee3117d6355a864a4e029176a44ea8d48c0373e856211bc",
+          "f2758ea030821c0b9885caee4cb7a16ee675d972c232872dc62f33db7536f17d",
+          "ff87e2194735e23e5361736e15362febff380425b03aa804830ea554405d30d6"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/recon/test_recon.py",
+        "definition": "test_rc_ft12_a_fill_delivered_twice_is_one_fill",
+        "line": 208,
+        "end_line": 218,
+        "file_sha256": "63e24c8fdb52326088c8cc1a0fd08603dae33fe3c8b8b7a00ac2f7e8511b7434",
+        "ast_sha256": "21140b16f4030a12f2e0c688a1d03b98e2fb23a61d4389f4ccd649df72c695bf",
+        "assertions": [
+          "d079df558b7c7ea2dbb7c139b44012b5df3ced123b7ee5638054e345ba1d60bd",
+          "50bbf268e555f3744ee3117d6355a864a4e029176a44ea8d48c0373e856211bc",
+          "f2758ea030821c0b9885caee4cb7a16ee675d972c232872dc62f33db7536f17d",
+          "ff87e2194735e23e5361736e15362febff380425b03aa804830ea554405d30d6"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "RECOVERY_PROTECT_FIRST",
+      "old": {
+        "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+        "path": "tests/unit/recon/test_recovery.py",
+        "definition": "test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_before_running",
+        "line": 174,
+        "end_line": 205,
+        "file_sha256": "bcc4b985b34a45f239d5c8ec17eb9fd913dee108271db3946ba27aba804fbaae",
+        "ast_sha256": "49d616d9bc42961be8a0b438187fb559c00df96da909b589761499833fc7e13e",
+        "assertions": [
+          "84c7172dbf1411387d995047b04565d43e5a17d7b83b614054f4d74ad8e18f67",
+          "2db81e7f66f9103e8f9a90aa93be942ac32dc0a013cf7799563d2fcb45d57379",
+          "4089c575871d714a055cee23a22c910ffd65769dd70d39481b18677dce09dda6",
+          "59b0fc70894f63362e9127f45db96651495a77010d6f9dd8bbb337280e0635a2",
+          "3994481b196f3328687c99ad3859168a82b3e79902d461af4e5def3e52590253",
+          "795fc50112106a9f0f006392acfb02027586fd1c4b7f6464c234c6a4fc88cb12",
+          "766f532476d2ae8d1eaf4f62c7f075f23b4af49ce5c035a5f166b72d8ede52dd",
+          "7718181b3dee03390b57edd7281a03a97447da34651eacc72b9628b630b811a4",
+          "7b101b358e718251b7cf895568a5d3fadd6c145ac1a1a80668b8fd264ceaed75",
+          "8da8d20d017bd76b5e7cd5c0154a63d3939a6855838179595bea5038c67a9046",
+          "cf15eb898b72043e9920d6e6d12da1dc09d83742d8adcd6601d8365d236e42a3",
+          "d525c14c53e7338e358b47a36f4a9bddc53bdf4be10c4f57f9df181f2fe29d02",
+          "a25ef4f680b22e3b2a6c61f1ca0c5a8b6e36d001a3d1f045c51a7b84855aeb89",
+          "0ffb106a67e02999e0ebdbcb2280139568a4781c91e1ce463f5891fce98a7208"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/recon/test_recovery.py",
+        "definition": "test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_before_running",
+        "line": 174,
+        "end_line": 205,
+        "file_sha256": "bcc4b985b34a45f239d5c8ec17eb9fd913dee108271db3946ba27aba804fbaae",
+        "ast_sha256": "49d616d9bc42961be8a0b438187fb559c00df96da909b589761499833fc7e13e",
+        "assertions": [
+          "84c7172dbf1411387d995047b04565d43e5a17d7b83b614054f4d74ad8e18f67",
+          "2db81e7f66f9103e8f9a90aa93be942ac32dc0a013cf7799563d2fcb45d57379",
+          "4089c575871d714a055cee23a22c910ffd65769dd70d39481b18677dce09dda6",
+          "59b0fc70894f63362e9127f45db96651495a77010d6f9dd8bbb337280e0635a2",
+          "3994481b196f3328687c99ad3859168a82b3e79902d461af4e5def3e52590253",
+          "795fc50112106a9f0f006392acfb02027586fd1c4b7f6464c234c6a4fc88cb12",
+          "766f532476d2ae8d1eaf4f62c7f075f23b4af49ce5c035a5f166b72d8ede52dd",
+          "7718181b3dee03390b57edd7281a03a97447da34651eacc72b9628b630b811a4",
+          "7b101b358e718251b7cf895568a5d3fadd6c145ac1a1a80668b8fd264ceaed75",
+          "8da8d20d017bd76b5e7cd5c0154a63d3939a6855838179595bea5038c67a9046",
+          "cf15eb898b72043e9920d6e6d12da1dc09d83742d8adcd6601d8365d236e42a3",
+          "d525c14c53e7338e358b47a36f4a9bddc53bdf4be10c4f57f9df181f2fe29d02",
+          "a25ef4f680b22e3b2a6c61f1ca0c5a8b6e36d001a3d1f045c51a7b84855aeb89",
+          "0ffb106a67e02999e0ebdbcb2280139568a4781c91e1ce463f5891fce98a7208"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "STREAM_FILL_COMMISSION",
+      "old": {
+        "head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+        "path": "tests/unit/adapters/binance/test_user_stream.py",
+        "definition": "test_fakebinance_order_algo_and_account_frames_decode_to_e1_events",
+        "line": 114,
+        "end_line": 143,
+        "file_sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba",
+        "ast_sha256": "4dd43cddb48ec061b51be857096b2b54203b850f2a3bc7061ae7b6987fbd2b12",
+        "assertions": [
+          "dd0bdb41326f4a4555fa475a6e9ad4ffc144d713be92dacad85d2392b7a2d943",
+          "4b0d4d5b9d23d08fee15a38201ef22d6aa7ccd69c1b3c165807a8e42c62e3fc5",
+          "b596d0bef7bd59241be1f15a56c0b173fe047d90a6be4e659efac2687ef276b4",
+          "3d60a08918652815dfa421761c4ae333d2b7611580e2bff0ff6f03fa74881c02",
+          "557d5d922bd52dd160fa3d33412fcf927a058075e5742c56b909f3302c4b2125",
+          "0ffe66862ebc5aaab7558a40269a4ea1c6353d5a752326204945155ffd9f0a7e",
+          "cf9d8581906160516e2ccaa9e346c681cbe712fe6d183b7d972b2e259150e081",
+          "a7cba3be7f7dc554ce339b7432483bad93e5d2fbec7e446a8c8ff2ffe9f5ab2b",
+          "8771c9401300790955273fad57e0c1d7622e2fedbd2cdee5067fd8ee0537f312",
+          "f0a5252f97dbe1c4c1e5b955a427c5cc2ee5da0f4fac8a4d4d5653227708491e",
+          "54a9d5633777b39345d25b61fc2aaefb665e28ac66db4ef167a1685bfc2a15ec",
+          "fe0ed14adde213070cc313f32c5f8770c9a64fc24001a0ee9a5c40c514be5dee",
+          "183fa8e94712fbee5a42ddd6eb9bd15dc617a81e9c301ea7bbc022de94a218d8",
+          "2b1cd0f8b8398de6e7450775d4ec857c654b6fcbd8aa016617881ba31040851c",
+          "c8ff257b76029e2c79f8945a275596c51f30fa82368dc2c05c21ea08768a3295",
+          "c78d47ed77dd79cad84b2a54b1bd3883de5dcaf5eca0d4ae086fb0e4ea3cedde",
+          "15af5312847fe175bf632e2e111f2218ebd41a416157788eb418e499c382ecae",
+          "2ad3ea089b4585cb362f48fc04294e93178958937f9b27478e2d21423bcf1409",
+          "32437f9d486e6b3d8389f9e47347963885d4be3aab61ae10992fc630e2283302"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/adapters/binance/test_user_stream.py",
+        "definition": "test_fakebinance_order_algo_and_account_frames_decode_to_e1_events",
+        "line": 114,
+        "end_line": 143,
+        "file_sha256": "14ba1e1a503a00441f39506c5c363e0906c3d35977cfe28f9ab0b358472dbaba",
+        "ast_sha256": "4dd43cddb48ec061b51be857096b2b54203b850f2a3bc7061ae7b6987fbd2b12",
+        "assertions": [
+          "dd0bdb41326f4a4555fa475a6e9ad4ffc144d713be92dacad85d2392b7a2d943",
+          "4b0d4d5b9d23d08fee15a38201ef22d6aa7ccd69c1b3c165807a8e42c62e3fc5",
+          "b596d0bef7bd59241be1f15a56c0b173fe047d90a6be4e659efac2687ef276b4",
+          "3d60a08918652815dfa421761c4ae333d2b7611580e2bff0ff6f03fa74881c02",
+          "557d5d922bd52dd160fa3d33412fcf927a058075e5742c56b909f3302c4b2125",
+          "0ffe66862ebc5aaab7558a40269a4ea1c6353d5a752326204945155ffd9f0a7e",
+          "cf9d8581906160516e2ccaa9e346c681cbe712fe6d183b7d972b2e259150e081",
+          "a7cba3be7f7dc554ce339b7432483bad93e5d2fbec7e446a8c8ff2ffe9f5ab2b",
+          "8771c9401300790955273fad57e0c1d7622e2fedbd2cdee5067fd8ee0537f312",
+          "f0a5252f97dbe1c4c1e5b955a427c5cc2ee5da0f4fac8a4d4d5653227708491e",
+          "54a9d5633777b39345d25b61fc2aaefb665e28ac66db4ef167a1685bfc2a15ec",
+          "fe0ed14adde213070cc313f32c5f8770c9a64fc24001a0ee9a5c40c514be5dee",
+          "183fa8e94712fbee5a42ddd6eb9bd15dc617a81e9c301ea7bbc022de94a218d8",
+          "2b1cd0f8b8398de6e7450775d4ec857c654b6fcbd8aa016617881ba31040851c",
+          "c8ff257b76029e2c79f8945a275596c51f30fa82368dc2c05c21ea08768a3295",
+          "c78d47ed77dd79cad84b2a54b1bd3883de5dcaf5eca0d4ae086fb0e4ea3cedde",
+          "15af5312847fe175bf632e2e111f2218ebd41a416157788eb418e499c382ecae",
+          "2ad3ea089b4585cb362f48fc04294e93178958937f9b27478e2d21423bcf1409",
+          "32437f9d486e6b3d8389f9e47347963885d4be3aab61ae10992fc630e2283302"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    },
+    {
+      "id": "CATEGORICAL_CLASSIFIER",
+      "old": {
+        "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+        "path": "tests/unit/execution/test_write_outcome.py",
+        "definition": "test_guard_categorical_and_race_preserve_typed_provenance",
+        "line": 268,
+        "end_line": 287,
+        "file_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+        "ast_sha256": "cc5edd6e06346a81445abdbdbf75c1b94bac3ee026225d98cbc2f5098272590f",
+        "assertions": [
+          "e1d83adf1ab0f8cc8212ae4dd989d2b98f7df4688c5d0e282ad671be8ae631f0",
+          "338b86e17fbc35b2888b45c734da69336e2e863ccfb5c190d190f701e131c8ea",
+          "f7a51643a4027c28ed67c7dc27adad47cd729f84de5e2fabc69183ff6abcda4f",
+          "3abda207ca4101744ba03f2c7ea48f8755df820693e7ea6a9a91fc74d17304a4",
+          "115afb653295c76456f72740aae6594fa55dfea271133ed93631e4322ad5ada0",
+          "807dce31d1e6c6ce36d6585c633a7b9f9b71ec402a9c7be0b94a081545e6f1da",
+          "f1141303ab0e3435bbb696a9554d8d11cd7d2960052d1a644cb29b3e4980d987",
+          "8e5393503b51f0e803f123c2d6f618db4edf3d8bc47a8df7ac6a75f0897d5ade",
+          "23ea51b26326716f8c22ba823f467dff7a29beba17016651f09535e883dac6fd",
+          "aa4abc172b36d4fa4bf0e34b91cf11b8c914b9ccc19953c1a451d8bb34456d43",
+          "ac0d15b3af2709ef41840315db508484879d8e2c24388fa554eee471bdbfb081"
+        ]
+      },
+      "current": {
+        "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "path": "tests/unit/execution/test_write_outcome.py",
+        "definition": "test_guard_categorical_and_race_preserve_typed_provenance",
+        "line": 268,
+        "end_line": 287,
+        "file_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+        "ast_sha256": "cc5edd6e06346a81445abdbdbf75c1b94bac3ee026225d98cbc2f5098272590f",
+        "assertions": [
+          "e1d83adf1ab0f8cc8212ae4dd989d2b98f7df4688c5d0e282ad671be8ae631f0",
+          "338b86e17fbc35b2888b45c734da69336e2e863ccfb5c190d190f701e131c8ea",
+          "f7a51643a4027c28ed67c7dc27adad47cd729f84de5e2fabc69183ff6abcda4f",
+          "3abda207ca4101744ba03f2c7ea48f8755df820693e7ea6a9a91fc74d17304a4",
+          "115afb653295c76456f72740aae6594fa55dfea271133ed93631e4322ad5ada0",
+          "807dce31d1e6c6ce36d6585c633a7b9f9b71ec402a9c7be0b94a081545e6f1da",
+          "f1141303ab0e3435bbb696a9554d8d11cd7d2960052d1a644cb29b3e4980d987",
+          "8e5393503b51f0e803f123c2d6f618db4edf3d8bc47a8df7ac6a75f0897d5ade",
+          "23ea51b26326716f8c22ba823f467dff7a29beba17016651f09535e883dac6fd",
+          "aa4abc172b36d4fa4bf0e34b91cf11b8c914b9ccc19953c1a451d8bb34456d43",
+          "ac0d15b3af2709ef41840315db508484879d8e2c24388fa554eee471bdbfb081"
+        ]
+      },
+      "whole_node_AST_equal": true,
+      "assertions_equal": true,
+      "changed_relevant_inputs_not_automatic_rerun_all": [
+        "src/trader/execution/engine.py",
+        "src/trader/execution/protection.py",
+        "src/trader/recon/recon.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_financial_source.py",
+        "src/trader_domain/paper_financial.py",
+        "tests/sim/campaign_support.py"
+      ]
+    }
+  ],
+  "source_files": [
+    {
+      "path": "tests/unit/execution/test_oms_properties.py",
+      "current_sha256": "a8a590aeb36a79762ce48cf3570913ec24676db295b21ad650ea7eefa1d17b4f",
+      "old_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "old_sha256": "a8a590aeb36a79762ce48cf3570913ec24676db295b21ad650ea7eefa1d17b4f",
+      "whole_file_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/execution/test_dispatch_properties.py",
+      "current_sha256": "755a356a0d6053264a2c042f9a2e20b14b10a763c97528b08d213797392661e8",
+      "old_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "old_sha256": "755a356a0d6053264a2c042f9a2e20b14b10a763c97528b08d213797392661e8",
+      "whole_file_bytes_equal": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "current_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "old_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "old_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "whole_file_bytes_equal": true
+    },
+    {
+      "path": "tests/sim/campaign_support.py",
+      "current_sha256": "23bb48c8abd323091d1041090e9beab87b0d2dfd6850a078c84988219f919962"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "current_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76"
+    },
+    {
+      "path": "tests/sim/test_campaign_ex.py",
+      "current_sha256": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036"
+    },
+    {
+      "path": "tests/sim/test_exit_keys.py",
+      "current_sha256": "58985c81b71d2618cddd18bd23cdc9b242398f8b4282be25543466b2905ec22c"
+    },
+    {
+      "path": "tests/integration/execution/test_crash_kill.py",
+      "current_sha256": "f7bc174f068ba4de6b1e12f729ba89ffed5e161239ffd3026f751c2eb53a7b5d"
+    },
+    {
+      "path": "tests/integration/execution/test_filled_kill.py",
+      "current_sha256": "92badba140fd36bf3497f35e487ef130d8339752da592f5ed962ed51340a117c"
+    },
+    {
+      "path": "tests/security/test_write_path_confinement.py",
+      "current_sha256": "d5079bafe3d0a3759d2a937ab52636fc8f266ef19feac69dee74633450bca07c"
+    },
+    {
+      "path": "src/trader/execution/system.py",
+      "current_sha256": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "current_sha256": "ed3ddc20bdd803a7a5d11854913fbb737f284c00ce09e06ad33b6495a2d0e3d0"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "current_sha256": "2dfb92e2b330f307fea1f02a058c47c754085525448ccefb2256edde65947365"
+    }
+  ],
+  "claim_limit": "Source-oracle content proof plus historical actual receipts; source inputs that changed are listed, not treated as blanket invalidation or automatic new tests. No runtime executes."
+}

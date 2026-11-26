@@ -1,0 +1,613 @@
+{
+  "format": "p5.remaining.audit.native-h3.v1",
+  "root_source_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "no_runtime_or_source_effects": true,
+  "rows": [
+    {
+      "key": "router_arm64_green",
+      "status": "PARTIAL_PROVEN_HISTORY_REAL_CURRENT_FINANCIAL_NATIVE_RED",
+      "formal_OPEN_is_not_evidence": true,
+      "subcriteria": [
+        {
+          "key": "E4",
+          "criterion": "Store/migrations/repos/audit/FULL DbJournal and real writer-kill ARM leg",
+          "authority": "P5 PLAN1218–1264; section3",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "DIAG-ROUTER-3WAY-P5-20261124-R1-B",
+            "NATIVE-PATH-6c383c93-B"
+          ],
+          "status": "HISTORICAL_NATIVE_PROVEN_CURRENT_FINANCIAL_DELTA_FAILED",
+          "current_input_delta": "See input-deltas-finite E4. Store source changed since native broad legs; current B40 validates affected x86 paths. Native e139 genuinely fails a post-checkpoint physical fingerprint read budget, not an emulation/target allocation gap.",
+          "remaining": "Only actual current financial/protection affected native path must become GREEN, then final selected native scope; do not replay unchanged store properties/audit/volume just because head moved.",
+          "limits": null
+        },
+        {
+          "key": "E5",
+          "criterion": "EmergencyJournal/Volatile/config/replay ARM leg",
+          "authority": "P5 PLAN1269–1297",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "pr124-9b40-arm"
+          ],
+          "status": "HISTORICAL_NATIVE_PROVEN_DELTA_SCOPED",
+          "current_input_delta": "EJ/replay have changed since1f93, while volatile/emergency_config are byte-held in that comparison. Actual per-file hashes/delta are saved.",
+          "remaining": "Source change needs official affected importer/native delta disposition in final train, not rerunning all E5 cases blindly.",
+          "limits": "No current E5 failure was located; this is a changed-input evidence boundary, not a newly diagnosed defect."
+        },
+        {
+          "key": "E7",
+          "criterion": "Transport signed/write/keyless safe-box native leg",
+          "authority": "P5 PLAN1341–1369 as replaced by AMENDMENT5 E7; core never signs",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "NATIVE_COMPONENTS_PROVEN_REUSABLE",
+          "current_input_delta": "Formal41a gate implementation/test_si5c_system and all SafeBox gate files are identical on e139. Current native69 has real TimeProbe/TLS signed HMAC POST200, journal SENT, audit and actualUIDs;69→e139 only Domain financial codec source differs.",
+          "remaining": "Keep native Gate evidence. Any remaining transport wrapper importer delta is scoped from actual changed httpx/gate-face inputs, not a new Ed25519-in-Core requirement.",
+          "limits": "Native keyed positive uses Binance HMAC; original Ed25519/multivenue signer coverage belongs to unchanged native contract suites, not this one positive."
+        },
+        {
+          "key": "E8",
+          "criterion": "Trade face/recon reads/allowlist/licence native leg",
+          "authority": "P5 PLAN1374–1407; AMENDMENT5 SI6 beforeE8",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+          ],
+          "status": "HISTORICAL_NATIVE_PROVEN_DELTA_SCOPED",
+          "current_input_delta": "trade_face/recon_reads changed since1f93; current1003 H3 includes real manual LIVE SDK lock/Recon paths and no H3 failures; native69 proves same gate protocol while SignedVenueClient stays softwarelocked.",
+          "remaining": "Preserve prior face/recon native passes; cover genuinely affected current native importers through final tool scope. SI6 integration facts cannot be inferred from the keyed fixture alone.",
+          "limits": "No new product-init/activeSlot acceptance is inferred; actual original SI6/SI9 prerequisite is addressed in container row."
+        },
+        {
+          "key": "E9",
+          "criterion": "Private stream/websocket native contract leg",
+          "authority": "P5 PLAN1412–1436; AMENDMENT5 SI4/SI5 relay",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf"
+          ],
+          "status": "HISTORICAL_NATIVE_PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "See input-deltas-finite E9. Current private user_stream/stream_seam and SafeBox relay subject are compared by actual source SHA; no current E9 failure located.",
+          "remaining": "Only a concrete importer/dependency/environment delta can require rerun; do not mark E9 missing from OPEN.",
+          "limits": null
+        },
+        {
+          "key": "E16",
+          "criterion": "Authority/STOP/GO-LIVE-locked/emergency ARM +container legs",
+          "authority": "P5 PLAN1630–1677; AMENDMENT5 E16",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf"
+          ],
+          "status": "FUNCTIONAL_NATIVE_PROVEN_CONTAINER_ORACLES_SEPARATE",
+          "current_input_delta": "Control authority has source delta since1f93; whole1003 H3 all cases completed without H3 failure. Actual OS/container restrictions are separate C1–C4/CSB clauses below.",
+          "remaining": "Use existing control/native results; only real authority/source input delta and genuinely unproved container facts remain.",
+          "limits": null
+        },
+        {
+          "key": "E17",
+          "criterion": "AdminApi/core.sock/composition/manual intake ARM +container legs",
+          "authority": "P5 PLAN1682–1711; AMENDMENT5 E17",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "NATIVE-PATH-6c383c93-B"
+          ],
+          "status": "FUNCTIONAL_NATIVE_PROVEN_CURRENT_PAPER_DELTA_SCOPED",
+          "current_input_delta": "AdminApi source is held relative1f93; service PAPER composition changed substantially. Current default E2E already GREEN (Root separate audit), current native PAPER financial/protection path RED.",
+          "remaining": "Do not repeat successful default E2E. Current financial native failure +actual socket isolation container evidence are remaining, not all AdminApi verbs.",
+          "limits": null
+        },
+        {
+          "key": "E18",
+          "criterion": "tool.sock early brain PAPER/SIM; LIVE refused; container leg",
+          "authority": "P5 PLAN1716–1737; U3 YES",
+          "evidence": [],
+          "status": "MEASURED_REQUIRED_PRODUCTION_INTAKE_NOT_PRESENT_NO_APPROVED_REPLACEMENT_FOUND",
+          "current_input_delta": "Current git/source checks find neither tool_wire.py, tool.sock server nor test_tool_sock.py. Only src/trader/config/keys.py comment and H3 documentation mention tool.sock. Current BrainServer owns brain.sock; LinkVerb contains no intent.submit, and brain_cycle explicitly keeps SI6 productionpreparer None. This is actual present source, not inference from OPEN or a stale note.",
+          "remaining": "Implement or identify an explicitly approved replacement for original E18 PAPER/SIM intent.submit→Risk.evaluate→ExecEngine, structured result, UID1000/rate10/min/LIVE refusal and the existing M§78 scripted-agent+container acceptance. No real provider or paid call is required.",
+          "limits": "Historical service shards cannot establish coverage of a nonexistent current E18 production path. U3 YES remains in readme-answers204; no per-item removal/replacement decision located."
+        },
+        {
+          "key": "E19",
+          "criterion": "Campaigns/real-kill/durable restart/exit keys native +container leg",
+          "authority": "P5 PLAN1742–1765; AMENDMENT5 E19",
+          "evidence": [
+            "SHARD3-ef714de8-A-s0-test",
+            "SHARD3R-ef714de8-B-s0-test2",
+            "SHARD3R-ef714de8-A-s2-test3",
+            "SHARD3R-ef714de8-B-s2-test2",
+            "train8b-1f93-arm",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "NATIVE-PATH-6c383c93-B"
+          ],
+          "status": "HISTORICAL_NATIVE_PROVEN_CURRENT_CHANGED_PATH_PARTIAL",
+          "current_input_delta": "Campaign/service/native financial graph has real source delta. Root original EX18/physical-kill/default E2E positive evidence is preserved in its other audit rows; currente139 financial native remains RED.",
+          "remaining": "Reuse all successful campaign/kill node receipts. Finish only actual unpassed current native financial path and original container clauses, with final selected scope.",
+          "limits": "Do not conflate faithful SIMULATION200 H2 GREEN with nativeRisk200; the latter was an unauthorized extra and withdrawn."
+        }
+      ],
+      "genuinely_remaining": [
+        "Current financial/protection native path has an actual e139 RED receipt; preserve original physical deadline and real FULL/query/money guards.",
+        "After actual repair only final official affected native scope/input disposition is needed. Large historical native suites and unchanged Gate/stream/control subjects are not absent.",
+        "Original E18 early-brain intake is a measured source gap; no tool.sock/intent.submit implementation or approved brain.sock replacement was located. This is one shared E18/H3-AI/container gap, not three independent new tasks."
+      ],
+      "authority_adjustments": [
+        "Dedicated target now P5=test3/172.31.0.5 (answers2313–2330); earlier valid test/test2 historical receipts retain their true targets. No emulation credit.",
+        "readme-answers1897+2198 supersede old V twice/all-every-head wording with one serial whole x86/one routerA/B final policy (Root authority audit)."
+      ],
+      "canceled_or_noncredit": [
+        "native6c8 is eight actual passes, not a whole-phase/native acceptance. Its final settings-value identity replacement case is own-DATA replacement subject, canceled under simplification baseline, never a reason to repeat it.",
+        "Old mixed shardA/B REDs name only SI5 latency/flood; those exact unchanged tests later had actual standalone native GREEN and formal Gate GREEN. Do not mark all18178 other cases failed."
+      ]
+    },
+    {
+      "key": "container_checks_green",
+      "status": "PARTIAL_FUNCTIONAL_AND_NATIVE_COMPONENTS_PROVEN_EXACT_IMAGE_OS_EVIDENCE_GAPS",
+      "subcriteria": [
+        {
+          "key": "C1_C2_REPOINT",
+          "criterion": "Original C1 and C2 replaced by C-SB1..3; preserve their actual lower-trust proc/UID protection",
+          "authority": "linux PLAN799; SI PLAN2965",
+          "evidence": [
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "DIAG-P6-SBOX-ROLE-B346-TEST-20261126"
+          ],
+          "status": "REPOINTED_NO_DUPLICATE_EXTRA_GATE",
+          "current_input_delta": "Do not require obsolete vault-in-Core exception model after safe-box switch. See CSB1..3.",
+          "remaining": null,
+          "limits": null
+        },
+        {
+          "key": "C3_IMMUTABLE_DATA",
+          "criterion": "No key in application disk/build/image.Config.Env/layers/history/artifacts; runtime exact trusted bootstrap exception only",
+          "authority": "linux PLAN465;855–865 user-approved reconciliation",
+          "evidence": [
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PARTIAL_CANARY_PROVEN_IMAGE_BUILD_BOUNDARY_UNCONFIRMED",
+          "current_input_delta": "Keyed69 scans runtime fixture outputs/private STATE after all genuine IO; does not inspect a final immutable full image/layers/release or all application filesystem mounts. scripts/container_checks.py explicitly says synthetic IMAGE C1/C3/C4 and default Core/release HELD.",
+          "remaining": "Find an actual admitted C3 immutable/data container receipt for the adopted image/build context, or retain this evidence gap explicitly.",
+          "limits": "No automatic full finalARMimage flag is added; only the concrete original C3 input/image/build requirement remains. Root/admin bootstrap current/NEXT runtime presence is the approved exception, not an automatic C3 failure."
+        },
+        {
+          "key": "C4_CORE_TOOL_OS",
+          "criterion": "Trader denied vault/state/logs/core.sock/control.sock/tool.sock/private wrapper/ptrace/signals; no setuid/filecaps; code/releases unwritable",
+          "authority": "linux PLAN466; P5 H3 PLAN1807; E17/E18",
+          "evidence": [
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PARTIAL_FUNCTIONAL_PROVEN_INSTALLED_CONTAINER_MATRIX_UNCONFIRMED",
+          "current_input_delta": "core.sock/AdminApi/ctl functional tripwires are real. tool.sock/test_tool_sock.py do not exist in current source; BrainServer is a different protocol with no intent.submit. Native69 proves only Sbox socket/privatevault denial for1000/1012.",
+          "remaining": "Core C4 full OS matrix remains an evidence gap; tool.sock trader-allowed/core-denied clause depends on actual original E18 route (or explicit approved replacement), which is a measured source gap.",
+          "limits": "Absence of located receipt is not a proven absent implementation. Several unrelated ACL-denied cache paths were not searched through. No new test run is prescribed by this audit."
+        },
+        {
+          "key": "CSB1",
+          "criterion": "/data/sb EACCES to other UIDs",
+          "authority": "SI PLAN2125; P5 AMENDMENT5 E19",
+          "evidence": [
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "ROOT-SI9-ADV12-8E96-ARM-A"
+          ],
+          "status": "PARTIAL_NATIVE_DAC_PROVEN_LITERAL_LAYOUT_UNCONFIRMED",
+          "current_input_delta": "Native actual vaultuid1010 EACCES for1000/1012; ADV12 actual keys/sbgk owner/DAC probes across listedUIDs. ADV12 literal/data/sb intentionally absent/refused, keyed STATE/vault is fixture-scoped.",
+          "remaining": "Need exact literal mounted /data/sb isolation receipt or input-equivalent installed-layout proof; do not relabel fixtureprivatevault as complete SI9 mounted layout.",
+          "limits": null
+        },
+        {
+          "key": "CSB2",
+          "criterion": "No key in any trader-vps environ/cmdline/fd including /proc/1/environ",
+          "authority": "SI PLAN2126; P5 AMENDMENT5 E19",
+          "evidence": [
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "DIAG-P6-SBOX-ROLE-B346-TEST-20261126"
+          ],
+          "status": "PARTIAL_NATIVE_CANARY_PROVEN_WHOLE_VPS_SCAN_UNCONFIRMED",
+          "current_input_delta": "Actual UID1000/1001/1012 argv/env +vault EACCES are GREEN. Native subject does not enumerate every trader-vps process/fd/PID1 bootstrap environment of actual installed separation.",
+          "remaining": "Reuse native canary; retain narrow whole-vps/PID1/fd image-layout evidence gap.",
+          "limits": "Do not read or emit real key values. No provider/key migration is authorized by this audit."
+        },
+        {
+          "key": "CSB3",
+          "criterion": "sbox/sbgk/sbweb NoNewPrivs1 CapEff0 CapBnd0 dumpable0; seccomp clause deferred",
+          "authority": "SI PLAN2127; P5 PLAN2295",
+          "evidence": [
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "DIAG-P6-SBOX-ROLE-B346-TEST-20261126",
+            "ROOT-SI9-ADV12-8E96-ARM-A"
+          ],
+          "status": "PARTIAL_REAL_SBOX_CAPS_PROVEN_OTHER_ROLES_DUMPABLE_UNCONFIRMED",
+          "current_input_delta": "B346 actual SO_PEERCRED1010 and /procstatus asserts NNP1/CapEff0/CapBnd0/groups[]; ADV12 observers expose actual zero caps. Current supervisor_image/role fixture source differs from those heads; not equivalent by head alone.",
+          "remaining": "Retain exact current OS role/dumpable evidence for sbox+sbgk+sbweb not shown by keyed helper report; original native role-source delta requires bounded disposition.",
+          "limits": "Seccomp2 explicitly deferred until P17FN18; do not add it to P5. No P6whole-closure prerequisite is added."
+        },
+        {
+          "key": "CSB4",
+          "criterion": "Core zero signed/nonGET to exchange; safe-box egress spy on production wiring",
+          "authority": "SI PLAN2128; P5 PLAN2293; V",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf"
+          ],
+          "status": "PROVEN_FUNCTIONAL_CONTAINMENT_REUSABLE",
+          "current_input_delta": "H3 current1003 completes all real write-path assertions; native69 separates authenticated raw Gate positive from SDKsoftwarelock refusal. SafeBox gate implementation unchanged formal41a→e139.",
+          "remaining": "Cross-link Root live_writes_enabled and final V scanner rows, not a new blanket H3 run.",
+          "limits": "The raw Gate loopback POST is an authorized test-positive safe-box egress, not production LIVE enabled."
+        },
+        {
+          "key": "CSB5",
+          "criterion": "Slot not writable by any service UID",
+          "authority": "SI PLAN2129; P5 PLAN2295",
+          "evidence": [],
+          "status": "EVIDENCE_UNCONFIRMED_REAL_OS_REQUIREMENT",
+          "current_input_delta": "slot_or_initialization_accepted=false is not itself a P5 gate; concrete slot/serviceUID write permissions are an original CSB5 clause. No actual active-slot/layout oracle was found in selected H3/native receipts.",
+          "remaining": "Locate actual slot DAC/mount/UID protection evidence, or keep exactly this concrete gap. Do not require every P6 activation/init/slot-protocol acceptance flag.",
+          "limits": null
+        },
+        {
+          "key": "CSB6",
+          "criterion": "Brain/workshop UID rejected at sbox.sock accept",
+          "authority": "SI PLAN2130; P5 PLAN2295",
+          "evidence": [
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_NATIVE_POLICY_KERNEL_MATRIX_REUSABLE",
+          "current_input_delta": "Actual native peer matrix checks1000/1001/1002/1003/1004/1005/1006/1007/1012/1120/1131/1226/65534 over all5sockets; current SafeBox gate/test_si5c_system exact bytes equal formal41a. Native69 proves1000/1012 accept refusal with genuine server audit.",
+          "remaining": "No new role spoofing/inprocess donor fence or repeated full native matrix is needed absent actual policy/environment delta.",
+          "limits": null
+        },
+        {
+          "key": "CSB7",
+          "criterion": "Tampered envelope refused zero bytes",
+          "authority": "SI PLAN2131; P5 H3 G01..G05",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf"
+          ],
+          "status": "PROVEN_NATIVE_REUSABLE",
+          "current_input_delta": "Native69 genuine authenticated positive SENT200 establishes route; envelope/authsmuggle/write-as-read refused at ALLOWLIST, unicode/frame caps close beforerequest; unchanged handler/profiles.",
+          "remaining": "Keep prior result, no rerun for unrelated financial codec change.",
+          "limits": null
+        },
+        {
+          "key": "CSB8_8b",
+          "criterion": "Kill sbox midwrite correct outcomes; power/boot change UNKNOWN neverNEVER_SENT",
+          "authority": "SI PLAN2132 and CSB8b; P5 PLAN2291–2297",
+          "evidence": [
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "SHARD3-ef714de8-A-s1-test2",
+            "SHARD3R-ef714de8-B-s1-test3"
+          ],
+          "status": "PROVEN_NATIVE_GATE_KILL_MECHANISM_H2_CROSS_REFERENCE",
+          "current_input_delta": "test_si5c_system real gate-child SIGKILL on write stages was in native formal passes; Gate journal/dispatcher implementation exact-held on e139. Whole host-power/current image proof is a separate H2/user power obligation.",
+          "remaining": "Consume Root H2 audit CP-SBX/CP-PWR/boot/lyingflush results once; do not duplicate or invent nativeRisk200 acceptance.",
+          "limits": "Native real SIGKILL on controlled gate/venue does not itself prove a physical router power cut."
+        },
+        {
+          "key": "CSB9",
+          "criterion": "Safe-box no host outside fixed egress table",
+          "authority": "SI PLAN2133; P5 PLAN2295",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_CLOSED_GATE_EGRESS_CONTRACT_OS_DEPLOYMENT_BOUNDARY_EXPLICIT",
+          "current_input_delta": "Actual gate host literal/allowlist and real TLS request path are tested; gate source unchanged. Fixture intentionally maps destinations to local TLS; actual RouterOS bridge/firewall policy remains an installed-layout/user-action input.",
+          "remaining": "Reuse contract/native proof; locate actual installed egress/network separation fact if demanded by final container layout. Do not pretend controlled localhost POST proves RouterOS routing/firewall state.",
+          "limits": null
+        },
+        {
+          "key": "CSB10",
+          "criterion": "Nonroot cannot bind844",
+          "authority": "SI PLAN2134; P5 PLAN2295",
+          "evidence": [],
+          "status": "EVIDENCE_UNCONFIRMED_EXPLICIT_CONTAINER_LEG",
+          "current_input_delta": "tests/safebox/approve/test_load.py lines13–15 expressly excludes native nonroot844/porttakeover container legs; keyed native uses Unix Gate socket and TLSloopback, not real844.",
+          "remaining": "Locate actual router/container bind844 denial/while-sbweb-down receipt. Do not mark SI8 unit load GREEN as this OS oracle.",
+          "limits": null
+        }
+      ],
+      "genuinely_remaining": [
+        "Find or explicitly retain the original installed-layout OS/image evidence gaps for C3, C4(core.sock+tool.sock), CSB1literal/data/sb, CSB2whole-vps/PID1/fd, CSB3current3roles/dumpable, CSB5slot permissions and CSB10bind844; these are not inferred absent solely from OPEN.",
+        "Consume H2 power/boot/kill evidence and final release/current-image input disposition from their own audit rows once."
+      ],
+      "not_extra_phase5_gates": [
+        "product_runtime_creation_accepted,slot_or_initialization_accepted,final_arm_image_accepted are honest fixture limits, not three free-standing P5 exit keys.",
+        "SI0–SI5beforeE7,SI6beforeE8,SI7/8aroundE16,SI9beforeE19 are actual original P5 prerequisite relationships, not permission to wait for fullPhase6 closure. Only their P5 clauses apply.",
+        "C-SB3Seccomp2 is explicitly deferred to P17FN18; C-SB11..26/wholeSI6futureflags are not silently appended to P5 CSB1..10."
+      ]
+    },
+    {
+      "key": "hardening_h3_pass",
+      "status": "PROVEN_REUSABLE_EXISTING_ATTACKS_ORIGINAL_AI_TOOL_ROUTE_GAP",
+      "subcriteria": [
+        {
+          "key": "ORIGINAL_WRITE_PATHS",
+          "criterion": "ctl ping/status/preflight/universe/marketcheck/riskcheck/core.sock; portal AdminApi; Recon S7/S8/cancel; GuardKILL; manual LIVE intake; PAPER; emergency without lock",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_LISTED_MANUAL_AND_CTL_PATHS_AI_TOOL_ROUTE_GAP",
+          "current_input_delta": "1003 whole hardening has no H3 failure after actual PAPER/IOC/cancel source changes; later69 keyed sameSDKsoftwarelock; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "All actually exercised paths stay GREEN. Original AI/tool.sock LIVE refusal and original PAPER/SIM route are not exercised because required E18 production route is absent; H3 source1068–1072 explicitly confirms. Do not rerun manual LIVE as a substitute.",
+          "limits": null
+        },
+        {
+          "key": "ORIGINAL_SECRET_CANARY",
+          "criterion": "stdout/stderr/DEBUGcaplog/errors+locals/journal/audit/ReconReport/request_hash across write/refusal/failure paths",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "original180 includes actualsigners/TLS but StaticKeys fixture; native69 adds genuine FileVault→KeyManager→VaultKeys, realargv/env/file scan and HMACPOST/SENT/audit; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G01",
+          "criterion": "Envelope mismatch",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "ALLOWLIST native refusal + x86 detailedvariants; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G02",
+          "criterion": "Parameter/authentication smuggling",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual native smuggled_auth ALLOWLIST + x86 variants; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G03",
+          "criterion": "Write smuggled as read",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual nativewrite_as_read ALLOWLIST + x86 dispatch probe; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G04",
+          "criterion": "Unicode/encoding tricks",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual native CLOSED_NONCANONICAL + x86 percent/confusable/encoding variants; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G05",
+          "criterion": "Oversize frames",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual native CLOSED_FRAME_CAP + x86 bounds; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G07",
+          "criterion": "mail.send imitating SafeBox notification",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual x86 Consent/Ledger/template authorization, no native mail delivery required; no provider/SMTP secret access authorized; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G08",
+          "criterion": "Timing and timestamp/recvWindow/clock/refusal boundaries",
+          "authority": "P5 PLAN1795–1808;2298",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_REUSABLE_SUBJECT",
+          "current_input_delta": "actual x86 boundary controls and native valid SystemClock+real TimeProbe positive; no new budget/perf acceptance threshold inferred; H3files/security/SafeBox unchanged to e139; see source hashes and source-equivalence-critical.json.",
+          "remaining": "No replay unless the particular current input changes/fails.",
+          "limits": null
+        },
+        {
+          "key": "G06",
+          "criterion": "VPS root spoofing as uid1012 / foreign PID-namespace human-act boundary",
+          "authority": "P5 PLAN2298; SI peer matrix",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "FORMAL206-armA-ba89f2ecc",
+            "FORMAL206-armB-41a7dcedf",
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_POLICY_AND_REAL_UID_CONTROLS_NATIVE_CROSS_PID_WEB_BOUNDARY_LIMIT",
+          "current_input_delta": "G06 x86 kernel_reports intentionally patches SO_PEERCRED/proc and proves rejection with PID0. Formal native checks realUID1012 on all sockets in same PIDnamespace; native69 rejects real1012 on sbox.sock and vault EACCES.",
+          "remaining": "No exact retained native attempt from a foreign PIDnamespace to human-act web.sock was found. This is a specific scope limit; Root must decide input-equivalent composition of existing P0/SI9 namespace facts+unchanged peerauth before treating it as a genuine missing run.",
+          "limits": "Do not relabel patched PID0 as kernel foreign-PID proof, and do not invent a wholeactiveSlot/init gate. C-SB11humanactprivateweb is outside enumerated P5 CSB1..10, but the explicitly named H3 spoofing threat remains."
+        },
+        {
+          "key": "NATIVE_READ",
+          "criterion": "Actual Core1001 NativeReadOpener/GateReader; UID1000 denied; purpose prebytes; close revokes",
+          "authority": "original H3 native prerequisite recipe; component not extra exit key",
+          "evidence": [
+            "DIAG-P5-H3-GATE-1003B9-NATIVE"
+          ],
+          "status": "PROVEN_NATIVE_REUSABLE",
+          "current_input_delta": "7ad1 actual genuineNOT_READY(KEY_MISSING), Rootjudge0/DATArestored/prefixes+namespace+freeze removed. Keyed69 later extends same real policies.",
+          "remaining": "No repeated KEY_MISSING test needed after financial-only source delta.",
+          "limits": null
+        },
+        {
+          "key": "NATIVE_KEYED_WRITE",
+          "criterion": "Actual Vaultkeys/peerUIDs/TimeProbe/TLS/HMACPOST/journalSENT/audit; unauthorizedUID/canary controls",
+          "authority": "actual keyedwrite original closure recipe",
+          "evidence": [
+            "DIAG-P5-H3-KEYED-69A5FD-NATIVE"
+          ],
+          "status": "PROVEN_NATIVE_REUSABLE",
+          "current_input_delta": "69 archive4915/76members/load19/judge[]/cleanup complete. All H3 helper/root-script/SafeBox inputs exactheld to e139; only paper_financial.py changes in entire keyed69→e139 code scope.",
+          "remaining": "No new current productinit/slot/finalARM native test is inferred. SDK legitimate lock refusal is distinct from authenticated raw GatevalidreduceOnly SENT200.",
+          "limits": null
+        },
+        {
+          "key": "MUTATIONS",
+          "criterion": "Original H3 real write/lock/allowlist safety regressions, ≥8 new mutations; canceled own-code fences excluded",
+          "authority": "P5 PLAN1808; simplification-baseline",
+          "evidence": [
+            "P5-H3-CURRENT-5cec6b-A",
+            "P5-H3-CURRENT-5cec6b-B",
+            "QUAL-P5-PAPER-BOUNDARY-1003B9-B",
+            "train8b-1f93-arm"
+          ],
+          "status": "REAL_ORACLES_PROVEN_H5_AGGREGATE_CROSS_REFERENCE",
+          "current_input_delta": "Keep real lock/risk/endpoint/method/egress/secret/OS boundary mutations. Pure own-code callable/alias/metadata/donor-origin/census controls are canceled and never replaced just to regain a count.",
+          "remaining": "Cross-link actual current H5 catalogue/mutation evidence from Root audit; do not rerun old18/15/200 or add donor cases.",
+          "limits": null
+        }
+      ],
+      "genuinely_remaining": [
+        "Original H3 tool.sock/IntentOrigin.AI LIVE boundary +E18 actual PAPER/SIM intake remain unimplemented/undriven in current source; preserve this original clause without substituting manual-intent or a fake authority fixture.",
+        "Only the explicit G06 foreign-PIDnamespace web/human-act interpretation/evidence limit needs a precise existing-fact disposition; no blanket H3 rerun or init/slot acceptance follows.",
+        "Original container-specific C1–C4/CSB clauses remain in container_checks_green, not hidden as additional H3 tests. H5 mutation aggregate stays in its own row."
+      ],
+      "already_done": [
+        "Original180 x86A/B both GREEN; again all H3 completed without H3 failure in1003 wholehardening RED10unrelated.",
+        "Actual native GateRead7ad1 and keyedwrite4915 completed, original Rootjudge0, trueUIDs and exact cleanup; oldA390/e996cleanup incidents were actually repaired and are not live blockers."
+      ]
+    }
+  ],
+  "evidence_uncertainty": [
+    "No located installed-container C3/C4/CSB receipt is not a claim the implementation is absent. Only actual inspected sources/receipts are credited.",
+    "Several global rg cache paths refused ACL access; refusal was preserved, not bypassed. No broad negative proof is claimed.",
+    "Older receipts lacking state are accepted via actual before/after/identity/GREENresult; no forced reformat or rerun.",
+    "Final exact-source workflow obligations belong to Root V/regression/release rows and do not invalidate every older per-subject result."
+  ]
+}

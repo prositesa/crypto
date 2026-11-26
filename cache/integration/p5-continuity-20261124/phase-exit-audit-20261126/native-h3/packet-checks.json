@@ -1,0 +1,29 @@
+{
+  "format": "p5.audit.packet.readonly-checks.v1",
+  "json_parse": true,
+  "rows": 3,
+  "subcriteria": 35,
+  "selected_receipts": 28,
+  "all_subcriterion_evidence_refs_resolve": true,
+  "missing_evidence_ids": [],
+  "observed_git_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "observed_uncommitted_product_paths": [],
+  "H3_1003_to_e139_changed_test_paths": [
+    "tests/hardening/h5/rows/exec.json",
+    "tests/hardening/h5/test_exec_kills.py",
+    "tests/unit/paper/test_delta_storage.py",
+    "tests/unit/paper/test_financial_schema_adapters.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/service/paper_gate_native_write_controls.py",
+    "tests/unit/service/test_native_paper_fill_protection.py",
+    "tests/unit/service/test_native_paper_initial_state.py",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+  ],
+  "limits": [
+    "These are host-only evidence/source/JSON checks, not product tests or a qualifying gate.",
+    "No new tests/runtime/SSH/router/provider/commits/sync/PR mutations/source edits occurred in this audit.",
+    "Initial all-file SHA collector did not deliver input-deltas.json or source-references.json; its completion output/exit was not retained. Those absent outputs are not evidence. The completed finite replacements are input-deltas-finite.json/source-equivalence-critical.json/authority-hashes.json. No process was killed or lock/ACL bypassed.",
+    "Get-CimInstance ownership lookup was unavailable; only local Get-Process metadata was read, no PID action taken.",
+    "Global rg encountered denied unrelated cached directories; no absence claim relies on reading them."
+  ]
+}

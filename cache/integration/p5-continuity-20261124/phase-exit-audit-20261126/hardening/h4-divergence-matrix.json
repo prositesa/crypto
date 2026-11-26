@@ -1,0 +1,768 @@
+{
+  "divergences": [
+    {
+      "name": "missed_fill",
+      "group": "position",
+      "line": 722,
+      "producer": "_missed_fill",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_missed_fill"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "stop_hit_in_gap",
+      "group": "position",
+      "line": 723,
+      "producer": "_stop_hit",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_closed_by('STOP_LOSS_HIT')"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "external_close",
+      "group": "position",
+      "line": 726,
+      "producer": "_renamed_close('web_close_1', Ownership.FOREIGN)",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_external"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "liquidation",
+      "group": "position",
+      "line": 733,
+      "producer": "_renamed_close('autoclose-SIM-1', Ownership.EXCHANGE_LIQUIDATION)",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_liquidation"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "adl_full",
+      "group": "position",
+      "line": 740,
+      "producer": "_adl_full",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_closed_by('ADL')"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "adl_partial",
+      "group": "position",
+      "line": 741,
+      "producer": "_adl_partial",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_adl_partial"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "delivery_settlement",
+      "group": "position",
+      "line": 742,
+      "producer": "_renamed_close('settlement_autoclose-SIM-1', Ownership.EXCHANGE_SETTLEMENT)",
+      "specific_controls": {
+        "explained": "None",
+        "check": "_closed_by('DELIVERY_SETTLEMENT')"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "foreign_order_on_held_symbol",
+      "group": "foreign_order",
+      "line": 749,
+      "producer": "_foreign_order_held",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_foreign_order_held"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "foreign_order_elsewhere",
+      "group": "foreign_order",
+      "line": 756,
+      "producer": "_silence",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_foreign_order_elsewhere",
+        "setup": "_foreign_order_elsewhere_setup",
+        "quiet": "True"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "foreign_position_elsewhere",
+      "group": "foreign_position",
+      "line": 765,
+      "producer": "_foreign_position_elsewhere",
+      "specific_controls": {
+        "explained": "None",
+        "check": "_check_foreign_position"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "leverage_changed",
+      "group": "config",
+      "line": 772,
+      "producer": "_leverage",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_setting('D6')",
+        "setup": "_expect_config"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "margin_type_changed",
+      "group": "config",
+      "line": 780,
+      "producer": "_margin",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_setting('D7')",
+        "setup": "_expect_config"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "dual_side_position",
+      "group": "mode",
+      "line": 788,
+      "producer": "_dual_side",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_mode"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "multi_assets_margin",
+      "group": "mode",
+      "line": 789,
+      "producer": "_multi_assets",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_mode"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "api_trading_locked",
+      "group": "lock",
+      "line": 790,
+      "producer": "_locked",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_locked"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "deposit_explained",
+      "group": "balance",
+      "line": 791,
+      "producer": "_deposit",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_explained_flow",
+        "setup": "_expect_pool"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "funding_income",
+      "group": "balance",
+      "line": 799,
+      "producer": "_funding",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_explained_flow",
+        "setup": "_expect_pool"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "balance_unexplained",
+      "group": "balance",
+      "line": 807,
+      "producer": "_unexplained",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_unexplained",
+        "setup": "_expect_pool"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "withdraw",
+      "group": "balance",
+      "line": 815,
+      "producer": "_withdraw",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_withdraw"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "funds_access_permission",
+      "group": "permissions",
+      "line": 816,
+      "producer": "_funds_access",
+      "specific_controls": {
+        "explained": "False",
+        "check": "_check_funds_access"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "tradfi_closed_session",
+      "group": "session",
+      "line": 823,
+      "producer": "_silence",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_closed_session",
+        "setup": "_closed_session",
+        "quiet": "True"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "durability_lost_stop_row",
+      "group": "durability",
+      "line": 832,
+      "producer": "_lost_stop_row",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_lost_stop_row"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "name": "durability_orphan_entry",
+      "group": "durability",
+      "line": 839,
+      "producer": "_orphan_entry",
+      "specific_controls": {
+        "explained": "True",
+        "check": "_check_orphan_entry",
+        "pairable": "False"
+      },
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    }
+  ],
+  "generated_pairs": 14,
+  "generated_triples": 6,
+  "convergence_passes": 3,
+  "held_reads": [
+    "working_orders",
+    "working_algos",
+    "positions",
+    "fills_since",
+    "balances",
+    "symbol_config",
+    "position_mode",
+    "asset_mode",
+    "trading_status"
+  ],
+  "failure_classes": [
+    "RETRYABLE_503",
+    "INDETERMINATE_5XX",
+    "CONNECT_NOT_SENT",
+    "RATE_LIMITED_429",
+    "CLOCK_1021"
+  ],
+  "held_grid": [
+    {
+      "read": "working_orders",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_orders",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_orders",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_orders",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_orders",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_algos",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_algos",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_algos",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_algos",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "working_algos",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "positions",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "positions",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "positions",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "positions",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "positions",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "fills_since",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "fills_since",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "fills_since",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "fills_since",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "fills_since",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "balances",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "balances",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "balances",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "balances",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "balances",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "symbol_config",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "symbol_config",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "symbol_config",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "symbol_config",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "symbol_config",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "position_mode",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "position_mode",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "position_mode",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "position_mode",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "position_mode",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "asset_mode",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "asset_mode",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "asset_mode",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "asset_mode",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "asset_mode",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "trading_status",
+      "failure": "RETRYABLE_503",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "trading_status",
+      "failure": "INDETERMINATE_5XX",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "trading_status",
+      "failure": "CONNECT_NOT_SENT",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "trading_status",
+      "failure": "RATE_LIMITED_429",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    },
+    {
+      "read": "trading_status",
+      "failure": "CLOCK_1021",
+      "evidence": "QUAL-P5-PAPER-BOUNDARY-1003B9-B"
+    }
+  ],
+  "other_segment_reads": [
+    "positions",
+    "fills_since",
+    "balances",
+    "symbol_config",
+    "position_mode",
+    "asset_mode",
+    "trading_status"
+  ],
+  "all_test_parameters_and_nodes": [
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property",
+      "line": 61,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": [
+        "pytest.mark.parametrize('name', [d.name for d in CATALOGUE])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property",
+      "line": 66,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": [
+        "pytest.mark.parametrize('index', range(len(GENERATED)), ids=[d.name for d in GENERATED])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_the_generator_is_seeded_and_spans_every_pairable_group",
+      "line": 70,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_a_converged_account_decides_the_same_and_writes_nothing_for_an_hour",
+      "line": 81,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_in_quarantine_is_adopted_and_protected_within_3_passes",
+      "line": 171,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_a_late_order_after_the_release_is_adopted_and_protected_within_3_passes",
+      "line": 195,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_is_a_gap_never_a_fault",
+      "line": 202,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_divergences.py::test_closed_session_silence_while_connected_is_never_a_fault",
+      "line": 234,
+      "sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m01_a_failed_read_captured_as_flat_is_caught",
+      "line": 129,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m02_a_skipped_per_instrument_failure_is_caught",
+      "line": 140,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught",
+      "line": 150,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught",
+      "line": 159,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m05_gps_treated_as_d14_is_caught",
+      "line": 164,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m06_a_stable_count_kept_across_a_failed_read_is_caught",
+      "line": 173,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught",
+      "line": 186,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m08_a_stop_never_resolved_by_id_is_caught",
+      "line": 191,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m09_a_cursor_moved_past_a_failed_read_is_caught",
+      "line": 200,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m10_a_void_handed_on_every_read_is_caught",
+      "line": 212,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught",
+      "line": 223,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught",
+      "line": 232,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_drift_mutations.py::test_a_missing_anchor_is_never_a_kill",
+      "line": 244,
+      "sha256": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_held_segment_fails_closed",
+      "line": 121,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": [
+        "pytest.mark.parametrize('failure', sorted(FAILURES))",
+        "pytest.mark.parametrize('read', FAIL_CLOSED_READS)"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_of_the_other_segment_fails_closed",
+      "line": 126,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": [
+        "pytest.mark.parametrize('read', COIN_READS)"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_unreadable_key_permissions_fail_closed",
+      "line": 130,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_a_failed_read_in_a_quick_is_unknown_never_flat",
+      "line": 159,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_an_own_order_missing_from_the_stores_with_a_failed_lookup_stays_unknown",
+      "line": 188,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": [
+        "pytest.mark.parametrize('failure', sorted(FAILURES))"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_a_not_found_lookup_alone_is_evidence_never_a_resend",
+      "line": 217,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_every_read_failing_is_an_outage_never_a_flat_account",
+      "line": 234,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_failed_reads.py::test_a_fill_inside_a_long_failed_window_is_still_found_after_it",
+      "line": 299,
+      "sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_sent_is_adopted_as_the_guard_backstop_with_no_trip",
+      "line": 128,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14",
+      "line": 158,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": [
+        "pytest.mark.parametrize('answer', [False, None])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_sent_answer_for_another_binding_never_adopts",
+      "line": 164,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_journaled_orders_are_never_asked_of_sbox",
+      "line": 176,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_journaled_guard_role_id_is_never_asked_of_sbox",
+      "line": 185,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": [
+        "pytest.mark.parametrize('journaled', [False, True])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_without_the_pinned_facts_is_unknown_never_replaced_or_cancelled",
+      "line": 201,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": []
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_rc_p07_keeps_the_tightest_stop_and_never_cancels_a_guard_stop",
+      "line": 220,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": [
+        "pytest.mark.parametrize(('trigger', 'kept_own'), [(D('80000.00'), True), (D('82000.00'), False)])"
+      ]
+    },
+    {
+      "node": "tests/hardening/h4/test_guard_backstop.py::test_a_guard_close_sbox_never_sent_never_explains_the_position",
+      "line": 260,
+      "sha256": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+      "parameters": [
+        "pytest.mark.parametrize('answer', [False, None])",
+        "pytest.mark.parametrize(('shown', 'quantity'), [(gfl_id(), '0.030'), (gfd_id(), '0.010')])"
+      ]
+    }
+  ]
+}

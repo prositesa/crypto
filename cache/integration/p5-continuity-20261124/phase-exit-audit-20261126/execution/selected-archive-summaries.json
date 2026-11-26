@@ -1,0 +1,1294 @@
+[
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-B32-SEVEN-3A67D2-B.json",
+    "receipt_sha256": "df32516e75a6339e045e04c3136a8ae14ce034dcc1ceefeffc07fdb32a0e0b78",
+    "label": "DIAG-P5-B32-SEVEN-3A67D2-B",
+    "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+    "utc": "2026-11-26T01:54:45Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-B32-SEVEN-3A67D2-B",
+      "--",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+      "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+      "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-B32-SEVEN-3A67D2-B: pytest-B: 2 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B32-SEVEN-3A67D2-B.zip",
+    "archive_sha256": "6bc47f6c881f82909edbb7db9471fa31312f1e2e873c0cb59590d8b0e9010997",
+    "archive_members": 20,
+    "summary": {
+      "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 111.1,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 6
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                "kind": "failed",
+                "fingerprint": "a37f136f6d0c4f5a37a5e0c750291874ac204d7d2631fa3bacb8de83b4c5596a",
+                "lines": [
+                  "E   pydantic_core._pydantic_core.ValidationError: 25 validation errors for PaperRiskEvent",
+                  "E   base_sha256",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   checkpoint",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value={'events': [], 'expected_...3, 'wire_fault': 'NONE'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   delta",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   paper_money_codec",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_DERIVED_DECIMAL_V1', input_type=str]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   revision",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   scope",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value='{\"book\":\"PAPER\",\"segment...\",\"venue_id\":\"BINANCE\"}', input_type=str]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   storage",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_TRANSITION_DELTA_V1', input_type=str]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   transition_sha256",
+                  "E     Extra inputs are not permitted [type=extra_forbidden, input_value='594e240f9ad54ee7d87f947a...fe6ccdbc3532764d49b6149', input_type=str]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                  "E   format",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   operation",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   parent_publication_id",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   policy_sha256",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   economic_event_id",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   economic_audit_sequence",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   economic_cut_sha256",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   risk_codec",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   risk_json",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   risk_payload_sha256",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   risk_audit_sequences",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   dispatch_previous_sha256",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   dispatch_json",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   order_previous_sha256",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   order_json",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   order_evidence_json",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                  "E   plan_origin_json",
+                  "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/missing"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "1 failed, 6 passed in 108.82s (0:01:48)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B.json",
+    "receipt_sha256": "00cac282cfde995d170e0ad4f5e1ed0ee82287cac92084eec7848c706c999962",
+    "label": "DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B",
+    "head": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+    "utc": "2026-11-25T20:56:35Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B",
+      "--",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B: pytest-B: 3 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CAMPAIGN-FIRST-ERROR-57071c-FAILED3-B.zip",
+    "archive_sha256": "c4a25eaed9eb18788941ed010b1aa19c53ba380c4902a64e15f4500e8c979d8d",
+    "archive_members": 20,
+    "summary": {
+      "head": "57071c7fab44ad6a946e06b7953a066c3bdbaa47",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+        "failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 108.6,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 2,
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+                "kind": "failed",
+                "fingerprint": "5767148bb599e9bcfcce7bb76d741d516dd7633fc9b1589bd29a0d355088e113",
+                "lines": [
+                  "E   AssertionError: assert <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'> in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+                  "E    +  where <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'> = RiskCode('NTC.MISSING_ORDER_BOOK')",
+                  "E    +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity",
+                  "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_noti",
+                  "E    +      where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_us"
+                ]
+              },
+              {
+                "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+                "kind": "failed",
+                "fingerprint": "a4a149fb15f853295def19e146d1198473c751245d5e15b3085dee4ca2fcac34",
+                "lines": [
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "2 failed, 1 passed in 104.72s (0:01:44)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.json",
+    "receipt_sha256": "e5a1e7a583c6483bf26931c303276d818ea4b755266f534031482ffae06f8e78",
+    "label": "DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B",
+    "head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+    "utc": "2026-11-25T22:42:37Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B",
+      "--",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "result_lines": [
+      "GREEN DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B: pytest-B"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.zip",
+    "archive_sha256": "d40fa38bd83745ba78f12fa6a7b9e8ea5f1eefc5a2bdf2963e92ebd211aec57a",
+    "archive_members": 20,
+    "summary": {
+      "head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+      "verdict": "GREEN",
+      "findings": [],
+      "pytest": {
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 31.9,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "1 passed in 29.70s"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B.json",
+    "receipt_sha256": "23c3d43a39ec7ed57f1f1ddc4738b0dbe309bbf0818f3ce69ec75a3248df3c6f",
+    "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+    "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+    "utc": "2026-11-25T21:27:04Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+      "--",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B: pytest-B: 2 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B.zip",
+    "archive_sha256": "f6f1042ac2adbd9ad6e5fbbdb5b95275e2da2d701480f62e290b3da93b42d447",
+    "archive_members": 20,
+    "summary": {
+      "head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 63.6,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+                "kind": "failed",
+                "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+                "lines": [
+                  "E   asyncio.exceptions.CancelledError",
+                  "E   TimeoutError"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "1 failed, 1 passed in 61.11s (0:01:01)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CODEC-E19-f93477-NEW3-B.json",
+    "receipt_sha256": "26d89952e3c20af2638aae29bf3b8269be001d98f7844b9563565e85bc6e16f6",
+    "label": "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+    "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+    "utc": "2026-11-25T18:56:10Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-CODEC-E19-f93477-NEW3-B",
+      "--",
+      "tests/unit/store/test_paper_risk_constructed_replay.py",
+      "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+      "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+    ],
+    "selected_subjects": [
+      "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]",
+      "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-CODEC-E19-f93477-NEW3-B: pytest-B: 2 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CODEC-E19-f93477-NEW3-B.zip",
+    "archive_sha256": "569f40afc25a6f8ea50b12c41ede82ec613811bc548aae6df9da85489043dc2e",
+    "archive_members": 20,
+    "summary": {
+      "head": "f934771a5f56900618d49d471c6befb02a48e98b",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 23.7,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 2
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/sim/test_exit_keys.py::test_default_paper_campaign_refuses_live_before_dispatch_or_external_write",
+                "kind": "failed",
+                "fingerprint": "b5e36044c696a7fbbb443d507f7c07bbcb05dea771f3eb05d76a620909bbde10",
+                "lines": [
+                  "E   pydantic_core._pydantic_core.ValidationError: 2 validation errors for TradeIntent",
+                  "E   entry_price",
+                  "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760'), input_type=Decimal]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+                  "E   invalidation_price",
+                  "E     Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000'), input_type=Decimal]",
+                  "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "1 failed, 2 passed in 21.22s"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B.json",
+    "receipt_sha256": "e8b02e4c1573cd13882cd2b535fd5caa846566a4d60b27d074cdb8035f4ea5f3",
+    "label": "DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B",
+    "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+    "utc": "2026-11-25T20:15:54Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B",
+      "--",
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+      "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+      "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B: pytest-B: 5 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-COVER-CAMPAIGNS-f0889d-NEW3-B.zip",
+    "archive_sha256": "045bf7aca68c5d6ff202ed774dfb359526ff558a01b41886583c78266b3c3cee",
+    "archive_members": 20,
+    "summary": {
+      "head": "f0889d90ded887f698960fea8edbcf5a1926bc21",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+        "failed: tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+        "failed: tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+        "failed: tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 33.2,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 3
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+                "kind": "failed",
+                "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+                "lines": [
+                  "E   AssertionError"
+                ]
+              },
+              {
+                "id": "tests/sim/test_campaign_rc.py::test_rc_ft28_external_depth_gap_refuses_entry_without_any_dispatch",
+                "kind": "failed",
+                "fingerprint": "507f92085349f516d6fcb0ce9fbb7c2c187063430dbebd28cc3006fe4beb0155",
+                "lines": [
+                  "E   ValueError: exact listing snapshot and book are required",
+                  "E   ValueError: exact listing snapshot and book are required"
+                ]
+              },
+              {
+                "id": "tests/integration/execution/test_filled_kill.py::test_actual_parent_fill_committed_full_survives_real_sigkill_before_protection",
+                "kind": "failed",
+                "fingerprint": "eb05c717d81af110544bb3641907600a8855036a18291a0c015a470664a4f8ff",
+                "lines": [
+                  "E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in after_ack",
+                  "E       await commit_actual_fill(risk, observed, transition, deadline_ns)",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in commit_actual_fill",
+                  "E       filled = observed.publication.fill(key, observed.latest, evidence)",
+                  "E     File \"/work/src/trader/sys/service/oms_publication.py\", line N, in fill",
+                  "E       prepared = self._oms.prepare_fill(key, order, evidence)",
+                  "E     File \"/work/src/trader/execution/oms.py\", line N, in prepare_fill",
+                  "E       raise OmsEffectError(effects)",
+                  "E   trader.execution.oms.OmsEffectError: OMS_EFFECT_HANDLER_REQUIRED",
+                  "E   Traceback (most recent call last):",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in <module>",
+                  "E       main()",
+                  "E       ~~~~^^",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in main",
+                  "E       asyncio.run(run_entry(risk, engine))",
+                  "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                  "E       return runner.run(main)",
+                  "E              ~~~~~~~~~~^^^^^^",
+                  "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+                  "E       return self._loop.run_until_complete(task)",
+                  "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+                  "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+                  "E       return future.result()",
+                  "E              ~~~~~~~~~~~~~^^",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in run_entry",
+                  "E       await engine.submit(intent, deadline_ns=DEADLINE)",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in submit",
+                  "E       return await self._submit(intent, deadline_ns=deadline_ns)",
+                  "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+                  "E       first = await self._handoff_committed(stored)",
+                  "E               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+                  "E       return await self._handoff(stored)",
+                  "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+                  "E       return await self._settle_observed(record, observation)",
+                  "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+                  "E       return self._observed(record, observation)",
+                  "E              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/execution/engine.py\", line N, in _observed",
+                  "E       state = self._outcomes.outcome(record.key, order, evidence).order.state",
+                  "E               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/tests/integration/execution/filled_core.py\", line N, in outcome",
+                  "E       return self.publication.outcome(key, order, evidence)",
+                  "E              ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/sys/service/oms_publication.py\", line N, in outcome",
+                  "E       prepared = self._oms.prepare_order_outcome(key, order, evidence)",
+                  "E     File \"/work/src/trader/execution/oms.py\", line N, in prepare_order_outcome",
+                  "E       data = original_writer.call(read, wait_timeout_ms=wait)",
+                  "E     File \"/work/src/trader/store/writer_thread.py\", line N, in call",
+                  "E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)",
+                  "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+                  "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result",
+                  "E       return self.__get_result()",
+                  "E              ~~~~~~~~~~~~~~~~~^^",
+                  "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result",
+                  "E       raise self._exception",
+                  "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+                  "E       result = ctx.run(self.task)",
+                  "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run",
+                  "E       return fn(*args, **kwargs)",
+                  "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work",
+                  "E       return self._work(operation)",
+                  "E              ~~~~~~~~~~^^^^^^^^^^^",
+                  "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _work",
+                  "E       return operation(self._writer)",
+                  "E     File \"/work/src/trader/execution/oms.py\", line N, in read",
+                  "E       raise OmsConflictError(\"OMS_STALE_OR_FOREIGN_ORDER\")",
+                  "E   trader.execution.oms.OmsConflictError: OMS_STALE_OR_FOREIGN_ORDER"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "3 failed in 31.17s"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.json",
+    "receipt_sha256": "d986f319f341b19b1884aa921cb160d738da4efbbf25972762dc5e2b543d7719",
+    "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+    "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "utc": "2026-11-26T12:37:46Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+      "--",
+      "tests/unit/paper/test_financial_schema_adapters.py",
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "selected_subjects": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "result_lines": [
+      "GREEN DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126: pytest-B"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.zip",
+    "archive_sha256": "8f681e63fcd4eba03297692c3c78da86f354f21b8d53e9ef545e800c0b64305e",
+    "archive_members": 11,
+    "summary": {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "verdict": "GREEN",
+      "findings": [],
+      "pytest": {
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 32.4,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 18
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "18 passed in 30.11s"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FINANCE-AFTER-E139D7-NB.json",
+    "receipt_sha256": "6e7bb7a0d365a8469864464144cf4be19cc83ab63d59f08b1120ae57301c015e",
+    "label": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+    "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+    "utc": "2026-11-26T12:40:26Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--target",
+      "test3",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+      "--",
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "selected_subjects": [
+      "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+    ],
+    "result_lines": [
+      "RED DIAG-P5-FINANCE-AFTER-E139D7-NB: router pytest-B: 2 strict finding(s); pytest-B {'failed': 1}; .cache/linux-gate/DIAG-P5-FINANCE-AFTER-E139D7-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FINANCE-AFTER-E139D7-NB.zip",
+    "archive_sha256": "0558b32fc3d0ed213ac3fd235989d90d07b03a484c78e4c90257f8e6c566a4f7",
+    "archive_members": 15,
+    "summary": {
+      "head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+        "new pytest failed in leg B: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 89.2,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+                "kind": "failed",
+                "fingerprint": "9960603c690bbf548f244aa7fbc621ea6f290fa6fc4fe7d19876a81f91a67d61",
+                "lines": [
+                  "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED",
+                  "E   ORIGINAL_PROTECTION_CAUSE {\"first_guard_failure\": [{\"exception_type\": \"RepositoryConflictError\", \"frames\": [{\"file\": \"test_native_paper_fill_protection.py\", \"function\": \"captured_guard\", \"line\": 120}, {\"file\": \"guard.py\", \"function\": \"_run\", \"line\": 323}, {\"file\": \"protection.py\", \"function\": \"protect\", \"line\": 740}, {\"file\": \"protection.py\", \"function\": \"_protect\", \"line\": 761}, {\"file\": \"pro"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "1 failed in 84.75s (0:01:24)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B.json",
+    "receipt_sha256": "358c9657046148b66b8c4e9e178d00b9dc3fa504469c2d2280e798e4d19be5ee",
+    "label": "DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B",
+    "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+    "utc": "2026-11-25T19:44:51Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B",
+      "--",
+      "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+      "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]"
+    ],
+    "selected_subjects": [
+      "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+      "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-C]"
+    ],
+    "result_lines": [
+      "GREEN DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B: pytest-B"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B.zip",
+    "archive_sha256": "b48bce5aa247afed43492f7b3e4a750e1c29d86d7bfc32adc87a0a8c9ddcfac3",
+    "archive_members": 20,
+    "summary": {
+      "head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+      "verdict": "GREEN",
+      "findings": [],
+      "pytest": {
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 84.7,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 3
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "3 passed in 82.49s (0:01:22)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-train7f-d518-B.json",
+    "receipt_sha256": "5afd41d8085a7bfa6c2c4c2f26eb1f92e9af4885d044be0bf46bed54d8548b10",
+    "label": "PRE-train7f-d518-B",
+    "head": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+    "utc": "2026-11-08T23:45:51Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "PRE-train7f-d518-B",
+      "--",
+      "tests/architecture",
+      "tests/hardening",
+      "tests/security/test_h3_control_gaps.py",
+      "tests/security/test_live_unreachable.py",
+      "tests/security/test_no_withdraw_path.py",
+      "tests/security/test_write_path_confinement.py",
+      "tests/unit/adapters/test_face_production_context.py",
+      "tests/unit/bus/test_outbox.py",
+      "tests/unit/control/test_actions.py",
+      "tests/unit/control/test_desk_authority.py",
+      "tests/unit/control/test_emergency_sim.py",
+      "tests/unit/ctl",
+      "tests/unit/execution/test_dispatch.py",
+      "tests/unit/execution/test_dispatch_runtime.py",
+      "tests/unit/execution/test_ej_replay.py",
+      "tests/unit/execution/test_ejournal.py",
+      "tests/unit/execution/test_engine.py",
+      "tests/unit/execution/test_journal_sink_contract.py",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/unit/execution/test_native_tx1.py",
+      "tests/unit/execution/test_oms.py",
+      "tests/unit/execution/test_oms_fills.py",
+      "tests/unit/execution/test_ownership_supplier.py",
+      "tests/unit/execution/test_rc_ft.py",
+      "tests/unit/execution/test_reservations_handoff.py",
+      "tests/unit/execution/test_risk_delta.py",
+      "tests/unit/execution/test_venue_ports.py",
+      "tests/unit/paper",
+      "tests/unit/risk/test_collector.py",
+      "tests/unit/risk/test_engine_recheck.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_admin_controls.py",
+      "tests/unit/service/test_admin_fills.py",
+      "tests/unit/service/test_admin_journal.py",
+      "tests/unit/service/test_admin_live_status.py",
+      "tests/unit/service/test_admin_native.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py",
+      "tests/unit/service/test_admin_risk_status.py",
+      "tests/unit/service/test_admin_schema_refusal.py",
+      "tests/unit/service/test_admin_unavailable_effects.py",
+      "tests/unit/service/test_admin_wiring.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_control_runtime.py",
+      "tests/unit/service/test_core_shutdown_owner.py",
+      "tests/unit/service/test_current_safety_owner_integration.py",
+      "tests/unit/service/test_execution_store.py",
+      "tests/unit/service/test_native_risk_reads.py",
+      "tests/unit/service/test_oms_runtime.py",
+      "tests/unit/service/test_retained_job.py",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "tests/unit/service/test_safety_boot.py",
+      "tests/unit/service/test_safety_boot_causal.py",
+      "tests/unit/service/test_safety_provision_entry.py",
+      "tests/unit/service/test_safety_runtime.py",
+      "tests/unit/store",
+      "tests/unit/sys/venues",
+      "tests/unit/transport/test_signing.py",
+      "tests/unit/transport/test_signing_rsa.py",
+      "tests/unit/vault/test_keypairs_rsa.py"
+    ],
+    "selected_subjects": [
+      "tests/security/test_live_unreachable.py",
+      "tests/security/test_no_withdraw_path.py",
+      "tests/security/test_write_path_confinement.py"
+    ],
+    "result_lines": [
+      "GREEN PRE-train7f-d518-B: pytest-B"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-COHERENT-3A67D2-A.json",
+    "receipt_sha256": "c89380b7948f98b1e41799062242a33dc7a585884d72e0b91d31dc7264660c45",
+    "label": "QUAL-P5-COHERENT-3A67D2-A",
+    "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+    "utc": "2026-11-26T01:52:16Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "QUAL-P5-COHERENT-3A67D2-A",
+      "--",
+      "tests/hardening/h2/test_real_child_kill_loop.py",
+      "tests/integration/execution"
+    ],
+    "selected_subjects": [
+      "tests/integration/execution"
+    ],
+    "result_lines": [
+      "GREEN QUAL-P5-COHERENT-3A67D2-A: pytest-A"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-COHERENT-3A67D2-A.zip",
+    "archive_sha256": "3c62ded5b4a14b9e0039138e2bed9b16bc67f6ea575565b98a2126e07747ad8e",
+    "archive_members": 13,
+    "summary": {
+      "head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+      "verdict": "GREEN",
+      "findings": [],
+      "pytest": {
+        "pytest-A": {
+          "exit": 0,
+          "seconds": 1503.6,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 7
+            },
+            "deselected": 1,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "7 passed, 1 deselected in 1501.56s (0:25:01)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAIR-DIGEST-9290a3-B.json",
+    "receipt_sha256": "d278d84170a741c1f95a7da3d021ad5ec6dba8cce8765ca7201cd42d0e1d1420",
+    "label": "QUAL-P5-PAIR-DIGEST-9290a3-B",
+    "head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+    "utc": "2026-11-26T00:32:29Z",
+    "exit": 1,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "QUAL-P5-PAIR-DIGEST-9290a3-B",
+      "--",
+      "tests/architecture",
+      "tests/sim",
+      "tests/unit/paper",
+      "tests/unit/service/test_default_paper_execution.py",
+      "tests/unit/service/test_default_paper_full_path.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_native_paper_inputs.py",
+      "tests/unit/service/test_native_paper_market_delivery.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_nonflat_recovery.py",
+      "tests/unit/service/test_native_paper_operating_recovery.py",
+      "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "tests/unit/service/test_native_paper_primary_observed.py",
+      "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "tests/unit/service/test_native_paper_read_data.py",
+      "tests/unit/service/test_native_paper_read_deadline.py",
+      "tests/unit/service/test_native_paper_receiver_reads.py",
+      "tests/unit/service/test_native_paper_service.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_native_paper_system_settings.py",
+      "tests/unit/service/test_paper_clock.py",
+      "tests/unit/service/test_paper_profiles.py",
+      "tests/unit/service/test_paper_runtime.py",
+      "tests/unit/store/test_e4_paper.py",
+      "tests/unit/store/test_journal_incremental_after_own_full.py",
+      "tests/unit/store/test_paper_commit_admission_placement.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "tests/unit/store/test_paper_primary_effect_index.py",
+      "tests/unit/store/test_paper_startup_repository.py",
+      "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "tests/unit/store/test_system_incremental_after_own_full.py"
+    ],
+    "selected_subjects": [
+      "tests/sim"
+    ],
+    "result_lines": [
+      "RED QUAL-P5-PAIR-DIGEST-9290a3-B: pytest-B: 8 finding(s)"
+    ],
+    "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-PAIR-DIGEST-9290a3-B.zip",
+    "archive_sha256": "cd8c86e017547c97432afc94fbce9d61c155d77b46d362e0030cdb3385fd4446",
+    "archive_members": 13,
+    "summary": {
+      "head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+      "verdict": "RED",
+      "findings": [
+        "step pytest-B failed with exit 1",
+        "failed: tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+        "failed: tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+        "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+        "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+        "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+        "failed: tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+        "failed: tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]"
+      ],
+      "pytest": {
+        "pytest-B": {
+          "exit": 1,
+          "seconds": 2485.9,
+          "tail": "",
+          "report": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 7,
+              "passed": 2115
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+                "kind": "failed",
+                "fingerprint": "b535d72d08a2a3ae508be567610e6e70cd99e99ad008052bc47d4626da4f5b36",
+                "lines": [
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+                ]
+              },
+              {
+                "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+                "kind": "failed",
+                "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d",
+                "lines": [
+                  "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_",
+                  "E",
+                  "E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)",
+                  "E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)",
+                  "E",
+                  "E     Full diff:",
+                  "E       [",
+                  "E           (",
+                  "E               '',",
+                  "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                  "E               (",
+                  "E                   24,",
+                  "E               ),",
+                  "E               1,",
+                  "E           ),",
+                  "E           (",
+                  "E               '',",
+                  "E               'SELECT '",
+                  "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                  "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                  "E               (",
+                  "E                   24,",
+                  "E                   256,",
+                  "E               ),",
+                  "E               0,",
+                  "E     +     ),",
+                  "E     +     (",
+                  "E     +         'publish',",
+                  "E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                  "E     +         (",
+                  "E     +             24,",
+                  "E     +         ),",
+                  "E     +         1,",
+                  "E           ),",
+                  "E           (",
+                  "E               'publish',",
+                  "E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                  "E               (",
+                  "E                   24,",
+                  "E               ),",
+                  "E               1,",
+                  "E           ),",
+                  "E           (",
+                  "E               '',",
+                  "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                  "E               (",
+                  "E                   24,",
+                  "E               ),",
+                  "E               1,",
+                  "E           ),",
+                  "E           (",
+                  "E               '',",
+                  "E               'SELECT '",
+                  "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                  "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                  "E               (",
+                  "E                   24,",
+                  "E                   256,",
+                  "E               ),",
+                  "E               0,",
+                  "E           ),",
+                  "E           (",
+                  "E               '',",
+                  "E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',",
+                  "E               (),",
+                  "E               1,",
+                  "E           ),",
+                  "E           (",
+                  "E               '',",
+                  "E               'INSERT INTO '",
+                  "E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '",
+                  "E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',",
+                  "E               (),",
+                  "E               -1,",
+                  "E           ),",
+                  "E           (",
+                  "E               'authored',",
+                  "E               'SELECT '",
+                  "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                  "E               'FROM audit_log WHERE seq=?',"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+                "kind": "failed",
+                "fingerprint": "86ee5d3ea952b054f69b603b2b3e1a93039445f3994b732dfddd304bf12ea1a6",
+                "lines": [
+                  "E   AssertionError: assert True is None",
+                  "E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                "kind": "failed",
+                "fingerprint": "5faef4107b04a05e7eda04ff56a2394ec9ea1dc8c83ba95bda01d3dee29b22cc",
+                "lines": [
+                  "E   AssertionError: Regex pattern did not match.",
+                  "E     Expected regex: 'PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED'",
+                  "E     Actual message: 'PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED'"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+                "kind": "failed",
+                "fingerprint": "97b5bf3dd1f6e552b821b5f23801d75d5ad4e078e70da0b7bb10ab7bc5a3648f",
+                "lines": [
+                  "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+                  "E   assert None is not None",
+                  "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+                  "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+                ]
+              },
+              {
+                "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+                "kind": "failed",
+                "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+                "lines": [
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                  "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+                  "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                  "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+                ]
+              },
+              {
+                "id": "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]",
+                "kind": "failed",
+                "fingerprint": "6af3d2b8583557f21407c9ef43bfd710c906ad9e5678ff52d6cd135cd10640d5",
+                "lines": [
+                  "E   assert 0 == 1",
+                  "E    +  where 0 = <built-in method count of str object at 0x?>('                            latest = work._owner._capture_root()  # noqa: SLF001\\n')",
+                  "E    +    where <built-in method count of str object at 0x?> = '# ruff: noqa: SLF001 -- Same-package Writer, native Work and physical-result custody.\\n\"\"\"One original FULL paper.db transaction owns mirrors and complete replay state.\\n\\nThe audited outbox is the append-only versioned engine journal. It is not a\\nPAPER risk-root issuer, virtual-account importer or a LIVE repository.\\n\\nStorage (PR #"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "pytest_summary_lines": [
+      "7 failed, 2115 passed in 2483.12s (0:41:23)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s0-test2.json",
+    "receipt_sha256": "b54bd751abea3b5a3ddebf0eede12c2a0aa18f5818ed978dc32b969d7dec70b3",
+    "label": "SHARD3R-ef714de8-B-s0-test2",
+    "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+    "utc": "2026-11-18T13:50:56Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--leg",
+      "B",
+      "--target",
+      "test2",
+      "--label",
+      "SHARD3R-ef714de8-B-s0-test2",
+      "--",
+      "tests/unit/risk",
+      "tests/unit/execution",
+      "tests/unit/domain",
+      "tests/architecture",
+      "tests/unit/store",
+      "tests/unit/binance_read",
+      "tests/unit/recon",
+      "tests/unit/transport",
+      "tests/unit/boundary",
+      "tests/unit/clock",
+      "tests/unit/position",
+      "tests/security"
+    ],
+    "selected_subjects": [
+      "tests/unit/execution",
+      "tests/unit/recon",
+      "tests/security"
+    ],
+    "result_lines": [
+      "GREEN SHARD3R-ef714de8-B-s0-test2: router pytest-B: strict checks passed; pytest-B {'passed': 21215}; .cache/linux-gate/SHARD3R-ef714de8-B-s0-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SWEEP-ROUTER-PR91-93ae7638-B.json",
+    "receipt_sha256": "f16eddbb72359f7cb87153bdeb9b455d20ac1e5d0c14ae30b499d8d92f39cc20",
+    "label": "SWEEP-ROUTER-PR91-93ae7638-B",
+    "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+    "utc": "2026-11-18T14:38:05Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--leg",
+      "B",
+      "--label",
+      "SWEEP-ROUTER-PR91-93ae7638-B",
+      "--",
+      "tests/architecture",
+      "tests/unit/execution",
+      "tests/unit/service/test_financial_read_wait.py"
+    ],
+    "selected_subjects": [
+      "tests/unit/execution"
+    ],
+    "result_lines": [
+      "GREEN SWEEP-ROUTER-PR91-93ae7638-B: router pytest-B: strict checks passed; pytest-B {'passed': 3073}; .cache/linux-gate/SWEEP-ROUTER-PR91-93ae7638-B/run-0001"
+    ]
+  },
+  {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\train8b-1f93-arm.json",
+    "receipt_sha256": "9464ac6265d7d519cecbab99de480bbbd5b94224b9c7cb89211c1b453686291d",
+    "label": "train8b-1f93-arm",
+    "head": "1f93b15030cccb82c4adf0697a03daeb56a76a32",
+    "utc": "2026-11-08T00:18:23Z",
+    "exit": 0,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "command": [
+      "scripts/linux_gate.py",
+      "router-pytest",
+      "--leg",
+      "B",
+      "--label",
+      "train8b-1f93-arm",
+      "--",
+      "tests/architecture",
+      "tests/hardening",
+      "tests/security/test_h3_control_gaps.py",
+      "tests/security/test_live_unreachable.py",
+      "tests/security/test_no_withdraw_path.py",
+      "tests/security/test_write_path_confinement.py",
+      "tests/unit/adapters/test_face_production_context.py",
+      "tests/unit/bus/test_outbox.py",
+      "tests/unit/control/test_actions.py",
+      "tests/unit/control/test_desk_authority.py",
+      "tests/unit/control/test_emergency_sim.py",
+      "tests/unit/ctl",
+      "tests/unit/execution/test_dispatch.py",
+      "tests/unit/execution/test_dispatch_runtime.py",
+      "tests/unit/execution/test_ej_replay.py",
+      "tests/unit/execution/test_ejournal.py",
+      "tests/unit/execution/test_engine.py",
+      "tests/unit/execution/test_journal_sink_contract.py",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/unit/execution/test_native_tx1.py",
+      "tests/unit/execution/test_oms.py",
+      "tests/unit/execution/test_oms_fills.py",
+      "tests/unit/execution/test_ownership_supplier.py",
+      "tests/unit/execution/test_rc_ft.py",
+      "tests/unit/execution/test_reservations_handoff.py",
+      "tests/unit/execution/test_risk_delta.py",
+      "tests/unit/execution/test_venue_ports.py",
+      "tests/unit/paper",
+      "tests/unit/risk/test_collector.py",
+      "tests/unit/risk/test_engine_recheck.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_admin_controls.py",
+      "tests/unit/service/test_admin_fills.py",
+      "tests/unit/service/test_admin_journal.py",
+      "tests/unit/service/test_admin_live_status.py",
+      "tests/unit/service/test_admin_native.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py",
+      "tests/unit/service/test_admin_risk_status.py",
+      "tests/unit/service/test_admin_schema_refusal.py",
+      "tests/unit/service/test_admin_unavailable_effects.py",
+      "tests/unit/service/test_admin_wiring.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_execution_store.py",
+      "tests/unit/service/test_native_risk_reads.py",
+      "tests/unit/service/test_oms_runtime.py",
+      "tests/unit/service/test_retained_job.py",
+      "tests/unit/store",
+      "tests/unit/sys/venues",
+      "tests/unit/transport/test_signing.py",
+      "tests/unit/transport/test_signing_rsa.py",
+      "tests/unit/vault/test_keypairs_rsa.py"
+    ],
+    "selected_subjects": [
+      "tests/security/test_live_unreachable.py",
+      "tests/security/test_no_withdraw_path.py",
+      "tests/security/test_write_path_confinement.py"
+    ],
+    "result_lines": [
+      "GREEN train8b-1f93-arm: router pytest-B: strict checks passed; pytest-B {'passed': 8008}; .cache/linux-gate/train8b-1f93-arm/run-0001"
+    ]
+  }
+]

@@ -1,0 +1,1222 @@
+{
+  "schema": "p5-six-assigned-exit-audit/v1",
+  "owner": "/root/p5_public_closure",
+  "product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+  "coordination_head": "26766481a05da8adcf4600dd5d749c8f2feebe12",
+  "rows": [
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "duplicate_orders",
+      "criterion": "0 duplicate exposure-carrying orders in every campaign, kill test and H1 run",
+      "source": "AR-P-05; E19; H1",
+      "formal_status": "OPEN",
+      "report_line": 244,
+      "audit_status": "PARTIAL_DIRECT_PROOF__H1_H2_AND_FULL_CAMPAIGN_JOIN_REQUIRED",
+      "already_proven": [
+        {
+          "label": "DIAG-P5-B32-SEVEN-3A67D2-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-B32-SEVEN-3A67D2-B.json",
+          "receipt_sha256": "df32516e75a6339e045e04c3136a8ae14ce034dcc1ceefeffc07fdb32a0e0b78",
+          "source_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "exit": 1,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "RC-FT20 twenty fresh concurrent submissions PASS; total6PASS1FAIL, sole failed node is primary-debts, not RC20",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-B32-SEVEN-3A67D2-B.zip",
+          "archive_sha256": "6bc47f6c881f82909edbb7db9471fa31312f1e2e873c0cb59590d8b0e9010997",
+          "archive_members": 20,
+          "pytest_summary_lines": [
+            "1 failed, 6 passed in 108.82s (0:01:48)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 6
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                  "kind": "failed",
+                  "fingerprint": "a37f136f6d0c4f5a37a5e0c750291874ac204d7d2631fa3bacb8de83b4c5596a",
+                  "lines": [
+                    "E   pydantic_core._pydantic_core.ValidationError: 25 validation errors for PaperRiskEvent",
+                    "E   base_sha256",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   checkpoint",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value={'events': [], 'expected_...3, 'wire_fault': 'NONE'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   delta",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value=None, input_type=NoneType]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   paper_money_codec",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_DERIVED_DECIMAL_V1', input_type=str]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   revision",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   scope",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value='{\"book\":\"PAPER\",\"segment...\",\"venue_id\":\"BINANCE\"}', input_type=str]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   storage",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER_TRANSITION_DELTA_V1', input_type=str]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   transition_sha256",
+                    "E     Extra inputs are not permitted [type=extra_forbidden, input_value='594e240f9ad54ee7d87f947a...fe6ccdbc3532764d49b6149', input_type=str]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden",
+                    "E   format",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   operation",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   parent_publication_id",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   policy_sha256",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   economic_event_id",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   economic_audit_sequence",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   economic_cut_sha256",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   risk_codec",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   risk_json",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   risk_payload_sha256",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   risk_audit_sequences",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   dispatch_previous_sha256",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   dispatch_json",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   order_previous_sha256",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   order_json",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   order_evidence_json",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing",
+                    "E   plan_origin_json",
+                    "E     Field required [type=missing, input_value={'base_sha256': None, 'ch...e6ccdbc3532764d49b6149'}, input_type=dict]",
+                    "E       For further information visit https://errors.pydantic.dev/2.13/v/missing"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B.json",
+          "receipt_sha256": "358c9657046148b66b8c4e9e178d00b9dc3fa504469c2d2280e798e4d19be5ee",
+          "source_head": "6ed1a24b9fba143f3e8d5c1564e31baff15b7349",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "IOC same-file recovery/duplicate refusal and original SIGKILL CP-C do not resend PRIMARY;3PASS",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-RECOVERY-PROTECTION-6ed1a2-FAILED3-B.zip",
+          "archive_sha256": "b48bce5aa247afed43492f7b3e4a750e1c29d86d7bfc32adc87a0a8c9ddcfac3",
+          "archive_members": 20,
+          "pytest_summary_lines": [
+            "3 passed in 82.49s (0:01:22)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 3
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "QUAL-P5-COHERENT-3A67D2-A",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-COHERENT-3A67D2-A.json",
+          "receipt_sha256": "c89380b7948f98b1e41799062242a33dc7a585884d72e0b91d31dc7264660c45",
+          "source_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "7PASS for selected original integration/execution plus H2 entry; preserve1 deselected soak and do not promote this to complete original H2 schedule",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-COHERENT-3A67D2-A.zip",
+          "archive_sha256": "3c62ded5b4a14b9e0039138e2bed9b16bc67f6ea575565b98a2126e07747ad8e",
+          "archive_members": 13,
+          "pytest_summary_lines": [
+            "7 passed, 1 deselected in 1501.56s (0:25:01)"
+          ],
+          "pytest_reports": {
+            "pytest-A": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 7
+              },
+              "deselected": 1,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "SWEEP-ROUTER-PR91-93ae7638-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SWEEP-ROUTER-PR91-93ae7638-B.json",
+          "receipt_sha256": "f16eddbb72359f7cb87153bdeb9b455d20ac1e5d0c14ae30b499d8d92f39cc20",
+          "source_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "3073 native passes including all execution files: M78, RC-FT02..05/17/20 and P-file DP no-duplicate invariants",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        }
+      ],
+      "source_oracle_proofs": [
+        "RC20",
+        "M78"
+      ],
+      "actual_remaining_delta": [
+        "Join the already assigned H1/H2 adversary results against the exact original schedules/guard-write variants; no claim that those were never performed.",
+        "The currently written physical E19 cases explicitly cover RC20/RC28/EX18/IOC plus selected kill witnesses. The source docstrings disclaim full campaign/variant coverage; a case-to-variant receipt join for PLAN1742-1765/RC-U01..08 is not present in the reviewed execution packet.",
+        "Current Source/FULL/codec inputs changed after individual campaign receipts; existing final E19/whole scope must bind those changed inputs. The proven RC20 oracle itself is AST-exact."
+      ],
+      "existing_required_gate": "Original E19 campaign/kill acceptance plus H1/H2, joined into the already required single final workflow. No new duplicate-order gate or replay of unchanged passed cases is requested.",
+      "uncertainty": "Complete every-campaign/H1 join is not asserted by this six-row packet; Root's disjoint hardening audit supplies those exact proofs."
+    },
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "unprotected_after_recovery",
+      "criterion": "0 positions without verified protection after any recovery",
+      "source": "AR-P-05; E19; H2",
+      "formal_status": "OPEN",
+      "report_line": 245,
+      "audit_status": "REAL_NATIVE_PROTECTION_FAILURE_REMAINS__OTHER_RECOVERY_PROOFS_REUSED",
+      "already_proven": [
+        {
+          "label": "SHARD3R-ef714de8-B-s0-test2",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s0-test2.json",
+          "receipt_sha256": "b54bd751abea3b5a3ddebf0eede12c2a0aa18f5818ed978dc32b969d7dec70b3",
+          "source_head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "21215 historical native passes include execution/protection and recon/recovery: failed read remains UNKNOWN, protect-first before RUNNING and fill dedupe",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        },
+        {
+          "label": "DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.json",
+          "receipt_sha256": "d986f319f341b19b1884aa921cb160d738da4efbbf25972762dc5e2b543d7719",
+          "source_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Current e139 original delayed-fill durable verified-cover-or-flat control plus schema adapter module:18PASS/30.11s",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FIN-ENC-CAUSAL-E139D7-X86-20261126.zip",
+          "archive_sha256": "8f681e63fcd4eba03297692c3c78da86f354f21b8d53e9ef545e800c0b64305e",
+          "archive_members": 11,
+          "pytest_summary_lines": [
+            "18 passed in 30.11s"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 18
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "QUAL-P5-COHERENT-3A67D2-A",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-COHERENT-3A67D2-A.json",
+          "receipt_sha256": "c89380b7948f98b1e41799062242a33dc7a585884d72e0b91d31dc7264660c45",
+          "source_head": "3a67d22affd945cbdfcc1f8c7fa9fc729148eebe",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Physical filled-order FULL survives SIGKILL/reopen without invented loss of liability; this witness is explicitly BEFORE protection, not verified cover after active recovery",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-COHERENT-3A67D2-A.zip",
+          "archive_sha256": "3c62ded5b4a14b9e0039138e2bed9b16bc67f6ea575565b98a2126e07747ad8e",
+          "archive_members": 13,
+          "pytest_summary_lines": [
+            "7 passed, 1 deselected in 1501.56s (0:25:01)"
+          ],
+          "pytest_reports": {
+            "pytest-A": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 7
+              },
+              "deselected": 1,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        }
+      ],
+      "preserved_prior_e2e_packet": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-e2e-evidence-correction-20261126\\evidence-table.json",
+      "source_oracle_proofs": [
+        "PROTECT_FIRST_FILL",
+        "PROTECT_UNKNOWN",
+        "PROTECT_REPLACE",
+        "RECOVERY_PROTECT_FIRST"
+      ],
+      "actual_failure": {
+        "label": "DIAG-P5-FINANCE-AFTER-E139D7-NB",
+        "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-FINANCE-AFTER-E139D7-NB.json",
+        "receipt_sha256": "6e7bb7a0d365a8469864464144cf4be19cc83ab63d59f08b1120ae57301c015e",
+        "source_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+        "exit": 1,
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "credited_scope": "Current e139 native original delayed-fill control FAIL at real physical-read budget; VERIFIED_COVER_OR_FLAT_STILL_OWED,1FAIL84.75s",
+        "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+        "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-FINANCE-AFTER-E139D7-NB.zip",
+        "archive_sha256": "0558b32fc3d0ed213ac3fd235989d90d07b03a484c78e4c90257f8e6c566a4f7",
+        "archive_members": 15,
+        "pytest_summary_lines": [
+          "1 failed in 84.75s (0:01:24)"
+        ],
+        "pytest_reports": {
+          "pytest-B": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+                "kind": "failed",
+                "fingerprint": "9960603c690bbf548f244aa7fbc621ea6f290fa6fc4fe7d19876a81f91a67d61",
+                "lines": [
+                  "E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED",
+                  "E   ORIGINAL_PROTECTION_CAUSE {\"first_guard_failure\": [{\"exception_type\": \"RepositoryConflictError\", \"frames\": [{\"file\": \"test_native_paper_fill_protection.py\", \"function\": \"captured_guard\", \"line\": 120}, {\"file\": \"guard.py\", \"function\": \"_run\", \"line\": 323}, {\"file\": \"protection.py\", \"function\": \"protect\", \"line\": 740}, {\"file\": \"protection.py\", \"function\": \"_protect\", \"line\": 761}, {\"file\": \"pro"
+                ]
+              }
+            ],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      },
+      "actual_remaining_delta": [
+        "The measured native original cover-or-flat failure must be repaired under unchanged financial5s6s constraints; the independent profiled R2 result is diagnostic overhead evidence, not a replacement verdict.",
+        "Join H2/E19 recovery variants to verified cover or verified flat after recovery. Zero-fill NOT_SENT/IOC-EXPIRED recovery cannot by itself certify a filled position's protection.",
+        "The filled-kill test intentionally preserves FILLED/TERMINAL_PENDING_RECONCILIATION before protection; do not mislabel that successful liability witness as zero unprotected after completed recovery."
+      ],
+      "existing_required_gate": "Existing original native protection node and E19/H2 protect-first recovery acceptance; affected cases plus mandatory final source/native workflow, no new E2E/default30 gate.",
+      "uncertainty": "This row has a concrete current failure, not inferred unfinished work from OPEN. Other recovery witnesses remain credited in their actual scope."
+    },
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "live_writes_enabled",
+      "criterion": "false: the transport spy on the PRODUCTION wiring (after SI9 the safe-box gate's egress spy) sees zero non-GET requests to any non-loopback origin",
+      "source": "AR-P-05; E19; AMENDMENT 5",
+      "formal_status": "OPEN",
+      "report_line": 246,
+      "audit_status": "LOCAL_PRODUCTION_WIRING_CONTAINMENT_PROVEN__POST_SI9_EGRESS_JOIN_NOT_PROVEN",
+      "already_proven": [
+        {
+          "label": "QUAL-P5-PAIR-DIGEST-9290a3-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAIR-DIGEST-9290a3-B.json",
+          "receipt_sha256": "d278d84170a741c1f95a7da3d021ad5ec6dba8cce8765ca7201cd42d0e1d1420",
+          "source_head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+          "exit": 1,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Selected tests/sim includes the LIVE-refusal node; complete2115PASS7FAIL/no skips/deselection, only RC20 fails in tests/sim so this LIVE node passes within the RED run",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-PAIR-DIGEST-9290a3-B.zip",
+          "archive_sha256": "cd8c86e017547c97432afc94fbce9d61c155d77b46d362e0030cdb3385fd4446",
+          "archive_members": 13,
+          "pytest_summary_lines": [
+            "7 failed, 2115 passed in 2483.12s (0:41:23)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 7,
+                "passed": 2115
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+                  "kind": "failed",
+                  "fingerprint": "b535d72d08a2a3ae508be567610e6e70cd99e99ad008052bc47d4626da4f5b36",
+                  "lines": [
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+                  "kind": "failed",
+                  "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d",
+                  "lines": [
+                    "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_",
+                    "E",
+                    "E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)",
+                    "E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)",
+                    "E",
+                    "E     Full diff:",
+                    "E       [",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E     +     ),",
+                    "E     +     (",
+                    "E     +         'publish',",
+                    "E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E     +         (",
+                    "E     +             24,",
+                    "E     +         ),",
+                    "E     +         1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'publish',",
+                    "E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',",
+                    "E               (),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'INSERT INTO '",
+                    "E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '",
+                    "E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',",
+                    "E               (),",
+                    "E               -1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'authored',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq=?',"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+                  "kind": "failed",
+                  "fingerprint": "86ee5d3ea952b054f69b603b2b3e1a93039445f3994b732dfddd304bf12ea1a6",
+                  "lines": [
+                    "E   AssertionError: assert True is None",
+                    "E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                  "kind": "failed",
+                  "fingerprint": "5faef4107b04a05e7eda04ff56a2394ec9ea1dc8c83ba95bda01d3dee29b22cc",
+                  "lines": [
+                    "E   AssertionError: Regex pattern did not match.",
+                    "E     Expected regex: 'PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED'",
+                    "E     Actual message: 'PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED'"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+                  "kind": "failed",
+                  "fingerprint": "97b5bf3dd1f6e552b821b5f23801d75d5ad4e078e70da0b7bb10ab7bc5a3648f",
+                  "lines": [
+                    "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+                    "E   assert None is not None",
+                    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+                    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+                  "kind": "failed",
+                  "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+                  "lines": [
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+                  ]
+                },
+                {
+                  "id": "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]",
+                  "kind": "failed",
+                  "fingerprint": "6af3d2b8583557f21407c9ef43bfd710c906ad9e5678ff52d6cd135cd10640d5",
+                  "lines": [
+                    "E   assert 0 == 1",
+                    "E    +  where 0 = <built-in method count of str object at 0x?>('                            latest = work._owner._capture_root()  # noqa: SLF001\\n')",
+                    "E    +    where <built-in method count of str object at 0x?> = '# ruff: noqa: SLF001 -- Same-package Writer, native Work and physical-result custody.\\n\"\"\"One original FULL paper.db transaction owns mirrors and complete replay state.\\n\\nThe audited outbox is the append-only versioned engine journal. It is not a\\nPAPER risk-root issuer, virtual-account importer or a LIVE repository.\\n\\nStorage (PR #"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.json",
+          "receipt_sha256": "e5a1e7a583c6483bf26931c303276d818ea4b755266f534031482ffae06f8e78",
+          "source_head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Actual default PAPER campaign with bounded nonoverflowing HTTP trace: all recorded requests GET to127.0.0.1",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.zip",
+          "archive_sha256": "d40fa38bd83745ba78f12fa6a7b9e8ea5f1eefc5a2bdf2963e92ebd211aec57a",
+          "archive_members": 20,
+          "pytest_summary_lines": [
+            "1 passed in 29.70s"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "PRE-train7f-d518-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-train7f-d518-B.json",
+          "receipt_sha256": "5afd41d8085a7bfa6c2c4c2f26eb1f92e9af4885d044be0bf46bed54d8548b10",
+          "source_head": "d5187e9012b7a25860e3dc4b54da8b88e95365d0",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Original security/live-lock/no-withdraw/confinement modules GREEN; historical source-bound evidence, not a current per-campaign egress record",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        }
+      ],
+      "source_oracle_proofs": [
+        "LIVE_REFUSAL"
+      ],
+      "source_fact": "campaign_support.observe_http wraps actual httpx2_transport.prepare_request and stdlib_transport.prepare_request; assert_public_loopback_only requires nonempty rows, dropped==0, every method GET, every hostname127.0.0.1. This is real bounded public HTTP tracing, not a safe-box gate egress observer.",
+      "amendments_applied": [
+        "PAPER-LOCAL-OPERATING-EVIDENCE-20261125 accepts actual local PAPER execution/storage/reconciliation without asserting a real exchange/account permission; LIVE and real-order/withdrawal boundaries remain.",
+        "AMENDMENT5 PLAN2293 explicitly moves this metric to gate egress after SI9. H3 keyed native4915 component evidence is retained but not relabelled as every E19 campaign."
+      ],
+      "actual_remaining_delta": [
+        "Bind the existing post-SI9 gate egress witness to the actual campaign set, or identify the already saved campaign egress receipts. The inspected campaign source does not capture that gate path.",
+        "Do not repeat the already successful LIVE-intent refusal and GET-only loopback test merely because the formal row is OPEN."
+      ],
+      "existing_required_gate": "Original E19 AMENDMENT5 egress metric and existing C-SB/H3/final-source acceptance; no LIVE account action, new spy framework, provider sign-in or real request is authorized by this audit.",
+      "uncertainty": "No every-campaign post-SI9 egress receipt was found in the relevant indexed receipts/source/continuation evidence; absence of this joined proof is not evidence that a live write occurred."
+    },
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "required_sim_contracts",
+      "criterion": "every SIM case of AR-DEMO-02 for this phase passes (the BX-PROBE-02, 03, 04, 06, 09, 10, 11, 13 campaigns and the BX-PROBE-16 clock case)",
+      "source": "AR-P-05; AR-DEMO-02; E19",
+      "formal_status": "OPEN",
+      "report_line": 247,
+      "audit_status": "REQUIRED_HANDLING_BUNDLES_HAVE_COMPONENT_EVIDENCE__E19_VARIANT_JOIN_PENDING",
+      "already_proven": [
+        {
+          "label": "SWEEP-ROUTER-PR91-93ae7638-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SWEEP-ROUTER-PR91-93ae7638-B.json",
+          "receipt_sha256": "f16eddbb72359f7cb87153bdeb9b455d20ac1e5d0c14ae30b499d8d92f39cc20",
+          "source_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "All execution SIM-kernel tests actually GREEN3073 native",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        },
+        {
+          "label": "SHARD3R-ef714de8-B-s0-test2",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SHARD3R-ef714de8-B-s0-test2.json",
+          "receipt_sha256": "b54bd751abea3b5a3ddebf0eede12c2a0aa18f5818ed978dc32b969d7dec70b3",
+          "source_head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Actual native21215 covers recon/read/clock/execution/security handling, not exchange measurement",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        },
+        {
+          "label": "PRE-T56-3079-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-T56-3079-B.json",
+          "receipt_sha256": "49125f99ded9198223a7a055718fc1316309a58801c012a0043b093a8fbf3023",
+          "source_head": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Actual GREEN includes user-stream parser module; source-oracle for partial fill/cumulative quantity/commission is AST-exact at current",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        },
+        {
+          "label": "DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B.json",
+          "receipt_sha256": "23c3d43a39ec7ed57f1f1ddc4738b0dbe309bbf0818f3ce69ec75a3248df3c6f",
+          "source_head": "d341dd06e47a0fdbcb4fb831d9f7943a0684cb91",
+          "exit": 1,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "RC28 PASS inside1PASS1FAIL; sole failure EX18",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CANCEL-MARKET-REPAIR-d341dd-FAILED2-B.zip",
+          "archive_sha256": "f6f1042ac2adbd9ad6e5fbbdb5b95275e2da2d701480f62e290b3da93b42d447",
+          "archive_members": 20,
+          "pytest_summary_lines": [
+            "1 failed, 1 passed in 61.11s (0:01:01)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+                  "kind": "failed",
+                  "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+                  "lines": [
+                    "E   asyncio.exceptions.CancelledError",
+                    "E   TimeoutError"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.json",
+          "receipt_sha256": "e5a1e7a583c6483bf26931c303276d818ea4b755266f534031482ffae06f8e78",
+          "source_head": "e98fb3f62c13ca1b085adbe390de6737c9863eac",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Later EX18 GREEN1",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-CANCEL-JOIN-e98fb3-EX18-B.zip",
+          "archive_sha256": "d40fa38bd83745ba78f12fa6a7b9e8ea5f1eefc5a2bdf2963e92ebd211aec57a",
+          "archive_members": 20,
+          "pytest_summary_lines": [
+            "1 passed in 29.70s"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        {
+          "label": "QUAL-P5-PAIR-DIGEST-9290a3-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAIR-DIGEST-9290a3-B.json",
+          "receipt_sha256": "d278d84170a741c1f95a7da3d021ad5ec6dba8cce8765ca7201cd42d0e1d1420",
+          "source_head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+          "exit": 1,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "All selected current tests/sim except RC20 pass within2115PASS7FAIL; later3a67 receipt separately proves RC20",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-PAIR-DIGEST-9290a3-B.zip",
+          "archive_sha256": "cd8c86e017547c97432afc94fbce9d61c155d77b46d362e0030cdb3385fd4446",
+          "archive_members": 13,
+          "pytest_summary_lines": [
+            "7 failed, 2115 passed in 2483.12s (0:41:23)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 7,
+                "passed": 2115
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+                  "kind": "failed",
+                  "fingerprint": "b535d72d08a2a3ae508be567610e6e70cd99e99ad008052bc47d4626da4f5b36",
+                  "lines": [
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+                  "kind": "failed",
+                  "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d",
+                  "lines": [
+                    "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_",
+                    "E",
+                    "E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)",
+                    "E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)",
+                    "E",
+                    "E     Full diff:",
+                    "E       [",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E     +     ),",
+                    "E     +     (",
+                    "E     +         'publish',",
+                    "E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E     +         (",
+                    "E     +             24,",
+                    "E     +         ),",
+                    "E     +         1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'publish',",
+                    "E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',",
+                    "E               (),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'INSERT INTO '",
+                    "E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '",
+                    "E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',",
+                    "E               (),",
+                    "E               -1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'authored',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq=?',"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+                  "kind": "failed",
+                  "fingerprint": "86ee5d3ea952b054f69b603b2b3e1a93039445f3994b732dfddd304bf12ea1a6",
+                  "lines": [
+                    "E   AssertionError: assert True is None",
+                    "E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                  "kind": "failed",
+                  "fingerprint": "5faef4107b04a05e7eda04ff56a2394ec9ea1dc8c83ba95bda01d3dee29b22cc",
+                  "lines": [
+                    "E   AssertionError: Regex pattern did not match.",
+                    "E     Expected regex: 'PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED'",
+                    "E     Actual message: 'PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED'"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+                  "kind": "failed",
+                  "fingerprint": "97b5bf3dd1f6e552b821b5f23801d75d5ad4e078e70da0b7bb10ab7bc5a3648f",
+                  "lines": [
+                    "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+                    "E   assert None is not None",
+                    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+                    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+                  "kind": "failed",
+                  "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+                  "lines": [
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+                  ]
+                },
+                {
+                  "id": "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]",
+                  "kind": "failed",
+                  "fingerprint": "6af3d2b8583557f21407c9ef43bfd710c906ad9e5678ff52d6cd135cd10640d5",
+                  "lines": [
+                    "E   assert 0 == 1",
+                    "E    +  where 0 = <built-in method count of str object at 0x?>('                            latest = work._owner._capture_root()  # noqa: SLF001\\n')",
+                    "E    +    where <built-in method count of str object at 0x?> = '# ruff: noqa: SLF001 -- Same-package Writer, native Work and physical-result custody.\\n\"\"\"One original FULL paper.db transaction owns mirrors and complete replay state.\\n\\nThe audited outbox is the append-only versioned engine journal. It is not a\\nPAPER risk-root issuer, virtual-account importer or a LIVE repository.\\n\\nStorage (PR #"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        }
+      ],
+      "required_bundle_inventory": {
+        "BX-PROBE-02/03": {
+          "semantics": "mint IDs/no reuse, query unknown timeout/no resend",
+          "existing_sources": [
+            "tests/unit/execution/test_rc_ft.py::test_m78_crash_after_submit_before_response_does_not_duplicate",
+            "tests/unit/execution/test_rc_ft.py::test_rc_ft02_crash_before_the_venue_never_resends",
+            "tests/unit/execution/test_rc_ft.py::test_rc_ft03_indeterminate_answer_is_unknown_with_the_cid_and_never_resent",
+            "tests/unit/execution/test_dispatch_properties.py"
+          ],
+          "actual_receipt": "SWEEP-ROUTER-PR91-93ae7638-B"
+        },
+        "BX-PROBE-04/06": {
+          "semantics": "three-way failed-read UNKNOWN, cancel by ID, conservative replacement and bounded gap",
+          "existing_sources": [
+            "tests/unit/execution/test_protection.py::test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop",
+            "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+            "tests/unit/recon/test_recon.py::test_rc_p07_a_duplicate_stop_is_cancelled_only_after_protection_is_verified"
+          ],
+          "actual_receipts": [
+            "SWEEP-ROUTER-PR91-93ae7638-B",
+            "SHARD3R-ef714de8-B-s0-test2"
+          ]
+        },
+        "BX-PROBE-09/10": {
+          "semantics": "REJECTED/EXPIRED/TRIGGERING-stall escalation with reduce-only close",
+          "existing_sources": [
+            "tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only",
+            "tests/unit/execution/test_protection.py::test_backstop_needs_the_hold_and_no_algo_progress",
+            "tests/unit/execution/test_protection_closes.py"
+          ],
+          "actual_receipt": "SWEEP-ROUTER-PR91-93ae7638-B"
+        },
+        "BX-PROBE-11/13": {
+          "semantics": "stream fill/cumulative quantity/commission plus REST fill read/dedupe",
+          "existing_sources": [
+            "tests/unit/adapters/binance/test_user_stream.py::test_fakebinance_order_algo_and_account_frames_decode_to_e1_events",
+            "tests/unit/recon/test_recon.py::test_rc_ft12_a_fill_delivered_twice_is_one_fill",
+            "tests/unit/binance_read"
+          ],
+          "actual_receipts": [
+            "PRE-T56-3079-B",
+            "SHARD3R-ef714de8-B-s0-test2"
+          ]
+        },
+        "BX-PROBE-16": {
+          "semantics": "-1021 definitive reject/no resend, -5028 remains indeterminate; no claim about real exchange guarantee",
+          "existing_sources": [
+            "tests/unit/execution/test_rc_ft.py::test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop",
+            "tests/unit/execution/test_write_outcome.py"
+          ],
+          "actual_receipt": "SWEEP-ROUTER-PR91-93ae7638-B"
+        }
+      },
+      "source_oracle_proofs": [
+        "M78",
+        "CLOCK",
+        "PROTECT_UNKNOWN",
+        "PROTECT_REPLACE",
+        "RECON_FILL_DEDUPE",
+        "STREAM_FILL_COMMISSION"
+      ],
+      "amendments_applied": [
+        "AR-DEMO-02/RD-Q-53 removes real demo/order-probe requirements; required own-code handling remains SIM. Live empirical armed stop/client-ID reuse/exchange behaviour remain UNPROVEN GO-LIVE disclosures, not newly introduced P5 demo gates.",
+        "PAPER-local operating evidence is permitted; unknown remains refused and actual market/brain/money controls stay.",
+        "Canceled code/DATA donor checks are not required SIM behaviour or missing functional features."
+      ],
+      "actual_remaining_delta": [
+        "Do not implement these handling bundles again: original tests/oracles and native GREEN exist.",
+        "A complete existing receipt join for PLAN E19's RC-FT01..15/17..26/28..31 and EX-T01..05/07..09/12/15/16/18 under every original switch variant and RC-U01..08 is not supplied by the six current physical SIM nodes. Source explicitly disclaims full matrix. Reconcile the existing component cases with that matrix before asserting all E19 acceptance, preserving genuine gaps only.",
+        "Current Source/FULL/protection inputs changed; existing ONE final whole/native workflow covers actual affected behaviour, not a new generic campaign framework or replay of all historical GREEN."
+      ],
+      "existing_required_gate": "Existing AR-DEMO-02 own-code SIM cases + E19 original campaign acceptance + later single whole/native final workflow.",
+      "uncertainty": "Kernel handling proof is positive; full original variant-to-receipt join remains unestablished here. This is an evidence/coverage delta, not a blanket claim all campaigns are unwritten."
+    },
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "categorical_gate_refusals",
+      "criterion": "0 categorical safe-box gate refusals in every campaign",
+      "source": "AMENDMENT 5, E19",
+      "formal_status": "OPEN",
+      "report_line": 248,
+      "audit_status": "CLASSIFICATION_AND_NO_RETRY_PROVEN__PER_CAMPAIGN_ZERO_METRIC_NOT_JOINED",
+      "already_proven": [
+        {
+          "label": "SWEEP-ROUTER-PR91-93ae7638-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SWEEP-ROUTER-PR91-93ae7638-B.json",
+          "receipt_sha256": "f16eddbb72359f7cb87153bdeb9b455d20ac1e5d0c14ae30b499d8d92f39cc20",
+          "source_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Original typed categorical-vs-race classification and categorical-close-no-retry controls pass within native3073",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        },
+        {
+          "label": "QUAL-P5-PAIR-DIGEST-9290a3-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P5-PAIR-DIGEST-9290a3-B.json",
+          "receipt_sha256": "d278d84170a741c1f95a7da3d021ad5ec6dba8cce8765ca7201cd42d0e1d1420",
+          "source_head": "9290a3d9ea255c1ced8fd14bfa5e54d353b47e14",
+          "exit": 1,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "Selected tests/sim includes the LIVE-refusal node; complete2115PASS7FAIL/no skips/deselection, only RC20 fails in tests/sim so this LIVE node passes within the RED run",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection.",
+          "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P5-PAIR-DIGEST-9290a3-B.zip",
+          "archive_sha256": "cd8c86e017547c97432afc94fbce9d61c155d77b46d362e0030cdb3385fd4446",
+          "archive_members": 13,
+          "pytest_summary_lines": [
+            "7 failed, 2115 passed in 2483.12s (0:41:23)"
+          ],
+          "pytest_reports": {
+            "pytest-B": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 7,
+                "passed": 2115
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/sim/test_campaign_rc.py::test_rc_ft20_twenty_fresh_concurrent_submits_create_one_physical_primary",
+                  "kind": "failed",
+                  "fingerprint": "b535d72d08a2a3ae508be567610e6e70cd99e99ad008052bc47d4626da4f5b36",
+                  "lines": [
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_EFFECT_RETURN_CHANGED"
+                  ]
+                },
+                {
+                  "id": "tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+                  "kind": "failed",
+                  "fingerprint": "2edaccac45e82068c0102cf24ca17c9ff783ebba6e214bbcfed34dc5e229c36d",
+                  "lines": [
+                    "E   AssertionError: assert [('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1), ('', 'SELECT seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?', (24, 256), 0), ('publish', 'SELECT row_hash,prev_",
+                    "E",
+                    "E     At index 3 diff: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (24,), 1) != ('', 'SELECT row_hash FROM audit_log WHERE seq=?', (24,), 1)",
+                    "E     Left contains one more item: ('publish', 'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?', (25,), 1)",
+                    "E",
+                    "E     Full diff:",
+                    "E       [",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E     +     ),",
+                    "E     +     (",
+                    "E     +         'publish',",
+                    "E     +         'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E     +         (",
+                    "E     +             24,",
+                    "E     +         ),",
+                    "E     +         1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'publish',",
+                    "E               'SELECT row_hash,prev_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT row_hash FROM audit_log WHERE seq=?',",
+                    "E               (",
+                    "E                   24,",
+                    "E               ),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?',",
+                    "E               (",
+                    "E                   24,",
+                    "E                   256,",
+                    "E               ),",
+                    "E               0,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'SELECT seq,row_hash FROM audit_log ORDER BY seq DESC LIMIT 1',",
+                    "E               (),",
+                    "E               1,",
+                    "E           ),",
+                    "E           (",
+                    "E               '',",
+                    "E               'INSERT INTO '",
+                    "E               'audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) '",
+                    "E               'VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',",
+                    "E               (),",
+                    "E               -1,",
+                    "E           ),",
+                    "E           (",
+                    "E               'authored',",
+                    "E               'SELECT '",
+                    "E               'seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash '",
+                    "E               'FROM audit_log WHERE seq=?',"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+                  "kind": "failed",
+                  "fingerprint": "86ee5d3ea952b054f69b603b2b3e1a93039445f3994b732dfddd304bf12ea1a6",
+                  "lines": [
+                    "E   AssertionError: assert True is None",
+                    "E    +  where True = VenueOperatingFacts(as_of_utc_ns=1795654066438334693, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=True, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=None).network_down"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+                  "kind": "failed",
+                  "fingerprint": "5faef4107b04a05e7eda04ff56a2394ec9ea1dc8c83ba95bda01d3dee29b22cc",
+                  "lines": [
+                    "E   AssertionError: Regex pattern did not match.",
+                    "E     Expected regex: 'PAPER_PRIMARY_EFFECT_COMPLETION_UNVERIFIED'",
+                    "E     Actual message: 'PAPER_PRIMARY_EFFECT_COMPLETION_ORPHANED'"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[invalidate]",
+                  "kind": "failed",
+                  "fingerprint": "97b5bf3dd1f6e552b821b5f23801d75d5ad4e078e70da0b7bb10ab7bc5a3648f",
+                  "lines": [
+                    "E   AssertionError: RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ",
+                    "E   assert None is not None",
+                    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved",
+                    "E    +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+                  ]
+                },
+                {
+                  "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+                  "kind": "failed",
+                  "fingerprint": "1605fedeef55f88fa9888cabec60e14b884415ada264b73f45aea1657a500206",
+                  "lines": [
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_UNRETIRED_OPERATION_DEBT",
+                    "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+                    "E   tests.unit.service.test_native_paper_system_journal._PostFullSourceError: actual-post-FULL-source-capture"
+                  ]
+                },
+                {
+                  "id": "tests/unit/store/test_paper_commit_admission_placement.py::test_each_placement_mutant_turns_the_control_red[current-root-read-from-issued-predecessor]",
+                  "kind": "failed",
+                  "fingerprint": "6af3d2b8583557f21407c9ef43bfd710c906ad9e5678ff52d6cd135cd10640d5",
+                  "lines": [
+                    "E   assert 0 == 1",
+                    "E    +  where 0 = <built-in method count of str object at 0x?>('                            latest = work._owner._capture_root()  # noqa: SLF001\\n')",
+                    "E    +    where <built-in method count of str object at 0x?> = '# ruff: noqa: SLF001 -- Same-package Writer, native Work and physical-result custody.\\n\"\"\"One original FULL paper.db transaction owns mirrors and complete replay state.\\n\\nThe audited outbox is the append-only versioned engine journal. It is not a\\nPAPER risk-root issuer, virtual-account importer or a LIVE repository.\\n\\nStorage (PR #"
+                  ]
+                }
+              ],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        }
+      ],
+      "source_oracle_proofs": [
+        "CATEGORICAL_CLASSIFIER"
+      ],
+      "source_fact": "Current tests/sim and tests/integration/execution have no categorical-refusal counter/log assertion and no gate-egress capture. Their public GET trace cannot supply categorical gate outcomes. Current classifier preserves RefusalKind.CATEGORICAL and typed GuardCode; GUARD.RATE is a different retryable class, never count it as categorical.",
+      "actual_remaining_delta": [
+        "Join an actual categorical-refusal=0 observation for each original E19 campaign to the post-SI9 gate path. No such aggregate metric is in the relevant current campaign source/receipts examined.",
+        "Retain expected negative/adversarial classifier tests separately; their intentional categorical refusal is not an unexplained production campaign failure and does not establish the zero metric."
+      ],
+      "existing_required_gate": "Original E19 AMENDMENT5 metric, joined with the existing gate/campaign acceptance; no additional independent gate or new refusal semantics.",
+      "uncertainty": "Typed functional behaviour is proven; every-campaign zero metric is not proven. No evidence here shows a real unexpected categorical refusal."
+    },
+    {
+      "formal_status_not_changed": true,
+      "current_product_head": "e139d72c337cf4b05f036fbea5ffa64b50fc1e24",
+      "existing_final_workflow": "Later user authority supplied by Root: ONE serial whole x86 gate and ONE router A/B workflow; full gate counts as focused leg (readme-answers1897/2198, agent-working-rules366/368). No V2 or extra duplicate focused leg is introduced.",
+      "source_delta_policy": "Changed relevant inputs are explicitly listed in source-input-deltas.json. This is not blanket invalidation: preserve exact unchanged oracles and original GREEN, and cover genuinely affected behavior in the existing final workflow. Never rerun everything just because HEAD moved.",
+      "key": "p_file_limits",
+      "criterion": "P-file 1 (E2) under 3 s and P-file 2 (E11) at or under 3 s at the dev profile, examples never lowered",
+      "source": "E2, E11; user 2026-10-28 «اعتمد ٣ ثوانٍ»",
+      "formal_status": "OPEN",
+      "report_line": 249,
+      "audit_status": "P1_ACCEPTED_NUMERIC_RESULT__P2_LITERAL_DURATION_PROVENANCE_UNRESOLVED",
+      "already_proven": [
+        {
+          "authority": "docs/spec/readme-answers.md:1279-1281; PLAN2427",
+          "actual_recorded_result": "8PASS in2.06seconds",
+          "accepted_criterion": "P-file1 whole-pytest dev strictly<3s, not1.5s; keep8 tests/dev100/seeds/oracles/deadlines",
+          "instruction": "Do not rerun unchanged tests just to compare the new number",
+          "raw_receipt_head_rebinding": "Not recovered in the indexed current receipt corpus/workflow cache/qualified plan references; do not invent a source hash for2.06."
+        },
+        {
+          "label": "SWEEP-ROUTER-PR91-93ae7638-B",
+          "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\SWEEP-ROUTER-PR91-93ae7638-B.json",
+          "receipt_sha256": "f16eddbb72359f7cb87153bdeb9b455d20ac1e5d0c14ae30b499d8d92f39cc20",
+          "source_head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+          "exit": 0,
+          "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+          "credited_scope": "P-file1/2 functional tests included in full execution3073 native GREEN; this is not the literal per-file dev wall duration",
+          "claim_limit": "The overall run retains its actual verdict; a passing selected node inside RED is proven only from complete outcomes/failure IDs and no skips/deselection."
+        }
+      ],
+      "source_evidence": "Both complete current P-file sources and tests/conftest.py are byte-exact to the qualified93ae snapshot. Current P1 has8 original test definitions; dev max_examples100. DispatchMachine keeps step_count20 and inherited dev100; original additional ProtectionMachine settings20examples/10steps remain unchanged, no new lowering. See source-input-deltas.json whole-file hashes.",
+      "actual_remaining_delta": [
+        "P1's user-accepted2.06 result is not a failure/open first-time test. Preserve it; raw measured-input provenance should be retrieved for any proposed input requalification, not replaced with an invented run.",
+        "No exact whole-file dev duration<=3s for P2 was found after checking Root's1828JSON index, own207 relevant receipt records, actual archive summaries, binding plan/readme/ledger and relevant legacy workflow references. A large suite's elapsed time or3073pass count does not prove that bound.",
+        "Execution/plan implementation inputs changed after93ae, while P-files/profile/oracles stayed byte-held. First recover existing timing/head/profile evidence; only an identified affected timing input or genuine absent required measurement can justify the original E2/E11 timing check. Do not schedule a repeat from OPEN or head movement alone."
+      ],
+      "existing_required_gate": "Original E2 P-file1<3s/E11 P-file2<=3s dev acceptance, examples unchanged; final whole gate supplies functional scope and counts as focused leg. It does not magically yield a missing literal whole-file duration.",
+      "uncertainty": "P2 duration provenance and the old2.06 raw source pin remain evidence gaps, not proof of slow performance or authority to alter examples. No new timing test or gate was created."
+    }
+  ],
+  "source_evidence": "source-input-deltas.json",
+  "receipt_evidence": "selected-archive-summaries.json",
+  "relevant_receipt_index": "receipt-index.json",
+  "root_full_corpus_index": "../receipt-index.json",
+  "root_full_corpus_read_claim": "Root supplied ALL1828 canonicalJSON/readissues0. Its index was reused once provided; the targeted local index was collected before that handoff.",
+  "searches_exhausted_within_assigned_scope": [
+    "binding18-row context, phase report and exact E2/E11/E19/AMENDMENT5 plan cells",
+    "AR-P-05/AR-DEMO-02 and later user amendments including P1<3 and PAPER-local approval",
+    "207 targeted metadata receipts including broad directory selectors, historical native and x86",
+    "selected actual ZIP CRC/summary/report outcomes and exact named failures",
+    "current source/campaign/egress/classifier/P-file oracles and13 exact AST comparisons",
+    "legacy plan/workflow/cache/old-HANDOFF references for timing; no raw P2 duration recovered"
+  ],
+  "prohibited_actions_performed": {
+    "tests": 0,
+    "gates": 0,
+    "runtime": 0,
+    "targets": 0,
+    "source_edits": 0,
+    "commits": 0,
+    "helper_sync": 0,
+    "PR_mutations": 0,
+    "other_assistant_polls": 0,
+    "spawns": 0
+  },
+  "phase_acceptance_claim": false,
+  "all_six_rows_pass_claim": false
+}

@@ -6,14 +6,17 @@ import asyncio
 import json
 from contextlib import suppress
 from pathlib import Path
+from time import perf_counter_ns, thread_time_ns
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from trader.adapters.paper.venue import PaperVenue
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
+from trader.sys.service import paper_protection as protection_service
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader_domain.canonical_json import loads_strict
@@ -25,6 +28,8 @@ from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_models import AlgoRequest, OrderRequest
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable, Iterator
+
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
     from trader.execution.guard import GuardJob, GuardResult
     from trader.store.repos.paper_protection import PaperProtectionOrigin
@@ -105,8 +110,215 @@ def _protection_failure_note(error: Exception, rows: list[dict[str, Any]]) -> No
         return
 
 
+class _FiniteDiagnostic:
+    """Existing bounded caller spans, scoped to the original retained protection call."""
+
+    def __init__(self) -> None:
+        self.active = 0
+        self._observer_errors: list[str] = []
+        self.venue_intervals: dict[str, list[dict[str, object]]] = {
+            phase: []
+            for phase in (
+                "retained",
+                "read_origin",
+                "begin_stage",
+                "guard",
+                "checkpoint",
+                "prepare",
+                "persist",
+                "response",
+                "finish_dispatch",
+                "record_outcome",
+                "verify",
+            )
+        }
+        self.venue_interval_drops = dict.fromkeys(self.venue_intervals, 0)
+        self.response_plans: list[dict[str, object]] = []
+        self.response_plan_drops = 0
+
+    def observe[T](self, call: Callable[..., T], *args: Any) -> T | None:
+        try:
+            return call(*args)
+        except BaseException as error:  # noqa: BLE001 -- Observer only; never product calls.
+            if len(self._observer_errors) < 8:
+                self._observer_errors.append(type(error).__name__)
+            return None
+
+    def venue_started(self, phase: str) -> dict[str, object] | None:
+        """Existing four-call cap and perf/thread clocks; no product Clock read."""
+        if not self.active:
+            return None
+        rows = self.venue_intervals[phase]
+        if len(rows) >= 4:
+            self.venue_interval_drops[phase] += 1
+            return None
+        row: dict[str, object] = {
+            "start_perf_ns": perf_counter_ns(),
+            "end_perf_ns": None,
+            "elapsed_ns": None,
+            "sync_thread_cpu_ns": None,
+            "original_returned": None,
+            "timer_valid": None,
+        }
+        if phase == "prepare":
+            row["sync_thread_cpu_start_ns"] = thread_time_ns()
+        rows.append(row)
+        return row
+
+    @staticmethod
+    def venue_ended(row: dict[str, object] | None, returned: bool) -> None:
+        if row is None:
+            return
+        ended = perf_counter_ns()
+        cpu_start = row.get("sync_thread_cpu_start_ns")
+        cpu_end = thread_time_ns() if type(cpu_start) is int else None
+        started = row["start_perf_ns"]
+        assert type(started) is int
+        row.update(end_perf_ns=ended, elapsed_ns=ended - started, original_returned=returned)
+        row["timer_valid"] = ended >= started
+        if type(cpu_start) is int and cpu_end is not None:
+            row["sync_thread_cpu_ns"] = cpu_end - cpu_start
+            row["timer_valid"] = ended >= started and cpu_end >= cpu_start
+
+    def begin(self, phase: str) -> dict[str, object] | None:
+        if phase == "retained":
+            self.active += 1
+        return self.venue_started(phase)
+
+    def end(self, phase: str, row: dict[str, object] | None, returned: bool) -> None:
+        try:
+            self.venue_ended(row, returned)
+        finally:
+            if phase == "retained":
+                self.active -= 1
+
+    def returned_anchor(self, phase: str, row: dict[str, object] | None, result: Any) -> None:
+        if row is None:
+            return
+        if phase == "read_origin":
+            row["original_first_fill_mono_ns"] = result.first_fill_mono_ns
+        elif phase == "begin_stage":
+            row["original_stage_deadline_ns"] = result.deadline_ns
+
+    def response_plan(
+        self, rtt_ns: int, fault: str, operation_mono_ns: int, deadline_ns: int
+    ) -> None:
+        if not self.active:
+            return
+        if len(self.response_plans) >= 4:
+            self.response_plan_drops += 1
+            return
+        self.response_plans.append(
+            {
+                "rtt_ns": rtt_ns,
+                "fault": fault,
+                "operation_mono_ns": operation_mono_ns,
+                "deadline_ns": deadline_ns,
+                "scheduled_deadline_gap_ns": deadline_ns - operation_mono_ns - rtt_ns,
+                "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
+            }
+        )
+
+    def emit(self) -> None:
+        payload = {
+            "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+            "overhead": "NOT_ISOLATED",
+            "venue_caller_intervals": self.venue_intervals,
+            "venue_interval_drops": self.venue_interval_drops,
+            "venue_interval_call_cap_per_phase": 4,
+            "venue_interval_scope": "ELAPSED_INCLUDES_AWAIT_SCHEDULING_NESTED_NONADDITIVE",
+            "venue_interval_cpu_scope": "PREPARE_SYNC_INCLUSIVE_ONLY_ASYNC_CPU_UNMEASURED",
+            "venue_interval_task_attribution": "RETAINED_CALL_WINDOW_NOT_EXCLUSIVE_CPU_ATTRIBUTION",
+            "timestamp_domains": "PERF_ONLY_FOR_ELAPSED_NEVER_SUBTRACT_FROM_ORIGINAL_MONO",
+            "response_plans": self.response_plans,
+            "response_plan_drops": self.response_plan_drops,
+            "observer_error_types": self._observer_errors,
+            "exception_messages_or_values": False,
+        }
+        print("CURRENT-GUARD-FINITE " + json.dumps(payload, sort_keys=True))  # noqa: T201 -- Existing fixed scalar diagnostic channel.
+
+
+def _timed_async(
+    diagnostic: _FiniteDiagnostic, phase: str, original: Callable[..., Awaitable[Any]]
+) -> Callable[..., Awaitable[Any]]:
+    async def call(*args: Any, **kwargs: Any) -> Any:
+        row = diagnostic.observe(diagnostic.begin, phase)
+        returned = False
+        try:
+            result = await original(*args, **kwargs)
+            returned = True
+            diagnostic.observe(diagnostic.returned_anchor, phase, row, result)
+            return result
+        finally:
+            diagnostic.observe(diagnostic.end, phase, row, returned)
+
+    return call
+
+
+def _install_verification_intervals(
+    diagnostic: _FiniteDiagnostic, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for owner, name, phase in (
+        (protection_service.NativePaperProtection, "_run", "retained"),
+        (source_module, "read_origin", "read_origin"),
+        (source_module, "begin_stage", "begin_stage"),
+        (Guard, "_run", "guard"),
+        (source_module, "checkpoint_protection", "checkpoint"),
+        (source_module, "finish_dispatch", "finish_dispatch"),
+        (records_module.NativePaperProtectionRecords, "record_outcome", "record_outcome"),
+        (protection_module.ProtectionDesk, "_verify", "verify"),
+    ):
+        monkeypatch.setattr(owner, name, _timed_async(diagnostic, phase, getattr(owner, name)))
+    original_prepare, original_persist, original_response = (
+        PaperVenue._prepare,
+        PaperVenue._persist,
+        PaperVenue._response,
+    )
+
+    def prepare_call(owner: PaperVenue, *args: Any, **kwargs: Any) -> Any:
+        row = diagnostic.observe(diagnostic.venue_started, "prepare")
+        returned = False
+        try:
+            result = original_prepare(owner, *args, **kwargs)
+            returned = True
+            return result
+        finally:
+            diagnostic.observe(diagnostic.venue_ended, row, returned)
+
+    async def response_call(
+        owner: PaperVenue,
+        saved: Any,
+        snapshot: Any,
+        reply_type: Any,
+        plan: Any,
+        clock: Any,
+        deadline_ns: int,
+    ) -> Any:
+        diagnostic.observe(
+            diagnostic.response_plan, plan.rtt_ns, plan.fault, clock.mono_ns, deadline_ns
+        )
+        row = diagnostic.observe(diagnostic.venue_started, "response")
+        returned = False
+        try:
+            result = await original_response(
+                owner, saved, snapshot, reply_type, plan, clock, deadline_ns
+            )
+            returned = True
+            return result
+        finally:
+            diagnostic.observe(diagnostic.venue_ended, row, returned)
+
+    monkeypatch.setattr(PaperVenue, "_prepare", prepare_call)
+    monkeypatch.setattr(
+        PaperVenue, "_persist", _timed_async(diagnostic, "persist", original_persist)
+    )
+    monkeypatch.setattr(PaperVenue, "_response", response_call)
+
+
 @pytest.fixture
-def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+def protection_cause(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> Iterator[list[dict[str, Any]]]:
     """Retain only the real plan and submit DATA used by the assertions below."""
     rows: list[dict[str, Any]] = []
     plan = plan_protection
@@ -170,7 +382,13 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     monkeypatch.setattr(source_module, "submit_protection", captured_submit)
     monkeypatch.setattr(source_module, "outcome_payload", captured_payload)
     monkeypatch.setattr(Guard, "_run", captured_guard)
-    return rows
+    diagnostic = _FiniteDiagnostic()
+    _install_verification_intervals(diagnostic, monkeypatch)
+    try:
+        yield rows
+    finally:
+        with capfd.disabled():
+            diagnostic.observe(diagnostic.emit)
 
 
 def _wrong_money_request(

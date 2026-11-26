@@ -2683,8 +2683,10 @@ class NativePaperFinancialSource:
     async def checkpoint_protection_for(self, actor: object, desk: object, trade_id: str) -> None:
         await _protection_operation("checkpoint_protection")(actor, desk, trade_id)
 
-    def protection_outcome_payload(self, actor: object, proof: object) -> str:
-        return cast("str", _protection_operation("outcome_payload")(actor, proof))
+    def protection_outcome_payload(self, actor: object, proof: object, *, deadline_ns: int) -> str:
+        return cast(
+            "str", _protection_operation("outcome_payload")(actor, proof, deadline_ns=deadline_ns)
+        )
 
     def protection_cover_kind(self) -> type[object]:
         return cast("type[object]", _protection_operation("protection_cover_kind")())

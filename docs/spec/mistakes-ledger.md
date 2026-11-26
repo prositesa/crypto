@@ -2956,3 +2956,52 @@ observation; never wait behind the held Writer return gate. Preserve first no-ef
 census, new FULL, real freshness/risk/system deadlines and all original assertions.
 AST/Ruff/strictMypy2 GREEN is source-only. Timer causation, after82 persist cost and
 native cure remain unproved until the original case reaches the target.
+
+
+### Reuse completed released service corrections without another ACK gate (2026-11-26)
+
+B22 exposed eight service failures already corrected in delivered8fc/f6f: metadata-only release.schemas must not recensus financialrows, observers must use FUNCTIONAL_JOURNAL_WAIT_MS ratherthan5s before the original8s timeout, and selfcheck mustnot authenticate its own schema/verbtuple. Reuse the original five exactGit hunks/C0a607/prior14PASSf7f2 with currentRootbeforeSHA and unchangedoutsidebodies; no new implementation or redundant review. The published TO-P5/P7 release82431 already makes those completedsource inputs available; Rootintroducedanextra RETURN_PENDING despite the finishedsource delivery. Remove that coordinationwait, preserve actual activeSource5/sharedscript leases, and use existing Gitcontext/sourceguard to prevent overwriting newer work. Real vaultmetadata/guard/socket/noFD/noecho checks and all negativecontrols remain. CurrentRoot gates stillrequired; priorcomponentpass isnotwholephaseacceptance.
+
+
+### P5-OUTCOME-RECORDING-DEADLINE-AND-POSITIVE-PRECONDITION-20261126
+
+Actual native8af RED2/113.1s/archivef2e9d2 reached real protection, then failed FIRST
+when an already completed FULL outcome's later SYSTEM Writer serialization rechecked
+the old stage horizon. Its PROTECTION_OUTCOME request already had a separately
+bounded EXEC_REPORT_WAIT_MS capture enforced with the actual lease/Root/machine;
+handoff that exact existing recording deadline only for the durable payload read.
+Keep all binding/revoked/caller/closing checks and every default stage/wire/verify
+deadline. The existing actual callback proves a real expired recording budget
+refuses before forwarding the real captured budget. Whole protection cure remains
+unproved; later stage actions still honor original deadlines.
+
+The same run's invalidation case first committed REJECTED/CALC_FAILURE/guardUNKNOWN,
+not a positive Work. Establish its original real financial market observation under
+live canaries before the gate, take the census after that setup, and assert the
+already-issued unit has approval before invalidating the clock. Do not infer a new
+clock race from a Stale oracle applied to an already rejected decision. Preserve
+first no-effect census, original assertions and genuine new FULL. Static5 GREEN is
+source-only; actual changed-case validation and P6 path lease remain Root-owned.
+
+
+### Diagnostic selectors must bind before creating a frozen run (2026-11-26)
+
+The earlier P6 D48 stale-name failure class recurred in Root service-eight measurement: two testnames were renamed by the released corrections, but Root copied old B22 selectors without reading current declarations. Actual exit4/zero executed (archive286f3738) is PREPARATION_FAILED, not eight product failures. Existing workflow_protection_cost_baseline.prepare now resolves explicit test/class names from exact targetHEAD Git UTF8 AST before outmkdir/worktree/Docker/SSH; original invalid names are refused and all corrected8 are admitted in selector-preflight-repair/proof.json. Existing sharedreceipt/gate/capacity/frozen/identity/cleanup guards unchanged; no product imports, runtime, extra test or general selector framework. Corrected R1 keeps originalfailedconfig/archive immutable. This is the automated guard for the repeated class; no mere text-only lesson.
+
+
+### P5-PRESERVE-FIRST-FAULT-AND-COMPOUND-REFUSAL-FACTS-20261126
+
+Actual ce056 native2 RED2/139.4s/archive37da23b0: public cover/flat debt did not expose
+the original Guard._run exception swallowed by Guard.run_due; the canary deadline
+message named no failed operand. Faulthandler stacks are samples, not CPU/latency
+causes. Reuse the existing observer's fault-safe failed_call before bare-reraising
+the original Guard error, and classify the deadline using only last original loop
+LinkFacts/already-read verdict DATA. Preserve short-circuit UNKNOWN, same Clock and
+predicate/read counts, exact awaits, caps and original errors; add no timers or
+freshness waiver. Static-only GREEN does not identify the missing runtime cause.
+Root owns one composed original-case batch; repair only its actual first fault.
+
+
+### Bounded conflict markers must preserve the full diagnostic tail (2026-11-26)
+
+An uncommitted diagnosticmerge resolution used DOTALL with a greedy end-marker regex and dropped the testtail. Existing Ruff refused unusedimports beforecommit/runtime. PreserveallthreeGitstages; recreatewith originalgitmerge-file -L contract and use explicitsingle start/middle/end markerindices, then proveentireoriginaldiagnosticAST afterinvertingonly current3deadlinecontrolnodes and6lineguardcatch. A secondstatic refusal (56statements) is resolvedby movingonlythose3currentcontrolnodes to theexisting installer; wholeinverseagainprovesallotherAST/await/assertions held. No formatter waiver, deletedcontrol, newprofiler or runtime onbadcandidates.

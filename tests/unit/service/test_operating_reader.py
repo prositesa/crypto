@@ -107,7 +107,7 @@ def test_a_verdict_from_the_future_gives_none() -> None:
     assert _reader(world).global_quality() is None
 
 
-def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
+def test_operating_reader_reaches_no_brain_vault_or_socket() -> None:
     tree = ast.parse(Path(operating_reader.__file__).read_text(encoding="utf-8"))
     imported = {
         node.module
@@ -119,17 +119,12 @@ def test_the_module_reaches_no_store_brain_vault_or_socket() -> None:
         if isinstance(node, ast.Import)
         for alias in node.names
     }
-    # P5 S1 added the Store health reads; AI-HEALTH-PRODUCER-20261121 the injected AI-health port.
-    # Still no brain, vault or socket module.
-    assert imported == {
-        "types",
-        "trader.marketdata.session",
-        "trader.risk.durable_repository",
-        "trader.risk.inputs",
-        "trader.risk.memory_store",
-        "trader.store.repos.risk_publication",
-        "trader.store.runtime",
-        "trader_domain.ai_health",
-        "trader_domain.clock",
-        "trader_domain.risk_inputs",
+    # The operating read composition may use Store ports. Keep the real forbidden
+    # dependencies explicit rather than authenticating the complete own-code inventory.
+    forbidden = ("socket", "trader.admin.vault", "trader.agent.brain", "trader.sys.service.brain")
+    assert not {
+        module
+        for module in imported
+        if module.startswith("trader.sys.service.brain_")
+        or any(module == prefix or module.startswith(prefix + ".") for prefix in forbidden)
     }

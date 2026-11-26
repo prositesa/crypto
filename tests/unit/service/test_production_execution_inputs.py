@@ -117,7 +117,7 @@ def test_service_pending_observation_retains_same_startup_on_cancel_until_releas
         service = asyncio.create_task(app.run_service(settings, ports))
         try:
             await asyncio.wait_for(entered.wait(), timeout=5)
-            await asyncio.wait_for(observed.wait(), timeout=5)
+            await asyncio.wait_for(observed.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             assert calls == 1
             assert not owner.closed_now()
             service.cancel()

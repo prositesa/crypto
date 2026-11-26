@@ -1365,13 +1365,17 @@ def test_native_default_public_reads_survive_missing_execution_without_effect_au
                 await asyncio.shield(lifetime._startup)
                 assert lifetime._safety is None
             if with_native_financial:
-                await asyncio.wait_for(safety_requested.wait(), timeout=5)
+                await asyncio.wait_for(
+                    safety_requested.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
                 # This specifically distinguishes the required Safety barrier
                 # from the independent later missing-registry refusal. Original
                 # pre-remedy app called create even when Safety was absent.
                 assert created == []
             else:
-                await asyncio.wait_for(execution_created.wait(), timeout=5)
+                await asyncio.wait_for(
+                    execution_created.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
                 assert created == [bootstrap.factory]
                 assert not safety_requested.is_set()
             if not cancel_pending:

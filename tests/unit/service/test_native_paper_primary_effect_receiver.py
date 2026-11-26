@@ -2231,6 +2231,45 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
+def _actual_manual_canary_refusal(
+    moments: tuple[int, int],
+    before: Mapping[str, int | None],
+    current: Mapping[str, quality_data.ConnectionFacts],
+    quality: tuple[quality_data.SymbolVerdict | None, quality_data.GlobalVerdict | None],
+) -> str:
+    """Failure-only classification of the last original loop read; no live read/evaluation."""
+    prefix = "the real manual peer delivered no new permitting connection canaries"
+    try:
+        symbol, overall = quality
+        detail: dict[str, object] = {
+            "scope": "LAST_ORIGINAL_LOOP_READ_NOT_FAILURE_RECHECK",
+            "observed_mono_ns": moments[0],
+            "deadline_ns": moments[1],
+            "links": [
+                {
+                    "name": name,
+                    "before_canary_mono_ns": previous,
+                    "last_canary_mono_ns": current[name].last_frame_mono_ns,
+                    "phase": current[name].phase.value,
+                    "advanced": current[name].last_frame_mono_ns is not None
+                    and (
+                        previous is None or cast("int", current[name].last_frame_mono_ns) > previous
+                    ),
+                }
+                for name, previous in before.items()
+            ],
+            "symbol": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if symbol is None
+            else _actual_manual_symbol_quality(symbol),
+            "global": "UNKNOWN_SHORT_CIRCUITED_OR_UNREACHED"
+            if overall is None
+            else _actual_manual_global_quality(overall),
+        }
+        return prefix + ": " + json.dumps(detail, sort_keys=True)
+    except Exception:  # noqa: BLE001 -- Failure diagnostics cannot replace the original deadline refusal.
+        return prefix + ": UNKNOWN_FAILURE_CLASSIFICATION"
+
+
 @asynccontextmanager
 async def _live_actual_manual_canaries(
     actual: system_cases._ActualSettingChain, deadline: int
@@ -2243,12 +2282,18 @@ async def _live_actual_manual_canaries(
     before = {name: links[name].last_frame_mono_ns for name in ("fstream/public", "fstream/market")}
     previous_flags = case.peer_quiet[0], case.peer_emitting[0]
     case.peer_quiet[0], case.peer_emitting[0] = False, True
+    current = links
+    symbol = None
+    overall = None
     try:
         while True:
-            assert case.paper.owner.clock.monotonic_ns() < deadline, (
-                "the real manual peer delivered no new permitting connection canaries"
+            now = case.paper.owner.clock.monotonic_ns()
+            assert now < deadline, _actual_manual_canary_refusal(
+                (now, deadline), before, current, (symbol, overall)
             )
             current = hub._publisher._links.link_facts()
+            symbol = None
+            overall = None
             arrived = all(
                 (received := current[name].last_frame_mono_ns) is not None
                 and (previous is None or received > previous)
@@ -2256,11 +2301,11 @@ async def _live_actual_manual_canaries(
             )
             if arrived:
                 hub._publisher.run_pass()
-                if (
-                    hub.view.verdict(original.intent.symbol).gate_open
-                    and hub.view.global_verdict().allows_entries
-                ):
-                    break
+                symbol = hub.view.verdict(original.intent.symbol)
+                if symbol.gate_open:
+                    overall = hub.view.global_verdict()
+                    if overall.allows_entries:
+                        break
             await asyncio.sleep(0.02)
         yield
     finally:
@@ -2273,6 +2318,20 @@ async def _observe_recollected_actual_market(
     # RiskEngine invokes this outside admission after the Stale Work has retired.
     async with _live_actual_manual_canaries(actual, deadline):
         await actor_cases._observe_market_as_production(actual.original, deadline)
+
+
+async def _positive_actual_manual_census(
+    actual: system_cases._ActualSettingChain, deadline: int
+) -> object:
+    await _observe_recollected_actual_market(actual, deadline)
+    return await physical_census(actual.original.active.case)
+
+
+def _assert_original_positive_decision(work: NativePaperWork) -> None:
+    assert work._physical_commit is None
+    assert work._unit_json is not None
+    prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
+    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
 
 
 async def _first_decision_return(
@@ -2335,7 +2394,6 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                 with _original_preparation_timeline(
                     case.paper.owner.clock.monotonic_ns, scope="GENUINE_PREWRITE"
                 ) as timeline:
-                    census = await physical_census(case)
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
@@ -2343,6 +2401,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                             case.paper.owner.clock.monotonic_ns()
                             + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
                         )
+                        census = await _positive_actual_manual_census(actual, deadline)
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
@@ -2375,7 +2434,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                 (work,) = selected
                                 assert case.owner._works[work] is work._capture
                                 assert work._task is subject
-                                assert work._physical_commit is None
+                                _assert_original_positive_decision(work)
                                 await _advance_genuine_stale_metadata(
                                     actual, case, work, metadata_change
                                 )

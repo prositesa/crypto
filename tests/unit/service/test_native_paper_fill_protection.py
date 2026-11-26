@@ -528,7 +528,11 @@ class _FiniteDiagnostic:
                 self._native.append(row)
 
     async def guard(self, owner: Guard, job: GuardJob) -> GuardResult:
-        result = await self.original_guard(owner, job)
+        try:
+            result = await self.original_guard(owner, job)
+        except Exception as error:
+            self.observe(self.failed_call, "guard.run", error)
+            raise
         self.observe(
             lambda: self._append(
                 {
@@ -659,6 +663,18 @@ def _install_response_and_finish(
     monkeypatch: pytest.MonkeyPatch,
     finish_call: Callable[..., Any],
 ) -> None:
+    payload = source_module.outcome_payload
+
+    def captured_payload(records: Any, proof: Any, *, deadline_ns: int) -> str:
+        # An actual retained FULL cannot authorize recording beyond that request's
+        # own deadline; the real captured report budget still records its truth.
+        expired = records_module._cleanup_owned(records).clock.monotonic_ns()
+        with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_STAGE_HORIZON_EXPIRED$"):
+            payload(records, proof, deadline_ns=expired)
+        return payload(records, proof, deadline_ns=deadline_ns)
+
+    monkeypatch.setattr(source_module, "outcome_payload", captured_payload)
+
     original_prepare = PaperVenue._prepare
     original_persist = PaperVenue._persist
     original_response = PaperVenue._response

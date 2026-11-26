@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.unit.service import test_native_paper_market_delivery as delivery
+from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics
 from trader.execution import protection as protection_module
 from trader.execution.guard import Guard
 from trader.risk.memory_store import InvalidCommit
@@ -244,10 +245,12 @@ def test_delayed_fill_reaches_durable_cover_or_flat(
     protection_cause: list[dict[str, Any]],
 ) -> None:
     # Reuse the exact genuine ENTRY/peer crossing/FULL/debt assertions, with no fake state.
+    initial_inputs = diagnostics._functional_volatile_inputs(initial_inputs, "protection")
     try:
-        delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
-            initial_inputs, monkeypatch, crossing_peer
-        )
+        with diagnostics._functional_volatile_market(initial_inputs, monkeypatch, "protection"):
+            delivery.test_delayed_primary_fill_is_observed_and_protected_before_market_ack(
+                initial_inputs, monkeypatch, crossing_peer
+            )
     except Exception as error:
         _protection_failure_note(error, protection_cause)
         raise

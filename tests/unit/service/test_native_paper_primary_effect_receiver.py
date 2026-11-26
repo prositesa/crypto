@@ -2250,7 +2250,7 @@ def _functional_volatile_inputs(
     initial_inputs: InitialInputs, metadata_change: str
 ) -> InitialInputs:
     """Audit this clock-recovery fixture's nonzero functional hold before its Hub exists."""
-    if metadata_change != "invalidate":
+    if metadata_change not in ("invalidate", "protection"):
         return system_cases._functional_system_source_error_inputs(initial_inputs)
     rig, streams, settings, store = initial_inputs
     captured = NativeConfigurationRepository(store.core_writer).capture()
@@ -2259,9 +2259,13 @@ def _functional_volatile_inputs(
         OriginalConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows
     )
     values = (
-        (EXEC_GATE_READ_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
-        (EXEC_GATE_WRITE_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
-        (DATA_CLEAR_HOLD_S, 1),
+        ((DATA_CLEAR_HOLD_S, 1),)
+        if metadata_change == "protection"
+        else (
+            (EXEC_GATE_READ_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+            (EXEC_GATE_WRITE_TIMEOUT_MS, FUNCTIONAL_JOURNAL_WAIT_MS),
+            (DATA_CLEAR_HOLD_S, 1),
+        )
     )
     documents = tuple(
         row(key, str(value), version=settings.version_of(key) + 1) for key, value in values
@@ -2283,7 +2287,7 @@ def _functional_volatile_market(
 ) -> Iterator[None]:
     """Use the actual signed fixture settings in the original pre-Hub config factory."""
     with monkeypatch.context() as patch:
-        if metadata_change == "invalidate":
+        if metadata_change in ("invalidate", "protection"):
             configured = partial(production_market_config, initial_inputs[2])
             patch.setattr(initial_cases, "production_market_config", configured)
         yield

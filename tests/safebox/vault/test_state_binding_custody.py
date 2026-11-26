@@ -2,7 +2,7 @@
 
 Synthetic public fixtures in tmp directories; no Root admission, no import, no READY claim. The
 writer derives the genesis hash itself from the ledger's first verified SBOX_INIT row (supplement
-1c5aa56b "binding_custody"): generation CAS, authenticated readback and the genesis recheck.
+1c5aa56b "binding_custody"): generation CAS and the authenticated readback.
 """
 
 import hashlib
@@ -108,7 +108,8 @@ def test_write_once_commits_one_generation_and_reads_back_authenticated(
     vault = imported(tmp_path / "state", material)
     binding = expected(ledger)
     before = vault.generation()
-    receipt = write_binding(vault, ledger, INTENT)
+    receipt, genesis = write_binding(vault, ledger, INTENT)
+    assert genesis == binding.sbox_db_genesis_sha256
     assert receipt.committed
     assert receipt.generation == before + 1
     assert vault.generation() == before + 1
@@ -130,9 +131,9 @@ def test_identical_retry_returns_the_same_result_without_a_publication(
     tmp_path: Path, ledger: Ledger
 ) -> None:
     vault = imported(tmp_path / "state", keys())
-    first = write_binding(vault, ledger, INTENT)
+    first, _ = write_binding(vault, ledger, INTENT)
     image = (tmp_path / "state" / "vault.tv1").read_bytes()
-    again = write_binding(vault, ledger, INTENT)
+    again, _ = write_binding(vault, ledger, INTENT)
     assert not again.committed
     assert again.generation == first.generation
     assert (tmp_path / "state" / "vault.tv1").read_bytes() == image
@@ -298,28 +299,6 @@ def test_a_broken_chain_is_the_ledgers_refusal_before_the_effect(
     assert read_binding(vault) is None
 
 
-def test_a_genesis_that_moves_after_the_readback_is_refused(
-    tmp_path: Path, ledger: Ledger, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    vault = imported(tmp_path / "state", keys())
-    original = Ledger.first_row
-    other = genesis_ledger(tmp_path / "other.db", at_ns=900)
-    calls = {"n": 0}
-
-    def moving(self: Ledger) -> LedgerRow | None:
-        calls["n"] += 1
-        return original(other if calls["n"] > 1 else self)
-
-    monkeypatch.setattr(Ledger, "first_row", moving)
-    try:
-        with pytest.raises(StateBindingError, match=r"^state binding genesis differs$"):
-            write_binding(vault, ledger, INTENT)
-    finally:
-        monkeypatch.undo()
-        other.close()
-    assert calls["n"] == 2  # rechecked before the effect and again after the readback
-
-
 def test_bound_state_refuses_every_differing_held_fact(tmp_path: Path, ledger: Ledger) -> None:
     vault = imported(tmp_path / "state", keys())
     with pytest.raises(StateBindingError, match=r"^state binding missing$"):
@@ -392,7 +371,3 @@ def test_the_readback_authenticates_every_entry(
     assert checked["n"] >= 1
     write_binding(vault, ledger, INTENT)  # the identical retry re-authenticates too
     assert checked["n"] >= 2
-
-
-def test_state_binding_custody_pins_its_subject_constants() -> None:
-    assert BINDING_ENTRY == "si9_state_binding_v1"

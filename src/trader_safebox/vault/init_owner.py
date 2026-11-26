@@ -15,8 +15,7 @@ its binding is read before sbox.db is touched. Only an unbound vault lets sbox.d
 SBOX_INIT genesis as its first FULL row (or already hold exactly this intent's genesis: the same
 transaction resuming); a bound vault only resumes the existing sbox.db whose verified row 1 is
 exactly its bound genesis (anything else is STUCK). The binding is written through the
-generation-CAS batch with the authenticated readback and the full-ledger recheck
-(``state_binding.write_binding``).
+generation-CAS batch with the authenticated readback (``state_binding.write_binding``).
 The BOUND answer is a correlation receipt only: Root rechecks its retained descriptors, role,
 mount and session before its own durable completion. A crash at any point stays STUCK and only
 the identical intent may resume it. No overwrite, reinitialisation, import or slot state here.
@@ -217,7 +216,8 @@ def _genesis_ledger(path: Path, intent: InitIntent, *, uid: int, clock: Clock) -
     try:
         if ledger.first_row() is None:
             ledger.record(LedgerKind.SBOX_INIT, genesis_fields(intent))
-        verified_genesis(ledger, intent)  # an existing ledger of any other genesis is refused
+        else:
+            verified_genesis(ledger, intent)  # resuming: any other genesis is refused
     except BaseException:
         ledger.close()
         raise
@@ -239,6 +239,31 @@ def _same_ledger(path: Path, before: os.stat_result, *, uid: int) -> None:
         raise InitRefusedError("init ledger refused")
 
 
+def _open_existing_ledger(
+    path: Path, *, uid: int, clock: Clock, refused: str, empty: str
+) -> Ledger:
+    """The EXISTING single-link sbox.db of ``uid``, opened existing-only and identity-checked.
+
+    The ledger is opened with ``create=False`` (SQLite ``mode=rw``, no WAL switch, no CREATE
+    TABLE), so a foreign SQLite file or a file unlinked after the lstat is refused unchanged, and
+    the opened name must still be the lstat'ed single-link file of ``uid``. A wrong file is
+    ``refused``, an empty one ``empty`` (never an SQLite file created here); a missing name is
+    the lstat's FileNotFoundError for the caller.
+    """
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
+        raise InitRefusedError(refused)
+    if info.st_size <= 0:
+        raise InitRefusedError(empty)
+    ledger = Ledger(path, clock=clock, create=False)
+    try:
+        _same_ledger(path, info, uid=uid)
+    except BaseException:
+        ledger.close()
+        raise
+    return ledger
+
+
 def _bound_ledger(
     path: Path, intent: InitIntent, binding: StateBinding, *, uid: int, clock: Clock
 ) -> Ledger:
@@ -246,24 +271,22 @@ def _bound_ledger(
 
     The binding must name this intent, and the EXISTING single-link sbox.db's verified row 1
     must be this intent's SBOX_INIT row with exactly the bound hash. A missing or empty sbox.db,
-    a row-less ledger or any other genesis is STUCK: nothing is created or recorded here. The
-    ledger is opened existing-only (``create=False``: SQLite ``mode=rw``, no WAL switch, no
-    CREATE TABLE), so a foreign SQLite file or a file unlinked after the lstat is refused
-    unchanged, and the opened name must still be the lstat'ed single-link file of ``uid``.
+    a row-less ledger or any other genesis is STUCK: nothing is created or recorded here
+    (``_open_existing_ledger``).
     """
     if binding.state_id != intent.state_id or binding.pins_sha256 != intent.pins_sha256:
         raise InitRefusedError("init binding differs")
     try:
-        info = path.lstat()
+        ledger = _open_existing_ledger(
+            path,
+            uid=uid,
+            clock=clock,
+            refused="init ledger refused",
+            empty="init bound ledger missing",
+        )
     except FileNotFoundError:
         raise InitRefusedError("init bound ledger missing") from None
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
-        raise InitRefusedError("init ledger refused")
-    if info.st_size <= 0:
-        raise InitRefusedError("init bound ledger missing")  # never an SQLite file created here
-    ledger = Ledger(path, clock=clock, create=False)
     try:
-        _same_ledger(path, info, uid=uid)
         genesis = None if ledger.first_row() is None else verified_genesis(ledger, intent)
     except BaseException:
         ledger.close()
@@ -296,9 +319,7 @@ def initialize(
     else:
         ledger = _bound_ledger(path, held.intent, existing, uid=uid, clock=clock)
     try:
-        receipt = write_binding(vault, ledger, held.intent)
-        genesis = verified_genesis(ledger, held.intent)
-        ledger.verify()
+        receipt, genesis = write_binding(vault, ledger, held.intent)
     finally:
         ledger.close()
     return InitResult(
@@ -338,25 +359,23 @@ def verify_bound_state(
     authenticates) and the EXISTING sbox.db (never created: its whole chain verifies) must agree:
     binding genesis = the actual first SBOX_INIT row hash, pins = the held pin table's hash,
     state_id = INIT_INTENT's. Any difference is a refusal (STUCK), never a re-initialisation.
-    sbox.db is opened existing-only (``create=False``: SQLite ``mode=rw``, no WAL switch, no
-    CREATE TABLE), so an empty or foreign SQLite file, or one unlinked after the lstat, is
-    refused with its bytes unchanged and nothing created; after the open the name must still be
-    the lstat'ed single-link regular file of ``uid`` (``_same_ledger``).
+    sbox.db is opened existing-only (``_open_existing_ledger``): an empty or foreign SQLite file,
+    or one unlinked after the lstat, is refused with its bytes unchanged and nothing created.
     """
     if type(keys) is not FileKeys:
         raise InitRefusedError("bound inputs refused")
     held = held_metadata(descriptors, owner=owner, paths=paths)
     vault = FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
     vault.check()
-    path = state / LEDGER_NAME
-    info = path.lstat()  # An absent sbox.db is a refusal, never a created ledger.
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != uid:
-        raise InitRefusedError("bound ledger refused")
-    if info.st_size <= 0:
-        raise InitRefusedError("bound ledger refused")  # never an SQLite file created here
-    ledger = Ledger(path, clock=clock, create=False)
+    # An absent sbox.db is a refusal (the lstat's FileNotFoundError), never a created ledger.
+    ledger = _open_existing_ledger(
+        state / LEDGER_NAME,
+        uid=uid,
+        clock=clock,
+        refused="bound ledger refused",
+        empty="bound ledger refused",
+    )
     try:
-        _same_ledger(path, info, uid=uid)
         binding = bound_state(vault, ledger, held.intent, held.pins)
     finally:
         ledger.close()

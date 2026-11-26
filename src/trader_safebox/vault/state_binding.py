@@ -28,8 +28,8 @@ never Root finalization, READY or a slot confirmation.
 Effect custody (supplement 1c5aa56b "binding_custody"): the codecs stay DATA. The one effectful
 writer, ``write_binding``, takes the actual original verified ``Ledger`` and the held
 ``InitIntent``; it derives the genesis hash itself from the ledger's first verified row (kind
-SBOX_INIT, closed payload equal to the intent) before the generation-CAS batch and re-derives it
-after the authenticated readback. A caller-supplied genesis hash is never effect authority.
+SBOX_INIT, closed payload equal to the intent) before the generation-CAS batch, then reads the
+written binding back authenticated. A caller-supplied genesis hash is never effect authority.
 
 Nothing here grants authority: a valid binding is neither READY, a confirmed slot, signing
 permission nor an initialization, and the state id is an identity, never a credential.
@@ -405,8 +405,9 @@ def _readback(vault: FileVault, binding: StateBinding, generation: int) -> None:
 def verified_genesis(ledger: Ledger, intent: InitIntent) -> str:
     """The actual hash of the ledger's verified first row, which must be this intent's genesis.
 
-    The whole chain is walked (``Ledger.first_row``); an empty ledger, a first row of another
-    kind or an SBOX_INIT payload of another intent is refused. DATA only, never permission.
+    Row 1 of the chain the ledger verified at open (``Ledger.first_row``); an empty ledger, a
+    first row of another kind or an SBOX_INIT payload of another intent is refused. DATA only,
+    never permission.
     """
     if type(ledger) is not Ledger:
         raise StateBindingError("state binding custody refused")
@@ -436,21 +437,20 @@ def bound_state(vault: FileVault, ledger: Ledger, intent: InitIntent, pins: byte
     return binding
 
 
-def write_binding(vault: FileVault, ledger: Ledger, intent: InitIntent) -> CommitReceipt:
+def write_binding(
+    vault: FileVault, ledger: Ledger, intent: InitIntent
+) -> tuple[CommitReceipt, str]:
     """Write once through the generation-CAS batch, then the authenticated readback.
 
-    The binding is derived here from the actual verified ledger and the held intent, rechecked
-    before the effect and again after the readback. An identical existing binding returns
-    ``committed=False`` at the current generation; a different or malformed one is refused and
-    left unchanged. A concurrent publication between the read and the batch is the vault's own
-    GENERATION_CHANGED refusal (no retry here).
+    The binding is derived here from the actual verified ledger and the held intent before the
+    effect; the receipt and that derived genesis hash are returned. An identical existing
+    binding returns ``committed=False`` at the current generation; a different or malformed one
+    is refused and left unchanged. A concurrent publication between the read and the batch is
+    the vault's own GENERATION_CHANGED refusal (no retry here).
     """
     _require_vault(vault)
     genesis = verified_genesis(ledger, intent)
-    receipt = _write_exact(vault, binding_for(intent, genesis))
-    if verified_genesis(ledger, intent) != genesis:
-        raise StateBindingError("state binding genesis differs")
-    return receipt
+    return _write_exact(vault, binding_for(intent, genesis)), genesis
 
 
 def _write_exact(vault: FileVault, binding: StateBinding) -> CommitReceipt:

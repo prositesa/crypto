@@ -1,8 +1,0 @@
-===== snapshot
-===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
-===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_volume.py
-........................................................................ [ 97%]
-..                                                                       [100%]
-74 passed in 0.66s
-
-LINUX-GATE-RESULT {"started_utc": "2026-10-15T14:40:26.976180+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74324, "steps": {"snapshot": {"exit": 0, "seconds": 23.0, "tail": "{\"files\": 657, \"directories\": 86, \"skipped\": 0}", "files": 657, "directories": 86, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 74}, "deselected": 0, "failures": [], "skips": {}}}}}

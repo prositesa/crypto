@@ -1,3 +1,0 @@
-An available typed risk-state source now supplies risk.status through the existing read service; absent or malformed state remains unavailable. Preserve the existing orders, fills, journal and request authorization paths. This is the readonly command projection only; the real native producer and its runtime binding remain separate prerequisites.
-
-Source contains only the service projection and the unchanged complete161-line risk test. Scoped Ruff/format and strict mypy passed; frozen actual-source checks are running for the new command and affected old API cases. Independent review and authoritative full gates remain pending; this draft is not ready for auto-merge. Existing integrated evidence and complete inherited source remain preserved.

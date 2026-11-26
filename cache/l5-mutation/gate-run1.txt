@@ -1,8 +1,0 @@
-gate L5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L5/run-0001
-started tools
-started pytest-A
-started pytest-B
-  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
-  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
-RED L5: 2 finding(s) against the ledger; pytest-B {'collect': 3, 'failed': 6, 'passed': 15772, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 6, 'passed': 15772, 'skipped': 115}; .cache/linux-gate/L5/run-0001
-EXIT 1

@@ -5129,10 +5129,19 @@ def _fetch_result(link: RouterLink, run: str, run_dir: Path, output: str) -> dic
         return None
 
 
-def _clean(link: RouterLink, run: str, cwd: Path, *, e18_sha: str = "") -> bool:
+def _clean(
+    link: RouterLink, run: str, cwd: Path, *, e18_sha: str = "", e18_unstarted: bool = False
+) -> bool:
     try:
         code, output = link.remote(
-            _e18_command(run, e18_sha, "clean") if e18_sha else clean_command(run), cwd=cwd
+            (
+                _e18_prestart_clean_command(run)
+                if e18_unstarted
+                else _e18_command(run, e18_sha, "clean")
+                if e18_sha
+                else clean_command(run)
+            ),
+            cwd=cwd,
         )
     except InfraError as exc:
         code, output = EXIT_INFRA, str(exc)
@@ -5162,17 +5171,12 @@ def _router_run(
             _write_json(run_dir / "e18-inputs.json", inputs)
         run = ""
         removed = False
+        courier_uploaded = False
         try:
             run = _make_run(link, label, staging)
             print(f"router {label}: {link.target.host}:{ROUTER_RUNS}/{run}, {counts['files']} "
                   f"files, job {job.step}, {target_note(link.target)}, logs {shown(run_dir)}",
                   flush=True)  # fmt: skip
-            destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
-            code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
-            if code != 0:
-                raise InfraError(
-                    f"the upload of the snapshot failed (exit {code}): {_tail(output)}"
-                )
             if inputs:
                 code, _output = link.copy(
                     "./payload.tar.gz",
@@ -5181,6 +5185,13 @@ def _router_run(
                 )
                 if code != 0:
                     raise InfraError("E18 Root-only input upload failed")
+                courier_uploaded = True
+            destination = f"{link.target.host}:{ROUTER_RUNS}/{run}/{ROUTER_PACK}"
+            code, output = link.copy(f"./{ROUTER_PACK}", destination, cwd=staging)
+            if code != 0:
+                raise InfraError(
+                    f"the upload of the snapshot failed (exit {code}): {_tail(output)}"
+                )
             log = run_dir / f"router-{job.step}.log"
             timeout_s = ROUTER_BUDGETS[job.mode] + ROUTER_MARGIN_S
             code, output = link.remote(
@@ -5203,7 +5214,13 @@ def _router_run(
         finally:
             if run:
                 removed = (
-                    _clean(link, run, staging, e18_sha=str(inputs["sha256"]))
+                    _clean(
+                        link,
+                        run,
+                        staging,
+                        e18_sha=str(inputs["sha256"]),
+                        e18_unstarted=not courier_uploaded,
+                    )
                     if inputs
                     else _clean(link, run, staging)
                 )
@@ -6603,6 +6620,74 @@ def _loaded_job(
         str(document.get("mode")), str(document.get("leg")), tuple(args), root_control, target
     )
     return job, files, validate_venv_key(str(document.get("venv")))
+
+
+# One closed cleanup before any native program starts. Uploaded bytes are never consumed here.
+_E18_PRESTART_CLEAN: Final = r"""
+import os, re, stat, sys
+run = sys.argv[1]
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z", run) is None:
+    raise SystemExit("E18_PRESTART_RUN_REFUSED")
+if os.getresuid() != (0,0,0) or os.getresgid() != (0,0,0):
+    raise SystemExit("E18_PRESTART_ROOT_REFUSED")
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+fds = []
+try:
+    parent = os.open('/run', flags)
+    fds.append(parent)
+    info = os.fstat(parent)
+    if (info.st_uid,info.st_gid) != (0,0) or info.st_mode & 0o022:
+        raise SystemExit("E18_PRESTART_PARENT_REFUSED")
+    leaf = 'si5-e18-input-' + run + '.tar.gz'
+    try:
+        fd = os.open(leaf, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     dir_fd=parent)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(fd)
+        info = os.fstat(fd)
+        named = os.stat(leaf,dir_fd=parent,follow_symlinks=False)
+        if (not stat.S_ISREG(info.st_mode) or (info.st_uid,info.st_gid) != (0,0)
+                or info.st_nlink != 1 or info.st_mode & 0o022
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_INPUT_REFUSED")
+        os.unlink(leaf,dir_fd=parent)
+    # The courier is attempted BEFORE the snapshot upload, so this owned run must be empty.
+    # Held parents/no-follow and rmdir refuse links, replacements and unexpected contents.
+    data = os.open('/data', flags)
+    fds.append(data)
+    runs = os.open('test-runs', flags, dir_fd=data)
+    fds.append(runs)
+    try:
+        directory = os.open(run, flags, dir_fd=runs)
+    except FileNotFoundError:
+        pass
+    else:
+        fds.append(directory)
+        info = os.fstat(directory)
+        named = os.stat(run,dir_fd=runs,follow_symlinks=False)
+        if ((info.st_uid,info.st_gid,stat.S_IMODE(info.st_mode)) != (1000,1000,0o700)
+                or (info.st_dev,info.st_ino) != (named.st_dev,named.st_ino)):
+            raise SystemExit("E18_PRESTART_DIRECTORY_REFUSED")
+        os.rmdir(run,dir_fd=runs)
+finally:
+    # Ambiguous numeric closes are never retried; attempt every independently owned FD.
+    failure = None
+    for fd in reversed(fds):
+        try:
+            os.close(fd)
+        except OSError as error:
+            failure = failure or error
+    if failure is not None:
+        raise failure
+"""
+
+
+def _e18_prestart_clean_command(run: str) -> str:
+    """Exact Root courier leaf plus empty owned run only; no uploaded code or new public API."""
+    validate_run(run)
+    return "exec " + shlex.join((ROUTER_PYTHON, "-I", "-S", "-B", "-c", _E18_PRESTART_CLEAN, run))
 
 
 if __name__ == "__main__":

@@ -38,8 +38,8 @@ from trader.risk.reservations import Dispatch, Fill, Terminal
 from trader.store.journal_db import DbJournal
 from trader.store.migrate import require_full
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_journal import JournalOrderKind
 from trader_domain.exec_machine import (
     TERMINAL,
     EvidenceSource,

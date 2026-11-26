@@ -21,6 +21,23 @@ def preview(p: module.Pairing) -> dict[str, object]:
     return rows[0]
 
 
+def test_a_root_decision_without_its_previewed_reference_is_malformed(tmp_path: Path) -> None:
+    """Only {display_id, expected_ref}: the old code-only root decision has no producer."""
+    with book(tmp_path) as b:
+        p, devices = pairing(b)
+        try:
+            must(p.start({"source": PHONE, "device": "Phone"}))
+            row = preview(p)
+            for decide in (p.approve_root, p.reject_root):
+                assert decide({"display_id": row["display_id"]}) is None
+                assert decide({"expected_ref": row["expected_ref"]}) is None
+                assert decide({**row}) is None
+            assert preview(p) == row  # still pending: nothing was decided
+        finally:
+            p.close()
+            devices.close()
+
+
 def test_conditional_preview_is_root_only_and_original_finish_still_issues_once(
     tmp_path: Path,
 ) -> None:

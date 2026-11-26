@@ -360,20 +360,16 @@ class Pairing:
         ]}  # fmt: skip
 
     def approve_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
-        if set(args) == {"display_id", "expected_ref"}:
-            return self._conditional_root(args, approve=True)
-        code = _code(args.get("display_id"))
-        if set(args) != {"display_id"} or code is None:
+        """{display_id, expected_ref}: his decision bound to the exact previewed request."""
+        if set(args) != {"display_id", "expected_ref"}:
             return None
-        return self._decide(code, approve=True)
+        return self._conditional_root(args, approve=True)
 
     def reject_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
-        if set(args) == {"display_id", "expected_ref"}:
-            return self._conditional_root(args, approve=False)
-        code = _code(args.get("display_id"))
-        if set(args) != {"display_id"} or code is None:
+        """{display_id, expected_ref}: his refusal bound to the exact previewed request."""
+        if set(args) != {"display_id", "expected_ref"}:
             return None
-        return self._decide(code, approve=False)
+        return self._conditional_root(args, approve=False)
 
     def _conditional_root(
         self, args: Mapping[str, object], *, approve: bool

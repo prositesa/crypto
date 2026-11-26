@@ -73,8 +73,11 @@ def start(sbweb: Peer, source: str = PHONE) -> tuple[str, str]:
 def approve(root: ConnectionHandler, code: str) -> None:
     with served("root.sock", "root", root) as wrapper:
         listing = must(wrapper.ask("pair.list", {}))
-        assert [row["display_id"] for row in listing["pending"]] == [code]  # type: ignore[attr-defined]
-        assert must(wrapper.ask("pair.approve", {"display_id": code}))["decision"] == "APPROVED"
+        rows = listing["pending"]
+        assert isinstance(rows, list)
+        assert [row["display_id"] for row in rows] == [code]
+        args = {"display_id": code, "expected_ref": rows[0]["expected_ref"]}
+        assert must(wrapper.ask("pair.approve", args))["decision"] == "APPROVED"
 
 
 def pair(handler: ConnectionHandler, root: ConnectionHandler, source: str = PHONE) -> str:
@@ -162,7 +165,9 @@ def test_root_sock_refuses_malformed_pairing_requests_with_args(tmp_path: Path) 
         assert wrapper.ask("pair.list", {"extra": 1}) == {"refused": "ARGS"}
         assert wrapper.ask("pair.approve", {"display_id": "not-a-code"}) == {"refused": "ARGS"}
         assert wrapper.ask("pair.reject", {}) == {"refused": "ARGS"}
-        assert wrapper.ask("pair.approve", {"display_id": "ABC-DEF"}) == {"refused": "UNKNOWN"}
+        assert wrapper.ask("pair.approve", {"display_id": "ABC-DEF"}) == {"refused": "ARGS"}
+        unknown = {"display_id": "ABC-DEF", "expected_ref": "prq_" + "0" * 16}
+        assert wrapper.ask("pair.approve", unknown) == {"refused": "UNKNOWN"}
         assert wrapper.ask("pair.list", {}) == {"pending": []}
 
 
@@ -280,7 +285,11 @@ def test_the_composed_listeners_serve_pairing_on_root_sock_and_web_sock(tmp_path
         with served("web.sock", "sbweb", web_sock) as sbweb:
             code, _pre = start(sbweb)
         with served("root.sock", "root", root) as wrapper:
-            assert must(wrapper.ask("pair.reject", {"display_id": code}))["decision"] == "REJECTED"
+            rows = must(wrapper.ask("pair.list", {}))["pending"]
+            assert isinstance(rows, list)
+            assert len(rows) == 1
+            args = {"display_id": code, "expected_ref": rows[0]["expected_ref"]}
+            assert must(wrapper.ask("pair.reject", args))["decision"] == "REJECTED"
 
 
 def test_sbx_si8_pins_its_subject_constants() -> None:

@@ -6449,7 +6449,7 @@ def _e18_courier(staging: Path, pack: Path, arch: str) -> dict[str, Any]:
         for name, data in sorted(files.items()):
             archive.addfile(_tar_member(name, size=len(data)), io.BytesIO(data))
     digest = _sha256_of(payload)
-    (staging / "payload.sha256").write_text(digest + "\n", encoding="ascii")
+    (staging / "payload.sha256").write_text(digest + "\n", encoding="utf-8")
     evidence = {
         "purpose": "original C4/E18 input custody only, not native or phase acceptance",
         "sha256": digest,

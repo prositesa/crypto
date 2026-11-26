@@ -1930,9 +1930,7 @@ class BrainRuntime:
             if view is not None and view.state not in SIGNIN_FINAL_STATES:
                 self._finish_signin(view, SignInState.FAILED)
 
-    def submit_order_decision(
-        self, job: BrainJob, *, book: RiskBook
-    ) -> asyncio.Future[CallReceipt]:
+    def submit_decision_job(self, job: BrainJob, *, book: RiskBook) -> asyncio.Future[CallReceipt]:
         """Request the explicit BR-AUTH version before the real debit and wire hashes.
 
         The original Core invocation producer still checks the actual discussion

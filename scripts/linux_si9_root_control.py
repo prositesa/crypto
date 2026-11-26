@@ -2280,7 +2280,7 @@ def e18_docker_prepare(lifetime: int) -> E18Capsule | None:
         return None
     require(os.statvfs(incoming).f_flag & os.ST_RDONLY)
     raw = (incoming / "payload.tar.gz").read_bytes()
-    expected = (incoming / "payload.sha256").read_text(encoding="ascii").strip()
+    expected = (incoming / "payload.sha256").read_text(encoding="utf-8").strip()
     require(re.fullmatch(r"[0-9a-f]{64}", expected))
     require(hashlib.sha256(raw).hexdigest() == expected)
     source, wheels, _job = e18_courier(raw)

@@ -41,7 +41,6 @@ from trader_domain.brain_records import (
     LabelKind,
     OutcomeLabelRecord,
     PredictionRecord,
-    read_entry,
 )
 from trader_domain.brain_targets import (
     DEFAULT_LABEL_POLICY,
@@ -330,11 +329,7 @@ class OutcomeLabeller:
         policy: Callable[[], LabelPolicy],
         sessions: SessionPort | None = None,
     ) -> None:
-        from trader.agent.brain.journal import BrainJournal as _Journal  # noqa: PLC0415
-
-        if type(journal) is not _Journal or not all(
-            callable(port) for port in (load_pack, candles, exchange_ms, policy)
-        ):
+        if not all(callable(port) for port in (load_pack, candles, exchange_ms, policy)):
             raise LabelRefusedError("LABEL_OWNER_REQUIRED")
         if not (sessions is None or callable(sessions)):
             raise LabelRefusedError("LABEL_OWNER_REQUIRED")
@@ -348,7 +343,7 @@ class OutcomeLabeller:
         ids: list[str] = []
         hashes: list[str] = []
         try:
-            entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+            entries = self.journal.replay()
             records = plan_labels(
                 entries,
                 load_pack=self._load,

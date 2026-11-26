@@ -868,15 +868,7 @@ def test_an_owner_refusal_appends_nothing(owned: Owned) -> None:
     assert owned.journal.tip == tip
 
 
-def test_the_owner_needs_the_real_journal(owned: Owned) -> None:
-    from trader.agent.brain.journal import BrainJournal  # noqa: PLC0415 - Linux only.
-
-    class Borrowed(BrainJournal):
-        pass
-
-    for journal in (object(), Borrowed.__new__(Borrowed)):
-        with pytest.raises(labels.LabelRefusedError, match=r"^LABEL_OWNER_REQUIRED$"):
-            owned.labeller(journal)  # type: ignore[arg-type]
+def test_the_owner_needs_callable_ports(owned: Owned) -> None:
     with pytest.raises(labels.LabelRefusedError, match=r"^LABEL_OWNER_REQUIRED$"):
         labels.OutcomeLabeller(
             owned.journal,

@@ -342,7 +342,7 @@ def test_actual_invalid_output_allows_one_repair_and_preserves_both_debits() -> 
     assert found.answers[1].answer == advice("BULL")
 
 
-def test_no_native_runtime_custody() -> None:
+def test_a_policy_that_is_not_an_ensemble_policy_is_refused() -> None:
     with pytest.raises(DiscussionRefusedError, match="DISCUSSION_OWNER_REQUIRED"):
         DiscussionEngine(
             None,  # type: ignore[arg-type]
@@ -352,7 +352,7 @@ def test_no_native_runtime_custody() -> None:
             marks=lambda _symbol: None,
             exchange_ms=lambda: AS_OF_MS,
             load_pack=lambda _sha: None,
-            policy=POLICY,
+            policy=POLICY.min_edge,  # type: ignore[arg-type]
         )
 
 

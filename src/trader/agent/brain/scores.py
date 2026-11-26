@@ -46,7 +46,6 @@ identity exists).
 from __future__ import annotations
 
 import re
-import sys
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -74,7 +73,6 @@ from trader_domain.brain_records import (
     PredictionRecord,
     ScoreRecord,
     WeightSnapshotRecord,
-    read_entry,
 )
 from trader_domain.brain_scoring import (
     ScoreCell,
@@ -114,7 +112,6 @@ _VERSION: Final = re.compile(
 _HOUR: Final = 3600
 _FOUR_HOURS: Final = 14400
 _PREDICTION_PREFIX: Final = "prd_"
-_JOURNAL_MODULE: Final = "trader.agent.brain.journal"
 
 type _CellKey = tuple[str, str, str, int, int, int]
 type _PoolKey = tuple[Role, int, int]
@@ -796,11 +793,7 @@ class _JournalBook:
         load_pack: Callable[[str], EvidencePack | None],
         policy: Callable[[], ScorePolicy],
     ) -> None:
-        module = sys.modules.get(_JOURNAL_MODULE)
-        owner = None if module is None else getattr(module, "BrainJournal", None)
-        if owner is None or type(journal) is not owner or not callable(load_pack):
-            raise ScoreRefusedError("SCORE_OWNER_REQUIRED")
-        if not callable(policy):
+        if not all(callable(port) for port in (load_pack, policy)):
             raise ScoreRefusedError("SCORE_OWNER_REQUIRED")
         self.journal, self.clock = journal, clock
         self._load, self._policy = load_pack, policy
@@ -809,7 +802,7 @@ class _JournalBook:
     def publish(self, as_of_ms: int) -> BookRun:
         """Append this owner's pending records of ``as_of_ms`` (exchange time)."""
         try:
-            entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+            entries = self.journal.replay()
             books = score_books(
                 entries,
                 load_pack=self._load,

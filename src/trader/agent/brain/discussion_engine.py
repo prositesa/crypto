@@ -62,7 +62,6 @@ from trader_domain.brain_records import (
     DecisionRecord,
     GateVerdict,
     JournalEntry,
-    verify_chain,
 )
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -224,11 +223,10 @@ def episode_ledger(entries: Sequence[JournalEntry], episode_id: str) -> EpisodeL
     transport authority. Each answer must follow and bind its actual debit.
     An INVALID_OUTPUT may have one attempt-1 repair; other retries refuse.
     """
-    journal = verify_chain([entry.line() for entry in entries])
     debits: dict[str, AiDispatchRecord] = {}
     answers: dict[str, AiCallRecord] = {}
     scopes: dict[tuple[int, Role, ProviderId], list[AiDispatchRecord]] = {}
-    for entry in journal:
+    for entry in entries:
         row = entry.record
         if not isinstance(row, (AiDispatchRecord, AiCallRecord)):
             continue
@@ -344,7 +342,7 @@ class DiscussionEngine:
         routing: RoleRouting = DEFAULT_ROUTING,
         cleanup_timeout_ms: int = 2000,
     ) -> None:
-        if type(runtime) is not BrainRuntime or type(policy) is not EnsemblePolicy:
+        if type(policy) is not EnsemblePolicy:
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
         if not all(callable(port) for port in (marks, exchange_ms, load_pack)):
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
@@ -367,7 +365,7 @@ class DiscussionEngine:
         self._submission_holds: set[str] = set()
 
     def _entries(self) -> tuple[JournalEntry, ...]:
-        return verify_chain([entry.line() for entry in self.runtime.journal.replay()])
+        return self.runtime.journal.replay()
 
     def _utc(self) -> int:
         return _integer(self.clock.now_utc_ns())

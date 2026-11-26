@@ -1476,6 +1476,97 @@ def test_decoded_build_is_deterministic_and_still_runtime_open(
             assert record[flag] is False
 
 
+# The runtime-open guard. These rows come from the retired verifier control named
+# test_decoded_manifest_cannot_supply_pins_or_claim_runtime in the deleted verifier test, which
+# reached builder.require_runtime_open only through that verifier. The guard now runs in the
+# builder alone, on the manifest and on the report, so the rows call it directly on both healthy
+# records. The refusal codes are test literals; each row names the builder mutant that turns it
+# RED. ABSENT deletes the field instead of replacing it.
+ABSENT = object()
+RUNTIME_OPEN_CASES: list[tuple[str, object, str, str]] = [
+    ("installable", True, "RUNTIME_STATE", "drop-installable-from-runtime-flags"),
+    (
+        "installed_tree_measured",
+        True,
+        "RUNTIME_STATE",
+        "drop-installed_tree_measured-from-runtime-flags",
+    ),
+    ("installed", True, "RUNTIME_STATE", "drop-installed-from-runtime-flags"),
+    ("executed", True, "RUNTIME_STATE", "drop-executed-from-runtime-flags"),
+    ("signature_verified", True, "RUNTIME_STATE", "drop-signature_verified-from-runtime-flags"),
+    # 0 == False: the mutant `record.get(name) != False` admits it; `is not False` does not.
+    ("installed", 0, "RUNTIME_STATE", "runtime-flag-equality"),
+    # The mutant `record.get(name, False)` reads a missing flag as False.
+    ("executed", ABSENT, "RUNTIME_STATE", "runtime-flag-default-false"),
+    # 1 == True: the mutant `!= True` admits it; `is not True` does not.
+    ("decoded_binary_measured", 1, "DECODED_BINARY_STATE", "decoded-measured-equality"),
+    ("artifact_preparation_complete", 1, "DECODED_BINARY_STATE", "drop-preparation-clause"),
+    ("open_reason", "DECODED_BINARY_UNPINNED", "DECODED_BINARY_STATE", "drop-open-reason-clause"),
+    (
+        "decoded_provenance",
+        "LINUX_RUNTIME_ACCEPTED",
+        "DECODED_BINARY_STATE",
+        "drop-provenance-clause",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "reason"),
+    [pytest.param(*row[:3], id=row[3]) for row in RUNTIME_OPEN_CASES],
+)
+def test_runtime_open_guard_refuses_each_runtime_or_decoded_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, replacement: object, reason: str
+) -> None:
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "guard.bundle"
+    report = _build(wrapper, platform, output)
+    manifest = _read(output)[1]
+    for record in (manifest, report):
+        # Positive control: both healthy records pass, so each refusal below is the changed field.
+        builder.require_runtime_open(record)
+        changed = dict(record)
+        if replacement is ABSENT:
+            del changed[field]
+        else:
+            changed[field] = replacement
+        with pytest.raises(builder.QualificationError) as caught:
+            builder.require_runtime_open(changed)
+        assert str(caught.value) == reason
+
+
+def test_runtime_open_guard_checks_the_manifest_and_the_report_before_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Mutants: removing require_runtime_open(record) from _grok_manifest (drop-manifest-guard-call)
+    # or require_runtime_open(report) from _build_grok (drop-report-guard-call) changes the
+    # recorded sequence of checked records; moving the report check after _write_new
+    # (report-guard-after-write) leaves the refused output behind.
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    original = builder.require_runtime_open
+    checked: list[dict[str, object]] = []
+    refuse_report = False
+
+    def spy(record: Mapping[str, object]) -> None:
+        original(record)
+        checked.append(dict(record))
+        if refuse_report and "status" in record:
+            raise builder.QualificationError("RUNTIME_STATE")
+
+    monkeypatch.setattr(builder, "require_runtime_open", spy)
+    output = tmp_path / "checked.bundle"
+    report = _build(wrapper, platform, output)
+    manifest = _read(output)[1]
+    assert len(checked) == 2
+    assert json.loads(_json(checked[0])) == manifest
+    assert "status" not in checked[0]
+    assert checked[1] == report
+    checked.clear()
+    refuse_report = True
+    _refused("RUNTIME_STATE", wrapper, platform, tmp_path / "refused.bundle")
+    assert ["status" in record for record in checked] == [False, True]
+
+
 @pytest.mark.parametrize(
     ("kind", "reason"),
     [

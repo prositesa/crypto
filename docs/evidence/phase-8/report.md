@@ -14,14 +14,15 @@ applied AMENDMENT SIMPLIFY-P6-P7-P8-20261126 row P6-BRAIN/B10/CLI-BUNDLES (ONE b
 ONE laptop builder, ONE root verifier/installer) to this lane. The sections below are history
 wherever they name a retired tool.
 
-- `scripts/deploy/build_pinned_cli_bundle.py` is the one CLI builder. Its closed table has the
-  single-member rows kimi_cli, codex_cli, copilot_cli and now agy_cli 1.4.10 (the archive and
-  binary pins of "Official Linux-arm64 artifact prerequisite" below; the real archive header was
-  re-read on 2026-11-27: one REGTYPE `antigravity` member, mode 0755, GNU magic, 18 zero end
-  blocks), and the grok_cli row with the four-member decoded layout only. By source
-  comparison (same manifest keys and values, the same canonical tar and gzip code), the Kimi,
-  Codex, Copilot and decoded Grok bundle bytes are unchanged; this is not yet re-measured by a
-  build. The agy bundle now uses the
+- `scripts/deploy/build_pinned_cli_bundle.py` is the one builder of the CLI provider rows. It is
+  not yet the one producer of the format: `build_ollama_model_bundle.py` (below) still writes
+  trader.cli-bundle.v1. Its closed table has the single-member rows kimi_cli, codex_cli,
+  copilot_cli and now agy_cli 1.4.10 (the archive and binary pins of "Official Linux-arm64
+  artifact prerequisite" below; the real archive header was re-read on 2026-11-27: one REGTYPE
+  `antigravity` member, mode 0755, GNU magic, 18 zero end blocks), and the grok_cli row with the
+  four-member decoded layout only. By source comparison (same manifest keys and values, the same
+  canonical tar and gzip code), the Kimi, Codex, Copilot and decoded Grok bundle bytes are
+  unchanged; this is not yet re-measured by a build. The agy bundle now uses the
   common single-member manifest (no vendor_sha512 or source_manifest_sha256 field), so its
   recorded 62,403,262-byte bundle identity below no longer applies and its two-build must be
   rerun with this builder (P7-CLOSURE/B10-TWOBUILD: rerun when the builder changes).
@@ -36,10 +37,18 @@ wherever they name a retired tool.
 - The installer format hunk `hunks/installer-formats/` was prepared against the installer from
   before P7-S2 and is dropped (P8-4). The provider-row layout extension is re-derived on the
   P7-S2 installer carried by PR217, coordinated with its owner (one writer per file).
-- Kept for the B14 model-store decision (P8-3): `build_ollama_model_bundle.py` and
-  `verify_ollama_model_bundle.py` with `hunks/local-model-store/`. Either the one root
-  verifier/installer gains a model layout row, or the B10 row records that the model store
-  keeps exactly this one verifier.
+- OPEN remainder of P8-1 and P8-2: `build_ollama_model_bundle.py`, the B14 local-model builder,
+  still writes trader.cli-bundle.v1 with its own `_canonical` and streaming `_TarSink`, although
+  the B10 row names it among the builders to retire. P8-3 does not cover it (P8-3 holds only the
+  verifier). It is kept, not folded, in this change because `verify_ollama_model_bundle.py` and
+  `hunks/local-model-store/` (`scripts__deploy__ollama_model_store.py.patch`) import it as their
+  pin and layout source, and that unit's store layout is still open (MODEL_STORE_CONTRACT_OPEN).
+  B14 (P6-BRAIN/B10/LOCAL-MODEL-BUNDLE, "delivered the same way") closes it in the same change
+  as the verifier decision: fold the model into the one builder as a streaming row, or give the
+  model bundle its own format id. Until then P8-1 and P8-2 are not closed for this file.
+- Kept for the B14 model-store decision (P8-3, the verifier only): `verify_ollama_model_bundle.py`
+  with `hunks/local-model-store/`. Either the one root verifier/installer gains a model layout
+  row, or the B10 row records that the model store keeps exactly this one verifier.
 - No test ran on Windows for this change; the static tools and the pre-gate ran, and the
   focused Linux legs are the next step.
 

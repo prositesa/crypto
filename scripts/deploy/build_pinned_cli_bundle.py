@@ -7,7 +7,11 @@ difference lives here as a row of a CLOSED table, read at call time; there are n
 and no laptop verifier. The earlier per-provider builders, verifiers and qualifiers of this
 lane (build_cli_bundle.py and scripts/qualify_agy_artifact.py for agy, build_grok_bundle.py,
 verify_agy_bundle.py, verify_pinned_cli_bundle.py and verify_grok_bundle.py) were retired into
-this file; their bytes stay in the Git history.
+this file; their bytes stay in the Git history. One producer of the same format remains outside
+it: the B14 local-model builder build_ollama_model_bundle.py, with its own canonical JSON and
+streaming tar writer. Folding it in as a streaming model row, or giving the model bundle its own
+format id, is an OPEN remainder of audit P8-1/P8-2, decided with the B14 model store
+(P6-BRAIN/B10/LOCAL-MODEL-BUNDLE) together with its one verifier.
 
 Rows (provider: layout):
 - agy_cli 1.4.10, kimi_cli 2.1.1, codex_cli 0.162.1, copilot_cli 1.0.95: the approved vendor
@@ -113,7 +117,7 @@ ELF_VERSION: Final = 1
 _SHA256_HEX: Final = re.compile(r"[0-9a-f]{64}")
 _VERSION_TEXT: Final = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 _NAME_TEXT: Final = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
-_URL_TEXT: Final = re.compile(r"https://[a-z0-9.-]+/[A-Za-z0-9._/-]+/[a-z0-9_.-]+\.tar\.gz")
+_URL_TEXT: Final = re.compile(r"https://[a-z0-9.-]+/[A-Za-z0-9._/-]+/[a-z0-9._-]+\.tar\.gz")
 
 
 class QualificationError(ValueError):

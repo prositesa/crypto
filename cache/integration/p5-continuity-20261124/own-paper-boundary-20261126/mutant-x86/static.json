@@ -1,0 +1,43 @@
+{
+  "source_only": true,
+  "ast": true,
+  "source_sha256": "17bbb4ffecd54d7c5a46f7137020a98ca387576de900ebeaab83ea3b00ab7caa",
+  "checks": [
+    {
+      "name": "ruff",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/paper_ports.py"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/paper_ports.py"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "args": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "src/trader_domain/paper_ports.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+--- a/src/trader_domain/paper_ports.py
++++ b/src/trader_domain/paper_ports.py
+@@ -99,6 +99,9 @@
+ 
+ 
+ class PaperEngineRecord(_Facts):
++    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
++    model_config = ConfigDict(revalidate_instances="never")
++
+     profile: VenueProfile
+     wallet: Money
+     collateral: Money
+@@ -157,6 +160,9 @@
+ 
+ 
+ class PaperState(_Facts):
++    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
++    model_config = ConfigDict(revalidate_instances="never")
++
+     format_version: Literal[1, 2]
+     fill_model_version: Literal[1]
+     calibration: Literal["UNCALIBRATED"]
+@@ -223,6 +229,9 @@
+ 
+ 
+ class PaperTransition(_Facts):
++    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
++    model_config = ConfigDict(revalidate_instances="never")
++
+     format_version: Literal[1, 2]
+     scope: VenueScope
+     operation_id: Text
+@@ -330,22 +339,14 @@
+ 
+ 
+ def _canonical_model(value: BaseModel) -> bytes:
+-    kind = type(value)
+-    if (
+-        set(vars(value)) != set(kind.model_fields)
+-        or value.__pydantic_extra__ is not None
+-        or value.__pydantic_private__ is not None
+-    ):
+-        raise ValueError("complete original model fields required before serialization")
+-    # Python native validation precedes JSON; serialization cannot repair a bad
+-    # bool/number/foreign instance into accepted SQL input.
+-    fresh = kind.model_validate(dict(vars(value)), strict=True)
+-    _derived_money_values(fresh)
+-    raw = fresh.model_dump_json(warnings="error").encode("utf-8")
++    # Constructors validate native state and cross-bindings. Encode those own typed facts
++    # once; the durable decoder validates actual external bytes independently.
++    _derived_money_values(value)
++    raw = value.model_dump_json(warnings="error").encode("utf-8")
+     payload = plain_object(loads_strict(raw))
+-    if isinstance(fresh, PaperState) and fresh.format_version == 1:
++    if isinstance(value, PaperState) and value.format_version == 1:
+         _legacy_state_payload(payload)
+-    elif isinstance(fresh, PaperTransition) and fresh.format_version == 1:
++    elif isinstance(value, PaperTransition) and value.format_version == 1:
+         state = payload["state"]
+         if not isinstance(state, dict):
+             raise ValueError("complete serialized PAPER state required")
+@@ -358,11 +359,7 @@
+ def encode_state(value: PaperState) -> bytes:
+     if type(value) is not PaperState:
+         raise TypeError("exact PaperState required")
+-    raw = _canonical_model(value)
+-    fresh = PaperState.model_validate_json(raw, strict=True)
+-    if _canonical_model(fresh) != raw:
+-        raise ValueError("state is not a lossless native canonical record")
+-    return raw
++    return _canonical_model(value)
+ 
+ 
+ def decode_state(raw: bytes) -> PaperState:
+@@ -386,11 +383,7 @@
+ 
+ 
+ def _encode_transition_full(value: PaperTransition) -> bytes:
+-    raw = _canonical_model(value)
+-    fresh = PaperTransition.model_validate_json(raw, strict=True)
+-    if _canonical_model(fresh) != raw:
+-        raise ValueError("transition is not a complete native canonical record")
+-    return raw
++    return _canonical_model(value)
+ 
+ 
+ def decode_transition(raw: bytes) -> PaperTransition:
+--- a/src/trader/adapters/paper/venue.py
++++ b/src/trader/adapters/paper/venue.py
+@@ -626,10 +626,9 @@
+             contexts=commit.contexts,
+             wire_counter=before.wire_counter + 1,
+         )
+-        # SAVE-ENCODE-IN-WRITER-20261121 (measured DIAG-NATIVE-WATCH-3d04dd4d-B: this state's
+-        # encode/decode round trip held the router's event loop 919 and 880 ms): the store's
+-        # commit encodes and decodes the whole transition, this state included, once, in its
+-        # Writer job, and refuses anything that is not a lossless canonical record.
++        # Constructors validate these native facts once. The Writer canonically encodes
++        # the transition in its original FULL; durable readers strictly decode actual bytes.
++        # Do not add an own-state encode/decode round trip on the event loop.
+         orders, fills = native_facts(state)
+         events = self._events(before, cores, clock)
+         if plan.fault == "EVENT_DROP":
+--- a/tests/unit/paper/test_wire.py
++++ b/tests/unit/paper/test_wire.py
+@@ -22,7 +22,7 @@
+ )
+ from trader.store.repos.events import read_events
+ from trader.store.repos.models import PaperOrderRow
+-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
++from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.market_quality import RestRttWindow
+ from trader_domain.paper_money import (
+     PAPER_MONEY_CODEC_FIELD,
+@@ -30,8 +30,9 @@
+     paper_decimal_from_text,
+     paper_decimal_text,
+ )
+-from trader_domain.paper_ports import decode_transition, encode_transition
++from trader_domain.paper_ports import PaperTransition, decode_transition, encode_transition
+ from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_records import plain_object
+ from trader_domain.venue_ports import DispatchToken
+ 
+ if TYPE_CHECKING:
+@@ -81,13 +82,16 @@
+             raw = encode_transition(saved.transition)
+             assert encode_transition(decode_transition(raw)) == raw
+             assert decode_transition(raw) == saved.transition
+-            unbound = saved.transition.model_copy(update={"orders": ()})
++            # Real construction and persisted input retain the mirror invariant. Own
++            # model_copy/vars tampering is outside the runtime counterfeit threat model.
+             with pytest.raises(ValueError, match="mirrors"):
+-                encode_transition(unbound)
+-            forged = saved.transition.model_copy()
+-            vars(forged)["unowned_field"] = "not a declared transition"
+-            with pytest.raises(ValueError, match="original model fields"):
+-                encode_transition(forged)
++                PaperTransition.model_validate(
++                    {**vars(saved.transition), "orders": ()}, strict=True
++                )
++            unbound = plain_object(loads_strict(raw))
++            unbound["orders"] = []
++            with pytest.raises(ValueError, match="mirrors"):
++                decode_transition(canonical_bytes(unbound))
+             assert r.repo.latest(r.settings.scope) == saved
+ 
+     asyncio.run(scenario())
+--- a/tests/unit/paper/test_financial_schema_adapters.py
++++ b/tests/unit/paper/test_financial_schema_adapters.py
+@@ -341,8 +341,14 @@
+     policy, transition, inputs = _genesis_derive_args(native=True)
+     transitions: list[PaperTransition] = []
+     roots: list[financial.PaperFinancialCut | financial.PaperFinancialPolicy] = []
++    canonical: list[BaseModel] = []
+     full_transition = paper_ports._encode_transition_full
+     full_financial = financial._encode_financial_full
++    original_canonical = paper_ports._canonical_model
++
++    def counted_canonical(value: BaseModel) -> bytes:
++        canonical.append(value)
++        return original_canonical(value)
+ 
+     def counted_transition(value: PaperTransition) -> bytes:
+         transitions.append(value)
+@@ -354,11 +360,21 @@
+         roots.append(value)
+         return full_financial(value)
+ 
++    monkeypatch.setattr(paper_ports, "_canonical_model", counted_canonical)
+     monkeypatch.setattr(paper_ports, "_encode_transition_full", counted_transition)
+     monkeypatch.setattr(financial, "_encode_financial_full", counted_financial)
+     with financial_job_scope():
+         cut = financial.derive_financial(policy, None, transition, inputs)
++        saved = paper_ports.PaperSaved(
++            transition=transition, revision=1, sequence=1, audit_sequence=1, event_id="a" * 64
++        )
++        # Wrapping actual typed facts in saved coordinates must retain the job's encoding.
++        assert saved.transition is transition
++        assert paper_ports.encode_transition(saved.transition) == paper_ports.encode_transition(
++            transition
++        )
+     assert transitions == [transition]
++    assert canonical == [transition]
+     policies = [value for value in roots if type(value) is financial.PaperFinancialPolicy]
+     assert len(policies) == 1
+     assert policies[0] is policy

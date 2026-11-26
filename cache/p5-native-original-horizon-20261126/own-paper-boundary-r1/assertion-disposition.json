@@ -1,0 +1,61 @@
+{
+  "decision": "P5-PAPER-FACTS-VALIDATE-ONCE-20261126",
+  "claim_commit": "047e35969f778826d23b65a40d41991caef742cd",
+  "claim_sync": "86674 exit1 LOCK_HELD; preserved without override",
+  "retired_nodeids": [],
+  "updated_nodeids": {
+    "tests/unit/paper/test_wire.py::test_complete_codec_roundtrip_and_unbound_mirror_refusal": {
+      "retired_suboracles": [
+        "Own transition.model_copy orders tamper passed to own encoder",
+        "Own vars(forged) extra-field mutation passed to own encoder"
+      ],
+      "retained": [
+        "Original genuine encode/decode byte roundtrip",
+        "Decoded transition equals actual Saved.transition",
+        "Actual Repository.latest unchanged"
+      ],
+      "replaced_real_boundaries": [
+        "PaperTransition.model_validate receives invalid mirror dictionary and refuses",
+        "decode_transition receives actual canonical bytes with invalid orders mirror and refuses"
+      ]
+    },
+    "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job": {
+      "retained": [
+        "Original exact transition encode count",
+        "Original policy encode count and identity",
+        "Original derived financial bytes equality to independent previous codec"
+      ],
+      "added": [
+        "PaperSaved wrapping retains exact typed transition identity in same job",
+        "Saved/original transition encodings agree and reuse same job encoding",
+        "Only one canonical serialization; no own JSON decode/re-encode roundtrip"
+      ]
+    }
+  },
+  "unchanged_external_decoders": [
+    "decode_state AST identical",
+    "decode_transition AST identical"
+  ],
+  "unchanged_real_semantic_validators": [
+    "native_format",
+    "PaperEngineRecord.consistent",
+    "PaperState.own_scope",
+    "PaperOrderFacts.linked",
+    "PaperTransition.scope_matches",
+    "_derived_money_values"
+  ],
+  "instance_scope": [
+    "PaperEngineRecord",
+    "PaperState",
+    "PaperTransition"
+  ],
+  "other_Facts_config": "unchanged always",
+  "mutant": {
+    "patch": "mutant.patch",
+    "scope": "remove only3 class overrides and restore old _encode_transition_full own JSON roundtrip; do not restore own-vars counterfeit census",
+    "expected_red_nodeid": "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job",
+    "status": "UNRUN: Root owns Linux control/mutant runtime"
+  },
+  "native_clock_case": "already ARM PASS; never replayed by this author",
+  "performance": "No current gain/cure asserted; during-load sample UNKNOWN"
+}

@@ -1,0 +1,7 @@
+# P5-PAPER-FACTS-VALIDATE-ONCE-20261126
+
+The actual native first failure remains the protection stage horizon after a committed reply is lost; current cost and during-load attribution are unproved. The reached source repeats validated Engine→State→Transition→Saved graph construction, defeats the exact-identity per-job encoder cache, and strictly decodes/re-encodes its own JSON. The same-owner repeated validation is cancelled by the shared simplification baseline.
+
+Reuse instances only for the three deep PAPER persistence wrappers. Keep all real constructor/field/model/CoreSnapshot and money checks, public wrong-kind checks, actual Store FULL/mirror/recovery/race/deadline checks, and the unchanged strict external byte decoders and canonical-lossless checks. Canonicalize own typed facts once; do not reconstruct them or decode the output solely to distrust the same producer. All other local model instance policies remain unchanged.
+
+The original wire test retains genuine roundtrips and replaces only own model_copy/vars-counterfeit probes with actual invalid constructor and external canonical-byte mirror refusals. Existing derive-once control now checks Saved identity and one canonical serialization; restore-old-duplicate mutant is supplied, not executed here. No new test node/framework, clock-case replay, deadline extension or timing-gain claim. Root owns Linux causal/mutant and original native acceptance.

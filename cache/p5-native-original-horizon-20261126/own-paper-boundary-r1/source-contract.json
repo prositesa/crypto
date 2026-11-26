@@ -1,0 +1,66 @@
+{
+  "state": "APPROVED_NARROW3_CANDIDATE_FROZEN",
+  "source_only": true,
+  "runtime_executed": false,
+  "files": [
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "sha256": "388cb0da38585964443b62c0eb6000d706be0877c89c1663afa0842739b6b3c1"
+    },
+    {
+      "path": "tests/unit/paper/test_wire.py",
+      "sha256": "bb410ed15731d05226ab29443065f6dc199a8b1af721611cddbf93d286acf77e"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88"
+    }
+  ],
+  "scope": "Only PAPER persistence facts and their own serializer in paper_ports; no global Pydantic/other Domain model settings",
+  "reached_sequence": [
+    "PaperVenue._persist capture_engine validated PaperEngineRecord",
+    "PaperState embeds/revalidates typed records",
+    "PaperTransition embeds/revalidates typed state and validates mirrors",
+    "PaperRepository._commit_pending encode_transition -> _canonical_model revalidates typed graph -> strictJSON decode -> _canonical_model revalidates graph again",
+    "PaperSaved embeds/revalidates typed transition again, defeating original job identity cache",
+    "financial._payload encodes newly copied Saved.transition again"
+  ],
+  "preserve": [
+    "All constructor field/model validators and CoreSnapshot invariants",
+    "_derived_money_values exact financial bounds before serialization",
+    "JSON warnings=error/canonical+legacyformat transforms",
+    "decode_state/decode_transition full strictJSON validation + raw canonical/lossless comparison",
+    "Real Store revisions/mirrors/fill history/FULL/recovery/ownership/deadlines",
+    "VenueProfile/VenueModels/PaperFinancial classes unchanged"
+  ],
+  "candidate_design": [
+    "Private local _Facts revalidate_instances=never preserves alreadytyped own facts",
+    "_canonical_model serializes validated input directly instead of own-DATA census/reconstruction",
+    "encode_state and transition encoder canonicalize once, do not decode own output"
+  ],
+  "meaningful_controls": [
+    "Keep original genuine codec roundtrip/gap golden hashes/durable corruption and money tests",
+    "Convert test_wire unbound mirror to real dictionary constructor refusal and actual bad canonical-byte decoder refusal; remove vars-tamper fence assertion",
+    "Existing derive-once test additionally binds PaperSaved.transition is original typed transition and counts exactly one canonical serialization; preserve original byte parity assertion"
+  ],
+  "mutant": "Restore old local always-revalidation + encode transition roundtrip only; original causal control must fail; no donor/runtime authority mutation",
+  "recommended_scope_revision": "ONLY PaperEngineRecord, PaperState, PaperTransition override revalidate_instances=never; _Facts base and its other seven types remain unchanged.",
+  "reason": "These three deepgraph wrappers account for Engine\u2192State\u2192Transition\u2192Saved copies and loss of exact transition identity within Writer-job encoding cache.",
+  "constructor_invariants": {
+    "PaperEngineRecord.consistent": "scope, chronology, complete CoreSnapshot position/orders/fills/income/liquidity checks",
+    "PaperState.own_scope": "PAPER scope, nonempty unique engines, provenance/context binding and format/gap requirements",
+    "PaperTransition.scope_matches": "format/state binding, native row scopes, native_facts mirrors and event scope"
+  },
+  "external_inputs": "decode_state/decode_transition receive raw bytes, validate canonical shape and perform strictJSON construction from scalar/list/object data, never an already-typed model instance; no validation path removed.",
+  "decision": "P5-PAPER-FACTS-VALIDATE-ONCE-20261126",
+  "claim_commit": "047e35969f778826d23b65a40d41991caef742cd",
+  "claim_sync": "86674 exit1 LOCK_HELD, original preserved",
+  "changed_Domain_nodes": [
+    "PaperEngineRecord",
+    "PaperState",
+    "PaperTransition",
+    "_canonical_model",
+    "encode_state",
+    "_encode_transition_full"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_only": true,
+  "product_runtime_executed": false,
+  "files": [
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "tests/unit/paper/test_wire.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 1,
+      "candidate_sha256": "f4799ac569fffd0a2647428cdc98e74f7705bae97c91a0f899834fc035b02c00",
+      "tracked_source_unchanged": true
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "ast": true,
+      "format_exit": 0,
+      "check_exit": 0,
+      "candidate_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
+      "tracked_source_unchanged": true
+    }
+  ],
+  "mypy_exit": 0,
+  "mypy_args": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "--show-traceback",
+    "--no-incremental",
+    "--cache-dir",
+    "nul",
+    "--shadow-file",
+    "src/trader_domain/paper_ports.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate\\src\\trader_domain\\paper_ports.py",
+    "--shadow-file",
+    "src/trader/adapters/paper/venue.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate\\src\\trader\\adapters\\paper\\venue.py",
+    "--shadow-file",
+    "tests/unit/paper/test_wire.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate\\tests\\unit\\paper\\test_wire.py",
+    "--shadow-file",
+    "tests/unit/paper/test_financial_schema_adapters.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate\\tests\\unit\\paper\\test_financial_schema_adapters.py",
+    "src/trader_domain/paper_ports.py",
+    "src/trader/adapters/paper/venue.py",
+    "tests/unit/paper/test_wire.py",
+    "tests/unit/paper/test_financial_schema_adapters.py"
+  ]
+}

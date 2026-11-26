@@ -1,0 +1,103 @@
+{
+  "review": "SAME integrated independent source review extension, narrow PAPER own-facts codec boundary",
+  "created_at_utc": "2026-11-26T08:21:34.831182+00:00",
+  "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+  "findings": [],
+  "combined_source_review_complete": true,
+  "source_head": "1003b97e36598c513947184a17bd862cc5beb930",
+  "source_base": "a390832caf01cbc054afe9358566611cf9f258d2",
+  "report_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+  "canonical_report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-1003b9-codec-source-review.json",
+  "prior_immutable_review": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\p5-integrated-a390-source-review.json",
+    "sha256": "dbf65e22212ff4504dd0a1afb1d86a0f7ff75d99ae5f46722c92dfcc94f3ac6f"
+  },
+  "reviewed_files": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "git_blob": "1d6c5b6ca151bdfb09a0a0aaa396f6f302e244cb",
+      "baseline_sha256": "de59be7c8f3605273d3476f677bec1b9a3228c8eaa7996397b0d30014e11601c",
+      "sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00"
+    },
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "git_blob": "49ba2fa44efaf53a542f48a7514523e9f1c2bd2a",
+      "baseline_sha256": "388cb0da38585964443b62c0eb6000d706be0877c89c1663afa0842739b6b3c1",
+      "sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1"
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "git_blob": "5591b4aadd6fb955c8125409529c5e5bc8541f14",
+      "baseline_sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88",
+      "sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628"
+    },
+    {
+      "path": "tests/unit/paper/test_wire.py",
+      "git_blob": "5e1b0ec500ed70b06affb288757c8ec24467e9b8",
+      "baseline_sha256": "bb410ed15731d05226ab29443065f6dc199a8b1af721611cddbf93d286acf77e",
+      "sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8"
+    }
+  ],
+  "packet": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\manifest.json",
+      "sha256": "bd3b2037a2202b362b7fd2b31deb380ddbed070f87bc8f58386e96e4f1bc28c3"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\source-contract.json",
+      "sha256": "7ddcfbfd5931b7db161b9e6d077a8dcd0c2f784afa18aaedd4269365465ac9b4"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\assertion-disposition.json",
+      "sha256": "15d9e3f18fc87d65d345c17910c27a53065bbdf001ffe213ed4fc4782d4420f7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\adoption.json",
+      "sha256": "867c999521b4e6f34a9a925f5ff4ed5d840bfc5ac88d5a08ac12b30182aeca88"
+    }
+  ],
+  "scope": "Only actual four-path a390..1003 delta. One Domain behavior module, a comment-only Venue file and two existing test bodies; prior a390 integrated12-path source C0 is inherited without re-review.",
+  "actual_source_assessment": {
+    "narrow_instance_policy": "Only PaperEngineRecord, PaperState and PaperTransition override revalidate_instances=never. The actual installed ConfigWrapper.for_model copies base model_config then updates the class namespace configuration; frozen/strict/extra-forbid/allow_inf_nan behavior is therefore inherited. _Facts and its other model types, VenueProfile/VenueModels and all financial models remain unchanged.",
+    "constructor_semantics": "The three original field and model-validator bodies are byte/AST held after excluding their new one-line config assignment. Engine consistent still checks PAPER scope/chronology and complete CoreSnapshot position/orders/fills/income/liquidity. State own_scope still checks formats, nonempty unique scopes/engines and intent provenance. Transition scope_matches still checks format/state/event/row scopes and exact native-facts mirrors.",
+    "own_encoder": "The private canonical serializer now serializes already constructed typed facts directly. It still walks every reachable native Decimal through _derived_money_values/paper_decimal_text, uses model_dump_json(warnings=error), strict JSON object decoding, the original legacy gap-field transformations and canonical ASCII bytes. Public encode_state/encode_transition exact typed-model checks remain.",
+    "external_boundary": "decode_state and decode_transition ASTs are unchanged: they require actual bytes with canonical raw shape, perform strict model_validate_json from external scalar/list/object data, and require the reconstructed canonical representation to equal the original bytes. revalidate_instances=never affects supplied typed instances; it does not bypass construction of fresh nested models from external JSON. Their post-decode canonical comparison uses the already strictly decoded model rather than revalidating it again.",
+    "job_identity_and_saved": "PaperSaved construction now retains the actual typed PaperTransition instead of deepgraph instance revalidation copying it. The existing job encoding cache can consequently reuse the same transition encoding through commit/derive/financial._payload/Saved/FULL. It is still scoped to the original synchronous Writer job and cleared at job exit; no new global or authority cache is added.",
+    "normal_lifecycle": "Inherited a390 Store FULL, source enrollment/caller/Task, actual Saved/current financial pair, carried transition digest, retirement and engine-detached restore contracts are unchanged. Actual reached producers use validated snapshot/State/Transition constructors. A reservation-retired transition also uses its real constructor with the existing validated predecessor state. No normal producer requiring the removed own JSON copy was identified.",
+    "physical_integrity": "Unchanged Store commit/revision/time, financial derivation, physical audit/outbox/hash, _storage canonical reproducibility, actual durable replay/recovery and full-money/effect checks remain. The serialization change adds no tolerance or alternate decoder for external bytes and changes no risk, quantity, position, slippage, currentness, clock or production5s/6s.",
+    "cancelled_fences": "Removed own-vars field census, own-model reconstruction and own encoder JSON decode/encode cycle are the explicitly cancelled in-process DATA counterfeit/copy checks. No replacement donor, runtime schema/class census or new authority fence is requested."
+  },
+  "tests_assessment": {
+    "wire_roundtrip": "Existing actual order/Store publication setup is retained. Original genuine encoded-byte roundtrip, decoded-equals-Saved and Repository.latest assertions stay.",
+    "real_invalid_inputs": "The original mirror obligation is checked at real construction from a dictionary with wrong orders and at strict external decoding of canonical bytes with orders removed. Both still require the actual mirrors refusal. Own model_copy/vars-counterfeit suboracles are retired per the binding simplification decision, with no test-node deletion.",
+    "financial_job_control": "The existing derive-once control retains its original transition/policy counts, policy identity and independent previous-codec financial byte parity. Added Saved.transition identity and canonical-call count check the actual encoding/cache property; these are DATA/serialization controls, not financial or native authority proof.",
+    "other_real_controls": "Original finite/derived Decimal bounds, strict invalid raw money, gap/legacy format, durable corruption/history/FULL/recovery oracles are not removed by this delta. No new test/framework or weakened product deadline is introduced.",
+    "runtime": "All controls and any causal mutant are Root-owned and unexecuted by reviewer. Source inspection does not turn their expected behavior into a PASS receipt."
+  },
+  "source_evidence": {
+    "changed_Domain_AST_nodes": [
+      "PaperEngineRecord",
+      "PaperState",
+      "PaperTransition",
+      "_canonical_model",
+      "encode_state",
+      "_encode_transition_full"
+    ],
+    "all_other_Domain_top_level_AST_held": true,
+    "three_classes_original_fields_and_validators_AST_held": true,
+    "Venue_whole_AST_held": true,
+    "installed_config_merge_source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\_internal\\_config.py",
+      "sha256": "473cacd49a1f7e7e097331257180eab192d18018079f69585aa0d1e79a0048f0"
+    },
+    "method": "Read exact immutable actual diff, new codec, retained constructor/decoder/financial/Store consumers, genuine changed controls and local Pydantic config-inheritance source. Only stdlib Git/hash/AST source association; no product import or test execution."
+  },
+  "limits": [
+    "Source-only review of exact1003; no current runtime, causal/mutant or performance result inferred",
+    "No router timing gain or native first-fill5s/normal protection cure claimed",
+    "Prior a390 runtime/gate evidence remains bound to its original input; Root owns any changed-source requirement",
+    "Final integrated source-train association, all applicable whole gates/native/mutations/18exits/project obligations/merge/release/deploy remain OPEN"
+  ],
+  "reviewer_actions": "No tracked source/docs edits, new tests, target/runtime/SSH, PG/static replay, sync/probes/ZIP or new reviewer. Only this new immutable cache review file.",
+  "disposition": "No open concrete safety defect found in the actual narrow own-PAPER boundary delta. CLOSED0_SOURCE_REVIEW_ONLY on1003, inheriting unchanged a390 source C0; whole-phase/runtime acceptance remains unproved."
+}

@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P5-OWN-DATA-DUPLICATE-MUTANT-20261126-X86",
+ "label": "DIAG-P5-OWN-DATA-DUPLICATE-MUTANT-20261126-X86",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-OWN-DATA-DUPLICATE-MUTANT-20261126-X86",
+  "--",
+  "tests/unit/paper/test_financial_schema_adapters.py::test_derive_encodes_its_own_transition_and_policy_once_per_job"
+ ],
+ "before": {
+  "utc": "2026-11-26T08:22:02Z",
+  "head": "657c0fa661a9481bc42fdb2bf00c0450a3bcf09d",
+  "tree": "7bdce1a7616c026bed335e29a5bf48ae6fdef2a6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "87d868947a01f78bfd503e5f7bc6233b5075672d07ac2c2a0f77cc19846581af"
+ },
+ "after": {
+  "utc": "2026-11-26T08:23:13Z",
+  "head": "657c0fa661a9481bc42fdb2bf00c0450a3bcf09d",
+  "tree": "7bdce1a7616c026bed335e29a5bf48ae6fdef2a6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2733,
+  "tracked_index_sha256": "87d868947a01f78bfd503e5f7bc6233b5075672d07ac2c2a0f77cc19846581af"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-OWN-DATA-DUPLICATE-MUTANT-20261126-X86: pytest-B: 3 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 69972
+}

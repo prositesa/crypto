@@ -1,0 +1,54 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\paper\test_wire.py:3:1
+   |
+ 1 |   """Explicit deterministic wire decisions and real per-host measured RTT windows."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | from decimal import Decimal
+ 5 | | from pathlib import Path
+ 6 | | from typing import TYPE_CHECKING, cast
+ 7 | |
+ 8 | | import pytest
+ 9 | |
+10 | | from tests.unit.paper import DEADLINE, order, rig
+11 | | from trader.adapters.paper.wire import HashFaultSource, PaperWire
+12 | | from trader.store.audit_db import AuditContext, AuditLog
+13 | | from trader.store.connection import WriterConnection
+14 | | from trader.store.repos.base import (
+15 | |     Repository,
+16 | |     RepositoryError,
+17 | |     effect_hash,
+18 | |     effect_key,
+19 | |     insert_pending,
+20 | |     load_row,
+21 | |     sql_values,
+22 | | )
+23 | | from trader.store.repos.events import read_events
+24 | | from trader.store.repos.models import PaperOrderRow
+25 | | from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+26 | | from trader_domain.market_quality import RestRttWindow
+27 | | from trader_domain.paper_money import (
+28 | |     PAPER_MONEY_CODEC_FIELD,
+29 | |     PaperMoneyCodec,
+30 | |     paper_decimal_from_text,
+31 | |     paper_decimal_text,
+32 | | )
+33 | | from trader_domain.paper_ports import PaperTransition, decode_transition, encode_transition
+34 | | from trader_domain.risk_records import plain_object
+35 | | from trader_domain.risk_intent import RiskBook
+36 | | from trader_domain.venue_ports import DispatchToken
+   | |___________________________________________________^
+37 |
+38 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+33 | from trader_domain.paper_ports import PaperTransition, decode_transition, encode_transition
+34 + from trader_domain.risk_intent import RiskBook
+35 | from trader_domain.risk_records import plain_object
+   - from trader_domain.risk_intent import RiskBook
+36 | from trader_domain.venue_ports import DispatchToken
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

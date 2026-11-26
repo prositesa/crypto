@@ -1,0 +1,45 @@
+--- a/src/trader_domain/paper_ports.py
++++ b/src/trader_domain/paper_ports.py
+@@ -99,9 +99,6 @@
+ 
+ 
+ class PaperEngineRecord(_Facts):
+-    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+-    model_config = ConfigDict(revalidate_instances="never")
+-
+     profile: VenueProfile
+     wallet: Money
+     collateral: Money
+@@ -160,9 +157,6 @@
+ 
+ 
+ class PaperState(_Facts):
+-    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+-    model_config = ConfigDict(revalidate_instances="never")
+-
+     format_version: Literal[1, 2]
+     fill_model_version: Literal[1]
+     calibration: Literal["UNCALIBRATED"]
+@@ -229,9 +223,6 @@
+ 
+ 
+ class PaperTransition(_Facts):
+-    # Reuse constructor-validated own facts; durable input still enters through strict JSON.
+-    model_config = ConfigDict(revalidate_instances="never")
+-
+     format_version: Literal[1, 2]
+     scope: VenueScope
+     operation_id: Text
+@@ -383,7 +374,11 @@
+ 
+ 
+ def _encode_transition_full(value: PaperTransition) -> bytes:
+-    return _canonical_model(value)
++    raw = _canonical_model(value)
++    fresh = PaperTransition.model_validate_json(raw, strict=True)
++    if _canonical_model(fresh) != raw:
++        raise ValueError("transition is not a complete native canonical record")
++    return raw
+ 
+ 
+ def decode_transition(raw: bytes) -> PaperTransition:

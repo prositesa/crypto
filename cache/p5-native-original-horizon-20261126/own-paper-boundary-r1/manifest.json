@@ -1,0 +1,99 @@
+{
+  "decision": "P5-PAPER-FACTS-VALIDATE-ONCE-20261126",
+  "claim_commit": "047e35969f778826d23b65a40d41991caef742cd",
+  "claim_sync": "86674 exit1 LOCK_HELD",
+  "cache_only": true,
+  "product_runtime_executed": false,
+  "files": [
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "before_sha256": "388cb0da38585964443b62c0eb6000d706be0877c89c1663afa0842739b6b3c1",
+      "after_sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1",
+      "tracked_source_unchanged": true,
+      "inverse_bytes_and_ast_exact": true
+    },
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "before_sha256": "de59be7c8f3605273d3476f677bec1b9a3228c8eaa7996397b0d30014e11601c",
+      "after_sha256": "1a9345a93487ddabc48ec94ec1451f68f1e8876f3fac3c508b95054689723e00",
+      "tracked_source_unchanged": true,
+      "inverse_bytes_and_ast_exact": true
+    },
+    {
+      "path": "tests/unit/paper/test_wire.py",
+      "before_sha256": "bb410ed15731d05226ab29443065f6dc199a8b1af721611cddbf93d286acf77e",
+      "after_sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8",
+      "tracked_source_unchanged": true,
+      "inverse_bytes_and_ast_exact": true
+    },
+    {
+      "path": "tests/unit/paper/test_financial_schema_adapters.py",
+      "before_sha256": "e533a6509ab1bdc75c6b327dcee0b333e3eef9a5c8d4c19678515e130a9a1a88",
+      "after_sha256": "f5eaf0e85768e7de76c04b277d65ef4736678c54a9a819759cf7988b7c12a628",
+      "tracked_source_unchanged": true,
+      "inverse_bytes_and_ast_exact": true
+    }
+  ],
+  "changed_Domain_nodes": [
+    "PaperEngineRecord",
+    "PaperState",
+    "PaperTransition",
+    "_canonical_model",
+    "encode_state",
+    "_encode_transition_full"
+  ],
+  "all_other_Domain_AST_and_all_semantic_validator_bodies": "identical",
+  "venue_AST": "identical (comment only)",
+  "patch_sha256": "432a2a61b45fd10e32cfeea039920e6633953caf88c525f4860a41891f85bb39",
+  "inverse_patch_sha256": "74c97ead3ac9bcef9b234e7d09122d058d5864fdf88612d877c6a9beffc16b95",
+  "mutant_patch_sha256": "80b761d3007a1d1a8a49d0f876f245ba93dd485ecd3cd2f7c4fe3902756e722a",
+  "statics": [
+    "static-r1/report.json (exact three unchanged final files; original wire I001 preserved)",
+    "static-wire-r2/report.json (exact final wire after import sort, fresh strict Mypy1)"
+  ],
+  "apply_checks": [
+    {
+      "args": [
+        "apply",
+        "--check",
+        "--directory=.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\before",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--check",
+        "--reverse",
+        "--directory=.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--reverse",
+        "--directory=.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\inverse",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "apply",
+        "--check",
+        "--directory=.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\candidate",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-original-horizon-20261126\\own-paper-boundary-r1\\mutant.patch"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "controls": "assertion-disposition.json; original test nodes preserved; Linux causal and mutant executions UNRUN/Root-owned",
+  "performance": "Current native cure and any gain UNPROVED; load during failure UNKNOWN; passed clock case not replayed by author"
+}

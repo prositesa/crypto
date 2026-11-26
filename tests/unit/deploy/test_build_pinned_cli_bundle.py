@@ -11,9 +11,13 @@ real builder text, singly and combined, and records each single mutant that the 
 GREEN (AGENTS lesson 46). The mutants named by the other rows are stated in their comments and
 not executed here.
 
-This is the one control set of the single B10 producer for Kimi, Codex and Copilot. The rows
-and tests marked "ported" come from the retired duplicate producer build_codex_copilot_bundle.py
-and its test: each had no equivalent here when that producer was removed.
+This is the control set of the single-member rows (agy, Kimi, Codex and Copilot) of the one B10
+builder (AMENDMENT SIMPLIFY-P6-P7-P8-20261126, P6-BRAIN/B10/CLI-BUNDLES); its Grok row has its
+own controls in test_build_pinned_cli_bundle_grok.py. The rows and tests marked "ported" come
+from the retired duplicate producer build_codex_copilot_bundle.py and its test: each had no
+equivalent here when that producer was removed. The agy row replaced the retired agy builder
+build_cli_bundle.py and its qualifier scripts/qualify_agy_artifact.py: the generic single-member
+controls below cover it, and its own pins and binding have the controls marked "agy".
 """
 
 import ast
@@ -50,14 +54,21 @@ MEMBERS = {
     "kimi_cli": "kimi",
     "codex_cli": "codex-aarch64-unknown-linux-musl",
     "copilot_cli": "copilot",
+    "agy_cli": "antigravity",
 }
-BINARIES = {"kimi_cli": "kimi", "codex_cli": "codex", "copilot_cli": "copilot"}
+BINARIES = {"kimi_cli": "kimi", "codex_cli": "codex", "copilot_cli": "copilot", "agy_cli": "agy"}
 ARTIFACT_PATHS = {
     "kimi_cli": "artifact/kimi-code-linux-arm64.tar.gz",
     "codex_cli": "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
     "copilot_cli": "artifact/copilot-linux-arm64.tar.gz",
+    "agy_cli": "artifact/cli_linux_arm64.tar.gz",
 }
-VERSIONS = {"kimi_cli": "2.1.1", "codex_cli": "0.162.1", "copilot_cli": "1.0.95"}
+VERSIONS = {
+    "kimi_cli": "2.1.1",
+    "codex_cli": "0.162.1",
+    "copilot_cli": "1.0.95",
+    "agy_cli": "1.4.10",
+}
 SOURCE_URLS = {
     "kimi_cli": "https://code.kimi.ai/kimi-code/binaries/2.1.1/kimi-code-linux-arm64.tar.gz",
     "codex_cli": (
@@ -66,6 +77,10 @@ SOURCE_URLS = {
     ),
     "copilot_cli": (
         "https://github.com/github/copilot-cli/releases/download/v1.0.95/copilot-linux-arm64.tar.gz"
+    ),
+    "agy_cli": (
+        "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
+        "1.4.10-5501573669978112/linux-arm/cli_linux_arm64.tar.gz"
     ),
 }
 # A gzip member header with no file name (FLG 0), MTIME 0, level 9 (XFL 2) and OS 255.
@@ -305,6 +320,8 @@ def _stable(info: os.stat_result) -> tuple[int, int, int, int, int]:
 
 def test_approved_pins_are_fixed_literals() -> None:
     # RED if any approved pin, member or binary name moves, or Codex/Copilot gain a binary pin.
+    # agy: the official 1.4.10 archive and binary of docs/evidence/phase-8/report.md ("Official
+    # Linux-arm64 artifact prerequisite"); RED if the agy row drifts from those measured values.
     assert builder.PINS["kimi_cli"] == builder.PinRow(
         provider="kimi_cli",
         version="2.1.1",
@@ -344,6 +361,20 @@ def test_approved_pins_are_fixed_literals() -> None:
         binary_bytes=None,
         binary_sha256=None,
     )
+    assert builder.PINS["agy_cli"] == builder.PinRow(
+        provider="agy_cli",
+        version="1.4.10",
+        source_url=(
+            "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
+            "1.4.10-5501573669978112/linux-arm/cli_linux_arm64.tar.gz"
+        ),
+        archive_bytes=63_116_831,
+        archive_sha256="107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+        member_name="antigravity",
+        binary_name="agy",
+        binary_bytes=221_204_856,
+        binary_sha256="e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+    )
     assert builder.MAX_BINARY_BYTES == 256 * 1024 * 1024
     assert builder.TAR_OVERHEAD_BYTES == 24 * BLOCK
     for provider in builder.PROVIDERS:
@@ -351,13 +382,23 @@ def test_approved_pins_are_fixed_literals() -> None:
 
 
 def test_providers_are_the_catalog_provider_ids() -> None:
-    # RED if a provider key leaves the closed ProviderId catalogue (e.g. "kimi" for "kimi_cli").
-    assert builder.PROVIDERS == ("kimi_cli", "codex_cli", "copilot_cli")
+    # RED if a provider key leaves the closed ProviderId catalogue (e.g. "kimi" for "kimi_cli"),
+    # or if a provider row is added or dropped without its controls.
+    assert builder.PROVIDERS == ("kimi_cli", "codex_cli", "copilot_cli", "agy_cli")
     assert tuple(builder.PINS) == builder.PROVIDERS
-    assert [ProviderId(provider) for provider in builder.PROVIDERS] == [
+    assert builder.ALL_PROVIDERS == (
+        "kimi_cli",
+        "codex_cli",
+        "copilot_cli",
+        "agy_cli",
+        "grok_cli",
+    )
+    assert [ProviderId(provider) for provider in builder.ALL_PROVIDERS] == [
         ProviderId.KIMI_CLI,
         ProviderId.CODEX_CLI,
         ProviderId.COPILOT_CLI,
+        ProviderId.AGY_CLI,
+        ProviderId.GROK_CLI,
     ]
 
 
@@ -699,6 +740,26 @@ def test_copilot_binding_stays_open_until_reviewed() -> None:
     assert builder.PINS["copilot_cli"].binary_name == "copilot"
 
 
+def test_agy_binding_stays_open_until_reviewed() -> None:
+    # agy. The approved archive is 1.4.10 (the 2026-10-29 approval permits the replacement for
+    # the unavailable 1.3.5), while the B5 spec and the packaged decider profile still pin
+    # 1.3.5 (docs/evidence/phase-8/report.md: the pin change is coupled to the B10 image and
+    # release integration). RED on purpose when either side moves: a review must then bind the
+    # spec version, binary name and install path to PINS["agy_cli"], as the Codex controls do.
+    spec = brain_specs.AGY_SPEC
+    row = builder.PINS["agy_cli"]
+    assert row.provider == spec.provider.value == ProviderId.AGY_CLI.value
+    assert row.binary_name == spec.binary_name == "agy"
+    assert spec.version_pin == brain_specs.AGY_VERSION_PIN == "1.3.5"
+    assert row.version == "1.4.10"
+    packaged = Path(trader_safebox.__file__).parent / "attestd/data/deciders.toml"
+    table = spawn_profile.load_profiles(packaged.read_bytes())
+    profiles = [profile for profile in table.profiles if profile.provider == row.provider]
+    assert len(profiles) == 1
+    assert profiles[0].version == "1.3.5"
+    assert profiles[0].binary == "/data/bin/agy_cli/1.3.5/bin/agy"
+
+
 @pytest.mark.parametrize(
     ("provider", "change", "reason"),
     [
@@ -728,6 +789,12 @@ def test_copilot_binding_stays_open_until_reviewed() -> None:
             "ARTIFACT_PIN",
             id="copilot-archive-sha256",
         ),
+        pytest.param(
+            "agy_cli",
+            lambda row: dataclasses.replace(row, archive_sha256="0" * 64),
+            "ARTIFACT_PIN",
+            id="agy-archive-sha256",
+        ),
         # RED if the snapshot reads past the pinned archive size.
         pytest.param(
             "kimi_cli",
@@ -748,6 +815,19 @@ def test_copilot_binding_stays_open_until_reviewed() -> None:
             lambda row: dataclasses.replace(row, binary_sha256="0" * 64),
             "BINARY_PIN",
             id="kimi-binary-sha256",
+        ),
+        # agy: the same binary pin comparisons bind the agy member.
+        pytest.param(
+            "agy_cli",
+            lambda row: dataclasses.replace(row, binary_bytes=ELF_SIZE + 1),
+            "BINARY_PIN",
+            id="agy-binary-bytes",
+        ),
+        pytest.param(
+            "agy_cli",
+            lambda row: dataclasses.replace(row, binary_sha256="0" * 64),
+            "BINARY_PIN",
+            id="agy-binary-sha256",
         ),
     ],
 )
@@ -1346,7 +1426,7 @@ def test_existing_output_directory_or_linked_file_is_kept(
 
 
 @pytest.mark.parametrize(
-    "provider", ["claude_cli", "agy_cli", "KIMI_CLI", "kimi", "", "kimi_cli ", " kimi_cli"]
+    "provider", ["claude_cli", "agy", "KIMI_CLI", "kimi", "", "kimi_cli ", " kimi_cli", "grok"]
 )
 def test_unknown_provider_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str

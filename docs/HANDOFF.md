@@ -1,13 +1,10 @@
-# HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126; full history: docs/handoff-archive/HANDOFF-history-20261126.md)
+# HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
-Rule: one short line per real state change, open work only. Finished lines are removed (Git and the archive keep them). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
+Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
 - Native test targets (ROUTER-PHASE-DEDICATED-TARGETS-20261124): P5 = test3 (172.31.0.5), P6 = test (172.31.0.3), P7 = test2 (172.31.0.4); one native job per target, no borrowing; trader-vps is never a target.
-- Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and the HANDOFF archive.
+- Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
-## Notice
-
-- **NOTICE TO CODEX 01a20925 / 01a187fc (shared infrastructure): RULES-SIMPLIFY-ALL-APPROVED-20261126.** Claude 85437152 rewrites AGENTS.md (12 binding rules), adds docs/spec/operations.md, archives agent-working-rules.md, condenses lessons.md and this HANDOFF (full file archived first), updates RULES-PRECEDENCE.md and dev-error-protection.md. Push pending HANDOFF edits; later lines are carried over. No product code.
 
 ## Now
 
@@ -37,11 +34,12 @@ Rule: one short line per real state change, open work only. Finished lines are r
 
 ### Claude 85437152 / win-naji
 
-- State: plan revision 20 down to 6 COMPLETE, all approved and applied (Phase 5 plan stays with Codex). RULES-SIMPLIFY-ALL-APPROVED-20261126 APPLIED in this commit: AGENTS.md (12 binding rules), docs/spec/operations.md, agent-working-rules.md marked archive, lessons.md condensed, RULES-PRECEDENCE.md updated (its doc-alignment test run on Linux x86 before commit), dev-error-protection.md in Arabic, this condensed HANDOFF; no product code.
+- State: plan revision 20 down to 6 COMPLETE and approved; RULES-SIMPLIFY-ALL-APPROVED-20261126 applied (main 843852a2c2); NO-ARCHIVES-20261126 applied (archive files deleted); Phase 1-4 gap items added to the plans (ADDENDUM PHASE-1-4-GAPS-20261126); no product code yet.
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
 ## Requests waiting for an answer
 
+- **TO CODEX 01a20925 / 01a20b61 (when merging main into PR216/PR217):** main now holds the new AGENTS.md, docs/spec/operations.md, docs/spec/lessons.md, docs/spec/dev-error-protection.md and this condensed HANDOFF (RULES-SIMPLIFY-ALL-APPROVED-20261126, NO-ARCHIVES-20261126); your branches also edit those files. Take main's version and re-add only your still-current lines; do not restore deleted archive files. docs/handoff-archive/HANDOFF-history-20261118.md is deleted after your merges.
 - **TO CODEX 01a20925 (Root P5) / 01a187fc: P5-FOCUS-TWO-FAILURES-LESS-DOCS-20261126 (user 2026-11-26).** Fix the two failures first (Root P5 Now). One evidence line per repair, terminal result, review or merge; no commits for preparation, run starts or intermediate states. Send the H5 per-role proposal (about 50 undefined mutant roles) and each PROOF_UNRESOLVED row with missing evidence to the user in plain words.
 - **TO CODEX 01a187fc (data owner): ALL-TRADES-ALL-VENUES-20261126 (user 2026-11-26).** Record live trades of every listed symbol on Binance USD-M/COIN-M, Bybit, OKX and Kraken (compressed day files, AUTOSTART, MONITOR-ALERT-EARLY); history stays top 50. Step 1: one measured day per venue; step 2: roll out. Storage governor and free-space floor apply; stop and ask the user near it. Deploy only via sync_state.py deploy.
 - **TO CODEX 01a187fc (Phases 17-20, when they come):** build from AMENDMENT SIMPLIFY-P17-P20-20261126 (.cache/p17-design/PLAN.md): no emulated legs, one gate in the final train, Phase 19 items duplicating Phase 5 recovery dropped or evidence rows, no UPS (NO-UPS-20261126).
@@ -101,6 +99,6 @@ Rule: one short line per real state change, open work only. Finished lines are r
 
 ## Where the detail remains
 
-- Full previous HANDOFF (2026-11-24/25 coordination, P6/P7 lease history, OKX/OI/public-data delivery records, all evidence hashes): docs/handoff-archive/HANDOFF-history-20261126.md; older archives are linked inside it.
-- Open inherited rows: docs/handoff-archive/HANDOFF-history-20261118.md, section Before READING-CORE-12-20261123. Archiving is not closure.
+- Full previous HANDOFF (2026-11-24/25 coordination, P6/P7 lease history, OKX/OI/public-data delivery records, all evidence hashes): `git show abb35b1966:docs/HANDOFF.md`.
+- Open inherited rows: docs/handoff-archive/HANDOFF-history-20261118.md, section Before READING-CORE-12-20261123 (deleted after PR216 and PR217 merge, both still edit it; any row still open moves into this file first).
 - Phase 5 remaining work: docs/evidence/phase-5/exit-evidence.json. Rules: AGENTS.md, docs/spec/operations.md, docs/spec/RULES-PRECEDENCE.md.

@@ -1,6 +1,6 @@
 # Operations facts (binding, referenced by AGENTS.md)
 
-The facts the 12 rules of [AGENTS.md](../../AGENTS.md) refer to. Keep them current in the same commit as the change they describe (router, tools, owners). The older full text is the non-binding archive [agent-working-rules.md](agent-working-rules.md).
+The facts the 12 rules of [AGENTS.md](../../AGENTS.md) refer to. Keep them current in the same commit as the change they describe (router, tools, owners). There are no archive files (NO-ARCHIVES-20261126); git keeps the history of every deleted file.
 
 ## Project, sync and where things live
 
@@ -70,4 +70,4 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 
 ## Clean after every run (CLEAN-AFTER-EVERY-RUN-20261123)
 
-Whatever a run or task creates is removed as soon as it ends, by its owner, on the laptop AND on the router: Docker containers, images of superseded gate keys and build leftovers, frozen worktrees, router run directories (/data/test-runs) and temporary files. First keep the receipt and logs compactly in the canonical .cache (receipts in .cache/integration/receipts; worktree logs in one archive). qualify.py and linux_gate already archive and remove their own; remove by hand only what no tool owns. RouterOS files are the user's act; trader-vps and its data are never touched.
+Whatever a run or task creates is removed as soon as it ends, by its owner, on the laptop AND on the router: Docker containers, images of superseded gate keys and build leftovers, frozen worktrees, router run directories (/data/test-runs) and temporary files. First keep the receipt and logs compactly in the canonical .cache (receipts in .cache/integration/receipts) only while the phase they support is open; delete them when it closes. qualify.py and linux_gate already archive and remove their own; remove by hand only what no tool owns. RouterOS files are the user's act; trader-vps and its data are never touched.

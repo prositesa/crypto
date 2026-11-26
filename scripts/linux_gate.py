@@ -9848,7 +9848,7 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
         "source_files": inputs.get("source_files"),
         "package_files": inputs.get("package_files"),
         "payload_files": 7,
-        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
         "oracle_assertions": 18,
         "oracle_wait_status": 0,
         "source_before_after_held": True,

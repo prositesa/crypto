@@ -2131,7 +2131,7 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
     )
     assert (
         control.ROLE_ORACLE_AST_SHA256
-        == "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+        == "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"
     )
     assert control.ROLE_UID == 1010
     assert control.ROUTE_B_DATA_PINS == {

@@ -2639,7 +2639,7 @@ def _installed_role_data_report() -> tuple[dict[str, Any], dict[str, Any]]:
         "source_files": 10,
         "package_files": 2,
         "payload_files": 7,
-        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_ast_sha256": "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd",
         "oracle_assertions": 18,
         "oracle_wait_status": 0,
         "source_before_after_held": True,
@@ -4283,7 +4283,7 @@ def test_linux_gate_router_pins_its_subject_constants() -> None:
     )
     assert (
         control.ROLE_ORACLE_AST_SHA256
-        == "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+        == "47d167bf0bb6e7627a649dddf55a26d61a64c9144e4915cc2d128e6b016256fd"
     )
     assert control.ROUTE_B_FORMAT == "linux-gate.root-control.si9b.v1"
     assert control.ROUTE_B_NATIVE_ASSERTIONS == 135

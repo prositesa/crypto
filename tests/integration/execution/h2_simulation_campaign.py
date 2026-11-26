@@ -170,7 +170,7 @@ def _kill(
         first.kill()
         assert first.process.returncode == -signal.SIGKILL
         assert (
-            HolderInfo.model_validate_json(lock_path_for(database).read_text()).pid
+            HolderInfo.model_validate_json(lock_path_for(database).read_text(encoding="utf-8")).pid
             == first.real_pid
         )
     finally:

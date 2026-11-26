@@ -2925,3 +2925,7 @@ The original product case also fails without diagnostic overlays. Retain origina
 Existing Ruff rejected54fixturestatements before commit/runtime (8f547d17). Move only new response wrapper/closure into one local factory and keep one installation expression in the fixture; all prior moduleAST is exact after stripping the introduced nodes. No complexity suppression or tool change.
 
 Factoring only the wrapper left the original fixture at51statements, also refused beforecommit/runtime (649b14d1). Its original count is50; keep the original finish-call installation and the new response-call installation together in one local installer. Inverse expands only that installer to the original finish expression and removes only introduced metadata nodes; the whole original moduleAST is exact. Existing automated Ruff guard remains unchanged.
+
+### Complete awaited caller intervals before deadline optimization (2026-11-26)
+
+Active-segment CPU and a configured RTT do not locate time lost across awaited prepare/persist/response boundaries. Keep one fixed complete caller interval collection in the existing observer; syncCPU is inclusive, asyncelapsed includes scheduling and has no CPU/Taskcrossattribution. Every originalcall/await/error and cap stays. Use actual costs before changing product code; no extra standalone metadata scenarios or realdeadlineincrease. Original84/10be failures remain preserved.

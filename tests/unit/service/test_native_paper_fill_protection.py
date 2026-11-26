@@ -311,6 +311,10 @@ class _FiniteDiagnostic:
         self._native: list[dict[str, object]] = []
         self._observer_errors: list[str] = []
         self.row_drops = 0
+        self.venue_intervals: dict[str, list[dict[str, object]]] = {
+            phase: [] for phase in ("prepare", "persist", "response")
+        }
+        self.venue_interval_drops = dict.fromkeys(self.venue_intervals, 0)
         self.monitor = _FiniteGuardMonitor(
             _guard_phase_codes(), arm=source_module.read_origin.__code__
         )
@@ -407,6 +411,42 @@ class _FiniteDiagnostic:
                 "clock_source": "ORIGINAL_CAPTURED_DATA_NO_EXTRA_LIVE_CLOCK_READ",
             }
         )
+
+    def venue_started(self, phase: str) -> dict[str, object] | None:
+        """Four calls per fixed phase, only in the existing armed guard window."""
+        if not self.monitor.active:
+            return None
+        rows = self.venue_intervals[phase]
+        if len(rows) >= 4:
+            self.venue_interval_drops[phase] += 1
+            return None
+        row: dict[str, object] = {
+            "start_perf_ns": perf_counter_ns(),
+            "end_perf_ns": None,
+            "elapsed_ns": None,
+            "sync_thread_cpu_ns": None,
+            "original_returned": None,
+            "timer_valid": None,
+        }
+        if phase == "prepare":
+            row["sync_thread_cpu_start_ns"] = thread_time_ns()
+        rows.append(row)
+        return row
+
+    @staticmethod
+    def venue_ended(row: dict[str, object] | None, returned: bool) -> None:
+        if row is None:
+            return
+        ended = perf_counter_ns()
+        cpu_start = row.get("sync_thread_cpu_start_ns")
+        cpu_end = thread_time_ns() if type(cpu_start) is int else None
+        started = row["start_perf_ns"]
+        assert type(started) is int
+        row.update(end_perf_ns=ended, elapsed_ns=ended - started, original_returned=returned)
+        row["timer_valid"] = ended >= started
+        if type(cpu_start) is int and cpu_end is not None:
+            row["sync_thread_cpu_ns"] = cpu_end - cpu_start
+            row["timer_valid"] = ended >= started and cpu_end >= cpu_start
 
     def _engine_result(self, result: SystemReport) -> None:
         value = result.result
@@ -599,6 +639,12 @@ class _FiniteDiagnostic:
             "rows": self.rows,
             "row_cap": 12,
             "row_drops": self.row_drops,
+            "venue_caller_intervals": self.venue_intervals,
+            "venue_interval_drops": self.venue_interval_drops,
+            "venue_interval_call_cap_per_phase": 4,
+            "venue_interval_scope": "ELAPSED_INCLUDES_AWAIT_SCHEDULING_NESTED_NONADDITIVE",
+            "venue_interval_cpu_scope": "PREPARE_SYNC_INCLUSIVE_ONLY_ASYNC_CPU_UNMEASURED",
+            "venue_interval_task_attribution": "NO_CROSS_CALL_OR_TASK_ATTRIBUTION",
             "native_proc_start_end": self._native,
             "native_proc_sample_count": len(self._native),
             "native_proc_coverage": "START_END_ONLY_NO_PEAK_OR_ATTRIBUTION",
@@ -613,7 +659,29 @@ def _install_response_and_finish(
     monkeypatch: pytest.MonkeyPatch,
     finish_call: Callable[..., Any],
 ) -> None:
+    original_prepare = PaperVenue._prepare
+    original_persist = PaperVenue._persist
     original_response = PaperVenue._response
+
+    def prepare_call(owner: PaperVenue, *args: Any, **kwargs: Any) -> Any:
+        row = diagnostic.observe(diagnostic.venue_started, "prepare")
+        returned = False
+        try:
+            result = original_prepare(owner, *args, **kwargs)
+            returned = True
+            return result
+        finally:
+            diagnostic.observe(diagnostic.venue_ended, row, returned)
+
+    async def persist_call(owner: PaperVenue, *args: Any, **kwargs: Any) -> Any:
+        row = diagnostic.observe(diagnostic.venue_started, "persist")
+        returned = False
+        try:
+            result = await original_persist(owner, *args, **kwargs)
+            returned = True
+            return result
+        finally:
+            diagnostic.observe(diagnostic.venue_ended, row, returned)
 
     async def response_call(
         owner: PaperVenue,
@@ -627,9 +695,20 @@ def _install_response_and_finish(
         diagnostic.observe(
             diagnostic.response_plan, plan.rtt_ns, plan.fault, clock.mono_ns, deadline_ns
         )
-        return await original_response(owner, saved, snapshot, reply_type, plan, clock, deadline_ns)
+        row = diagnostic.observe(diagnostic.venue_started, "response")
+        returned = False
+        try:
+            result = await original_response(
+                owner, saved, snapshot, reply_type, plan, clock, deadline_ns
+            )
+            returned = True
+            return result
+        finally:
+            diagnostic.observe(diagnostic.venue_ended, row, returned)
 
     monkeypatch.setattr(source_module, "finish_dispatch", finish_call)
+    monkeypatch.setattr(PaperVenue, "_prepare", prepare_call)
+    monkeypatch.setattr(PaperVenue, "_persist", persist_call)
     monkeypatch.setattr(PaperVenue, "_response", response_call)
 
 

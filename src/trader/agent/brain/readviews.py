@@ -6,9 +6,10 @@ journal already verified (``BrainJournal.replay``): their records are read as th
 re-parsed or re-chained here. ``status_view`` takes its provider tiles from the provider book's
 maintained snapshot (``ProviderBook.snapshot()``) instead of folding the provider rows again. The
 private admin listener (``brain_adminwire`` READ_VERBS) renders the result. Wiring into the
-listener is not here: the composition serves the views from the maintained projections plus the
-journal tail, never a full replay per request (brain plan AMENDMENT SIMPLIFY-P9-20261126,
-P9-CORE/B8-READVIEWS).
+listener is not here. Still open (P9-CON-1, remaining part): every view folds the whole
+entries tuple on each call; the B8-READVIEWS composition must serve the views from maintained
+projections plus the journal tail, never a full replay per request (brain plan AMENDMENT
+SIMPLIFY-P9-20261126, P9-CORE/B8-READVIEWS); that is not done here.
 
 Every view is taken at ``as_of_ms`` in EXCHANGE time, never the host clock:
 

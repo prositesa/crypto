@@ -17,12 +17,14 @@ carries (the C29 anchor).
 
 SI9 (the SafeBox state, ROOT_SI9_ENGINEERING_ACK c49baf55 "genesis" and its C1 supplement):
 SBOX_INIT is the explicit init's genesis, ONLY ever the first row of a chain (the appender and
-``verify`` both refuse it anywhere else). ``first_row`` returns the first row of a fully verified
-chain, or None for an empty one; the empty ledger's zero sentinel or an SBOX_START row is never a
-genesis substitute. ``Ledger(path, clock=..., create=False)`` opens ONLY an existing WAL ledger:
-read-write by URI (``mode=rw``, so SQLite never creates the file), journal mode and the exact
-``ledger`` table read before anything else; a missing file, a foreign SQLite file or a non-database
-is refused with its bytes unchanged (no WAL switch, no CREATE TABLE).
+``verify`` both refuse it anywhere else). ``first_row`` returns row 1 of the chain this instance
+verified at open (or later appended itself), or None for an empty one, without a second walk of the
+whole history (4.18: no full replay at each start); the empty ledger's zero sentinel or an
+SBOX_START row is never a genesis substitute. ``Ledger(path, clock=..., create=False)`` opens
+ONLY an existing WAL ledger: read-write by URI (``mode=rw``, so SQLite never creates the file),
+journal mode and the exact ``ledger`` table read before anything else; a missing file, a foreign
+SQLite file or a non-database is refused with its bytes unchanged (no WAL switch, no CREATE
+TABLE).
 
 SBOX_UNSTABLE (4.4 rule 6): two unclean sbox exits within 10 minutes refuse risk-increasing
 requests on all venues for 1 h and fire rollback trigger S1. An exit is unclean when an
@@ -365,6 +367,7 @@ class Ledger:
         self._lock = threading.RLock()
         self._transaction_seal = object()
         self._transaction: LedgerTransaction | None = None
+        self._genesis: str | None = None
         try:
             self._db = (
                 sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -530,39 +533,46 @@ class Ledger:
         return [(seq, kind, json.loads(text)) for seq, kind, text in found]
 
     def verify(self) -> None:
-        """Walk the whole chain; LedgerError on any break."""
-        _verify_connection(self._db)
+        """Walk the whole chain; LedgerError on any break. Retains the verified row 1 hash."""
+        verified = _verify_connection(self._db)
+        if verified is not None:
+            self._genesis = verified.genesis_sha256
 
     def first_row(self) -> LedgerRow | None:
-        """The first row of the whole verified chain (None: empty), read under the lock.
+        """Row 1 of this instance's verified chain (None: empty), read under the lock.
 
-        One read transaction walks every row (the original chain, kind and hash guards) and
-        returns row 1 from that same snapshot; a broken chain is LedgerError, never a row.
+        The whole chain was walked once at open (``verify``); here only row 1 is read and
+        checked: its own hash, the zero prev and, once known, the genesis hash retained by that
+        verify (or by this instance's first read after appending row 1 itself). No second walk of
+        the whole history (4.18). A changed or missing row 1 is LedgerError, never a row.
         """
         with self._lock:
             if self._transaction is not None or self._db.in_transaction:
                 raise LedgerError("ledger transaction active")
-            self._db.execute("BEGIN")
-            try:
-                verified = _verify_connection(self._db)
-                row = self._db.execute(
-                    "SELECT seq, at_ns, kind, fields, prev, sha FROM ledger WHERE seq = 1"
-                ).fetchone()
-            finally:
-                self._db.execute("ROLLBACK")
-        if verified is None:
-            if row is not None:
+            row = self._db.execute(
+                "SELECT seq, at_ns, kind, fields, prev, sha FROM ledger WHERE seq = 1"
+            ).fetchone()
+            if row is None:
+                if self._genesis is not None:
+                    raise LedgerError("ledger chain broken")
+                return None
+            seq, at_ns, kind, text, prev, sha = row
+            if (
+                seq != 1
+                or prev != GENESIS
+                or kind not in LedgerKind.__members__
+                or _sha(seq, at_ns, kind, text, prev) != sha
+                or (self._genesis is not None and sha != self._genesis)
+            ):
                 raise LedgerError("ledger chain broken")
-            return None
-        if row is None or row[5] != verified.genesis_sha256 or row[4] != GENESIS:
-            raise LedgerError("ledger chain broken")
+            self._genesis = sha
         try:
-            fields: object = json.loads(row[3])
+            fields: object = json.loads(text)
         except ValueError:
             raise LedgerError("ledger chain broken") from None
         if type(fields) is not dict:
             raise LedgerError("ledger chain broken")
-        return LedgerRow(seq=row[0], at_ns=row[1], kind=row[2], fields=fields, sha256=row[5])
+        return LedgerRow(seq=seq, at_ns=at_ns, kind=kind, fields=fields, sha256=sha)
 
     def rows(self, kind: LedgerKind) -> list[tuple[int, dict[str, object]]]:
         """(at_ns, fields) of every row of ``kind``, oldest first."""

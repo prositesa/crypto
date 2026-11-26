@@ -444,7 +444,12 @@ def _serve() -> None:  # noqa: PLR0915 -- One actual key/IO/journal owner, no gr
             assert journal.status("clsL01" + "0" * 24 + "01", boot).kind is StatusKind.SENT
             ledger.verify()
             refused = ledger.rows(LedgerKind.SECURITY_EVENT)
-            assert sorted(row[1]["uid"] for row in refused) == [1000, 1012]
+            refused_uids: list[int] = []
+            for _key, facts in refused:
+                uid = facts["uid"]
+                assert type(uid) is int
+                refused_uids.append(uid)
+            assert sorted(refused_uids) == [1000, 1012]
             assert all(row[1]["reason"] == "PEER_REFUSED_AT_ACCEPT" for row in refused)
             journal.sync()
         clean = True

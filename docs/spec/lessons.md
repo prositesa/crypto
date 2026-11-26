@@ -575,3 +575,9 @@ Keep tool inputs outside the tree being retired. Actual2958-entry retirement rea
 ### Native read readiness is not keyed write evidence (2026-11-26)
 
 Actual1003 GateRead component GREEN7ad1 proves kernel UIDs/channel/real KEY_MISSING and protected DATA restoration, while its product-init/slot/write flags stay false. Exercise the separate native keyed endpoint with public FileVault/KeyManager/VaultKeys and actual1010/1001/1012, real TLS/TimeProbe and named early-boundary refusals. A valid signed loopback control must verify SENT/request/journal, never zero POST alone. Preserve the real SDK software lock and mark the direct kernel-peer Gate contract separately; no emergency/production/init/slot acceptance follows from a lower endpoint fixture.
+
+### Current request-price contract and failure-local clock evidence (2026-11-26)
+
+Actual B1003 had nine E14 failures from three best-quote expectations and two obsolete mutant literals. Read the retained LIMIT price policy before fixtures: a moved quote cannot raise the request limit; keep true out-of-cap and out-of-band refusals, exact mutation IDs and call-phase kills. Do not change correct product tools to satisfy the old quote oracle. A real Ledger payload is dict[str, object]; narrow observed UID to int before sorting while retaining exact kernel peer and reason assertions.
+
+The quiesce failure occurred at bootstrap second funding clock projection before the subject. Existing flags cannot distinguish invalidation, no sample, age or step; serialize only immutable already-held failed-frame snapshot/estimate/bracket inputs after the error. Never recapture the clock or infer a cause from selection_stable=false alone. Public decoder memoization would retain all distinct transitions during unbounded recovery replay; inspect actual retention before adopting a job cache.

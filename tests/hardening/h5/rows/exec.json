@@ -501,15 +501,15 @@
   {
     "id": "E14R-R04",
     "group": "E14R",
-    "fault": "check_entry_cap SELL side skips the cap and best-opposite terms (PLAN.md:1596)",
+    "fault": "check_entry_cap SELL side skips the request price cap (PLAN.md:1596; PRICE-MOVES-LIMIT-ORDERS-20261119)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price < cap or price < lower or best < cap\n",
+    "anchor": "        beyond = price < cap or price < lower\n",
     "replacement": "        beyond = price < lower\n",
     "killing": [
       "tests/hardening/h5/test_exec_kills.py::test_e14r_r04_a_sell_entry_beyond_its_cap_is_refused"
     ],
-    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed)."
+    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed). Current-contract correction 2026-11-26: rebind only the obsolete best-quote clause to the actual request-price cap/band expression; preserve the original financial fault, RUN kind, id and killing node. A quote move alone does not revoke a bounded limit (PRICE-MOVES-LIMIT-ORDERS-20261119)."
   },
   {
     "id": "E14R-R06",
@@ -517,12 +517,12 @@
     "fault": "check_entry_cap BUY drops the PERCENT_PRICE/marketTakeBound upper band (PLAN.md:1596)",
     "kind": "RUN",
     "module": "trader.execution.tools",
-    "anchor": "        beyond = price > cap or price > upper or best > cap\n",
-    "replacement": "        beyond = price > cap or best > cap\n",
+    "anchor": "        beyond = price > cap or price > upper\n",
+    "replacement": "        beyond = price > cap\n",
     "killing": [
       "tests/hardening/h5/test_exec_kills.py::test_e14r_r06_a_buy_entry_above_the_price_band_is_refused"
     ],
-    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed)."
+    "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). Review payload unchanged on this tree; killing node: H5 test of the real behaviour (no designated test existed). Current-contract correction 2026-11-26: rebind only the obsolete best-quote clause to the actual request-price cap/band expression; preserve the original financial fault, RUN kind, id and killing node. A quote move alone does not revoke a bounded limit (PRICE-MOVES-LIMIT-ORDERS-20261119)."
   },
   {
     "id": "E14R-R07",

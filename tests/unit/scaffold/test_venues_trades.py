@@ -1517,6 +1517,42 @@ def test_a_kraken_walk_asks_the_same_page_again_after_an_outage_of_a_few_rounds(
         assert not (disk.root / kraken_day(day)["key"]).exists()
 
 
+@pytest.mark.parametrize("token", ["header", "nowhere"])
+def test_the_kraken_walk_reads_the_measured_continuation_and_truncation_headers(
+    disk: HistoryDisk, net: Net, token: str
+) -> None:
+    day = ms(2026, 11, 20)
+    full = [element(f"h{n:04d}", day + 10 + n) for n in range(venues.KRAKEN_TRADES_PAGE)]
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        head = {"content-type": "application/json"}
+        if "continuation_token" in query:
+            assert query["continuation_token"] == ["P1"]
+            chunk = [element("last", day + 5000)]
+        else:  # a full truncated page whose body carries no token (header names lower-cased)
+            chunk = full
+            head |= {"is-truncated": "true"}
+            if token == "header":
+                head |= {"next-continuation-token": "P1"}
+        body = {"len": len(chunk), "elements": chunk, "continuationToken": None}
+        return Answer(200, head, json.dumps(body).encode())
+
+    net.route(KRAKEN_TRADES, serve)
+    files = venues.TradeFiles.open("kraken", seals=True)
+    result = venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day))
+    files.close()
+    if token == "header":  # the header's token continues the walk
+        assert result == "ok"
+        uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
+        rows = unit_lines(disk.root / kraken_day(day)["key"])
+        assert (len(rows), rows[0][uid], rows[-1][uid]) == (1001, "h0000", "last")
+    else:  # more follow but no token says where: never landed short
+        assert result == "failed"
+        assert len(net.calls) == 1
+        assert not (disk.root / kraken_day(day)["key"]).exists()
+
+
 def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: Net) -> None:
     month = ms(2026, 10, 1)
     held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}

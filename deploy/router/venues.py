@@ -4623,6 +4623,8 @@ def kraken_get(  # noqa: C901, PLR0915 -- Keep the original atomic archive/recov
     params: dict[str, Any],
     shape: str,
     exact: bool = False,  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI.
+    *,
+    head: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """GET a public futures.kraken.com endpoint and check that the answer has the shape asked for
     (see
@@ -4635,7 +4637,7 @@ def kraken_get(  # noqa: C901, PLR0915 -- Keep the original atomic archive/recov
     error shapes, the analytics errors list, a plain-text charts error) raises ApiError whose
     code is the
     error text; an answer of another shape raises DataError. exact keeps JSON numbers as their
-    text.
+    text; head, when given, receives the answer's headers (lower-case names).
     """
     api = ctx.kraken
     url = f"{api.base}{path}" + (f"?{urllib.parse.urlencode(params)}" if params else "")
@@ -4698,6 +4700,7 @@ def kraken_get(  # noqa: C901, PLR0915 -- Keep the original atomic archive/recov
         if not kraken_shape_ok(data, shape):
             raise DataError(f"kraken answer without the {shape} shape: {url}")
         api.pacer.good()
+        (head if head is not None else {}).update(headers)  # the caller's copy, if it asked
         return data
     raise ApiError(f"gave up after {API_TRIES} tries ({problem}): {url}", "retries")
 
@@ -5047,7 +5050,9 @@ def kraken_execution(element: object, symbol: str) -> tuple[int, str, str]:
     return int(stamp), uid, ",".join(cells)
 
 
-def kraken_page(ctx: Ctx, path: str, params: dict[str, Any]) -> dict[str, Any]:
+def kraken_page(
+    ctx: Ctx, path: str, params: dict[str, Any], head: dict[str, Any]
+) -> dict[str, Any]:
     """One executions page (kraken_get). When every try of a round failed on the network, on a 5xx
     or on an unreadable answer (ApiError code "retries": an outage), the SAME request, its
     continuation token included, is sent again after KRAKEN_BAN_S, KRAKEN_PAGE_ROUNDS rounds in
@@ -5055,11 +5060,11 @@ def kraken_page(ctx: Ctx, path: str, params: dict[str, Any]) -> dict[str, Any]:
     PF_XBTUSD month is 3.5-4.8 k pages, 1.3-1.7 h). The token is a cursor (base64 of <ms>/<number>,
     history-measure SUMMARY 3), and the strike path already sends the same token again after
     KRAKEN_BAN_S; a token the venue no longer took would answer an error or another shape, which
-    fails the unit as before."""
+    fails the unit as before. head receives the answer's headers."""
     rounds = 1
     while True:
         try:
-            return kraken_get(ctx, path, params, "executions", exact=True)
+            return kraken_get(ctx, path, params, "executions", exact=True, head=head)
         except ApiError as exc:
             if exc.code != "retries" or rounds >= KRAKEN_PAGE_ROUNDS:
                 raise
@@ -5082,7 +5087,10 @@ def kraken_executions(
     is start - 1 and before is end, and rows outside [start, end) are dropped, so the unit is
     complete whether the venue reads since/before inclusive or exclusive (not measured); the stop
     at end keeps a walk from paging on to the present if before were not honoured (not measured
-    either)."""
+    either). The token is the body's continuationToken, else the Next-Continuation-Token header
+    (measured equal to it); a full page whose Is-Truncated header (measured "true" on a truncated
+    page; its value on a last page was not measured) says more follow but which carries no token
+    anywhere is a DataError, never the unit's end."""
     token = ""
     seen: set[str] = set()
     path = KRAKEN_TRADES_PATH.format(symbol=symbol)
@@ -5095,12 +5103,18 @@ def kraken_executions(
         }
         if token:
             params["continuation_token"] = token
-        data = kraken_page(ctx, path, params)
+        head: dict[str, Any] = {}
+        data = kraken_page(ctx, path, params, head)
         elements = data["elements"]
         page = [kraken_execution(element, symbol) for element in elements]
         yield [row for row in page if start <= row[0] < end]
-        nxt = data.get("continuationToken")
-        if not elements or not isinstance(nxt, str) or not nxt or page[-1][0] >= end:
+        nxt = data.get("continuationToken") or head.get("next-continuation-token")
+        if not elements or page[-1][0] >= end:
+            return
+        if not isinstance(nxt, str) or not nxt:
+            full = len(elements) >= KRAKEN_TRADES_PAGE
+            if full and str(head.get("is-truncated", "")).lower() == "true":
+                raise DataError(f"kraken {symbol}: a full page marked truncated carries no token")
             return
         if nxt in seen:
             raise DataError(f"kraken {symbol}: executions paging made no progress")

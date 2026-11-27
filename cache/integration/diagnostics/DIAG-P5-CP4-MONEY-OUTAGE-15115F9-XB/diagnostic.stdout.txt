@@ -1,0 +1,463 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_paper_cp4s_kill.py tests/sim/test_campaign_emergency.py tests/integration/service/test_p5_recorded_outage_recovery.py
+FFFFFF...Timeout (0:02:00)!
+Thread 0x0000726f0c96e6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000726f0d16f6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000726f0d9706c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000726f0e9726c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000726f0e1716c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000726f18e8e380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/integration/service/test_p5_recorded_outage_recovery.py", line 557 in test_default_paper_marks_unreplayed_outage_and_excludes_affected_results
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.                                                               [100%]
+=================================== FAILURES ===================================
+___ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill ___
+tests/integration/service/test_p5_paper_cp4s_kill.py:66: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 464, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 457, in main
+E       asyncio.run(_run(directory, recover=mode == "recover"))
+E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 381, in _run
+E       runtime = await owner.start_paper()
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 318, in start_paper
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 469, in _start_paper
+E       return await self._observe_paper_service(service, deadline)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 482, in _observe_paper_service
+E       runtime = await service.start()
+E                 ^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 371, in start
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_service.py", line 328, in _start
+E       await runtime.restore_startup_risk(deadline_ns=deadline)
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 403, in restore_startup_risk
+E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 5320, in restore_startup_state
+E       NativePaperFinancialSource._primary_admit_s9(self)
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 1969, in _primary_admit_s9
+E       raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED
+E   P5-CP4S-ACTUAL {"cold": {"cash_holds": [{"context_hash": "d578a78a3cff35cabf5f820fa1e47d6c8206faed887566cdb90e2f370f3f0d31", "native_amount": "82.80138", "paying_pool": {"asset": "USDT", "book": "PAPER", "segment": "USD_M", "venue": "BINANCE"}, "record_hash": "d9ed502a95117ba7c1c26957fa8d9eb08174130f74cc9916d75e61860db310ee", "release_sha256": "842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd50ebdb146555042", "reservation_id": "rsv_99f48e4e193b34f784b9ccc708595fe8f93881ca"}], "dispatch_sha256": "bd33ac077742d24dcca6fdf44954210076f88dccff94f18765cee6841238ca25", "dispatch_state": "SENT", "primary_orders": [{"acceptance_horizon_mono_ns": 786926142141, "client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "cumulative_quantity": "0.001", "expiry_reason_raw": null, "family": "CRYPTO_PERPETUAL", "fills_cursor": null, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "last_exchange_ms": 1795752195464, "last_observed_mono_ns": 750105048960, "last_source": "S", "order_id": "SIM-USD_M:BTCUSDT-1", "pending_op": "NONE", "pre_dispatch_position": null, "quantity": "0.001", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "sent_exchange_ms": 1795752194554, "sent_mono_ns": 748981483922, "settle_window_ns": 5000000000, "state": "FILLED", "verification_due_mono_ns": 754286437658}], "retained": [{"phase": "TERMINAL_PENDING_RECONCILIATION", "quantity": "0.001", "reservation_id": "rsv_99f48e4e193b34f784b9ccc708595fe8f93881ca", "retained": "1/1000"}], "stop_client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM"}, "obligations": null, "ready": null, "trace": [{"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "QUERY_START"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "QUERY_RETURN", "found": true, "outcome": "ACCEPTED"}], "trace_count": 2}
+_ test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop] _
+tests/sim/test_campaign_emergency.py:97: in test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write
+    status = asyncio.run(case.protect()).status
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/emergency_campaign_support.py:173: in protect
+    assert result.error is None, (result, guard.incidents)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='manS006JAH5G5MT603H340Z415YBB4H2', entry_client_ids=('manS006JAH5G5MT603H340Z415YBB4H2',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760.00'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.030'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=11000000000, protection_deadline_mono_ns=16000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_HPG8F61B1T2VP018SP83M2ZPY0', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='manS006JAH5G5MT603H340Z415YBB4H2', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), price=Decimal('82760.00'), commission=Decimal('1.241400000'), commission_asset='USDT', realized_pnl=Decimal('0E-9'), event_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>),), mark=None, entry=None, faults=0), status=None, report=None, code=None, error='GUARD_JOB_FAULT:PROTECT:SinkFailureError'), ['GUARD_JOB_FAULT:PROTECT:SinkFailureError'])
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/emergency_campaign_support.py", line 163, in observed_run
+    return await native_run(job)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/guard.py", line 323, in _run
+    return GuardResult(job, await desk.protect(job.binding, job.fills))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 740, in protect
+    return await self._protect(binding, fills)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 749, in _protect
+    return await self._verify(existing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 1113, in _verify
+    await self._replace_soon(cover)
+  File "/work/src/trader/execution/protection.py", line 815, in _replace_soon
+    await self._place_stop(cover)
+  File "/work/src/trader/execution/protection.py", line 805, in _place_stop
+    await self._place_stop_once(cover)
+  File "/work/src/trader/execution/protection.py", line 871, in _place_stop_once
+    report = await self._writer.submit_system(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1294, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1367, in _submit_system
+    self._system.reserve(record)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/tests/sim/emergency_campaign_support.py", line 87, in reserve
+    self.chain.reserve(record)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 688, in reserve
+    self._selected[record.key] = self._reserve(record, start)
+                                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 674, in _reserve
+    raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+trader_domain.exec_journal.SinkFailureError: JOURNAL_CHAIN_UNAVAILABLE
+_ test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close] _
+tests/sim/test_campaign_emergency.py:97: in test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write
+    status = asyncio.run(case.protect()).status
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/emergency_campaign_support.py:173: in protect
+    assert result.error is None, (result, guard.incidents)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='manS006JAH5G5MT603H340Z415YBB4H2', entry_client_ids=('manS006JAH5G5MT603H340Z415YBB4H2',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760.00'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.030'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=11000000000, protection_deadline_mono_ns=16000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_HPG8F61B1T2VP018SP83M2ZPY0', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='manS006JAH5G5MT603H340Z415YBB4H2', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), price=Decimal('82760.00'), commission=Decimal('1.241400000'), commission_asset='USDT', realized_pnl=Decimal('0E-9'), event_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>),), mark=None, entry=None, faults=0), status=None, report=None, code=None, error='GUARD_JOB_FAULT:PROTECT:SinkFailureError'), ['GUARD_JOB_FAULT:PROTECT:SinkFailureError'])
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/emergency_campaign_support.py", line 163, in observed_run
+    return await native_run(job)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/guard.py", line 323, in _run
+    return GuardResult(job, await desk.protect(job.binding, job.fills))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 740, in protect
+    return await self._protect(binding, fills)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 749, in _protect
+    return await self._verify(existing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 1113, in _verify
+    await self._replace_soon(cover)
+  File "/work/src/trader/execution/protection.py", line 815, in _replace_soon
+    await self._place_stop(cover)
+  File "/work/src/trader/execution/protection.py", line 805, in _place_stop
+    await self._place_stop_once(cover)
+  File "/work/src/trader/execution/protection.py", line 871, in _place_stop_once
+    report = await self._writer.submit_system(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1294, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1367, in _submit_system
+    self._system.reserve(record)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/tests/sim/emergency_campaign_support.py", line 87, in reserve
+    self.chain.reserve(record)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 688, in reserve
+    self._selected[record.key] = self._reserve(record, start)
+                                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 674, in _reserve
+    raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+trader_domain.exec_journal.SinkFailureError: JOURNAL_CHAIN_UNAVAILABLE
+_ test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close _
+tests/sim/test_campaign_emergency.py:173: in test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+    assert asyncio.run(case.protect()).status is ProtectionStatus.MISSING
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/emergency_campaign_support.py:173: in protect
+    assert result.error is None, (result, guard.incidents)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='manS006JAH5G5MT603H340Z415YBB4H2', entry_client_ids=('manS006JAH5G5MT603H340Z415YBB4H2',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760.00'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.030'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=11000000000, protection_deadline_mono_ns=16000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_HPG8F61B1T2VP018SP83M2ZPY0', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='manS006JAH5G5MT603H340Z415YBB4H2', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), price=Decimal('82760.00'), commission=Decimal('1.241400000'), commission_asset='USDT', realized_pnl=Decimal('0E-9'), event_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>),), mark=None, entry=None, faults=0), status=None, report=None, code=None, error='GUARD_JOB_FAULT:PROTECT:SinkFailureError'), ['GUARD_JOB_FAULT:PROTECT:SinkFailureError'])
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/emergency_campaign_support.py", line 163, in observed_run
+    return await native_run(job)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/guard.py", line 323, in _run
+    return GuardResult(job, await desk.protect(job.binding, job.fills))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 740, in protect
+    return await self._protect(binding, fills)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 761, in _protect
+    await self._place_stop(cover)
+  File "/work/src/trader/execution/protection.py", line 805, in _place_stop
+    await self._place_stop_once(cover)
+  File "/work/src/trader/execution/protection.py", line 871, in _place_stop_once
+    report = await self._writer.submit_system(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1294, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1367, in _submit_system
+    self._system.reserve(record)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/tests/sim/emergency_campaign_support.py", line 87, in reserve
+    self.chain.reserve(record)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 688, in reserve
+    self._selected[record.key] = self._reserve(record, start)
+                                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 674, in _reserve
+    raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+trader_domain.exec_journal.SinkFailureError: JOURNAL_CHAIN_UNAVAILABLE
+_ test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once _
+tests/sim/test_campaign_emergency.py:231: in test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+    assert asyncio.run(case.protect()).status is ProtectionStatus.VERIFIED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/emergency_campaign_support.py:173: in protect
+    assert result.error is None, (result, guard.incidents)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='manS006JAH5G5MT603H340Z415YBB4H2', entry_client_ids=('manS006JAH5G5MT603H340Z415YBB4H2',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760.00'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.030'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=11000000000, protection_deadline_mono_ns=16000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_HPG8F61B1T2VP018SP83M2ZPY0', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='manS006JAH5G5MT603H340Z415YBB4H2', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), price=Decimal('82760.00'), commission=Decimal('1.241400000'), commission_asset='USDT', realized_pnl=Decimal('0E-9'), event_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>),), mark=None, entry=None, faults=0), status=None, report=None, code=None, error='GUARD_JOB_FAULT:PROTECT:SinkFailureError'), ['GUARD_JOB_FAULT:PROTECT:SinkFailureError'])
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/src/trader/execution/ejournal.py", line 747, in claim_sent
+    claimed = self._sinks[index].claim_sent(routed)
+  File "/work/src/trader/store/journal_db.py", line 472, in claim_sent
+    return self._io(self._claim_operation(record))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/store/journal_db.py", line 138, in _io
+    raise SinkFailureError("DB_WRITE_FAILED") from None
+trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/work/tests/sim/emergency_campaign_support.py", line 163, in observed_run
+    return await native_run(job)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/guard.py", line 323, in _run
+    return GuardResult(job, await desk.protect(job.binding, job.fills))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 740, in protect
+    return await self._protect(binding, fills)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 761, in _protect
+    await self._place_stop(cover)
+  File "/work/src/trader/execution/protection.py", line 805, in _place_stop
+    await self._place_stop_once(cover)
+  File "/work/src/trader/execution/protection.py", line 871, in _place_stop_once
+    report = await self._writer.submit_system(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1294, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1383, in _submit_system
+    return await self._system_handoff(operation, request, record)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/engine.py", line 1453, in _system_handoff
+    observation = await dispatch(
+                  ^^^^^^^^^^^^^^^
+    ...<12 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/dispatch.py", line 293, in dispatch
+    journal.claim_sent(record)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/tests/sim/emergency_campaign_support.py", line 90, in claim_sent
+    return self.chain.claim_sent(record)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 750, in claim_sent
+    index, routed = self._reserve(routed, index + 1)
+                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 674, in _reserve
+    raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+trader_domain.exec_journal.SinkFailureError: JOURNAL_CHAIN_UNAVAILABLE
+_ test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait _
+tests/sim/test_campaign_emergency.py:277: in test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+    assert asyncio.run(case.protect()).status is ProtectionStatus.VERIFIED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/sim/emergency_campaign_support.py:173: in protect
+    assert result.error is None, (result, guard.incidents)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPENING: 'OPENING'>, entry_client_id='manS006JAH5G5MT603H340Z415YBB4H2', entry_client_ids=('manS006JAH5G5MT603H340Z415YBB4H2',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('82760.00'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('0.030'), fill_ids=(('SIM-USD_M:BTCUSDT-1', 'SIMF-USD_M:BTCUSDT-1'),), first_fill_mono_ns=11000000000, protection_deadline_mono_ns=16000000000, protection_verified_mono_ns=None, last_reconcile_mono_ns=None, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')), intent_id='ti_HPG8F61B1T2VP018SP83M2ZPY0', spec=InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=1791619140000000000), capabilities=VenueCapabilities(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), algo_query_by_id=True, algo_push=True, gtd=True, close_position_stop=<CapabilityStatus.VERIFIED: 'VERIFIED'>, algo_params_verified=True, preplaced_stop='UNPROVEN', dead_man=False, amend=True, margin_mode_scope=<MarginModeScope.PER_SYMBOL: 'PER_SYMBOL'>, ack_semantics=<AckSemantics.SYNC_STATE: 'SYNC_STATE'>, attached_stop=False, conditional_store=<ConditionalStore.SEPARATE_ALGO: 'SEPARATE_ALGO'>, qty_unit=<QuantityUnit.BASE: 'BASE'>, price_band=True, post_only_tif=<TimeInForce.GTX: 'GTX'>), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), fills=(VenueFill(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), trade_id='SIMF-USD_M:BTCUSDT-1', order_id='SIM-USD_M:BTCUSDT-1', client_id='manS006JAH5G5MT603H340Z415YBB4H2', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), price=Decimal('82760.00'), commission=Decimal('1.241400000'), commission_asset='USDT', realized_pnl=Decimal('0E-9'), event_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>),), mark=None, entry=None, faults=0), status=None, report=None, code=None, error='GUARD_JOB_FAULT:PROTECT:SinkFailureError'), ['GUARD_JOB_FAULT:PROTECT:SinkFailureError'])
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/work/tests/sim/emergency_campaign_support.py", line 163, in observed_run
+    return await native_run(job)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/guard.py", line 323, in _run
+    return GuardResult(job, await desk.protect(job.binding, job.fills))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 740, in protect
+    return await self._protect(binding, fills)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/protection.py", line 761, in _protect
+    await self._place_stop(cover)
+  File "/work/src/trader/execution/protection.py", line 805, in _place_stop
+    await self._place_stop_once(cover)
+  File "/work/src/trader/execution/protection.py", line 871, in _place_stop_once
+    report = await self._writer.submit_system(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1294, in submit_system
+    return await self._submit_system(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "/work/src/trader/execution/engine.py", line 1367, in _submit_system
+    self._system.reserve(record)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/tests/sim/emergency_campaign_support.py", line 87, in reserve
+    self.chain.reserve(record)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 688, in reserve
+    self._selected[record.key] = self._reserve(record, start)
+                                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/execution/ejournal.py", line 674, in _reserve
+    raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+trader_domain.exec_journal.SinkFailureError: JOURNAL_CHAIN_UNAVAILABLE
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+FAILED tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+6 failed, 4 passed in 216.70s (0:03:36)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T04:01:25.066705+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 363436, "steps": {"snapshot": {"exit": 0, "seconds": 84.6, "tail": "{\"files\": 2748, \"directories\": 205, \"skipped\": 0}", "files": 2748, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 218.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill", "kind": "failed", "fingerprint": "fc98564a49bf8193370a8aaa4d6e2d635da1f8c0a8b4686bfa034fc45f01509d", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(_run(directory, recover=mode == \"recover\"))", "E       ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       runtime = await owner.start_paper()", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "E       return await self._observe_paper_service(service, deadline)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "E       runtime = await service.start()", "E                 ^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "E       await runtime.restore_startup_risk(deadline_ns=deadline)", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in restore_startup_risk", "E       result = await self._financial_source().restore_startup_state(self, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in restore_startup_state", "E       NativePaperFinancialSource._primary_admit_s9(self)", "E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _primary_admit_s9", "E       raise NativePaperFinancialUnavailableError(\"PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED\")", "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED", "E   P5-CP4S-ACTUAL {\"cold\": {\"cash_holds\": [{\"context_hash\": \"d578a78a3cff35cabf5f820fa1e47d6c8206faed887566cdb90e2f370f3f0d31\", \"native_amount\": \"82.80138\", \"paying_pool\": {\"asset\": \"USDT\", \"book\": \"PAPER\", \"segment\": \"USD_M\", \"venue\": \"BINANCE\"}, \"record_hash\": \"d9ed502a95117ba7c1c26957fa8d9eb08174130f74cc9916d75e61860db310ee\", \"release_sha256\": \"842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd"]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]", "kind": "failed", "fingerprint": "22e7162eef16f4c911b0f91f57f622d00bde6f52f6662737874196d8dfb2dbd9", "lines": ["E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), "]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]", "kind": "failed", "fingerprint": "22e7162eef16f4c911b0f91f57f622d00bde6f52f6662737874196d8dfb2dbd9", "lines": ["E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), "]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close", "kind": "failed", "fingerprint": "22e7162eef16f4c911b0f91f57f622d00bde6f52f6662737874196d8dfb2dbd9", "lines": ["E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), "]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once", "kind": "failed", "fingerprint": "22e7162eef16f4c911b0f91f57f622d00bde6f52f6662737874196d8dfb2dbd9", "lines": ["E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), "]}, {"id": "tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait", "kind": "failed", "fingerprint": "22e7162eef16f4c911b0f91f57f622d00bde6f52f6662737874196d8dfb2dbd9", "lines": ["E   AssertionError: (GuardResult(job=GuardJob(kind=<GuardJobKind.PROTECT: 'PROTECT'>, due_mono_ns=0, trade_id=None, binding=TradeBinding(trade=TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), "]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[replace-stop]
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t01_locked_core_keeps_original_deadline_and_replays_one_safety_write[deadline-close]
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t03_both_sinks_fail_close_is_adopted_by_prefix_without_another_close
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t04_failed_safety_tx2_replays_created_database_and_sent_emergency_once
+  - failed: tests/sim/test_campaign_emergency.py::test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_database_wait
+RED DIAG-P5-CP4-MONEY-OUTAGE-15115F9-XB: pytest-B: 7 finding(s)

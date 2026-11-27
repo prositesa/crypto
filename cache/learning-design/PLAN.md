@@ -1956,3 +1956,27 @@ After Phase 5 closes, the Phase 12 backtest lab core (the deterministic backtest
 ## AMENDMENT PAPER-OUTAGE-INCOMPLETE-EXCLUDE-LEARNING-20261127
 
 User2026-11-27: catch-up of unreplayed PAPER outages is deferred from P5 to the existing Phase13 PaperVenue/PaperBroker. Any affected result is durably INCOMPLETE and excluded from lab and learning training/evaluation. Before first PAPER ingestion, consumers enforce the shared quality eligibility contract; no absent/unknown quality counts as complete. Phase13 owns replay of recorded stop/fill consequences and clearing incompleteness only with actual complete reconstruction proof; one PaperVenue, no second engine. Preserve the P5 recorded-outage RED130.41s and its moved replay witness.
+
+### ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27)
+
+ADDENDUM PHASES-IN-ORDER-20261127 (user 2026-11-27): «موضوع المختبر والمراحل ٧-٩ لا ... امشي فيها كامله بالترتيب والتبسيط وننجز بسرعه خلنا على وضعنا نقفل مرحله مرحله بشكل كامل». LAB-EARLY-20261127 is withdrawn: the backtest lab and the LE12 bridge are built in their own phases (Phase 12 and the learning plan's order), not beside Phase 6; Phases 7-9 are not taken early. Phases are closed one at a time, completely, in order, with the approved simplifications. The early measurement lane LE0-LE6 keeps its earlier approved place (after Phase 5, beside Phase 6).
+
+### ADDENDUM STRATEGY-IDEAS-QUEUE-20261127 items 2-5 (user 2026-11-27)
+
+Source: X post by @x_insider4, 2026-11-26 (self-reported Hyperliquid results, promotional, unverified; the source's profit claims are never an input). Added to the test queue, same pipeline and evidence floor as idea 1:
+2. Gradient-boosted tree ensemble giving an up/down probability per setup (fits the calibrated confidence model of the learning plan; trained only on closed past data, walk-forward, no look-ahead).
+3. Capital-turnover ranking of entries: score = expected net return per dollar per minute of holding, so capital that frees quickly is reused; test it as a ranking on top of existing setups, with costs and funding.
+4. Kalman-filter smoothing of the signal to cut false triggers; compare with the unsmoothed signal.
+5. Exit set: a take-profit ladder plus a trailing stop plus a hard exchange-side stop on every position; compare with the plan's current exits (break-even after +1R, trailing after +1.5R).
+
+### ADDENDUM STRATEGY-IDEAS-QUEUE-20261127 ideas 2-3 detail (2026-11-27)
+
+A second post (@HeLi8866, 2026-11-26, Chinese, promotional for a bot-building platform, self-reported, unverified) describes the same 'Quant Tree Turnover' system on Polymarket's short-term crypto up/down markets (out of scope: not perpetual futures). Its stated formulas refine the queued ideas for the lab: idea 2, log(p_up/p_down) = F0 + eta * sum_m f_m(x) with inputs price deviation from a reference price, volatility, time remaining, and order-book state; idea 3, score = (expected payoff * p - C) / (C * tau), C the entry cost with fees, tau the expected holding time, negative-expectancy entries dropped, capital to the highest score within the position limits. For perpetuals the lab maps payoff to the exit plan's expected net move after fees, slippage and funding.
+
+### ADDENDUM STRATEGY-IDEAS-QUEUE-20261127 idea 6 (CIQ-CND-23 arm) (user 2026-11-27)
+
+Source: X article by @Cora64189920179, 2026-11-05 (Japanese, FX and gold, promotional with a LINE sign-up, self-reported profit, unverified; the claims are never an input). Its method (EMA20 on 15m, enter on the candle after a confirming candle that touches the EMA) is already the canon rule CIQ-CND-23 'Candles at moving averages' (.cache/knowledge/canon.json; Phase 15 Tier C; comparison arms candle-at-MA vs MA-touch only vs candle only). User «اي»: its three differences are added as ONE extra arm of that same CIQ-CND-23 test, not a new idea family:
+(a) trend condition by a cross: a closed candle crosses EMA20 and closes on the trade side before the touch (long: from below to above; short: mirror), in place of or beside the respected-and-rising MA condition;
+(b) the 15m timeframe as the arm's timeframe, beside the rule's own timeframes;
+(c) exits: take profit at the most recent swing high (short: swing low), split into three partial exits, the first in front of the nearest level before that swing; stop at the most recent swing low (short: swing high).
+Same pipeline and evidence floor as the other ideas: all eligible perpetuals, real fees, slippage and funding, out of sample, then PAPER; on 15m the lab reports whether the distance to the swing target clears the round-trip cost. Sizing always from the risk engine.

@@ -1357,7 +1357,8 @@ def test_failed_and_quarantined_rows_count_nothing_and_the_counts_survive_a_rest
     """Only a file that landed counts; the counters file is read again by a new run (a restart)
     and added to, never replaced."""
     monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
-    good, bad = monthly(month="2026-09"), monthly(month="2026-08")
+    # both months ended 2026-10-01, within the 30-day window: each counts steady when it lands
+    good, bad = monthly(month="2026-09"), monthly(symbol="ETHUSDT", month="2026-09")
     unchecked = monthly(month="2026-07")
     net.publish(good, b"g" * 10)
     net.publish(bad, b"b" * 10)

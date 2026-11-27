@@ -51,9 +51,9 @@ stops every batch; a rate limit, a transport failure or an outage ends the pass 
 unresolved ZIP or an unknown contractType blocks new downloads of its own symbol only.
 aggTrades-complete.json is written only when every row is held verified and nothing is refused
 or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
-an hour. <root>/manifests/holds/
-archive-backfill.json is written before a backfill row (older than the previous month) is
-downloaded and removed when a traversal settles: steady growth never holds the rolling years.
+an hour. <root>/manifests/holds/archive-backfill.json is written before the first new byte of a
+backfill row (older than the previous month) and removed when a traversal settles: steady growth
+and a row refused before its bytes never hold the rolling years.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
@@ -1509,10 +1509,16 @@ class Pacer:
             wait(ahead)
 
 
+def no_hold(_row: Archive) -> None:
+    """The default growth hook of a Downloader: nothing to hold (a pass gives Batch.hold)."""
+
+
 class Downloader:
     """One archive at a time. guard (a pass gives its history guard) runs again before every
     write: the part file, each chunk and its checkpoint, the link, the seal and every unlink, so
-    a disk that goes away during a request or a transfer receives nothing more."""
+    a disk that goes away during a request or a transfer receives nothing more. growth runs once
+    before a row's new bytes (its folder, part file and transfer), never for a row refused
+    before them."""
 
     def __init__(
         self,
@@ -1521,12 +1527,14 @@ class Downloader:
         floor: Floor = DEFAULT_FLOOR,
         mbit: int = 0,
         guard: Callable[[], None] = admit_all,
+        growth: Callable[[Archive], None] = no_hold,
     ) -> None:
         self.http = http
         self.root = root
         self.floor = floor
         self.pacer = Pacer(mbit)
         self.guard = guard
+        self.growth = growth
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
@@ -1544,9 +1552,11 @@ class Downloader:
             self.verify(path, row, sha)
             self.cleanup_partial(path, row, sha)
             return "rechecked"
-        mkdir(path.parent)
         part = part_path(path)
-        digest, offset = resume(part, row, sha)
+        digest, offset = resume(part, row, sha)  # reads only; a refused partial grows nothing
+        if not part.exists() or offset < row.size:
+            self.growth(row)  # new bytes follow: the backfill hold is written first
+        mkdir(path.parent)
         if not part.exists():
             with part.open("xb") as handle:
                 handle.flush()
@@ -2316,22 +2326,37 @@ def backfill_row(row: Archive, steady: str) -> bool:
 
 @dataclass
 class Batch:
-    """One fetch_batch: its downloader, refusals and counters, whether it wrote the hold, the
-    plan's keys (newest first) and the last row whose file the provider answered."""
+    """One fetch_batch: its refusals and counters, whether it wrote the hold, the plan's keys
+    (newest first), the last row whose file the provider answered, and its downloader (the
+    pass's guard before every write, hold before a row's new bytes)."""
 
     work: Work
-    downloader: Downloader
     refusals: Refusals
     digest: str
     files: int
     steady: str
+    keys: tuple[str, ...] = ()
     done: int = 0
     downloaded: int = 0
     blocked_rows: int = 0
     rolled_off: int = 0
     held: bool = False
-    keys: tuple[str, ...] = ()
     answered: str | None = None
+    downloader: Downloader = field(init=False)
+
+    def __post_init__(self) -> None:
+        work = self.work
+        self.downloader = Downloader(
+            work.http, work.root, work.floor, work.mbit, work.require_guard, self.hold
+        )
+
+    def hold(self, row: Archive) -> None:
+        """The downloader's growth hook: the backfill hold before the first new byte of a
+        backfill row (older than steady). Also for a row refused in an earlier traversal that
+        now downloads; a row refused before its bytes (a missing .CHECKSUM) never writes it."""
+        if not self.held and backfill_row(row, self.steady):
+            set_hold(self.work, self.steady)
+            self.held = True
 
     def result(self, *, traversed: bool, complete: bool = False) -> PassResult:
         return PassResult(
@@ -2435,8 +2460,8 @@ class Batch:
 
     def download(self, rows: list[Archive], blocked: dict[str, str]) -> bool:
         """Sweep 2: the missing rows of unblocked symbols, at most ZIP_BATCH_FILES downloads; the
-        backfill hold is written before the first download of a backfill row that was not refused
-        before. False when the batch stopped early (the traversal stays open)."""
+        backfill hold is written before the first new byte of a backfill row (hold). False when
+        the batch stopped early (the traversal stays open)."""
         for row in rows:
             if row.symbol in blocked:
                 self.blocked_rows += 1
@@ -2445,13 +2470,6 @@ class Batch:
                 continue
             if self.downloaded >= ZIP_BATCH_FILES:
                 return False
-            if (
-                not self.held
-                and backfill_row(row, self.steady)
-                and row.key not in self.refusals.rows
-            ):
-                set_hold(self.work, self.steady)
-                self.held = True
             self.done += 1
             self.fetch(row)
         return True
@@ -2464,18 +2482,11 @@ def fetch_batch(
     per-file refusal, also a stuck row (Batch.fetch), is recorded and skipped, the pass
     continues. At most ZIP_BATCH_FILES downloads per batch; the next batch starts again at the
     newest row of the same traversal."""
-    downloader = Downloader(work.http, work.root, work.floor, work.mbit, work.require_guard)
     refusals = Refusals.load(work.state / REFUSED_NAME)
     refusals.retain({row.key for row in rows})
     refusals.begin()
     batch = Batch(
-        work,
-        downloader,
-        refusals,
-        digest,
-        len(rows),
-        steady_month(utc_ms()),
-        keys=tuple(row.key for row in rows),
+        work, refusals, digest, len(rows), steady_month(utc_ms()), tuple(row.key for row in rows)
     )
     disk_lost = False
     try:
@@ -2501,10 +2512,11 @@ def fetch_batch(
 
 def set_hold(work: Work, steady: str) -> None:
     """<root>/manifests/holds/archive-backfill.json (history_move: usage samples taken while it
-    exists stay out of the growth estimate, a backfill is not growth). Written before this tool
-    downloads a backfill row (older than steady_month); removed by clear_hold once a traversal
-    has settled every row: held, or refused or blocked and reported (aggTrades-refused.json,
-    status.json, the plan's blocked). Steady rows never write it, so the daily plan rebuild and
+    exists stay out of the growth estimate, a backfill is not growth). Written before the first
+    new byte of a backfill row (older than steady_month; Batch.hold, also for a row refused in an
+    earlier traversal); removed by clear_hold once a traversal has settled every row: held, or
+    refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked).
+    Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
     a permanent per-file refusal cannot keep the rolling years measuring for ever."""
     path = work.root / HOLDS / HOLD_NAME
     body = canonical(

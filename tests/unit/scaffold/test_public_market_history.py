@@ -1222,11 +1222,17 @@ def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_rem
     bodies: list[dict[str, Any]] = []
 
     class Watching(Peer):
+        """Records each request (.CHECKSUM, then the ZIP) with whether the hold exists."""
+
         def small(self, url: str) -> bytes:
-            seen.append((urllib.parse.unquote(url).rsplit("/", 1)[1], hold.exists()))
+            seen.append((url.rsplit("/", 1)[1], hold.exists()))
+            return super().small(url)
+
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            seen.append((url.rsplit("/", 1)[1], hold.exists()))
             if hold.exists():
                 bodies.append(json.loads(hold.read_bytes()))
-            return super().small(url)
+            return super().open(url, headers)
 
     peer = Watching(
         small=[_checksum(body, steady), _checksum(body, old), _http_error(404)],
@@ -1235,12 +1241,20 @@ def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_rem
     work = history.Work.of(disk.cfg, peer)
     _publish_plan(work, _plan([steady, old, refused]))
     assert history.cycle(work) == "asof-pass-settled"
-    names = [row.key.rsplit("/", 1)[1] + ".CHECKSUM" for row in (steady, old, refused)]
-    # A steady row (the previous month and later) never holds; a backfill row does.
-    assert seen == [(names[0], False), (names[1], True), (names[2], True)]
+    zips = [row.key.rsplit("/", 1)[1] for row in (steady, old, refused)]
+    sums = [name + ".CHECKSUM" for name in zips]
+    # A steady row (the previous month and later) never holds; a backfill row holds from before
+    # its first byte (after its .CHECKSUM answered) until the traversal settles.
+    assert seen == [
+        (sums[0], False),
+        (zips[0], False),
+        (sums[1], False),
+        (zips[1], True),
+        (sums[2], True),
+    ]
     assert [(item["schema"], item["holder"], item["kind"], item["years"]) for item in bodies] == [
         (1, "archive", "backfill", [])
-    ] * 2
+    ]
     assert all(set(item) == {"schema", "holder", "kind", "years", "reason"} for item in bodies)
     # The traversal settled every row (one refused and reported): the hold is gone.
     assert not hold.exists()
@@ -1248,8 +1262,39 @@ def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_rem
     seen.clear()
     again = history.Work.of(disk.cfg, Watching(small=[_http_error(404)]))
     assert history.cycle(again) == "asof-pass-settled"
-    assert seen == [(names[2], False)]  # a refused backfill row retries without a hold
+    assert seen == [(sums[2], False)]  # refused again before any byte: no hold
     assert not hold.exists()
+
+
+def test_a_backfill_row_refused_before_holds_the_rolling_years_once_it_downloads(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    body = _zip_bytes()
+    old = _row(body, date="2023-12")
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    opened: list[bool] = []
+
+    class Watching(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            opened.append(hold.exists())
+            return super().open(url, headers)
+
+    refused = history.Work.of(disk.cfg, Watching(small=[_http_error(404)]))
+    _publish_plan(refused, _plan([old]))
+    assert history.cycle(refused) == "asof-pass-settled"
+    assert old.key in history.read_json(refused.state / history.REFUSED_NAME)["rows"]
+    assert not hold.exists()
+    # The next traversal: the archive is published now. Before the fix the earlier refusal
+    # skipped the hold, so these backfill bytes were measured as growth.
+    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
+    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
+    assert opened == [True]
+    assert history.destination(disk.root, old).read_bytes() == body
+    assert not hold.exists()  # the traversal settled: removed
 
 
 def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(

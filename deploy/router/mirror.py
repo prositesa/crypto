@@ -3,11 +3,23 @@
 stage.
 
 The user approved the downloads on 2026-10-15 ("download what you need"; line 300 Mbit/s, no data
-cap). Phase 12 plan (.cache/p12-design/PLAN.md) stage 1: monthly 1m trade klines and 1m mark-price
-klines of every USD-M and COIN-M symbol folder (delisted ones included, for survivorship), monthly
-funding rates, and 1m index-price klines for COIN-M and for USD-M dated contracts. The program's
-own importer (task BT5) normalises these files later; until then the zips are kept, verified
-against Binance's .CHECKSUM.
+cap). Phase 12 plan (.cache/p12-design/PLAN.md) stage 1: monthly 1m trade klines, 1m mark-price
+klines and monthly funding rates of every USD-M crypto USDT/USDC perpetual folder (delisted ones
+included, for survivorship). The program's own importer (task BT5) normalises these files later;
+until then the zips are kept, verified against Binance's .CHECKSUM.
+
+Scope (HISTORY-DESIGN 1.2 and the user's decisions of 2026-11-27): USD-M only
+(COIN-M-REMOVED-20261127: nothing under data/futures/cm is listed or fetched); crypto USDT/USDC
+perpetuals only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1), CRYPTO_RULE below: TradFi perpetuals are
+not downloaded); no dated contracts (decision (4): their klines and mark-price folders are no
+longer listed or fetched, the files already held are kept); no trade files (Binance trade history
+has one tool, public_market_history.py). dest_of accepts a key only for the five datasets klines
+and markPriceKlines (both under 1m/), fundingRate, metrics and bookDepth, of a symbol without "_";
+every other key (an aggTrades or cm row of an older manifest or retry list, a dated contract)
+counts "invalid" and is never fetched. Files of removed rows that are already held are never
+deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and lists only the folders
+CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo sha256,
+every excluded folder with its reason and the folders admitted by name alone.
 
     python -I mirror.py list  <stage>    write the manifest (every key, size, last-modified) and
                                          totals
@@ -19,16 +31,15 @@ against Binance's .CHECKSUM.
                                          exists
     python -I mirror.py loop             run sync every day at 15:30 UTC (waits while a fetch runs)
 
-Stage 2 (Phase 12-13 plan, section 4.7 row 2, with the user's Q4 and Q17), USD-M only: monthly
-aggTrades of the top 30 perpetuals by 24 h quote volume over the last 12 complete calendar months
-before the list date; daily aggTrades of every symbol folder on the crash days; daily metrics of
-every perpetual folder over the same 12 months; daily bookDepth of 30 symbols (10 per liquidity
-tercile) from 2023-01-01. `list 2` selects the symbols ONCE from the public fapi (exchangeInfo and
+Stage 2 (Phase 12-13 plan, section 4.7 row 2, with the user's Q4), USD-M only: daily metrics of
+every crypto perpetual folder from the first month of the window (the 12 complete calendar months
+before the list date) on, and daily bookDepth of 30 symbols (10 per liquidity tercile) from
+2023-01-01. `list 2` selects the bookDepth symbols ONCE from the public fapi (exchangeInfo and
 ticker/24hr, keyless, 2 requests) and writes the selection with the volumes it came from into the
 summary; `fetch 2` needs that manifest (it never selects by itself). A new `list 2` removes
 stage2.complete, so the sync leaves a new selection alone until a `fetch 2` completes it. The sync
-extends the same symbols forward (new months and days, up to yesterday), lists every part again
-except the fixed crash days, and never selects again.
+extends the same symbols forward (new days, up to yesterday), lists every part again and never
+selects again; the 'top' list and the crash days of an older summary are no longer used.
 
 Old months rarely change: the history is downloaded once, and a file Binance re-publishes (a newer
 LastModified in a later listing) is fetched and verified again. Afterwards only new days and months
@@ -80,34 +91,36 @@ USER_AGENT = "trader-vps-archive-mirror/1"
 RATE_BYTES_S = float(os.environ.get("MIRROR_MBIT", "100")) * 1_000_000 / 8
 WORKERS = int(os.environ.get("MIRROR_WORKERS", "16"))
 
-# stage -> list of (dataset prefix, interval folder or "", symbol filter)
+# stage -> list of (dataset prefix, interval folder or ""): USD-M only (COIN-M-REMOVED-20261127);
+# the indexPriceKlines row is gone (it listed only the dated contracts, HISTORY-DESIGN 1.2)
 STAGES = {
     "1": [
-        ("data/futures/um/monthly/klines/", "1m/", "all"),
-        ("data/futures/um/monthly/markPriceKlines/", "1m/", "all"),
-        ("data/futures/um/monthly/fundingRate/", "", "all"),
-        ("data/futures/um/monthly/indexPriceKlines/", "1m/", "dated"),
-        ("data/futures/cm/monthly/klines/", "1m/", "all"),
-        ("data/futures/cm/monthly/markPriceKlines/", "1m/", "all"),
-        ("data/futures/cm/monthly/indexPriceKlines/", "1m/", "all"),
-        ("data/futures/cm/monthly/fundingRate/", "", "all"),
+        ("data/futures/um/monthly/klines/", "1m/"),
+        ("data/futures/um/monthly/markPriceKlines/", "1m/"),
+        ("data/futures/um/monthly/fundingRate/", ""),
     ],
     # daily files of months whose monthly file does not exist yet (sync lists them with a month
     # filter)
     "daily": [
-        ("data/futures/um/daily/klines/", "1m/", "all"),
-        ("data/futures/um/daily/markPriceKlines/", "1m/", "all"),
-        ("data/futures/cm/daily/klines/", "1m/", "all"),
-        ("data/futures/cm/daily/markPriceKlines/", "1m/", "all"),
+        ("data/futures/um/daily/klines/", "1m/"),
+        ("data/futures/um/daily/markPriceKlines/", "1m/"),
     ],
 }
 SYNC_AT_UTC = (15, 30)  # Binance publishes the daily files at 08:00-14:00 UTC
 # Symbols are upper-case ASCII, or CJK names that Binance lists as they are (for example the
 # perpetuals named in Chinese, seen on 2026-10-16); the URL is percent-encoded by url_of().
 SYM = r"[A-Z0-9_㐀-䶿一-鿿]+"
+# The keys mirror fetches (HISTORY-DESIGN 1.2): USD-M, one of its five datasets (klines and
+# markPriceKlines under 1m/), a symbol without "_" (dated contracts are not fetched, decision (4)).
+PERP = r"[A-Z0-9㐀-䶿一-鿿]+"
 KEY_RE = re.compile(
-    rf"^data/futures/(um|cm)/(monthly|daily)/[A-Za-z]+/{SYM}/(1m/)?{SYM}-[A-Za-z0-9_.-]+\.zip$"
+    rf"^data/futures/um/(monthly|daily)/"
+    rf"(?:(?:klines|markPriceKlines)/{PERP}/1m/|(?:fundingRate|metrics|bookDepth)/{PERP}/)"
+    rf"{PERP}-[A-Za-z0-9_.-]+\.zip$"
 )
+DROP_DATASETS = frozenset({"klines", "markPriceKlines"})  # the dailies drop_daily may delete
+PUBLIC_HISTORY = ".public-history."  # public_market_history.py's marks and partials: never mirror's
+MARK_FIELDS = 2  # sha256 LastModified
 DAILY_NAME_RE = re.compile(r"(.+-\d{4}-\d{2})-\d{2}\.zip")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 HEADER = "key\tsize\tlast_modified"
@@ -162,8 +175,8 @@ def stage_file(stage: str, suffix: str) -> Path:
 
 
 def dest_of(key: str) -> Path | None:
-    """The local path of a listed key; None (with a warning) for a key of another shape or one
-    whose path would leave ROOT."""
+    """The local path of a listed key; None (with a warning) for a key outside KEY_RE (another
+    venue, dataset or shape, a dated contract) or one whose path would leave ROOT."""
     if not KEY_RE.fullmatch(key):
         log.warning("skip %r: not a futures archive key of the expected shape", key)
         return None
@@ -227,20 +240,28 @@ def s3_list(
         )
 
 
-def list_stage(stage: str, month: str = "") -> list[tuple[str, int, str]]:
-    """Every zip of a stage, listed 8 folders at a time; with month (daily datasets) only that
-    month. Keys of another shape, or leaving ROOT, are skipped with a warning."""
+def list_stage(
+    stage: str, cat: Catalogue, month: str = ""
+) -> tuple[list[tuple[str, int, str]], dict[str, Any]]:
+    """Every zip of a stage in the folders CRYPTO_RULE admits, listed 8 folders at a time; with
+    month (daily datasets) only that month. Keys of another shape, or leaving ROOT, are skipped
+    with a warning. Returns the rows and the classification of the listed folders."""
     rows: list[tuple[str, int, str]] = []
+    excluded: dict[str, str] = {}
+    by_name: set[str] = set()
     with ThreadPoolExecutor(8) as pool:
-        for dataset, interval, keep in STAGES[stage]:
+        for dataset, interval in STAGES[stage]:
             symbol_prefixes, _ = s3_list(dataset)
-            chosen = [
-                p
-                for p in symbol_prefixes
-                if keep == "all" or "_" in p.rstrip("/").rsplit("/", 1)[-1]
-            ]
+            folders = {p.rstrip("/").rsplit("/", 1)[-1]: p for p in symbol_prefixes}
+            chosen, out, named = cat.choose(folders)
+            excluded |= out
+            by_name |= set(named)
             log.info(
-                "list %s: %d symbol folders, %d chosen", dataset, len(symbol_prefixes), len(chosen)
+                "list %s: %d symbol folders, %d chosen, %d out of scope",
+                dataset,
+                len(symbol_prefixes),
+                len(chosen),
+                len(out),
             )
 
             def files_of(sp: str, interval: str = interval) -> list[tuple[str, int, str]]:
@@ -253,9 +274,9 @@ def list_stage(stage: str, month: str = "") -> list[tuple[str, int, str]]:
                     (k, s, m) for k, s, m in objs if k.endswith(".zip") and dest_of(k) is not None
                 ]
 
-            for found in pool.map(files_of, chosen):
+            for found in pool.map(files_of, [folders[name] for name in chosen]):
                 rows += found
-    return rows
+    return rows, cat.classification(excluded, by_name)
 
 
 def rows_text(rows: list[tuple[str, int, str]]) -> bytes:
@@ -276,10 +297,12 @@ def parse_rows(data: bytes, name: str) -> list[tuple[str, int, str]]:
     return rows
 
 
-def build_manifest(stage: str) -> Path:
+def build_manifest(stage: str, cat: Catalogue | None = None) -> Path:
+    """`list <stage>`: list the stage (with cat, or one fresh exchangeInfo) and write its manifest
+    and summary, the summary with the classification of the listed folders."""
     if stage == "2":
         return build_manifest2()
-    rows = list_stage(stage)
+    rows, classification = list_stage(stage, cat or catalogue())
     out = stage_file(stage, ".tsv")
     out.parent.mkdir(parents=True, exist_ok=True)
     data = rows_text(rows)
@@ -293,6 +316,7 @@ def build_manifest(stage: str) -> Path:
         "gb": round(total / 1e9, 2),
         "sha256": hashlib.sha256(data).hexdigest(),
         "source": GET_URL,
+        "classification": classification,
     }
     write_atomic(stage_file(stage, ".summary.json"), json.dumps(summary, indent=1).encode())
     log.info("manifest %s: %d files, %.2f GB", out, len(rows), total / 1e9)
@@ -301,8 +325,7 @@ def build_manifest(stage: str) -> Path:
 
 def read_manifest(stage: str) -> list[tuple[str, int, str]]:
     """The manifest's rows; ManifestError when it does not match the row count and sha256 of its
-    summary. A summary of the first version (no sha256) is accepted when its file count and byte
-    total match, and then gets the row count and sha256."""
+    summary (a summary of the first version, without them, is refused: HISTORY-DESIGN 1.2)."""
     manifest, summary_path = stage_file(stage, ".tsv"), stage_file(stage, ".summary.json")
     try:
         data = manifest.read_bytes()
@@ -313,18 +336,7 @@ def read_manifest(stage: str) -> list[tuple[str, int, str]]:
         raise ManifestError(f"{summary_path.name}: not a summary object")
     rows = parse_rows(data, manifest.name)
     sha = hashlib.sha256(data).hexdigest()
-    if "sha256" not in summary:
-        if summary.get("files") != len(rows) or summary.get("bytes") != sum(s for _, s, _ in rows):
-            raise ManifestError(
-                f"{manifest.name}: {len(rows)} rows do not match the summary {summary}"
-            )
-        summary |= {"rows": len(rows), "sha256": sha}
-        write_atomic(summary_path, json.dumps(summary, indent=1).encode())
-        log.info(
-            "manifest %s: summary of the first version checked; row count and sha256 added",
-            manifest,
-        )
-    elif summary.get("rows") != len(rows) or summary["sha256"] != sha:
+    if summary.get("rows") != len(rows) or summary.get("sha256") != sha:
         raise ManifestError(
             f"{manifest.name}: {len(rows)} rows, sha256 {sha} do not match the summary"
         )
@@ -346,26 +358,17 @@ def mark_of(dest: Path) -> Path:
     return dest.with_name(dest.name + ".ok")
 
 
-def read_mark(mark: Path) -> tuple[str, str | None] | None:
-    """(sha256, LastModified) of an .ok mark; the LastModified is None in a mark of the first
-    version (sha256 only). None when the mark is missing, torn, or says NO_CHECKSUM (never
-    verified)."""
+def read_mark(mark: Path) -> tuple[str, str] | None:
+    """(sha256, LastModified) of an .ok mark. None when the mark is missing, torn, says NO_CHECKSUM
+    (never verified) or holds no LastModified (a mark of the first version: the file is then
+    fetched and verified again)."""
     try:
         parts = mark.read_text(encoding="ascii").split()
     except (OSError, ValueError):
         return None
-    if not parts or not SHA_RE.fullmatch(parts[0]) or "NO_CHECKSUM" in parts:
+    if len(parts) < MARK_FIELDS or not SHA_RE.fullmatch(parts[0]) or "NO_CHECKSUM" in parts:
         return None
-    return parts[0], (parts[1] if len(parts) > 1 else None)
-
-
-def epoch_of(last_modified: str) -> float:
-    """Epoch seconds of an S3 LastModified such as 2026-10-01T05:23:11.000Z; 0 when
-    unreadable."""
-    try:
-        return dt.datetime.fromisoformat(last_modified).timestamp()
-    except ValueError:
-        return 0.0
+    return parts[0], parts[1]
 
 
 def write_mark(mark: Path, sha: str, last_modified: str) -> None:
@@ -375,15 +378,21 @@ def write_mark(mark: Path, sha: str, last_modified: str) -> None:
 
 
 def drop_daily(monthly_key: str) -> int:
-    """After a monthly zip verified: delete that month's daily zips of the same dataset and
-    symbol, with their marks (the monthly file holds the same rows). Returns the number of zips
+    """After a monthly zip of klines or markPriceKlines verified: delete that month's daily zips of
+    the same dataset and symbol, with their marks (the monthly file holds the same rows). Only
+    mirror's own daily datasets (DROP_DATASETS), never aggTrades, and never a file of
+    public_market_history.py (a name holding ".public-history."). Returns the number of zips
     deleted."""
     parts = monthly_key.split("/")
+    if parts[4] not in DROP_DATASETS:
+        return 0
     parts[3] = "daily"
     folder = ROOT.joinpath(*parts[:-1])
     stem = parts[-1].removesuffix(".zip")
     gone = 0
-    for path in folder.glob(f"{stem}-[0-3][0-9].zip*"):
+    for path in sorted(folder.glob(f"{stem}-[0-3][0-9].zip*")):
+        if PUBLIC_HISTORY in path.name:
+            continue
         path.unlink(missing_ok=True)
         gone += path.name.endswith(".zip")
     if gone:
@@ -429,7 +438,7 @@ def fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
         return "failed"
 
 
-def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str:  # noqa: C901, PLR0912, PLR0915 -- The router's one-file download, kept whole (commit 2 changes no behaviour).
+def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str:  # noqa: C901, PLR0915 -- The router's one-file download, kept whole.
     """One file: "skip" (verified before, listed with the same or an older LastModified), "ok"
     (fetched and verified against its .CHECKSUM), "quarantine" (Binance has no .CHECKSUM for it) or
     "failed"."""
@@ -437,11 +446,7 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str: 
     ok_mark = mark_of(dest)
     held = read_mark(ok_mark)
     if held and dest.exists() and dest.stat().st_size == size:
-        if held[1] is None and ok_mark.stat().st_mtime >= epoch_of(last_modified):
-            # a first-version mark written after that version
-            write_mark(ok_mark, held[0], last_modified)
-            return "skip"
-        if held[1] is not None and held[1] >= last_modified:
+        if held[1] >= last_modified:
             return "skip"
         log.info("re-fetch %s: listed %s, held %s (re-published)", key, last_modified, held[1])
     quarantine = dest.with_name(dest.name + ".quarantine")
@@ -572,49 +577,38 @@ def fetch(stage: str, rows: list[tuple[str, int, str]] | None = None) -> dict[st
     return counts
 
 
-# --- Stage 2 (Phase 12-13 plan, section 4.7 "Stages" row 2; the user's Q4 and Q17 of 2026-10-15)
-#   aggTrades  monthly; the top 30 USD-M perpetuals by 24 h quote volume; the last 12 complete
-#              calendar months before the list date (the daily files of a month whose monthly file
-#              is not out yet)
-#   aggTrades  daily; every USD-M symbol folder (delisted and dated ones included) on the crash days
-#   metrics    daily (Binance publishes no monthly metrics); every USD-M perpetual folder; the same
-#              12 months
+# --- Stage 2 (Phase 12-13 plan, section 4.7 "Stages" row 2; the user's Q4 of 2026-10-15),
+# without its aggTrades parts (HISTORY-DESIGN 1.2: Binance trade history has one tool)
+#   metrics    daily (Binance publishes no monthly metrics); every USD-M crypto perpetual folder;
+#              from the first month of the window on
 #   bookDepth  daily (no monthly bookDepth either); 30 symbols, 10 per liquidity tercile; from
 #              2023-01-01
 FAPI_URL = "https://fapi.binance.com"
+EXCHANGE_INFO = "/fapi/v1/exchangeInfo"
+TICKER_24HR = "/fapi/v1/ticker/24hr"
 UM = "data/futures/um/"
-TOP_N = 30
 PER_TERCILE = 10
 MONTHS_BACK = 12
 BOOK_DEPTH_FROM = "2023-01-01"  # the first day of the bookDepth archive
 QUOTE_ASSETS = ("USDT", "USDC")
-# The plan's crash suite: the mandatory 2020-03-12/13, 2021-05-19 and 2025-10-10/11, plus the days
-# the user added (Q17). The "top 10 days chosen from the data" come later (task BT13), as a list of
-# their own.
-CRASH_DAYS = (
-    "2020-03-12",
-    "2020-03-13",
-    "2021-05-19",
-    "2021-12-04",
-    "2022-05-09",
-    "2022-05-10",
-    "2022-05-11",
-    "2022-05-12",
-    "2022-06-13",
-    "2022-11-08",
-    "2022-11-09",
-    "2022-11-10",
-    "2024-08-05",
-    "2025-10-10",
-    "2025-10-11",
-)
 SELECTION_RULE = (
     "universe: fapi exchangeInfo status TRADING, contractType PERPETUAL, quoteAsset USDT or USDC, "
-    "with a ticker/24hr quoteVolume above 0; top: the 30 highest quoteVolume (ties by name); "
-    "book_depth: the universe sorted by rising quoteVolume and cut in three (low [:n//3], mid "
-    "[n//3:2n//3], high [2n//3:]), 10 per tercile at index (2i+1)*len//20, i = 0..9"
+    "with a ticker/24hr quoteVolume above 0; book_depth: the universe sorted by rising quoteVolume "
+    "and cut in three (low [:n//3], mid [n//3:2n//3], high [2n//3:]), 10 per tercile at index "
+    "(2i+1)*len//20, i = 0..9"
 )
+# DATA-TOOLS-DESIGN-ANSWERS-20261127 (1) with the shared history contract: crypto USDT/USDC
+# perpetuals only. Written into the stage summaries with every folder it leaves out.
+CRYPTO_RULE = (
+    "a USD-M symbol folder is listed when it names a crypto USDT- or USDC-margined perpetual: in "
+    "fapi exchangeInfo, contractType PERPETUAL (TRADIFI_PERPETUAL and every other type are out) "
+    "and quoteAsset USDT or USDC; a folder absent from exchangeInfo (delisted, so no catalogue "
+    "class) by its name, the best recorded evidence: it ends in USDT or USDC; a name holding '_' "
+    "is a dated contract and is out (decision 4)"
+)
+CATALOGUE_MIN = 3 * PER_TERCILE  # fewer USDT/USDC perpetuals in exchangeInfo: refused, not used
 SUMMARY_HEAD = ("stage", "rows", "files", "bytes", "gb", "sha256", "source")
+OBSOLETE_SUMMARY = ("crash_days",)  # an older summary's field that no longer describes the rows
 DATE_RE = re.compile(r"-(\d{4}-\d{2}(?:-\d{2})?)\.zip$")
 
 
@@ -633,15 +627,6 @@ def date_of(key: str) -> str:
 def month_add(month: str, n: int) -> str:
     year, index = divmod(int(month[:4]) * 12 + int(month[5:7]) - 1 + n, 12)
     return f"{year:04d}-{index + 1:02d}"
-
-
-def months_from(first: str, last: str) -> list[str]:
-    """Every month from first to last (YYYY-MM), both included."""
-    out = []
-    while first <= last:
-        out.append(first)
-        first = month_add(first, 1)
-    return out
 
 
 def month_end(month: str) -> dt.date:
@@ -674,6 +659,80 @@ def fapi_get(path: str) -> bytes:
     raise OSError(f"failed after retries: {url}")
 
 
+class Catalogue:
+    """One fapi exchangeInfo answer: the contract type and quote asset of every symbol it lists,
+    the classes CRYPTO_RULE reads."""
+
+    def __init__(self, info: dict[str, Any], raw: bytes) -> None:
+        self.info = info
+        self.symbols: dict[str, tuple[object, object]] = {
+            s["symbol"]: (s.get("contractType"), s.get("quoteAsset"))
+            for s in info["symbols"]
+            if isinstance(s, dict) and isinstance(s.get("symbol"), str)
+        }
+        self.source = {
+            "url": FAPI_URL + EXCHANGE_INFO,
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "taken_at": utc_now(),
+        }
+
+    def perpetuals(self) -> int:
+        """The number of USDT/USDC PERPETUAL symbols it lists."""
+        return sum(
+            contract == "PERPETUAL" and quote in QUOTE_ASSETS
+            for contract, quote in self.symbols.values()
+        )
+
+    def out_of_scope(self, name: str) -> str:
+        """ "" when the folder name is in scope (CRYPTO_RULE), else why it is not."""
+        if "_" in name:
+            return "dated contract"
+        if name not in self.symbols:
+            return "" if name.endswith(QUOTE_ASSETS) else "delisted, quote neither USDT nor USDC"
+        contract, quote = self.symbols[name]
+        if contract != "PERPETUAL":
+            return f"contractType {contract}"
+        return "" if quote in QUOTE_ASSETS else f"quoteAsset {quote}"
+
+    def choose(self, names: Iterable[str]) -> tuple[list[str], dict[str, str], list[str]]:
+        """(the names in scope, {name out of scope: reason}, the in-scope names absent from
+        exchangeInfo, admitted by name)."""
+        chosen: list[str] = []
+        excluded: dict[str, str] = {}
+        for name in names:
+            reason = self.out_of_scope(name)
+            if reason:
+                excluded[name] = reason
+            else:
+                chosen.append(name)
+        return chosen, excluded, [name for name in chosen if name not in self.symbols]
+
+    def classification(self, excluded: dict[str, str], by_name: Iterable[str]) -> dict[str, Any]:
+        """The summary record of one listing's scope decisions."""
+        return {
+            "rule": CRYPTO_RULE,
+            "exchange_info": self.source,
+            "excluded": dict(sorted(excluded.items())),
+            "admitted_by_name": sorted(by_name),
+        }
+
+
+def catalogue() -> Catalogue:
+    """fapi exchangeInfo, keyless, one request. ManifestError when it fails, is malformed or lists
+    fewer than CATALOGUE_MIN USDT/USDC perpetuals: a listing never classifies without it."""
+    try:
+        raw = fapi_get(EXCHANGE_INFO)
+        info = json.loads(raw)
+    except (OSError, ValueError) as exc:
+        raise ManifestError(f"exchangeInfo: {type(exc).__name__}: {exc}") from None
+    if not isinstance(info, dict) or not isinstance(info.get("symbols"), list):
+        raise ManifestError("exchangeInfo: an answer of an unexpected shape")
+    cat = Catalogue(info, raw)
+    if cat.perpetuals() < CATALOGUE_MIN:
+        raise ManifestError(f"exchangeInfo: only {cat.perpetuals()} USDT/USDC perpetuals; refused")
+    return cat
+
+
 def spaced(items: list[str], k: int) -> list[str]:
     """k items evenly spread through a list (the middle of each of k equal slices); all when
     <= k."""
@@ -684,8 +743,8 @@ def spaced(items: list[str], k: int) -> list[str]:
 
 def select_symbols(info: dict[str, Any], tickers: list[Any]) -> dict[str, Any]:
     """The stage 2 selection from one exchangeInfo and one ticker/24hr answer (SELECTION_RULE).
-    Returns the top list, the bookDepth picks per tercile and every universe volume, so the
-    selection can be recomputed from the summary alone."""
+    Returns the bookDepth picks per tercile and every universe volume, so the selection can be
+    recomputed from the summary alone."""
     perpetual = {
         s.get("symbol")
         for s in info.get("symbols", [])
@@ -713,7 +772,6 @@ def select_symbols(info: dict[str, Any], tickers: list[Any]) -> dict[str, Any]:
     return {
         "rule": SELECTION_RULE,
         "universe": n,
-        "top": ranked[:TOP_N],
         "book_depth": {name: spaced(members, PER_TERCILE) for name, members in terciles.items()},
         "tercile_quote_volume": {
             name: [volume[m[0]], volume[m[-1]]] for name, m in terciles.items() if m
@@ -722,36 +780,33 @@ def select_symbols(info: dict[str, Any], tickers: list[Any]) -> dict[str, Any]:
     }
 
 
-def fetch_selection() -> dict[str, Any]:
-    """The selection from the live public fapi (2 requests, weight 41), with the answers' times and
-    sha256. ManifestError when an answer is missing, malformed or too small to select from."""
+def fetch_selection(cat: Catalogue) -> dict[str, Any]:
+    """The selection from the exchangeInfo of cat and one live ticker/24hr (weight 40), with the
+    answers' times and sha256. ManifestError when an answer is missing, malformed or too small to
+    select from."""
     try:
-        info_raw = fapi_get("/fapi/v1/exchangeInfo")
-        ticker_raw = fapi_get("/fapi/v1/ticker/24hr")
-        info, tickers = json.loads(info_raw), json.loads(ticker_raw)
-        if not isinstance(info, dict) or not isinstance(tickers, list):
+        ticker_raw = fapi_get(TICKER_24HR)
+        tickers = json.loads(ticker_raw)
+        if not isinstance(tickers, list):
             raise ValueError("an answer of an unexpected shape")  # noqa: TRY004, TRY301 -- One refusal path; the message names the type.
-        selection = select_symbols(info, tickers)
+        selection = select_symbols(cat.info, tickers)
         close_ms = max(
             (int(t.get("closeTime") or 0) for t in tickers if isinstance(t, dict)), default=0
         )
     except (OSError, ValueError, TypeError, AttributeError) as exc:
         raise ManifestError(f"stage 2 selection: {type(exc).__name__}: {exc}") from None
-    if selection["universe"] < max(TOP_N, 3 * PER_TERCILE):
+    if selection["universe"] < 3 * PER_TERCILE:
         raise ManifestError(
             f"stage 2 selection: only {selection['universe']} perpetuals with volume; refused"
         )
     return {
         "taken_at": utc_now(),
-        "server_time_ms": info.get("serverTime"),
+        "server_time_ms": cat.info.get("serverTime"),
         "ticker_close_time_ms": close_ms,
         "sources": {
-            "exchangeInfo": {
-                "url": FAPI_URL + "/fapi/v1/exchangeInfo",
-                "sha256": hashlib.sha256(info_raw).hexdigest(),
-            },
+            "exchangeInfo": {"url": cat.source["url"], "sha256": cat.source["sha256"]},
             "ticker_24hr": {
-                "url": FAPI_URL + "/fapi/v1/ticker/24hr",
+                "url": FAPI_URL + TICKER_24HR,
                 "sha256": hashlib.sha256(ticker_raw).hexdigest(),
             },
         },
@@ -770,23 +825,13 @@ def folders_of(prefix: str) -> list[str]:
     return names
 
 
-def stage2_files(
-    dataset: str, symbol: str, first: str, last: str, date_prefix: str = "", *, daily: bool
-) -> list[tuple[str, int, str]]:
-    """The zips of one USD-M symbol folder named exactly <symbol>-<dataset>-<date>.zip whose date
-    lies in [first, last]; listed from first on (the S3 marker), or by the name prefix
-    <symbol>-<dataset>-<date_prefix>."""
-    folder = f"{UM}{'daily' if daily else 'monthly'}/{dataset}/{symbol}/"
+def stage2_files(dataset: str, symbol: str, first: str, last: str) -> list[tuple[str, int, str]]:
+    """The daily zips of one USD-M symbol folder named exactly <symbol>-<dataset>-<day>.zip whose
+    day lies in [first, last], listed from first on (the S3 marker)."""
+    folder = f"{UM}daily/{dataset}/{symbol}/"
     stem = f"{symbol}-{dataset}-"
-    if date_prefix:
-        _, objs = s3_list(folder + stem + date_prefix)
-    else:
-        _, objs = s3_list(folder, "/", folder + stem + first)
-    shape = re.compile(
-        re.escape(folder + stem)
-        + (r"(\d{4}-\d{2}-\d{2})" if daily else r"(\d{4}-\d{2})")
-        + r"\.zip"
-    )
+    _, objs = s3_list(folder, "/", folder + stem + first)
+    shape = re.compile(re.escape(folder + stem) + r"(\d{4}-\d{2}-\d{2})\.zip")
     found: list[tuple[str, int, str]] = []
     for key, size, last_modified in objs:
         exact = shape.fullmatch(key)
@@ -796,86 +841,25 @@ def stage2_files(
 
 
 def stage2_rows(
-    selection: dict[str, Any],
-    first_month: str,
-    through: dt.date,
-    crash: list[tuple[str, int, str]] | None,
-) -> list[tuple[str, int, str]]:
-    """Every stage 2 row from first_month (aggTrades, metrics) or BOOK_DEPTH_FROM (bookDepth) up to
-    the day through, sorted by key. crash: the crash-day rows to carry over; None lists them. A
-    daily aggTrades row whose monthly file is in the same rows is left out (the monthly holds the
-    same trades)."""
+    selection: dict[str, Any], first_month: str, through: dt.date, cat: Catalogue
+) -> tuple[list[tuple[str, int, str]], dict[str, Any]]:
+    """Every stage 2 row up to the day through, sorted by key: daily bookDepth of the selection's
+    book_depth symbols from BOOK_DEPTH_FROM and daily metrics of every metrics folder CRYPTO_RULE
+    admits from first_month; with the classification of the metrics folders."""
     end = through.isoformat()
-    complete = end[:7] if (through + dt.timedelta(days=1)).day == 1 else month_add(end[:7], -1)
-    top = list(selection["top"])
     depth = sorted({s for members in selection["book_depth"].values() for s in members})
-    before = month_add(first_month, -1)
+    perpetuals, excluded, by_name = cat.choose(folders_of(f"{UM}daily/metrics/"))
     with ThreadPoolExecutor(8) as pool:
 
         def each(
-            fn: Callable[[Any], list[tuple[str, int, str]]], items: Iterable[Any]
+            fn: Callable[[str], list[tuple[str, int, str]]], items: Iterable[str]
         ) -> list[tuple[str, int, str]]:
             return [row for rows in pool.map(fn, items) for row in rows]
 
-        monthly = each(
-            lambda s: stage2_files("aggTrades", s, first_month, complete, daily=False), top
-        )
-        newest: dict[str, str] = {}
-        for key, _, _ in monthly:
-            symbol = key.split("/")[5]
-            newest[symbol] = max(newest.get(symbol, before), date_of(key))
-        out = max(newest.values(), default=before)  # the newest month whose monthly file is out
-        # daily files for a month without its monthly file yet: after the symbol's newest monthly
-        # file and not before the newest month out (so a delisted symbol costs no listing of every
-        # month since)
-        open_months = [
-            (s, m)
-            for s in top
-            for m in months_from(first_month, end[:7])
-            if m > newest.get(s, before) and m >= out
-        ]
-        daily = each(
-            lambda sm: stage2_files(
-                "aggTrades", sm[0], sm[1] + "-01", end, sm[1] + "-", daily=True
-            ),
-            open_months,
-        )
-        book = each(lambda s: stage2_files("bookDepth", s, BOOK_DEPTH_FROM, end, daily=True), depth)
-        perpetuals = [s for s in folders_of(f"{UM}daily/metrics/") if "_" not in s]
-        metrics = each(
-            lambda s: stage2_files("metrics", s, first_month + "-01", end, daily=True), perpetuals
-        )
-        if crash is None:
-            groups: dict[str, list[str]] = {}
-            for day in CRASH_DAYS:
-                if day <= end:
-                    groups.setdefault(day[:7], []).append(day)
-            jobs = [
-                (s, days) for s in folders_of(f"{UM}daily/aggTrades/") for days in groups.values()
-            ]
-            crash = each(
-                lambda job: [
-                    row
-                    for row in stage2_files(
-                        "aggTrades",
-                        job[0],
-                        job[1][0],
-                        job[1][-1],
-                        os.path.commonprefix(job[1]),
-                        daily=True,
-                    )
-                    if date_of(row[0]) in job[1]
-                ],
-                jobs,
-            )
-    covered = {(key.split("/")[5], date_of(key)) for key, _, _ in monthly}
-    rows: dict[str, tuple[str, int, str]] = {}
-    for row in monthly + daily + list(crash) + book + metrics:
-        parts = row[0].split("/")
-        if parts[3:5] == ["daily", "aggTrades"] and (parts[5], date_of(row[0])[:7]) in covered:
-            continue
-        rows[row[0]] = row
-    return [rows[key] for key in sorted(rows)]
+        book = each(lambda s: stage2_files("bookDepth", s, BOOK_DEPTH_FROM, end), depth)
+        metrics = each(lambda s: stage2_files("metrics", s, first_month + "-01", end), perpetuals)
+    rows = {row[0]: row for row in book + metrics}
+    return [rows[key] for key in sorted(rows)], cat.classification(excluded, by_name)
 
 
 def stage2_parts(rows: list[tuple[str, int, str]]) -> dict[str, dict[str, Any]]:
@@ -883,15 +867,9 @@ def stage2_parts(rows: list[tuple[str, int, str]]) -> dict[str, dict[str, Any]]:
     parts: dict[str, dict[str, Any]] = {}
     for key, size, _ in rows:
         bits, date = key.split("/"), date_of(key)
-        name = f"{bits[4]} {bits[3]}"
-        if name == "aggTrades daily":
-            name = (
-                "aggTrades crash days"
-                if date in CRASH_DAYS
-                else "aggTrades daily (month without its monthly file yet)"
-            )
         part = parts.setdefault(
-            name, {"files": 0, "bytes": 0, "symbols": set(), "first": date, "last": date}
+            f"{bits[4]} {bits[3]}",
+            {"files": 0, "bytes": 0, "symbols": set(), "first": date, "last": date},
         )
         part["files"] += 1
         part["bytes"] += size
@@ -942,9 +920,10 @@ def build_manifest2(today: dt.date | None = None) -> Path:
     A new selection waits for its own `fetch 2`: stage2.complete of an earlier one is removed."""
     today = today or today_utc()
     first, last = stage2_window(today)
-    selection = fetch_selection()
+    cat = catalogue()
+    selection = fetch_selection(cat)
     through = month_end(last)
-    rows = stage2_rows(selection, first, through, None)
+    rows, classification = stage2_rows(selection, first, through, cat)
     complete = stage_file("2", ".complete")
     if complete.exists():
         complete.unlink()
@@ -961,25 +940,23 @@ def build_manifest2(today: dt.date | None = None) -> Path:
             "window": {"first_month": first, "last_month": last},
             "through": through.isoformat(),
             "book_depth_from": BOOK_DEPTH_FROM,
-            "crash_days": list(CRASH_DAYS),
             "parts": stage2_parts(rows),
             "selection": selection,
+            "classification": classification,
         },
     )
 
 
-def extend_stage2(today: dt.date | None = None) -> dict[str, int]:
+def extend_stage2(today: dt.date | None = None, cat: Catalogue | None = None) -> dict[str, int]:
     """The sync's stage 2 step: the same selection and first month, now up to yesterday (new
-    months and days). Every part is listed again (a re-published file is fetched again) except the
-    crash days, fixed past days whose rows are carried over. Then the whole manifest is fetched."""
+    days). Every part is listed again (a re-published file is fetched again), the metrics folders
+    with cat (or one fresh exchangeInfo). Then the whole manifest is fetched."""
     rows = read_manifest("2")  # refuses a manifest that does not match its summary
     try:
         summary = json.loads(stage_file("2", ".summary.json").read_text(encoding="utf-8"))
         selection, first = summary["selection"], summary["window"]["first_month"]
         held = dt.date.fromisoformat(summary["through"])
-        names = list(selection["top"]) + [
-            s for members in selection["book_depth"].values() for s in members
-        ]
+        names = [s for members in selection["book_depth"].values() for s in members]
         if (
             not re.fullmatch(r"\d{4}-\d{2}", first)
             or not names
@@ -989,12 +966,7 @@ def extend_stage2(today: dt.date | None = None) -> dict[str, int]:
     except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
         raise ManifestError(f"stage2.summary.json: {type(exc).__name__}: {exc}") from None
     through = max(held, (today or today_utc()) - dt.timedelta(days=1))
-    crash = [
-        row
-        for row in rows
-        if row[0].split("/")[3:5] == ["daily", "aggTrades"] and date_of(row[0]) in CRASH_DAYS
-    ]
-    fresh = stage2_rows(selection, first, through, crash)
+    fresh, classification = stage2_rows(selection, first, through, cat or catalogue())
     log.info(
         "sync: stage 2 extended from %s to %s: %d rows before, %d now",
         held,
@@ -1002,10 +974,16 @@ def extend_stage2(today: dt.date | None = None) -> dict[str, int]:
         len(rows),
         len(fresh),
     )
+    kept = {k: v for k, v in summary.items() if k not in OBSOLETE_SUMMARY}
     write_stage2(
         fresh,
-        summary
-        | {"through": through.isoformat(), "extended_at": utc_now(), "parts": stage2_parts(fresh)},
+        kept
+        | {
+            "through": through.isoformat(),
+            "extended_at": utc_now(),
+            "parts": stage2_parts(fresh),
+            "classification": classification,
+        },
     )
     return fetch("2")
 
@@ -1013,14 +991,15 @@ def extend_stage2(today: dt.date | None = None) -> dict[str, int]:
 def sync() -> None:
     """Stage 1 and the daily files, then stage 2 forward once manifests/stage2.complete exists (a
     stage 2 that is only listed, waiting for the user's yes, or still unfinished is left alone)."""
-    sync_stage1()
+    cat = sync_stage1()
     if stage_file("2", ".complete").exists():
-        extend_stage2()
+        extend_stage2(cat=cat)
 
 
-def sync_stage1() -> None:
+def sync_stage1() -> Catalogue | None:
     """Stage 1 first: an unfinished stage resumes from its existing manifest (no re-listing); only
-    a completed stage is listed again for new and re-published files. Then the daily files."""
+    a completed stage is listed again for new and re-published files. Then the daily files.
+    Returns the exchangeInfo its listings used (None when it did not list)."""
     if not stage_file("1", ".complete").exists():
         log.warning("sync: stage 1 is not complete; resuming it from its existing manifest")
         fetch("1")
@@ -1029,17 +1008,19 @@ def sync_stage1() -> None:
                 "sync: stage 1 is still not complete (see manifests/stage1.retry); no re-listing"
                 " tonight"
             )
-            return
-    build_manifest("1")
+            return None
+    cat = catalogue()
+    build_manifest("1", cat)
     fetch("1")
     today = time.gmtime()
     prev = (today.tm_year, today.tm_mon - 1) if today.tm_mon > 1 else (today.tm_year - 1, 12)
     months = [f"{prev[0]:04d}-{prev[1]:02d}", f"{today.tm_year:04d}-{today.tm_mon:02d}"]
     daily: list[tuple[str, int, str]] = []
     for month in months:
-        daily += list_stage("daily", month)
+        daily += list_stage("daily", cat, month)[0]
     log.info("sync: %d daily files for %s", len(daily), months)
     fetch("daily", daily)
+    return cat
 
 
 def next_sync(now: float) -> float:

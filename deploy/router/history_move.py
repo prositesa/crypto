@@ -133,8 +133,11 @@ takes its usage sample first (also one that resumes an unfinished roll-off). Ord
 year's file list and a ledger row (year, files, bytes, sha256 of the sorted list) fsync'd, the holds
 read again (also when an unfinished roll-off resumes): a hold now naming the year closes the
 roll-off with an aborted-held ledger row, writes no floor-year.json and deletes nothing (nothing
-stays open; a later run starts afresh); else floor-year.json fsync'd right before the first unlink,
-the deletions under the guard, a completion row. One year per run; an unfinished roll-off (a start
+stays open; a later run starts afresh); else floor-year.json fsync'd, the year's files listed again
+(the trade tools read floor-year.json right before they publish a file, so a file of that year
+that landed after the first listing is deleted too, never left behind as an orphan), the deletions
+under the guard, a completion row (with listed_files, the files of that second listing, which can
+exceed the start row's files by such late files). One year per run; an unfinished roll-off (a start
 row closed by neither a completion nor an aborted-held row) is completed first. A real failure
 writes an error row in ledger.jsonl and exits 1; waiting, no-action, held and busy runs (another
 history_move command holds the lock) exit 0.
@@ -2473,14 +2476,14 @@ class Roller:
         )
 
     def delete_year(self, year: int) -> list[str]:
-        """The year's files are listed, then the holds read again, on the first and on a resumed
-        run alike: a hold now naming the year closes the roll-off with an aborted-held row and is
-        returned (floor-year.json not written, nothing deleted, nothing left open). Else
-        floor-year.json right before the first unlink, every trade file of that year under the
-        guard, then the completion row. Rerun after a crash, it completes the same year."""
-        files = [
-            (rel, size) for rel, size, _venue, found in trade_files(self.root) if found == year
-        ]
+        """The holds are read again, on the first and on a resumed run alike: a hold now naming the
+        year closes the roll-off with an aborted-held row and is returned (floor-year.json not
+        written, nothing deleted, nothing left open). Else floor-year.json, then the year's files
+        are listed (after the floor write: a trade tool reads floor-year.json right before it
+        publishes a file, so a file of that year that landed since the start row's listing is in
+        this one and is not left behind as an orphan, PR2 integrated review), every one deleted
+        under the guard, then the completion row with the number listed (listed_files). Rerun
+        after a crash, it completes the same year."""
         if blocking := holders_of(read_holds(self.root), year):
             self.row(
                 self.ledger,
@@ -2488,6 +2491,9 @@ class Roller:
             )
             return blocking
         self.floor_year(year)
+        files = [
+            (rel, size) for rel, size, _venue, found in trade_files(self.root) if found == year
+        ]
         deleted = nbytes = 0
         for rel, size in files:
             require_guard(self.cfg, need_receipt=True)
@@ -2506,6 +2512,7 @@ class Roller:
             {
                 "event": "complete",
                 "year": year,
+                "listed_files": len(files),
                 "deleted_files": deleted,
                 "deleted_bytes": nbytes,
                 "at_ms": wall_ms(),

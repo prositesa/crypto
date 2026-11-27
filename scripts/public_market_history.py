@@ -1911,8 +1911,8 @@ class Downloader:
         # link/unlink, so its receipt covers the final inode metadata as well.
         verify_zip(part)
         if not self.admits(row):
-            # history_move roll wrote floor-year.json during this download (it lists a year's
-            # files, writes the floor, then deletes): a rolled year is never published.
+            # history_move roll wrote floor-year.json during this download (it writes the floor,
+            # lists the year's files, then deletes them): a rolled year is never published.
             self.guard()
             part.unlink()
             partial_state(part).unlink()

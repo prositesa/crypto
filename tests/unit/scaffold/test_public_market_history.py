@@ -1732,10 +1732,10 @@ def test_a_year_rolled_off_during_its_download_is_not_published(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """PR2 integrated review (contracts 3, data-safety 4): skipped() reads floor-year.json only
-    before a fetch. history_move roll lists a year's files, writes floor-year.json, then deletes
-    them; a download of that year that passed skipped() before the floor moved and made its part
-    after the listing was linked into place after the deletion: an orphan of a rolled year, which
-    the next roll (smallest year first) spends its one-year step on while the disk stays full.
+    before a fetch. history_move roll writes floor-year.json, lists the year's files, then deletes
+    them; a download of that year that passed skipped() before the floor moved and was linked
+    into place after the listing landed after the deletion: an orphan of a rolled year, which the
+    next roll (smallest year first) spends its one-year step on while the disk stays full.
     The floor year is read again right before the link: the ZIP is not published, its part goes,
     and the pass counts the row as rolled off."""
     _ready(monkeypatch)

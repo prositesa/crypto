@@ -1469,6 +1469,31 @@ def test_roll_writes_the_ledger_and_floor_year_before_any_unlink(
     assert all(started and floored for _rel, started, floored in seen)
 
 
+def test_a_trade_file_that_lands_just_before_the_floor_write_is_rolled_off_too(
+    rolled: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (fix-verify finding 3): roll listed the year's files before it wrote
+    floor-year.json, so a file of that year a trade tool published in between (it had read the
+    old floor) was never deleted: an orphan of a rolled year, which the next roll spends its
+    one-year step on. The year is listed again after the floor write; the completion row counts
+    the late file (listed_files) while the start row keeps its own listing."""
+    steady(rolled, 10, 10 * GB)
+    late = "bybit/trades/ETHUSDT/ETHUSDT2020-11-30.csv.gz"
+    write_floor = history_move.Roller.floor_year
+
+    def landing_first(roller: history_move.Roller, year: int) -> None:
+        put(rolled.root / late, b"published before the floor moved")
+        write_floor(roller, year)
+
+    monkeypatch.setattr(history_move.Roller, "floor_year", landing_first)
+    assert cli(rolled, "roll") == 0
+    assert present(rolled, (*TRADES_2020, late)) == []
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    start, complete = ledger(rolled)
+    assert start["files"] == len(TRADES_2020)
+    assert complete["listed_files"] == complete["deleted_files"] == len(TRADES_2020) + 1
+
+
 def test_roll_with_a_failing_guard_deletes_nothing(rolled: Disk) -> None:
     steady(rolled, 10, 10 * GB)
     (rolled.mount / ".trader-history-disk").write_text("another disk\n", encoding="utf-8")

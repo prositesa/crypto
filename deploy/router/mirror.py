@@ -80,8 +80,18 @@ would withhold the record until Binance publishes that .CHECKSUM, perhaps never.
 "unverifiable" instead, keeps it as it is (its new bytes wait in quarantine, its row in the retry
 list) and records it once in the register <root>/manifests/mirror-unverifiable.json {"schema": 1,
 "files": {key: {"reason", "first_seen", "last_seen"}}}; its entry goes when the key verifies or its
-file is gone; check reports the count. Mirror holds no trade data: it writes no backfill hold and
-does not read manifests/rolling.
+file is gone; check reports the count. Mirror holds no trade data and does not read
+manifests/rolling.
+
+Growth counters (design change ROLL-GROWTH-COUNTERS, read by history_move.py roll): every file that
+lands (verified, renamed into place) and every zip drop_daily deletes is counted, per UTC day, in
+<root>/manifests/growth/mirror.json {"schema": 1, "tool": "mirror", "updated_ms", "days":
+{YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
+62 days). A file is steady when the period its name ends with (a day or a month) ended within the
+config's rolling.growth_window_days before the day it lands or is deleted, else backfill; a
+re-published file that replaces a held copy counts the held copy as deleted. The file is rewritten
+atomically under the guard at the end of every fetch (also a failed one) and every 5 minutes while
+files land; quarantined bytes, marks, manifests and registers are not counted.
 
 Old months rarely change: the history is downloaded once, and a file Binance re-publishes (a newer
 LastModified in a later listing) is fetched and verified again. Afterwards only new days and months
@@ -543,6 +553,281 @@ def remove(path: Path) -> None:
     path.unlink(missing_ok=True)
 
 
+# ---------------------------------------------------------------- growth counters
+# Design change ROLL-GROWTH-COUNTERS (decision HISTORY-ROLLING-YEARS-20261127): every tool that
+# writes the history root counts, per UTC day, the bytes of the data files it lands and deletes in
+# <root>/manifests/growth/<tool>.json, and history_move.py roll forecasts from the steady counts.
+# The GROWTH_* names, growth_* functions and the Growth class are copied verbatim into mirror.py,
+# venues.py and public_market_history.py (history_move.py holds the reader part); a test keeps the
+# copies AST-identical.
+GROWTH_DIR = "manifests/growth"
+GROWTH_SCHEMA = 1
+GROWTH_KEYS = ("steady_landed", "steady_deleted", "backfill_landed", "backfill_deleted")
+GROWTH_TOP = frozenset({"schema", "tool", "updated_ms", "days"})
+GROWTH_KEEP_DAYS = 62
+GROWTH_MAX_BYTES = 1 << 20
+GROWTH_DAY_MS = 86_400_000
+GROWTH_DAY_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
+GROWTH_FLUSH_MS = 300_000
+# The date that ends a data file's name before its extension (or before Binance's -unsort): a
+# day YYYY-MM-DD or a month YYYY-MM. A Spark part export names none.
+GROWTH_DATE_RE = re.compile(
+    r"(?<!\d)(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?(?=\.|-unsort\.)"
+)
+
+
+def growth_day(at_ms: int) -> str:
+    """The UTC day (YYYY-MM-DD) of a wall time in ms."""
+    return time.strftime("%Y-%m-%d", time.gmtime(at_ms // 1000))
+
+
+def growth_row_problem(day: str, row: object) -> str:
+    """ "" when day is YYYY-MM-DD and row maps exactly GROWTH_KEYS to non-negative integers."""
+    if not GROWTH_DAY_RE.fullmatch(day):
+        return f"day {day!r} is not YYYY-MM-DD"
+    if not isinstance(row, dict) or set(row) != set(GROWTH_KEYS):
+        return f"day {day}: keys must be exactly {list(GROWTH_KEYS)}"
+    if not all(type(value) is int and value >= 0 for value in row.values()):
+        return f"day {day}: counts must be non-negative integers"
+    return ""
+
+
+def growth_problem(body: object, tool: str) -> str:
+    """ "" when body is the counters file of tool (schema 1, closed keys), else the problem."""
+    if not isinstance(body, dict) or set(body) != GROWTH_TOP:
+        return f"keys must be exactly {sorted(GROWTH_TOP)}"
+    head = (
+        (
+            type(body["schema"]) is int and body["schema"] == GROWTH_SCHEMA,
+            f"schema must be {GROWTH_SCHEMA}",
+        ),
+        (body["tool"] == tool, f"tool must be {tool}"),
+        (
+            type(body["updated_ms"]) is int and body["updated_ms"] >= 0,
+            "updated_ms must be a non-negative integer",
+        ),
+        (isinstance(body["days"], dict), "days must be an object"),
+    )
+    problem = next((message for ok, message in head if not ok), "")
+    if problem:
+        return problem
+    rows = (growth_row_problem(day, row) for day, row in body["days"].items())
+    return next((message for message in rows if message), "")
+
+
+def growth_read(path: Path) -> tuple[bytes | None, str]:
+    """(bytes, "") of a counters file; (None, "") when it is missing; (None, why) when it is a
+    symlink or another non-regular file, larger than GROWTH_MAX_BYTES or unreadable."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return None, ""
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None, "not a regular file"
+        data = os.read(fd, GROWTH_MAX_BYTES + 1)
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    finally:
+        os.close(fd)
+    if len(data) > GROWTH_MAX_BYTES:
+        return None, f"larger than {GROWTH_MAX_BYTES} bytes"
+    return data, ""
+
+
+def growth_load(path: Path, tool: str) -> tuple[dict[str, dict[str, int]], str]:
+    """(days, problem) of tool's counters file: ({}, "") when it is missing, ({}, why) when it
+    cannot be read or does not follow schema 1 (the writer then counts again from now and
+    history_move.py roll leaves it out; neither fails)."""
+    data, problem = growth_read(path)
+    if problem or data is None:
+        return {}, problem
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError) as exc:
+        return {}, f"not JSON: {type(exc).__name__}: {exc}"
+    problem = growth_problem(body, tool)
+    if problem:
+        return {}, problem
+    return cast("dict[str, dict[str, int]]", body["days"]), ""
+
+
+def growth_period_end(name: str) -> int | None:
+    """The ms right after the period a data file covers, by the date that ends its name
+    (GROWTH_DATE_RE: a day ends at the next 00:00 UTC, a month at the first day of the next one;
+    an OKX file names a UTC+8 day or month, read as UTC: at most 8 hours late); None when the
+    name holds no such date (a Spark part export): such a file counts as backfill."""
+    found = list(GROWTH_DATE_RE.finditer(name))
+    if not found:
+        return None
+    year, month, day = found[-1].groups()
+    try:
+        if day is None:
+            end = dt.date(int(year) + int(month) // 12, int(month) % 12 + 1, 1)
+        else:
+            end = dt.date(int(year), int(month), int(day)) + dt.timedelta(days=1)
+    except (ValueError, OverflowError):
+        return None
+    return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
+
+
+def growth_kind(end_ms: int | None, at_ms: int, window_days: int) -> str:
+    """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
+    of at_ms, the day it lands or is deleted; else "backfill" (an unknown end too)."""
+    if end_ms is None:
+        return "backfill"
+    day = at_ms - at_ms % GROWTH_DAY_MS
+    return "steady" if end_ms > day - window_days * GROWTH_DAY_MS else "backfill"
+
+
+class Growth:
+    """The growth counters of one tool, <root>/manifests/growth/<tool>.json: {"schema": 1, "tool",
+    "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
+    "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
+    deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
+    with the config's rolling.growth_window_days read then. flush() adds the counts to the file
+    as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
+    nothing landed (the day is covered), atomically and with the guard's verdict read right
+    before; a failing guard or a failed write keeps the counts for the next flush, and an
+    unreadable or malformed file is logged and counted again from now. A count flushes by itself
+    once the last flush is GROWTH_FLUSH_MS old; each tool also flushes at the end of every pass.
+    Thread-safe; it never raises for the disk or the file."""
+
+    def __init__(
+        self,
+        tool: str,
+        root: Path,
+        verdict: Callable[[], str],
+        window_days: Callable[[], int],
+        clock: Callable[[], int],
+        warn: Callable[[str], None],
+    ) -> None:
+        self.tool = tool
+        self.root = root
+        self.verdict = verdict
+        self.window_days = window_days
+        self.clock = clock
+        self.warn = warn
+        self.lock = threading.Lock()
+        self.pending: dict[str, list[int]] = {}
+        self.flushed_ms = 0
+
+    def path(self) -> Path:
+        return self.root / GROWTH_DIR / f"{self.tool}.json"
+
+    def landed(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes landed (verified and renamed into place)."""
+        self.count("landed", nbytes, end_ms)
+
+    def deleted(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes was deleted by the tool or replaced by a newer version."""
+        self.count("deleted", nbytes, end_ms)
+
+    def count(self, event: str, nbytes: int, end_ms: int | None) -> None:
+        at = self.clock()
+        key = f"{growth_kind(end_ms, at, self.window_days())}_{event}"
+        with self.lock:
+            row = self.pending.setdefault(growth_day(at), [0] * len(GROWTH_KEYS))
+            row[GROWTH_KEYS.index(key)] += max(nbytes, 0)
+            due = at - self.flushed_ms >= GROWTH_FLUSH_MS
+        if due:
+            self.flush()
+
+    def flush(self) -> bool:
+        """Write the counts (see the class); True when they are on the disk."""
+        with self.lock:
+            now = self.clock()
+            self.flushed_ms = now
+            verdict = self.verdict()
+            if verdict:
+                self.warn(f"growth counters of {self.tool} kept for the next flush: {verdict}")
+                return False
+            path = self.path()
+            days, problem = growth_load(path, self.tool)
+            if problem:
+                self.warn(f"growth counters {path} counted again from now: {problem}")
+            body = self.merged(days, now)
+            data = (json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n").encode()
+            try:
+                self.write(path, data)
+            except OSError as exc:
+                self.warn(f"growth counters {path} kept for the next flush: {exc}")
+                return False
+            self.pending.clear()
+            return True
+
+    def merged(self, days: dict[str, dict[str, int]], now: int) -> dict[str, Any]:
+        """The file's days plus the pending counts and today's row, the last GROWTH_KEEP_DAYS."""
+        merged = {day: dict(row) for day, row in days.items()}
+        today = (growth_day(now), [0] * len(GROWTH_KEYS))
+        for day, counts in (*self.pending.items(), today):
+            row = merged.setdefault(day, dict.fromkeys(GROWTH_KEYS, 0))
+            for key, value in zip(GROWTH_KEYS, counts, strict=True):
+                row[key] += value
+        oldest = growth_day(now - (GROWTH_KEEP_DAYS - 1) * GROWTH_DAY_MS)
+        kept = {day: merged[day] for day in sorted(merged) if day >= oldest}
+        return {"schema": GROWTH_SCHEMA, "tool": self.tool, "updated_ms": now, "days": kept}
+
+    def write(self, path: Path, data: bytes) -> None:
+        """A temporary file in the folder, fsync, rename and a folder fsync; the folders manifests
+        and manifests/growth are made strictly below the root, never the root itself."""
+        for folder in (self.root / "manifests", path.parent):
+            with contextlib.suppress(FileExistsError):
+                folder.mkdir(mode=0o755)
+        temporary = path.with_name(f".{path.name}.tmp")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(temporary, flags, 0o644)
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view) :]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        temporary.replace(path)
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+GROWTH: Growth | None = None  # mirror's growth counters under ROOT (growth())
+
+
+def growth_window() -> int:
+    """rolling.growth_window_days of the loaded config; 0 before one is loaded (then every file
+    counts as backfill, never as growth)."""
+    rolling = CFG.get("rolling")
+    return int(rolling["growth_window_days"]) if isinstance(rolling, dict) else 0
+
+
+def growth() -> Growth:
+    """mirror's growth counters, <root>/manifests/growth/mirror.json (made at first use for the
+    configured root; written under the guard by Growth.flush)."""
+    global GROWTH  # noqa: PLW0603 -- One counter per run and root, like the loaded config.
+    if GROWTH is None or GROWTH.root != ROOT:
+        GROWTH = Growth(
+            "mirror",
+            ROOT,
+            lambda: history_guard(CFG, need_receipt=True),
+            growth_window,
+            wall_ms,
+            log.warning,
+        )
+    return GROWTH
+
+
+def size_of(path: Path) -> int:
+    """The size of a file (symlinks not followed), -1 when there is none."""
+    try:
+        return path.lstat().st_size
+    except FileNotFoundError:
+        return -1
+
+
 def configure(cfg: dict[str, Any]) -> None:
     """Take the root, the guard's config and the byte cap from a loaded history.json."""
     global ROOT, CFG, RATE_BYTES_S  # noqa: PLW0603 -- The standalone script reads its config once at start.
@@ -847,7 +1132,7 @@ def drop_daily(monthly_key: str) -> int:
     the same dataset and symbol, with their marks (the monthly file holds the same rows). Only
     mirror's own daily datasets (DROP_DATASETS), never aggTrades, and never a file of
     public_market_history.py (a name holding ".public-history."). Returns the number of zips
-    deleted."""
+    deleted; each deleted zip is counted in the growth counters (Growth.deleted)."""
     parts = monthly_key.split("/")
     if parts[4] not in DROP_DATASETS:
         return 0
@@ -858,8 +1143,13 @@ def drop_daily(monthly_key: str) -> int:
     for path in sorted(folder.glob(f"{stem}-[0-3][0-9].zip*")):
         if PUBLIC_HISTORY in path.name:
             continue
+        size = size_of(path)
+        if size < 0:
+            continue
         remove(path)  # the guard right before each unlink: drop_daily refuses without the disk
-        gone += path.name.endswith(".zip")
+        if path.name.endswith(".zip"):
+            gone += 1
+            growth().deleted(size, growth_period_end(path.name))
     if gone:
         log.info("dropped %d daily zips of %s (the monthly zip verified)", gone, stem)
     return gone
@@ -964,10 +1254,22 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket, floor: F
         floor.give(size)
 
 
+def land(tmp: Path, dest: Path, size: int) -> None:
+    """Rename a verified download into place and count it in the growth counters as landed; a
+    held copy it replaces (a re-published file) counts as deleted."""
+    held = size_of(dest)
+    tmp.replace(dest)
+    end = growth_period_end(dest.name)
+    growth().landed(size, end)
+    if held >= 0:
+        growth().deleted(held, end)
+
+
 def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
     """Download, verify and publish one file (the guard before its folder, each attempt and its
-    publication): "ok", "quarantine" (the new bytes kept beside the key, a held copy and its mark
-    untouched) or "failed"."""
+    publication): "ok" (counted as landed in the growth counters, a replaced held copy as
+    deleted), "quarantine" (the new bytes kept beside the key, a held copy and its mark untouched)
+    or "failed"."""
     dest = ROOT / key
     ok_mark = mark_of(dest)
     quarantine = dest.with_name(dest.name + ".quarantine")
@@ -1025,7 +1327,7 @@ def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
                 "; the copy already held stays" if dest.exists() else "",
             )
             return "quarantine"
-        tmp.replace(dest)
+        land(tmp, dest, size)
         write_mark(ok_mark, h.hexdigest(), last_modified)
         quarantine.unlink(missing_ok=True)
         reason.unlink(missing_ok=True)
@@ -1132,6 +1434,17 @@ def out_of_scope_keys(
 
 def fetch(
     stage: str, rows: list[tuple[str, int, str]] | None = None, cat: Catalogue | None = None
+) -> dict[str, int]:
+    """fetch_stage, then the growth counters are flushed (Growth.flush, under the guard; also
+    when the fetch failed): each fetch of a pass writes them at least once."""
+    try:
+        return fetch_stage(stage, rows, cat)
+    finally:
+        growth().flush()
+
+
+def fetch_stage(
+    stage: str, rows: list[tuple[str, int, str]] | None, cat: Catalogue | None
 ) -> dict[str, int]:
     """Fetch rows (key, size, last_modified); by default the stage's manifest, refused when it does
     not match its summary. Rows no listing of the current CRYPTO_RULE chose (fetch_rows) are judged

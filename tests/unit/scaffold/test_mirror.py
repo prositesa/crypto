@@ -369,6 +369,7 @@ def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Disk:
     monkeypatch.setattr(mirror, "RATE_BYTES_S", 0.0)
     monkeypatch.setattr(mirror, "wall_ms", lambda: FIXED_MS)
     monkeypatch.setattr(mirror, "wall_s", lambda: NOW_S)
+    monkeypatch.setattr(mirror, "GROWTH", None)  # the growth counters of this test's root only
     monkeypatch.setattr(logging, "basicConfig", lambda **_kwargs: None)
     return made
 
@@ -1232,6 +1233,102 @@ def test_daily_rows_covered_by_a_verified_monthly_are_not_fetched(disk: Disk, ne
     assert mirror.fetch("daily", rows) == {"covered": 1, "ok": 1}
     assert not (disk.root / daily(day="2026-09-01")).exists()
     assert (disk.root / daily(day="2026-10-01")).exists()
+
+
+# ---------------------------------------------------------------- growth counters
+
+GROWTH_NOW_MS = calendar.timegm((2026, 10, 16, 12, 0, 0)) * 1000  # noon of TODAY (UTC)
+
+
+def counters(disk: Disk) -> dict[str, dict[str, int]]:
+    """<root>/manifests/growth/mirror.json, read and checked as history_move.py roll reads it."""
+    path = disk.root / "manifests" / "growth" / "mirror.json"
+    days, problem = mirror.growth_load(path, "mirror")
+    assert problem == ""
+    body = json.loads(path.read_bytes())
+    assert (body["schema"], body["tool"], body["updated_ms"]) == (1, "mirror", GROWTH_NOW_MS)
+    return days
+
+
+def growth_row(
+    steady_landed: int = 0,
+    steady_deleted: int = 0,
+    backfill_landed: int = 0,
+    backfill_deleted: int = 0,
+) -> dict[str, int]:
+    return {
+        "steady_landed": steady_landed,
+        "steady_deleted": steady_deleted,
+        "backfill_landed": backfill_landed,
+        "backfill_deleted": backfill_deleted,
+    }
+
+
+def test_landed_and_dropped_files_are_counted_steady_or_backfill_by_their_period(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ROLL-GROWTH-COUNTERS: a file is steady when its period ended within the 30-day growth
+    window before the day it lands or is deleted, else backfill (an old month fetched now is a
+    backfill, never growth). drop_daily's deletions count by the same rule; marks do not count."""
+    monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
+    recent, old = monthly(month="2026-09"), monthly(month="2026-01")
+    yesterday = daily(day="2026-10-15")
+    net.publish(recent, b"m" * 300)  # ended 2026-10-01, 15 days ago: steady
+    net.publish(old, b"o" * 5000)  # ended 2026-02-01: backfill
+    net.publish(yesterday, b"y" * 40)  # steady
+    disk.put(daily(day="2026-09-03"), b"d" * 7, f"{sha(b'd' * 7)} {LM1}\n")  # ended 42 days ago
+    disk.put(daily(day="2026-09-28"), b"e" * 11, f"{sha(b'e' * 11)} {LM1}\n")  # 17 days ago
+    rows = [(recent, 300, LM1), (old, 5000, LM1), (yesterday, 40, LM1)]
+    assert mirror.fetch("daily", rows) == {"ok": 3}
+    assert not (disk.root / daily(day="2026-09-03")).exists()  # dropped: the monthly verified
+    assert counters(disk) == {
+        "2026-10-16": growth_row(
+            steady_landed=340, steady_deleted=11, backfill_landed=5000, backfill_deleted=7
+        )
+    }
+
+
+def test_a_republished_file_counts_its_new_bytes_landed_and_the_held_copy_deleted(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
+    key = monthly(month="2026-09")
+    disk.put(key, b"a" * 100, f"{sha(b'a' * 100)} {LM1}\n")
+    net.publish(key, b"b" * 130, lm=LM2)
+    assert mirror.fetch("daily", [(key, 130, LM2)]) == {"ok": 1}
+    assert counters(disk) == {"2026-10-16": growth_row(steady_landed=130, steady_deleted=100)}
+
+
+def test_failed_and_quarantined_rows_count_nothing_and_the_counts_survive_a_restart(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only a file that landed counts; the counters file is read again by a new run (a restart)
+    and added to, never replaced."""
+    monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
+    good, bad = monthly(month="2026-09"), monthly(month="2026-08")
+    unchecked = monthly(month="2026-07")
+    net.publish(good, b"g" * 10)
+    net.publish(bad, b"b" * 10)
+    net.served[bad] = b"x" * 10  # its sha256 never matches: failed
+    net.publish(unchecked, b"u" * 10, checksum=404)  # no .CHECKSUM: quarantine
+    rows = [(good, 10, LM1), (bad, 10, LM1), (unchecked, 10, LM1)]
+    assert mirror.fetch("daily", rows) == {"ok": 1, "failed": 1, "quarantine": 1}
+    assert counters(disk) == {"2026-10-16": growth_row(steady_landed=10)}
+    monkeypatch.setattr(mirror, "GROWTH", None)  # a new run of mirror
+    net.served.pop(bad)
+    # the quarantined row comes back from the retry list and stays in quarantine: not counted
+    assert mirror.fetch("daily", [(bad, 10, LM1)]) == {"ok": 1, "quarantine": 1}
+    assert counters(disk) == {"2026-10-16": growth_row(steady_landed=20)}
+
+
+def test_a_fetch_flushes_the_counters_with_todays_row_even_when_nothing_landed(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each pass covers its day: history_move.py roll divides by the days the counters cover."""
+    del net
+    monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
+    assert mirror.fetch("daily", []) == {}
+    assert counters(disk) == {"2026-10-16": growth_row()}
 
 
 # ---------------------------------------------------------------- sync: items a, h

@@ -350,25 +350,33 @@ def _cash_join_controls(
         hold.paying_pool, asset="USDC" if hold.paying_pool.asset != "USDC" else "USDT"
     )
     different_holds = (
-        (),
-        (replace(hold, native_amount=different_amount),),
-        (replace(hold, paying_pool=different_pool),),
+        ("missing_retained_hold", ()),
+        ("mismatched_positive_amount", (replace(hold, native_amount=different_amount),)),
+        ("mismatched_valid_paying_pool", (replace(hold, paying_pool=different_pool),)),
     )
     covers = paper_recovery._nonflat_covers(observed)
-    for changed in different_holds:
-        with pytest.raises(
-            paper_recovery.NativePaperRecoveryHeldError,
-            match=r"^PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED$",
-        ):
+    accepted: list[str] = []
+    for name, changed in different_holds:
+        try:
             paper_recovery._nonflat_cash_join(
                 replace(observed, cash_holds=changed), projection, covers
             )
+        except paper_recovery.NativePaperRecoveryHeldError as error:
+            assert error.args == ("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED",), (  # noqa: PT017 -- Collect all three returned money faults before failing the mutant.
+                name,
+                error.args,
+            )
+        else:
+            accepted.append(name)
     assert observed.cash_holds is holds
     assert observed.cash_requirements is requirements
     assert observed.cash_holds[0] is hold
     assert hold.native_amount == original_amount
     assert hold.paying_pool == original_pool
     assert source.model_dump_json() == original_source
+    # One guard mutant must actually reach all three invalid financial inputs;
+    # report the real accepted calls only after checking original cash custody.
+    assert not accepted, ("PAPER_RECOVERY_CASH_JOIN_ACCEPTED_INVALID_HOLDS", tuple(accepted))
     return (
         "missing_retained_cash_hold_refused",
         "mismatched_positive_cash_amount_refused",

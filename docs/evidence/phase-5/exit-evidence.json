@@ -18,7 +18,7 @@
       "key": "unprotected_after_recovery",
       "status": "OPEN_POSITION_X86_GREEN_CP_PWR_AND_NATIVE_REQUIRED",
       "established": "Native10s protection30a GREEN; current20f default open-position restart plus4reservation/3cash controls x86 GREEN.",
-      "remaining": "CP-PWR actual native-fill completeness refusal; recorded outage once; focused test3 and final train. HUMAN5000 read deferred to first P6 install.",
+      "remaining": "Open-position and CP-PWR x86 GREEN; actual recorded gap replay RED (P5S13 conditional decision pending); lostcommit3; focused native packet and final train.",
       "evidence_group": "execution",
       "formal_phase_pass": false,
       "current_receipt": {
@@ -94,7 +94,7 @@
       "key": "hardening_h2_pass",
       "status": "RETAINED_COMPONENT_JOINED_FINAL_TRAIN_PENDING",
       "established": "Qualifying200 real child kills passed; default E2E/recovery already passed.",
-      "remaining": "Existing200kill proof reused; precise QUERY/stream/FULL publication notes remain for Root judgment.",
+      "remaining": "Open-position and CP-PWR x86 GREEN; actual recorded gap replay RED (P5S13 conditional decision pending); lostcommit3; focused native packet and final train.",
       "evidence_group": "hardening",
       "formal_phase_pass": false
     },
@@ -366,7 +366,13 @@
     "approved_input_history": "Exact approved snapshot fingerprint and role list are inside the immutable linked decision artifact; original snapshot is archived beside it."
   },
   "current_reconciliation_head": "732e48b9a18b767d44430b0aa19987a6947296bf",
-  "pending_user_decisions": [],
+  "pending_user_decisions": [
+    {
+      "id": "P5S13_RECORDED_GAP_AFTER_ACTUAL_RED",
+      "status": "ASKED_NO_ANSWER",
+      "recommendation": "Defer catch-up to P13 and explicitly flag affected PAPER results; no loss of real LIVE stop protections"
+    }
+  ],
   "retained_precise_chronology_facts": {
     "H1-N13-LOST-COMMIT": {
       "id": "H1-N13-LOST-COMMIT",
@@ -539,6 +545,12 @@
       "label": "DIAG-P5-RECOVERY-JOINS-20F11D-XB",
       "archive_sha256": "01f5f9d407a86a6b83b7b1b288ec661d65284e6744f91fc5699bb46ff90b9090",
       "scope": "DIAGNOSTIC_NOT_QUALIFYING; one PAPER test passed while CP test failed"
+    },
+    "mutation_proof": {
+      "row_id": "NEW-P5-RECOVERY-CASH-01",
+      "mechanism": "existing official H5 mutation_round before/mutant/after,3cases aggregate their real calls",
+      "status": "SOURCE_TEST_AND_CATALOGUE_IMPLEMENTED_STRICT_STATIC_GREEN_EXECUTION_PENDING",
+      "product_unchanged": true
     }
   },
   "current_source_cleanup": {
@@ -577,16 +589,24 @@
   "current_native_query_full": {
     "head": "7fb23da35ec64786a16b7138af4bc38759025d02",
     "label": "DIAG-P5-CP-FILL-GUARD-7FB23D-XB",
-    "status": "MEASURED_FAKE_ALLORDERS_MISSING_REPAIRED_RUNTIME_REQUIRED",
+    "status": "X86_CP_PWR_FULL_FILLED_KILL_FILE_AND_CAUSAL_FIXTURE_GREEN_NATIVE_PENDING",
     "first_failure": "Captured and combined fills rejected HTTP400/-1100; FakeBinance lacks fapi/allOrders needed by fills_since to join actual userTrades client ownership.",
     "repair": "Add fapi allOrders explicit window/limit from original retained Order.body records,2causal regressions; production guards/FULL untouched",
-    "runtime_after_repair": "UNRUN",
+    "runtime_after_repair": "GREEN4_X86",
     "formal_phase_pass": false,
     "archive_sha256": "01f5f9d407a86a6b83b7b1b288ec661d65284e6744f91fc5699bb46ff90b9090",
     "seconds": 11.01,
     "clock_manifest_sha256": "9a3fbc521c42413ac20b2017253ec82ec36c615eaa19b7bf1e6bcc9e41f106a1",
     "static": "Linux Ruff/format/strictMypy2 GREEN (R9R2)",
-    "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-CP-FILL-GUARD-7FB23D-XB"
+    "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-CP-FILL-GUARD-7FB23D-XB",
+    "green": {
+      "head": "79f43fa153595abfb96d28e8b836e003b9caee57",
+      "label": "DIAG-P5-FILLED-KILL-79F43F-XB",
+      "passed": 4,
+      "pytest_seconds": 25.8,
+      "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-FILLED-KILL-79F43F-XB",
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING"
+    }
   },
   "approved_simplification": {
     "id": "SIMPLIFY-P5-CLOSURE-20261127",
@@ -606,5 +626,18 @@
     ],
     "deploy": "approved option B: Core installed once with P6 image; no trader-vps writes",
     "risk_limits": "Claude immediately after PR216 merge, no PR217 wait"
+  },
+  "current_recorded_outage": {
+    "head": "79f43fa153595abfb96d28e8b836e003b9caee57",
+    "label": "DIAG-P5-RECORDED-OUTAGE-79F43F-XB",
+    "status": "ACTUAL_RECORDED_GAP_NOT_REPLAYED_P5S13_USER_CHOICE_PENDING",
+    "pytest_seconds": 130.41,
+    "actual": "PAPER READY with pre-outage long0.001 still open although recorded full-minute contract/mark bar crossed its stop; retained money/recovery otherwise succeeded",
+    "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-RECORDED-OUTAGE-79F43F-XB",
+    "decision_options": [
+      "Wire existing gap replay before READY now",
+      "Defer catch-up to P13, explicitly flag every PAPER result spanning unreplayed gap"
+    ],
+    "question": "asked exact conditional P5S13; not one of eight previously answered decisions"
   }
 }

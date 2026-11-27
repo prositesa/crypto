@@ -1647,3 +1647,25 @@ def test_the_hold_goes_when_the_stage_cannot_download_or_the_venue_is_off(
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"disk_reserve": 1}
     assert not venues.hold_path("bybit").exists()
     assert net.calls == []
+
+
+@pytest.mark.parametrize("failure", ["blocked", "error"])
+def test_a_venue_pass_that_fails_before_its_trade_stage_drops_the_backfill_hold(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    del disk
+
+    def failing(_ctx: venues.Ctx, _mode: str) -> dict[str, Any]:
+        if failure == "blocked":  # run_rest: a small-dataset row was blocked
+            raise venues.Blocked("bybit klines_1m: 1 files not fetched")
+        raise venues.DataError("answer has no result.list")  # a universe failure
+
+    monkeypatch.setitem(venues.VENUE_RUNS, "bybit", failing)
+    venues.set_hold("bybit", {2025}, 3)
+    assert not venues.run_venue(venues.Ctx(), "bybit", "list")
+    assert venues.hold_path("bybit").exists()  # a list downloads no trade file either way
+    assert not venues.run_venue(venues.Ctx(), "bybit", "sync")
+    assert not venues.hold_path("bybit").exists()  # no trade stage ran: no backfill to hold
+    venues.set_hold("bybit", {2025}, 3)
+    assert not venues.run_venue(venues.Ctx(), "bybit", "fetch")
+    assert not venues.hold_path("bybit").exists()

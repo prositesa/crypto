@@ -112,8 +112,9 @@ left it holds <root>/manifests/holds/venues-<venue>-backfill.json (history_move.
 is not growth, and its years are not rolled off): missing rows that are not waiting (absent,
 refused, failed FAILED_STUCK times) and start more than ROUTINE_DAYS ago (newer ones are the
 growth roll must measure). The hold goes when nothing is left, when the stage could not download
-(a streak stop or pause, the reserve guard, a venue refusal, an unreadable floor year) and when
-the venue is switched off in the config.
+(a streak stop or pause, the reserve guard, a venue refusal, an unreadable floor year), when the
+venue's fetch or sync pass failed before its trade stage ended, and when the venue is switched
+off in the config.
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -5469,6 +5470,20 @@ def kraken_run(ctx: Ctx, mode: str) -> dict[str, Any]:
 VENUE_RUNS = {"bybit": bybit_run, "okx": okx_run, "kraken": kraken_run}
 
 
+def drop_failed_hold(venue: str, mode: str) -> None:
+    """A fetch or sync pass that failed (Blocked by a small dataset, a universe failure, any error)
+    ended before its trade stage did and downloads no trade file until the next pass: the venue's
+    backfill hold goes, as when the stage itself could not download (left in place it would keep
+    history_move.py roll measuring for as long as the failure lasts). A list downloads nothing
+    either way and keeps it; a failing guard keeps it (nothing is deleted under the root then)."""
+    if mode == "list":
+        return
+    try:
+        set_hold(venue, set(), 0, why=f"the {mode} pass failed before its trade stage ended")
+    except (GuardError, OSError) as exc:
+        log.warning("%s trades: backfill hold not removed: %s: %s", venue, type(exc).__name__, exc)
+
+
 def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
     """One venue's list, fetch or sync; True when a fetch or sync pass ended without a failure
     (then manifests/<venue>.complete is written). Errors are logged, never raised: the other venues
@@ -5483,9 +5498,11 @@ def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:
         counts = VENUE_RUNS[venue](ctx, mode)
     except Blocked as exc:
         log.error("%s: the venue refuses requests (%s); stopped until the next run", venue, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+        drop_failed_hold(venue, mode)
         return False
     except Exception as exc:  # One venue failure must not stop the other or the loop.
         log.exception("%s %s failed: %s: %s", venue, mode, type(exc).__name__, exc)  # noqa: TRY401 -- Preserve the deployed exception log fields.
+        drop_failed_hold(venue, mode)
         return False
     with ctx.lock:
         ctx.finished.add(venue)

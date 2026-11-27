@@ -179,6 +179,7 @@ DAILY_NAME_RE = re.compile(r"(.+-\d{4}-\d{2})-\d{2}\.zip")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 HEADER = "key\tsize\tlast_modified"
 HTTP_NOT_FOUND = 404
+HTTP_SERVER_ERROR = 500  # fapi_get tries a 5xx answer again, never a 4xx one (418, 429)
 
 log = logging.getLogger("mirror")
 
@@ -1089,16 +1090,20 @@ def stage2_window(today: dt.date) -> tuple[str, str]:
 
 
 def fapi_get(path: str) -> bytes:
-    """One keyless GET of the public USD-M API. A network error is tried 3 times; an HTTP error
-    answer (above all 418 or 429) stops at once and is never repeated."""
+    """One keyless GET of the public USD-M API. A network error or a server error answer (5xx) is
+    tried 3 times; any other HTTP error answer (above all 418 or 429) stops at once and is never
+    repeated."""
     url = FAPI_URL + path
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- fixed https host
             with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - fixed https host
                 return cast("bytes", r.read())
-        except urllib.error.HTTPError:
-            raise
+        except urllib.error.HTTPError as exc:
+            if exc.code < HTTP_SERVER_ERROR:
+                raise
+            exc.close()
+            pause(2**attempt)
         except OSError:
             pause(2**attempt)
     raise OSError(f"failed after retries: {url}")

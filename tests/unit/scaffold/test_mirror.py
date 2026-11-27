@@ -164,7 +164,8 @@ class FakeNet:
         self.fapi_gets: list[str] = []
         self.errors: list[urllib.error.HTTPError] = []
         info, tickers = universe()
-        self.fapi: dict[str, bytes | int] = {
+        # a body, an HTTP status, or a list of them answered in turn (the last one then stays)
+        self.fapi: dict[str, bytes | int | list[bytes | int]] = {
             EXCHANGE_INFO: json.dumps(info).encode(),
             TICKER: json.dumps(tickers).encode(),
         }
@@ -194,6 +195,8 @@ class FakeNet:
             path = url.removeprefix(mirror.FAPI_URL)
             self.fapi_gets.append(path)
             answer = self.fapi.get(path, 404)
+            if isinstance(answer, list):
+                answer = answer.pop(0) if len(answer) > 1 else answer[0]
             if isinstance(answer, int):
                 self.fail(url, answer)
             return io.BytesIO(answer)
@@ -859,6 +862,7 @@ def test_a_failing_or_too_small_exchange_info_refuses_the_listing(disk: Disk, ne
     net.fapi[EXCHANGE_INFO] = 503
     with pytest.raises(mirror.ManifestError):
         mirror.build_manifest("1")
+    assert net.fapi_gets == [EXCHANGE_INFO] * 3  # a server error is tried 3 times
     small = {"symbols": [{"symbol": "AUSDT", "contractType": "PERPETUAL", "quoteAsset": "USDT"}]}
     net.fapi[EXCHANGE_INFO] = json.dumps(small).encode()
     with pytest.raises(mirror.ManifestError):
@@ -868,6 +872,22 @@ def test_a_failing_or_too_small_exchange_info_refuses_the_listing(disk: Disk, ne
         mirror.build_manifest("1")
     assert not (disk.manifests() / "stage1.tsv").exists()
     assert net.gets == []
+
+
+def test_a_server_error_of_exchange_info_is_tried_again(
+    disk: Disk, net: FakeNet, pauses: Pauses
+) -> None:
+    """Review nit 5: one 502 or 503 of exchangeInfo cancelled the whole night; a 5xx is now tried
+    3 times (a 418 or 429 still never: test_rate_limited_selection_is_refused_and_not_repeated)."""
+    net.publish(monthly(), b"z")
+    raw = net.fapi[EXCHANGE_INFO]
+    assert isinstance(raw, bytes)
+    net.fapi[EXCHANGE_INFO] = [502, 503, raw]
+    mirror.build_manifest("1")
+    assert net.fapi_gets == [EXCHANGE_INFO] * 3
+    assert pauses.waits == [1, 2]
+    assert [k for k, _, _ in mirror.read_manifest("1")] == [monthly()]
+    assert disk.summary("1")["classification"]["exchange_info"]["sha256"] == sha(raw)
 
 
 def test_the_catalogue_rule_case_by_case() -> None:

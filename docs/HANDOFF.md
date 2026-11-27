@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native PAPER/durable restart/protection/E18 proven. Whole failure repairs verified:35 retained+15 PASS; source9560c57, .cache/integration/run-logs/DIAG-P5-PASSIVE-STOP-9560C5-XB.zip. Remaining RP1 thorough, corrected whole x86+first full test3 A/3B, merge/closure.
+- State: Native PAPER/durable restart/protection/E18 retained. RP1 thorough90 PASS. Actual486 A RED2 repaired/owning-file288 PASS; B intentionally incomplete, both old freezes removed. Next corrected whole+first test3 A/3B. Receipt: .cache/integration/run-logs/DIAG-P5-VENUE-FIXTURE-486442-XB.zip.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -42,6 +42,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ## Requests waiting for an answer
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} adopted under Root lease until RETURN; ordinary focused flow AST held, source C0 and Linux controls24 GREEN. pregate/other workflow files stay with their owners; sync LOCK_HELD debt preserved.
+
+- TO shared-workflow owners FROM Root P5: run_with_receipt native scope will accept frozen tracked helper paths; all test/node partitions stay. Actual helper-path refusal measured; repair review C0 and Linux controls10 GREEN. Root lease stays until RETURN.
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py, paper_protection_source.py and the DATA read in store/repos/paper_protection.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
 
@@ -91,7 +93,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | All measured whole repairs verified:35 retained+15 PASS. Native E2E/protection/E18 retained. RP1 thorough, corrected whole x86+first full test3 A/3B, exact-head merge/closure remain. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native E2E/protection/E18 retained; RP1 thorough90 PASS. Latest actual A2 repaired/all288 owning-file PASS, old B intentionally incomplete. Corrected whole+first test3 A/3B, exact-head merge/closure remain. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

@@ -228,8 +228,8 @@
     "native_fullB_encodingA_count": 1,
     "independent_integrated_review_count": 1,
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "whole_x86_status": "ACTUAL_E7_RED43_REPAIRS_VERIFIED_AFFECTED35_REUSED_PLUS_PASSIVE_STOP15_GREEN; CORRECTED_WHOLE_PENDING",
-    "native_fullB_encodingA_status": "NOT_LAUNCHED_ON_KNOWN_RED_E7; FIRST_FULL_NATIVE_REQUIRED_AFTER_REPAIR",
+    "whole_x86_status": "486_A_RED2_FIXTURE_REPAIR_GREEN288; OLD_B_INTENTIONALLY_INCOMPLETE; CORRECTED_WHOLE_REQUIRED",
+    "native_fullB_encodingA_status": "NEVER_LAUNCHED; ACTUAL_TRACKED_HELPER_SCOPE_REFUSAL_REPAIRED_IN_REVIEWED_WORKFLOW; NEW_HEAD_REQUIRED",
     "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
     "current_collection_metadata_repair": {
       "measured_source": "fd2315b6dc08a5ce2da131235e9f819fcd869880",
@@ -283,13 +283,27 @@
         "archive_sha256": "57916dc6680398a7435a397f1b69c645d217de9e653e3b9c526ccdf39554a728",
         "identity": "PROVEN_CLEAN_AND_UNCHANGED",
         "owned_frozen_removed": true
+      },
+      {
+        "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+        "label": "P5-FINAL-486442-X86-20261127",
+        "status": "ABORTED_AFTER_ACTUAL_A_RED_B_INTENTIONALLY_INCOMPLETE",
+        "actual_A": {
+          "failed": 2,
+          "passed": 2028
+        },
+        "B": "INTENTIONALLY_STOPPED_NOT_COMPLETE_NOT_QUALIFYING",
+        "reason": "Actual A failures already make old source unqualifiable; full corrected owning-file288 GREEN. End obsolete B and run corrected final whole, without claiming baseline B completion or a delta.",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "archive_sha256": "5e919e519896214a77071928115833f7f02952bc858f4fc2f3dafd28b174112c",
+        "owned_frozen_removed": true
       }
     ],
     "unlaunched_native_preparation": {
-      "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
-      "status": "SUPERSEDED_PG_GREEN_NATIVE_NOT_LAUNCHED",
+      "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "status": "RETIRED_PRELAUNCH_AFTER_VALIDATOR_REFUSAL_AND_KNOWN_A_RED",
       "leg_launched": false,
-      "archive_sha256": "45d9af228acce48666014d1a0a0d0d229315aeedc741d1edb635c56e5b84e79e",
+      "archive_sha256": "19eea2e09ad42f8e1260cfa700283b52aaf815f9d178e55415175bf875ed2d29",
       "owned_frozen_removed": true
     },
     "measured_test_contract_repair": {
@@ -315,7 +329,70 @@
       "RP1_actual_old_limit": 12,
       "RP1_domain_combinations": 90,
       "repair": "Remove obsolete explicit cap; retain global thorough10000 and every original oracle; verify only RP1 at thorough",
-      "RP1_runtime": "PENDING"
+      "RP1_runtime": "GREEN90_EXHAUSTED_ON486; SAME_PROPERTY_AND_PRODUCT_INPUTS_REUSED",
+      "RP1_actual": {
+        "label": "P5-FINAL-486442-RP1-THOROUGH-20261127",
+        "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+        "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+        "base": "b0b1ed7f092041900dfac9f36d04526f366107c4",
+        "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-RP1-THOROUGH-20261127",
+        "property_files": [
+          "tests/unit/recon/test_reconcile_properties.py::test_rp1_the_real_recon_converges_within_three_passes"
+        ],
+        "hypothesis_profile": "thorough",
+        "configured_max_examples": 10000,
+        "hypothesis_show_statistics": true,
+        "shared_exact_head_full_pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-486442-NATIVE-20261127",
+        "qualification": "AR_P04_RP1_THOROUGH_DELTA_ONLY_NOT_WHOLE_QUALIFYING",
+        "phase_closed": false,
+        "status": "GREEN",
+        "before": {
+          "utc": "2026-11-27T18:44:09Z",
+          "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+          "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+          "detached": true,
+          "status_porcelain": [],
+          "tracked_files": 2758,
+          "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+        },
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-486442-RP1-THOROUGH-20261127.json",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "counts": null,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 72.8,
+            "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}",
+            "files": 2759,
+            "directories": 206,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 1.8,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 17.2,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {},
+              "skip_ids": {}
+            }
+          }
+        },
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-486442-RP1-THOROUGH-20261127.zip",
+        "archive_sha256": "7346b7a80fb55f99094774aeff3854b1fd5be3b1b23c6a03a08c50ee5390a041",
+        "worktree_removed": true
+      }
     },
     "measured_passive_stop_repair": {
       "before_head": "8be83d6a71a14a4535b56fcda6137384cffd1b48",
@@ -358,6 +435,73 @@
         "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PASSIVE-STOP-9560C5-XB.zip",
         "archive_sha256": "29f173db8668ee256ffab59a34ce8daa7d62dbb1cda7b6cb68045d12f5d0abcb"
       }
+    },
+    "measured_venue_fixture_delta": {
+      "path": "tests/architecture/test_venue_static.py",
+      "before_source": "486442995e4ffecd841cc68390b2683cf102a8d6:tests/architecture/test_venue_static.py",
+      "current_source_sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+      "cause": "H8 removed the dead funding_history._instrument static grant but two previously GREEN fixture contracts still named its clean branch and counted16 historical sites instead of15 retained sites.",
+      "repair": {
+        "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+        "label": "DIAG-P5-VENUE-FIXTURE-486442-XB",
+        "status": "GREEN",
+        "counts": {
+          "passed": 288
+        },
+        "seconds": 41.7,
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING_TEMPORARY_FULL_FILE_COPY",
+        "candidate_sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+        "scanner_and_all_other_76_functions_AST_held": true,
+        "original_tracked_source_unchanged": true,
+        "Docker_exact_label_absent": true,
+        "temporary_helper_removed": true,
+        "root_clean": true,
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-VENUE-FIXTURE-486442-XB.zip",
+        "archive_sha256": "cba06b5400a8be1c201423e1a7e571cd0d29a6120c2231d3d3bf7f800b886bca"
+      },
+      "same_scanner_functions_and_allowlists": true,
+      "other76_function_AST_held": true,
+      "test_function_alias": {
+        "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites": "test_e2_query_registration_preserves_all_remaining_prior_guarded_sites"
+      },
+      "scope": "TEST_FIXTURE_ONLY; all288 owning-file cases GREEN; no product source or guard relaxed"
+    },
+    "native_helper_discovery_fix": {
+      "measured_required_paths": [
+        "tests/support",
+        "tests/unit/trigger/support"
+      ],
+      "frozen_native_test_files": 1172,
+      "frozen_required_paths": 153,
+      "cause": "Two legitimate tracked helper-only paths had no discoverable test file; the full file/node partition already covers every actual test and consumer.",
+      "repair": "Require exact/prefix frozen tracked path existence; keep every-file/every-node partition, consumer union, mutation and whole-GREEN joins.",
+      "source_review": ".cache/p5-closure-20261123/review/phase5-native-discovery-guard-r1-integrated-source-review.json",
+      "source_review_sha256": "8347f580b7a7a16134c02709cee593874b2dbbb78224548933f16058f34d3728",
+      "controls": {
+        "label": "DEV-P5-NATIVE-DISCOVERY-CONTROLS-R1",
+        "classification": "WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE",
+        "exit": 0,
+        "timed_out": false,
+        "control_sha256": "38d0dbec187721d09909398eef502839f60713649cdf32d4d21709ecb851a0bf",
+        "report": {
+          "schema": "p5-native-batch-workflow-controls-v1",
+          "status": "GREEN",
+          "classification": "SYNTHETIC_WORKFLOW_CONTROLS_ONLY_NOT_PRODUCT_NATIVE_OR_PHASE_ACCEPTANCE",
+          "complete_control_suite": true,
+          "tests_run": 10,
+          "groups": {
+            "FrozenAffectedPaths": 10
+          },
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "issues": []
+        },
+        "owned_container_absent": true
+      },
+      "candidate_receipt_sha256": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be",
+      "canonical_adoption": "Root-owned shared-tool adoption follows the notice in this same repair commit; original e59f implementation retained in the frozen workflow packet",
+      "no_native_recovery_or_relabel": true
     }
   },
   "component_obligations": {
@@ -803,7 +947,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "All actual whole failure repairs verified (35 retained plus15 passive-stop/bootstrap cases). Only RP1 thorough, corrected whole x86 and first full test3 A/3B, exact-head merge and complete closure.",
+    "next": "All measured repairs verified; corrected exact-source whole x86 and first full test3 A/3B, then exact-head merge and complete closure. RP1 thorough90 and other23 properties retained; no second property run.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",

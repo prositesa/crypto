@@ -245,3 +245,6 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - 2026-11-27 / Root P5 final contracts: move independent consumer oracles and recording fixtures with producer delegation, schema/default and event changes; observe the owning validator and use the actual configured protection interval. The whole E7 report exposed40 stale/cancelled test contracts; verify their38 retained cases before spending another whole/native train.
 
 - 2026-11-27 / P5 passive startup: shutdown spent19.9968s awaiting a readiness timer while real resources retired in53.578ms. Wake only the owned passive wait at quiesce; preserve the original public read, constructor and Writer work, and its absolute deadline across task scheduling.
+
+- 2026-11-27 / P5 fixture repairs: changing a shared test fixture or scanner allowlist affects its other cases too. Verify the whole owning file, not only the old failure IDs (H8 missed2 formerly GREEN cases; corrected whole-file288 PASS).
+- 2026-11-27 / Native full-batch discovery: tracked helper-only scope paths have no pytest files. Validate their frozen path existence and keep full test-file/node partitions; the10 workflow controls enforce missing/untracked/empty-path and lost-consumer refusals.

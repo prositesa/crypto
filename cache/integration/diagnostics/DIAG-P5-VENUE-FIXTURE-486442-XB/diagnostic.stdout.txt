@@ -1,0 +1,11 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_venue_static_repair_diagnostic.py
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 75%]
+........................................................................ [100%]
+288 passed in 40.15s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T19:00:45.373248+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123912, "steps": {"snapshot": {"exit": 0, "seconds": 80.7, "tail": "{\"files\": 2760, \"directories\": 206, \"skipped\": 0}", "files": 2760, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 41.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 288}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5-VENUE-FIXTURE-486442-XB: pytest-B

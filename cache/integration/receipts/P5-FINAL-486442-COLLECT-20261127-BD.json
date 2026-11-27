@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-COLLECT-20261127",
+ "label": "P5-FINAL-486442-COLLECT-20261127-BD",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P5-FINAL-486442-COLLECT-20261127-BD",
+  "--",
+  "tests",
+  "--collect-only",
+  "--color=no"
+ ],
+ "before": {
+  "utc": "2026-11-27T18:45:58Z",
+  "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+ },
+ "after": {
+  "utc": "2026-11-27T18:48:41Z",
+  "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED P5-FINAL-486442-COLLECT-20261127-BD: pytest-B: 1 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 687844
+}

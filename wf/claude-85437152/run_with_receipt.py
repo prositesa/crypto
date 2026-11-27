@@ -400,10 +400,10 @@ def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any]) -> dict[s
         union.extend(expanded)
     required, scope = scope_plan(wt, output, "B", native=True)
     native_files = test_files - X86_ONLY_MUTATION_TESTS
-    # A directory such as tests/unit can be covered by children on different
-    # shards. Prove its actual frozen discovery files rather than substituting
-    # a broad selector (which would execute the same tests more than once).
-    need(all(any(covered(file, [path]) for file in native_files) for path in required), "affected path has no frozen discoverable test file")
+    # An affected path may contain only imported helpers. Prove that it exists
+    # in the same frozen tracked tree; the full discovery and importer partition
+    # below still requires every native test file and selected node exactly once.
+    need(all(any(covered(name, [path]) for name in names) for path in required), "affected path absent from frozen tracked test tree")
     need(all(sum(covered(f, p["paths"]) for p in parts[1:]) == 1 for f in native_files), "B paths must partition every frozen test file exactly once")
     need(all(covered(file, union) for file in native_files if covered(file, required)), "B union misses an affected test file")
     need(all(sum(covered(n, p["paths"]) for p in parts[1:]) == 1 for n in selected["B"] if n not in policy_nodes), "B node partition differs")

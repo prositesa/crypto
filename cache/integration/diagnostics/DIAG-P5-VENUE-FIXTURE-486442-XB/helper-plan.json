@@ -1,0 +1,18 @@
+{
+  "base_head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "path": "tests/architecture/test_venue_static.py",
+  "before_sha256": "98d0f8f3b96de1f9173f54ad5d92e3ddfbc4e44599e64ea9170e2277d078656a",
+  "candidate_sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+  "temporary_diagnostic_helper": "tests/architecture/test_venue_static_repair_diagnostic.py",
+  "test_function_alias": {
+    "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites": "test_e2_query_registration_preserves_all_remaining_prior_guarded_sites"
+  },
+  "changed_functions": [
+    "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites"
+  ],
+  "all_other_functions_AST_held": 76,
+  "scanner_rule_allowlists_AST_held": true,
+  "clean_fixture": "Same guarded funding-history operand on the existing live USD-M _instrument; no grant added for retired funding_history",
+  "count": "16 historical original sites minus one removed dead grant =15; all remaining original sites and native guards retained",
+  "runtime": "UNRUN_PENDING_OFFICIAL_LINUX_DIAG"
+}

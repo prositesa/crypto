@@ -1,0 +1,40 @@
+{
+ "label": "P5-FINAL-486442-RP1-THOROUGH-20261127",
+ "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-27T18:44:20.876088+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 145888,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.8,
+   "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}",
+   "files": 2759,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 17.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "label": "P5-FINAL-486442-X86-20261127",
+ "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+ "base": "b0b1ed7f092041900dfac9f36d04526f366107c4",
+ "before": {
+  "utc": "2026-11-27T18:44:17Z",
+  "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+ },
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-X86-20261127",
+ "shared_exact_head_full_pregate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-486442-NATIVE-20261127",
+ "status": "ABORTED_AFTER_ACTUAL_A_RED_B_INTENTIONALLY_INCOMPLETE",
+ "exit": 3,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\P5-FINAL-486442-X86-20261127.json",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "error": "AssertionError: Preserve unproven terminal/source",
+ "worktree_removed": true,
+ "qualification": "NONE; B aborted; original terminal_summary refusal retained, not bypassed",
+ "actual_A": {
+  "exit_status": 1,
+  "outcomes": {
+   "failed": 2,
+   "passed": 2028
+  },
+  "deselected": 0,
+  "failures": [
+   {
+    "id": "tests/architecture/test_venue_static.py::test_a_clean_snippet_is_not_flagged[funding-history exact operand is guarded before its branch]",
+    "kind": "failed",
+    "fingerprint": "50b8cc3145d85cba503234dd575b33e28d5b869c5bd2cc5e921de66d78da1e1a",
+    "lines": [
+     "E   AssertionError: assert [Violation(path='src/trader_domain/funding_history.py', line=3, rule='VEN-1', detail='unlisted branch in _instrument')] == []",
+     "E",
+     "E     Left contains one more item: Violation(path='src/trader_domain/funding_history.py', line=3, rule='VEN-1', detail='unlisted branch in _instrument')",
+     "E",
+     "E     Full diff:",
+     "E     - []",
+     "E     + [",
+     "E     +     Violation(",
+     "E     +         path='src/trader_domain/funding_history.py',",
+     "E     +         line=3,",
+     "E     +         rule='VEN-1',",
+     "E     +         detail='unlisted branch in _instrument',",
+     "E     +     ),",
+     "E     + ]"
+    ]
+   },
+   {
+    "id": "tests/architecture/test_venue_static.py::test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites",
+    "kind": "failed",
+    "fingerprint": "2c4b6009dd10d71dc46ed4d1fa016215f8e10410536e97c1019dbf22bb0ed5ad",
+    "lines": [
+     "E   AssertionError: assert 15 == 16",
+     "E    +  where 15 = len((((frozenset({('src/trader_domain/outcomes.py', '_write_rejection'), ('src/trader_domain/usdm_funding_history.py', '_instrument'), ('src/trader_domain/market_models.py', 'stream_host_for'), ('src/trader/adapters/binance/market_endpoints.py', 'exchange_info_endpoint'), ('src/trader_domain/binance_write.py', '_number'), ('src/trader_domain/binance_write.py', '_gate_shape'), ('"
+    ]
+   }
+  ],
+  "skips": {},
+  "skip_ids": {}
+ },
+ "B_status": "INTENTIONALLY_STOPPED_NOT_COMPLETE_NOT_QUALIFYING",
+ "owned_Docker_absent": true,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-486442-X86-20261127.zip",
+ "archive_sha256": "5e919e519896214a77071928115833f7f02952bc858f4fc2f3dafd28b174112c"
+}

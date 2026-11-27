@@ -1,0 +1,52 @@
+{
+  "utc": "2026-11-27T19:11:01.741518+00:00",
+  "label": "P5-FINAL-486442-X86-20261127",
+  "container_id": "f6abbe925d3dbd51d5292f7d9fc15d0f643c7cb62619506da3a8fdd4fca72091",
+  "verified_readonly_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-X86-20261127",
+  "reason": "Actual A RED2 makes this old source unqualifiable; corrected entire owning file already GREEN288. End obsolete B rather than spending its remaining whole-suite cost; new corrected full gate is required, no delta/completeness or B-GREEN claim.",
+  "actual_A": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 2,
+      "passed": 2028
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/architecture/test_venue_static.py::test_a_clean_snippet_is_not_flagged[funding-history exact operand is guarded before its branch]",
+        "kind": "failed",
+        "fingerprint": "50b8cc3145d85cba503234dd575b33e28d5b869c5bd2cc5e921de66d78da1e1a",
+        "lines": [
+          "E   AssertionError: assert [Violation(path='src/trader_domain/funding_history.py', line=3, rule='VEN-1', detail='unlisted branch in _instrument')] == []",
+          "E",
+          "E     Left contains one more item: Violation(path='src/trader_domain/funding_history.py', line=3, rule='VEN-1', detail='unlisted branch in _instrument')",
+          "E",
+          "E     Full diff:",
+          "E     - []",
+          "E     + [",
+          "E     +     Violation(",
+          "E     +         path='src/trader_domain/funding_history.py',",
+          "E     +         line=3,",
+          "E     +         rule='VEN-1',",
+          "E     +         detail='unlisted branch in _instrument',",
+          "E     +     ),",
+          "E     + ]"
+        ]
+      },
+      {
+        "id": "tests/architecture/test_venue_static.py::test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites",
+        "kind": "failed",
+        "fingerprint": "2c4b6009dd10d71dc46ed4d1fa016215f8e10410536e97c1019dbf22bb0ed5ad",
+        "lines": [
+          "E   AssertionError: assert 15 == 16",
+          "E    +  where 15 = len((((frozenset({('src/trader_domain/outcomes.py', '_write_rejection'), ('src/trader_domain/usdm_funding_history.py', '_instrument'), ('src/trader_domain/market_models.py', 'stream_host_for'), ('src/trader/adapters/binance/market_endpoints.py', 'exchange_info_endpoint'), ('src/trader_domain/binance_write.py', '_number'), ('src/trader_domain/binance_write.py', '_gate_shape'), ('"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "corrected_fixture_archive_sha256": "cba06b5400a8be1c201423e1a7e571cd0d29a6120c2231d3d3bf7f800b886bca",
+  "B_status": "INTENTIONALLY_STOPPED_NOT_COMPLETE_NOT_QUALIFYING",
+  "owner_wrapper_interrupted": false
+}

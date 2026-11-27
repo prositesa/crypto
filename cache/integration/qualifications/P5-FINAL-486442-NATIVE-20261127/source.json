@@ -1,0 +1,67 @@
+{
+ "label": "P5-FINAL-486442-NATIVE-20261127",
+ "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+ "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+ "base": "b0b1ed7f092041900dfac9f36d04526f366107c4",
+ "leg": "B",
+ "target": "test3",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-NATIVE-20261127",
+ "status": "RETIRED_PRELAUNCH_AFTER_VALIDATOR_REFUSAL_AND_KNOWN_A_RED",
+ "leg_launched": false,
+ "owner_pid": 167368,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\P5-FINAL-486442-NATIVE-20261127\\source.json",
+ "retained_pregate_lock_reason": "qualify pre-gate P5-FINAL-486442-NATIVE-20261127",
+ "before": {
+  "utc": "2026-11-27T18:38:16Z",
+  "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+ },
+ "pregate_command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+  "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-486442-NATIVE-20261127",
+  "--base",
+  "b0b1ed7f092041900dfac9f36d04526f366107c4"
+ ],
+ "pregate_exit": 0,
+ "after_pregate": {
+  "utc": "2026-11-27T18:43:28Z",
+  "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+  "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "867af7d039081d0f57f8aed89b75a6c05121784b115c4d761974f40c21474ee1"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "pregate_artifact_sha256": {
+  "pregate.stdout.txt": "3d3dd697424b06589d590d6de232543b4adbfecfa33fcce76a92b6468f2946f2",
+  "pregate.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pregate.process.json": "10cf9597b6cb92b964a1bd7b55899ede0623d30f45d5b4eb72a7bf7cbd79c75c"
+ },
+ "worktree_removed": true,
+ "exit": 0,
+ "collect_state": "TERMINAL_COMPLETE",
+ "collection_command": [
+  "C:\\Python314\\python.exe",
+  "-I",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-native-shard-receipts-20261127\\collection-builder-r3\\collect_and_build.py",
+  "collect",
+  "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO",
+  "P5-FINAL-486442-COLLECT-20261127"
+ ],
+ "collection_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\collection-data\\P5-FINAL-486442-COLLECT-20261127\\result.json",
+ "collection_exit": 0,
+ "collection_result_sha256": "7387bbaaa2a56b98f4fc868d9f5655baffe73f9f4a2cd0b78baa14c33b167568",
+ "error": "ReceiptRefusedError: NATIVE_BATCH: affected path has no frozen discoverable test file",
+ "qualification": "NONE; native never launched; original preflight refusal preserved",
+ "whole_abort_archive_sha256": "5e919e519896214a77071928115833f7f02952bc858f4fc2f3dafd28b174112c",
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\P5-FINAL-486442-NATIVE-20261127.zip",
+ "archive_sha256": "19eea2e09ad42f8e1260cfa700283b52aaf815f9d178e55415175bf875ed2d29"
+}

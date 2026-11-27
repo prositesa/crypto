@@ -3028,12 +3028,21 @@ DVOL_REFUSALS = (
 )
 
 
+def close_http_error(exc: BaseException) -> None:
+    """Close an HTTP error answer that a handler consumes: an HTTPError holds its response, which
+    otherwise only the garbage collector closes (with a ResourceWarning)."""
+    if isinstance(exc, urllib.error.HTTPError):
+        with contextlib.suppress(OSError):
+            exc.close()
+
+
 def dvol_pass(work: Work, remaining: int) -> tuple[bool, str]:
     """(complete, refusal): DVOL runs before the ZIPs, so its refusal must not stop them; a lost
     disk (DiskWaitError), the floor, a shutdown and a local OSError still end the pass."""
     try:
         return dvol_batch(work, remaining), ""
     except DVOL_REFUSALS as exc:
+        close_http_error(exc)
         LOG.warning("DVOL refused, the aggTrades pass continues: %s", exc)
         return False, f"{type(exc).__name__}: {exc}"
 
@@ -3149,6 +3158,7 @@ def one_pass(work: Work) -> None:
             LOG.warning("deferred-floor: %s", exc)
             wait(FLOOR_WAIT_S)
         except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
+            close_http_error(exc)  # an HTTP error answer that ended the pass
             if history_guard(work.cfg, need_receipt=True):
                 return  # the disk went away mid-pass: the loop's 5-minute guard wait, no 10
             safe_report(work, status="refused", reason=str(exc))

@@ -1,130 +1,132 @@
 # ruff: noqa: INP001 -- Standalone router payload, deployed without a package.
-"""Mirror of Bybit's, OKX's and Kraken's public market history on trader-vps, kept up to date by
-itself.
+"""Mirror of Bybit's, OKX's and Kraken's public market history on the USB history disk, kept up
+to date by itself.
 
-The user asked for it on 2026-10-16 ("Bybit وOKX حملها وخلها تتحدث اوتوماتيك"); Kraken
-Derivatives was
-added the same day as the fourth exchange (.cache/kr-design/PLAN.md 6.4 RC-KR2). The data serves
-ONLY to
-check whether patterns found on Binance also hold on other venues (a pattern that holds on
-several
-venues is less likely to be luck). No account, no key, no trading: public keyless reads only,
-paced far
-below each venue's documented limit. Research: .cache/venues/bybit-research.md and
-okx-research.md.
+The user asked for it on 2026-10-16 ("Bybit وOKX حملها وخلها تتحدث اوتوماتيك"); Kraken Derivatives
+was added the same day as the fourth exchange (.cache/kr-design/PLAN.md 6.4 RC-KR2). No account, no
+key, no trading: public keyless reads only, paced far below each venue's documented limit. Since
+2026-11-27 (HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127, HISTORY-ROLLING-YEARS-20261127 and
+the approval of .cache/claude-85437152/data-tools-design-20261127/HISTORY-DESIGN.md 2.3-2.6, 3.1-3.4)
+it also downloads the WHOLE trade history of every crypto USDT- and USDC-margined perpetual of the
+three venues, and it writes only under the history root on the USB disk.
 
-    python -I venues.py list  <venue>             refresh the venue's listing and write its
-manifests
-    python -I venues.py fetch <venue> [<venue>]   download what the manifests list (resumable,
-verified)
-    python -I venues.py sync                      every enabled venue: refresh, then fetch only
-what is new
-    python -I venues.py loop                      sync now, then throughout the day (survives a
-failed pass)
+    python -I venues.py COMMAND [--config C] [--run-dir R], COMMAND one of
+    check                  read-only: config, guard verdict (writes nothing, creates nothing)
+    list <venue>           refresh the venue's listing and write its manifests
+    fetch <venue> [...]    download what the manifests list (resumable, verified)
+    sync                   every enabled venue: refresh, then fetch only what is new
+    loop                   sync now, then throughout the day (survives a failed pass)
+The supervisor runs `venues.py loop --config /data/recorder/history.json --run-dir
+/data/recorder/public-market-run`.
+
+Config (default /data/recorder/history.json, schema 1, closed keys, the schema of history_move.py):
+the history root `root` (every data file, manifest, ledger and gap row lives under it), `run_dir`
+(NVMe program state: the two locks), `disk` (the guard), `floor` {share, extra_bytes} (free-space
+floor of the root's filesystem: int(share * total) + extra_bytes, counted on f_bavail), `trades`
+{bybit, okx, kraken: {from}} ("earliest" or the first month "YYYY-MM" kept; OKX: a UTC+8 month),
+`venues` {bybit, okx, kraken: {enabled}} (which venues sync and loop handle) and `mbit` {venues}
+(optional shared byte cap in Mbit/s, 0 = none). The loop reads the file again at the start of every
+pass; a malformed file, or one that names another root or run dir, makes the loop wait.
+
+Guard (history_guard, design 3.1, a verbatim copy of the one in history_move.py): before every pass,
+before each new file and before every write or delete under the root (file, mkdir, manifest, ledger,
+gap row, hold, compact, unlink), including the complete move receipt (item 7). While it fails
+nothing is written or deleted anywhere under the root; the loop logs one line when the verdict
+changes and re-checks every SYNC_RETRY_S; it never exits for a missing disk. Logs go to stderr (the
+supervisor appends them to run/venues.log). Locks: <run_dir>/.venues-loop.lock (one loop) and
+<run_dir>/.venues.lock (taken while a pass runs); whoever takes a lock writes its pid into it.
 
 Bybit has no bulk archive of 1-minute candles, so they come from its public REST API v5
-(api.bybit.com):
-the symbol universe from instruments-info (live AND status=Closed, so delisted contracts are
-included),
-1m klines, funding history and 1h open interest of every USDT linear perpetual. They are written
-as
-gzip CSV files per symbol: one file per complete month, one per complete day of the current
-month; on the
-first sync of a new month the days are sealed into the month's file (from the daily files, REST
-only for a
-missing day) and the daily files go. Every file is complete when it lands (written whole, then
-renamed)
-and is never appended to later.
+(api.bybit.com): the symbol universe from instruments-info (live AND status=Closed, so delisted
+contracts are included), 1m klines, funding history and 1h open interest of every USDT linear
+perpetual, written as gzip CSV files per symbol: one file per complete month, one per complete day of
+the current month; on the first sync of a new month the days are sealed into the month's file (from
+the daily files, REST only for a missing day) and the daily files go. Every file is complete when it
+lands (written whole, then renamed) and is never appended to later.
 
 OKX publishes an official daily all-swap archive found through a JSON listing API
-(/api/v5/public/market-data-history): one zip per UTC+8 day with the 1m candles of every
-perpetual swap,
-delisted ones included, and one with the funding rates, from 2021-09-01. The zips are kept as
-published
-and verified against the MD5 the CDN sends (Content-MD5, else a plain ETag). Days without a
-daily funding
-file (2022-01 and around) are patched with the monthly per-family funding files. Open interest
-has no
-archive: daily values since 2024-01-01 and hourly values from the first sync on come from the
-REST
-endpoint rubik/stat/contracts/open-interest-history (it keeps 1H values for about 60 days only).
+(/api/v5/public/market-data-history): one zip per UTC+8 day with the 1m candles of every perpetual
+swap, delisted ones included, and one with the funding rates, from 2021-09-01. The zips are kept whole
+as published (they also hold the coin-margined swaps, whose rows readers ignore: decision 3 of
+DATA-TOOLS-DESIGN-ANSWERS-20261127) and verified against the MD5 the CDN sends (Content-MD5, else a
+plain ETag). Days without a daily funding file (2022-01 and around) are patched with the monthly
+per-family funding files. Open interest has no archive: daily values since 2024-01-01 and hourly
+values from the first sync on come from rubik/stat/contracts/open-interest-history.
 
-Kraken (futures.kraken.com, linear perpetuals PF_<COIN>USD, quoted in USD) has no bulk archive
-either:
-the universe is /derivatives/api/v3/instruments, live and ?expired=true (delisted PF_ kept),
-"crypto" by
-a closed allow-list of 13 categories. Datasets, written like Bybit's (gzip CSV per symbol, the
-same
-month and day sealing): klines_1m (charts trade, every crypto PF_), mark_1m and index_1m (charts
-mark and
-spot, the top 40 by 24 h volume, index also for PF_USDTUSD and PF_USDCUSD), funding_1h (every
-PF_; one
-call answers all served rows), oi_5m (analytics, every crypto PF_, from 2023-03-07), liqvol_1m
-and
-liqvol_1h (analytics liquidation volume: 1m for the top 40, 1h for the rest, and every crypto
-PF_ at 1m
-from the first sync on). Analytics times are epoch SECONDS, funding times ISO: every file holds
-epoch ms.
-Live symbols are fetched first; delisted ones after them, each cut at its last funding row + 1
-h, else
-after its last minute with volume (Kraken keeps serving flat zero-volume candles after a
-delisting).
+Kraken (futures.kraken.com, linear perpetuals PF_<COIN>USD) has no bulk archive either: the universe
+is /derivatives/api/v3/instruments, live and ?expired=true; klines_1m, mark_1m, index_1m, funding_1h,
+oi_5m, liqvol_1m and liqvol_1h are written like Bybit's (kr-design KC4: klines and the analytics only
+for the 13 crypto categories of KRAKEN_CRYPTO). Delisted symbols are cut at their last funding row +
+1 h, else after their last minute with volume.
 
-Layout: <ROOT>/<venue>/<dataset>/<SYMBOL>/<file> (ROOT = $VENUES_ROOT, default /data/archive;
-OKX's
-all-swap files use the folder ALLSWAP, raw instrument snapshots go to <venue>/instruments/ALL/).
-Manifests under <ROOT>/manifests/: <venue>-<dataset>.jsonl (every file to have, written
-atomically before
-any download) with a .summary.json (row count, sha256), and <venue>-<dataset>.done.jsonl (one
-row per
-verified file, appended with fsync as each file lands). <venue>.complete is written when a whole
-pass over
-every dataset of the venue ended without a failure. Log: <ROOT>/venues.log. One instance: an
-fcntl flock on
-<ROOT>/.venues.lock (the loop keeps <ROOT>/.venues-loop.lock and takes .venues.lock only while
-it syncs);
-both are separate from the Binance mirror's locks. Whoever takes a lock writes its pid into that
-file (the
-file truncated first), so a stop step can read the pids (kr-design LA-KR6). Keys or paths that
-would leave
-ROOT are refused.
+Trade history (the dataset `trades` of each venue, always the LAST dataset of a venue's pass, its
+files newest period first across all symbols, so the small datasets stay current and a full disk
+keeps the newest trades). Scope: crypto USDT/USDC perpetuals only (decision 1 of
+DATA-TOOLS-DESIGN-ANSWERS-20261127): Bybit symbolType '' or 'innovation' with settleCoin USDT or
+USDC; OKX families -USDT/-USDC whose instCategory is "1" (a family OKX no longer lists and no kept
+catalogue record names is planned as crypto by the rule `okx-unrecorded`, written in the plan,
+never silently); Kraken PF_ whose category is outside KRAKEN_TRADFI. Coin-margined, dated, spot,
+margin and options trade files are never listed. Each pass also honours trades.<venue>.from and
+<root>/manifests/rolling/floor-year.json (no trade file of a year before earliest_trade_year is
+planned or downloaded; a malformed floor-year file stops the trade stage). Files:
+    bybit/trades/<SYM>/<SYM><YYYY-MM-DD>.csv.gz   as published on public.bybit.com/trading, one per
+        UTC day from max(first candle, 2020-03-25) to the delisting day (no launchTime fallback: a
+        symbol without a probed first candle is not planned this pass); Content-Length, the MD5 of a
+        single-part ETag (a multipart ETag '-N' carries none), the whole gzip stream, header form B1
+        or B2, the column count of every line, and the first and last line by era (descending rows
+        and fraction seconds up to 2021-12-06, ascending integer seconds 2021-12-07..2022-12-20,
+        ascending fraction seconds after); a 404 is recorded in bybit-trades.absent.jsonl (asked again
+        every pass while the day is younger than ABSENT_YOUNG_DAYS, else every ABSENT_RETRY_DAYS).
+    okx/trades/<FAMILY>-SWAP/<FAMILY>-SWAP-trades-<YYYY-MM>.zip   module 1 monthly files as published
+        (UTC+8 months from 2021-10, complete and published months only), families of a month taken
+        from that month's verified all-swap candle files and listed 5 per call; Content-MD5 or MD5
+        ETag, the one CSV member read to its end (CRC, ZIP64 members included), layout O1 (6 columns)
+        or O2 (7) by column count, every line's column count, first and last line time and side;
+        every kept file is HEADed every RECHECK_DAYS and fetched again when its ETag changed (OKX
+        re-publishes old files).
+    kraken/trades/<PF_SYM>/<PF_SYM>-trades-<YYYY-MM[-DD]>.csv.gz   written from the public executions
+        history (api/history/v3/market/<symbol>/executions, 1000 a page, continuation token), one file
+        per complete month and per day of the current month, days sealed into the month; timestamps
+        non-decreasing, execution uids unique among the executions of one timestamp (overlapping
+        pages land there), every row inside the unit; each row keeps the maker, taker and old taker
+        orders' orderType as given (the only trade-type marker the venue publishes).
+A file whose format is not one of the measured ones is a per-file refusal
+(<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
+never blocking the other files. Files above RESUME_MIN_BYTES resume by HTTP Range
+(<venue>-trades.partial.json). While a venue's trade plan still has files to download it holds
+<root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill is not growth,
+and its years are not rolled off), removed when nothing is left.
 
-Pacing: Bybit 3 requests/s over at most 2 kept-alive connections (documented limit 120/s; HTTP
-403 means
-over the limit: every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until
-the next
-run). OKX listing API one call per 1.5 s (limit 2.5/s), OKX REST 4/s (limit 5-10/s), OKX files
-one at a
-time with 0.5 s between them. Backoff with retries on 429, 5xx, timeouts and the venues'
-rate-limit
-codes (Bybit 10006/10018, OKX 50011/50061). Kraken 1 request/s on one kept-alive connection
-($VENUES_KRAKEN_RPS; the lead raises it to 2 only after a clean first 24 h); HTTP 429 or 403,
-Cloudflare's
-error 1015 and apiLimitExceeded are strikes: the first pauses Kraken 10 minutes, a second in a
-row stops
-Kraken until the next run, and any of them writes kraken_rps_cap = 1 into
-manifests/kraken-state.json,
-which caps every later run at 1 request/s. Bytes are uncapped by default; a positive
-$VENUES_MBIT sets one shared optional cap. Zero disables only byte pacing.
-Which venues the sync and the start script handle: <ROOT>/venues.enabled; a missing file
-refuses the sync (no venue list is guessed). Stdlib only.
+Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
+before any download) with a .summary.json (row count, sha256, plan evidence), and
+<venue>-<dataset>.done.jsonl (one row per verified file, appended with fsync as each file lands).
+<venue>.complete is written when a whole pass over every dataset of the venue ended without a failure.
+After every sync pass in which every enabled venue finished and no file it already held was refused,
+<run_dir>/venues.pass.json {tool, root, finished_ms, held_refused} is written atomically (history_move.py
+prune-nvme waits for one after the move receipt). Keys or paths that would leave the root are refused.
 
-Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next
-pass resumes the rest. The loop starts immediately, waits one hour after complete passes,
-and waits at least 15 minutes after incomplete or failed passes.
-The interim reserve guard (kr-design 6.4) reads statvfs of ROOT before each new data
-file: below
-10 % of the filesystem + 20 GB free no data file is written (one gap row {reason: disk_reserve}
-in
-<ROOT>/venues-gaps.jsonl, ERROR in the log once an hour) until free space is back above 10 % +
-30 GB.
-Below 10 % + 60 GB, with no storage governor, it logs ERROR once a day with the days left at the
-measured
-fill rate. Nothing is ever deleted by age.
+Pacing: Bybit API 3 requests/s over at most 2 kept-alive connections (HTTP 403 means over the limit:
+every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until the next run); Bybit
+files one at a time, BYBIT_FILES_PER_S; OKX listing API one call per 1.5 s, OKX REST 4/s, OKX files
+one at a time with 0.5 s between them; Kraken 1 request/s on one kept-alive connection
+($VENUES_KRAKEN_RPS), HTTP 429 or 403, Cloudflare's error 1015 and apiLimitExceeded are strikes (the
+first pauses Kraken 10 minutes, a second in a row stops Kraken until the next run, and any writes
+kraken_rps_cap = 1 into manifests/kraken-state.json). Backoff with retries on 429, 5xx, timeouts and
+the venues' rate-limit codes (Bybit 10006/10018, OKX 50011/50061). Bytes are uncapped unless mbit.venues
+is positive. Stdlib only.
+
+Budget and disk: each sync pass takes no new file after SYNC_BUDGET_S (20 h); the next pass resumes
+the rest. The loop starts immediately, waits one hour after complete passes and SYNC_RETRY_S after
+incomplete or failed ones. The reserve guard reads statvfs of the root before each new data file:
+below the config floor no data file is written (one gap row {reason: disk_reserve} in
+<root>/venues-gaps.jsonl, ERROR in the log once an hour) until free space is back above the floor +
+RESERVE_RESUME_MARGIN; a statvfs that fails refuses too. Nothing is ever deleted to make room
+(history_move.py roll owns the rolling years).
 """
 
 from __future__ import annotations
 
+import argparse
 import base64
 import calendar
 import contextlib
@@ -140,29 +142,34 @@ import math
 import os
 import random
 import re
+import stat
 import sys
 import threading
 import time
 import urllib.parse
 import zipfile
 import zlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, BinaryIO, Protocol, TextIO, cast
+from typing import TYPE_CHECKING, Any, BinaryIO, Protocol, TextIO, TypeGuard, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
 
-ROOT = Path(os.environ.get("VENUES_ROOT", "/data/archive"))
-_mbit_limit = float(os.environ.get("VENUES_MBIT", "0"))
-RATE_BYTES_S = 0.0 if _mbit_limit == 0 else max(_mbit_limit, 0.1) * 1_000_000 / 8
+CONFIG = "/data/recorder/history.json"
+ROOT = Path("/history/archive")  # main() sets the config root
+RUN_DIR = Path("/data/recorder/public-market-run")  # main() sets the config run_dir
+CFG: dict[str, Any] | None = None  # main() sets the loaded config; the guard reads it
+RUN_DIR_MODE = 0o700
 SYNC_POLL_S = 3600.0
 SYNC_RETRY_S = 900.0
 BYBIT_RPS = float(
     os.environ.get("VENUES_BYBIT_RPS", "3")
 )  # gentle: the user chose the slow pace (2026-10-16)
 BYBIT_WORKERS = int(os.environ.get("VENUES_BYBIT_WORKERS", "2"))
+BYBIT_FILES_PER_S = 2.0  # public.bybit.com trade files, one at a time (design 2.3)
 OKX_RPS = float(os.environ.get("VENUES_OKX_RPS", "4"))
 OKX_LIST_PER_S = 1 / 1.5
 OKX_FILES_PER_S = 2.0  # one file at a time, 0.5 s between files
@@ -174,30 +181,339 @@ KRAKEN_RPS_CAP = (
 )
 KRAKEN_WORKERS = 1
 SYNC_BUDGET_S = 20 * 3600  # kr-design RC-KR2: a venue's sync pass takes no new file after this
-RESERVE_SHARE = 0.10  # readme :169: 10 % of the disk stays free
-RESERVE_PAUSE_EXTRA = 20 * 10**9  # kr-design 6.4: below 10 % + 20 GB free no data file is written
-RESERVE_RESUME_EXTRA = 30 * 10**9  # ... until free space is back above 10 % + 30 GB
+RESERVE_RESUME_MARGIN = 10 * 10**9  # paused below the floor: writing resumes above floor + 10 GB
 RESERVE_ERROR_EVERY_S = 3600.0
-RESERVE_WARN_EXTRA = (
-    60 * 10**9
-)  # below 10 % + 60 GB with no governor: ERROR once a day, with the days left
+RESERVE_WARN_MARGIN = 40 * 10**9  # below floor + 40 GB: ERROR once a day, with the days left
 RESERVE_WARN_EVERY_S = 86_400.0
 RESERVE_RATE_MIN_S = (
     3600.0  # the fill rate is measured over at least an hour; before that the days left are unknown
 )
+RESUME_MIN_BYTES = 256 * 2**20  # files above this resume by HTTP Range (design 2.3, 2.4)
+READ_CHUNK = 2**20
+REFUSED_RETRY_DAYS = 30  # a per-file format refusal is asked again after this (or a new program)
+ABSENT_YOUNG_DAYS = 10  # a Bybit day younger than this without a file is asked again every pass
+ABSENT_RETRY_DAYS = 30  # an older one once a month
 
 VENUES = ("bybit", "okx", "kraken")
+TRADES = "trades"
+PASS_FILE = "venues.pass.json"
+
+
+def _program_id() -> str:
+    """A short digest of this program's bytes: a refusal made by another version is asked again."""
+    try:
+        return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+    except OSError:
+        return "unknown"
+
+
+PROGRAM = _program_id()
+
+
+# ---------------------------------------------------------------- config (schema 1)
+
+
+class ConfigError(Exception):
+    """The config file is missing or does not follow schema 1."""
+
+
+class GuardError(Exception):
+    """The history-disk guard refused: nothing is written or deleted under the root."""
+
+
+SCHEMA = 1
+CONFIG_KEYS = frozenset(
+    {"schema", "root", "run_dir", "disk", "floor", "trades", "venues", "mbit", "rolling"}
+)
+DISK_KEYS = frozenset({"mount", "marker", "uuid", "min_bytes", "separate_from"})
+FLOOR_KEYS = frozenset({"share", "extra_bytes"})
+TRADE_VENUES = ("binance", "bybit", "okx", "kraken")
+ARCHIVE_VENUES = ("bybit", "okx", "kraken")
+MBIT_TOOLS = ("archive", "venues", "mirror")
+ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
+MIN_SAMPLE_DAYS = 7
+MAX_DAYS = 3650
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+
+
+def _closed(value: object, keys: Iterable[str]) -> TypeGuard[dict[str, Any]]:
+    return isinstance(value, dict) and set(value) == set(keys)
+
+
+def _abs(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value.startswith("/")
+        and "\0" not in value
+        and os.path.normpath(value) == value
+    )
+
+
+def _int(value: object, low: int, high: int | None = None) -> bool:
+    return type(value) is int and value >= low and (high is None or value <= high)
+
+
+def _inside(path: str, parent: str) -> bool:
+    return path != parent and path.startswith(parent.rstrip("/") + "/")
+
+
+def _first(rules: Iterable[tuple[bool, str]]) -> str:
+    return next((message for ok, message in rules if not ok), "")
+
+
+def _from_ok(value: object) -> bool:
+    return value == "earliest" or (isinstance(value, str) and MONTH_RE.fullmatch(value) is not None)
+
+
+def _disk_problem(disk: object) -> str:
+    if not _closed(disk, DISK_KEYS):
+        return f"disk keys must be exactly {sorted(DISK_KEYS)}"
+    marker, separate = disk["marker"], disk["separate_from"]
+    return _first(
+        (
+            (_abs(disk["mount"]) and disk["mount"] != "/", "disk.mount must be absolute, not /"),
+            (
+                isinstance(marker, str) and marker not in {"", ".", ".."} and "/" not in marker,
+                "disk.marker must be a plain file name",
+            ),
+            (
+                isinstance(disk["uuid"], str) and UUID_RE.fullmatch(disk["uuid"]) is not None,
+                "disk.uuid must be a lower-case UUID",
+            ),
+            (_int(disk["min_bytes"], 1), "disk.min_bytes must be a positive integer"),
+            (
+                isinstance(separate, list) and bool(separate) and all(map(_abs, separate)),
+                "disk.separate_from must be a non-empty list of absolute paths",
+            ),
+        )
+    )
+
+
+def _paths_problem(cfg: dict[str, Any]) -> str:
+    root, run_dir, mount = cfg["root"], cfg["run_dir"], cfg["disk"]["mount"]
+    return _first(
+        (
+            (_abs(root) and _inside(root, mount), "root must be absolute and inside disk.mount"),
+            (
+                _abs(run_dir) and not _inside(run_dir, mount) and run_dir != mount,
+                "run_dir must be absolute and outside disk.mount (it is NVMe program state)",
+            ),
+        )
+    )
+
+
+def _floor_problem(floor: object) -> str:
+    if not _closed(floor, FLOOR_KEYS):
+        return f"floor keys must be exactly {sorted(FLOOR_KEYS)}"
+    share = floor["share"]
+    return _first(
+        (
+            (
+                isinstance(share, int | float) and not isinstance(share, bool) and 0 <= share < 1,
+                "floor.share must be a number in [0, 1)",
+            ),
+            (_int(floor["extra_bytes"], 0), "floor.extra_bytes must be a non-negative integer"),
+        )
+    )
+
+
+def _sections_problem(cfg: dict[str, Any]) -> str:
+    trades, venues, mbit = cfg["trades"], cfg["venues"], cfg["mbit"]
+    return _first(
+        (
+            (
+                _closed(trades, TRADE_VENUES)
+                and all(_closed(v, ("from",)) and _from_ok(v["from"]) for v in trades.values()),
+                "trades must map binance, bybit, okx, kraken to {from: earliest|YYYY-MM}",
+            ),
+            (
+                _closed(venues, ARCHIVE_VENUES)
+                and all(
+                    _closed(v, ("enabled",)) and type(v["enabled"]) is bool for v in venues.values()
+                ),
+                "venues must map bybit, okx, kraken to {enabled: true|false}",
+            ),
+            (
+                _closed(mbit, MBIT_TOOLS) and all(_int(v, 0) for v in mbit.values()),
+                "mbit must map archive, venues, mirror to a non-negative integer",
+            ),
+        )
+    )
+
+
+def _rolling_problem(rolling: object) -> str:
+    if not _closed(rolling, ROLLING_KEYS):
+        return f"rolling keys must be exactly {sorted(ROLLING_KEYS)}"
+    return _first(
+        (
+            (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
+            (
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+            ),
+        )
+    )
+
+
+def config_problem(cfg: object) -> str:
+    """ "" when cfg follows schema 1 (the closed schema of history_move.py), else the first
+    problem."""
+    if not _closed(cfg, CONFIG_KEYS):
+        return f"keys must be exactly {sorted(CONFIG_KEYS)}"
+    if type(cfg["schema"]) is not int or cfg["schema"] != SCHEMA:
+        return f"schema must be {SCHEMA}"
+    return (
+        _disk_problem(cfg["disk"])
+        or _paths_problem(cfg)
+        or _floor_problem(cfg["floor"])
+        or _sections_problem(cfg)
+        or _rolling_problem(cfg["rolling"])
+    )
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    try:
+        cfg = json.loads(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
+    problem = config_problem(cfg)
+    if problem:
+        raise ConfigError(f"{path}: {problem}")
+    return cast("dict[str, Any]", cfg)
+
+
+def floor_bytes(cfg: dict[str, Any], total: int) -> int:
+    floor = cfg["floor"]
+    return int(total * floor["share"]) + int(floor["extra_bytes"])
+
+
+# ---------------------------------------------------------------- guard
+
+def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa: C901, PLR0911, PLR0912 -- One verbatim guard for every history tool (design 3.1); a test keeps the copies AST-identical.
+    """The history-disk guard of HISTORY-DESIGN 3.1: "" when the root may be written, else the first
+    failing check as "<check>: <detail>". It reads no clock and writes nothing. 1 root canonical
+    (no symlink) inside the mount; 2 the marker is a regular file holding the configured UUID; 3
+    statvfs f_fsid equals the ext4 fsid of that UUID (low 8 bytes XOR high 8 bytes, little-endian);
+    4 the filesystem is larger than min_bytes; 5 the mount is on its own device and the root on the
+    mount's; 6 both are owned by this uid and not group- or world-writable; 7 (need_receipt: the
+    data tools) <root>/manifests/move/receipt.json is complete for this root and disk."""
+    try:
+        disk = config["disk"]
+        root, mount, uuid = config["root"], disk["mount"], disk["uuid"]
+        marker = Path(mount, disk["marker"])
+        separate = [Path(path) for path in disk["separate_from"]]
+        min_bytes = disk["min_bytes"]
+    except (KeyError, TypeError) as exc:
+        return f"config: {type(exc).__name__}: {exc}"
+    if not (
+        isinstance(root, str)
+        and isinstance(mount, str)
+        and isinstance(uuid, str)
+        and type(min_bytes) is int
+        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", uuid)
+    ):
+        return "config: root, mount, uuid or min_bytes malformed"
+    home, top = Path(mount), Path(root)
+    if not (
+        home.is_absolute()
+        and str(home.resolve()) == mount
+        and str(top.resolve()) == root
+        and top.is_relative_to(home)
+        and top != home
+    ):
+        return f"path: {root} is not a canonical path inside {mount} (no symlink allowed)"
+    try:
+        marked = marker.lstat()
+    except OSError as exc:
+        return f"marker: {marker}: {exc}"
+    if not stat.S_ISREG(marked.st_mode):
+        return f"marker: {marker} is not a regular file"
+    try:
+        fd = os.open(marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd)
+            text = os.read(fd, 2 * len(uuid)).decode("utf-8").strip()
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as exc:
+        return f"marker: {marker}: {exc}"
+    if (opened.st_dev, opened.st_ino) != (marked.st_dev, marked.st_ino) or text != uuid:
+        return f"marker: {marker} is not a regular file holding {uuid}"
+    try:
+        fs = os.statvfs(mount)
+    except OSError as exc:
+        return f"fsid: statvfs {mount}: {exc}"
+    raw = bytes.fromhex(uuid.replace("-", ""))
+    if fs.f_fsid != int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little"):
+        return f"fsid: {mount} is not the filesystem of disk {uuid}"
+    if fs.f_blocks * fs.f_frsize <= min_bytes:
+        return f"size: {mount} holds {fs.f_blocks * fs.f_frsize} bytes, not more than {min_bytes}"
+    try:
+        held = home.lstat()
+        others = {path.stat().st_dev for path in separate}
+    except OSError as exc:
+        return f"device: {exc}"
+    if not stat.S_ISDIR(held.st_mode) or held.st_dev in others:
+        return f"device: {mount} is not a directory on its own filesystem"
+    if held.st_uid != os.getuid():
+        return f"mount-owner: {mount} is owned by uid {held.st_uid}, not {os.getuid()}"
+    if held.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"mount-mode: {mount} is group- or world-writable ({oct(held.st_mode & 0o777)})"
+    try:
+        rooted = top.lstat()
+    except FileNotFoundError:
+        return f"root-missing: {root}"
+    except OSError as exc:
+        return f"root: {root}: {exc}"
+    if not stat.S_ISDIR(rooted.st_mode) or rooted.st_dev != held.st_dev:
+        return f"root: {root} is not a directory on the filesystem of {mount}"
+    if rooted.st_uid != os.getuid() or rooted.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"root-mode: {root} must be owned by uid {os.getuid()}, not group/world-writable"
+    if not need_receipt:
+        return ""
+    try:
+        receipt = json.loads(Path(root, "manifests", "move", "receipt.json").read_bytes())
+    except (OSError, ValueError) as exc:
+        return f"receipt: {exc}"
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("status") != "complete"
+        or receipt.get("root") != root
+        or receipt.get("disk_uuid") != uuid
+    ):
+        return "receipt: the move receipt is not complete for this root and disk"
+    return ""
+
+
+def guard_verdict() -> str:
+    """The guard's verdict for the loaded config ("" when the root may be written)."""
+    if CFG is None:
+        return "config: not loaded"
+    return history_guard(CFG, need_receipt=True)
+
+
+def require_guard() -> None:
+    verdict = guard_verdict()
+    if verdict:
+        raise GuardError(f"history guard: {verdict}")
+
+
+def under_root(path: Path) -> bool:
+    return path == ROOT or path.is_relative_to(ROOT)
 
 
 def enabled_venues() -> list[str]:
-    """The venues the sync and the start script handle: <ROOT>/venues.enabled (one name per line
-    or comma separated). The file is the user's switch: a missing or unreadable file raises, so
-    the sync is refused (the loop logs the error and tries again after SYNC_RETRY_S) instead of
-    guessing a venue list.
-    """
-    text = (ROOT / "venues.enabled").read_text(encoding="utf-8")
-    names = [n.strip().lower() for n in text.replace(",", " ").split()]
-    return [v for v in VENUES if v in names]
+    """The venues sync and loop handle: config venues.<venue>.enabled (replaces venues.enabled)."""
+    if CFG is None:
+        raise ConfigError("config not loaded")
+    return [v for v in VENUES if CFG["venues"][v]["enabled"] is True]
+
+
+def rate_bytes() -> float:
+    """The optional shared byte cap of this pass in bytes/s from config mbit.venues (0: none)."""
+    mbit = CFG["mbit"]["venues"] if CFG is not None else 0
+    return 0.0 if mbit == 0 else max(float(mbit), 0.1) * 1_000_000 / 8
 
 
 USER_AGENT = "trader-vps-venues/1 (personal research; python stdlib)"
@@ -222,7 +538,24 @@ RECHECK_DAYS = (
 BYBIT_EARLIEST = 1_585_094_400_000  # 2020-03-25 00:00 UTC, Bybit's first USDT perpetual minute
 BYBIT_PROBE_FROM = 1_514_764_800_000  # 2018-01-01, the placeholder launchTime of old contracts
 BYBIT_KEEP_STATUS = {"Trading", "Closed", "Settling", "Delivering"}
-BYBIT_SYMBOL_RE = re.compile(r"[A-Z0-9]{1,40}USDT")
+BYBIT_SYMBOL_RE = re.compile(r"[A-Z0-9]{1,40}USDT")  # the USDT datasets (klines, funding, OI)
+BYBIT_ANY_RE = re.compile(r"[A-Z0-9]{1,40}")  # every linear perpetual of the universe (USDC: ...PERP)
+BYBIT_SETTLES = ("USDT", "USDC")
+BYBIT_CRYPTO_TYPES = frozenset({"", "innovation"})  # symbolType of a crypto perpetual (LIVE-DESIGN 1)
+BYBIT_TRADES_URL = "https://public.bybit.com/trading"
+# Header forms of the trading archive, measured 2026-11-27 (history-measure SUMMARY 1): exactly two.
+BYBIT_TRADE_HEADERS = {
+    "timestamp,symbol,side,size,price,tickDirection,trdMatchID,grossValue,homeNotional,"
+    "foreignNotional": "B1",
+    "timestamp,symbol,side,size,price,tickDirection,trdMatchID,grossValue,homeNotional,"
+    "foreignNotional,RPI": "B2",
+}
+BYBIT_DESC_LAST = 1_638_748_800_000  # 2021-12-06: up to this day rows run newest first
+BYBIT_INT_LAST = 1_671_494_400_000  # 2021-12-07..2022-12-20: integer seconds only
+BYBIT_SECONDS_RE = re.compile(r"\d{10}(?:\.\d{1,4})?")  # epoch seconds, 0-4 fraction digits
+BYBIT_INT_SECONDS_RE = re.compile(r"\d{10}")
+BYBIT_SIDES = frozenset({"Buy", "Sell"})
+BYBIT_TIME_COL, BYBIT_SIDE_COL = 0, 2
 
 OKX_FIRST_DAY = dt.date(2021, 9, 1)  # first day of the all-swap archive (UTC+8)
 OKX_RECENT_DAYS = 20  # sync re-lists this many recent days (late files fill themselves in)
@@ -230,16 +563,71 @@ OKX_PUBLISH_LAG_DAYS = 3  # a day younger than this without a funding file is no
 OKX_OI_1D_FROM = 1_704_067_200_000  # 2024-01-01 00:00 UTC, the oldest daily open interest OKX keeps
 OKX_OI_1H_BACK_DAYS = 55  # first sync of an instrument: hourly open interest this far back
 OKX_OI_1H_REACH_DAYS = 58  # OKX keeps 1440 hourly values (60 days); older hours cannot be fetched
-OKX_INST_RE = re.compile(r"[A-Z0-9]{1,30}-USDT-SWAP")
-OKX_FAMILY_RE = re.compile(r"([A-Z0-9]{1,30}-USDT)-SWAP(?:#OLD#\d+)?")
+OKX_INST_RE = re.compile(r"[A-Z0-9]{1,30}-USDT-SWAP")  # the USDT datasets (open interest)
+OKX_INST_ANY_RE = re.compile(r"[A-Z0-9]{1,30}-USD[TC]-SWAP")  # the universe: USDT and USDC swaps
+OKX_FAMILY_RE = re.compile(r"([A-Z0-9]{1,30}-USDT)-SWAP(?:#OLD#\d+)?")  # funding patch families
+OKX_TRADE_FAMILY_RE = re.compile(r"([A-Z0-9]{1,30}-USD[TC])-SWAP(?:#OLD#\d+)?")
 OKX_URL_RE = re.compile(
     "https://static\\.okx\\.com/cdn/okex/traderecords/(?:candlesticks|sw"
-    "aprates)/(?:daily|monthly)/\\d{6,8}/([A-Za-z0-9._-]+)(?:\\?v=\\d{1,6"
+    "aprates|trades)/(?:daily|monthly)/\\d{6,8}/([A-Za-z0-9._-]+)(?:\\?v=\\d{1,6"
     "})?"
 )
+# module 1 monthly file names, measured on all 145 listed names (history-measure SUMMARY 2)
+OKX_TRADES_RE = re.compile(r"([A-Z0-9]{1,30}-USD[TC]-SWAP)-trades-(\d{4}-\d{2})\.zip")
+OKX_TRADES_FIRST = (2021, 10)  # the first UTC+8 month of the trade archive
+OKX_CRYPTO_CATEGORY = "1"  # instCategory of a crypto swap (LIVE-DESIGN 1)
+OKX_LAYOUTS = {6: "O1", 7: "O2"}  # trades CSV column counts, measured (SUMMARY 2)
+OKX_TIME_COL, OKX_SIDE_COL = 5, 2  # created_time (epoch ms) and side
+OKX_MS_RE = re.compile(r"\d{13}")
+OKX_SIDES = frozenset({"buy", "sell"})  # upper case up to 2022-07, lower case after (measured)
+OKX_FAMILY_BATCH = 5  # the server refuses more than 5 families a call (code 50025, measured)
 OKX_FUNDING_MONTHLY_RE = re.compile(r"([A-Z0-9]{1,30}-USDT-SWAP)-fundingrates-(\d{4}-\d{2})\.zip")
 
 KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
+# The TradFi categories (LIVE-DESIGN 0.3, HISTORY-DESIGN 0.2): any other category is crypto for the
+# trade history (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127).
+KRAKEN_TRADFI = frozenset({"xStocks", "Equities", "Commodities", "Forex", "Pre-IPO", "Indices"})
+KRAKEN_TRADES_PATH = "/api/history/v3/market/{symbol}/executions"
+KRAKEN_TRADES_PAGE = 1000  # executions a page (measured: a fixed 1000 with count=1000)
+KRAKEN_TEXT_RE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")  # uids, directions and order types
+KRAKEN_DIRECTIONS = frozenset({"Buy", "Sell"})
+KRAKEN_ELEMENT_KEYS = frozenset({"uid", "timestamp", "event"})
+KRAKEN_EVENT_KEYS = frozenset({"execution", "takerReducedQuantity"})
+KRAKEN_EXECUTION_KEYS = frozenset(
+    {"uid", "makerOrder", "takerOrder", "timestamp", "quantity", "price", "markPrice"}
+    | {"limitFilled", "usdValue"}
+)
+KRAKEN_EXECUTION_OPTIONAL = frozenset({"oldTakerOrder"})  # on 17 rows of 2022 (measured)
+KRAKEN_ORDER_KEYS = frozenset(
+    {"uid", "tradeable", "direction", "quantity", "timestamp", "limitPrice", "orderType"}
+    | {"reduceOnly", "lastUpdateTimestamp"}
+)
+KRAKEN_ORDERS = (("maker", "makerOrder"), ("taker", "takerOrder"), ("old_taker", "oldTakerOrder"))
+KRAKEN_ORDER_COLUMNS = (
+    "uid",
+    "direction",
+    "order_type",
+    "quantity",
+    "limit_price",
+    "reduce_only",
+    "timestamp_ms",
+    "last_update_ms",
+)
+KRAKEN_TRADES_HEADER = ",".join(
+    [
+        "timestamp_ms",
+        "execution_uid",
+        "price",
+        "quantity",
+        "mark_price",
+        "usd_value",
+        "limit_filled",
+        "taker_reduced_quantity",
+        *(f"{side}_{column}" for side, _key in KRAKEN_ORDERS for column in KRAKEN_ORDER_COLUMNS),
+        "event_uid",
+    ]
+)
+KRAKEN_TRADES_NCOL = KRAKEN_TRADES_HEADER.count(",") + 1
 KRAKEN_CRYPTO = frozenset(
     {  # kr-design KC4: the closed allow-list; any other category is not crypto
         "DeFi",
@@ -288,6 +676,8 @@ BYBIT_FUNDING_PAGE = 200
 BYBIT_KLINE_FIELDS = 7
 HTTP_NOT_FOUND = 404
 HTTP_OK = 200
+HTTP_PARTIAL = 206
+RETRY_STATUSES = frozenset({403, 418, 429})
 HTTP_SERVER_ERROR = 500
 HTTP_TOO_MANY_REQUESTS = 429
 KEY_PARTS = 4
@@ -305,6 +695,15 @@ log = logging.getLogger("venues")
 
 class DataError(Exception):
     """An answer or a file that does not have the expected shape."""
+
+
+class Refused(DataError):  # noqa: N818 -- Named after the per-file outcome "refused" it records.
+    """A file whose format is not one of the measured ones: a per-file refusal (recorded in
+    <venue>-trades.refused.jsonl, asked again later), never a stop of the other files."""
+
+
+class ScopeError(Exception):
+    """The trade scope cannot be read (a malformed floor-year.json): no trade file is planned."""
 
 
 class ApiError(Exception):
@@ -424,8 +823,10 @@ def fsync_dir(folder: Path) -> None:
 def write_atomic(path: Path, data: bytes) -> None:
     """A crash leaves the old or the new file, never a torn one.
 
-    Uses .tmp, fsync, rename and folder fsync.
+    Uses .tmp, fsync, rename and folder fsync. Under the root the guard runs first.
     """
+    if under_root(path):
+        require_guard()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with tmp.open("wb") as f:
@@ -452,6 +853,37 @@ def load_json(path: Path) -> object:
 
 def dump_json(obj: object) -> bytes:
     return json.dumps(obj, sort_keys=True, indent=1).encode()
+
+
+def canonical(obj: object) -> bytes:
+    return (json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def append_line(path: Path, row: dict[str, Any]) -> None:
+    """One JSON line under the root, after the guard, fsync'd before returning."""
+    require_guard()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("ab") as f:
+        f.write(canonical(row))
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def unlink_guarded(path: Path) -> bool:
+    """Delete a file under the root, the guard read right before; True when one was deleted."""
+    require_guard()
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def discard(path: Path) -> None:
+    """Remove a temporary file of this program when the guard passes (else it stays)."""
+    if guard_verdict() == "":
+        with contextlib.suppress(OSError):
+            path.unlink(missing_ok=True)
 
 
 def write_pid(lock_file: TextIO) -> None:
@@ -484,25 +916,17 @@ class StatVFS(Protocol):
 
 
 class ReserveGuard:
-    """The interim reserve guard (kr-design 6.4 head, readme :169), until the storage governor
-    lands: ok() is
-    asked before each new data file. Free space is what an unprivileged writer may use (f_bavail
-    x f_frsize)
-    of the filesystem holding ROOT (f_blocks x f_frsize). Below RESERVE_SHARE of it +
-    RESERVE_PAUSE_EXTRA,
-    ok() is False: no data file is written, one gap row {reason: disk_reserve} goes to
-    <ROOT>/venues-gaps.jsonl
-    and an ERROR to the log, again once an hour while it lasts. Above RESERVE_SHARE +
-    RESERVE_RESUME_EXTRA it
-    resumes by itself. Between the reserve + 30 GB and + 60 GB (in fact whenever it is not
-    paused and below
-    RESERVE_SHARE + RESERVE_WARN_EXTRA), with no storage governor, it logs ERROR once a day:
-    "the storage governor
-    is not built; raw recording pauses in about N days", N from the fill rate measured since its
-    first reading
-    (unknown before an hour has passed), as tape_recorder.py and xv_tops.py do. It never deletes
-    anything.
-    A statvfs that fails does not stop the archive (WARNING).
+    """The free-space floor of the history root (design 1.3, 2.6, HISTORY-ROLLING-YEARS item 1):
+    ok() is asked before each new data file. Free space is what an unprivileged writer may use
+    (f_bavail x f_frsize) of the filesystem holding ROOT (f_blocks x f_frsize); the floor is the
+    config's int(share * total) + extra_bytes (50 GB on the history disk). Below it ok() is False: no
+    data file is written, one gap row {reason: disk_reserve} goes to <ROOT>/venues-gaps.jsonl (under
+    the guard) and an ERROR to the log, again once an hour while it lasts; above the floor +
+    RESERVE_RESUME_MARGIN it resumes by itself. Not paused but below the floor + RESERVE_WARN_MARGIN it
+    logs ERROR once a day with the days left at the fill rate measured since its first reading
+    (unknown before an hour has passed). A statvfs that fails, or a missing config, refuses too
+    (design 3.1 item 3: ReserveGuard no longer lets writing go on). It never deletes anything: room
+    is made only by history_move.py roll.
     """
 
     def __init__(self, statvfs: Callable[[Path], StatVFS] | None = None) -> None:
@@ -510,30 +934,41 @@ class ReserveGuard:
         self.paused = False
         self.since = 0
         self.last_note: float | None = None
+        self.failed_note: float | None = None
         self.warned: float | None = None
         self.first: tuple[float, int] | None = (
             None  # (mono, free) of the first reading: the fill rate's base
         )
         self.lock = threading.Lock()
 
-    def ok(self) -> bool:  # noqa: C901, PLR0912 -- Keep the original atomic archive/recovery boundary.
+    def reading(self) -> tuple[int, int, int] | None:
+        """(total, free, floor) bytes, or None (logged at most once an hour) when unknown."""
         try:
             st = (self.statvfs or os.statvfs)(ROOT)
             total, free = st.f_blocks * st.f_frsize, st.f_bavail * st.f_frsize
-        except (OSError, AttributeError, TypeError) as exc:
+            if CFG is None:
+                raise TypeError("config not loaded")  # noqa: TRY301 -- One refusal path for every unknown floor.
+            return total, free, floor_bytes(CFG, total)
+        except (OSError, AttributeError, TypeError, KeyError, ValueError) as exc:
             with self.lock:
                 note = (
-                    self.last_note is None or CLOCK.mono() - self.last_note >= RESERVE_ERROR_EVERY_S
+                    self.failed_note is None
+                    or CLOCK.mono() - self.failed_note >= RESERVE_ERROR_EVERY_S
                 )
                 if note:
-                    self.last_note = CLOCK.mono()
+                    self.failed_note = CLOCK.mono()
             if note:
-                log.warning(
-                    "reserve guard: free space of %s unknown (%s); writing goes on", ROOT, exc
+                log.error(  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+                    "reserve guard: free space of %s unknown (%s); no data file is written", ROOT, exc
                 )
-            return True
-        pause_below = total * RESERVE_SHARE + RESERVE_PAUSE_EXTRA
-        resume_above = total * RESERVE_SHARE + RESERVE_RESUME_EXTRA
+            return None
+
+    def ok(self) -> bool:  # noqa: C901 -- Keep the original atomic reserve decision in one lock.
+        found = self.reading()
+        if found is None:
+            return False
+        total, free, pause_below = found
+        resume_above = pause_below + RESERVE_RESUME_MARGIN
         started = noted = resumed = False
         days = None
         with self.lock:
@@ -542,7 +977,7 @@ class ReserveGuard:
                 self.first = (now, free)
             fine = not self.paused and free >= pause_below
             if fine:
-                if free < total * RESERVE_SHARE + RESERVE_WARN_EXTRA and (
+                if free < pause_below + RESERVE_WARN_MARGIN and (
                     self.warned is None or now - self.warned >= RESERVE_WARN_EVERY_S
                 ):
                     self.warned = now
@@ -567,13 +1002,11 @@ class ReserveGuard:
             since = self.since
         if days is not None:
             log.error(
-                (
-                    "disk reserve: %.1f GB free, below the 10 %% reserve + %.0f GB; th"
-                    "e storage governor is not built; raw recording pauses in about %s"
-                    " days"
-                ),
+                "disk reserve: %.1f GB free, within %.0f GB of the %.1f GB floor; about %s days "
+                "left at the measured fill rate",
                 free / 1e9,
-                RESERVE_WARN_EXTRA / 1e9,
+                RESERVE_WARN_MARGIN / 1e9,
+                pause_below / 1e9,
                 days,
             )
         if fine:
@@ -581,45 +1014,40 @@ class ReserveGuard:
         gb = f"{free / 1e9:.1f} GB free of {total / 1e9:.1f} GB"
         if resumed:
             log.info(
-                (
-                    "reserve guard: %s, above 10 %% + 30 GB again; data files are writ"
-                    "ten again (paused since %s)"
-                ),
+                "reserve guard: %s, above the floor + %.0f GB again; data files are written "
+                "again (paused since %s)",
                 gb,
+                RESERVE_RESUME_MARGIN / 1e9,
                 ymd(since),
             )
             return True
         if started or noted:
             log.error(
-                (
-                    "reserve guard (disk_reserve): %s is below 10 %% + 20 GB (%.1f GB)"
-                    "; no data file is written until it is above %.1f GB"
-                ),
+                "reserve guard (disk_reserve): %s is below the floor (%.1f GB); no data file is "
+                "written until it is above %.1f GB",
                 gb,
                 pause_below / 1e9,
                 resume_above / 1e9,
             )
         if started:
-            row = {
-                "reason": "disk_reserve",
-                "from": since,
-                "to": None,
-                "free_bytes": free,
-                "fs_bytes": total,
-                "pause_below": int(pause_below),
-                "resume_above": int(resume_above),
-                "at": utc_now(),
-            }
-            try:
-                with (ROOT / "venues-gaps.jsonl").open("ab") as f:
-                    f.write(
-                        (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode()
-                    )
-                    f.flush()
-                    os.fsync(f.fileno())
-            except OSError as exc:
-                log.error("reserve guard: gap row not written: %s", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+            self.gap_row(since, free, total, pause_below, resume_above)
         return False
+
+    def gap_row(self, since: int, free: int, total: int, pause_below: int, resume: int) -> None:
+        row = {
+            "reason": "disk_reserve",
+            "from": since,
+            "to": None,
+            "free_bytes": free,
+            "fs_bytes": total,
+            "pause_below": int(pause_below),
+            "resume_above": int(resume),
+            "at": utc_now(),
+        }
+        try:
+            append_line(ROOT / "venues-gaps.jsonl", row)
+        except (OSError, GuardError) as exc:
+            log.error("reserve guard: gap row not written: %s", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
 
 
 RESERVE = ReserveGuard()
@@ -719,10 +1147,9 @@ def read_manifest(venue: str, dataset: str) -> list[dict[str, Any]] | None:
 
 class Ledger:
     """manifests/<venue>-<dataset>.done.jsonl: one row per verified file, appended with fsync as
-    each
-    file lands (the last row of a key wins). A torn last line (a crash while appending) is cut
-    off on
-    load; compact() keeps only the rows whose file still exists.
+    each file lands (the last row of a key wins). A torn last line (a crash while appending) is cut
+    off on load; compact() keeps only the rows whose file still exists. Every write runs the guard
+    first, so compact never drops rows (or writes) while the history disk is absent.
     """
 
     def __init__(self, venue: str, dataset: str) -> None:
@@ -745,7 +1172,8 @@ class Ledger:
                 log.warning("%s: unreadable row skipped", self.path.name)
                 continue
             if isinstance(rec, dict) and isinstance(rec.get("key"), str):
-                self.rows[rec["key"]] = rec
+                # one shared copy of each field name: a trade ledger holds hundreds of thousands
+                self.rows[rec["key"]] = {sys.intern(name): value for name, value in rec.items()}
 
     def get(self, key: object) -> dict[str, Any] | None:
         return self.rows.get(cast("str", key))
@@ -753,6 +1181,7 @@ class Ledger:
     def add(self, rec: dict[str, Any]) -> None:
         line = (json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n").encode()
         with self.lock:
+            require_guard()
             if self.fh is None:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 self.fh = self.path.open("ab")  # Kept open for the pass.
@@ -764,6 +1193,7 @@ class Ledger:
     def compact(self) -> None:
         with self.lock:
             self._close()
+            require_guard()
             keep = {k: r for k, r in self.rows.items() if file_size(safe_path(k, quiet=True)) >= 0}
             if keep.keys() != self.rows.keys() or self.path.exists():
                 write_atomic(self.path, rows_bytes(list(keep.values())))
@@ -779,6 +1209,105 @@ class Ledger:
             self._close()
 
 
+class KeyLog:
+    """manifests/<venue>-<dataset>.<kind>.jsonl: one JSON row per event for a key (the last row of a
+    key wins), appended with fsync under the guard: the per-file refusals (kind "refused": key,
+    reason, first, last, count, program) and the Bybit days without a file (kind "absent": key, day,
+    at). A torn last line is skipped. drop_done() rewrites it without the keys the ledger now holds.
+    """
+
+    def __init__(self, venue: str, dataset: str, kind: str) -> None:
+        self.path = mfile(venue, dataset, f".{kind}.jsonl")
+        self.rows: dict[str, dict[str, Any]] = {}
+        try:
+            data = self.path.read_bytes()
+        except FileNotFoundError:
+            data = b""
+        for line in data[: data.rfind(b"\n") + 1].splitlines():
+            with contextlib.suppress(ValueError):
+                row = json.loads(line)
+                if isinstance(row, dict) and isinstance(row.get("key"), str):
+                    self.rows[row["key"]] = row
+
+    def get(self, key: str) -> dict[str, Any] | None:
+        return self.rows.get(key)
+
+    def put(self, row: dict[str, Any]) -> None:
+        append_line(self.path, row)
+        self.rows[row["key"]] = row
+
+    def drop_done(self, ledger: Ledger) -> None:
+        keep = {key: row for key, row in self.rows.items() if ledger.get(key) is None}
+        if keep.keys() != self.rows.keys():
+            write_atomic(self.path, rows_bytes(list(keep.values())))
+            self.rows = keep
+
+
+def refusal_due(row: dict[str, Any] | None, now: int) -> bool:
+    """A refused file is asked again after REFUSED_RETRY_DAYS, or at once by another program."""
+    if row is None:
+        return True
+    last = row.get("last")
+    return (
+        row.get("program") != PROGRAM
+        or not isinstance(last, int)
+        or now - last >= REFUSED_RETRY_DAYS * DAY
+    )
+
+
+def refuse(refusals: KeyLog, key: str, reason: str) -> None:
+    """Record a per-file refusal (reason, first and last seen, count, this program)."""
+    now = now_ms()
+    old = refusals.get(key) or {}
+    first = old.get("first") if isinstance(old.get("first"), int) else now
+    count = old.get("count") if isinstance(old.get("count"), int) else 0
+    refusals.put(
+        {
+            "key": key,
+            "reason": reason[:300],
+            "first": first,
+            "last": now,
+            "count": count + 1,
+            "program": PROGRAM,
+        }
+    )
+
+
+class Partials:
+    """manifests/<venue>-<dataset>.partial.json: {key: {etag, length, md5, checksum}} of the downloads
+    above RESUME_MIN_BYTES whose <file>.part is kept for an HTTP Range resume (design 2.3, 2.4). An
+    entry is written when such a download starts and removed when it lands or is discarded.
+    """
+
+    def __init__(self, venue: str, dataset: str) -> None:
+        self.path = mfile(venue, dataset, ".partial.json")
+        state = load_json(self.path)
+        self.state: dict[str, Any] = state if isinstance(state, dict) else {}
+
+    def get(self, key: str) -> dict[str, Any] | None:
+        entry = self.state.get(key)
+        if (
+            isinstance(entry, dict)
+            and isinstance(entry.get("etag"), str)
+            and entry["etag"]
+            and type(entry.get("length")) is int
+            and entry["length"] > 0
+            and isinstance(entry.get("md5"), str)
+            and isinstance(entry.get("checksum"), str)
+        ):
+            return entry
+        return None
+
+    def put(self, key: str, entry: dict[str, Any]) -> None:
+        self.state[key] = entry
+        write_atomic(self.path, dump_json(self.state))
+
+    def drop(self, key: str) -> None:
+        if key in self.state:
+            del self.state[key]
+            write_atomic(self.path, dump_json(self.state))
+
+
 # ---------------------------------------------------------------- network
 
 
@@ -791,11 +1320,13 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
     headers: dict[str, Any],
     timeout: float,
     sink: Callable[[bytes], None] | None = None,
+    on_head: Callable[[int, dict[str, Any]], None] | None = None,
 ) -> tuple[int, dict[str, Any], bytes]:
     """One HTTPS request on this thread's kept-alive connection to the host: (status, lower-case
-    headers, body). With sink, a 200 body is handed to sink(chunk) piece by piece instead (body
-    b"").
-    A kept connection that the server closed meanwhile is opened again once.
+    headers, body). With sink, a 200 or 206 body is handed to sink(chunk) piece by piece instead
+    (body b""); on_head(status, headers) runs before the body is read (it may raise to refuse it).
+    A kept connection that the server closed meanwhile is opened again once; any other exception
+    closes the connection, so a half-read answer is never reused.
     """
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
@@ -818,9 +1349,11 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
             resp = conn.getresponse()
             got = {k.lower(): v for k, v in resp.getheaders()}
             body = b""
+            if on_head is not None:
+                on_head(resp.status, got)
             if method == "HEAD":
                 resp.read()
-            elif sink is not None and resp.status == HTTP_OK:
+            elif sink is not None and resp.status in (HTTP_OK, HTTP_PARTIAL):
                 while chunk := resp.read(256 * 1024):
                     sink(chunk)
             else:
@@ -837,6 +1370,10 @@ def transport(  # noqa: C901, PLR0912 -- Keep the original atomic archive/recove
             ):
                 continue
             raise NetError(f"{type(exc).__name__}: {exc}") from None
+        except BaseException:
+            conn.close()
+            conns.pop(parts.netloc, None)
+            raise
     raise NetError(f"connection lost twice: {url}")
 
 
@@ -953,7 +1490,7 @@ class Ctx:
     """
 
     def __init__(self) -> None:
-        self.bucket = Bucket(RATE_BYTES_S)
+        self.bucket = Bucket(rate_bytes())
         self.bybit = Api(
             "bybit",
             BYBIT_API,
@@ -985,6 +1522,7 @@ class Ctx:
             10.0,
         )
         self.okx_files = Pacer("okx-files", OKX_FILES_PER_S)
+        self.bybit_files = Pacer("bybit-files", BYBIT_FILES_PER_S)
         self.kraken = Api(
             "kraken",
             KRAKEN_API,
@@ -1006,11 +1544,24 @@ class Ctx:
         self.lock = threading.Lock()
         self.requests: dict[str, int] = {}
         self.bytes: dict[str, int] = {}
+        self.held_refused: dict[str, int] = {}  # venue -> files it held whose check failed this pass
+        self.finished: set[str] = set()  # venues whose pass ran to its end (not blocked, no error)
 
     def count(self, venue: str, nbytes: int = 0, request: bool = True) -> None:  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI.
         with self.lock:
             self.requests[venue] = self.requests.get(venue, 0) + int(request)
             self.bytes[venue] = self.bytes.get(venue, 0) + nbytes
+
+    def outcome(self, venue: str, held: bool, result: str) -> str:  # noqa: FBT001 -- Small internal outcome helper.
+        """Count a file the venue already held (a ledger row) that ends this pass refused or failed:
+        such a pass is not clean (venues.pass.json is not written)."""
+        if held and result in HELD_REFUSALS:
+            with self.lock:
+                self.held_refused[venue] = self.held_refused.get(venue, 0) + 1
+        return result
+
+
+HELD_REFUSALS = frozenset({"failed", "refused"})
 
 
 def over_budget(ctx: Ctx, venue: str) -> bool:
@@ -1252,7 +1803,7 @@ def drop_dailies(ds: RestDs, row: dict[str, Any]) -> int:
     stem = dest.name.removesuffix(".csv.gz")
     gone = 0
     for path in dest.parent.glob(f"{stem}-[0-3][0-9].csv.gz"):
-        path.unlink(missing_ok=True)
+        unlink_guarded(path)
         gone += 1
     return gone
 
@@ -1328,6 +1879,7 @@ def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict[str, Any]) -> str:
         return "budget"
     if not RESERVE.ok():
         return "disk_reserve"
+    require_guard()  # before each new file: no request is made for a file that cannot be written
     try:
         if row.get("kind") == "m":
             lines, used = month_lines(ctx, ds, ledger, row)
@@ -1365,7 +1917,7 @@ def drop_sealed_dailies(ledger: Ledger) -> int:
         if found and f"{found.group(1)}.csv.gz" in ledger.rows:
             path = safe_path(key, quiet=True)
             if path is not None and file_size(path) >= 0:
-                path.unlink()
+                unlink_guarded(path)
                 gone += 1
     if gone:
         log.info("%s: %d daily files of sealed months deleted", ledger.path.name, gone)
@@ -1382,7 +1934,13 @@ def run_rest(ctx: Ctx, ds: RestDs, rows: list[dict[str, Any]], workers: int) -> 
     began = last_note = CLOCK.mono()
     try:
         with ThreadPoolExecutor(max(1, workers)) as pool:
-            for i, result in enumerate(pool.map(lambda r: rest_unit(ctx, ds, ledger, r), rows), 1):
+            results = pool.map(
+                lambda r: ctx.outcome(
+                    ds.venue, ledger.get(r.get("key")) is not None, rest_unit(ctx, ds, ledger, r)
+                ),
+                rows,
+            )
+            for i, result in enumerate(results, 1):
                 tally(counts, result)
                 if i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
                     last_note = CLOCK.mono()
@@ -1787,10 +2345,16 @@ def okx_url_ok(url: object, filename: object) -> bool:
     return found is not None and found.group(1) == filename
 
 
-def okx_parse_listing(data: dict[str, Any], dataset: str, monthly: bool) -> list[dict[str, Any]]:  # noqa: FBT001 -- Preserve the deployed positional flag ABI.
+def okx_parse_listing(
+    data: dict[str, Any],
+    dataset: str,
+    monthly: bool,  # noqa: FBT001 -- Preserve the deployed positional flag ABI.
+    name_re: re.Pattern[str] | None = None,
+) -> list[dict[str, Any]]:
     """Rows {key, url, size_mib, period} of a market-data-history answer; entries of another shape,
-    or
-    whose URL is not an OKX archive URL ending in the listed file name, are refused.
+    or whose URL is not an OKX archive URL ending in the listed file name, are refused. A monthly
+    listing names its files by name_re (default: the monthly funding files); group 1 is the folder
+    (<FAMILY>-SWAP) and group 2 the period.
     """
     rows = []
     for block in data.get("data") or []:
@@ -1800,7 +2364,7 @@ def okx_parse_listing(data: dict[str, Any], dataset: str, monthly: bool) -> list
                     (g.get("filename"), g.get("url")) if isinstance(g, dict) else (None, None)
                 )
                 if monthly:
-                    found = OKX_FUNDING_MONTHLY_RE.fullmatch(name or "")
+                    found = (name_re or OKX_FUNDING_MONTHLY_RE).fullmatch(name or "")
                     folder, period = (found.group(1), found.group(2)) if found else ("", "")
                 else:
                     found = (
@@ -1861,7 +2425,7 @@ def missing_days(rows: list[dict[str, Any]], first: dt.date, last: dt.date) -> l
 
 def md5_wanted(headers: dict[str, Any]) -> tuple[str, str]:
     """(hex md5, source) from Content-MD5 (base64) or else a plain ETag; ("", "none") without
-    either.
+    either (a multipart S3 ETag '<hex>-N' is not an MD5 of the file).
     """
     cm = headers.get("content-md5", "")
     if cm:
@@ -1902,69 +2466,353 @@ def check_zip(path: Path, ncol: int, time_col: int) -> int:
     return n
 
 
-def download(ctx: Ctx, url: str, dest: Path, ads_check: tuple[int, int]) -> dict[str, Any]:
-    """One archive file to <dest>.part, through the byte cap; verified (Content-Length, the MD5 the
-    CDN
-    sends, the zip parse check), then renamed into place. Raises HttpStatus, NetError or
-    DataError.
+def zip_check(ncol: int, time_col: int) -> Callable[[Path], dict[str, Any]]:
+    """The check of the all-swap candle and funding zips (check_zip; no extra ledger fields)."""
+
+    def check(path: Path) -> dict[str, Any]:
+        check_zip(path, ncol, time_col)
+        return {}
+
+    return check
+
+
+@dataclass
+class LineScan:
+    """What scan_lines saw: the header, the first and the last data line, the data line count and
+    the commas of all data lines (a C-speed count, so every line's column count is checked without
+    a Python loop over hundreds of millions of rows)."""
+
+    header: bytes = b""
+    first: bytes = b""
+    last: bytes = b""
+    rows: int = 0
+    commas: int = 0
+    started: bool = False
+
+
+def scan_lines(chunks: Iterable[bytes]) -> LineScan:
+    """Scan a text stream given as byte chunks (LF line ends; a CR before it stays in the line)."""
+    scan, tail = LineScan(), b""
+    for chunk in chunks:
+        data = tail + chunk
+        cut = data.rfind(b"\n")
+        if cut < 0:
+            tail = data
+            continue
+        block, tail = data[: cut + 1], data[cut + 1 :]
+        if not scan.started:
+            end = block.index(b"\n")
+            scan.header, block, scan.started = block[:end], block[end + 1 :], True
+            if not block:
+                continue
+        if not scan.first:
+            scan.first = block[: block.index(b"\n")]
+        scan.rows += block.count(b"\n")
+        scan.commas += block.count(b",")
+        scan.last = block[block.rfind(b"\n", 0, len(block) - 1) + 1 : -1]
+    if tail and not scan.started:
+        scan.header, scan.started = tail, True
+    elif tail:
+        scan.rows += 1
+        scan.commas += tail.count(b",")
+        scan.first = scan.first or tail
+        scan.last = tail
+    return scan
+
+
+def file_chunks(handle: BinaryIO) -> Iterator[bytes]:
+    while chunk := handle.read(READ_CHUNK):
+        yield chunk
+
+
+def bybit_era(day: int) -> tuple[re.Pattern[str], bool]:
+    """(timestamp form, descending) of a Bybit trade day, by the three measured eras."""
+    if day <= BYBIT_DESC_LAST:
+        return BYBIT_SECONDS_RE, True
+    if day <= BYBIT_INT_LAST:
+        return BYBIT_INT_SECONDS_RE, False
+    return BYBIT_SECONDS_RE, False
+
+
+def bybit_line(line: bytes, ncol: int, form: re.Pattern[str], name: str) -> float:
+    """The timestamp of a first or last data line, checked: column count, era form, side."""
+    try:
+        cells = line.decode("ascii").split(",")
+    except UnicodeDecodeError:
+        raise Refused(f"{name}: a data line that is not ASCII") from None
+    if (
+        len(cells) != ncol
+        or not form.fullmatch(cells[BYBIT_TIME_COL])
+        or cells[BYBIT_SIDE_COL] not in BYBIT_SIDES
+    ):
+        raise Refused(f"{name}: data line {line[:120]!r} is not of the measured form for its day")
+    return float(cells[BYBIT_TIME_COL])
+
+
+def bybit_trades_check(day: int) -> Callable[[Path], dict[str, Any]]:
+    """The check of a Bybit trade day file (design 2.3 with the measured eras): the whole gzip
+    stream (CRC; a broken stream is an integrity failure, retried), header B1 or B2, every data line
+    with the header's column count, the first and the last line in the era's timestamp form with a
+    Buy/Sell side, and their order (descending up to 2021-12-06, ascending after). A format
+    mismatch is a per-file refusal."""
+
+    def check(path: Path) -> dict[str, Any]:
+        try:
+            with gzip.open(path, "rb") as handle:
+                scan = scan_lines(file_chunks(cast("BinaryIO", handle)))
+        except (OSError, EOFError, zlib.error) as exc:
+            raise DataError(f"{path.name}: gzip: {type(exc).__name__}: {exc}") from None
+        header = scan.header.decode("ascii", "replace")
+        form = BYBIT_TRADE_HEADERS.get(header)
+        if form is None:
+            raise Refused(f"{path.name}: unknown header form {header[:160]!r}")
+        ncol = header.count(",") + 1
+        if scan.commas != scan.rows * (ncol - 1):
+            raise Refused(f"{path.name}: a data line without {ncol} columns")
+        found: dict[str, Any] = {"header": form, "rows": scan.rows}
+        if scan.rows:
+            pattern, descending = bybit_era(day)
+            first = bybit_line(scan.first, ncol, pattern, path.name)
+            last = bybit_line(scan.last, ncol, pattern, path.name)
+            if (first < last) if descending else (first > last):
+                raise Refused(f"{path.name}: rows not in the era's order ({first} .. {last})")
+            found |= {"first_ts": scan.first.split(b",", 1)[0].decode()}
+            found |= {"last_ts": scan.last.split(b",", 1)[0].decode()}
+        return found
+
+    return check
+
+
+def okx_trade_line(line: bytes, ncol: int, name: str) -> int:
+    """created_time of a first or last OKX trades line: column count, epoch ms time, side."""
+    try:
+        cells = line.rstrip(b"\r").decode("utf-8").split(",")
+    except UnicodeDecodeError:
+        raise Refused(f"{name}: a data line that is not UTF-8") from None
+    if (
+        len(cells) != ncol
+        or not OKX_MS_RE.fullmatch(cells[OKX_TIME_COL])
+        or cells[OKX_SIDE_COL].lower() not in OKX_SIDES
+    ):
+        raise Refused(f"{name}: data line {line[:120]!r} is not of a measured layout")
+    return int(cells[OKX_TIME_COL])
+
+
+def okx_trades_check(path: Path) -> dict[str, Any]:
+    """The check of an OKX module-1 monthly trades zip (design 2.4 with the measured layouts): one
+    member named like the zip (.csv), read to its end (zipfile checks its CRC; ZIP64 members are
+    read through their extra field), layout O1 (6 columns) or O2 (7) by the header's column count
+    (the header words are not compared: old files may carry other words), every data line with that
+    column count, the first and the last line with an epoch-ms created_time and a buy/sell side (any
+    case). A format mismatch is a per-file refusal."""
+    expected = path.name.removesuffix(".part").removesuffix(".zip") + ".csv"
+    try:
+        with zipfile.ZipFile(path) as z:
+            members = [i for i in z.infolist() if not i.is_dir()]
+            if len(members) != 1 or members[0].filename != expected:
+                names = [i.filename for i in members][:3]
+                raise Refused(f"{path.name}: members {names}, expected only {expected}")
+            with z.open(members[0]) as raw:
+                scan = scan_lines(file_chunks(cast("BinaryIO", raw)))
+    except (zipfile.BadZipFile, OSError, EOFError, ValueError, zlib.error) as exc:
+        raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
+    ncol = scan.header.rstrip(b"\r").count(b",") + 1
+    layout = OKX_LAYOUTS.get(ncol)
+    if layout is None:
+        raise Refused(f"{path.name}: header of {ncol} columns {scan.header[:120]!r}")
+    if scan.commas != scan.rows * (ncol - 1):
+        raise Refused(f"{path.name}: a data line without {ncol} columns")
+    found: dict[str, Any] = {"layout": layout, "rows": scan.rows}
+    if scan.rows:
+        found["first_ms"] = okx_trade_line(scan.first, ncol, path.name)
+        found["last_ms"] = okx_trade_line(scan.last, ncol, path.name)
+    return found
+
+
+@dataclass
+class Transfer:
+    """One GET into <dest>.part: from byte 0, or resumed at `offset` by HTTP Range when a kept part
+    and its partial-state entry (etag, length) still describe the same file. on_head runs before the
+    body is read: a 206 must carry the kept ETag and Content-Range "bytes <offset>-<length-1>/
+    <length>"; a 200 for a resume starts over from byte 0; a 200 above RESUME_MIN_BYTES records its
+    partial-state entry first, so an interrupted transfer resumes on a later try or pass."""
+
+    ctx: Ctx
+    venue: str
+    handle: BinaryIO
+    offset: int
+    saved: dict[str, Any] | None
+    partials: Partials | None
+    key: str
+    md5: Any = field(default_factory=lambda: hashlib.md5(usedforsecurity=False))
+    got: int = 0
+
+    def on_head(self, status: int, head: dict[str, Any]) -> None:
+        if status == HTTP_PARTIAL:
+            saved = self.saved
+            span = f"bytes {self.offset}-{saved['length'] - 1}/{saved['length']}" if saved else ""
+            if (
+                saved is None
+                or not self.offset
+                or head.get("etag", "").strip().strip('"') != saved["etag"]
+                or head.get("content-range", "").strip() != span
+            ):
+                raise DataError(f"a range answer that does not continue the kept part ({span})")
+            return
+        if status != HTTP_OK:
+            return
+        if self.offset:  # the server sent the whole file again: start over
+            self.handle.seek(0)
+            self.handle.truncate()
+            self.offset, self.saved = 0, None
+            self.md5 = hashlib.md5(usedforsecurity=False)
+        length = head.get("content-length", "")
+        etag = head.get("etag", "").strip().strip('"')
+        if self.partials is not None and length.isdigit() and int(length) > RESUME_MIN_BYTES:
+            want, source = md5_wanted(head)
+            self.saved = {"etag": etag, "length": int(length), "md5": want, "checksum": source}
+            if etag:
+                self.partials.put(self.key, self.saved)
+
+    def sink(self, chunk: bytes) -> None:
+        self.ctx.bucket.take(len(chunk))
+        self.handle.write(chunk)
+        self.md5.update(chunk)
+        self.got += len(chunk)
+
+    def hash_prefix(self, path: Path) -> None:
+        """The MD5 of the kept bytes, so the whole file's MD5 is known without a second read."""
+        with path.open("rb") as handle:
+            left = self.offset
+            while left > 0:
+                chunk = handle.read(min(READ_CHUNK, left))
+                if not chunk:
+                    raise DataError(f"{path.name}: kept part shorter than {self.offset} bytes")
+                self.md5.update(chunk)
+                left -= len(chunk)
+
+
+def resume_point(part: Path, saved: dict[str, Any] | None) -> int:
+    """The byte a kept part resumes at: its size when its partial-state entry is complete and the
+    part is shorter than the file, else 0 (the part is started again)."""
+    if saved is None:
+        return 0
+    have = file_size(part)
+    return have if 0 < have < saved["length"] else 0
+
+
+def download(  # noqa: C901, PLR0912 -- One transfer with its resume, verification and cleanup paths.
+    ctx: Ctx,
+    venue: str,
+    url: str,
+    dest: Path,
+    check: Callable[[Path], dict[str, Any]],
+    *,
+    partials: Partials | None = None,
+    key: str = "",
+    need_length: bool = False,
+) -> dict[str, Any]:
+    """One archive file to <dest>.part, through the byte cap; verified (the length the server
+    announced, the MD5 it sends when it sends one, then check(part) for the format), then renamed
+    into place. With partials a file above RESUME_MIN_BYTES keeps its part on a transfer failure
+    and resumes by Range on the next try (design 2.3, 2.4). need_length: a missing Content-Length
+    refuses (Bybit: verify by Content-Length). Raises HttpStatus, NetError, DataError, Refused or
+    GuardError; check's dict is added to the returned ledger fields.
     """
+    require_guard()
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
-    md5 = hashlib.md5(usedforsecurity=False)
-    got = [0]
+    saved = partials.get(key) if partials is not None else None
+    offset = resume_point(part, saved)
+    if not offset:
+        part.unlink(missing_ok=True)
+        if partials is not None and saved is not None:
+            partials.drop(key)
+        saved = None
+    keep = False
     try:
-        with part.open("wb") as f:
-
-            def sink(chunk: bytes) -> None:
-                ctx.bucket.take(len(chunk))
-                f.write(chunk)
-                md5.update(chunk)
-                got[0] += len(chunk)
-
-            status, headers, _ = transport("GET", url, FILE_HEADERS, 120.0, sink)
-            ctx.count("okx", got[0])
-            if status != HTTP_OK:
-                raise HttpStatus(status)
-            f.flush()
-            os.fsync(f.fileno())
-        length = headers.get("content-length")
-        if length is not None and (not length.isdigit() or int(length) != got[0]):
-            raise DataError(f"{dest.name}: {got[0]} bytes, Content-Length {length}")
-        want, source = md5_wanted(headers)
-        if want and md5.hexdigest() != want:
-            raise DataError(f"{dest.name}: md5 {md5.hexdigest()} != {source} {want}")
+        with part.open("r+b" if offset else "wb") as handle:
+            transfer = Transfer(ctx, venue, handle, offset, saved, partials, key)
+            if offset:
+                transfer.hash_prefix(part)
+                handle.seek(offset)
+            headers_out = dict(FILE_HEADERS) | ({"Range": f"bytes={offset}-"} if offset else {})
+            try:
+                status, headers, _ = transport(
+                    "GET", url, headers_out, 120.0, transfer.sink, transfer.on_head
+                )
+            finally:
+                handle.flush()
+                os.fsync(handle.fileno())
+                ctx.count(venue, transfer.got)
+        if status not in (HTTP_OK, HTTP_PARTIAL):
+            raise HttpStatus(status)
+        total = transfer.offset + transfer.got
+        if status == HTTP_PARTIAL:
+            kept = transfer.saved
+            if kept is None:
+                raise DataError(f"{dest.name}: a range answer without a kept part")
+            length: str | None = str(kept["length"])
+            want, source = kept["md5"], kept["checksum"]
+        else:
+            length = headers.get("content-length")
+            want, source = md5_wanted(headers)
+        if length is None and need_length:
+            raise DataError(f"{dest.name}: no Content-Length to check against")
+        if length is not None and (not length.isdigit() or int(length) != total):
+            raise DataError(f"{dest.name}: {total} bytes, Content-Length {length}")
+        digest = transfer.md5.hexdigest()
+        if want and digest != want:
+            raise DataError(f"{dest.name}: md5 {digest} != {source} {want}")
         if not want and length is None:
             raise DataError(
                 f"{dest.name}: neither a checksum nor a Content-Length to check against"
             )
-        check_zip(part, *ads_check)
+        found = check(part)
+        require_guard()
         part.replace(dest)
         fsync_dir(dest.parent)
+        if partials is not None and transfer.saved is not None:
+            partials.drop(key)
+        return {
+            "url": url,
+            "bytes": total,
+            "md5": digest,
+            "checksum": source,
+            "etag": headers.get("etag", "").strip().strip('"'),
+            "last_modified": headers.get("last-modified", ""),
+            "at": utc_now(),
+        } | found
+    except (NetError, HttpStatus) as exc:
+        resumable = partials is not None and partials.get(key) is not None
+        keep = resumable and (
+            isinstance(exc, NetError)
+            or exc.status in RETRY_STATUSES
+            or exc.status >= HTTP_SERVER_ERROR
+        )
+        raise
     finally:
-        part.unlink(missing_ok=True)
-    return {
-        "url": url,
-        "bytes": got[0],
-        "md5": md5.hexdigest(),
-        "checksum": source,
-        "etag": headers.get("etag", "").strip('"'),
-        "last_modified": headers.get("last-modified", ""),
-        "at": utc_now(),
-    }
+        if not keep and file_size(part) >= 0:
+            discard(part)
+            if partials is not None and partials.get(key) is not None:
+                with contextlib.suppress(GuardError, OSError):
+                    partials.drop(key)
 
 
-def archive_unit(  # noqa: PLR0911 -- Keep original per-outcome early returns before external effects.
+def archive_unit(  # noqa: C901, PLR0911 -- Keep original per-outcome early returns before external effects.
     ctx: Ctx,
     ledger: Ledger,
     row: dict[str, Any],
-    check: tuple[int, int],
+    check: Callable[[Path], dict[str, Any]],
     force: bool = False,  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI.
+    *,
+    refusals: KeyLog | None = None,
+    partials: Partials | None = None,
 ) -> str:
     """One OKX archive file: "skip" (recorded with the same URL and size), "ok", "missing" (listed
-    but
-    404), "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard),
-    "invalid" or
-    "failed".
+    but 404), "refused" (a format refusal, recorded when refusals is given, asked again later),
+    "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "invalid"
+    or "failed".
     """
     key, url = row.get("key"), row.get("url")
     dest = safe_path(key)
@@ -1973,23 +2821,35 @@ def archive_unit(  # noqa: PLR0911 -- Keep original per-outcome early returns be
     rec = ledger.get(key)
     if not force and rec and rec.get("url") == url and file_size(dest) == rec.get("bytes"):
         return "skip"
+    if refusals is not None and not refusal_due(refusals.get(cast("str", key)), now_ms()):
+        return "refused"
     if over_budget(ctx, "okx"):
         return "budget"
     if not RESERVE.ok():
         return "disk_reserve"
+    require_guard()
     problem = ""
     for attempt in range(FILE_TRIES):
         ctx.okx_files.wait()
         try:
-            got = download(ctx, cast("str", url), dest, check)
+            got = download(
+                ctx, "okx", cast("str", url), dest, check, partials=partials, key=cast("str", key)
+            )
         except HttpStatus as exc:
             problem = str(exc)
             if exc.status == HTTP_NOT_FOUND:
                 log.warning("okx: %s listed but HTTP 404; asked again next run", key)
                 return "missing"
-            if exc.status not in (403, 418, 429) and exc.status < HTTP_SERVER_ERROR:
+            if exc.status not in RETRY_STATUSES and exc.status < HTTP_SERVER_ERROR:
                 break
             backoff(attempt, 10.0)
+        except Refused as exc:
+            if refusals is None:
+                problem = f"{type(exc).__name__}: {exc}"
+                break
+            refuse(refusals, cast("str", key), str(exc))
+            log.warning("okx: %s refused (asked again later): %s", key, exc)
+            return "refused"
         except (NetError, DataError, OSError) as exc:
             problem = f"{type(exc).__name__}: {exc}"
             log.warning("okx: %s: %s", key, problem)
@@ -2002,14 +2862,22 @@ def archive_unit(  # noqa: PLR0911 -- Keep original per-outcome early returns be
 
 
 def run_archive(
-    ctx: Ctx, dataset: str, rows: list[dict[str, Any]], check: tuple[int, int]
+    ctx: Ctx,
+    dataset: str,
+    rows: list[dict[str, Any]],
+    check: Callable[[Path], dict[str, Any]],
+    *,
+    refusals: KeyLog | None = None,
+    partials: Partials | None = None,
 ) -> dict[str, int]:
     ledger = Ledger("okx", dataset)
     counts: dict[str, int] = {}
     began = last_note = CLOCK.mono()
     try:
         for i, row in enumerate(rows, 1):
-            tally(counts, archive_unit(ctx, ledger, row, check))
+            held = ledger.get(row.get("key")) is not None
+            result = archive_unit(ctx, ledger, row, check, refusals=refusals, partials=partials)
+            tally(counts, ctx.outcome("okx", held, result))
             if i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
                 last_note = CLOCK.mono()
                 log.info(
@@ -2026,10 +2894,18 @@ def run_archive(
     return counts
 
 
-def okx_recheck(ctx: Ctx, dataset: str, rows: list[dict[str, Any]], check: tuple[int, int]) -> int:
-    """OKX regenerates old files (backfill): every RECHECK_DAYS a HEAD of every kept file; a
-    changed ETag
-    gets the file again (verified). Returns the number of files fetched again.
+def okx_recheck(  # noqa: C901 -- Keep the original per-file recheck loop with its early stop.
+    ctx: Ctx,
+    dataset: str,
+    rows: list[dict[str, Any]],
+    check: Callable[[Path], dict[str, Any]],
+    *,
+    refusals: KeyLog | None = None,
+    partials: Partials | None = None,
+) -> int:
+    """OKX regenerates old files (backfill, measured for the trade files too): every RECHECK_DAYS a
+    HEAD of every kept file; a changed ETag gets the file again (verified; the kept file stays
+    until the new one passes). Returns the number of files fetched again.
     """
     path = mfile("okx", "recheck", ".json")
     state = load_json(path)
@@ -2076,7 +2952,10 @@ def okx_recheck(ctx: Ctx, dataset: str, rows: list[dict[str, Any]], check: tuple
                     etag,
                     rec["etag"],
                 )
-                changed += archive_unit(ctx, ledger, row, check, force=True) == "ok"
+                result = archive_unit(
+                    ctx, ledger, row, check, force=True, refusals=refusals, partials=partials
+                )
+                changed += ctx.outcome("okx", True, result) == "ok"  # noqa: FBT003 -- A held file.
     finally:
         ledger.compact()
     state[dataset] = now
@@ -2085,10 +2964,11 @@ def okx_recheck(ctx: Ctx, dataset: str, rows: list[dict[str, Any]], check: tuple
     return changed
 
 
-def okx_families(rows: list[dict[str, Any]]) -> set[str] | None:
-    """USDT swap families (BTC-USDT) named in the given verified candle files; None while one of
-    them is
-    not fetched yet.
+def okx_families(
+    rows: list[dict[str, Any]], pattern: re.Pattern[str] = OKX_FAMILY_RE
+) -> set[str] | None:
+    """Swap families (BTC-USDT) named in the given verified candle files, by pattern (default the
+    USDT families of the funding patch); None while one of them is not fetched yet.
     """
     ledger = Ledger("okx", OKX_CANDLES.name)
     families: set[str] = set()
@@ -2096,15 +2976,18 @@ def okx_families(rows: list[dict[str, Any]]) -> set[str] | None:
         rec, path = ledger.get(row["key"]), safe_path(row["key"], quiet=True)
         if not rec or file_size(path) != rec.get("bytes"):
             return None
+        names: set[bytes] = set()
         try:
             with zipfile.ZipFile(cast("Path", path)) as z, z.open(z.infolist()[0]) as raw:
-                for line in io.TextIOWrapper(raw, encoding="utf-8", errors="replace", newline=""):
-                    found = OKX_FAMILY_RE.fullmatch(line.split(",", 1)[0])
-                    if found:
-                        families.add(found.group(1))
+                for line in raw:
+                    names.add(line.split(b",", 1)[0])
         except (zipfile.BadZipFile, OSError, IndexError, zlib.error) as exc:
-            log.warning("okx: %s unreadable for the funding patch: %s", row["key"], exc)
+            log.warning("okx: %s unreadable for the family list: %s", row["key"], exc)
             return None
+        for name in names:
+            found = pattern.fullmatch(name.decode("utf-8", "replace"))
+            if found:
+                families.add(found.group(1))
     return families
 
 
@@ -2227,9 +3110,10 @@ OKX_REST_DATASETS = (
 
 
 def okx_universe(ctx: Ctx) -> dict[str, Any]:
-    """Live USDT linear swaps (OKX lists only live ones); an instrument that disappears is kept
-    with the
-    day it went. Kept in manifests/okx-universe.json.
+    """Live USDT and USDC linear swaps (OKX lists only live ones) with their instCategory (the class
+    of the trade history: "1" is crypto); an instrument that disappears is kept with the day it went
+    and its last category. Kept in manifests/okx-universe.json. The open-interest datasets keep
+    their USDT scope (okx_oi_plans).
     """
     path = mfile("okx", "universe", ".json")
     old = load_json(path)
@@ -2243,12 +3127,12 @@ def okx_universe(ctx: Ctx) -> dict[str, Any]:
         if (
             not isinstance(r, dict)
             or r.get("ctType") != "linear"
-            or r.get("settleCcy") != "USDT"
+            or r.get("settleCcy") not in ("USDT", "USDC")
             or r.get("state") not in ("live", "suspend")
         ):
             continue
         inst = r.get("instId")
-        if not isinstance(inst, str) or not OKX_INST_RE.fullmatch(inst):
+        if not isinstance(inst, str) or not OKX_INST_ANY_RE.fullmatch(inst):
             log.warning("okx: instrument %r refused (unexpected shape)", inst)
             continue
         entry = dict(old.get(inst) or {})
@@ -2262,11 +3146,11 @@ def okx_universe(ctx: Ctx) -> dict[str, Any]:
         entry.setdefault("oi1h_from", max(ceil_to(listed, HOUR), today - OKX_OI_1H_BACK_DAYS * DAY))
         universe[inst] = entry
     for inst, entry in old.items():
-        if inst not in universe and isinstance(entry, dict) and OKX_INST_RE.fullmatch(inst):
+        if inst not in universe and isinstance(entry, dict) and OKX_INST_ANY_RE.fullmatch(inst):
             universe[inst] = {**entry, "gone": entry.get("gone") or today}
     write_atomic(path, dump_json(universe))
     log.info(
-        "okx universe: %d USDT linear swaps (%d no longer listed)",
+        "okx universe: %d USDT/USDC linear swaps (%d no longer listed)",
         len(universe),
         sum("gone" in e for e in universe.values()),
     )
@@ -2277,6 +3161,8 @@ def okx_oi_plans(universe: dict[str, Any], now: int) -> dict[str, list[dict[str,
     today = day_start(now)
     plans: dict[str, list[dict[str, Any]]] = {ds.name: [] for ds in OKX_REST_DATASETS}
     for inst in sorted(universe):
+        if not OKX_INST_RE.fullmatch(inst):
+            continue  # open interest keeps its USDT scope
         entry = universe[inst]
         end = min(today, entry.get("gone") or today)
         listed = int_or_zero(entry.get("listTime"))

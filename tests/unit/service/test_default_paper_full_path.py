@@ -22,6 +22,7 @@ from tests.unit.service import test_native_paper_initial_state as initial_cases
 from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
+from tests.unit.service.native_paper_first_fault_probe import original_runtime_first_fault
 from tests.unit.service.test_native_paper_financial_source import actual_unstarted_public_source
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.paper_config import NativePaperConfigurationOwner
@@ -161,7 +162,10 @@ async def _default_runtime(
         owner = ProductionExecutionBootstrap(settings, store)
         owner.bind_ai_health(ai_health)
         context = owner.runtime(rig.clock)
-        with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
+        with (
+            bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch),
+            original_runtime_first_fault(),
+        ):
             public = await context.__aenter__()
             try:
                 await public.hub.start()

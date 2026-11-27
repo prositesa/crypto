@@ -54,6 +54,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.native_funding_first_failure import original_funding_first_failure
 from tests.unit.config.support import row
 from tests.unit.ctl import test_market_loopback_hub as loopback_peer
 from tests.unit.service import test_native_paper_fresh_bootstrap as bootstrap_cases
@@ -2776,7 +2777,8 @@ def test_genuine_single_commit_refuses_only_restricting_content(
                             full.set()
                             await _join_stale_subject(subject, errors[0] if errors else None)
 
-    asyncio.run(scenario())
+    with original_funding_first_failure():
+        asyncio.run(scenario())
 
 
 def test_stale_control_preserves_original_error_through_subject_and_fixture_cleanup() -> None:

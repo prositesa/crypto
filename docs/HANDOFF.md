@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: H5/path928 PASS/3FAIL; M5-39 fixed/PASS2. H4 M12 had unbound orphan baseline; test-only original-context repair/static GREEN, causal pending. Cash mutant KILLED. Native flat E2E proven; filled focusedtest3/final train OPEN. Receipt DIAG-P5-H5-PATHS-A08F38F-XB.
+- State: native31 PASS/17FAIL; funding/currentness and masked first-revoke groups UNKNOWN, x86representatives3GREEN. H5 findings fixed(M5392/H4M12+negative3GREEN),928 retained. Native fill protection/CP-PWR pass; default cold startup/final train OPEN. Receipt DIAG-P5-FOCUSED-A3A997C-NB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

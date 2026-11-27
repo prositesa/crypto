@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.native_funding_first_failure import original_funding_first_failure
 from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
@@ -555,7 +556,8 @@ def test_all_selected_keys_reach_original_watch_without_reference_pair_selection
             assert calls == [expected]
             assert service.execution == (owner._started, owner.pending)
 
-    run_async(scenario())
+    with original_funding_first_failure():
+        run_async(scenario())
 
 
 def test_real_events_remain_dirty_while_original_market_lock_is_held(

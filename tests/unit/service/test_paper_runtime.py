@@ -18,6 +18,7 @@ from types import CodeType, FrameType, FunctionType
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.native_funding_first_failure import original_funding_first_failure
 from tests.unit.config.support import row as configuration_row
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.fakes import FakeOperatingReader
@@ -1887,9 +1888,10 @@ def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) 
     assert settings.get(journal) == journal.default.value
     assert EXEC_REPORT_WAIT_MS.default.value == 8000
     assert settings.get(EXEC_REPORT_WAIT_MS) == EXEC_REPORT_WAIT_MS.default.value
-    test_native_configuration_full_activation_and_same_task_source_read(
-        tmp_path, _diagnostic_settings=settings
-    )
+    with original_funding_first_failure():
+        test_native_configuration_full_activation_and_same_task_source_read(
+            tmp_path, _diagnostic_settings=settings
+        )
 
 
 def diag_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> None:  # noqa: C901, PLR0915 -- One bounded original-code observer with unconditional own-tool cleanup.

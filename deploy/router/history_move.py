@@ -97,12 +97,16 @@ Binance aggTrades monthly and daily zips (and the -unsort month exports, by the 
 their name) with their sidecars, Bybit trades day files, OKX trades files by the UTC+8 month
 label of their name, Kraken trades units. Binance's Spark part-*-cNNN.zip exports name no month,
 so no year can be given to them without guessing: they are kept and counted (undated_kept in the
-ledger row). Non-trade archives are never touched. Order: holds check, the year's file list and
-a ledger row (year, files, bytes, sha256 of the sorted list) fsync'd, floor-year.json fsync'd,
-the holds read again right before the first unlink (also when an unfinished roll-off resumes), the
-deletions under the guard, a completion row. One year per run; an unfinished roll-off is
-completed first. A real failure writes an error row in ledger.jsonl and exits 1; waiting,
-no-action and busy runs (another history_move command holds the lock) exit 0.
+ledger row). Non-trade archives are never touched. Every run takes its usage sample first (also
+one that resumes an unfinished roll-off). Order: holds check, the year's file list and a ledger
+row (year, files, bytes, sha256 of the sorted list) fsync'd, the holds read again (also when an
+unfinished roll-off resumes): a hold now naming the year closes the
+roll-off with an aborted-held ledger row, writes no floor-year.json and deletes nothing (nothing
+stays open; a later run starts afresh); else floor-year.json fsync'd right before the first
+unlink, the deletions under the guard, a completion row. One year per run; an unfinished roll-off
+(a start row closed by neither a completion nor an aborted-held row) is completed first. A real
+failure writes an error row in ledger.jsonl and exits 1; waiting, no-action, held and busy runs
+(another history_move command holds the lock) exit 0.
 """
 
 from __future__ import annotations
@@ -180,6 +184,7 @@ MBIT_TOOLS = ("archive", "venues", "mirror")
 ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
 HOLD_KEYS = frozenset({"schema", "holder", "kind", "years", "reason"})
 HOLD_KINDS = frozenset({"lab", "backfill"})
+CLOSING_EVENTS = frozenset({"complete", "aborted-held"})  # ledger rows that close a roll-off
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
@@ -2064,11 +2069,12 @@ def undated_trades(root: Path) -> int:
 
 
 def unfinished_year(events: list[dict[str, Any]]) -> int | None:
+    """The year of a start row no complete or aborted-held row closed (a roll-off to finish)."""
     open_year: int | None = None
     for event in events:
         if event.get("event") == "start" and type(event.get("year")) is int:
             open_year = event["year"]
-        elif event.get("event") == "complete" and event.get("year") == open_year:
+        elif event.get("event") in CLOSING_EVENTS and event.get("year") == open_year:
             open_year = None
     return open_year
 
@@ -2123,14 +2129,8 @@ class Roller:
         self.log(f"roll: {decision} {details}")
         return 0
 
-    def run(self) -> int:
-        require_guard(self.cfg, need_receipt=True)
-        self.folder.mkdir(mode=DIR_MODE, exist_ok=True)
-        events = read_jsonl(self.ledger)
-        open_year = unfinished_year(events)
-        if open_year is not None:
-            return self.resume(open_year)
-        holds = read_holds(self.root)
+    def sample(self, holds: list[dict[str, Any]]) -> tuple[int, int, bool]:
+        """The usage sample of this run, fsync'd: (available bytes, floor bytes, backfill)."""
         total, used, avail = fs_usage(self.cfg["disk"]["mount"])
         floor = floor_bytes(self.cfg, total)
         backfill = any(hold["kind"] == "backfill" for hold in holds)
@@ -2145,6 +2145,17 @@ class Roller:
                 "backfill": backfill,
             },
         )
+        return avail, floor, backfill
+
+    def run(self) -> int:
+        require_guard(self.cfg, need_receipt=True)
+        self.folder.mkdir(mode=DIR_MODE, exist_ok=True)
+        events = read_jsonl(self.ledger)
+        holds = read_holds(self.root)
+        avail, floor, backfill = self.sample(holds)  # every run, also one that resumes
+        open_year = unfinished_year(events)
+        if open_year is not None:
+            return self.resume(open_year)
         receipt = move_receipt(self.root) or {}
         since = max(int(receipt.get("completed_ms") or 0), last_completion_ms(events))
         growth, days = estimate_growth(
@@ -2172,9 +2183,10 @@ class Roller:
         return self.roll_off(holds, details)
 
     def resume(self, year: int) -> int:
-        """Complete an unfinished roll-off first (unless a hold now names its year)."""
+        """Complete an unfinished roll-off first; a hold now naming its year closes it instead
+        (aborted-held: nothing stays open, the next run starts afresh)."""
         if blocking := self.delete_year(year):
-            return self.status("held", year=year, holders=blocking, unfinished=True)
+            return self.status("held", year=year, holders=blocking, aborted=True, resumed=True)
         return self.status("finished-unfinished-roll-off", year=year)
 
     def roll_off(self, holds: list[dict[str, Any]], details: dict[str, object]) -> int:
@@ -2214,7 +2226,7 @@ class Roller:
             },
         )
         if blocking := self.delete_year(year):
-            return self.status("held", year=year, holders=blocking, unfinished=True, **details)
+            return self.status("held", year=year, holders=blocking, aborted=True, **details)
         return self.status("rolled-off", year=year, **details)
 
     def floor_year(self, year: int) -> None:
@@ -2236,16 +2248,21 @@ class Roller:
         )
 
     def delete_year(self, year: int) -> list[str]:
-        """floor-year.json first; then the holds are read again right before the first unlink, on
-        the first and on a resumed run alike (a hold naming the year stops here and is returned;
-        the roll-off stays open); then every trade file of that year under the guard, then the
-        completion row. Rerun after a crash or a hold, it completes the same year."""
-        self.floor_year(year)
+        """The year's files are listed, then the holds read again, on the first and on a resumed
+        run alike: a hold now naming the year closes the roll-off with an aborted-held row and is
+        returned (floor-year.json not written, nothing deleted, nothing left open). Else
+        floor-year.json right before the first unlink, every trade file of that year under the
+        guard, then the completion row. Rerun after a crash, it completes the same year."""
         files = [
             (rel, size) for rel, size, _venue, found in trade_files(self.root) if found == year
         ]
         if blocking := holders_of(read_holds(self.root), year):
+            self.row(
+                self.ledger,
+                {"event": "aborted-held", "year": year, "holders": blocking, "at_ms": wall_ms()},
+            )
             return blocking
+        self.floor_year(year)
         deleted = nbytes = 0
         for rel, size in files:
             require_guard(self.cfg, need_receipt=True)

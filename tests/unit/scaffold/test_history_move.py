@@ -1368,7 +1368,9 @@ def test_roll_resumes_an_interrupted_roll_off(
     assert 0 < len(present(rolled, TRADES_2020)) < len(TRADES_2020)
     monkeypatch.setattr(os, "unlink", original)
     usage.avail = 4000 * GB  # plenty of room now: the unfinished year is still completed
+    sampled = usage_rows(rolled)
     assert cli(rolled, "roll") == 0
+    assert usage_rows(rolled) == sampled + 1  # the resuming run took its sample too (item D)
     assert [row["event"] for row in ledger(rolled)] == ["start", "error", "complete"]
     assert present(rolled, TRADES_2020) == []
     assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
@@ -1378,9 +1380,15 @@ def test_roll_resumes_an_interrupted_roll_off(
 LAB_HOLD_2020 = {"schema": 1, "holder": "lab:job-9", "kind": "lab", "years": [2020], "reason": "x"}
 
 
+def usage_rows(disk: Disk) -> int:
+    return len((disk.root / history_move.ROLLING / "usage.jsonl").read_bytes().splitlines())
+
+
 def test_a_resumed_roll_off_reads_the_holds_before_its_first_unlink(
     rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Item D: a hold naming the year of an unfinished roll-off closes it (aborted-held) instead
+    of keeping it open for ever; that run samples first and floor-year.json is not written."""
     samples(rolled, 10, 10 * GB, usage)
     original = os.unlink
 
@@ -1392,24 +1400,34 @@ def test_a_resumed_roll_off_reads_the_holds_before_its_first_unlink(
     monkeypatch.setattr(os, "unlink", failing)
     assert cli(rolled, "roll") == 1  # interrupted before its first deletion
     monkeypatch.setattr(os, "unlink", original)
+    floor = rolled.root / history_move.ROLLING / "floor-year.json"
+    floor_before = floor.read_bytes()  # written right before the failed first unlink
     holds = rolled.root / history_move.HOLDS
     holds.mkdir()
     (holds / "lab-job-9.json").write_text(json.dumps(LAB_HOLD_2020), encoding="utf-8")
+    sampled = usage_rows(rolled)
     assert cli(rolled, "roll") == 0
+    assert usage_rows(rolled) == sampled + 1
     assert status(rolled)["decision"] == "held"
-    assert status(rolled)["unfinished"] is True
+    assert status(rolled)["aborted"] is status(rolled)["resumed"] is True
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
-    assert [row["event"] for row in ledger(rolled)] == ["start", "error"]
+    assert [row["event"] for row in ledger(rolled)] == ["start", "error", "aborted-held"]
+    assert ledger(rolled)[-1]["holders"] == ["lab:job-9"]
+    assert history_move.unfinished_year(ledger(rolled)) is None
+    assert floor.read_bytes() == floor_before
     (holds / "lab-job-9.json").unlink()
-    assert cli(rolled, "roll") == 0
-    assert status(rolled)["decision"] == "finished-unfinished-roll-off"
+    assert cli(rolled, "roll") == 0  # a fresh roll-off of the same oldest year
+    assert status(rolled)["decision"] == "rolled-off"
     assert present(rolled, TRADES_2020) == []
+    assert [row["event"] for row in ledger(rolled)][-2:] == ["start", "complete"]
 
 
 def test_a_roll_off_reads_the_holds_again_right_before_its_first_unlink(
     rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A lab job registers the year after the first holds read and before any deletion."""
+    """A lab job registers the year after the first holds read and before any deletion: the
+    roll-off is closed with an aborted-held row, floor-year.json is not written and nothing stays
+    open, so the runs while the hold lasts sample and decide afresh (item D)."""
     samples(rolled, 10, 10 * GB, usage)
     holds = rolled.root / history_move.HOLDS
     holds.mkdir()
@@ -1424,16 +1442,32 @@ def test_a_roll_off_reads_the_holds_again_right_before_its_first_unlink(
         return found
 
     monkeypatch.setattr(history_move, "read_holds", late_hold)
+    floor = rolled.root / history_move.ROLLING / "floor-year.json"
     assert cli(rolled, "roll") == 0
     assert reads == [0, 1]
     assert status(rolled)["decision"] == "held"
-    assert status(rolled)["unfinished"] is True
+    assert status(rolled)["aborted"] is True
     assert present(rolled, TRADES_2020) == list(TRADES_2020)
-    assert [row["event"] for row in ledger(rolled)] == ["start"]
+    assert [row["event"] for row in ledger(rolled)] == ["start", "aborted-held"]
+    assert not floor.exists()
+    sampled = usage_rows(rolled)
+    assert cli(rolled, "roll") == 0  # the hold lasts: held again, sampled, nothing resumed
+    assert usage_rows(rolled) == sampled + 1
+    assert status(rolled)["decision"] == "held"
+    assert "aborted" not in status(rolled)
+    assert [row["event"] for row in ledger(rolled)] == ["start", "aborted-held"]
+    assert not floor.exists()
     (holds / "lab-job-9.json").unlink()
     assert cli(rolled, "roll") == 0
-    assert status(rolled)["decision"] == "finished-unfinished-roll-off"
+    assert status(rolled)["decision"] == "rolled-off"
     assert present(rolled, TRADES_2020) == []
+    assert [row["event"] for row in ledger(rolled)] == [
+        "start",
+        "aborted-held",
+        "start",
+        "complete",
+    ]
+    assert json.loads(floor.read_bytes())["earliest_trade_year"] == 2021
 
 
 def test_roll_is_busy_not_failed_while_another_command_holds_the_lock(

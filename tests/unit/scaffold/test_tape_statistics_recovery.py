@@ -599,12 +599,27 @@ def test_depth_polls_only_perpetuals_with_an_encoded_symbol(
 ) -> None:
     requested: list[str] = []
     opened: list[tape.DayFiles] = []
+    USDT = {"marginAsset": "USDT"}  # noqa: N806 -- One shared fixture field, named like the asset it holds.
     listing = {
         "symbols": [
-            {"symbol": "BTCUSDT", "status": "TRADING", "contractType": "PERPETUAL"},
-            {"symbol": "BTCUSDT_261225", "status": "TRADING", "contractType": "CURRENT_QUARTER"},
-            {"symbol": LOBSTER, "status": "TRADING", "contractType": "PERPETUAL"},
-            {"symbol": "OLDUSDT", "status": "SETTLING", "contractType": "PERPETUAL"},
+            {"symbol": "BTCUSDT", "status": "TRADING", "contractType": "PERPETUAL", **USDT},
+            {
+                "symbol": "BTCUSDT_261225",
+                "status": "TRADING",
+                "contractType": "CURRENT_QUARTER",
+                **USDT,
+            },
+            {"symbol": LOBSTER, "status": "TRADING", "contractType": "PERPETUAL", **USDT},
+            {"symbol": "OLDUSDT", "status": "SETTLING", "contractType": "PERPETUAL", **USDT},
+            # Crypto only: a TradFi perpetual (XAUUSDT is TRADIFI_PERPETUAL) is not polled.
+            {"symbol": "XAUUSDT", "status": "TRADING", "contractType": "TRADIFI_PERPETUAL", **USDT},
+            # A perpetual margined in another asset is not polled either (LIQ-PERPETUALS-ONLY).
+            {
+                "symbol": "ETHBTC",
+                "status": "TRADING",
+                "contractType": "PERPETUAL",
+                "marginAsset": "BTC",
+            },
         ]
     }
 

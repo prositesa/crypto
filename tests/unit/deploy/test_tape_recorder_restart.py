@@ -240,7 +240,7 @@ def test_wrong_actual_pid_in_lock_refuses_before_signalling_or_starting(rig: Rig
     )
     rig.workers.observe(lambda rows: any(row["pid"] == wrong for row in rows))
     # The live tape keeps its FLOCK; only the PID line it wrote now names another live process.
-    rig.paths.lock.write_text(f"{wrong}\n", encoding="ascii")
+    rig.paths.lock.write_text(f"{wrong}\n", encoding="utf-8")
     with pytest.raises(helper.RestartRefusedError, match="standalone tape owner"):
         helper.restart(rig.paths, wait_s=WAIT_S)
     assert_live([tape, wrong])

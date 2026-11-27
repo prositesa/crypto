@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: original protection30a/E18ba native GREEN reused; nonflat20f+7 controls and CP-PWR79f(4) x86 GREEN. P5S13 defer+INCOMPLETE/exclusion approved after outage RED. Implement flag, lostcommit3, focused test3, freeze/one final train.
+- State: original protection30a/E18ba native GREEN reused; nonflat20f+7 and CP-PWR79f(4) x86 GREEN. Lostcommit3 witness now uses actual recovery policy, reusable closed IDs and no lost-row memory donation; Linux static5 GREEN. Outage INCOMPLETE/exclusion implementation pending.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

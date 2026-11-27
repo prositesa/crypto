@@ -42,6 +42,7 @@ from trader.execution.engine import ExecEngine, ExecJournal, ExecTiming, Executi
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import TimeInForce
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import (
@@ -351,7 +352,9 @@ _ANSWERS: dict[str, GateAnswer] = {}
 
 
 @cache
-def sim_entry(serial: int) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
+def sim_entry(
+    serial: int, *, resting: bool = False
+) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
     """A SIMULATION-book MANUAL entry (one per serial, a distinct trigger reference, so a
     distinct ti_ id), its sealed approval and its GateAnswer."""
     original = make_intent(book=RiskBook.SIMULATION.value, trigger_ref=f"sim-entry-{serial}")
@@ -368,6 +371,12 @@ def sim_entry(serial: int) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer
     )
     verdict = make_verdict(intent_id=intent.intent_id, book=intent.book, venue=intent.venue)
     template = plan_cases.approval()
+    if resting:
+        template = ApprovedOrderIntent.model_validate(
+            template.model_copy(
+                update={"time_in_force": TimeInForce.GTC, "approval_hash": UNSEALED}
+            ).model_dump()
+        ).sealed()
     approved = ApprovedOrderIntent.model_validate(
         template.model_copy(
             update={

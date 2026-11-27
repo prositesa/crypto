@@ -36,7 +36,7 @@ from tests.unit.scaffold.test_history_guard import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 DAY_MS = 86_400_000
@@ -409,6 +409,34 @@ def test_a_source_on_the_history_disk_refuses_and_writes_nothing(
     assert tree(disk.mount) == before
 
 
+def test_a_source_part_that_is_a_symlink_refuses_copy_and_fails_verify_and_final(
+    disk: Disk, tmp_path: Path
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    elsewhere = tmp_path / "dvol-elsewhere"
+    (disk.src / "public-dvol").rename(elsewhere)
+    (disk.src / "public-dvol").symlink_to(elsewhere)
+    before = tree(disk.mount)
+    assert cli(disk, "copy") == 1
+    assert tree(disk.mount) == before
+    assert cli(disk, "verify") == 1
+    checked = receipt(disk, "verify-receipt.json")
+    assert checked["status"] == "incomplete"
+    assert any(line.startswith("public-dvol: ") for line in checked["mismatch_examples"])
+    assert cli(disk, "final") == 1
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
+def test_init_refuses_a_source_whose_only_part_is_a_symlink(disk: Disk, tmp_path: Path) -> None:
+    elsewhere = put(tmp_path / "dvol-elsewhere" / "page.json.gz", b"dvol page").parent
+    (disk.src / "public-dvol").symlink_to(elsewhere)  # the source would look empty
+    assert cli(disk, "init") == 1
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
 def test_a_source_off_the_filesystem_of_data_refuses(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -703,6 +731,57 @@ ROOT_COPIES = (KLINES, KLINES_FEB, DAILY, AGG, BYBIT, OKX, DVOL, PLAN)
 
 def root_bytes(disk: Disk) -> dict[str, bytes]:
     return {rel: (disk.root / rel).read_bytes() for rel in ROOT_COPIES}
+
+
+def _copy_symlink_to_source(disk: Disk, rel: str) -> None:
+    (disk.root / rel).unlink()
+    (disk.root / rel).symlink_to(disk.src / rel)
+
+
+def _copy_folder(disk: Disk, rel: str) -> None:
+    (disk.root / rel).unlink()
+    (disk.root / rel).mkdir()
+
+
+def _copy_truncated(size: int) -> Callable[[Disk, str], None]:
+    def truncate(disk: Disk, rel: str) -> None:
+        path = disk.root / rel
+        mtime_ns = path.stat().st_mtime_ns
+        path.write_bytes(path.read_bytes()[:size])
+        os.utime(path, ns=(mtime_ns, mtime_ns))  # its verified mtime_ns kept
+
+    return truncate
+
+
+def _copy_empty_newer(disk: Disk, rel: str) -> None:
+    put(disk.root / rel, b"", MTIME_NS + 5 * 10**9)
+
+
+UNFIT_COPIES: dict[str, Callable[[Disk, str], None]] = {
+    "a symlink to its own source": _copy_symlink_to_source,
+    "a folder": _copy_folder,
+    "an empty file with the verified mtime_ns": _copy_truncated(0),
+    "a shorter file with the verified mtime_ns": _copy_truncated(3),
+    "an empty newer file": _copy_empty_newer,
+}
+
+
+@pytest.mark.parametrize("case", sorted(UNFIT_COPIES))
+def test_prune_refuses_when_a_destination_copy_cannot_stand_in(case: str, disk: Disk) -> None:
+    ready_to_prune(disk)
+    UNFIT_COPIES[case](disk, DVOL)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
+def test_prune_accepts_a_newer_version_written_on_the_new_root(disk: Disk) -> None:
+    """A writer on the new root renamed a newer complete file into place (another mtime_ns): it
+    stands in for the NVMe source, as the re-sealed mark of the moved zip does."""
+    ready_to_prune(disk)
+    put(disk.root / DVOL, b"dvol page, rewritten by the new worker", MTIME_NS + 5 * 10**9)
+    assert prune(disk) == 0
+    assert not (disk.src / DVOL).exists()
 
 
 def test_prune_refuses_a_source_symlink_and_deletes_nothing(disk: Disk) -> None:

@@ -43,6 +43,11 @@ data/futures/cm is never copied (COIN-M-REMOVED-20261127) and is deleted by prun
 verify, final, prune-nvme and init refuse unless lstat(SRC) is a real directory on the filesystem
 of /data and not on the history disk (a symlink or bind mount of the root at the source would make
 prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem.
+A source part that is not a real directory (a symlink) refuses copy and init and is a mismatch in
+verify. A destination copy stands in for its source only as a regular file (never a symlink or
+folder) with its verified size, or as a non-empty newer version a new tool renamed into place
+after the verification (another mtime_ns).
+
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
 (final), the verified NVMe copies, the NVMe data/futures/cm tree, copied old logs, free old lock
@@ -736,6 +741,16 @@ def part_files(base: Path, skip: frozenset[str] = SKIP) -> Iterator[tuple[str, o
             yield from tree_files(base, part, skip)
 
 
+def odd_parts(base: Path) -> list[str]:
+    """The parts that exist below base but are not real directories (a symlink, a file): their
+    files are never walked, so copy and init refuse and verify counts each as a mismatch."""
+    return [
+        part
+        for part in PARTS
+        if (info := lstat_or_none(base / part)) is not None and not stat.S_ISDIR(info.st_mode)
+    ]
+
+
 def is_temp(name: str) -> bool:
     """A writer's temporary file; a public-history partial download is kept (it is resumed)."""
     if name.endswith(".public-history.part"):
@@ -852,6 +867,8 @@ class Copier:
         require_guard(self.cfg)
         source_device(self.cfg)
         refuse_copy_archive()
+        if odd := odd_parts(Path(SRC)):
+            raise RefusedError(f"source parts {odd} are not real directories (symlinks?)")
         self.failed = unverified_paths(self.root / MOVE / "verify.jsonl")
         last = mono_s()
         for rel, info in part_files(Path(SRC)):
@@ -1100,6 +1117,7 @@ class Verifier:
         rows = Rows(self.ledger)
         last = mono_s()
         try:
+            self.odd_parts(rows)
             for rel, info in part_files(Path(SRC)):
                 if not stat.S_ISREG(info.st_mode) or rel.rsplit("/", 1)[-1].startswith(
                     TMP_PREFIXES
@@ -1120,6 +1138,17 @@ class Verifier:
                 self.counts["gone"] += 1
         finally:
             rows.close()
+
+    def odd_parts(self, rows: Rows) -> None:
+        """A source part that is not a real directory is never walked: one mismatch row each, so
+        the receipt cannot be complete while its files are unaccounted for."""
+        for part in odd_parts(Path(SRC)):
+            require_guard(self.cfg)
+            reason = "source part is not a real directory (a symlink?)"
+            rows.add({"path": part, "status": "mismatch", "reason": reason})
+            self.counts["mismatch"] += 1
+            if len(self.examples["mismatch"]) < LIST_CAP:
+                self.examples["mismatch"].append(f"{part}: {reason}")
 
     def one(self, rel: str, info: os.stat_result, records: Records, rows: Rows) -> None:
         self.counts["files"] += 1
@@ -1542,14 +1571,30 @@ def safe_rel(rel: str) -> bool:
     )
 
 
-def copy_present(root: Path, rel: str) -> bool:
-    """The destination copy exists, or a new tool dropped it as a daily its monthly covers (mirror
-    drop_daily, venues drop_dailies, the public-history daily prune): the monthly is there."""
-    if lstat_or_none(root / rel) is not None:
-        return True
+def copy_ok(info: os.stat_result | None, key: StatKey | None) -> bool:
+    """A destination file that can stand in for its NVMe source: a regular file (lstat: never a
+    symlink, folder or other type) with its verified size while its verified mtime_ns is unchanged,
+    or, when a writer on the new root replaced it after the verification (another mtime_ns: such
+    writers rename complete files into place, and a re-sealed mark or a grown ledger is such a
+    file), a non-empty one. A file never verified must be non-empty."""
+    if info is None or not stat.S_ISREG(info.st_mode):
+        return False
+    if key is None or info.st_mtime_ns != key[3]:
+        return info.st_size > 0
+    return info.st_size == key[2]
+
+
+def copy_present(root: Path, rel: str, verified: dict[str, StatKey]) -> bool:
+    """The destination copy is there (copy_ok), or, when it is absent, a new tool dropped it as a
+    daily its monthly covers (mirror drop_daily, venues drop_dailies, the public-history daily
+    prune): the monthly is there (copy_ok)."""
+    info = lstat_or_none(root / rel)
+    if info is not None:
+        return copy_ok(info, verified.get(rel))
     monthly = covering_monthly(rel)
-    info = lstat_or_none(root / monthly) if monthly is not None else None
-    return info is not None and stat.S_ISREG(info.st_mode)
+    if monthly is None:
+        return False
+    return copy_ok(lstat_or_none(root / monthly), verified.get(monthly))
 
 
 def changed_sources(
@@ -1569,7 +1614,7 @@ def changed_sources(
             problems.append(f"{rel}: source changed after verification")
         elif device_of(src / rel) != src_dev:
             problems.append(f"{rel}: source is not on the filesystem of {SRC}")
-        elif not copy_present(root, rel):
+        elif not copy_present(root, rel, verified):
             problems.append(f"{rel}: destination copy missing")
         if len(problems) >= LIST_CAP:
             break
@@ -1641,7 +1686,7 @@ class Pruner:
                 not stat.S_ISREG(info.st_mode)
                 or (info.st_size, info.st_mtime_ns) != (size, mtime_ns)
                 or not self.real_parent(path)
-                or not copy_present(self.root, rel)
+                or not copy_present(self.root, rel, verified)
             ):
                 self.keep(rel, "changed or without its destination copy")
                 continue
@@ -2084,6 +2129,10 @@ def roll(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
 
 
 def source_has_data() -> bool:
+    """Any regular file in the source parts; a part that is not a real directory refuses (its
+    files would be invisible, so the source would wrongly read as empty)."""
+    if odd := odd_parts(Path(SRC)):
+        raise RefusedError(f"source parts {odd} are not real directories (symlinks?)")
     return any(stat.S_ISREG(info.st_mode) for _rel, info in part_files(Path(SRC)))
 
 

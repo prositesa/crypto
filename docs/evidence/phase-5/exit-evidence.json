@@ -651,12 +651,12 @@
     "formal_phase_pass": false
   },
   "current_closure_result": {
-    "source_parent": "1276db0cb53aef94fc1c9e86f30b4ee42ae44f62",
-    "terminal_component": "DIAG-P5-CP4-OBS-1276DB0-XB",
-    "passed": 0,
-    "failed": 2,
-    "archive_sha256": "a2fb062f2c843ba9a21031dbf7e0115739966703c3f2291c019e67a613bc2ab1",
-    "first_failure": "Both physical cuts: PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA; zero cumulative delta with a new-fill marker",
+    "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
+    "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
+    "passed": 2,
+    "failed": 1,
+    "archive_sha256": "6e7ed73b18b8527638c89c856e8ce84163e410f133bbb7851ea9a16965b0e4ff",
+    "first_failure": "SENT cut only: original startup deadline, after primary READY with no pending/unresolved debt and cash hold retained. Nested _start_market wait not yet identified.",
     "repair": "Original producer marks only positive cumulative delta; protection uses exact published PROTECT_FILL debt, other debts retain QUERY/FULL. Risk guard unchanged.",
     "source_review": ".cache/p5-closure-20261123/review/phase5-primary-replay-producer-r7-closed-source-review.json",
     "retained_components": {
@@ -672,8 +672,10 @@
       "phase_closed": false,
       "user_decision_pending": false
     },
-    "runtime": "Two causal cuts plus one new guard pending; no new phase/native credit",
+    "runtime": "OUTCOME physical cold cut and positive/zero replay guard PASS; SENT cold startup FAIL. Original zero-delta new-fill fault absent; unchanged15 components retained. No final/native phase credit.",
     "phase_closed": false,
-    "user_decision_pending": false
+    "user_decision_pending": false,
+    "seconds": 113.61,
+    "next": "Identify actual startup await before repair; retain existing deadlines/guards. Then H5/path checks, focused native test3, one final train and exact-head merge."
   }
 }

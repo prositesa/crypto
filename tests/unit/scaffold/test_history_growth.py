@@ -41,6 +41,7 @@ WRITER = (
     "GROWTH_FLUSH_MS",
     "GROWTH_DATE_RE",
     "growth_period_end",
+    "growth_mtime_ms",
     "growth_since",
     "growth_kind",
     "Growth",
@@ -214,10 +215,10 @@ def test_counts_go_to_the_day_of_the_event_and_a_flush_adds_todays_row(root: Pat
     writer.now = NOW_MS - DAY_MS
     writer.growth.flushed_ms = NOW_MS  # no count below flushes by itself
     writer.growth.landed(100, ms(2026, 11, 26))  # steady
-    writer.growth.deleted(7, ms(2026, 11, 20))  # steady
+    writer.growth.deleted(7, ms(2026, 11, 20), ms(2026, 11, 20) + HOUR)  # landed steady
     writer.now = NOW_MS
     writer.growth.landed(5000, ms(2021, 1, 1))  # backfill
-    writer.growth.deleted(9, None)  # backfill
+    writer.growth.deleted(9, None, NOW_MS)  # backfill
     assert not writer.path.exists()
     assert writer.growth.flush() is True
     assert writer.days() == {"2026-11-26": row(sl=100, sd=7), "2026-11-27": row(bl=5000, bd=9)}
@@ -308,13 +309,14 @@ def test_the_first_whole_history_download_never_counts_as_growth(root: Path) -> 
     assert history_move.steady_growth(counters, NOW_MS + 2 * DAY_MS, 30) == (7 / 2, 2)
 
 
-def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_the_window(
+def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_its_landing_day(
     root: Path,
 ) -> None:
     """A re-published file nets its size change: the held copy it replaces counts as deleted
     with the landing's kind (backfill when its period ended before the receipt). A daily file
-    deleted after its monthly landed counts by the window alone, so a steady monthly that covers
-    days before the receipt is netted out by all of its dailies."""
+    deleted after its monthly landed counts by the window from the day it landed (its mtime),
+    the receipt not applied, so a steady monthly that covers days before the receipt is netted
+    out by all of its dailies."""
     write_receipt(root, NOW_MS - 3 * HOUR_MS)
     writer = Writer(root)
     writer.growth.flushed_ms = writer.now
@@ -322,10 +324,34 @@ def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_the_window(
     writer.growth.landed(120, before, held=100)
     writer.growth.landed(9, after, held=4)
     writer.growth.landed(3, after)  # nothing held: no deletion
-    writer.growth.deleted(50, before)  # a daily of a covered month, inside the window
-    writer.growth.deleted(6, ms(2026, 10, 1))  # outside the window
+    writer.growth.deleted(50, before, before + HOUR)  # landed the hour its day ended: steady
+    writer.growth.deleted(6, ms(2026, 10, 1), NOW_MS - DAY_MS)  # landed 56 days late: backfill
     assert writer.growth.flush() is True
     assert writer.days() == {"2026-11-27": row(sl=12, sd=4 + 50, bl=120, bd=100 + 6)}
+
+
+def test_a_deleted_daily_counts_by_the_day_it_landed_not_the_day_it_goes(root: Path) -> None:
+    """PR2 integrated review (contracts 4, data-safety 5): a daily goes when its monthly lands,
+    from the 2nd of the next month on. Classified by the deletion day, the dailies of the month's
+    first days had left the 30-day window by then and were netted out as backfill although each
+    landed as steady, so net steady growth read the monthly plus those dailies (Binance about 3-10
+    % high at a 30-day window, about 1.8 times at 7). A deletion is classified by the day the file
+    landed (its mtime) with the window, so every daily that landed steady nets out as steady, also
+    one that landed before the move receipt (copied by the move, its mtime kept)."""
+    write_receipt(root, ms(2026, 10, 20))  # the move completed inside October
+    writer = Writer(root, window=7)
+    writer.now = ms(2026, 11, 3) + 9 * HOUR  # October's monthly landed: its dailies go now
+    writer.growth.flushed_ms = writer.now
+    for day in range(1, 32):  # each daily landed the hour after its day ended
+        end = ms(2026, 10, day) + DAY_MS
+        writer.growth.deleted(10, end, end + HOUR)
+    writer.growth.deleted(5, ms(2026, 9, 2), ms(2026, 10, 30))  # backfilled 58 days late
+    assert writer.growth.flush() is True
+    assert writer.days() == {"2026-11-03": row(sd=31 * 10, bd=5)}
+    done = root / "done.zip"
+    done.write_bytes(b"x")
+    os.utime(done, ns=(0, 1_764_000_000_123_456_789))
+    assert mirror.growth_mtime_ms(done.stat()) == 1_764_000_000_123
 
 
 def test_the_size_cap_and_the_flush_interval_are_pinned() -> None:
@@ -400,7 +426,7 @@ def test_concurrent_counts_are_all_kept(root: Path) -> None:
     def work() -> None:
         for _ in range(500):
             writer.growth.landed(3, ms(2026, 11, 26))
-            writer.growth.deleted(1, ms(2020, 1, 1))
+            writer.growth.deleted(1, ms(2020, 1, 1), NOW_MS)
 
     threads = [threading.Thread(target=work) for _ in range(8)]
     for thread in threads:

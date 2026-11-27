@@ -1273,19 +1273,25 @@ def test_landed_and_dropped_files_are_counted_steady_or_backfill_by_their_period
     disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """ROLL-GROWTH-COUNTERS: a file is steady when its period ended within the 30-day growth
-    window before the day it lands or is deleted, else backfill (an old month fetched now is a
-    backfill, never growth). drop_daily's deletions count by the same rule; marks do not count."""
+    window before the day it lands, else backfill (an old month fetched now is a backfill, never
+    growth). drop_daily's deletions count by the same rule from the day the zip landed (its
+    mtime), so a daily that landed steady nets out as steady although its day ended 45 days
+    before the deletion (PR2 integrated review, contracts 4); marks do not count."""
     monkeypatch.setattr(mirror, "wall_ms", lambda: GROWTH_NOW_MS)
     recent, old = monthly(month="2026-09"), monthly(month="2026-01")
     yesterday = daily(day="2026-10-15")
     net.publish(recent, b"m" * 300)  # ended 2026-10-01, 15 days ago: steady
     net.publish(old, b"o" * 5000)  # ended 2026-02-01: backfill
     net.publish(yesterday, b"y" * 40)  # steady
-    disk.put(daily(day="2026-09-03"), b"d" * 7, f"{sha(b'd' * 7)} {LM1}\n")  # ended 42 days ago
-    disk.put(daily(day="2026-09-28"), b"e" * 11, f"{sha(b'e' * 11)} {LM1}\n")  # 17 days ago
+    late = disk.put(daily(day="2026-09-03"), b"d" * 7, f"{sha(b'd' * 7)} {LM1}\n")
+    first = disk.put(daily(day="2026-09-01"), b"e" * 11, f"{sha(b'e' * 11)} {LM1}\n")
+    for path, landed in ((late, (2026, 10, 15, 3)), (first, (2026, 9, 2, 1))):
+        at_ns = calendar.timegm((*landed, 0, 0)) * 10**9
+        os.utime(path, ns=(at_ns, at_ns))  # 09-03 backfilled 42 days late; 09-01 landed steady
     rows = [(recent, 300, LM1), (old, 5000, LM1), (yesterday, 40, LM1)]
     assert mirror.fetch("daily", rows) == {"ok": 3}
     assert not (disk.root / daily(day="2026-09-03")).exists()  # dropped: the monthly verified
+    assert not (disk.root / daily(day="2026-09-01")).exists()
     assert counters(disk) == {
         "2026-10-16": growth_row(
             steady_landed=340, steady_deleted=11, backfill_landed=5000, backfill_deleted=7

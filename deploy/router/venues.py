@@ -127,9 +127,9 @@ instrument snapshot) and every daily file deleted after its month landed is coun
 {YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
 62 days), trade and non-trade data of all three venues alike. A file is steady when the period its
 name ends with (a day or a month; OKX names a UTC+8 one) ended within the config's
-rolling.growth_window_days before the day it lands or is deleted, and for a landing also after the
-move receipt's completed_ms (the first whole-history download, newest periods first, is backfill
-however recent its periods), else backfill; a file that replaces a held copy counts the held copy
+rolling.growth_window_days before the day it lands (for a deleted file: the day it landed, its
+mtime), and for a landing also after the move receipt's completed_ms (the first whole-history
+download, newest periods first, is backfill however recent its periods), else backfill; a file that replaces a held copy counts the held copy
 as deleted with the landing's kind. The file is rewritten atomically under the
 guard at the end of every pass and every 5 minutes while files land; a failing guard or write keeps
 the counts. Manifests, ledgers, registers, state and partial files are not counted. The program
@@ -1617,10 +1617,17 @@ def growth_since(root: Path) -> int | None:
     return since if type(since) is int and since >= 0 else None
 
 
+def growth_mtime_ms(info: os.stat_result) -> int:
+    """The landing time in ms of a data file by its stat: every tool writes a data file whole and
+    renames or links it into place (its mtime is the end of that write), and history_move.py
+    copies a file with its mtime; Growth.deleted classifies a deletion by it."""
+    return info.st_mtime_ns // 1_000_000
+
+
 def growth_kind(end_ms: int | None, at_ms: int, window_days: int, since_ms: int | None) -> str:
     """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
-    of at_ms (the day it lands or is deleted) and after since_ms; else "backfill" (an unknown end
-    or an unknown since_ms too)."""
+    of at_ms (the day it landed) and after since_ms; else "backfill" (an unknown end or an unknown
+    since_ms too)."""
     if end_ms is None or since_ms is None:
         return "backfill"
     day = at_ms - at_ms % GROWTH_DAY_MS
@@ -1632,8 +1639,9 @@ class Growth:
     "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
     "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
     deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
-    with the config's rolling.growth_window_days read then; a landing is steady only when its
-    period also ended after the move receipt (growth_since). flush() adds the counts to the file
+    with the config's rolling.growth_window_days read then and the day the file landed (the call
+    for landed(), the file's mtime for deleted()); a landing is steady only when its period also
+    ended after the move receipt (growth_since). flush() adds the counts to the file
     as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
     nothing landed (the day is covered), atomically and with the guard's verdict read right
     before; a failing guard or a failed write keeps the counts for the next flush, and an
@@ -1674,13 +1682,19 @@ class Growth:
         kind = growth_kind(end_ms, at, self.window_days(), growth_since(self.root))
         self.add(at, {f"{kind}_landed": nbytes, f"{kind}_deleted": held})
 
-    def deleted(self, nbytes: int, end_ms: int | None) -> None:
-        """A data file of nbytes was deleted by the tool (a daily file once its monthly landed):
-        steady or backfill by the window alone. A steady monthly that covers days before the
-        move receipt is then netted out by all of its dailies; a monthly older than the receipt
-        that landed as backfill can only understate the growth of the first window."""
+    def deleted(self, nbytes: int, end_ms: int | None, landed_ms: int) -> None:
+        """A data file of nbytes was deleted by the tool (a daily file once its monthly landed),
+        counted at the UTC day of the call but steady or backfill by the window from the day it
+        landed (landed_ms, its mtime: growth_mtime_ms), so a file that landed steady is netted out
+        as steady whenever it goes. By the day of the deletion, a daily of a month's first days
+        that landed steady fell out of the window before its monthly landed and was netted as
+        backfill (PR2 integrated review, contracts 4 and data-safety 5). The move receipt is not
+        applied: a daily that landed before it (copied by the move, which keeps its mtime, and
+        never counted) is netted by the window from its landing day too, so a steady monthly
+        that covers days before the receipt is netted out by those dailies."""
         at = self.clock()
-        self.add(at, {f"{growth_kind(end_ms, at, self.window_days(), 0)}_deleted": nbytes})
+        kind = growth_kind(end_ms, landed_ms, self.window_days(), 0)
+        self.add(at, {f"{kind}_deleted": nbytes})
 
     def add(self, at: int, counts: dict[str, int]) -> None:
         """Add the counts (negative ones as 0) to the pending row of the UTC day of at; a flush
@@ -1774,11 +1788,16 @@ def count_landed(dest: Path, nbytes: int, held: int) -> None:
 
 
 def delete_data(path: Path) -> bool:
-    """unlink_guarded of a data file, counted as deleted in the growth counters."""
-    size = file_size(path)
+    """unlink_guarded of a data file, counted as deleted in the growth counters by its size and
+    the day it landed (its mtime, read before the unlink)."""
+    try:
+        info: os.stat_result | None = path.stat()
+    except OSError:
+        info = None
     if not unlink_guarded(path):
         return False
-    growth().deleted(max(size, 0), growth_period_end(path.name))
+    if info is not None:
+        growth().deleted(info.st_size, growth_period_end(path.name), growth_mtime_ms(info))
     return True
 
 

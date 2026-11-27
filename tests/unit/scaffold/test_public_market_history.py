@@ -1763,6 +1763,36 @@ def test_a_year_rolled_off_during_its_download_is_not_published(
     assert len(peer.requests) == 1  # fetched once before the floor moved, never published
 
 
+def test_an_unreadable_floor_year_at_the_landing_admission_ends_the_pass_unrecorded(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated fix-verify (finding 4): floor-year.json unreadable when Batch.in_floor read it
+    right before the link raised RefusedError, which fetch_one recorded as this row's refusal while
+    the pass went on; skipped() ends the pass on the same error. It ends the pass now: no refusal
+    recorded, nothing published, the verified part kept for the next pass."""
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body, date="2024-12")
+    floor_year = disk.root / history.FLOOR_YEAR
+
+    class Breaking(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            # floor-year.json turns unreadable while this ZIP downloads
+            floor_year.parent.mkdir(parents=True, exist_ok=True)
+            floor_year.write_text("{not json", encoding="utf-8")
+            return super().open(url, headers)
+
+    peer = Breaking(small=[_checksum(body, row)], responses=[_response(body, row)])
+    work = history.Work.of(disk.cfg, peer)
+    with pytest.raises(history.FloorYearError, match="unreadable checkpoint"):
+        history.fetch_batch(work, [row], "9" * 64, {})
+    assert not (work.state / history.REFUSED_NAME).exists()
+    path = history.destination(disk.root, row)
+    assert not path.exists()
+    assert history.part_path(path).stat().st_size == len(body)
+    assert len(peer.requests) == 1
+
+
 def test_held_files_are_re_sealed_before_any_download_of_the_batch(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -276,6 +276,11 @@ class RefusedError(Exception):
     """External data or existing history needs attention; never evict."""
 
 
+class FloorYearError(RefusedError):
+    """floor-year.json could not be read at a landing admission (Batch.in_floor): the pass ends,
+    as when skipped() cannot read it before a fetch; never one file's refusal (fetch_one)."""
+
+
 class FloorReached(Exception):  # noqa: N818 -- The design's name for the per-chunk floor stop.
     """Free space reached the history floor: the pass is deferred, nothing is deleted."""
 
@@ -2672,6 +2677,8 @@ def fetch_one(work: Work, downloader: Downloader, row: Archive, refusals: Refusa
     work.require_guard()
     try:
         outcome = downloader.fetch(row)
+    except FloorYearError:
+        raise  # the floor year, not this file: the pass ends, nothing recorded for the row
     except RefusedError as exc:
         refusals.record(row.key, str(exc), utc_ms())
         return "refused"
@@ -2734,9 +2741,16 @@ class Batch:
 
     def in_floor(self, row: Archive) -> bool:
         """The downloader's landing admission: the row is still at or after the rolled-off floor
-        year, floor-year.json read now (RefusedError when it is unreadable), right before the link
-        (PR2 integrated review, contracts 3: skipped() reads it only before the fetch)."""
-        return in_scope(row, scope_of(self.work.cfg, self.work.root)["first_month"])
+        year, floor-year.json read now, right before the link (PR2 integrated review, contracts 3:
+        skipped() reads it only before the fetch). An unreadable floor-year.json ends the pass
+        (FloorYearError, which fetch_one does not record), as it does in skipped(): an outage of
+        the floor is never recorded as this row's refusal; the verified part stays for the next
+        pass."""
+        try:
+            first = scope_of(self.work.cfg, self.work.root)["first_month"]
+        except RefusedError as exc:
+            raise FloorYearError(str(exc)) from exc
+        return in_scope(row, first)
 
     def landed(self, row: Archive) -> None:
         """The downloader's landing hook: the archive counts in the growth counters, steady or
@@ -2791,8 +2805,8 @@ class Batch:
         another file's .CHECKSUM, or a local OSError of this file (EIO, a vanished or unreadable
         file) while the guard passes. A rate limit or IP ban, a transport failure, an OSError
         without a number or of PASS_WIDE_ERRNOS (filesystem full or read-only, network, process
-        limits), a lost disk, the floor and a shutdown still end the pass, and an outage is never
-        recorded as a per-file refusal."""
+        limits), a lost disk, the floor, an unreadable floor year (FloorYearError) and a shutdown
+        still end the pass, and an outage is never recorded as a per-file refusal."""
         try:
             outcome = fetch_one(self.work, self.downloader, row, self.refusals)
         except urllib.error.HTTPError as exc:

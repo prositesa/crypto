@@ -290,7 +290,7 @@ class Disk:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         if mark is not None:
-            dest.with_name(dest.name + ".ok").write_text(mark, encoding="ascii")
+            dest.with_name(dest.name + ".ok").write_text(mark, encoding="utf-8")
         return dest
 
     def write_manifest(
@@ -524,7 +524,7 @@ def test_mark_holds_sha_and_last_modified(disk: Disk, net: FakeNet) -> None:
     net.publish(monthly(), b"data")
     mirror.build_manifest("1")
     mirror.fetch("1")
-    mark = (disk.root / (monthly() + ".ok")).read_text(encoding="ascii")
+    mark = (disk.root / (monthly() + ".ok")).read_text(encoding="utf-8")
     assert mark == f"{sha(b'data')} {LM1}\n"
 
 
@@ -547,7 +547,7 @@ def test_newer_last_modified_is_fetched_and_verified_again(disk: Disk, net: Fake
     assert mirror.fetch("1") == {"ok": 1}
     assert (disk.root / monthly()).read_bytes() == b"again"
     assert (disk.root / (monthly() + ".ok")).read_text(
-        encoding="ascii"
+        encoding="utf-8"
     ) == f"{sha(b'again')} {LM2}\n"
     assert net.zip_gets(monthly()) == 2
 
@@ -563,7 +563,7 @@ def test_a_failed_refetch_of_a_held_file_keeps_it_and_counts_a_held_refusal(
     mirror.build_manifest("1")
     assert mirror.fetch("1") == {"failed": 1, "held_refused": 1}
     assert (disk.root / (monthly() + ".ok")).read_text(
-        encoding="ascii"
+        encoding="utf-8"
     ) == f"{sha(b'first')} {LM1}\n"
     assert monthly() in (disk.manifests() / "stage1.retry").read_text(encoding="utf-8")
 
@@ -575,7 +575,7 @@ def test_a_one_field_mark_of_the_first_version_is_fetched_again(disk: Disk, net:
     assert mirror.fetch("1") == {"ok": 1}
     assert net.zip_gets(monthly()) == 1
     assert (disk.root / (monthly() + ".ok")).read_text(
-        encoding="ascii"
+        encoding="utf-8"
     ) == f"{sha(b'data')} {LM1}\n"
 
 
@@ -585,7 +585,7 @@ def test_a_no_checksum_mark_is_not_ok(disk: Disk, net: FakeNet) -> None:
     disk.put(monthly(), b"data", sha(b"data") + " NO_CHECKSUM\n")
     assert mirror.fetch("1") == {"ok": 1}
     assert (disk.root / (monthly() + ".ok")).read_text(
-        encoding="ascii"
+        encoding="utf-8"
     ) == f"{sha(b'data')} {LM1}\n"
 
 
@@ -1149,7 +1149,7 @@ def test_fetch_2_downloads_and_verifies_the_manifest(disk: Disk, net: FakeNet) -
     for key in IN_WINDOW:
         body = f"zip of {key}".encode()
         assert (disk.root / key).read_bytes() == body
-        assert (disk.root / (key + ".ok")).read_text(encoding="ascii") == f"{sha(body)} {LM1}\n"
+        assert (disk.root / (key + ".ok")).read_text(encoding="utf-8") == f"{sha(body)} {LM1}\n"
     for key in OUT_OF_WINDOW:
         assert not (disk.root / key).exists(), key
     net.gets.clear()

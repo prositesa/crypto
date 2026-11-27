@@ -108,7 +108,8 @@ def emit(event):
     transport.sendto(json.dumps({"event": event, "mode": mode, "pid": os.getpid(),
         "parent": os.getppid(), "uid": os.getuid(), "group": os.getpgrp(),
         "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": descriptor_open(9),
-        "reload_fd": descriptor_open(8), "attempt": attempt}).encode(), endpoint)
+        "reload_fd": descriptor_open(8), "takeover_fd": descriptor_open(7),
+        "attempt": attempt}).encode(), endpoint)
 
 # Like the real history tools, the history workers lock in the run directory, before any
 # history disk check; history_move.py reads its run directory from the config.
@@ -156,6 +157,11 @@ while not stopped:
     os.read(wake_read,4096)
 signal.set_wakeup_fd(previous_wakeup)
 os.close(wake_read);os.close(wake_write)
+if os.environ.get("FAKE_STOP_GATE"):
+    # A worker whose stop outlasts the reload stop wait: it exits only once the test opens the gate.
+    emit("stop-gated")
+    with Path(os.environ["FAKE_STOP_GATE"]).open("r", encoding="utf-8") as gate:
+        fcntl.flock(gate,fcntl.LOCK_SH)
 emit("stopped")
 transport.close()
 handle.close()
@@ -1459,6 +1465,86 @@ def test_reload_refuses_unknown_mode_and_bad_arguments_before_any_supervisor(
     assert workers.events == [original]
     assert not (workers.run / "not-a-mode.reload.lock").exists()
     assert not (workers.run / "live.reload.lock").exists()
+
+
+def test_reload_whose_old_supervisor_outlasts_the_stop_wait_leaves_one_waiting_replacement(
+    workers: Workers,
+) -> None:
+    workers.install()
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    takeover = workers.run / "mirror.takeover.lock"
+    # The stop wait is the subject: the gate holds the old worker in its stop beyond it.
+    workers.env.update(PUBLIC_MARKET_STOP_WAIT_S="1", FAKE_STOP_GATE=str(gate))
+    with gate.open("a", encoding="utf-8") as closed_gate:
+        fcntl.flock(closed_gate, fcntl.LOCK_EX)
+        old = workers.foreground("mirror")
+        original = workers.ready(frozenset({"mirror"}))[0]
+        result = workers.reload("mirror")
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert "mirror supervisor did not stop within 1 seconds; no forced kill" in result.stderr
+        assert "mirror reload incomplete" in result.stderr
+        assert "takes over when it exits" in result.stderr
+        assert "reload replacement requested: mirror" in result.stdout
+        assert "supervisor running" not in result.stdout
+        workers.observe(
+            lambda events: any(
+                row["event"] == "stop-gated" and row["pid"] == original["pid"] for row in events
+            )
+        )
+        # Nothing was killed: the old supervisor still holds its launcher lock while it stops,
+        # and exactly one replacement waits for that lock without starting a worker.
+        assert old.poll() is None
+        assert_held(workers.run / "mirror.launcher.lock")
+        assert_held(takeover)
+        # A repeated reload starts no second replacement and still signals nothing new.
+        again = workers.reload("mirror")
+        assert again.returncode == 1, again.stdout + again.stderr
+        assert "an earlier replacement pid=" in again.stderr
+        assert "already waits" in again.stderr
+        assert old.poll() is None
+        assert len(ready_rows(workers.events, "mirror")) == 1
+    # The gate opens: the old worker and its supervisor exit by themselves, and the waiting
+    # replacement takes the launcher lock and starts the worker with the deployed argv.
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    replacement = ready_rows(rows, "mirror")[-1]
+    assert replacement["attempt"] == 2
+    assert replacement["parent"] != original["parent"]
+    assert replacement["parent"] == replacement["session"] == replacement["group"]
+    assert replacement["args"] == expected_args(workers, "mirror")
+    assert replacement["launcher_fd"] is False
+    assert replacement["reload_fd"] is False
+    assert replacement["takeover_fd"] is False
+    assert any(row["event"] == "stopped" and row["pid"] == original["pid"] for row in rows)
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_held(workers.run / "mirror.launcher.lock")
+    assert_free(takeover)
+    # The replacement is an ordinary supervisor: the next reload, with the default stop wait,
+    # stops and replaces it at once.
+    del workers.env["PUBLIC_MARKET_STOP_WAIT_S"]
+    confirmed = workers.reload("mirror")
+    assert confirmed.returncode == 0, confirmed.stderr
+    assert "mirror supervisor stopped" in confirmed.stdout
+    assert "mirror supervisor running" in confirmed.stdout
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 3)
+    assert ready_rows(rows, "mirror")[-1]["attempt"] == 3
+
+
+@pytest.mark.parametrize("wait", ["0", "-3", "1.5", "soon"])
+def test_reload_stop_wait_must_be_a_positive_whole_number(workers: Workers, wait: str) -> None:
+    workers.install()
+    workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = wait
+    result = run_owned(
+        ["/bin/sh", str(SCRIPT), "reload", "mirror"],
+        env=workers.env,
+        timeout_s=WAIT_S,
+    )
+    assert result.returncode == 1
+    assert "stop wait" in result.stderr
+    assert not workers.events
+    assert not workers.run.exists()
 
 
 def test_roll_failure_is_logged_and_the_next_step_waits_the_daily_interval(

@@ -94,6 +94,15 @@ SIGTERM through a pidfd (the supervisor stops its worker group and waits for it)
 waits up to 60 seconds without any forced kill, starts `run MODE` in a new session
 and waits up to 10 seconds for the new launcher lock holder. With no supervisor it
 starts one; a lock held by any other process is refused and nothing is signalled.
+When the old supervisor is still stopping after the 60 seconds (its worker has not
+exited yet), the reload still sends no kill: it starts one replacement in a new
+session that holds `public-market-run/MODE.takeover.lock` and waits, without a timer,
+for the launcher lock, so it takes over the moment the old supervisor exits and the
+mode is never left without a supervisor. The reload then exits 1 with `reload
+incomplete` and the waiting pid, so the deploy row reports its restart failed (the new
+script text is not running yet); a repeated reload starts no second replacement.
+Run `reload MODE` again after the old supervisor has exited to confirm. A worker that
+never exits is never killed; its output is in `public-market-run/MODE.log`.
 `restart archive|liquidations` retires only that worker; its supervisor restarts it.
 
 Read-only checks, which touch no disk: each tool's `--help` and

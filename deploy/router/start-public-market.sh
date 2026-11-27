@@ -4,7 +4,9 @@
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
 # "restart archive|liquidations" finds and retires only that owned worker; its supervisor reloads it.
 # "reload MODE" replaces the owned supervisor of MODE (a running supervisor keeps its old script
-# text, so a deployed argv change reaches it only this way) or starts one when none runs.
+# text, so a deployed argv change reaches it only this way) or starts one when none runs. When
+# the old supervisor outlasts the stop wait, no kill is sent: one replacement waits for its
+# launcher lock and takes over when it exits, and the reload reports itself incomplete.
 # History modes (HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127,
 # HISTORY-ROLLING-YEARS-20261127): mirror, venues, archive and reconcile run their tools with the
 # history config and this run directory; roll runs one history_move.py rolling-years step a day.
@@ -27,6 +29,14 @@ CONFLICT=75
 MAX_BACKOFF=30
 # One rolling-years step a day: the next step starts this many seconds after the previous ended.
 ROLL_INTERVAL=${PUBLIC_MARKET_ROLL_INTERVAL_S:-86400}
+# How long one reload waits for the old supervisor, which stops its worker first, to exit.
+STOP_WAIT=${PUBLIC_MARKET_STOP_WAIT_S:-60}
+# Exit status of the stop check when the old supervisor outlasted STOP_WAIT (the helper's too).
+STILL_STOPPING=3
+# Set only by reload_mode for the replacement that waits for a stopping supervisor; removed from
+# the environment here, so no worker, start candidate or helper ever inherits it.
+TAKEOVER=${PUBLIC_MARKET_TAKEOVER:-}
+unset PUBLIC_MARKET_TAKEOVER
 MODES='live ratios history archive reconcile deribit liquidations mirror venues roll'
 USAGE='usage: start-public-market.sh [start | run MODE | restart archive|liquidations | reload MODE]'
 
@@ -43,10 +53,18 @@ known_mode() {
 for tool in flock setsid nohup env sleep; do
     command -v "$tool" >/dev/null 2>&1 || fail "required existing system tool unavailable: $tool"
 done
-case $ROLL_INTERVAL in
-    ''|*[!0-9]*) fail "roll interval must be a whole number of seconds: $ROLL_INTERVAL" ;;
+positive_seconds() {
+    case $2 in
+        ''|*[!0-9]*) fail "$1 must be a whole number of seconds: $2" ;;
+    esac
+    [ "$2" -gt 0 ] || fail "$1 must be positive"
+}
+positive_seconds 'roll interval' "$ROLL_INTERVAL"
+positive_seconds 'stop wait' "$STOP_WAIT"
+case $TAKEOVER in
+    ''|1) ;;
+    *) fail "takeover flag must be empty or 1: $TAKEOVER" ;;
 esac
-[ "$ROLL_INTERVAL" -gt 0 ] || fail 'roll interval must be positive'
 
 [ ! -L "$RUN" ] || fail 'run directory is a symlink'
 mkdir -p -- "$RUN" || fail 'cannot create private run directory'
@@ -71,14 +89,19 @@ own_session() {
 }
 
 # PID-free ownership checks of restart and reload. Arguments:
-# ACTION MODE RECORDER DATA RUN CONFIG SCRIPT [STARTED_PID]
+# ACTION MODE RECORDER DATA RUN CONFIG SCRIPT STOP_WAIT [STARTED_PID]
 SUPERVISION='
 import contextlib, fcntl, os, select, signal, stat, sys
 from pathlib import Path
 
 action, mode = sys.argv[1:3]
 recorder, data, run, config, script = map(Path, sys.argv[3:8])
+stop_wait = int(sys.argv[8])
 launcher = run / f"{mode}.launcher.lock"
+# Held by the one replacement that waits for the launcher lock of a stopping supervisor.
+takeover = run / f"{mode}.takeover.lock"
+# STILL_STOPPING of the script: the old supervisor outlasted stop_wait.
+STILL_STOPPING = 3
 # The exact supervisor command start and reload launch for this mode.
 supervisor = [b"/bin/sh", os.fsencode(script), b"run", os.fsencode(mode)]
 
@@ -167,23 +190,29 @@ def restart():
                 raise RuntimeError(f"{mode} worker did not retire within60seconds; no forced kill")
             print(f"public-market {mode} worker retired; supervisor reloads source")
 
-def supervisors():
-    # Every session leader of this uid running exactly the supervisor command that holds the
-    # launcher flock; a starting duplicate that lost the flock is not one. A forked subshell of
-    # a supervisor (launch_worker, retry_pause) keeps its command line and, until its 9>&-
-    # applies, the locked descriptor, but it never leads a session.
+def owns(pid, lock):
+    # A session leader of this uid running exactly the supervisor command that holds the flock
+    # on lock. A forked subshell of a supervisor (launch_worker, retry_pause) or of a waiting
+    # replacement keeps its command line and, until its redirect applies, the locked descriptor,
+    # but it never leads a session.
+    return (own_uid(pid) and command(pid) == supervisor and os.getsid(pid) == pid
+            and holds(pid, lock))
+
+def holders(lock):
     found = []
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal():
             continue
         try:
-            if (entry.stat().st_uid == os.getuid() and command(entry.name) == supervisor
-                    and os.getsid(int(entry.name)) == int(entry.name)
-                    and holds(entry.name, launcher)):
+            if owns(int(entry.name), lock):
                 found.append(int(entry.name))
         except (FileNotFoundError, ProcessLookupError):
             continue
     return found
+
+def supervisors():
+    # A starting duplicate that lost the launcher flock is not one; nor is a waiting replacement.
+    return holders(launcher)
 
 def launcher_free():
     # A probe flock for an instant; closing the probe releases it before any start.
@@ -211,14 +240,17 @@ def stop():
         # The descriptor pins this process; every check below must still hold for it.
         parent_fd = os.pidfd_open(parent)
         bound.callback(os.close, parent_fd)
-        if (not own_uid(parent) or command(parent) != supervisor
-                or os.getsid(parent) != parent or os.getpgid(parent) != parent
-                or not holds(parent, launcher) or not alive(parent_fd)):
+        if (not owns(parent, launcher) or os.getpgid(parent) != parent
+                or not alive(parent_fd)):
             raise RuntimeError(f"{mode} supervisor is outside its owned session or not ready")
         # Its stop_group sends TERM to the worker group and waits for the worker.
         signal.pidfd_send_signal(parent_fd, signal.SIGTERM)
-        if not select.select([parent_fd], [], [], 60)[0]:
-            raise RuntimeError(f"{mode} supervisor did not stop within 60 seconds; no forced kill")
+        if not select.select([parent_fd], [], [], stop_wait)[0]:
+            # It keeps stopping (TERM is ignored once it began); the script starts a replacement
+            # that waits for its launcher lock instead of leaving the mode without a supervisor.
+            print(f"public-market {mode} supervisor did not stop within {stop_wait} seconds; "
+                  "no forced kill", file=sys.stderr)
+            raise SystemExit(STILL_STOPPING)
     print(f"public-market {mode} supervisor stopped")
 
 def started(started_pid):
@@ -242,6 +274,42 @@ def started(started_pid):
             os.close(started_fd)
     raise RuntimeError(f"no {mode} supervisor took its launcher lock within 10 seconds")
 
+def incomplete(who):
+    print(f"public-market {mode} reload incomplete: the old supervisor is still stopping; {who} "
+          "for its launcher lock and takes over when it exits (no forced kill); "
+          f"run reload {mode} again to confirm", file=sys.stderr)
+    raise SystemExit(1)
+
+def waiting(started_pid):
+    # The replacement started after a stop timeout: it has taken over already (the old
+    # supervisor exited meanwhile) or it waits; either way the mode keeps a supervisor.
+    try:
+        started_fd = os.pidfd_open(started_pid)
+    except ProcessLookupError:
+        started_fd = -1
+    try:
+        # The same bound as started(): 200 ticks of 50 ms, each blocking on the started process.
+        for _ in range(200):
+            if started_fd < 0 or not alive(started_fd):
+                break
+            with contextlib.suppress(FileNotFoundError, ProcessLookupError):
+                if owns(started_pid, launcher) and alive(started_fd):
+                    print(f"public-market {mode} supervisor running: pid={started_pid}")
+                    return
+                if owns(started_pid, takeover) and alive(started_fd):
+                    incomplete(f"replacement pid={started_pid} waits")
+            select.select([started_fd], [], [], 0.05)
+        else:
+            raise RuntimeError(f"no {mode} replacement took its takeover lock within 10 seconds")
+    finally:
+        if started_fd >= 0:
+            os.close(started_fd)
+    # The replacement exited: an earlier replacement already waits, or it failed.
+    for pid in holders(takeover):
+        incomplete(f"an earlier replacement pid={pid} already waits")
+    raise RuntimeError(f"{mode} replacement pid={started_pid} exited without waiting; "
+                       "see startup.log")
+
 label = "restart" if action == "restart" else "reload"
 try:
     if action == "restart":
@@ -249,7 +317,9 @@ try:
     elif action == "stop":
         stop()
     elif action == "started":
-        started(int(sys.argv[8]))
+        started(int(sys.argv[9]))
+    elif action == "waiting":
+        waiting(int(sys.argv[9]))
     else:
         raise ValueError(f"unknown supervision action: {action}")
 except (OSError, ValueError, RuntimeError, IndexError) as error:
@@ -261,7 +331,8 @@ supervision() {
     action=$1
     target=$2
     shift 2
-    "$PY" -I -c "$SUPERVISION" "$action" "$target" "$RECORDER" "$DATA" "$RUN" "$CONFIG" "$SELF" "$@"
+    "$PY" -I -c "$SUPERVISION" "$action" "$target" "$RECORDER" "$DATA" "$RUN" "$CONFIG" "$SELF" \
+        "$STOP_WAIT" "$@"
 }
 
 restart_worker() {
@@ -282,7 +353,21 @@ reload_mode() {
         return 1
     fi
     [ "$reload_status" = 0 ] || fail "reload lock refused ($reload_status): $1"
-    supervision stop "$1" 8>&- || return 1
+    stop_status=0
+    supervision stop "$1" 8>&- || stop_status=$?
+    if [ "$stop_status" = "$STILL_STOPPING" ]; then
+        # No kill: one replacement in its own session waits, without a timer, for the launcher
+        # lock and takes over when the old supervisor exits, so the mode never stays without
+        # a supervisor. The reload still exits nonzero: the new text is not running yet.
+        private_file "$RUN/$1.takeover.lock"
+        nohup setsid env --default-signal=INT,QUIT,TERM PUBLIC_MARKET_TAKEOVER=1 \
+            /bin/sh "$SELF" run "$1" >>"$RUN/startup.log" 2>&1 </dev/null 8>&- &
+        started=$!
+        printf 'public-market reload replacement requested: %s pid=%s\n' "$1" "$started"
+        supervision waiting "$1" "$started" 8>&-
+        return "$?"
+    fi
+    [ "$stop_status" = 0 ] || return 1
     nohup setsid env --default-signal=INT,QUIT,TERM /bin/sh "$SELF" run "$1" \
         >>"$RUN/startup.log" 2>&1 </dev/null 8>&- &
     started=$!
@@ -327,12 +412,28 @@ own_session
 private_file "$RUN/$mode.launcher.lock"
 exec 9>>"$RUN/$mode.launcher.lock"
 lock_status=0
-flock -n -E "$CONFLICT" 9 || lock_status=$?
-if [ "$lock_status" = "$CONFLICT" ]; then
-    printf 'public-market supervisor already running: %s\n' "$mode"
-    exit 0
+if [ "$TAKEOVER" = 1 ]; then
+    # Started by a reload whose old supervisor outlasted the stop wait. One replacement per
+    # mode waits, without a timer or a kill, for the launcher lock and takes over at its exit.
+    private_file "$RUN/$mode.takeover.lock"
+    exec 7>>"$RUN/$mode.takeover.lock"
+    flock -n -E "$CONFLICT" 7 || lock_status=$?
+    if [ "$lock_status" = "$CONFLICT" ]; then
+        printf 'public-market replacement already waiting: %s\n' "$mode"
+        exit 0
+    fi
+    [ "$lock_status" = 0 ] || fail "takeover lock refused ($lock_status): $mode"
+    printf 'public-market replacement waiting for the launcher lock: %s\n' "$mode"
+    flock 9 || fail "launcher lock wait refused: $mode"
+    exec 7>&-
+else
+    flock -n -E "$CONFLICT" 9 || lock_status=$?
+    if [ "$lock_status" = "$CONFLICT" ]; then
+        printf 'public-market supervisor already running: %s\n' "$mode"
+        exit 0
+    fi
+    [ "$lock_status" = 0 ] || fail "launcher lock refused ($lock_status): $mode"
 fi
-[ "$lock_status" = 0 ] || fail "launcher lock refused ($lock_status): $mode"
 private_file "$RUN/$mode.log"
 exec >>"$RUN/$mode.log" 2>&1
 

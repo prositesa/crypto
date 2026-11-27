@@ -163,6 +163,16 @@ class _Boundary:
                     "pending_effect_types": [
                         type(effect).__name__ for effect in observed.pending_effects[:4]
                     ],
+                    "pending_debts": [
+                        {
+                            "publication_id": debt.publication_id,
+                            "saved_sequence": debt.saved_sequence,
+                            "event_ordinal": debt.event_ordinal,
+                            "purpose": debt.dispatch_key.purpose.value,
+                            "kinds": [effect.kind.value for effect in debt.effects],
+                        }
+                        for debt in observed.pending_effects[:4]
+                    ],
                     "unresolved_dispatches": len(observed.unresolved_dispatches),
                     "unresolved": [
                         {"purpose": key.purpose.value, "state": states.get(key)}

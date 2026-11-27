@@ -10,7 +10,7 @@
       "key": "duplicate_orders",
       "status": "RETAINED_COMPONENT_JOINED_FINAL_TRAIN_PENDING",
       "established": "RC20 fresh20, IOC same-files/SIGKILL-C and native execution passed.",
-      "remaining": "Five-row retained evidence join; precise prior chronology notes preserved once.",
+      "remaining": "Approved path: actual outage INCOMPLETE/exclusion; P5 lost-stop/resting, EX01/03/04 and CP4s measured repairs; one focused test3 packet, freeze/one final train. Lost filled/no-stop moved by explicit decision to SI9 GO LIVE blocker; no separate chronology/evidence join.",
       "evidence_group": "execution",
       "formal_phase_pass": false
     },
@@ -18,7 +18,7 @@
       "key": "unprotected_after_recovery",
       "status": "OPEN_POSITION_X86_GREEN_CP_PWR_AND_NATIVE_REQUIRED",
       "established": "Native10s protection30a GREEN; current20f default open-position restart plus4reservation/3cash controls x86 GREEN.",
-      "remaining": "Open-position and CP-PWR x86 GREEN; actual recorded gap replay RED (P5S13 conditional decision pending); lostcommit3; focused native packet and final train.",
+      "remaining": "Approved path: actual outage INCOMPLETE/exclusion; P5 lost-stop/resting, EX01/03/04 and CP4s measured repairs; one focused test3 packet, freeze/one final train. Lost filled/no-stop moved by explicit decision to SI9 GO LIVE blocker; no separate chronology/evidence join.",
       "evidence_group": "execution",
       "formal_phase_pass": false,
       "current_receipt": {
@@ -38,7 +38,7 @@
       "key": "required_sim_contracts",
       "status": "RETAINED_COMPONENT_JOINED_FINAL_TRAIN_PENDING",
       "established": "Required SIM contract component cases have positive saved evidence.",
-      "remaining": "Existing E19/SIM components plus current E18 SIM10 retained; chronology notes preserved.",
+      "remaining": "Approved path: actual outage INCOMPLETE/exclusion; P5 lost-stop/resting, EX01/03/04 and CP4s measured repairs; one focused test3 packet, freeze/one final train. Lost filled/no-stop moved by explicit decision to SI9 GO LIVE blocker; no separate chronology/evidence join.",
       "evidence_group": "execution",
       "formal_phase_pass": false
     },
@@ -94,7 +94,7 @@
       "key": "hardening_h2_pass",
       "status": "RETAINED_COMPONENT_JOINED_FINAL_TRAIN_PENDING",
       "established": "Qualifying200 real child kills passed; default E2E/recovery already passed.",
-      "remaining": "Open-position and CP-PWR x86 GREEN; actual recorded gap replay RED (P5S13 conditional decision pending); lostcommit3; focused native packet and final train.",
+      "remaining": "Approved path: actual outage INCOMPLETE/exclusion; P5 lost-stop/resting, EX01/03/04 and CP4s measured repairs; one focused test3 packet, freeze/one final train. Lost filled/no-stop moved by explicit decision to SI9 GO LIVE blocker; no separate chronology/evidence join.",
       "evidence_group": "hardening",
       "formal_phase_pass": false
     },
@@ -638,6 +638,16 @@
       "Wire existing gap replay before READY now",
       "Defer catch-up to P13, explicitly flag every PAPER result spanning unreplayed gap"
     ],
-    "question": "asked exact conditional P5S13; not one of eight previously answered decisions"
+    "question": "asked exact conditional P5S13; not one of eight previously answered decisions",
+    "approved_decision": "P5S13-GAP-DEFER-FLAGGED-20261127",
+    "remaining_acceptance": "Durable INCOMPLETE and Lab/Learn exclusion on actual default outage; historical replay belongs to P13. Preserve original79f RED."
+  },
+  "current_lost_primary_loss": {
+    "actual": "DIAG-P5-LOST-PRIMARY-3328115-XB: filled-stop PASS; filled-no-stop unprotected and entry-held; resting initial fixture expiredGTD, corrected now.",
+    "decision": "P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127",
+    "p5_remaining": "filled-stop/resting assertions, focused native and final train",
+    "p6": "Filled/no-stop total loss is strict UI/backend GO LIVE blocker until automatic exchange-stop/platform reconstruction/ordinary risk management passes. Entries stay held until coherent.",
+    "handover": ".cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json",
+    "formal_phase_pass": false
   }
 }

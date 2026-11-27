@@ -3596,6 +3596,10 @@ class PaperRepository:
             baseline = self._result_baseline
             if baseline is None:
                 raise RepositoryError("PAPER_RESULT_ORIGINAL_STARTUP_CENSUS_REQUIRED")
+            # A current flat census cannot certify an unproved cumulative
+            # history. Only GENESIS captured before the first consumer covers
+            # that history from its beginning; legacy prefixes stay UNKNOWN.
+            coverage_complete = bool(baseline)
             proposed: list[PaperUnreplayedGap] = []
             for saved in baseline:
                 chain = self._chains.get(_scope(saved.transition.scope))
@@ -3607,6 +3611,11 @@ class PaperRepository:
                     actual.event_id,
                 ) != (saved.sequence, saved.event_id):
                     raise RepositoryConflictError("PAPER_RESULT_GAP_ORIGINAL_CUT_CHANGED")
+                coverage_complete = coverage_complete and (
+                    actual.revision == 1
+                    and actual.transition.operation == "GENESIS"
+                    and actual.transition.state.wire_counter == 0
+                )
                 proposed.extend(
                     gap
                     for gap in restart_gaps(actual, restart_utc_ns)
@@ -3634,7 +3643,7 @@ class PaperRepository:
                 # financial Root/fingerprint or pretend this was a money FULL.
                 self._sync(writer, self._financial_scopes)
             check()
-            self._result_coverage_complete = True
+            self._result_coverage_complete = coverage_complete
 
         self.owner.call(write)
 

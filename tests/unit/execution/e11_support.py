@@ -356,7 +356,9 @@ def sim_entry(
 ) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
     """A SIMULATION-book MANUAL entry (one per serial, a distinct trigger reference, so a
     distinct ti_ id), its sealed approval and its GateAnswer."""
-    original = make_intent(book=RiskBook.SIMULATION.value, trigger_ref=f"sim-entry-{serial}")
+    # A distinct DATA scenario must not overwrite the cached IOC approval's ti_.
+    trigger_ref = f"sim-entry-{serial}-resting" if resting else f"sim-entry-{serial}"
+    original = make_intent(book=RiskBook.SIMULATION.value, trigger_ref=trigger_ref)
     intent = TradeIntent.model_validate(
         {
             **original.model_dump(mode="json"),

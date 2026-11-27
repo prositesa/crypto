@@ -14,6 +14,7 @@ import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from fractions import Fraction
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -60,6 +61,7 @@ if TYPE_CHECKING:
 
     from trader.store.connection import Params, WriteResult
     from trader_domain.clock import ManualClock
+    from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
     from trader_domain.venue_ports import DispatchToken
@@ -300,8 +302,9 @@ def test_ex_t04_late_tx1_merges_after_one_stop_and_next_safety_skips_the_databas
         assert readable.dispatch_state(calls[0].key) == "SENT"
 
 
-def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("failure", ["before-tx2", "committed-sent", "state-unreadable"])
+def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_hold(  # noqa: PLR0915 -- Real FULL/no-byte and uncertain-claim money controls share one fixture.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
 ) -> None:
     """Actual risk TX1/DbJournal/OMS fixture; writes only the existing fake venue port.
 
@@ -334,8 +337,30 @@ def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_h
                 raise error
             return native(writer, sql, params)
 
+        native_claim = journal.claim_sent
+        native_state = journal.dispatch_state
+        committed: list[DispatchRecord] = []
+        refused_reads: list[object] = []
+
+        def committed_then_error(record: DispatchRecord) -> bool:
+            # An actual FULL SENT survives; lost return is never permission for O2.
+            assert native_claim(record)
+            committed.append(record)
+            raise SinkFailureError("E19 actual TX2 committed but its caller lost the result")
+
+        def unreadable_state(key: DispatchKey) -> str | None:
+            if failed:
+                refused_reads.append(key)
+                raise SinkFailureError("E19 claim failed and the current state is unreadable")
+            return native_state(key)
+
         with monkeypatch.context() as patch:
-            patch.setattr(WriterConnection, "execute", fault)
+            if failure == "committed-sent":
+                patch.setattr(journal, "claim_sent", committed_then_error)
+            else:
+                patch.setattr(WriterConnection, "execute", fault)
+            if failure == "state-unreadable":
+                patch.setattr(journal, "dispatch_state", unreadable_state)
             try:
                 report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
             except SinkFailureError as error:
@@ -352,9 +377,12 @@ def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_h
                     )
                 )
                 raise
-        assert failed
+        assert len(committed) == (1 if failure == "committed-sent" else 0)
+        assert len(failed) == (0 if failure == "committed-sent" else 1)
+        assert bool(refused_reads) is (failure == "state-unreadable")
         assert writes.calls == []
-        assert report.status is ExecStatus.NOT_SENT
+        expected = ExecStatus.NOT_SENT if failure == "before-tx2" else ExecStatus.UNKNOWN_OUTCOME
+        assert report.status is expected
         (record,) = admission.committed
         assert record.client_id is not None
         dispatch = journal.owner.call(
@@ -364,11 +392,14 @@ def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_h
             lambda writer: load_row(writer, OrderRow, (record.client_id,), clock)
         )
         assert dispatch is not None
-        assert dispatch.state == "NOT_SENT"
-        # E2 represents the never-sent terminal order as REJECTED; NOT_SENT is
-        # the dispatch/report outcome, not a fabricated OrderState enum.
         assert order is not None
-        assert order.state == "REJECTED"
+        if failure == "before-tx2":
+            assert dispatch.state == "NOT_SENT"
+            # E2 represents the no-send order as REJECTED, not a made-up enum.
+            assert order.state == "REJECTED"
+        else:
+            current = "SENT" if failure == "committed-sent" else "CREATED"
+            assert dispatch.state == order.state == current
         financial = risk.durable.repository.read(RiskBook.LIVE)
         assert financial is not None
         (held,) = (
@@ -376,5 +407,10 @@ def test_ex_t04_failed_entry_tx2_closes_not_sent_without_releasing_an_unjoined_h
             for item in financial.ledger.items
             if item.spec.original.intent_id == record.key.intent_id
         )
-        assert held.phase is ReservationPhase.RELEASED
-        assert held.retained_units == 0
+        if failure == "before-tx2":
+            assert held.phase is ReservationPhase.RELEASED
+            assert held.retained_units == 0
+        else:
+            assert held.phase is not ReservationPhase.RELEASED
+            assert record.quantity is not None
+            assert held.retained_units == Fraction(record.quantity)

@@ -361,6 +361,13 @@ def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same o
 ) -> E12Rig:
     """An entry filled on SimExchange through the E11 path, its trade and its protection."""
     clock = sim_clock()
+    if entry_seed == "resting":
+        # GTC becomes GTD in the real planner. Use that scenario's actual
+        # planning wall clock before the venue is created, rather than expiring
+        # its 2026 GTD immediately against the unrelated 2027 SIM frame.
+        _, resting_approval, _ = sim_entry(serial, resting=True)
+        resting_facts = plan_cases.facts(resting_approval)
+        clock.step_utc_ns(resting_facts.now_utc_ns - clock.now_utc_ns())
     journal = MemoryJournal()
     assert entry_seed in {"filled", "resting", "flat"}
     venue = e12_venue(

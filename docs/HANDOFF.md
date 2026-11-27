@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. D4a probe measured CP4s cold refusal and pre-send TX2 DB failure. Legacy witness now refreshes actual closing fill; passive CP4s observer separates refusal predicates. No-stop loss transferred to SI9/GO LIVE blocker.
+- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. TX2 no-send and legacy quality fixes source CLOSED0, Linux static GREEN; runtime next. CP4s needs actual PRIMARY debt drain + original SENT-stop QUERY before S9; both guards preserved. No-stop loss deferred SI9/GO LIVE by user.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -38,6 +38,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
 ## Requests waiting for an answer
+
+- **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns only P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py and paper_protection_source.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
 
 - **TO P6 / P5S06-LOST-PRIMARY-SI9-AUTO-RECOVERY-20261127:** User moved filled/no-stop total-row-loss to SI9; GO LIVE UI+backend blocked until tested automatic exchange-stop, dedicated-account position adoption/rebuild and normal-risk management. Entries stay held. RED3328115 retained; P5 claims no GREEN for it.
 

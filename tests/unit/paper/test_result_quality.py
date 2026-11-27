@@ -45,7 +45,7 @@ def test_actual_unreplayed_gap_survives_reopen_and_cannot_enter_learning(tmp_pat
             latest = results[-1]
             assert latest.saved == before
             assert latest.quality is PaperResultQuality.INCOMPLETE
-            assert latest.coverage_complete
+            assert not latest.coverage_complete
             assert len(latest.unreplayed_gaps) == 1
             (gap,) = latest.unreplayed_gaps
             assert gap.processed_utc_ns == before.transition.state.engines[0].last_time_ns
@@ -131,12 +131,17 @@ def test_gap_audit_and_outbox_rollback_together_without_eligible_result(tmp_path
 def test_complete_no_gap_results_are_eligible_but_missing_coverage_is_not(tmp_path: Path) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "no-gap-result") as r:
-            await r.venue.refresh()
+            # Run the original bootstrap producer before any market consumer,
+            # exactly the boundary NativePaperRuntime captures in production.
+            await r.venue._genesis(r.market.capture_clock())
             before = r.repo.result_batches(r.settings.scope, after=0, limit=256)
             assert before
             assert all(row.quality is PaperResultQuality.UNKNOWN for row in before)
             assert r.repo.learning_batches(r.settings.scope, after=0, limit=256) == ()
-            r.repo.result_baseline()
+            (genesis,) = r.repo.result_baseline()
+            assert genesis.transition.operation == "GENESIS"
+            assert genesis.revision == 1
+            assert genesis.transition.state.wire_counter == 0
             deadline = r.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
             await asyncio.to_thread(
                 r.repo.record_restart_results, r.clock.now_utc_ns(), deadline_ns=deadline
@@ -160,6 +165,12 @@ def test_complete_no_gap_results_are_eligible_but_missing_coverage_is_not(tmp_pa
                     through_utc_ns=unknown.through_utc_ns,
                     quality=PaperResultQuality.COMPLETE,
                 )
+            r.inputs.publish()
+            await r.venue.refresh()
+            processed = r.repo.result_batches(r.settings.scope, after=0, limit=256)
+            assert len(processed) > len(complete)
+            assert all(row.quality is PaperResultQuality.COMPLETE for row in processed)
+            assert r.repo.learning_batches(r.settings.scope, after=0, limit=256) == processed
             assert r.owner.call(
                 lambda writer: writer.query(
                     "SELECT COUNT(*) FROM event_outbox WHERE kind=?", (PAPER_UNREPLAYED_GAP_KIND,)

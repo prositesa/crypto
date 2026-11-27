@@ -1956,8 +1956,11 @@ def _native_partial_provider(bin_root: Path, verified: install.VerifiedBundle) -
             inner.setattr(os, "fchmod", refuse_mode)
             if refuse_rmdir:
                 inner.setattr(os, "rmdir", remove)
-            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+            with pytest.raises(install.CliInstallError) as caught:
                 install.install_tree(verified)
+        # The code is asserted apart from the cleanup note: pytest's match also reads notes.
+        assert caught.value.code == "INSTALL_IO"
+        assert caught.value.args == ("INSTALL_IO",)
         assert created == [True]
         if refuse_rmdir:
             # The private leftover refuses every later install: visible debt, never silent.

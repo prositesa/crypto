@@ -1,0 +1,67 @@
+{
+  "status": "FROZEN_CACHE_ONLY_UNRUN_PENDING_LINUX",
+  "source_head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+  "source_tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+  "files": {
+    "native_b1_causal_plugin.py": "e485e6e9c16f679c2f8e53ca9848d510328e9dc6af2b24d5a9251adccb63d851",
+    "guard_capture.py": "18a364cc16bdd85af2229e3ac12d11f873243a1300868bdeb94a5a7ed5a7a80f",
+    "loader_conftest.py": "95eff05fb101348c559a7b3a0299ff6a1ff78e29aee60d3d7d33e74d8cd6d59e",
+    "root_driver.py": "bc6efe42d2f2b64d3ffaf405e560203e72333aa27c95c7227125295e736212db"
+  },
+  "source_pins": {
+    "src/trader/adapters/paper/market.py": "4dd3d66b19d7815beb20afb4ddeaec17c2931bcf925a9d95a388df50cad734e5",
+    "src/trader/adapters/paper/state.py": "8dc36ec27620a1d93e5a60867a7da649074bbe8897650304a2ce7dde1e7b1dab",
+    "src/trader/marketdata/state.py": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/market_models.py": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/paper_ports.py": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/native_paper.py": "82ba6824872f7cf44692e33adc2639a6b3ace475eb5b582e24c959d9bf75a6c3",
+    "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
+    "src/trader/store/repos/paper.py": "2170f8606e5ab759bc26d7ecd52160647daa6275bf52f571679793517b7a0b9c",
+    "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "src/trader/sys/service/paper_order_records.py": "2e2314620bc307d9ec459acf61949d73eee54bf300348f60b9b09bb03fe6436b",
+    "src/trader/sys/service/paper_settings.py": "df27c1cfdc8c1e7bdcd61cb51d47213444f30fca4dd5bad66096fca5110eca0b",
+    "src/trader/execution/settings_writes.py": "d37f6f3158486fb81f8a2bff74c7489a6058af1b2b117d68b9dec45cb6971db9",
+    "tests/unit/service/test_native_paper_primary_observed.py": "04a35ab5904c043e710fe11d1579694101b34a1169f6b46db960f26c65d6d8a0",
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py": "40fb6b13fe1e72ad1ed79cbe8d63813ee29af7062c7795421ee535cf9f1d61e6",
+    "tests/sim/test_campaign_ex.py": "774025c19a2d1c1936f6b511bbb020b08530a5d965b61f6ad7b79b60ab527036",
+    "tests/sim/campaign_support.py": "23bb48c8abd323091d1041090e9beab87b0d2dfd6850a078c84988219f919962",
+    "tests/unit/store/test_system_incremental_after_own_full.py": "37cecd6d6a980237af78ed833ca3e68849bc70c4b55bfaf221f9d5c25adf3838",
+    "src/trader/risk/memory_store.py": "597d5c5ef24a9757a02e9bddb0b4c5b19c2a66419e0af37464b4e61236a335ad",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/risk/market_source.py": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c",
+    "src/trader/admin/ctl/clock_service.py": "e3af21d3cd4c2325bd86ec7ed7fb967c7fb31755b8b9c09fee2a1c089e5ce16e",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "b87a6b368d62d765c84a370eefdfaf3689e24f2e4185caa49f6ebef4cfc8926c"
+  },
+  "staging": {
+    "conftest.py": [
+      "loader_conftest.py",
+      "95eff05fb101348c559a7b3a0299ff6a1ff78e29aee60d3d7d33e74d8cd6d59e"
+    ],
+    "tests/support/native_b1_causal_plugin.py": [
+      "native_b1_causal_plugin.py",
+      "e485e6e9c16f679c2f8e53ca9848d510328e9dc6af2b24d5a9251adccb63d851"
+    ],
+    "tests/support/native_b1_guard_capture.py": [
+      "guard_capture.py",
+      "18a364cc16bdd85af2229e3ac12d11f873243a1300868bdeb94a5a7ed5a7a80f"
+    ]
+  },
+  "nodes": [
+    "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+    "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+    "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+    "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+  ],
+  "workflow_pins": {
+    "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+    "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+  },
+  "review": "Root source-read complete; passive local original5-node capture, all trackedsource held; after_full original anchor2480; strictCAS intact; honestRED/UNKNOWN; no Windows product imports/tests",
+  "runtime": "UNRUN",
+  "owner": "Root takeover after helper completed implementation; r1 held"
+}

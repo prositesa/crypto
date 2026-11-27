@@ -1,0 +1,29 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "label": "DIAG-P5-B1-CAUSAL-0E56-SYSTEM-XB-R3",
+ "target": "x86",
+ "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+ "tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+ "before": {
+  "utc": "2026-11-27T23:22:44Z",
+  "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+  "tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "7365f179e21e4e6a6d3a2c313ea5476cbd34a5fe3595bb4ab31c9368618c4df5"
+ },
+ "exit": 0,
+ "nodes": [
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id"
+ ],
+ "staging_sha256": {
+  "conftest.py": "95eff05fb101348c559a7b3a0299ff6a1ff78e29aee60d3d7d33e74d8cd6d59e",
+  "tests/support/native_b1_causal_plugin.py": "53e9e2a4dfea47c5c8c5f36764082e9f55f92b0f129a9f366b9785aa7257cfbc",
+  "tests/support/native_b1_guard_capture.py": "18a364cc16bdd85af2229e3ac12d11f873243a1300868bdeb94a5a7ed5a7a80f"
+ },
+ "source_unchanged": true,
+ "observer_compatible": true,
+ "observer_errors": [],
+ "reused_four_original_captures": "DIAG-P5-B1-CAUSAL-0E56-XB-R2; exact delta only SYSTEM capture return expression"
+}

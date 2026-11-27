@@ -1,0 +1,21 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_ONLY",
+ "subject": "PASS5_118.7s",
+ "observer": {
+  "complete_original_nodes": 5,
+  "observer_faults": [
+   "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id:observer_fault_or_cap"
+  ],
+  "compatibility": "UNKNOWN_OR_BROKEN_OBSERVER",
+  "subject_outcomes": {
+   "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]": "passed",
+   "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary": "passed",
+   "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id": "passed",
+   "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]": "passed",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]": "passed"
+  },
+  "note": "Original subject0/1 remains honest; unreturned spans stay UNKNOWN and are not fabricated completions"
+ },
+ "source_unchanged": true,
+ "next": "Repair only cancel-route observer missing stage; validate only original SYSTEM case; reuse unaffected four captures"
+}

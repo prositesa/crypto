@@ -1,0 +1,50 @@
+{
+ "qualification": "NONE_DIAGNOSTIC_SOURCE_ATTRIBUTION_ONLY",
+ "label": "DIAG-P5-B1-CAUSAL-0E56-XB-R2",
+ "target": "x86",
+ "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+ "tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+ "before": {
+  "utc": "2026-11-27T23:13:38Z",
+  "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+  "tree": "00c8f0ce52cf039b480de364abfd1b230cca2dba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "7365f179e21e4e6a6d3a2c313ea5476cbd34a5fe3595bb4ab31c9368618c4df5"
+ },
+ "nodes": [
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary",
+  "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id",
+  "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+ ],
+ "staging_sha256": {
+  "conftest.py": "95eff05fb101348c559a7b3a0299ff6a1ff78e29aee60d3d7d33e74d8cd6d59e",
+  "tests/support/native_b1_causal_plugin.py": "e485e6e9c16f679c2f8e53ca9848d510328e9dc6af2b24d5a9251adccb63d851",
+  "tests/support/native_b1_guard_capture.py": "18a364cc16bdd85af2229e3ac12d11f873243a1300868bdeb94a5a7ed5a7a80f"
+ },
+ "workflow_sha256": {
+  "qualify.py": "53c3dd916d70f6f16006e7e3275bca918d7482663fd1dd863a3702b4c31c73be",
+  "run_with_receipt.py": "a64d182f0f8994c3f5c78d376a1b10e7c809155d6ad3bd60118fd8182e7c32be"
+ },
+ "exit": 0,
+ "observer_compatibility": {
+  "complete_original_nodes": 5,
+  "observer_faults": [
+   "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id:observer_fault_or_cap"
+  ],
+  "compatibility": "UNKNOWN_OR_BROKEN_OBSERVER",
+  "subject_outcomes": {
+   "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]": "passed",
+   "tests/sim/test_campaign_ex.py::test_ioc_same_files_recovery_preserves_terminal_and_never_resends_primary": "passed",
+   "tests/sim/test_campaign_ex.py::test_ex_t18_closed_market_gate_cancels_own_resting_entry_by_id": "passed",
+   "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]": "passed",
+   "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]": "passed"
+  },
+  "note": "Original subject0/1 remains honest; unreturned spans stay UNKNOWN and are not fabricated completions"
+ },
+ "tracked_source_unchanged": true,
+ "cleanup": "Root preserves actual Source/logs then uses original owned archive/removal after terminal; this caller removes no worktree/owner"
+}

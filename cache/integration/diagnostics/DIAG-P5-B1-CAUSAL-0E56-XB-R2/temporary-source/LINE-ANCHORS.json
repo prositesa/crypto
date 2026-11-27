@@ -1,0 +1,72 @@
+{
+  "source_only_AST_checks": "PASS; no imports/tests",
+  "checks": [
+    {
+      "anchor": "market raise lines",
+      "actual": [
+        64,
+        66,
+        68,
+        79,
+        89,
+        94,
+        103,
+        112,
+        114,
+        116,
+        119,
+        134
+      ]
+    },
+    {
+      "anchor": "Runtime original handler entry/bare raise",
+      "actual": [
+        [
+          479,
+          481
+        ],
+        [
+          496,
+          498
+        ],
+        [
+          518,
+          520
+        ]
+      ]
+    },
+    {
+      "anchor": "Runtime before original collect",
+      "actual": 504
+    },
+    {
+      "anchor": "finish fresh/read handler/terminal",
+      "actual": [
+        [
+          1868,
+          1881
+        ],
+        1877,
+        1890
+      ]
+    },
+    {
+      "anchor": "retained original rejected/expired branches",
+      "actual": [
+        49,
+        52
+      ]
+    },
+    {
+      "anchor": "Clock original CAS else false",
+      "actual": 2256
+    },
+    {
+      "anchor": "original held after_full before original refresh await",
+      "actual": {
+        "assign": 2479,
+        "watch": 2480
+      }
+    }
+  ]
+}

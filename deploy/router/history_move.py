@@ -58,7 +58,10 @@ new tool dropped stands in through its covering monthly, when public-history re-
 monthly after the receipt or it is verified and stands in itself; a monthly neither verified nor
 re-sealed keeps the daily's NVMe source (listed), and a plan daily refuses until it is re-sealed.
 The gone copy of a public-history partial (.public-history.part and its .part.json) stands in
-through the zip the new worker completed it into, re-sealed after the receipt.
+through the zip the new worker completed it into, re-sealed after the receipt. A moved plan zip
+public-history refused after the receipt (its aggTrades-refused.json) keeps its NVMe source,
+listed with the refusal reason, whatever its destination copy: it needs no re-seal and is never
+a refusal (it may never be re-sealed, and prune would refuse for ever).
 
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
@@ -79,7 +82,11 @@ Interfaces for the PR2 tools:
         marks (owner public-market-history-v1): prune-nvme needs every moved plan zip re-sealed
         after the receipt (a moved daily dropped after its covering monthly needs none when that
         monthly was re-sealed after the receipt, or verified and unchanged); every plan row must
-        carry a string key.
+        carry a string key. A moved plan zip named in
+        <root>/manifests/public-history/aggTrades-refused.json {"owner":
+        "public-market-history-v1", "rows": {key: {"reason", "first_seen_ms", "last_seen_ms",
+        "count", "traversal"}}, "traversal", "open"} (a regular file) with last_seen_ms after the
+        receipt needs no re-seal: its NVMe source stays, listed with the reason.
     <root>/manifests/rolling/floor-year.json {"schema", "earliest_trade_year", "rolled_year",
         "at_ms"}: the trade tools plan nothing older than earliest_trade_year.
     <root>/manifests/holds/<name>.json {"schema": 1, "holder", "kind": "lab"|"backfill",
@@ -190,6 +197,8 @@ LOCK_NAME = "history-move.lock"
 PH_OWNER = "public-market-history-v1"
 PH_MARK = ".public-history.ok.json"
 PH_PLAN = "manifests/public-history/aggTrades-plan.json"
+PH_REFUSED = "manifests/public-history/aggTrades-refused.json"  # public-history's Refusals.save
+REASON_CAP = 300
 PH_PARTIALS = (".public-history.part", ".public-history.part.json")  # a resumable download
 MIRROR_MARK = ".ok"
 VENUE_PREFIXES = ("bybit/", "okx/", "kraken/")
@@ -1640,6 +1649,30 @@ def unsealed_zips(root: Path, verified: dict[str, StatKey], since_ms: int) -> li
     ]
 
 
+def refused_moved(root: Path, verified: dict[str, StatKey], since_ms: int) -> dict[str, str]:
+    """key -> reason of the moved files public-history refused after since_ms: the rows of its
+    aggTrades-refused.json (Refusals.save: {"owner", "rows": {key: {"reason", "first_seen_ms",
+    "last_seen_ms", "count", "traversal"}}, "traversal", "open"}; a row is cleared when its file
+    succeeds) whose last_seen_ms is after since_ms and whose key was verified. Such a file may
+    never be re-sealed, so prune keeps its NVMe source and lists it instead of refusing for ever.
+    A file that is absent, not a regular file, unreadable or of another owner names none (prune
+    then refuses for those zips as before)."""
+    path = root / PH_REFUSED
+    info = lstat_or_none(path)
+    data = load_json(path) if info is not None and stat.S_ISREG(info.st_mode) else None
+    rows = data.get("rows") if isinstance(data, dict) and data.get("owner") == PH_OWNER else None
+    if not isinstance(rows, dict):
+        return {}
+    found: dict[str, str] = {}
+    for key, row in rows.items():
+        if not (isinstance(key, str) and key in verified and isinstance(row, dict)):
+            continue
+        reason, seen = row.get("reason"), row.get("last_seen_ms")
+        if isinstance(reason, str) and type(seen) is int and seen >= since_ms:
+            found[key] = reason[:REASON_CAP]
+    return found
+
+
 def missing_passes(cfg: dict[str, Any], since_ms: int) -> list[str]:
     missing = []
     for tool in PASS_TOOLS:
@@ -1747,10 +1780,13 @@ def changed_sources(
     since_ms: int,
     *,
     resumed: bool,
+    refused: dict[str, str] | None = None,
 ) -> list[str]:
     """Every verified source still has its verified size and mtime_ns on the source filesystem (a
     missing one only when an earlier prune of this receipt already deleted it) and its destination
-    copy is not UNFIT (copy_state)."""
+    copy is not UNFIT (copy_state), except for a file public-history refused (refused_moved): its
+    source is kept whatever its copy."""
+    kept = refused or {}
     root, src = Path(cfg["root"]), Path(SRC)
     problems = []
     for rel, (size, mtime_ns, _dst_size, _dst_mtime_ns) in sorted(verified.items()):
@@ -1762,7 +1798,7 @@ def changed_sources(
             problems.append(f"{rel}: source changed after verification")
         elif device_of(src / rel) != src_dev:
             problems.append(f"{rel}: source is not on the filesystem of {SRC}")
-        elif copy_state(root, rel, verified, since_ms) == UNFIT:
+        elif rel not in kept and copy_state(root, rel, verified, since_ms) == UNFIT:
             problems.append(f"{rel}: destination copy missing or unfit")
         if len(problems) >= LIST_CAP:
             break
@@ -1773,11 +1809,17 @@ class Pruner:
     """prune-nvme: delete the verified source copies and the other designed NVMe leftovers."""
 
     def __init__(
-        self, cfg: dict[str, Any], log: Callable[[str], None], src_dev: int | None, since_ms: int
+        self,
+        cfg: dict[str, Any],
+        log: Callable[[str], None],
+        src_dev: int | None,
+        since_ms: int,
+        refused: dict[str, str] | None = None,
     ) -> None:
         self.cfg, self.log = cfg, log
         self.root = Path(cfg["root"])
         self.src_dev, self.since = src_dev, since_ms
+        self.refused = refused or {}  # moved files public-history refused: kept and listed
         self.counts: Counter[str] = Counter()
         self.kept: list[str] = []
         self.parents: set[Path] = set()
@@ -1837,6 +1879,10 @@ class Pruner:
             info = lstat_or_none(path)
             if info is None:
                 self.counts["already_gone"] += 1
+                continue
+            if rel in self.refused:
+                self.counts["refused_kept"] += 1
+                self.keep(rel, f"public-history refused it: {self.refused[rel]}")
                 continue
             if (
                 not stat.S_ISREG(info.st_mode)
@@ -1979,9 +2025,14 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     # A resumed prune whose earlier run already removed the empty source only writes its report.
     gone_source = resumed and lstat_or_none(Path(SRC)) is None
     src_dev = None if gone_source else source_device(cfg)
+    refused = refused_moved(root, verified, since)
+    unsealed = [key for key in unsealed_zips(root, verified, since) if key not in refused]
     for problems, what in (
-        (changed_sources(cfg, verified, src_dev, since, resumed=resumed), "sources changed"),
-        (unsealed_zips(root, verified, since), "public-history has not re-sealed these moved zips"),
+        (
+            changed_sources(cfg, verified, src_dev, since, resumed=resumed, refused=refused),
+            "sources changed",
+        ),
+        (unsealed, "public-history has neither re-sealed nor refused these moved zips"),
         (missing_passes(cfg, since), "no clean pass on the new root after the receipt"),
     ):
         if problems:
@@ -1989,7 +2040,7 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     if not resumed:
         require_guard(cfg)
         write_atomic(started_path, canonical({"receipt_sha256": receipt_sha, "at_ms": wall_ms()}))
-    pruner = Pruner(cfg, log, src_dev, since)
+    pruner = Pruner(cfg, log, src_dev, since, refused)
     pruner.sources(verified)
     pruner.coin_m()
     pruner.logs()

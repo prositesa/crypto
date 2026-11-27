@@ -865,6 +865,120 @@ def test_prune_refuses_a_plan_row_without_a_string_key(bad_row: object, disk: Di
     assert source_files(disk) == before
 
 
+REFUSED = "manifests/public-history/aggTrades-refused.json"
+SHA_REFUSAL = "official SHA256/size mismatch; existing bytes preserved"
+
+
+def refusals(rows: dict[str, dict[str, Any]], owner: str = OWNER) -> bytes:
+    """The body public_market_history's Refusals.save writes (state/aggTrades-refused.json)."""
+    return json.dumps({"owner": owner, "rows": rows, "traversal": 3, "open": False}).encode()
+
+
+def refusal(at_ms: int, reason: str = SHA_REFUSAL) -> dict[str, Any]:
+    return {
+        "reason": reason,
+        "first_seen_ms": at_ms,
+        "last_seen_ms": at_ms,
+        "count": 1,
+        "traversal": 3,
+    }
+
+
+def refuse(disk: Disk, rel: str, at_ms: int, reason: str = SHA_REFUSAL) -> None:
+    put(disk.root / REFUSED, refusals({rel: refusal(at_ms, reason)}))
+
+
+def test_prune_keeps_and_lists_a_moved_plan_zip_public_history_refused(disk: Disk) -> None:
+    """A moved plan zip public-history refused after the receipt (a held file that no longer
+    matches the published one) is never re-sealed: prune keeps its NVMe source, lists it with the
+    reason and goes on (before, it refused for ever)."""
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    refuse(disk, AGG, done["completed_ms"] + 1)
+    source = (disk.src / AGG).read_bytes()
+    assert prune(disk) == 0
+    assert (disk.src / AGG).read_bytes() == source
+    report = receipt(disk, "prune-receipt.json")
+    assert report["counts"]["refused_kept"] == 1
+    assert f"{AGG}: public-history refused it: {SHA_REFUSAL}" in report["kept"]
+    assert not (disk.src / KLINES).exists()  # the other verified sources went
+
+
+def test_prune_keeps_a_refused_plan_zip_whose_destination_copy_is_gone(disk: Disk) -> None:
+    """A refused moved zip whose copy is gone from the root (public-history preserved a partial
+    instead) keeps its NVMe source: neither the missing copy nor the missing seal refuses."""
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    (disk.root / AGG).unlink()
+    reason = "partial rollback/oversize, fully rechecked and preserved"
+    refuse(disk, AGG, done["completed_ms"] + 1, reason)
+    assert prune(disk) == 0
+    assert (disk.src / AGG).read_bytes() == b"aggTrades zip body"
+    report = receipt(disk, "prune-receipt.json")
+    assert f"{AGG}: public-history refused it: {reason}" in report["kept"]
+
+
+def test_prune_still_refuses_an_unsealed_plan_zip_public_history_did_not_refuse(
+    disk: Disk,
+) -> None:
+    """Only the refused zip is excused: another moved plan zip neither re-sealed nor refused still
+    refuses, until public-history re-seals it."""
+    build_source(disk.src)
+    put(disk.src / AGG_FEB, b"february aggTrades zip body")
+    put(disk.src / PLAN, json.dumps({"rows": [{"key": AGG}, {"key": AGG_FEB}]}).encode())
+    done = finish_move(disk)
+    passes(disk, done["completed_ms"] + 1)
+    refuse(disk, AGG, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+    seal(disk, AGG_FEB, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert (disk.src / AGG).is_file()
+    assert not (disk.src / AGG_FEB).exists()
+
+
+def _refused_another_row(disk: Disk, at_ms: int) -> None:
+    refuse(disk, AGG_FEB, at_ms)
+
+
+def _refused_before_the_receipt(disk: Disk, at_ms: int) -> None:
+    refuse(disk, AGG, at_ms - 2)
+
+
+def _refused_by_another_owner(disk: Disk, at_ms: int) -> None:
+    put(disk.root / REFUSED, refusals({AGG: refusal(at_ms)}, owner="another-tool"))
+
+
+def _refused_without_a_reason(disk: Disk, at_ms: int) -> None:
+    put(disk.root / REFUSED, refusals({AGG: refusal(at_ms) | {"reason": None}}))
+
+
+def _refused_through_a_symlink(disk: Disk, at_ms: int) -> None:
+    elsewhere = put(disk.src.parent / "refused-elsewhere.json", refusals({AGG: refusal(at_ms)}))
+    (disk.root / REFUSED).parent.mkdir(parents=True, exist_ok=True)
+    (disk.root / REFUSED).symlink_to(elsewhere)
+
+
+NO_REFUSAL: dict[str, Callable[[Disk, int], None]] = {
+    "another row refused": _refused_another_row,
+    "refused before the receipt": _refused_before_the_receipt,
+    "a file of another owner": _refused_by_another_owner,
+    "a row without a reason": _refused_without_a_reason,
+    "a symlinked refusal file": _refused_through_a_symlink,
+}
+
+
+@pytest.mark.parametrize("case", sorted(NO_REFUSAL))
+def test_prune_refuses_an_unsealed_plan_zip_without_a_valid_refusal(case: str, disk: Disk) -> None:
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    NO_REFUSAL[case](disk, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
 def test_prune_keeps_a_source_file_that_was_never_verified(disk: Disk) -> None:
     ready_to_prune(disk)
     late = put(disk.src / "public-dvol/BTC/1/late.json.gz", b"written after the move")

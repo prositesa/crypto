@@ -65,6 +65,7 @@ if TYPE_CHECKING:
     from tests.unit.service.native_paper_market_peer import _CrossingPeer
     from trader.config import Settings
     from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader_domain.exec_journal import DispatchRecord
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -212,6 +213,9 @@ class _Boundary:
         self.ready: dict[str, object] | None = None
         self.obligations: dict[str, object] | None = None
         self.primary: dict[str, object] | None = None
+        self.observations: list[dict[str, object]] = []
+        self.observation_count = 0
+        self.startup: dict[str, object] | None = None
         self.trace: list[dict[str, object]] = []
         self.trace_count = 0
         self.adapter_returns = 0
@@ -323,6 +327,28 @@ class _Boundary:
                 if self.expected is None and self.cut_state == "OUTCOME":
                     assert self.persisted is not None
                     self.cut(*self.persisted)
+        elif (
+            code
+            is paper_financial_source.NativePaperFinancialSource.primary_observation_capture.__code__  # noqa: E501 -- Exact original callback identity.
+        ):
+            if self.expected is not None:
+                self.observation_count += 1
+                if len(self.observations) < 8:
+                    completed = local["completed"]
+                    event = local["event"]
+                    self.observations.append(
+                        {
+                            "saved_sequence": local["received"].saved.sequence,
+                            "event_ordinal": local["received"].ordinal,
+                            "previous_cumulative": str(local["previous"].cumulative_quantity),
+                            "changed_cumulative": str(local["_changed"].cumulative_quantity),
+                            "event_cumulative": str(event.cumulative_quantity),
+                            "trade_id": event.trade_id,
+                            "fill_ids": list(local["fills"]),
+                            "progress_fill_ids": sorted(completed.progress.fill_ids),
+                            "disposition": "DUPLICATE" if local["duplicate"] else "APPLIED",
+                        }
+                    )
         elif code is PaperVenue.algo_by_client_id.__code__:
             assert type(result) is VenueResult
             self.note(
@@ -399,6 +425,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
         NativePaperProtectionRecords.claim_sent_async.__code__,
         NativePaperProtectionRecords.__init__.__code__,
         NativePaperProtectionRecords.record_outcome.__code__,
+        paper_financial_source.NativePaperFinancialSource.primary_observation_capture.__code__,
         PaperVenue.algo_by_client_id.__code__,
         PaperVenue.submit_algo.__code__,
     )
@@ -448,6 +475,36 @@ async def _cold_core(
         yield settings, store
     finally:
         await asyncio.to_thread(store.close)
+
+
+def _task_facts(task: asyncio.Task[object] | None) -> dict[str, object] | None:
+    if task is None:
+        return None
+    return {
+        "done": task.done(),
+        "cancelled": task.cancelled(),
+        "cancelling": task.cancelling(),
+        "stack": [f"{frame.f_code.co_name}:{frame.f_lineno}" for frame in task.get_stack(limit=4)],
+        "error": str(task.exception()) if task.done() and not task.cancelled() else None,
+    }
+
+
+def _startup_facts(owner: ProductionExecutionBootstrap) -> dict[str, object]:
+    service = owner._paper_service
+    execution = None if service is None else service._execution
+    return {
+        "deadline_ns": owner._paper_deadline,
+        "now_mono_ns": owner._clock.monotonic_ns(),
+        "closed": owner.closed_now(),
+        "published_ready": owner._paper_ready_runtime is not None,
+        "bootstrap": _task_facts(cast("asyncio.Task[object] | None", owner._paper_startup)),
+        "service": _task_facts(
+            None if service is None else cast("asyncio.Task[object] | None", service._startup)
+        ),
+        "execution": _task_facts(
+            None if execution is None else cast("asyncio.Task[object] | None", execution._startup)
+        ),
+    }
 
 
 def _restore_peer(
@@ -507,7 +564,8 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
                     ):
                         try:
                             runtime = await owner.start_paper()
-                            assert runtime is not None
+                            observed.startup = _startup_facts(owner)
+                            assert runtime is not None, observed.startup
                             service = owner.paper_service_for_admin()
                             assert service is not None
                             if not recover:
@@ -578,6 +636,9 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
                                         "ready": observed.ready,
                                         "obligations": observed.obligations,
                                         "primary": observed.primary,
+                                        "observations": observed.observations,
+                                        "observation_count": observed.observation_count,
+                                        "startup": observed.startup,
                                         "trace": observed.trace,
                                         "trace_count": observed.trace_count,
                                     },

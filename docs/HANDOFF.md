@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: x8615 PASSa530 retained. CP4 R4 SENT reached READY/pending0/unresolved0/cash1, then Fakepeer book regressed; OUTCOME cut had a Python-return-count oracle fault. Test-only peer continuity/boundary fixes static GREEN2; product/R4 C0 held. Both physical cuts next, then pre-freeze/native/final train; phase OPEN.
+- State: full pre-gate b2 GREEN478 and eight-path source C0; x8615 PASS retained. CP4 R5 post-S9 startup still FAIL2/108.19s: pending bootstrap return and primary fill without original delta. Original capture/startup fields now observable; measure before producer repair. Product guards/phase/native/final train stay OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

@@ -60,8 +60,10 @@ re-sealed keeps the daily's NVMe source (listed), and a plan daily refuses until
 The gone copy of a public-history partial (.public-history.part and its .part.json) stands in
 through the zip the new worker completed it into, re-sealed after the receipt. A moved plan zip
 public-history refused after the receipt (its aggTrades-refused.json) keeps its NVMe source,
-listed with the refusal reason, whatever its destination copy: it needs no re-seal and is never
-a refusal (it may never be re-sealed, and prune would refuse for ever).
+listed with the refusal reason, whatever its destination copy: it needs no re-seal and its
+destination copy is not judged (it may never be re-sealed, and prune would refuse for ever), but
+its NVMe source is checked like any other: one that changed after the verification, is not on the
+source filesystem, or is missing on a prune that is not resumed still refuses.
 
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
@@ -93,24 +95,29 @@ Interfaces for the PR2 tools:
         "years": [YYYY, ...], "reason"}: present = active; the holder deletes it when done. Any hold
         naming a year blocks the roll-off of that year. While a "backfill" hold exists the usage
         samples are marked and the growth estimate leaves them out (a whole-history backfill is not
-        growth). A trade tool writes its own backfill hold only right before it fetches a
-        backfill row and removes it at the latest when it stops at the floor (there the backfill
-        waits for space and roll for samples without a backfill hold: a hold kept at the floor
-        would make them wait for each other for ever):
+        growth). Each trade tool writes its own backfill hold by its rule below
+        (public_market_history right before the first new byte of a backfill row; venues.py at
+        the start of each trade stage while backfill rows remain, kept between passes) and
+        removes it once it cannot download that backfill, at the latest when it stops at the
+        floor (there the backfill waits for space and roll for samples without a backfill hold: a
+        hold kept at the floor would make them wait for each other for ever) and when a failure
+        ends its pass:
         public_market_history: archive-backfill.json (holder "archive", years []) right before
             the first new byte of a row whose month is before the previous UTC calendar month (or
-            an undated Spark part), never for a row refused before its bytes; removed when a
-            traversal has settled every row (held, or refused or blocked and reported) and when
-            the pass stops at the floor (FloorReached); another failure that ends the pass leaves
-            it until the next settled traversal.
+            an undated Spark part), also when it resumes a partial, never for a row refused before
+            its bytes; removed when a traversal has settled every row (held, or refused or blocked
+            and reported) and when any failure ends the pass first (FloorReached, an outage or a
+            pass-wide HTTP refusal after the retries, a refusal or local error of the plan, DVOL or
+            a fetch, a shutdown); only a failing guard keeps it.
         venues.py: venues-<venue>-backfill.json (holder "venues/<venue>", the years still to
-            fetch) before and after each trade stage while the plan has missing rows, not waiting
-            (absent, refused, failed FAILED_STUCK times) and not before the floor year, whose
-            period ended more than rolling.growth_window_days ago (newer rows are growth); removed
-            when none is left, when the stage could not download (a streak stop or pause, the
-            reserve guard at the floor, a venue refusal, an unreadable floor year or scope), when
-            the venue's fetch or sync pass failed before its trade stage ended, and when the venue
-            is switched off in the config. Its <root>/manifests/<venue>-trades.paused.json
+            fetch) at the start and end of each trade stage, kept between passes, while the plan
+            has missing rows, not waiting (absent, refused, failed FAILED_STUCK times) and not
+            before the floor year, whose period ended more than rolling.growth_window_days ago
+            (newer rows are growth); removed when none is left, when the stage could not download
+            (a streak stop or pause, the reserve guard at the floor, a venue refusal, an unreadable
+            floor year or scope), when the venue's fetch or sync pass failed before its trade
+            stage ended, and when the venue is switched off in the config. Its
+            <root>/manifests/<venue>-trades.paused.json
             {"until_ms", "reason", "program", "suspects"} is no hold and is not read here
             ("suspects": the trade keys whose failures a stopped streak left unregistered); a
             moved one is a manifests JSON the new tools rewrite in place.

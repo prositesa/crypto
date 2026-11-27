@@ -882,7 +882,6 @@ class NativePaperRecoveryOperations:
     observation: type[NativePaperRecoveryObservation]
     cut: type[NativePaperRecoveryCut]
     prepare: Callable[[NativePaperRecoveryCut], PreparedStateEvents]
-    check: Callable[[object], None]
     fields: tuple[str, ...]
     observation_fields: tuple[str, ...]
 
@@ -892,16 +891,10 @@ class NativePaperRecoveryOperations:
         return require_binance_segment, margin_model_of
 
 
-def _check_recovery_cut(value: object) -> None:
-    """Compatibility for the removed cut-origin check; resource checks are in Source."""
-    del value
-
-
 _NATIVE_OPERATING_RECOVERY_COMPLETION = NativePaperRecoveryOperations(
     NativePaperRecoveryObservation,
     NativePaperRecoveryCut,
     prepare_operating_recovery,
-    _check_recovery_cut,
     tuple(field.name for field in fields(NativePaperRecoveryCut)),
     tuple(field.name for field in fields(NativePaperRecoveryObservation)),
 )

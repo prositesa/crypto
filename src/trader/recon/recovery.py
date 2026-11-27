@@ -686,16 +686,3 @@ __all__ = (
     "day_start_equity",
     "restore_book",
 )
-
-
-# Temporary callable compatibility for remaining recovery composition consumers.
-_NATIVE_PAPER_RECOVERY_MATH_COMPLETION = None
-
-
-def _paper_recovery_math_check(
-    _unused: object,
-) -> tuple[type[BookFacts], Callable[..., StateTransition]]:
-    return BookFacts, restore_book
-
-
-_PAPER_RECOVERY_MATH_CHECK = _paper_recovery_math_check

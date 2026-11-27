@@ -80,7 +80,6 @@ from trader.risk.presend_recheck import (
     one_committed_presend_recheck,
     same_presend_hold,
 )
-from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import (
     _NATIVE_FLAT_CHECK_HISTORY,
     _NATIVE_FLAT_HISTORY,
@@ -4681,19 +4680,12 @@ class NativePaperFinancialSource:
         if pending is None:
             raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_RESULT_UNAVAILABLE")
         proof = pending[0]
-        from trader.execution.settings_writes import (  # noqa: PLC0415 -- Original defining completion, no donated Audit DTO.
-            _NATIVE_PAPER_SETTINGS_WRITER_COMPLETION,
-            _require_native_paper_settings_writer,
+        from trader.execution.settings_writes import (  # noqa: PLC0415 -- Actual audit record type.
+            SettingAuditEntry,
         )
         from trader.execution.system import SystemStatus  # noqa: PLC0415
 
-        kinds = _require_native_paper_settings_writer(_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION)
-        if (
-            type(kinds) is not tuple
-            or len(kinds)
-            != len(("SettingsWriter", "SettingTarget", "SettingsOutcome", "SettingAuditEntry"))
-            or type(audit) is not kinds[-1]
-        ):
+        if type(audit) is not SettingAuditEntry:
             raise NativePaperFinancialUnavailableError("PAPER_SETTING_ORIGINAL_AUDIT_REQUIRED")
         request = cast("SettingRequest", proof.operation.request)
         if (
@@ -5327,7 +5319,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
         NativePaperFinancialSource._primary_admit_s9(self)
         repository = runtime.require_started_repository()
-        _kind, capture, _storage, _check = _require_native_paper_system_execution(
+        _kind, capture, _storage = _require_native_paper_system_execution(
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
         )()
         actual, metadata, storage, *_rest = capture(repository)
@@ -5492,7 +5484,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
         NativePaperFinancialSource._primary_admit_s9(self)
         repository = runtime.require_started_repository()
-        _kind, capture, _storage, _check = _require_native_paper_system_execution(
+        _kind, capture, _storage = _require_native_paper_system_execution(
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
         )()
         actual, metadata, storage, *_rest = capture(repository)
@@ -5622,8 +5614,6 @@ class NativePaperFinancialSource:
             )
         )
         cut = operations.cut(*arguments, raw, pending.deadline_ns)
-        # Authenticate class/slots/hash BEFORE registry membership or fields.
-        operations.check(cut)
         binding.operating_cuts[cut] = (
             tuple(getattr(cut, name) for name in operations.fields),
             tuple(getattr(observation, name) for name in operations.observation_fields),
@@ -5642,7 +5632,7 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED")
         NativePaperFinancialSource._operating_pending_issued(binding, task, pending)
         runtime, paper = pending.runtime, _paper(binding)
-        _kind, _capture, storage_operation, _check = _require_native_paper_system_execution(
+        _kind, _capture, storage_operation = _require_native_paper_system_execution(
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_operating_runtime_operations"
         )()
         storage = storage_operation(pending.metadata, runtime)
@@ -5660,9 +5650,7 @@ class NativePaperFinancialSource:
                     "PAPER_RECOVERY_PHYSICAL_RETIREMENT_DEBT"
                 )
         await paper.owner.run(lambda writer: _economic_barrier(paper, writer))
-        operations = NativePaperFinancialSource._operating_definition(self, allow_closed=True)
-        if cut is not None:
-            operations.check(cut)
+        NativePaperFinancialSource._operating_definition(self, allow_closed=True)
         await pending.resources.aclose()
         if cut is not None:
             binding.operating_cuts.pop(cut, None)
@@ -5771,10 +5759,6 @@ class NativePaperFinancialSource:
     ) -> PreparedStateEvents:
         """Same issued physical census on the real Writer, before calculation and FULL."""
         operations = NativePaperFinancialSource._operating_definition(self)
-        try:
-            operations.check(cut)
-        except RepositoryError as error:
-            raise NativePaperFinancialUnavailableError(str(error)) from error
         origin, binding = _bound(self)
         if type(cut) is not operations.cut:
             raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_ISSUED_CUT_REQUIRED")

@@ -60,9 +60,6 @@ def _module(name: str) -> ModuleType:
 class _RuntimeMetadata:
     key: object
 
-    def check(self) -> None:
-        """Compatibility shim; actual lifetime checks live on the runtime."""
-
 
 def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, Any]:
     """Current actual runtime fields consumed by preparation and physical cleanup."""
@@ -375,16 +372,10 @@ def _prepared_capture(entry: NativePaperPreparedEntry) -> _Capture:
     return entry._capture()
 
 
-_PUBLISHER_CHECK = NativePaperPublisher.check
-
-
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _EntryPlanMetadata:
     take: Callable[..., Any]
     check_stage: Callable[..., Any]
-
-    def check(self) -> None:
-        """Compatibility shim for remaining plan consumers."""
 
 
 def _entry_plan_metadata() -> _EntryPlanMetadata:

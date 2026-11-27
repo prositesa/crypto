@@ -1597,7 +1597,6 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
                 assert type(configuration) is NativePaperConfigurationOwner
                 publisher = owner_a._publisher
                 assert publisher is not None
-                publisher.check(owner_a)
                 held = HeldWriter(paper_a.owner)
                 await asyncio.to_thread(held.__enter__)
                 activation = asyncio.create_task(configuration.activate_initial_async())

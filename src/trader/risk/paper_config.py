@@ -1590,7 +1590,6 @@ class NativePaperConfigurationOwner:
             raise PaperConfigurationUnavailable(
                 "native configuration retained publisher unavailable"
             )
-        publisher.check(repository)
         work = NativePaperConfigurationWork(self)
         self._works[work] = work._capture
         try:
@@ -1598,7 +1597,6 @@ class NativePaperConfigurationOwner:
 
             work._backend._returned(work, result)
             work.check(caller=True)
-            publisher.check(repository)
             work._backend._current(work)
             if result.work is not work or result.capture is not work._capture:
                 raise PaperConfigurationUnavailable("native configuration result identity changed")  # noqa: TRY301 -- Fail closed through physical cleanup.
@@ -1924,8 +1922,6 @@ class NativePaperConfigurationWork:
         """Original final bracket/plan math at the actual publisher's effect point."""
         self.check(caller=False)
         captured = self._capture
-        if SystemClock.read_bracket is not SystemClock.read_bracket:
-            raise PaperConfigurationUnavailable("native configuration bracket primitive changed")
         reading = SystemClock.read_bracket(captured.clock)
         match = check_clock_plan(captured.plan, reading=reading)
         if (

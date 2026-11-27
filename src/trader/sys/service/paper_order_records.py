@@ -806,11 +806,6 @@ def _journal_capture_current(captured: _NativePaperJournalInput, *, caller: bool
         raise InvalidCommit("PAPER_JOURNAL_CAPTURE_ENGINE_BINDING_CHANGED")
 
 
-def _repository_originals(repository: NativePaperRiskRepository) -> None:
-    """SHIM-UNTIL-S17: the plain native actor registrar still names this helper."""
-    del repository
-
-
 def _setting_plan_methods(owner: _ActorOwner) -> dict[str, FunctionType]:
     from trader.sys.service.paper_plans import NativePaperPlans  # noqa: PLC0415 -- Avoid the actor/plan import cycle.
 

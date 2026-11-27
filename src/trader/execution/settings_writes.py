@@ -302,17 +302,3 @@ __all__ = (
     "SettingsVerdict",
     "SettingsWriter",
 )
-
-
-# Plain forwarding for remaining service consumers; no completion authentication.
-_NATIVE_PAPER_SETTINGS_WRITER_COMPLETION = None
-
-
-def _native_paper_settings_writer(*, verdict: bool = False) -> object:
-    if verdict:
-        return SettingsVerdict.READY, SettingsVerdict.NOT_SENT
-    return SettingsWriter, SettingTarget, SettingsOutcome, SettingAuditEntry
-
-
-def _require_native_paper_settings_writer(_unused: object, *, verdict: bool = False) -> object:
-    return _native_paper_settings_writer(verdict=verdict)

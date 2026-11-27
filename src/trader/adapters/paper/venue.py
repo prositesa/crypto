@@ -21,7 +21,7 @@ from trader.adapters.paper.state import (
     restore_engine,
 )
 from trader.adapters.paper.wire import PaperWire, WirePlan
-from trader.risk.native_paper import _NATIVE_PAPER_ECONOMIC_ACCESS
+from trader.risk.native_paper import _native_paper_economic_access
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
 from trader_domain.exec_ids import DispatchPurpose, Ownership
@@ -121,8 +121,7 @@ class _NativeGenesisSource(Protocol):
 
 
 def _economic_access(store: object) -> tuple[object | None, dict[str, FunctionType]]:
-    access = _NATIVE_PAPER_ECONOMIC_ACCESS[0]
-    return access(store)
+    return _native_paper_economic_access(store)
 
 
 @asynccontextmanager

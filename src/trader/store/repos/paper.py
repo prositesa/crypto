@@ -2308,7 +2308,6 @@ class PaperRepository:
             admission: tuple[DecisionContextV3, GateAnswer] | None = None
             entry_admission: tuple[DecisionContextV3 | None, GateAnswer] | None = None
             if work._kind is NativePaperWorkKind.EXPIRY:
-                work._issued()
                 expiry = work._capture.expiry
                 if expiry is None:
                     raise RepositoryError("PAPER_NATIVE_ISSUED_EXPIRY_REQUIRED")

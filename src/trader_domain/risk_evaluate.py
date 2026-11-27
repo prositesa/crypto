@@ -4166,7 +4166,3 @@ def check_setting_change(
     if not 1 <= leverage <= maximum:
         codes.append(RiskCode.LIMIT_LEVERAGE)
     return catalogue_order(set(codes))
-
-
-# Plain H5 forwarding until the remaining service consumers call it directly.
-_NATIVE_PAPER_SETTING_CHECK_COMPLETION = None

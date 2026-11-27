@@ -257,10 +257,17 @@
     "formal_phase_acceptance_claim": false
   },
   "current_source_association": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-final-source-association-732e48b9.json",
-    "sha256": "006d742bbcb8e2af25019ef0eafa323a24f0012f9e75306db549833c25ef4c4c",
-    "head": "732e48b9a18b767d44430b0aa19987a6947296bf",
-    "qualification": "CLOSED0_SOURCE_REVIEW_ONLY; no findings. Source review reuses closed financial/E18 reviews and covers incoming Main PR225. Final whole acceptance/deployment pending."
+    "scope": "SOURCE_ONLY_CURRENT_COMPOSITION_NOT_PHASE_ACCEPTANCE",
+    "native_cash_review_path": ".cache/p5-closure-20261123/review/phase5-cash-native-recon-final-adopted-source-review.json",
+    "native_cash_review_sha256": "fcec895c08fdf0713c09b8ee0c87e065a635e13d437afaca13eb5606570c19e5",
+    "noop_review_path": ".cache/p5-closure-20261123/review/phase5-pr216-noop-cleanup-source-review-r2.json",
+    "noop_review_sha256": "39241cb431af85efa9b703be2874696551e582c289efdc81686fb9d7dee86498",
+    "formatted_current_noop_association": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO\\.cache\\p5-closure-20261123\\review\\phase5-pr216-noop-final-adopted-source-association.json",
+      "sha256": "a56abcbfda1304c1f7bae9fb8fa7277e228f0681e23df0faadce8d7db167ac7c",
+      "status": "CLOSED0_SOURCE_REVIEW_ONLY"
+    },
+    "whole_acceptance": "OPEN"
   },
   "historical_source_rule": "Version-specific source paths+hashes remain in immutable head-bound receipts/associations. This shared ledger links those artifacts by whole-file hash; it never relabels a historical source hash as current or pins unmerged branch files onto main.",
   "historical_source_associations": [
@@ -406,7 +413,7 @@
     {
       "key": "C3_IMMUTABLE_DATA",
       "criterion": "No key in application disk/build/image.Config.Env/layers/history/artifacts; runtime exact trusted bootstrap exception only",
-      "authority": "linux PLAN465;855–865 user-approved reconciliation",
+      "authority": "linux PLAN465;855\u2013865 user-approved reconciliation",
       "status": "PARTIAL_CANARY_PROVEN_IMAGE_BUILD_BOUNDARY_UNCONFIRMED",
       "remaining": "Find an actual admitted C3 immutable/data container receipt for the adopted image/build context, or retain this evidence gap explicitly.",
       "limits": "No automatic full finalARMimage flag is added; only the concrete original C3 input/image/build requirement remains. Root/admin bootstrap current/NEXT runtime presence is the approved exception, not an automatic C3 failure."
@@ -514,39 +521,66 @@
       "unresolved_dispatches": 0
     },
     "repair": "whole original hold/receipt/context/pool/reservation/open-native-position join; no release/prorate/recharge",
-    "status": "SOURCE_IMPLEMENTED_SHORT_RUNTIME_REQUIRED_NOT_PHASE_PASS",
+    "status": "ACTUAL_RESERVATION_HISTORY_CARDINALITY_FAILURE_MEASURED_REPAIR_PENDING",
     "source_sha256": {
-      "src/trader/sys/service/paper_recovery.py": "e1c99a04023ecb9db519fcc128c70b34259b437d5c4c74e029a407fd2679fcbf",
-      "src/trader/sys/service/paper_financial_source.py": "c90b1ca873d50c3892c2123115a1d0d83c7b9703bcb0d171426976154365d207",
+      "src/trader/sys/service/paper_recovery.py": "5b3b64f3229acc238141fb87d66c181854fcf7d7c5ee681e4557d99f6fc188fa",
+      "src/trader/sys/service/paper_financial_source.py": "3d95f7eb1c768ff9ce2f7400a0e94e709bdbfff02462f5f69c3669841cbb873a",
       "src/trader/sys/service/paper_plans.py": "492a2e6fc61ab4c3841508ebf88f887063e847b02bcc7703ef9bc33a15a85ea4",
-      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "6cac1ff557b172482f12a14ef0ab977e82c64084da03e4e845e2d0eefdc36d3d"
+      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "ae4c83db4161d891f9ffa8f2cce6994866727a80ca150bd8ad0aab85b07bfda5"
     },
-    "static": "Linux Ruff/format/strictMypy4 GREEN, development only",
-    "review": "independent cash source checkpoint no actionable defect; overall integrated review continues nativeRecon",
+    "static": "Linux Mypy14 GREEN; Ruff15 GREEN after preserving unused-return validation call; development only",
+    "review": "Source reviews fcec895c plus mechanical cleanup39241cb4; runtime/negative/final acceptance OPEN",
     "validation_debt": [
       "actual retained-money short regression",
       "genuine missing/unjoined hold/paying pool negative controls",
       "original recorded-outage after short repair passes"
-    ]
+    ],
+    "latest_label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
+    "latest_head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
+    "latest_seconds": 50.56,
+    "latest_archive_sha256": "9934d64bbe26c8fcad93973da7a9cf1bb573393879f0ea77b65d483a4ecbf341",
+    "first_failure": {
+      "code": "PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",
+      "retained_count": 2,
+      "original_index0_phase": "EXPIRED",
+      "original_index0_retained_to_trade": "0",
+      "original_index0_known_filled_to_trade": "0",
+      "original_index0_binding_present": false,
+      "interpretation": "All same-intent history is counted as one current filled reservation; original exact guard/cardinality observed, no inferred second-item facts."
+    }
   },
   "current_source_cleanup": {
     "status": "OPEN",
     "review_sha256": "36ce16a531e7574b0cd4b18003774613427b357428880b20d9655c8b0cd3747f",
     "reviewed_orphan_declarations": 25,
-    "deleted": 7,
+    "deleted": 25,
     "deleted_paths": [
       "src/trader/sys/service/paper_financial_source.py",
       "src/trader/sys/service/paper_plans.py"
     ],
     "other_AST_held": true,
-    "remaining_reviewed_orphans": 18,
+    "remaining_reviewed_orphans": 0,
     "other_groups": [
-      "origin no-op calls/slots",
-      "COIN-M graph and routing with owner",
-      "canceled in-process donor tests",
-      "Claude-owned queued cleanup/router tools"
+      "COIN-M funding packet reviewed/cache-only pending final successor association",
+      "COIN-M trading graph/keys/dead infrastructure under Claude ownership",
+      "Remaining canceled in-process donor tests and owner-coordinated broader cleanup"
     ],
     "nativeRecon_required_implementation_not_dead": true,
-    "all_files_clean": false
+    "all_files_clean": false,
+    "obsolete_CP_helpers_removed": 4,
+    "canceled_origin_tests_removed": 2,
+    "noop_functions_removed": 13,
+    "noop_paths": 14,
+    "primitive_identity_tautology_removed": true,
+    "noop_review_sha256": "39241cb431af85efa9b703be2874696551e582c289efdc81686fb9d7dee86498"
+  },
+  "current_native_query_full": {
+    "head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
+    "label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
+    "status": "NATIVE_TX1_SENT_PARENT_POST_KILL_REOPEN_QUERY_REACHED_FULL_READ_FIXTURE_FAILURE",
+    "first_failure": "LoopbackGate.read incorrectly asserted nonempty canonical query for legitimate working_orders(None)",
+    "repair": "Remove only invalid fixture nonempty query assertion; original build_read codec/method/host/TLS/deadline retained",
+    "runtime_after_repair": "UNRUN",
+    "formal_phase_pass": false
   }
 }

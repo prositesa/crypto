@@ -2734,10 +2734,6 @@ class NativePaperPublisher:
         ):
             object.__setattr__(self, name, value)
 
-    def check(self, repository: NativePaperRiskRepository) -> None:
-        """Compatibility shim until later slices remove remaining consumers."""
-        del repository
-
 
 def _issue_native_paper_publisher(
     publish: Callable[[NativePaperWork], Awaitable[NativePaperPublicationCalculation]],
@@ -2921,17 +2917,14 @@ def _require_system_execution(captured: object) -> NativePaperWork:
     return work
 
 
-def _make_system_execution_originals() -> tuple[
-    object, Callable[[], None], Callable[[object, str], FunctionType]
-]:
+def _make_system_execution_originals() -> tuple[object, Callable[[object, str], FunctionType]]:
     """The SYSTEM execution operations by name.
 
     SIMPLIFY-SELF-TAMPER-FENCES-20261119 (plan slice W2-S08): the former census of classes,
     MROs, namespaces, Code/globals, closures and stdlib aliases (measured on trader-test,
     DIAG-NATIVE-WATCH-3d04dd4d-B: ~0.5 s event-loop blocks per observation in its genexprs) and
-    the issued-token check are removed. ``check`` stays a no-op shim for its callers and
-    ``require`` a plain lookup; the real owner/Task, deadline and financial-CAS checks live in
-    the operations themselves.
+    the issued-token check are removed. ``require`` is a plain lookup; the real owner/Task,
+    deadline and financial-CAS checks live in the operations themselves.
     """
     namespace = globals()
     operations = {
@@ -2952,15 +2945,10 @@ def _make_system_execution_originals() -> tuple[
             "_leave_system_execution",
             "_require_system_execution",
             "_operating_work_inputs",
-            "_declare_operating_preparation",
-            "_declare_operating_runtime",
             "_operating_runtime_operations",
         )
     }
     token = object()
-
-    def check() -> None:
-        """No-op shim (SIMPLIFY-SELF-TAMPER-FENCES-20261119)."""
 
     def require(candidate: object, name: str) -> FunctionType:
         del candidate  # the former issued-token check is a removed self-tamper fence
@@ -2969,7 +2957,7 @@ def _make_system_execution_originals() -> tuple[
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATION_REQUIRED")
         return result
 
-    return token, check, require
+    return token, require
 
 
 def _operating_work_inputs(cut: object, deadline_ns: object, conflicts: tuple[object, ...]) -> bool:
@@ -2985,14 +2973,6 @@ def _operating_work_inputs(cut: object, deadline_ns: object, conflicts: tuple[ob
     return True
 
 
-def _declare_operating_preparation() -> None:
-    """Compatibility shim for an older preparation EOF consumer."""
-
-
-def _declare_operating_runtime() -> None:
-    """Compatibility shim for an older runtime EOF consumer."""
-
-
 def _operating_runtime_operations() -> tuple[object, ...]:
     from trader.risk.paper_prepared import (  # noqa: PLC0415 -- Existing Risk module cycle completes before operating work.
         _runtime_capture,
@@ -3000,7 +2980,7 @@ def _operating_runtime_operations() -> tuple[object, ...]:
         _RuntimeMetadata,
     )
 
-    return _RuntimeMetadata, _runtime_capture, _runtime_storage, _RuntimeMetadata.check
+    return _RuntimeMetadata, _runtime_capture, _runtime_storage
 
 
 class NativePaperWork:
@@ -3208,9 +3188,6 @@ class NativePaperWork:
             read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
         )
-
-    def _issued(self) -> None:
-        """Compatibility shim until S11 retires the Store expiry caller."""
 
     def arm(self, publisher: NativePaperPublisher, deadline_ns: int) -> None:
         self.check(caller=True)
@@ -4450,10 +4427,6 @@ class _NativePaperIssuer:
     kind: type[object]
     economic: tuple[tuple[str, FunctionType, None, None, bool], ...]
 
-    def canonical(self, *, current: bool = True) -> None:
-        """Former origin check, retained only for compatibility."""
-        del current
-
 
 def _make_native_paper_issuer() -> _NativePaperIssuer:
     module = sys.modules["trader.store.repos.paper"]
@@ -4539,21 +4512,10 @@ def _native_paper_economic_access(paper: object) -> tuple[object | None, dict[st
     return result
 
 
-# S11/S17 removes the adapter's remaining authentication-column consumer.
-_NATIVE_PAPER_ECONOMIC_ACCESS = (_native_paper_economic_access, None, None)
-
-
 @dataclass(frozen=True, slots=True)
 class _NativePaperJournalIssuer:
     actor: type[object]
     operations: Mapping[str, FunctionType]
-
-    def check(self) -> None:
-        """Compatibility shim for the actor's former origin validation."""
-
-
-_JOURNAL_ISSUER_CLASS = _NativePaperJournalIssuer
-_JOURNAL_ISSUER_CHECK = _NativePaperJournalIssuer.check
 
 
 def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
@@ -4563,7 +4525,6 @@ def _complete_native_paper_journal_issuer() -> _NativePaperJournalIssuer:
         "_journal_capture_current",
         "_owned",
         "_holder_types",
-        "_repository_originals",
         "_engine",
         "_task",
         "_corrected_sample",
@@ -5096,6 +5057,5 @@ def _protection_risk_operation(name: str) -> FunctionType:
 
 (
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
-    _system_execution_originals,
     _require_native_paper_system_execution,
 ) = _make_system_execution_originals()

@@ -2253,6 +2253,3 @@ async def _read_native_paper_setting_inputs(
     ):
         raise InvalidCommit("PAPER_SETTINGS_INPUT_READ_CHANGED")
     return result
-
-
-_NATIVE_PAPER_SETTING_READ_COMPLETION = None

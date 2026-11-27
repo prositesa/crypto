@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
-from urllib.parse import parse_qsl, urlencode
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
@@ -345,7 +345,6 @@ class LoopbackGate:
         )
         assert canonical.host == HOST
         assert canonical.method == "GET"
-        assert parse_qsl(canonical.query, keep_blank_values=True)
         return await self.exchange(
             request.request_id,
             SignedRequest("GET", HOST, canonical.path, canonical.query, b"", ()),

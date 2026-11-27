@@ -11,10 +11,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### Root Codex P5 01a20925 / win-naji (Phase 5; carrier claude/p5-path-merge, PR216)
 
 - State: Phase5 OPEN;18 exit rows remain tracked in docs/evidence/phase-5/exit-evidence.json. Furthest native: PAPER -> durable result -> restart/recovery (6ed GREEN3); protection10s and E18 original failures GREEN (30a/ba4127). Existing evidence is retained.
-- Blockers: nonflat restart on0a6fd fails ORIGINAL_FILLED_RESERVATION_REQUIRED (597bf6; exact failed predicate unknown). Native QUERY-to-FULL implementation is source-reviewed; runtime/negative controls, broader cleanup and unresolved exit proofs remain OPEN.
+- Blockers:6b947c proves2 same-intent reservation rows, first EXPIRED; recovery incorrectly expects a single historical row. CP native TX1/SENT/kill/query passed up to FULL read, whose fixture refused a valid empty query (fixed, runtime pending). Broader cleanup/exit proofs/final train remain OPEN.
 - Next: run the passive short reservation diagnostic and real TX1/SENT-kill/native Recon-FULL case; repair measured failures. Then ONE final x86 whole + native B/A, final review association, merge/release/deploy/health and delegated closure.
 
-- P5 recovery tests / Root01a20925:0a0cfd RED2/49.66s (.cache/integration/diagnostics/DIAG-P5-NATIVE-FINANCE-0A0CFD-XB); corrected separate-clock CP fixture and ambiguous reservation observer. Original guards unchanged; native FULL/PAPER recovery and final acceptance OPEN.
+- P5 cleanup / Root01a20925:25 orphans+13 no-op functions+4 old CP helpers removed, sourceC0; Linux Mypy14/Ruff15 GREEN. Actual recovery6b947c RED2/50.56s:2 same-intent reservations (first EXPIRED); CP reached FULL read but fixture refused empty query. See docs/evidence/phase-5/exit-evidence.json.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -76,11 +76,11 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
 | Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Original protection/E18 failures GREEN; finish nonflat and native QUERY/FULL witnesses, remaining cleanup/proofs, then ONE final train, review, merge/release/deploy. |
-| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
-| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
+| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Original failure closed: native protection10s GREEN1/101.66s on30a; fixed absolute first-fill deadline held. Final train/config/deployment pending. |
+| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Original6 failures closed: actual UID1001/trader1000 typed PAPER/SIM10 GREEN onba4127. Applicable remaining image/OS proofs and final exact-source acceptance stay OPEN. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
 | P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
-| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |
+| P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | All50 named current-contract roles user-approved; final exact-source kills/joins pending. Two campaign-metric decisions and P2 limit remain separately recorded in exit-evidence.json. |
 | P5 component rows waiting for the final train | Root Codex 01a20925 | PR216 | P5-RISK-CONFIG-CYCLE, P5-BOUNDED-P6-PREREQUISITES-19, P5-PUBLIC-CLOSURE-V3, P5-H3-NONCONSTRUCTOR-SCANNER, P5-ECONOMIC-CUT: source closed or component GREEN; runtime/native/phase qualification only in the final train. |
 | P5 CACHE repair rows | Root Codex 01a20925 | PR216 / CACHE | NATIVE-OPERATING-PRODUCERS, INVALIDATION-PRODUCER, B55-DEFAULT/FINANCIAL/STATIC, NATIVE-INTAKE, RUNTIME-PROTECTION-RETIREMENT, JOURNAL-OWN-FULL-LATENCY: per the P5 ALL18 reconciliation (2026-11-26) the ledger decides what remains; open gates fold into the final train. Detail in the archive. |
 | WaveB and 8 entry/restart speed items | Root Codex 01a20925 | PR216 | Static deliveries integrated; before/after measurements of all 8 and final gates OPEN; no speed item complete without measurement. |

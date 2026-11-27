@@ -170,7 +170,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "862ef3d44fb8de16960d0b699f630c4bd243e199",
+ "commit": "b72748fc9c4c4aba378aa6360f9bb891bc0f9ec8",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -55394,6 +55394,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 78958,
+   "path": "cache/integration/diagnostics/DIAG-P5-IOC-COMPLETE-02936CD-NB/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 8627,
    "path": "cache/integration/diagnostics/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -61186,186 +61191,6 @@
   {
    "bytes": 7211,
    "path": "cache/integration/p5-source-carriers/e18-v3-integration-20261126/tests/unit/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 7902,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/router-pytest-B.log",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 1475,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/router-result.json",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 2725,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.cache/linux-gate/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB/run-0001/summary.json",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 90,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/.git",
-   "reason": "unsafe name"
-  },
-  {
-   "bytes": 7258,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/contract/transport/test_secret_hygiene.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 169476,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/contract/venue/test_fake_fidelity_okx.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 2211,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 5131,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 4768,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/klines_btcusdt.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 34393,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/throttled_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 284982,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/integration/marketdata/data/weekend.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 27988,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_intake.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 4407,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_scrub.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 4888,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/safebox/vault/test_secret_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 15643,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/security/test_secret_sinks.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 26925,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/binance_market/data/mark_arrays.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 13384,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/brain/test_runner.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 40182,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_bootstrap.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10931,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_export_and_scan.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 31573,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_loader_fail_closed.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 9010,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/config/test_secret_names_and_depth.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 10711,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/ctl/test_public_composition.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 87644,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 14821,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/deploy/test_entrypoint_static.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 50557,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/risk/data/klines_1d.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 48992,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/risk/data/klines_1h.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 135976,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/scanner/data/fx1_scan.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 354335,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/scanner/data/fx4_crash.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 65195,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/service/test_app.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5737,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_scrub_venue_headers.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5536,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_scrubber.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 16630,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_signing.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 9815,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/transport/test_signing_rsa.py",
-   "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5507,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/trigger/data/gt01_btc_w1.json.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 18024,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/vault/test_keypairs_rsa.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 7211,
-   "path": "cache/integration/p5-source-carriers/ioc-public-parent-847f6de-native-20261127-r2/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -94209,6 +94034,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 22796,
+   "path": "cache/integration/run-logs/DIAG-P5-COMPLETE-CALLS-2F46295-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 11726,
    "path": "cache/integration/run-logs/DIAG-P5-COMPLETE-TIMING-A05732C-NB.zip",
    "reason": "excluded suffix"
@@ -94699,6 +94529,11 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 64741,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-COMPLETE-02936CD-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 7880,
    "path": "cache/integration/run-logs/DIAG-P5-IOC-MARKET-FACTS-F12D9EB-XB.zip",
    "reason": "excluded suffix"
@@ -94706,6 +94541,11 @@
   {
    "bytes": 11793,
    "path": "cache/integration/run-logs/DIAG-P5-IOC-ORIGINAL-MARKET-F12D9EB-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 41425,
+   "path": "cache/integration/run-logs/DIAG-P5-IOC-PUBLIC-PARENT-847F6DE-NB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -276110,13 +275950,13 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "862ef3d44fb8de16960d0b699f630c4bd243e199",
+   "commit": "b72748fc9c4c4aba378aa6360f9bb891bc0f9ec8",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "7f0c67e1290a8ada7d5f3171b691c675591be5a3",
+   "commit": "2f4629569e93c91e1e066da8a2a48bcdaf1ac6ab",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
@@ -276488,13 +276328,13 @@
   },
   {
    "branch": "claude/history-binance-20261127",
-   "commit": "d2cf030a8bb449680fb078547530df4cb28d5fd1",
+   "commit": "18c4dca3259298d30ed86d6d0d761c95d29876ca",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-binance"
   },
   {
    "branch": "claude/history-mirror-20261127",
-   "commit": "80a5c69edac80d3d54ee49ff4f2ee7e08c64f46b",
+   "commit": "3e34c735a5e6ceee972f367ac58431c48b9112ab",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-mirror"
   },
@@ -276506,7 +276346,7 @@
   },
   {
    "branch": "claude/history-venues-20261127",
-   "commit": "e4067573fbb1a54bca61203ebb95132af117b202",
+   "commit": "2d3f075bd5ab38418eb6cc4cdcdb08b470f836d3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-p2-venues"
   },
@@ -276563,12 +276403,6 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
-  },
-  {
-   "branch": "",
-   "commit": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HMOVE-C27069-NATIVE-B"
   },
   {
    "branch": "",

@@ -1,0 +1,44 @@
+{
+ "head": "c27069dabf6cd7196c29d5fa41c4b1151f5094b5",
+ "base": "b0b8c0f1d8",
+ "tree": "6bbfc09b166a7669967f60731bed04f1ba6908f6",
+ "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+ "findings": [],
+ "recorded_utc": "2026-11-27T11:18:43.817180+00:00",
+ "reviewer": "Claude 85437152 workflows wf_6c876a42-033 verify:PR1, wf_47e9d7dd-fe8, wf_a5121819-ed3 (two fix/re-verify rounds), wf_a5d1438b-1a7 closing review of 5f1bec0105..c27069dabf",
+ "clean_source_verified": true,
+ "files": {
+  "deploy/router/history.json": {
+   "sha256": "11fd44625fe521fc02d414ac1420ab8ea1f27bbd9703848e4a6348e835853f20",
+   "blob": "02cd50e801552751e6988fbe4dc81ce1dcbe3ec1"
+  },
+  "deploy/router/history_move.py": {
+   "sha256": "0f78193dea029d92e1f7b700db7146b7a9921318837529706ebf7dce51b124cc",
+   "blob": "f5af2c0445dffdf71d5bf8ab7316d2b95a277d98"
+  },
+  "docs/HANDOFF.md": {
+   "sha256": "c4816ae6f38c6f65057a76b8e3ce1102a6c798b79da94ae266a297043f72b953",
+   "blob": "0f1f1ad641c534910f8000eb77d102291b232f0a"
+  },
+  "docs/spec/mistakes-ledger.md": {
+   "sha256": "22cfffe932421320d35fab3a37814bfef34ccb6196e293ad5bee1ce46c0394db",
+   "blob": "5774dfebfaac3e463999f2c96e259f56fb0dc8fb"
+  },
+  "tests/unit/scaffold/test_history_guard.py": {
+   "sha256": "db80cb85a984a0bee8b814f6e302aff9321c10a344c19a758d0681892a7fe1a7",
+   "blob": "eec7f247cb8eee07c82de6851dda25c7d1274d47"
+  },
+  "tests/unit/scaffold/test_history_move.py": {
+   "sha256": "7e544ee1d331d6ee52932362bbe5b6fa7c78bd5dc9919e45fbfa706c85fd15d9",
+   "blob": "530c60863c3957ff9a105dc4b09594afd6322e26"
+  }
+ },
+ "review_scope": [
+  "Adversarial review of PR1 (16 findings), two fix and re-verify rounds: every finding FIXED or justified (8 and 14 partly: Spark part-*.zip exports are kept by roll because their names carry no month; copy_state keeps and lists unproven sources instead of deleting).",
+  "Closing review of 5f1bec0105..c27069dabf: CLOSED, no blocking or should-fix findings; deploying history.json and history_move.py is inert (no daemon, no importer, no write at import, --help and check write nothing)."
+ ],
+ "deferred_low_notes": [
+  "mistakes-ledger lacks an entry for the GUARD_GLOBALS Any omission (added on main with this deploy record).",
+  "test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem docstring says \"the others still go\" but the fixture has one old log."
+ ]
+}

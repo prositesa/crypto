@@ -16,14 +16,20 @@ longer listed or fetched, the files already held are kept); no trade files (Bina
 has one tool, public_market_history.py). dest_of accepts a key only for the five datasets klines
 and markPriceKlines (both under 1m/), fundingRate, metrics and bookDepth, of a symbol without "_";
 every other key (an aggTrades or cm row of an older manifest or retry list, a dated contract)
-counts "invalid" and is never fetched; so does a row of a retry list or of a manifest listed
-before the current CRYPTO_RULE (no classification under it in its summary) whose folder that rule
-leaves out (judged by the night's exchangeInfo). Files of removed rows that are already held are
-never deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and lists only the
-folders CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo
-sha256, every excluded folder with its reason and the folders admitted by name alone. A folder
-exchangeInfo no longer lists keeps the TradFi or quote class an earlier summary recorded for it
-(the best recorded evidence, recorded_classes); only a folder without one is judged by its name.
+counts "invalid" and is never fetched; so does a row of a retry list or of a manifest listed before
+the current CRYPTO_RULE (no classification under it in its summary) whose folder that rule leaves
+out (judged by an exchangeInfo answer, see below). Files of removed rows that are already held are
+never deleted by mirror. Every listing takes the classes from one keyless fapi exchangeInfo answer
+(a server error answer, 5xx, is asked again: at most 3 tries) and lists only the folders
+CRYPTO_RULE admits. A sync passes the answer of its stage 1 listing on to its daily listing, to the
+daily fetch's retry rows and to the stage 2 extension. A fetch with rows to judge and no answer
+passed in asks for one of its own (a `fetch <stage>` by hand, or the sync's resume of an unfinished
+stage 1 from an older manifest: when that stage then completes, the night asks twice), and so does
+a stage 2 extension after a stage 1 still unfinished tonight. The stage 1 and stage 2 summaries
+record the rule, the exchangeInfo sha256, every excluded folder with its reason and the folders
+admitted by name alone. A folder exchangeInfo no longer lists keeps the TradFi or quote class an
+earlier summary recorded for it (the best recorded evidence, recorded_classes); only a folder
+without one is judged by its name.
 
     python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
     check           read-only: parses the config (exit 2 when malformed) and prints the guard's

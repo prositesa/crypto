@@ -1512,11 +1512,13 @@ def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
     disk: HistoryDisk, net: Net, cause: str
 ) -> None:
     del disk
+    assert venues.TRADE_STREAK_STOP == 10  # the hard limit of a streak, pinned
+    stop = 10
     days = [ms(2026, 9, day) for day in range(1, 16)]
     refused = [cause == "unmeasured form"]
 
     def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
-        if not refused[0] and cause == "outage" and len(net.calls) <= 30:
+        if not refused[0] and cause == "outage" and len(net.calls) <= stop * venues.FILE_TRIES:
             return Answer(503, {"content-length": "0"})
         day = next(day for day in days if bybit_url(day) == url)
         text = bybit_text("BTCUSDT", day, 5)
@@ -1525,7 +1527,6 @@ def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
 
     net.route(BYBIT_FILES, serve)
     rows = [bybit_row(day) for day in days]
-    stop = venues.TRADE_STREAK_STOP
     result = "refused" if refused[0] else "failed"
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {result: stop, "stopped": 1}
     tries = 1 if refused[0] else venues.FILE_TRIES

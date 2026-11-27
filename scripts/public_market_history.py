@@ -42,10 +42,12 @@ TRADING or PENDING_TRADING in exchangeInfo and monthly otherwise; folders and ex
 
 Each batch first re-verifies every held file without a fresh seal (also of a blocked symbol, so
 moved files are re-sealed in the first batch), then downloads missing rows newest first, at most
-64 per batch, re-reading floor-year.json before each fetch. A refusal that belongs to one file
-(missing or malformed .CHECKSUM, a held file that no longer matches a fresh one, a held file of
-another size, a preserved partial, an HTTP 4xx other than 403, 418 and 429, a SHA/CRC failure; a
-403 or 5xx for that file after its retries while the provider answers another file's .CHECKSUM;
+64 per batch, re-reading floor-year.json before each fetch and again right before a downloaded ZIP
+is linked into place (a year rolled off meanwhile is never published). A refusal that belongs to
+one file (missing or malformed .CHECKSUM, a held file that no longer matches a fresh one, a held
+file of another size, a preserved partial, an HTTP 4xx other than 403, 418 and 429, a SHA/CRC
+failure; a 403 or 5xx for that file after its retries while the provider answers another file's
+.CHECKSUM;
 a local OSError of that file such as EIO while the guard passes, not a full or read-only
 filesystem) is recorded in state/aggTrades-refused.json and that row is skipped, not requested
 again before the next traversal (newest row to oldest, across batches), so one stuck row never
@@ -1824,12 +1826,19 @@ def uncounted(_row: Archive) -> None:
     """The default landing hook of a Downloader: nothing counted (a pass gives Batch.landed)."""
 
 
+def every_row(_row: Archive) -> bool:
+    """The default landing admission of a Downloader: every row (a pass gives Batch.in_floor)."""
+    return True
+
+
 class Downloader:
     """One archive at a time. guard (a pass gives its history guard) runs again before every
     write: the part file, each chunk and its checkpoint, the link, the seal and every unlink, so
-    a disk that goes away during a request or a transfer receives nothing more. landed runs once
-    right after a downloaded archive is linked into place (a pass counts it in the growth
-    counters), never for a row that did not land."""
+    a disk that goes away during a request or a transfer receives nothing more. admits (a pass
+    gives the floor year, read again then) is asked right before a downloaded archive is linked
+    into place: a row it no longer admits is not published, its part goes ("rolled"). landed
+    runs once right after a downloaded archive is linked into place (a pass counts it in the
+    growth counters), never for a row that did not land."""
 
     def __init__(
         self,
@@ -1839,6 +1848,7 @@ class Downloader:
         mbit: int = 0,
         guard: Callable[[], None] = admit_all,
         landed: Callable[[Archive], None] = uncounted,
+        admits: Callable[[Archive], bool] = every_row,
     ) -> None:
         self.http = http
         self.root = root
@@ -1846,6 +1856,7 @@ class Downloader:
         self.pacer = Pacer(mbit)
         self.guard = guard
         self.landed = landed
+        self.admits = admits
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
@@ -1879,6 +1890,14 @@ class Downloader:
         # CRC must pass before publication. The SHA read follows our final
         # link/unlink, so its receipt covers the final inode metadata as well.
         verify_zip(part)
+        if not self.admits(row):
+            # history_move roll wrote floor-year.json during this download (it lists a year's
+            # files, writes the floor, then deletes): a rolled year is never published.
+            self.guard()
+            part.unlink()
+            partial_state(part).unlink()
+            fsync_dir(part.parent)
+            return "rolled"
         self.guard()
         # Linking instead of replacing keeps existing user history immutable on a race.
         os.link(part, path)
@@ -2684,8 +2703,20 @@ class Batch:
     def __post_init__(self) -> None:
         work = self.work
         self.downloader = Downloader(
-            work.http, work.root, work.floor, work.mbit, work.require_guard, self.landed
+            work.http,
+            work.root,
+            work.floor,
+            work.mbit,
+            work.require_guard,
+            self.landed,
+            self.in_floor,
         )
+
+    def in_floor(self, row: Archive) -> bool:
+        """The downloader's landing admission: the row is still at or after the rolled-off floor
+        year, floor-year.json read now (RefusedError when it is unreadable), right before the link
+        (PR2 integrated review, contracts 3: skipped() reads it only before the fetch)."""
+        return in_scope(row, scope_of(self.work.cfg, self.work.root)["first_month"])
 
     def landed(self, row: Archive) -> None:
         """The downloader's landing hook: the archive counts in the growth counters, steady or
@@ -2763,6 +2794,7 @@ class Batch:
         if outcome in {"rechecked", "downloaded"}:
             self.answered = row.key
         self.downloaded += outcome == "downloaded"
+        self.rolled_off += outcome == "rolled"
         report(
             self.work,
             status="fetching",

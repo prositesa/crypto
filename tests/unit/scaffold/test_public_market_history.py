@@ -1658,6 +1658,41 @@ def test_a_year_rolled_off_during_the_pass_is_not_downloaded(
     assert len(peer.urls) == 1
 
 
+def test_a_year_rolled_off_during_its_download_is_not_published(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (contracts 3, data-safety 4): skipped() reads floor-year.json only
+    before a fetch. history_move roll lists a year's files, writes floor-year.json, then deletes
+    them; a download of that year that passed skipped() before the floor moved and made its part
+    after the listing was linked into place after the deletion: an orphan of a rolled year, which
+    the next roll (smallest year first) spends its one-year step on while the disk stays full.
+    The floor year is read again right before the link: the ZIP is not published, its part goes,
+    and the pass counts the row as rolled off."""
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body, date="2024-12")
+    floor_year = disk.root / history.FLOOR_YEAR
+
+    class Rolling(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            # history_move roll writes floor-year.json while this ZIP downloads.
+            floor_year.parent.mkdir(parents=True, exist_ok=True)
+            floor_year.write_text(
+                json.dumps({"schema": 1, "earliest_trade_year": 2025}), encoding="utf-8"
+            )
+            return super().open(url, headers)
+
+    peer = Rolling(small=[_checksum(body, row)], responses=[_response(body, row)])
+    result = history.fetch_batch(history.Work.of(disk.cfg, peer), [row], "9" * 64, {})
+    assert (result.traversed, result.complete) == (True, False)
+    assert (result.downloaded, result.rolled_off, result.refused) == (0, 1, 0)
+    path = history.destination(disk.root, row)
+    assert not path.exists()
+    assert not history.part_path(path).exists()
+    assert not history.partial_state(history.part_path(path)).exists()
+    assert len(peer.requests) == 1  # fetched once before the floor moved, never published
+
+
 def test_held_files_are_re_sealed_before_any_download_of_the_batch(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

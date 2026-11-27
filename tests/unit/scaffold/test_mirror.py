@@ -1104,6 +1104,27 @@ def test_the_catalogue_rule_case_by_case() -> None:
     assert set(excluded) == {name for name, reason in cases.items() if reason}
 
 
+def test_tokenized_gold_is_out_whatever_its_contract_type() -> None:
+    """PR2 integrated review (data-safety 1): Binance lists PAXGUSDT as a plain USDT PERPETUAL, so
+    mirror listed its klines, mark prices, funding and metrics, and a stage 2 selection could
+    pick it for bookDepth. Tokenized gold is TradFi on every venue (readme-answers Q-FV-3/30,
+    venues.py TOKENIZED_GOLD): it is out by its base coin, listed or not, with its reason
+    recorded, and never in the stage 2 universe."""
+    info, tickers = universe()
+    gold = {"status": "TRADING", "contractType": "PERPETUAL", "quoteAsset": "USDT"}
+    info["symbols"].append({"symbol": "PAXGUSDT"} | gold)
+    tickers.append({"symbol": "PAXGUSDT", "quoteVolume": "1.5", "closeTime": 1792100000000})
+    cat = mirror.Catalogue(info, b"raw")
+    for name in ("PAXGUSDT", "XAUTUSDT", "PAXGUSDC", "XAUTUSDC"):
+        assert cat.out_of_scope(name) == mirror.TOKENIZED_GOLD_REASON, name
+    assert cat.out_of_scope("PAXGXUSDT") == ""  # another base coin, admitted by its name
+    chosen, excluded, _ = cat.choose(["S01USDT", "PAXGUSDT"])
+    assert (chosen, excluded) == (["S01USDT"], {"PAXGUSDT": mirror.TOKENIZED_GOLD_REASON})
+    assert "XAUT or PAXG" in mirror.CRYPTO_RULE
+    selection = mirror.select_symbols(info, tickers)
+    assert "PAXGUSDT" not in selection["quote_volume_24h"]
+
+
 def test_a_delisted_tradfi_folder_keeps_its_recorded_class(disk: Disk, net: FakeNet) -> None:
     """Review nit 3: a TradFi perpetual that left exchangeInfo was admitted by its USDT name; the
     class an earlier listing recorded in its summary now keeps it out, and says so."""

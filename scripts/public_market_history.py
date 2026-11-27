@@ -183,11 +183,23 @@ DATED_TYPES = frozenset({"CURRENT_QUARTER", "NEXT_QUARTER", "CURRENT_MONTH", "NE
 LIVE_STATUSES = frozenset({"TRADING", "PENDING_TRADING"})
 INCLUDED = "crypto-perpetual"
 UNKNOWN = "unknown"
+# Tokenized gold is TradFi on every venue (readme-answers Q-FV-3/30; decision 1 of
+# DATA-TOOLS-DESIGN-ANSWERS-20261127 keeps metals out of the history; venues.py TOKENIZED_GOLD):
+# exchangeInfo lists PAXGUSDT as a plain PERPETUAL, so the contract fields cannot tell (PR2
+# integrated review, data-safety 1). Judged by the base coin before any other rule.
+TOKENIZED_GOLD = frozenset({"XAUT", "PAXG"})
+TOKENIZED_GOLD_RULE = "tokenized-gold"
 RELIST_LIVE_MS = DAY_MS
 RELIST_DELISTED_MS = 30 * DAY_MS
 UNIVERSE_RULES = {
     "invalid-name": "a folder name outside the symbol grammar or with a leading _ (reported)",
     "dated-name": "a folder name with _ is a dated contract (excluded)",
+    TOKENIZED_GOLD_RULE: (
+        "a folder whose base coin (its name without the USDT or USDC quote) is XAUT or PAXG is"
+        " tokenized gold, TradFi whatever its contractType (excluded, readme-answers Q-FV-3/30 and"
+        " decision DATA-TOOLS-DESIGN-ANSWERS-20261127 item 1); the exchangeInfo fields or the"
+        " recorded ones are kept as evidence"
+    ),
     "exchangeInfo": (
         "fapi exchangeInfo contractType PERPETUAL with quoteAsset and marginAsset USDT or USDC is"
         " a crypto perpetual (included); TRADIFI_PERPETUAL is TradFi (excluded, decision"
@@ -1347,6 +1359,11 @@ def recorded_classes(previous: dict[str, Any] | None) -> dict[str, dict[str, Any
     return recorded
 
 
+def tokenized_gold(name: str) -> bool:
+    """XAUT or PAXG by base coin: the folder name is the base followed by USDT or USDC."""
+    return any(name == base + quote for base in TOKENIZED_GOLD for quote in QUOTES)
+
+
 def by_contract(fields: dict[str, Any]) -> str:
     kind, quote = fields.get("contractType"), fields.get("quoteAsset")
     stable = quote in QUOTES and fields.get("marginAsset") == quote
@@ -1371,6 +1388,9 @@ def classify(
         return {"class": "invalid", "rule": "invalid-name"}
     if "_" in name:
         return {"class": "dated", "rule": "dated-name"}
+    if tokenized_gold(name):  # before by_contract: Binance calls PAXGUSDT a PERPETUAL
+        known = {**info[name], "seen_at_ms": seen_at_ms} if name in info else recorded.get(name)
+        return {"class": "tradfi", "rule": TOKENIZED_GOLD_RULE, **(known or {})}
     if name in info:
         fields = {**info[name], "seen_at_ms": seen_at_ms}
         return {"class": by_contract(fields), "rule": "exchangeInfo", **fields}

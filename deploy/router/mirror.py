@@ -10,26 +10,26 @@ until then the zips are kept, verified against Binance's .CHECKSUM.
 
 Scope (HISTORY-DESIGN 1.2 and the user's decisions of 2026-11-27): USD-M only
 (COIN-M-REMOVED-20261127: nothing under data/futures/cm is listed or fetched); crypto USDT/USDC
-perpetuals only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1), CRYPTO_RULE below: TradFi perpetuals are
-not downloaded); no dated contracts (decision (4): their klines and mark-price folders are no
-longer listed or fetched, the files already held are kept); no trade files (Binance trade history
-has one tool, public_market_history.py). dest_of accepts a key only for the five datasets klines
-and markPriceKlines (both under 1m/), fundingRate, metrics and bookDepth, of a symbol without "_";
-every other key (an aggTrades or cm row of an older manifest or retry list, a dated contract)
-counts "invalid" and is never fetched; so does a row of a retry list or of a manifest listed before
-the current CRYPTO_RULE (no classification under it in its summary) whose folder that rule leaves
-out (judged by an exchangeInfo answer, see below). Files of removed rows that are already held are
-never deleted by mirror. Every listing takes the classes from one keyless fapi exchangeInfo answer
-(a server error answer, 5xx, is asked again: at most 3 tries) and lists only the folders
-CRYPTO_RULE admits. A sync passes the answer of its stage 1 listing on to its daily listing, to the
-daily fetch's retry rows and to the stage 2 extension. A fetch with rows to judge and no answer
-passed in asks for one of its own (a `fetch <stage>` by hand, or the sync's resume of an unfinished
-stage 1 from an older manifest: when that stage then completes, the night asks twice), and so does
-a stage 2 extension after a stage 1 still unfinished tonight. The stage 1 and stage 2 summaries
-record the rule, the exchangeInfo sha256, every excluded folder with its reason and the folders
-admitted by name alone. A folder exchangeInfo no longer lists keeps the TradFi or quote class an
-earlier summary recorded for it (the best recorded evidence, recorded_classes); only a folder
-without one is judged by its name.
+perpetuals only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1), CRYPTO_RULE below: TradFi perpetuals and
+tokenized gold, XAUT and PAXG, are not downloaded); no dated contracts (decision (4): their klines
+and mark-price folders are no longer listed or fetched, the files already held are kept); no trade
+files (Binance trade history has one tool, public_market_history.py). dest_of accepts a key only for
+the five datasets klines and markPriceKlines (both under 1m/), fundingRate, metrics and bookDepth,
+of a symbol without "_"; every other key (an aggTrades or cm row of an older manifest or retry list,
+a dated contract) counts "invalid" and is never fetched; so does a row of a retry list or of a
+manifest listed before the current CRYPTO_RULE (no classification under it in its summary) whose
+folder that rule leaves out (judged by an exchangeInfo answer, see below). Files of removed rows
+that are already held are never deleted by mirror. Every listing takes the classes from one keyless
+fapi exchangeInfo answer (a server error answer, 5xx, is asked again: at most 3 tries) and lists
+only the folders CRYPTO_RULE admits. A sync passes the answer of its stage 1 listing on to its daily
+listing, to the daily fetch's retry rows and to the stage 2 extension. A fetch with rows to judge
+and no answer passed in asks for one of its own (a `fetch <stage>` by hand, or the sync's resume of
+an unfinished stage 1 from an older manifest: when that stage then completes, the night asks twice),
+and so does a stage 2 extension after a stage 1 still unfinished tonight. The stage 1 and stage 2
+summaries record the rule, the exchangeInfo sha256, every excluded folder with its reason and the
+folders admitted by name alone. A folder exchangeInfo no longer lists keeps the TradFi or quote
+class an earlier summary recorded for it (the best recorded evidence, recorded_classes); only a
+folder without one is judged by its name.
 
     python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
     check           read-only: parses the config (exit 2 when malformed) and prints the guard's
@@ -1582,9 +1582,9 @@ BOOK_DEPTH_FROM = "2023-01-01"  # the first day of the bookDepth archive
 QUOTE_ASSETS = ("USDT", "USDC")
 SELECTION_RULE = (
     "universe: fapi exchangeInfo status TRADING, contractType PERPETUAL, quoteAsset USDT or USDC, "
-    "with a ticker/24hr quoteVolume above 0; book_depth: the universe sorted by rising quoteVolume "
-    "and cut in three (low [:n//3], mid [n//3:2n//3], high [2n//3:]), 10 per tercile at index "
-    "(2i+1)*len//20, i = 0..9"
+    "not tokenized gold (XAUT, PAXG), with a ticker/24hr quoteVolume above 0; book_depth: the "
+    "universe sorted by rising quoteVolume and cut in three (low [:n//3], mid [n//3:2n//3], high "
+    "[2n//3:]), 10 per tercile at index (2i+1)*len//20, i = 0..9"
 )
 # DATA-TOOLS-DESIGN-ANSWERS-20261127 (1) with the shared history contract: crypto USDT/USDC
 # perpetuals only. Written into the stage summaries with every folder it leaves out.
@@ -1597,8 +1597,15 @@ CRYPTO_RULE = (
     "for it in a stage summary's classification (contractType TRADIFI_PERPETUAL, or a quoteAsset "
     f"other than USDT or USDC) when there is one (its reason then ends '{RECORDED.strip()}'), "
     "else its name: it ends in USDT or USDC; a name holding '_' is a dated contract and is out "
-    "(decision 4)"
+    "(decision 4); tokenized gold (base coin XAUT or PAXG: the name without its USDT or USDC "
+    "quote) is TradFi and out whatever its contractType (readme-answers Q-FV-3/30)"
 )
+# Tokenized gold is TradFi on every venue (readme-answers Q-FV-3/30; decision 1 of
+# DATA-TOOLS-DESIGN-ANSWERS-20261127 keeps metals out of the history; venues.py TOKENIZED_GOLD):
+# Binance lists PAXGUSDT as a plain PERPETUAL, so its contractType cannot tell (PR2 integrated
+# review, data-safety 1). Its reason is written in the stage summaries like any other.
+TOKENIZED_GOLD = frozenset({"XAUT", "PAXG"})
+TOKENIZED_GOLD_REASON = "tokenized gold (XAUT or PAXG): TradFi, readme-answers Q-FV-3/30"
 # The recorded reasons that stay evidence after exchangeInfo drops a folder: the measured TradFi
 # class (livecat probe 2026-11-27: TRADIFI_PERPETUAL TRADING, PENDING_TRADING and SETTLING) and a
 # quote mismatch. Another contract type is not carried forward (its name decides): no other
@@ -1609,6 +1616,11 @@ CATALOGUE_MIN = 3 * PER_TERCILE  # fewer USDT/USDC perpetuals in exchangeInfo: r
 SUMMARY_HEAD = ("stage", "rows", "files", "bytes", "gb", "sha256", "source")
 OBSOLETE_SUMMARY = ("crash_days",)  # an older summary's field that no longer describes the rows
 DATE_RE = re.compile(r"-(\d{4}-\d{2}(?:-\d{2})?)\.zip$")
+
+
+def tokenized_gold(name: str) -> bool:
+    """XAUT or PAXG by base coin: the symbol is the base followed by USDT or USDC."""
+    return any(name == base + quote for base in TOKENIZED_GOLD for quote in QUOTE_ASSETS)
 
 
 def folder_name_ok(name: str) -> bool:
@@ -1694,6 +1706,8 @@ class Catalogue:
         """ "" when the folder name is in scope (CRYPTO_RULE), else why it is not."""
         if "_" in name:
             return "dated contract"
+        if tokenized_gold(name):
+            return TOKENIZED_GOLD_REASON
         if name not in self.symbols:
             if name in self.recorded:
                 return self.recorded[name] + RECORDED
@@ -1788,6 +1802,7 @@ def select_symbols(info: dict[str, Any], tickers: list[Any]) -> dict[str, Any]:
         and s.get("status") == "TRADING"
         and s.get("contractType") == "PERPETUAL"
         and s.get("quoteAsset") in QUOTE_ASSETS
+        and not tokenized_gold(s["symbol"])
     }
     volume: dict[str, float] = {}
     for t in tickers:
@@ -1880,10 +1895,14 @@ def stage2_rows(
 ) -> tuple[list[tuple[str, int, str]], dict[str, Any]]:
     """Every stage 2 row up to the day through, sorted by key: daily bookDepth of the selection's
     book_depth symbols from BOOK_DEPTH_FROM and daily metrics of every metrics folder CRYPTO_RULE
-    admits from first_month; with the classification of the metrics folders."""
+    admits from first_month; with the classification of the metrics folders. A book_depth symbol
+    CRYPTO_RULE now leaves out (tokenized gold picked by an older selection) is not listed and is
+    recorded with its reason; its files already held are kept."""
     end = through.isoformat()
-    depth = sorted({s for members in selection["book_depth"].values() for s in members})
+    picked = sorted({s for members in selection["book_depth"].values() for s in members})
+    depth, depth_out, _ = cat.choose(picked)
     perpetuals, excluded, by_name = cat.choose(folders_of(f"{UM}daily/metrics/"))
+    excluded |= depth_out
     with ThreadPoolExecutor(8) as pool:
 
         def each(

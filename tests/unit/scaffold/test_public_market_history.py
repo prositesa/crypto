@@ -427,6 +427,32 @@ def test_plan_format_2_classifies_the_crypto_universe_with_its_evidence(
     assert not bucket.requests
 
 
+def test_tokenized_gold_is_tradfi_whatever_exchange_info_calls_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (data-safety 1): exchangeInfo lists PAXGUSDT as a plain USDT
+    PERPETUAL, so its whole aggTrades history was planned, while venues.py keeps XAUT and PAXG out
+    as TradFi on every venue (readme-answers Q-FV-3/30). Tokenized gold is TradFi by its base
+    coin, before any contract rule, with the rule recorded and the exchangeInfo fields kept as
+    evidence; a later plan without it in exchangeInfo keeps it out too."""
+    _ready(monkeypatch)
+    rows = [_row(b"zip", symbol=s) for s in ("BTCUSDT", "PAXGUSDT", "XAUTUSDT", "PAXGUSDC")]
+    info = [_info("BTCUSDT"), _info("PAXGUSDT"), _info("PAXGUSDC", quote="USDC")]
+    bucket = Bucket(rows, info)
+    plan = history.build_plan(bucket, tmp_path / "state", _scope(), None)
+    universe = plan["universe"]["symbols"]
+    assert plan["symbols"] == ["BTCUSDT"]
+    for name in ("PAXGUSDT", "XAUTUSDT", "PAXGUSDC"):
+        entry = universe[name]
+        assert (entry["class"], entry["rule"]) == ("tradfi", history.TOKENIZED_GOLD_RULE), name
+        assert not bucket.listed(name)
+    assert universe["PAXGUSDT"]["contractType"] == "PERPETUAL"  # the evidence is kept
+    assert "XAUT or PAXG" in plan["universe"]["rules"][history.TOKENIZED_GOLD_RULE]
+    later = history.build_plan(Bucket(rows, [_info("BTCUSDT")]), tmp_path / "state", _scope(), plan)
+    assert later["universe"]["symbols"]["PAXGUSDT"]["class"] == "tradfi"
+    assert later["symbols"] == ["BTCUSDT"]
+
+
 def test_a_delisted_folder_keeps_the_class_an_earlier_listing_recorded(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

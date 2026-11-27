@@ -1,0 +1,141 @@
+{
+ "label": "P5-FINAL-E7A7B0-X86-20261127",
+ "run": "run-0001",
+ "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "schedule": "serial",
+ "job_order": [
+  "tools",
+  "pytest-A",
+  "pytest-B"
+ ],
+ "selections": {
+  "A": [
+   "tests/architecture",
+   "tests/unit/config/test_static_rules.py",
+   "tests/unit/config/test_bootstrap.py",
+   "tests/unit/ctl/test_entry.py",
+   "tests/unit/ctl/test_market_entry.py",
+   "tests/unit/store/test_database_names.py",
+   "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+   "tests/unit/scanner/test_scanner_goldens.py"
+  ],
+  "B": []
+ },
+ "floors": {
+  "A": 1850,
+  "B": 15800
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-27T13:09:54.524512+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 802208,
+   "durations": {
+    "snapshot": 77.0,
+    "install": 2.9,
+    "ruff-check": 0.5,
+    "ruff-format": 0.2,
+    "mypy": 40.1,
+    "lint-imports": 2.9,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-27T13:12:01.028628+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 409668,
+   "durations": {
+    "snapshot": 27.1,
+    "install": 1.9,
+    "pytest-A": 452.0
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-27T13:20:56.746014+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1980440,
+   "durations": {
+    "snapshot": 21.1,
+    "install": 2.3,
+    "pytest-B": 12344.2
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 1,
+   "passed": 2029
+  },
+  "pytest-B": {
+   "failed": 40,
+   "passed": 58816,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new mypy error tests/unit/brain/test_adminwire.py:51 [comparison-overlap] Non-overlapping equality check (left operand type: \"tuple[str, str, str, str, str]\", right operand type: \"tuple[str, str, str]\")",
+  "new mypy error tests/unit/brain/test_adminwire.py:52 [unreachable] Statement is unreachable",
+  "new pytest failed in leg A: tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+  "new pytest failed in leg B: tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+  "new pytest failed in leg B: tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list",
+  "new pytest failed in leg B: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+  "new pytest failed in leg B: tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged",
+  "new pytest failed in leg B: tests/unit/brain/test_ensemble.py::test_a_role_answer_fits_its_role",
+  "new pytest failed in leg B: tests/unit/brain/test_prompts.py::test_module_surface_is_pure_data_and_existing_l0_types_only",
+  "new pytest failed in leg B: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "new pytest failed in leg B: tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source",
+  "new pytest failed in leg B: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+  "new pytest failed in leg B: tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default",
+  "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.intake.ai_max_per_min]",
+  "new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+  "new pytest failed in leg B: tests/unit/config/test_recon_keys.py::test_recon_keys_come_from_the_settings_and_refuse_an_impossible_window",
+  "new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+  "new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+  "new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+  "new pytest failed in leg B: tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held",
+  "new pytest failed in leg B: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill]",
+  "new pytest failed in leg B: tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner]",
+  "new pytest failed in leg B: tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback",
+  "new pytest failed in leg B: tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner]",
+  "new pytest failed in leg B: tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history",
+  "new pytest failed in leg B: tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side",
+  "new pytest failed in leg B: tests/unit/execution/test_two_leg.py::test_an_exit_never_waits_for_a_brain[unprotected]",
+  "new pytest failed in leg B: tests/unit/execution/test_two_leg_mutations.py::test_m23_4_the_exit_waits_for_a_brain",
+  "new pytest failed in leg B: tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime[source-map]",
+  "new pytest failed in leg B: tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget",
+  "new pytest failed in leg B: tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once",
+  "new pytest failed in leg B: tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+  "new pytest failed in leg B: tests/unit/risk/test_retry_observes_fresh.py::test_the_tx1_plan_observes_before_it_pins_the_root_and_before_the_lease",
+  "new pytest failed in leg B: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+  "new pytest failed in leg B: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+  "new pytest failed in leg B: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+  "new pytest failed in leg B: tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck",
+  "new pytest failed in leg B: tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation",
+  "new pytest failed in leg B: tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation",
+  "new pytest failed in leg B: tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent[core.db]",
+  "new pytest failed in leg B: tests/unit/store/test_e4_migrate.py::test_unknown_market_schema_is_not_assumed_zero",
+  "new pytest failed in leg B: tests/unit/store/test_e4_repositories.py::test_generic_repository_allow_list_names_only_unowned_tables",
+  "new pytest failed in leg B: tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes"
+ ],
+ "notes": []
+}

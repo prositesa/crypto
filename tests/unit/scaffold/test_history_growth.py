@@ -214,6 +214,12 @@ def test_counts_survive_a_restart_and_only_the_last_62_days_are_kept(root: Path)
     }
 
 
+def test_the_size_cap_and_the_flush_interval_are_pinned() -> None:
+    assert mirror.GROWTH_MAX_BYTES == 1_048_576  # 62 days of counts take about 9 KB
+    assert mirror.GROWTH_FLUSH_MS == 300_000  # every 5 minutes while files land
+    assert mirror.GROWTH_KEEP_DAYS == 62
+
+
 MALFORMED: dict[str, Any] = {
     "torn": b'{"schema": 1, "tool": "mirror", "updated_ms": 1, "days": {}',
     "another tool": {"schema": 1, "tool": "venues", "updated_ms": 1, "days": {}},

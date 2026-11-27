@@ -717,6 +717,73 @@ def test_model_original_partial_then_terminal_fill_replays_monotone_h1_prefix() 
     assert order.state is OrderState.SENT
 
 
+def test_model_replayed_fill_keeps_zero_delta_and_original_fill_guards() -> None:
+    root, machine, record, order = _model_sent_prefix()
+    evidence, origin = _model_received_scalar(
+        machine, record, order, order.quantity, order.quantity, 0
+    )
+    missing = _primary_observed_data(origin)
+    missing["fill_ids_json"] = "[]"
+    with pytest.raises(InvalidCommit) as missing_fill:
+        prepare_native_paper_observed(
+            root,
+            machine,
+            record,
+            evidence,
+            canonical_bytes(missing).decode("ascii"),
+            parent=machine.risk_digest,
+        )
+    assert missing_fill.value.args == ("PAPER_PRIMARY_ORIGINAL_NATIVE_FILL_FACTS_REQUIRED",)
+    filled = prepare_native_paper_observed(
+        root, machine, record, evidence, origin, parent=machine.risk_digest
+    )
+    assert filled.after is not None
+    assert filled.step is not None
+    filled_machine = replace(
+        machine,
+        publication_id="1" * 64,
+        risk_digest=sha256(filled.step).hexdigest(),
+        orders=(
+            (
+                record.key,
+                canonical_bytes(
+                    loads_strict(TypeAdapter(type(filled.order)).dump_json(filled.order))
+                ).decode("ascii"),
+            ),
+        ),
+    )
+    repeated, repeated_origin = _model_received_scalar(
+        filled_machine, record, filled.order, order.quantity, order.quantity, 1
+    )
+    with pytest.raises(InvalidCommit) as repeated_fill:
+        prepare_native_paper_observed(
+            filled.after,
+            filled_machine,
+            record,
+            repeated,
+            repeated_origin,
+            parent=filled_machine.risk_digest,
+        )
+    assert repeated_fill.value.args == ("PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA",)
+    replay = _primary_observed_data(repeated_origin)
+    replay["fill_ids_json"] = "[]"
+    settled = prepare_native_paper_observed(
+        filled.after,
+        filled_machine,
+        record,
+        repeated,
+        canonical_bytes(replay).decode("ascii"),
+        parent=filled_machine.risk_digest,
+    )
+    after = filled.after if settled.after is None else settled.after
+    before_book, after_book = filled.after.books[RiskBook.PAPER], after.books[RiskBook.PAPER]
+    assert settled.order.cumulative_quantity == filled.order.cumulative_quantity
+    assert after_book.ledger.items[0].known_filled_units == Fraction(order.quantity)
+    assert after_book.ledger.items[0].retained_units == before_book.ledger.items[0].retained_units
+    assert after_book.cash_holds == before_book.cash_holds
+    assert root.books[RiskBook.PAPER].ledger.items[0].known_filled_units == 0
+
+
 async def _prepare_original_primary_for_source_error(
     actual: system_cases._ActualSettingChain,
 ) -> int:

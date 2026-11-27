@@ -627,23 +627,30 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
                                 }
                             )
                         except BaseException as error:
+                            facts = {
+                                "cold": observed.cold,
+                                "ready": observed.ready,
+                                "obligations": observed.obligations,
+                                "primary": observed.primary,
+                                "observations": observed.observations,
+                                "observation_count": observed.observation_count,
+                                "startup": observed.startup,
+                                "trace": observed.trace,
+                                "trace_count": observed.trace_count,
+                            }
+                            # A later teardown failure can replace this error.
+                            # Parent reads the bounded facts after physical exit.
+                            try:
+                                (directory / "cp4s-failure.json").write_bytes(
+                                    canonical_bytes(facts) + b"\n"
+                                )
+                            except BaseException as persistence_error:  # noqa: BLE001
+                                raise BaseExceptionGroup(
+                                    "CP4 original failure and facts persistence",
+                                    [error, persistence_error],
+                                ) from None
                             BaseException.add_note(
-                                error,
-                                "P5-CP4S-ACTUAL "
-                                + json.dumps(
-                                    {
-                                        "cold": observed.cold,
-                                        "ready": observed.ready,
-                                        "obligations": observed.obligations,
-                                        "primary": observed.primary,
-                                        "observations": observed.observations,
-                                        "observation_count": observed.observation_count,
-                                        "startup": observed.startup,
-                                        "trace": observed.trace,
-                                        "trace_count": observed.trace_count,
-                                    },
-                                    sort_keys=True,
-                                ),
+                                error, "P5-CP4S-ACTUAL " + json.dumps(facts, sort_keys=True)
                             )
                             raise
 

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: full pre-gate b2 GREEN478 and eight-path source C0; x8615 PASS retained. CP4 R5 post-S9 startup still FAIL2/108.19s: pending bootstrap return and primary fill without original delta. Original capture/startup fields now observable; measure before producer repair. Product guards/phase/native/final train stay OPEN.
+- State: CP4 R6 both cuts hit zero-delta/new-fill guard; producer repaired, Risk held, source C0 and Linux static GREEN. Causal2+guard pending; x8615 retained. Native furthest PAPER durable result; filled cold recovery/native/final train OPEN. Receipt DIAG-P5-CP4-OBS-1276DB0-XB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -83,9 +83,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Two failures first (Now), then the ONE final train, review, merge, release, deploy. Reuse H3 4915, H2 200, H4, E14, P1; no extra default30E2E, second whole or whole-P6 gate. |
-| P5-FILL-PROTECTION (native protection RED0558) | Root Codex 01a20925 | PR216 | Failure 1. Plan-field reuse claim (accepted proposal 336d55c4) on paper_protection domain/repo/test; 5 s/6 s budgets unchanged; only measured hot work is repaired. |
-| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | Failure 2: E18 29 PASS / 6 FAIL; UID1001 traversal and UID1000-writable code; tool.sock AI PAPER/SIM missing. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | CP4 causal2+guard, H5/path checks, focused native test3, ONE final train, review, match-head merge and closure. Current exit-evidence.json wins; reuse unchanged GREEN. |
+| P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
+| P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |
 | P5-H2-SHARED-DB-200-20261126 | Root Codex 01a20925 | PR216 | 200-child stress A1 GREEN (1470.7 s, aa043). Native/power/SafeBox/whole H2 OPEN. |
 | P5 H5 mutation roles and proof rows | Root Codex 01a20925 | PR216 | Send the H5 per-role proposal to the user; 3 PROOF_UNRESOLVED rows to the user in plain words; 5 proof joins + final-train row joined once in the final workflow. |

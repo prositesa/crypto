@@ -3570,6 +3570,7 @@ class NativePaperFinancialSource:
             if event.execution_type == "TRADE"
             and event.trade_id is not None
             and event.trade_id not in completed.progress.fill_ids
+            and _changed.cumulative_quantity > previous.cumulative_quantity
             else ()
         )
         physical = completed.physical
@@ -3785,11 +3786,31 @@ class NativePaperFinancialSource:
             machine = repository.machine_snapshot()
             completed.progress.publication_id = machine.publication_id
             completed.progress.order_steps += 1
+            trade_debts: tuple[PaperPrimaryEffectDebt, ...] = ()
+            if applied and event.execution_type == "TRADE":
+                # A replayed TRADE may already be present in the original order
+                # and cash ledger. Act on this publication's actual FULL debt,
+                # not a fresh job's empty set of delivery IDs.
+                trade_debts = tuple(
+                    debt
+                    for debt in await self.primary_effect_debts(
+                        completed.operation.actor, deadline_ns=completed.deadline_ns
+                    )
+                    if debt.publication_id == machine.publication_id
+                    and debt.dispatch_key == primary.key
+                    and debt.event_ordinal == received.ordinal
+                    and debt.saved_sequence == received.saved.sequence
+                )
             if (
                 applied
                 and event.execution_type == "TRADE"
                 and event.trade_id is not None
                 and event.trade_id not in completed.progress.fill_ids
+                and any(
+                    effect.kind is EffectKind.PROTECT_FILL
+                    for debt in trade_debts
+                    for effect in debt.effects
+                )
             ):
                 completed.progress.fill_ids.add(event.trade_id)
                 runtime = _CHECK_SOURCE(self).bound[0].runtime()
@@ -3800,6 +3821,12 @@ class NativePaperFinancialSource:
                     received.ordinal,
                     deadline_ns=completed.deadline_ns,
                 )
+                await self._verify_protected_primary_delivery(
+                    completed, primary.key, machine.publication_id
+                )
+            elif trade_debts:
+                # Zero new fill does not erase VERIFY_ORDER or another real
+                # whole-debt obligation; the original QUERY/FULL still closes it.
                 await self._verify_protected_primary_delivery(
                     completed, primary.key, machine.publication_id
                 )

@@ -225,3 +225,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Native outage fixtures initialize UTC/monotonic coordinates before their single clock probe; native_power_core checks the actual RepositoryClock before Recon. A post-probe11s UTC step invalidates its sample (CLOCK_STEPPED), even with a shared clock.
 
 - CP native fill fixtures cover the real adapter ownership join: test_native_fake_fill_joins_its_actual_order_through_all_orders catches a missing allOrders route behind a successful userTrades response.
+
+- 2026-11-27 / Root P5 replay: a fresh job's trade-ID set cannot prove a new fill after restart. Require actual positive cumulative delta; derive protection from its exact committed PROTECT_FILL debt and retain QUERY/FULL for other debts. The CP4 parent now reads bounded child failure facts saved before cleanup, so teardown cannot erase the first cause.

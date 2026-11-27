@@ -42,6 +42,16 @@ def _start(directory: Path, mode: str) -> Child:
     )
 
 
+def _read_line(child: Child, directory: Path) -> str:
+    try:
+        return child.read_line()
+    except BaseException as error:
+        facts = directory / "cp4s-failure.json"
+        if facts.is_file():
+            error.add_note("P5-CP4S-ACTUAL " + facts.read_text(encoding="utf-8"))
+        raise
+
+
 def _outcome_ids(database: Path, client_id: str) -> tuple[str, ...]:
     """Count physical original OUTCOME rows only after that writer process exited."""
     identities: list[str] = []
@@ -75,7 +85,7 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
     directory.mkdir()
     first = _start(directory, "kill" if cut_state == "SENT" else "kill-outcome")
     try:
-        cut = json.loads(first.read_line())
+        cut = json.loads(_read_line(first, directory))
         assert cut["boundary"] == (
             "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME"
             if cut_state == "SENT"
@@ -102,7 +112,7 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
         first.dispose()
     second = _start(directory, "recover")
     try:
-        result = json.loads(second.read_line())
+        result = json.loads(_read_line(second, directory))
         second.release()
         assert second.process.returncode == 0
         assert result["boundary"] == "COLD_PAPER_STOP_RECOVERY"

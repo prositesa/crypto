@@ -1654,6 +1654,142 @@ def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: N
     assert set(ledger.rows) == {row["key"]}
 
 
+def since_days(urls: list[str]) -> list[int]:
+    """The unit start (since + 1) of each executions request."""
+    return [
+        int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["since"][0]) + 1 for url in urls
+    ]
+
+
+def empty_page(_method: str, _url: str, _headers: dict[str, str]) -> Answer:
+    return json_answer({"len": 0, "elements": [], "continuationToken": None})
+
+
+def test_the_kraken_trade_stage_and_plan_follow_from_and_the_floor_year(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    days = [ms(2026, 11, 20), ms(2026, 10, 5), ms(2025, 12, 31)]
+    net.route(KRAKEN_TRADES, empty_page)
+    rows = [kraken_day(day) for day in reversed(days)]
+    write_floor(disk, 2026)  # 2025 was rolled off
+    monkeypatch.setitem(disk.cfg["trades"], "kraken", {"from": "2026-11"})
+    assert venues.run_kraken_trades(venues.Ctx(), rows) == {"ok": 1}
+    assert since_days(net.urls()) == [days[0]]
+    monkeypatch.setitem(disk.cfg["trades"], "kraken", {"from": "earliest"})
+    assert venues.run_kraken_trades(venues.Ctx(), rows) == {"skip": 1, "ok": 1}
+    assert since_days(net.urls()) == [days[0], days[1]]  # the rolled year never asked
+    universe = {"PF_XBTUSD": {"status": "live", "opening": ms(2026, 10, 15), "category": "DeFi"}}
+    now = ms(2026, 11, 25, 12)
+    plan, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "2026-11", None))
+    assert {venues.ym(row["start"]) for row in plan} == {"2026-11"}
+    assert info["scope"] == {"from": "2026-11", "earliest_trade_year": None}
+    assert venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", 2027))[0] == []
+
+
+def test_a_failing_kraken_unit_is_registered_and_waits_for_its_retry(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    net.route(KRAKEN_TRADES, lambda _m, _u, _h: Answer(503, {"content-length": "0"}))
+    rows = [kraken_day(ms(2026, 9, 1))]
+    assert venues.run_kraken_trades(venues.Ctx(), rows) == {"failed": 1}
+    assert len(net.calls) == venues.KRAKEN_PAGE_ROUNDS * venues.API_TRIES
+    failed = venues.KeyLog("kraken", "trades", "failed").get(rows[0]["key"])
+    assert failed is not None
+    assert failed["count"] == 1
+    assert failed["reason"].startswith("ApiError: gave up after")
+    calls = len(net.calls)
+    assert venues.run_kraken_trades(venues.Ctx(), rows) == {"failing": 1}
+    assert len(net.calls) == calls
+    assert not list((venues.ROOT / "kraken").rglob("*.part"))
+
+
+def test_a_kraken_unit_blocked_in_the_middle_of_its_walk_lands_nothing_and_drops_the_hold(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day, older = ms(2026, 9, 2), ms(2026, 9, 1)
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        if "continuation_token" in url:
+            return Answer(429, {"content-length": "0"})  # two strikes in a row block Kraken
+        return json_answer(
+            {"len": 1, "elements": [element("b1", day + 10)], "continuationToken": "P1"}
+        )
+
+    net.route(KRAKEN_TRADES, serve)
+    venues.set_hold("kraken", {2026}, 2)
+    rows = [kraken_day(older), kraken_day(day)]
+    assert venues.run_kraken_trades(venues.Ctx(), rows) == {"blocked": 2}
+    assert len(net.calls) == 1 + venues.KRAKEN_STOP_AFTER  # the older unit asks nothing
+    assert not list((disk.root / "kraken" / "trades").rglob("*.csv.gz*"))
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert (files.failed.rows, files.refused.rows) == ({}, {})
+    assert not venues.hold_path("kraken").exists()  # a blocked stage adds no bytes
+
+
+def test_a_landed_kraken_unit_left_unrecorded_is_adopted_and_a_damaged_one_fetched_again(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day, other = ms(2026, 11, 20), ms(2026, 11, 19)
+    net.route(KRAKEN_TRADES, pages([element("a1", day + 10)]))
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
+    files.close()
+    venues.mfile("kraken", "trades", ".done.jsonl").unlink()  # a crash before its ledger row
+    damaged = disk.root / kraken_day(other)["key"]
+    damaged.write_bytes(b"\x1f\x8b torn")  # landed, but not a whole gzip stream
+    calls = len(net.calls)
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "adopted"
+    assert len(net.calls) == calls  # read back, recorded, never asked again
+    assert venues.kraken_trade_unit(ctx, files, kraken_day(other)) == "ok"
+    assert len(net.calls) == calls + 1  # not adopted: fetched again
+    files.close()
+    saved = venues.Ledger("kraken", "trades").get(kraken_day(day)["key"])
+    assert saved is not None
+    assert (saved["note"], saved["rows"]) == ("adopted", 1)
+    assert unit_lines(damaged) == []  # the whole (empty) day replaced the torn file
+
+
+def test_a_damaged_daily_file_is_fetched_again_when_its_month_is_sealed(
+    disk: HistoryDisk, net: Net
+) -> None:
+    month = ms(2026, 10, 1)
+    held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        start = since_days([url])[0]
+        chunk = [element(uid, start + 100 * n) for n, uid in enumerate(held.get(start, []))]
+        return json_answer({"len": len(chunk), "elements": chunk, "continuationToken": None})
+
+    net.route(KRAKEN_TRADES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+    for day in held:
+        assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
+    daily = disk.root / kraken_day(ms(2026, 10, 4))["key"]
+    data = bytearray(daily.read_bytes())
+    data[-6] ^= 0xFF  # its gzip CRC no longer matches; the size its ledger row names stays
+    daily.write_bytes(bytes(data))
+    asked = len(net.calls)
+    row = {
+        "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
+        "symbol": "PF_XBTUSD",
+        "start": month,
+        "end": venues.next_month(month),
+        "kind": "m",
+    }
+    assert venues.kraken_trade_unit(ctx, files, row) == "sealed"
+    files.close()
+    starts = since_days(net.urls()[asked:])
+    assert ms(2026, 10, 3) not in starts  # the good daily file is used
+    assert ms(2026, 10, 4) in starts  # the damaged one is asked again
+    assert len(starts) == 30
+    assert [r[1] for r in unit_lines(disk.root / str(row["key"]))] == ["c1", "c2", "c3"]
+    assert set(venues.Ledger("kraken", "trades").rows) == {row["key"]}
+
+
 # ---------------------------------------------------------------- passes, config, guard
 
 

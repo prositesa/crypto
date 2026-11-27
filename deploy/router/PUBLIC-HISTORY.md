@@ -30,10 +30,12 @@ HISTORY-ROLLING-YEARS-20261127, design `HISTORY-DESIGN.md` (Claude 85437152,
   metrics and book-depth samples; it no longer downloads dated-contract klines or
   mark prices and keeps the files it has.
 - Rolling years: when the free space above the floor lasts fewer than
-  `rolling.forecast_days` of measured growth, `history_move.py roll` deletes the
-  oldest complete calendar year of trade files on all four venues together, after
-  writing its ledger row and only when no hold names that year. It is fully
-  automatic with no notice; the non-trade archives are kept for every year.
+  `rolling.forecast_days` of the steady growth the tools counted (with at least 7
+  covered days), or is below `rolling.full_margin_bytes` (20 GB) whatever the
+  coverage, `history_move.py roll` deletes the oldest complete calendar year of trade
+  files on all four venues together, after writing its ledger row and only when no lab
+  hold names that year. It is fully automatic with no notice; the non-trade archives
+  are kept for every year.
 
 ## The history config
 
@@ -49,7 +51,7 @@ closed keys; every history tool refuses a malformed one):
 | `trades.<venue>.from` | `"earliest"` or `"YYYY-MM"`, the first month a trade tool plans (OKX: a UTC+8 month); narrowing never deletes held files |
 | `venues.<venue>.enabled` | Bybit, OKX and Kraken switches of `venues.py` (replaces the old `venues.enabled` file) |
 | `mbit.<tool>` | optional byte cap of `archive`, `venues`, `mirror`; 0 = none (HISTORY-DAILY-FULLSPEED-20261125) |
-| `rolling` | `forecast_days`, `growth_window_days` of `history_move.py roll` |
+| `rolling` | `forecast_days`, `growth_window_days`, `full_margin_bytes` (20 GB) of `history_move.py roll` |
 
 Every data tool runs the same history-disk guard (`history_guard`, copied verbatim
 into each tool) before any write, mkdir or delete under the root, and again before
@@ -63,40 +65,49 @@ every `SYNC_RETRY_S`) and never exits, so a missing disk never makes its supervi
 restart it. The trade tools never plan a year older than `earliest_trade_year` of
 `<root>/manifests/rolling/floor-year.json`.
 
-While a backfill hold exists, `history_move.py roll` leaves the usage samples taken
-meanwhile out of its growth estimate (a backfill is not growth) and does not roll off
-the years it names. A trade tool keeps its hold only while it can download a backfill;
-a hold kept while it cannot would stop `roll` from measuring, and at the floor the
-backfill and `roll` would wait for each other for ever:
+Growth counters (design change ROLL-GROWTH-COUNTERS): each tool that writes the root
+counts, per UTC day, the bytes of the data files it lands and deletes in
+`<root>/manifests/growth/<tool>.json`: `archive.json` (`public_market_history.py`),
+`venues.json` (`venues.py`) and `mirror.json` (`mirror.py`):
 
-- `public_market_history.py`: `<root>/manifests/holds/archive-backfill.json` (holder
-  `archive`, no years), written right before the first new byte of a row older than
-  the previous UTC calendar month (or an undated Spark part), also when it resumes a
-  partial, never for a row refused before its bytes. Removed when a traversal has
-  settled every row (held, or refused or blocked and reported) and when any failure
-  ends the pass first: the floor, an outage or a pass-wide HTTP refusal after the
-  retries, a refusal of the plan, a local error of the plan, DVOL or a fetch, a
-  shutdown, or any other error (a DVOL refusal is reported and a per-file refusal of a
-  fetch is recorded; neither ends the pass). Only a failing guard keeps it (nothing is
-  deleted under the root then).
-- `venues.py`: `<root>/manifests/holds/venues-<venue>-backfill.json` (holder
-  `venues/<venue>`, the years still to download), written at the start of each trade
-  stage, and again at its end, while backfill rows remain (missing, not waiting, not
-  before the floor year, a period that ended more than `rolling.growth_window_days`
-  ago), and kept between passes. Removed when none is left, when the stage could not
-  download (a streak stop or pause, the reserve guard at the floor, a venue refusal,
-  an unreadable floor year or scope), when the venue's fetch or sync pass failed
-  before its trade stage ended, and when the venue is switched off in the config.
+```json
+{"schema": 1, "tool": "venues", "updated_ms": 1795564800000,
+ "days": {"2026-11-25": {"steady_landed": 0, "steady_deleted": 0,
+                         "backfill_landed": 0, "backfill_deleted": 0}}}
+```
 
-Because a hold goes on a failure and comes back at the next backfill byte, both
-usage samples around a backfill burst can miss it. So each tool also rewrites a
-stamp `<root>/manifests/holds/<hold-file-stem>.lastheld`
-(`{"schema": 1, "holder": ..., "last_ms": ...}`, atomically, under the guard; not
-`.json`, so it is never read as a hold) right after every write and every removal
-of its hold: `archive-backfill.lastheld` and `venues-<venue>-backfill.lastheld`.
-`roll` records the stamps in every usage sample and in `status.json` (`lastheld`,
-`lastheld_unreadable`) and leaves out every interval a stamp falls in; a missing,
-unreadable or malformed stamp leaves nothing out and is logged, never a failure.
+- What counts: every data file that lands (verified and renamed into place, or
+  written whole) and every data file the tool deletes (the daily files of a month
+  whose monthly file landed, a held copy a newer version replaced), trade and non-trade
+  data alike (venue klines, funding, open interest, instrument snapshots, DVOL pages,
+  mirror files). Marks, partial files, manifests, ledgers, registers and state files do
+  not count.
+- Steady or backfill: a file is steady when the period it covers (the day or month its
+  name ends with; OKX names a UTC+8 one, read as UTC; a DVOL page's `end_timestamp`)
+  ended within `rolling.growth_window_days` before the UTC day it lands or is deleted;
+  anything older, and a file whose name holds no date (a Binance Spark part export), is
+  backfill.
+- Written atomically (temporary file, fsync, rename) under the guard at the end of
+  every pass, whatever ended it, and every 5 minutes while files land; each flush adds
+  today's row even when nothing landed, so a pass covers its day. Only the last 62 days
+  are kept. A failing guard or write keeps the counts for the next flush; an unreadable
+  or malformed file is logged and counted again from now.
+
+`history_move.py roll` reads the three files: steady growth per day is the sum of
+`steady_landed - steady_deleted` over the complete UTC days of the last
+`rolling.growth_window_days` (today is left out), divided by the days the counters
+cover. Backfill bytes never count as growth, whatever failed while they landed, and
+roll's own deletions are counted by nobody. A malformed counters file is logged, listed
+in `status.json` (`growth_unreadable`) and left out, never a failure. A full disk
+always frees a year: below `rolling.full_margin_bytes` above the floor the oldest year
+goes even with no counters at all, so the backfill stopped at the floor never waits
+for a measurement.
+
+No data tool writes a hold. `<root>/manifests/holds/<name>.json` (`{"schema": 1,
+"holder", "kind": "lab", "years": [...], "reason"}`) is for lab and learning jobs only:
+a hold naming a year keeps that year until the job deletes it; a hold of another kind
+(the old `backfill` kind) or without a year is malformed and fails `roll` (logged in
+its ledger). Old `*.lastheld` stamps are not read.
 
 ## Supervisor and commands
 

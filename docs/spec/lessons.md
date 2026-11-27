@@ -241,3 +241,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - TIME-CALIBRATION-ALL-PHASES-20261127: every time-valued control is calibrated on the router for its actual purpose/load with explicit headroom. Measure complete work or the relevant age/interval; timeout elapsed is only a lower bound. Use one bounded calibration, then the existing verification; do not repeat guessed budget increments.
 
 - Native calibration observers: use the preflight calibration_source_guard.py and bounded per-frame completion/unwind records; a valid restart can call the same public method again.
+
+- 2026-11-27 / Root P5 final contracts: move independent consumer oracles and recording fixtures with producer delegation, schema/default and event changes; observe the owning validator and use the actual configured protection interval. The whole E7 report exposed40 stale/cancelled test contracts; verify their38 retained cases before spending another whole/native train.

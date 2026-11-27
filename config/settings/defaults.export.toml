@@ -503,6 +503,8 @@
 "exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
 # exec.report_wait_ms: class H, AI reach NEVER; EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback
 "exec.report_wait_ms" = 8000
+# exec.intake.ai_max_per_min: class H, AI reach NEVER; P5 E18: per-service AI intent intake per minute; HUMAN-owned, AI NEVER
+"exec.intake.ai_max_per_min" = 10
 # exec.intent.max_revisions: class H, AI reach NEVER; GL 2.11; P5 E11: proposed default, to be calibrated by evidence
 "exec.intent.max_revisions" = 3
 # exec.settle_window_ms: class H, AI reach NEVER; EXECUTION section 13 BX-CFG-04; P5 E11: proposed default, to be calibrated by evidence

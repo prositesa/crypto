@@ -602,7 +602,8 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
         assert forbidden not in runtime_source
     # Version2 is brain.account.add only. Native context/operation provenance
-    # also reads its original add lineage, without constructing new admin rows.
+    # also reads its original add lineage. Health refolds the AccountBook on a V2
+    # add; it reads the record and never constructs a new admin row.
     version2 = {
         path.relative_to(SRC).as_posix()
         for path in SRC.rglob("*.py")
@@ -611,6 +612,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     assert version2 == {
         "trader_domain/brain_records.py",
         "trader/agent/brain/accounts.py",
+        "trader/agent/brain/health.py",
         "trader/sys/service/brain_account_context.py",
         "trader/sys/service/brain_account_operation.py",
         service,

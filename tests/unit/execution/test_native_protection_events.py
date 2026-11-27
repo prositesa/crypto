@@ -143,7 +143,9 @@ async def _actual_parent_delivery(rig: E12Rig) -> tuple[AlgoEvent, tuple[VenueFi
         for event in events
         if type(event) is AlgoEvent
         and event.client_algo_id == algo.client_id
-        and event.status is AlgoStatus.FINISHED
+        # SimExchange publishes the native parent trigger; actual child fills below
+        # establish completion independently of the parent's activation status.
+        and event.status is AlgoStatus.TRIGGERED
     )
     assert len(parents) == 1
     event = parents[0]

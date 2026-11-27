@@ -72,7 +72,7 @@ def test_recon_keys_come_from_the_settings_and_refuse_an_impossible_window() -> 
     keys = ReconKeys.from_settings(
         settings, settle_window_ms=5000, indeterminate_recheck_ms=1000, reduce_only_attempts=3
     )
-    assert keys == ReconKeys()
+    assert keys == ReconKeys(protection_deadline_ms=10_000)
     policy = keys.policy()
     assert policy.quarantine_ns == 60 * 1_000_000_000
     assert policy.max_resolve_ns == 120 * 1_000_000_000

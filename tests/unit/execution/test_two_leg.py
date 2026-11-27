@@ -530,7 +530,7 @@ def _exit_without_a_brain(trigger: str) -> None:
         okx.stop_answers.extend([ACCEPTED_NOT_RESTING] * 4)
         okx.drop_stops(OKX_BTC)
         _poll(r, plan)
-        r.clock.advance_ns(5 * NS_PER_S)
+        r.clock.advance_ns(ExecKeys().verify_deadline_ms * NS_PER_MS)
     report = _poll(r, plan)
     assert (report.phase, report.reason) == (PairPhase.DONE, _EXIT_REASONS[trigger])
     closes = [call for call in r.all_calls() if call.method == "reduce"]

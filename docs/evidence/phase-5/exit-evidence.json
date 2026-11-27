@@ -228,8 +228,8 @@
     "native_fullB_encodingA_count": 1,
     "independent_integrated_review_count": 1,
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "whole_x86_status": "PENDING",
-    "native_fullB_encodingA_status": "PENDING",
+    "whole_x86_status": "ACTUAL_E7_RED43_REPAIRED_TEST_CONTRACTS_PENDING_LINUX",
+    "native_fullB_encodingA_status": "NOT_LAUNCHED_ON_KNOWN_RED_E7; FIRST_FULL_NATIVE_REQUIRED_AFTER_REPAIR",
     "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
     "current_collection_metadata_repair": {
       "measured_source": "fd2315b6dc08a5ce2da131235e9f819fcd869880",
@@ -263,6 +263,59 @@
       "archive_sha256": "6fe0b4222fd5d3d29865d8ff092f36d12dc431041a5e8c4a700fb3f06cedcc0d",
       "owned_freeze_removed": true,
       "next": "One actual full PG on corrected source before collection; reuse that exact retained fullPG via original native_batch API, no second PG for dispatch."
+    },
+    "actual_whole_attempts": [
+      {
+        "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+        "label": "P5-FINAL-E7A7B0-X86-20261127",
+        "verdict": "RED",
+        "pytest_A": {
+          "passed": 2029,
+          "failed": 1
+        },
+        "pytest_B": {
+          "passed": 58816,
+          "failed": 40,
+          "skipped": 1
+        },
+        "mypy_errors": 2,
+        "receipt": ".cache/integration/receipts/P5-FINAL-E7A7B0-X86-20261127.json",
+        "archive_sha256": "57916dc6680398a7435a397f1b69c645d217de9e653e3b9c526ccdf39554a728",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true
+      }
+    ],
+    "unlaunched_native_preparation": {
+      "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+      "status": "SUPERSEDED_PG_GREEN_NATIVE_NOT_LAUNCHED",
+      "leg_launched": false,
+      "archive_sha256": "45d9af228acce48666014d1a0a0d0d229315aeedc741d1edb635c56e5b84e79e",
+      "owned_frozen_removed": true
+    },
+    "measured_test_contract_repair": {
+      "source_files_changed": 0,
+      "test_and_example_files": 27,
+      "all_unique_B_failures_mapped": 40,
+      "cancelled_only_own_code_data_counterfeit_tests": [
+        "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback",
+        "tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget"
+      ],
+      "failed_selectors_to_verify": 38,
+      "scope": "current public verbs, registered key/schema/consumer fixtures, owning validator/delegation/event boundaries; actual money/Store/writer/freshness/protection guards held",
+      "source_review": ".cache/p5-closure-20261123/review/phase5-final-whole-repair-integrated-e7a7-source-review.json",
+      "source_review_sha256": "cf3d3dc8db3a5b784a622d8894c23f030cb5209b7a7f4ac7992db0f4ff39faba",
+      "status": "CLOSED0_SOURCE_ONLY; LINUX_PENDING",
+      "whole_rerun_rule": "operations final-train rule: actual A failure + no supported qualifying delta A/join; TOML export also excludes strict delta; corrected whole required, overlaps first full native"
+    },
+    "properties": {
+      "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+      "actual_passed": 24,
+      "archive_sha256": "9790794209c8cf70b96840e1bae567d37c22c2fd3240f82fe78cb6cbd2d1d947",
+      "unchanged_23_reused": true,
+      "RP1_actual_old_limit": 12,
+      "RP1_domain_combinations": 90,
+      "repair": "Remove obsolete explicit cap; retain global thorough10000 and every original oracle; verify only RP1 at thorough",
+      "RP1_runtime": "PENDING"
     }
   },
   "component_obligations": {
@@ -708,7 +761,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "H5/path checks once; focusedtest3 with router load; freeze/ONE final train, exact-head merge and closure.",
+    "next": "Repaired failed38 Linux and RP1 thorough; corrected whole x86 plus first full native test3 A/3B; ordinary exact-head merge and full closure. Unaffected GREEN reused.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",

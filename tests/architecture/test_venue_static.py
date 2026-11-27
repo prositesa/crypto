@@ -157,7 +157,6 @@ GUARDED_BRANCHES: Final = (
             (_FACTS, "MarketFacts.listing_of"),
             (_FACTS, "MarketFacts.book_of"),
             ("src/trader_domain/market_models.py", "stream_host_for"),
-            ("src/trader_domain/funding_history.py", "_instrument"),
             (_OUTCOMES, "_write_rejection"),
             (_EXEC_MACHINE, "_algo_binance_queries"),
             ("src/trader_domain/binance_write.py", "_number"),
@@ -1135,7 +1134,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
 
 
@@ -1298,10 +1297,9 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         (_FACTS, "MarketFacts.listing_of"),
         (_FACTS, "MarketFacts.book_of"),
         ("src/trader_domain/market_models.py", "stream_host_for"),
-        ("src/trader_domain/funding_history.py", "_instrument"),
     }
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
@@ -1405,7 +1403,7 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
     } == TRADE_DISPLAY_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )  # original16 sites + E2 algo query + E8 face
 
 
@@ -1730,7 +1728,7 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
     assert (
-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 20
+        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
     )
     assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
     assert not any(

@@ -371,6 +371,11 @@ REFUSED_FORMS: dict[str, tuple[int, Callable[[int], str]]] = {
     ),
     "ascending before 2021-12-07": (ms(2021, 6, 15), lambda d: bybit_text("BTCUSDT", d, 20)),
     "fraction in the integer era": (ms(2022, 6, 15), lambda d: bybit_text("BTCUSDT", d, 20)),
+    "fraction on the last integer day": (ms(2022, 12, 20), lambda d: bybit_text("BTCUSDT", d, 20)),
+    "descending on the first ascending day": (
+        ms(2021, 12, 7),
+        lambda d: bybit_text("BTCUSDT", d, 20, descending=True, integer=True),
+    ),
     "descending after 2022-12-20": (
         ms(2026, 11, 20),
         lambda d: bybit_text("BTCUSDT", d, 20, descending=True),

@@ -585,6 +585,7 @@ BYBIT_TRADE_HEADERS = {
     "timestamp,symbol,side,size,price,tickDirection,trdMatchID,grossValue,homeNotional,"
     "foreignNotional,RPI": "B2",
 }
+# The era switch days were bisected on BTCUSDT only (history-measure SUMMARY 1).
 BYBIT_DESC_LAST = 1_638_748_800_000  # 2021-12-06: up to this day rows run newest first
 BYBIT_INT_LAST = 1_671_494_400_000  # 2021-12-07..2022-12-20: integer seconds only
 BYBIT_SECONDS_RE = re.compile(r"\d{10}(?:\.\d{1,4})?")  # epoch seconds, 0-4 fraction digits
@@ -3371,12 +3372,18 @@ def bybit_trades_check(day: int) -> Callable[[Path], dict[str, Any]]:
     stream (CRC; a broken stream is an integrity failure, retried), header B1 or B2, every data line
     with the header's column count, the first and the last line in the era's timestamp form with a
     Buy/Sell side, and their order (descending up to 2021-12-06, ascending after). A format
-    mismatch is a per-file refusal. Two properties every file depends on are measured on one file
-    only or not at all: a single-part ETag equal to the whole file's MD5 (one whole file, the
-    2020-03-25 sample of .cache/venues/bybit-research.md; history-measure SUMMARY 1 did not
-    download a whole file) and the form of the last line (NOT MEASURED; a blank last line would
-    make every file ragged). Neither is relaxed here: if one does not hold, every file fails or
-    is refused, and run_trades stops the stage after TRADE_STREAK_STOP of them in a row."""
+    mismatch is a per-file refusal. Whole files were measured for the descending era only (the
+    2020-03-25 sample of .cache/venues/bybit-research.md, and XTZUSDT 2020-12-15 and BTCUSDT
+    2021-06-15 downloaded whole by the Bybit review of 2026-11-27): a single-part ETag equals the
+    whole file's MD5, a multipart ETag is that of 8 MiB parts (no MD5 of the file), the file ends
+    with one LF and no blank line, every row has the header's column count and lies in its day.
+    NOT MEASURED, and not relaxed here: the last line of a whole file of the integer era
+    (2021-12-07..2022-12-20) and of the fraction era after it (B2 included), whether single-part
+    ETags of files from 2023 on are still the MD5, and whether every symbol switched eras on the
+    days bisected on BTCUSDT (XTZUSDT agrees at yearly resolution). Where one does not hold, every
+    such file fails or is refused and run_trades stops the stage after TRADE_STREAK_STOP of them
+    in a row (about 40 files a day then): one whole file of each of those two eras (for example
+    XTZUSDT 2022-06-15 and XTZUSDT 2026-11-26) is to be checked before deploy."""
 
     def check(path: Path) -> dict[str, Any]:
         try:

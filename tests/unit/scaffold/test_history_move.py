@@ -803,6 +803,35 @@ def test_prune_refuses_a_plan_daily_dropped_after_an_unverified_unsealed_monthly
     assert not (disk.src / AGG_FEB_DAILY).exists()
 
 
+PARTIALS = (f"{AGG_FEB}.public-history.part", f"{AGG_FEB}.public-history.part.json")
+
+
+def test_prune_accepts_a_partial_the_new_worker_completed_into_its_resealed_zip(
+    disk: Disk,
+) -> None:
+    """Item G: the verified partial and its state are gone from the root because the new worker
+    renamed the finished download into its zip; once that zip is re-sealed after the receipt the
+    NVMe partials may go (before, prune refused for ever)."""
+    build_source(disk.src)
+    for rel in PARTIALS:
+        put(disk.src / rel, f"partial download {rel}".encode())
+    done = finish_move(disk)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    for rel in PARTIALS:
+        (disk.root / rel).unlink()
+    put(disk.root / AGG_FEB, b"the completed february zip")
+    before = source_files(disk)
+    assert prune(disk) == 1  # the completed zip is not re-sealed yet
+    seal(disk, AGG_FEB, done["completed_ms"] - 1)
+    assert prune(disk) == 1  # a seal from before the receipt does not count
+    assert source_files(disk) == before
+    seal(disk, AGG_FEB, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert not any((disk.src / rel).exists() for rel in PARTIALS)
+    assert (disk.root / AGG_FEB).read_bytes() == b"the completed february zip"
+
+
 MARCH_DAILY = "data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03-04.zip"
 MARCH_MONTHLY = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03.zip"
 

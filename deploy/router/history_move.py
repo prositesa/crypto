@@ -54,6 +54,8 @@ source, listed in prune-receipt.json: never deleted, never a refusal. The gone c
 new tool dropped stands in through its covering monthly, when public-history re-sealed that
 monthly after the receipt or it is verified and stands in itself; a monthly neither verified nor
 re-sealed keeps the daily's NVMe source (listed), and a plan daily refuses until it is re-sealed.
+The gone copy of a public-history partial (.public-history.part and its .part.json) stands in
+through the zip the new worker completed it into, re-sealed after the receipt.
 
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
@@ -161,6 +163,7 @@ LOCK_NAME = "history-move.lock"
 PH_OWNER = "public-market-history-v1"
 PH_MARK = ".public-history.ok.json"
 PH_PLAN = "manifests/public-history/aggTrades-plan.json"
+PH_PARTIALS = (".public-history.part", ".public-history.part.json")  # a resumable download
 MIRROR_MARK = ".ok"
 VENUE_PREFIXES = ("bybit/", "okx/", "kraken/")
 REWRITE_DIRS = frozenset({"manifests", "state"})  # plan and state JSON the new tools rewrite
@@ -1672,13 +1675,27 @@ def monthly_state(root: Path, monthly: str, verified: dict[str, StatKey], since_
     return KEEP if info is not None and stat.S_ISREG(info.st_mode) and info.st_size > 0 else UNFIT
 
 
+def completed_partial(root: Path, rel: str, since_ms: int) -> bool:
+    """rel is a public-history partial download (.public-history.part or its .part.json) the new
+    worker completed: it renamed the partial into its zip and re-sealed that zip after the
+    receipt (the worker read every byte against the official sha256)."""
+    for suffix in PH_PARTIALS:
+        if rel.endswith(suffix):
+            whole = rel.removesuffix(suffix)
+            return whole.endswith(".zip") and sealed_after(root / whole, since_ms)
+    return False
+
+
 def copy_state(root: Path, rel: str, verified: dict[str, StatKey], since_ms: int) -> str:
     """How the destination stands in for the NVMe source of verified rel (OK: the source may be
     deleted; KEEP: it stays and is listed; UNFIT: prune refuses): its own copy (stand_in), or, when
-    that copy is gone, the monthly that covers a daily a new tool dropped (mirror drop_daily, venues
-    drop_dailies, the public-history daily prune)."""
+    that copy is gone, the re-sealed zip a public-history partial was completed into, or the
+    monthly that covers a daily a new tool dropped (mirror drop_daily, venues drop_dailies, the
+    public-history daily prune)."""
     if lstat_or_none(root / rel) is not None:
         return stand_in(root, rel, verified[rel], since_ms)
+    if completed_partial(root, rel, since_ms):
+        return OK
     monthly = covering_monthly(rel)
     return UNFIT if monthly is None else monthly_state(root, monthly, verified, since_ms)
 

@@ -1372,11 +1372,12 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     }
     rows, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", None))
     keys = [row["key"] for row in rows]
-    assert keys[:3] == [
-        "kraken/trades/PF_NFTUSD/PF_NFTUSD-trades-2026-11-24.csv.gz",
-        "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-24.csv.gz",
-        "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-24.csv.gz",
+    assert keys[:3] == [  # 2026-11-24 ended only 12 h ago: its unit waits for the settle margin
+        "kraken/trades/PF_NFTUSD/PF_NFTUSD-trades-2026-11-23.csv.gz",
+        "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-23.csv.gz",
+        "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-23.csv.gz",
     ]
+    assert max(row["end"] for row in rows) <= now - venues.KRAKEN_TRADES_SETTLE
     assert set(keys) >= {
         "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-10.csv.gz",
         "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-09.csv.gz",
@@ -1396,6 +1397,26 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     assert dead["end"] == ms(2026, 10, 20, 12)
     klines = {row["symbol"] for row in venues.kraken_plans(universe, now, TODAY)["klines_1m"]}
     assert klines == {"PF_XBTUSD", "PF_DEADUSD"}
+
+
+def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_it_ended() -> None:
+    universe = {"PF_XBTUSD": {"status": "live", "opening": ms(2026, 10, 15), "category": "Layer 1"}}
+    scope = venues.Scope("kraken", "", None)
+
+    def keys(now: int) -> set[str]:
+        return {row["key"] for row in venues.kraken_trade_plan(universe, now, scope)[0]}
+
+    unit = "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-{}.csv.gz"
+    early = keys(ms(2026, 12, 1, 5))  # November ended 5 h ago
+    assert unit.format("2026-11") not in early
+    assert unit.format("2026-11-29") in early
+    assert unit.format("2026-11-30") not in early
+    late = keys(ms(2026, 12, 2, 5))  # a day and 5 h after: November is sealed into its month
+    assert unit.format("2026-11") in late
+    assert not any(
+        key.startswith("kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-") for key in late
+    )
+    assert unit.format("2026-12-01") not in late
 
 
 def test_kraken_unit_follows_the_token_keeps_equal_timestamps_and_every_order_type(

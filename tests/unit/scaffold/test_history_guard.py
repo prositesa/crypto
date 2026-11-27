@@ -91,6 +91,25 @@ def make_disk(tmp_path: Path) -> Disk:
     return disk
 
 
+def separate_history_device(monkeypatch: pytest.MonkeyPatch, disk: Disk) -> None:
+    """The source checks of history_move (device_of, SRC_HOME) on the one test filesystem.
+
+    On the router /history is its own filesystem (guard item 5) and /data/archive lives on /data.
+    The test has one filesystem, so device_of reports a shifted st_dev for every path that resolves
+    at or below the mount: what lives on the history disk reads as another device, exactly as on
+    the router. SRC_HOME (the /data of the router) is the test folder holding the source.
+    """
+    real = history_move.device_of
+    mount = disk.mount
+
+    def device(path: Path) -> int:
+        resolved = Path(os.path.realpath(path))
+        return real(path) + (1 if resolved == mount or resolved.is_relative_to(mount) else 0)
+
+    monkeypatch.setattr(history_move, "device_of", device)
+    monkeypatch.setattr(history_move, "SRC_HOME", str(disk.src.parent))
+
+
 def tree(folder: Path) -> list[tuple[str, int, int]]:
     """(relative path, mode, size) of everything below folder, symlinks not followed."""
     return sorted(
@@ -103,6 +122,7 @@ def tree(folder: Path) -> list[tuple[str, int, int]]:
 def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Disk:
     made = make_disk(tmp_path)
     monkeypatch.setattr(history_move, "SRC", str(made.src))
+    separate_history_device(monkeypatch, made)
     return made
 
 

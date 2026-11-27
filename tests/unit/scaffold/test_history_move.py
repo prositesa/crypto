@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -27,7 +28,12 @@ import pytest
 from deploy.router import history_move
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.scaffold.test_history_guard import Disk, make_disk, tree
+from tests.unit.scaffold.test_history_guard import (
+    Disk,
+    make_disk,
+    separate_history_device,
+    tree,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -108,6 +114,7 @@ def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, clock: Clock) -> Disk:
     monkeypatch.setattr(history_move, "SRC", str(made.src))
     monkeypatch.setattr(history_move, "PROGRAM_DIR", str(programs))
     monkeypatch.setattr(history_move, "OLD_PY", sys.executable)
+    separate_history_device(monkeypatch, made)
     return made
 
 
@@ -302,6 +309,61 @@ def test_verify_after_a_lost_tail_verifies_only_the_lost_rows_again(
     data = ledger.read_bytes()
     assert data.endswith(b"\n")
     assert all(isinstance(json.loads(line), dict) for line in data.splitlines())
+
+
+# ---------------------------------------------------------------- source checks
+
+
+def source_aside(disk: Disk) -> Path:
+    """Move the source folder aside (the caller puts something else at the source path)."""
+    aside = disk.src.with_name("archive-aside")
+    disk.src.rename(aside)
+    return aside
+
+
+@pytest.mark.parametrize("command", ["init", "copy", "verify", "final"])
+def test_a_source_that_is_a_symlink_refuses_and_writes_nothing(command: str, disk: Disk) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    aside = source_aside(disk)
+    disk.src.symlink_to(aside)  # the same data, reached through a symlink
+    before = tree(disk.mount)
+    assert cli(disk, command) == 1
+    assert tree(disk.mount) == before
+
+
+def test_init_writes_no_empty_receipt_through_a_source_symlink_to_the_root(disk: Disk) -> None:
+    disk.src.rmdir()
+    disk.src.symlink_to(disk.root)  # the empty root read as the source would look empty
+    assert cli(disk, "init") == 1
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
+@pytest.mark.parametrize("command", ["init", "copy", "verify", "final"])
+def test_a_source_on_the_history_disk_refuses_and_writes_nothing(
+    command: str, disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bind mount of history at the source: here the source folder lives inside the mount, which
+    reports the history device (separate_history_device), as st_dev does on the router."""
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    bound = disk.mount / "bound"
+    disk.src.rename(bound)
+    monkeypatch.setattr(history_move, "SRC", str(bound))
+    before = tree(disk.mount)
+    assert cli(disk, command) == 1
+    assert tree(disk.mount) == before
+
+
+def test_a_source_off_the_filesystem_of_data_refuses(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    monkeypatch.setattr(history_move, "SRC_HOME", "/proc")  # a real other filesystem
+    before = tree(disk.mount)
+    assert cli(disk, "copy") == 1
+    assert tree(disk.mount) == before
 
 
 # ---------------------------------------------------------------- final
@@ -572,6 +634,63 @@ def test_prune_refuses_when_the_guard_fails(disk: Disk) -> None:
     (disk.mount / ".trader-history-disk").write_text("not the disk\n", encoding="utf-8")
     assert prune(disk) == 1
     assert source_files(disk) == before
+
+
+def ready_to_prune(disk: Disk) -> dict[str, Any]:
+    """A complete move whose zip is re-sealed and whose mirror and venues passes are clean."""
+    done = moved(disk)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    return done
+
+
+ROOT_COPIES = (KLINES, KLINES_FEB, DAILY, AGG, BYBIT, OKX, DVOL, PLAN)
+
+
+def root_bytes(disk: Disk) -> dict[str, bytes]:
+    return {rel: (disk.root / rel).read_bytes() for rel in ROOT_COPIES}
+
+
+def test_prune_refuses_a_source_symlink_and_deletes_nothing(disk: Disk) -> None:
+    ready_to_prune(disk)
+    aside = source_aside(disk)
+    disk.src.symlink_to(aside)
+    before_aside, before_mount = tree(aside), tree(disk.mount)
+    assert prune(disk) == 1
+    assert tree(aside) == before_aside
+    assert tree(disk.mount) == before_mount
+
+
+def test_prune_stops_when_the_source_turns_into_a_symlink_to_the_root(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The source is swapped for a symlink to the history root after the first deletion: no file
+    of the root is deleted through it and the prune stops without a report."""
+    ready_to_prune(disk)
+    copies = root_bytes(disk)
+    original = os.unlink
+
+    def swapping(path: Any, *args: Any, **kwargs: Any) -> None:
+        original(path, *args, **kwargs)
+        if not disk.src.is_symlink() and Path(path).is_relative_to(disk.src):
+            disk.src.rename(disk.src.with_name("archive-aside"))
+            disk.src.symlink_to(disk.root)
+
+    monkeypatch.setattr(os, "unlink", swapping)
+    assert prune(disk) == 1
+    assert disk.src.is_symlink()  # the swap happened during the prune
+    assert root_bytes(disk) == copies
+    assert not (disk.root / history_move.MOVE / "prune-receipt.json").exists()
+
+
+def test_a_resumed_prune_after_the_source_was_removed_writes_its_report(disk: Disk) -> None:
+    ready_to_prune(disk)
+    assert prune(disk) == 0
+    report = disk.root / history_move.MOVE / "prune-receipt.json"
+    report.unlink()  # as if the first run stopped after removing the source, before its report
+    shutil.rmtree(disk.src)
+    assert prune(disk) == 0
+    assert json.loads(report.read_bytes())["source_removed"] is True
 
 
 def test_prune_deletes_only_verified_files_cm_logs_and_free_locks(

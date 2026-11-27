@@ -37,13 +37,16 @@ the data tools and for roll, which deletes history. The function reads no clock 
 verbatim into the other history tools (a test keeps the copies AST-identical).
 
 Source /data/archive (fixed), parts data, bybit, okx, kraken, public-dvol, manifests;
-data/futures/cm is never copied (COIN-M-REMOVED-20261127) and is deleted by prune-nvme. The tool
-writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling, <root>/logs)
-and its run dir, and deletes only: destination temp artifacts and covered dailies (final), the
-verified NVMe copies, the NVMe data/futures/cm tree, copied old logs, free old lock files and
-empty folders (prune-nvme), and the trade files of the oldest complete year (roll). It never
-deletes a program or launcher file (*.py, *.sh, venues.enabled); those stay for the deploy and are
-listed in prune-receipt.json.
+data/futures/cm is never copied (COIN-M-REMOVED-20261127) and is deleted by prune-nvme. copy,
+verify, final, prune-nvme and init refuse unless lstat(SRC) is a real directory on the filesystem
+of /data and not on the history disk (a symlink or bind mount of the root at the source would make
+prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem.
+The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
+<root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
+(final), the verified NVMe copies, the NVMe data/futures/cm tree, copied old logs, free old lock
+files and empty folders (prune-nvme), and the trade files of the oldest complete year (roll). It
+never deletes a program or launcher file (*.py, *.sh, venues.enabled); those stay for the deploy
+and are listed in prune-receipt.json.
 
 Files under <root>/manifests/move: verify.jsonl (one row per verified file: path, sizes and mtime_ns
 of both sides, method, digest, status; fsync'd every 1,000 rows or 30 s), verify-receipt.json,
@@ -104,6 +107,7 @@ if TYPE_CHECKING:
 
 CONFIG = "/data/recorder/history.json"
 SRC = "/data/archive"
+SRC_HOME = "/data"  # the source must be a real directory on this filesystem (not the history disk)
 OLD_PY = "/data/recorder/venv/bin/python"
 PROGRAM_DIR = "/data/recorder"
 NEW_PROGRAMS = ("mirror.py", "venues.py")
@@ -507,6 +511,35 @@ def require_guard(cfg: dict[str, Any], *, need_receipt: bool = False) -> None:
         raise RefusedError(f"history guard: {verdict}")
 
 
+# ---------------------------------------------------------------- source
+
+
+def device_of(path: Path) -> int:
+    """st_dev of path itself (lstat: a symlink is never followed)."""
+    return path.lstat().st_dev
+
+
+def source_device(cfg: dict[str, Any]) -> int:
+    """The source checks of copy, verify, final, prune-nvme and init; returns st_dev of the source.
+    lstat(SRC) must be a real directory (no symlink) on the filesystem of SRC_HOME (/data) and not
+    on the filesystem of the history mount or root: a source that became a symlink to, or a bind
+    mount of, the history root would make prune-nvme unlink the history copies themselves."""
+    src = Path(SRC)
+    try:
+        info = src.lstat()
+        own, home = device_of(src), device_of(Path(SRC_HOME))
+        history = {device_of(Path(cfg["disk"]["mount"])), device_of(Path(cfg["root"]))}
+    except OSError as exc:
+        raise RefusedError(f"source {SRC}: {exc}") from exc
+    if not stat.S_ISDIR(info.st_mode):
+        raise RefusedError(f"source {SRC} is not a real directory (a symlink or another type)")
+    if own != home or own in history:
+        raise RefusedError(
+            f"source {SRC} is not on the filesystem of {SRC_HOME} or is on the history disk"
+        )
+    return own
+
+
 # ---------------------------------------------------------------- files
 
 
@@ -772,6 +805,7 @@ class Copier:
 
     def run(self) -> Counter[str]:
         require_guard(self.cfg)
+        source_device(self.cfg)
         last = mono_s()
         for rel, info in part_files(Path(SRC)):
             self.one(rel, info)
@@ -1009,6 +1043,7 @@ class Verifier:
 
     def run(self) -> None:
         require_guard(self.cfg)
+        source_device(self.cfg)
         if not is_real_dir(self.root / MOVE):
             raise RefusedError(f"{self.root / MOVE} is missing: run init first")
         self.verified, self.gone = load_verified(self.cfg, self.ledger)
@@ -1364,6 +1399,7 @@ def final(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
     root = Path(cfg["root"])
     require_guard(cfg)
     refuse_after_final(root)
+    source_device(cfg)
     if problems := writers_running():
         raise RefusedError(f"old writers may still run: {problems[:10]}")
     started = wall_ms()
@@ -1467,10 +1503,11 @@ def copy_present(root: Path, rel: str) -> bool:
 
 
 def changed_sources(
-    cfg: dict[str, Any], verified: dict[str, StatKey], *, resumed: bool
+    cfg: dict[str, Any], verified: dict[str, StatKey], src_dev: int | None, *, resumed: bool
 ) -> list[str]:
-    """Every verified source still has its verified size and mtime_ns (a missing one only when an
-    earlier prune of this receipt already deleted it) and its destination copy is there."""
+    """Every verified source still has its verified size and mtime_ns on the source filesystem (a
+    missing one only when an earlier prune of this receipt already deleted it) and its destination
+    copy is there."""
     root, src = Path(cfg["root"]), Path(SRC)
     problems = []
     for rel, (size, mtime_ns, _dst_size, _dst_mtime_ns) in sorted(verified.items()):
@@ -1480,6 +1517,8 @@ def changed_sources(
                 problems.append(f"{rel}: source missing")
         elif not stat.S_ISREG(info.st_mode) or (info.st_size, info.st_mtime_ns) != (size, mtime_ns):
             problems.append(f"{rel}: source changed after verification")
+        elif device_of(src / rel) != src_dev:
+            problems.append(f"{rel}: source is not on the filesystem of {SRC}")
         elif not copy_present(root, rel):
             problems.append(f"{rel}: destination copy missing")
         if len(problems) >= LIST_CAP:
@@ -1490,9 +1529,12 @@ def changed_sources(
 class Pruner:
     """prune-nvme: delete the verified source copies and the other designed NVMe leftovers."""
 
-    def __init__(self, cfg: dict[str, Any], log: Callable[[str], None]) -> None:
+    def __init__(
+        self, cfg: dict[str, Any], log: Callable[[str], None], src_dev: int | None
+    ) -> None:
         self.cfg, self.log = cfg, log
         self.root = Path(cfg["root"])
+        self.src_dev = src_dev
         self.counts: Counter[str] = Counter()
         self.kept: list[str] = []
         self.parents: set[Path] = set()
@@ -1503,16 +1545,35 @@ class Pruner:
             self.kept.append(f"{rel}: {why}")
 
     def real_parent(self, path: Path) -> bool:
-        """Every folder from the source down to path's parent is a real directory (no symlink)."""
+        """Every folder from the source down to path's parent is a real directory (no symlink) on
+        the source filesystem (no mount below the source)."""
         src = Path(SRC)
         if path.parent in self.parents:
             return True
         current = src
         for part in path.parent.relative_to(src).parts:
             current /= part
-            if not is_real_dir(current):
+            if not is_real_dir(current) or device_of(current) != self.src_dev:
                 return False
         self.parents.add(path.parent)
+        return True
+
+    def on_source(self, path: Path) -> bool:
+        """path itself is on the source filesystem, read again right before its unlink (a source
+        swapped for a symlink to the history root meanwhile reports the history device)."""
+        try:
+            return device_of(path) == self.src_dev
+        except OSError:
+            return False
+
+    def require_intact(self) -> bool:
+        """True while the source is still the real directory the entry checks found; False when
+        a resumed prune finds it already removed; refuses (stops the prune) when it changed."""
+        info = lstat_or_none(Path(SRC))
+        if info is None and self.src_dev is None:
+            return False
+        if info is None or not stat.S_ISDIR(info.st_mode) or not self.on_source(Path(SRC)):
+            raise RefusedError(f"source {SRC} changed during prune-nvme; stopped")
         return True
 
     def sources(self, verified: dict[str, StatKey]) -> None:
@@ -1535,6 +1596,10 @@ class Pruner:
                 self.keep(rel, "changed or without its destination copy")
                 continue
             require_guard(self.cfg)
+            self.require_intact()
+            if not self.on_source(path):
+                self.keep(rel, f"not on the filesystem of {SRC}")
+                continue
             path.unlink()
             self.counts["deleted"] += 1
             self.counts["deleted_bytes"] += size
@@ -1543,12 +1608,16 @@ class Pruner:
         """Delete the NVMe data/futures/cm tree (COIN-M-REMOVED-20261127); symlinks are unlinked,
         never followed."""
         top = Path(SRC, CM)
-        if not is_real_dir(top) or not self.real_parent(top / "x"):
+        if not self.require_intact() or not is_real_dir(top) or not self.real_parent(top / "x"):
             return
-        require_guard(self.cfg)
-        for rel, info in tree_files(Path(SRC), CM, frozenset()):
-            del info
-            Path(SRC, rel).unlink()
+        for rel, _info in tree_files(Path(SRC), CM, frozenset()):
+            path = Path(SRC, rel)
+            require_guard(self.cfg)
+            self.require_intact()
+            if not self.on_source(path):
+                self.keep(rel, f"not on the filesystem of {SRC}")
+                continue
+            path.unlink()
             self.counts["cm_deleted"] += 1
         remove_empty_dirs(top)
         with contextlib.suppress(OSError):
@@ -1557,7 +1626,7 @@ class Pruner:
     def logs(self) -> None:
         """Copy the old logs to <root>/logs (sha256 compared), then delete the originals."""
         folder = self.root / "logs"
-        sources = [Path(SRC, name) for name in OLD_LOGS]
+        sources = [Path(SRC, name) for name in OLD_LOGS] if self.require_intact() else []
         sources.append(Path(self.cfg["disk"]["mount"], COPY_LOG))
         for path in sources:
             info = lstat_or_none(path)
@@ -1583,6 +1652,8 @@ class Pruner:
 
     def locks(self) -> None:
         """Delete the old root lock files no process holds (the flock is held while deleting)."""
+        if not self.require_intact():
+            return
         for name in ROOT_LOCKS:
             path = Path(SRC, name)
             try:
@@ -1602,6 +1673,8 @@ class Pruner:
 
     def leftovers(self) -> list[str]:
         src = Path(SRC)
+        if not self.require_intact():
+            return []
         for part in PARTS:
             if is_real_dir(src / part):
                 self.counts["dirs_removed"] += remove_empty_dirs(src / part)
@@ -1642,8 +1715,11 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     started_path = root / MOVE / "prune-started.json"
     started = load_json(started_path)
     resumed = isinstance(started, dict) and started.get("receipt_sha256") == receipt_sha
+    # A resumed prune whose earlier run already removed the empty source only writes its report.
+    gone_source = resumed and lstat_or_none(Path(SRC)) is None
+    src_dev = None if gone_source else source_device(cfg)
     for problems, what in (
-        (changed_sources(cfg, verified, resumed=resumed), "sources changed"),
+        (changed_sources(cfg, verified, src_dev, resumed=resumed), "sources changed"),
         (unsealed_zips(root, verified, since), "public-history has not re-sealed these moved zips"),
         (missing_passes(cfg, since), "no clean pass on the new root after the receipt"),
     ):
@@ -1652,7 +1728,7 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     if not resumed:
         require_guard(cfg)
         write_atomic(started_path, canonical({"receipt_sha256": receipt_sha, "at_ms": wall_ms()}))
-    pruner = Pruner(cfg, log)
+    pruner = Pruner(cfg, log, src_dev)
     pruner.sources(verified)
     pruner.coin_m()
     pruner.logs()
@@ -1981,9 +2057,13 @@ def init(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
     if move_receipt(root) is not None:
         log("init: a move receipt exists; nothing more to do")
         return 0
-    if source_has_data():
-        log(f"init: {SRC} holds history; next: copy, verify, stop-old, final")
-        return 0
+    # An absent source is a fresh disk; a present one must pass the source checks first (a source
+    # that is a symlink to the empty root would otherwise read as empty and activate the tools).
+    if lstat_or_none(Path(SRC)) is not None:
+        source_device(cfg)
+        if source_has_data():
+            log(f"init: {SRC} holds history; next: copy, verify, stop-old, final")
+            return 0
     now = wall_ms()
     receipt = {
         "schema": SCHEMA,

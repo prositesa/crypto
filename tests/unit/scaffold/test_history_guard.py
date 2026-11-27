@@ -1,0 +1,352 @@
+"""The history-disk guard of deploy/router/history_move.py (HISTORY-DESIGN 3.1, 6.2).
+
+Linux legs only. The positive control is real: the test builds a disk UUID whose ext4 fsid rule
+(low 8 bytes XOR high 8 bytes, little-endian) equals statvfs(tmp).f_fsid of the test filesystem,
+so the production check runs unchanged. Every other check is made to fail alone, and a refused
+command writes nothing under the mount.
+"""
+
+from __future__ import annotations
+
+import ast
+import builtins
+import json
+import os
+import stat
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from deploy.router import history_move
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+GUARD = "history_guard"
+# Every file that holds a copy of the guard; PR2 adds mirror.py, venues.py and the two scripts.
+GUARD_COPIES = ("deploy/router/history_move.py",)
+GUARD_HOMES = ("deploy/router", "scripts")
+CLOCK_WORDS = frozenset(
+    {"time", "datetime", "monotonic", "monotonic_ns", "time_ns", "perf_counter", "sleep", "now"}
+)
+GUARD_GLOBALS = frozenset({"os", "stat", "re", "json", "Path"})
+HIGH = 0x0123456789ABCDEF
+
+
+def uuid_for(fsid: int) -> str:
+    """A UUID whose ext4 fsid (low 8 bytes XOR high 8 bytes, little-endian) is fsid."""
+    raw = (fsid ^ HIGH).to_bytes(8, "little") + HIGH.to_bytes(8, "little")
+    text = raw.hex()
+    return f"{text[:8]}-{text[8:12]}-{text[12:16]}-{text[16:20]}-{text[20:]}"
+
+
+@dataclass
+class Disk:
+    """A history disk on the test filesystem: mount, root, run dir, source and config file."""
+
+    mount: Path
+    root: Path
+    run: Path
+    src: Path
+    config: Path
+    cfg: dict[str, Any]
+
+    def write_config(self) -> None:
+        self.config.write_text(json.dumps(self.cfg), encoding="utf-8")
+
+
+def make_disk(tmp_path: Path) -> Disk:
+    base = tmp_path.resolve()
+    mount = base / "history"
+    mount.mkdir()
+    mount.chmod(0o755)
+    root = mount / "archive"
+    root.mkdir()
+    root.chmod(0o755)
+    uuid = uuid_for(os.statvfs(mount).f_fsid)
+    (mount / ".trader-history-disk").write_text(uuid + "\n", encoding="utf-8")
+    src = base / "archive-src"
+    src.mkdir()
+    cfg: dict[str, Any] = {
+        "schema": 1,
+        "root": str(root),
+        "run_dir": str(base / "run"),
+        "disk": {
+            "mount": str(mount),
+            "marker": ".trader-history-disk",
+            "uuid": uuid,
+            "min_bytes": 1,
+            "separate_from": ["/proc"],
+        },
+        "floor": {"share": 0, "extra_bytes": 1000},
+        "trades": {venue: {"from": "earliest"} for venue in ("binance", "bybit", "okx", "kraken")},
+        "venues": {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")},
+        "mbit": {"archive": 0, "venues": 0, "mirror": 0},
+        "rolling": {"forecast_days": 60, "growth_window_days": 30},
+    }
+    disk = Disk(mount, root, base / "run", src, base / "history.json", cfg)
+    disk.write_config()
+    return disk
+
+
+def tree(folder: Path) -> list[tuple[str, int, int]]:
+    """(relative path, mode, size) of everything below folder, symlinks not followed."""
+    return sorted(
+        (str(path.relative_to(folder)), path.lstat().st_mode, path.lstat().st_size)
+        for path in folder.rglob("*")
+    )
+
+
+@pytest.fixture
+def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Disk:
+    made = make_disk(tmp_path)
+    monkeypatch.setattr(history_move, "SRC", str(made.src))
+    return made
+
+
+def test_the_real_positive_control_passes_on_the_test_filesystem(disk: Disk) -> None:
+    assert history_move.history_guard(disk.cfg, need_receipt=False) == ""
+    assert history_move.config_problem(disk.cfg) == ""
+    raw = bytes.fromhex(disk.cfg["disk"]["uuid"].replace("-", ""))
+    fsid = int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little")
+    assert fsid == os.statvfs(disk.mount).f_fsid
+
+
+def test_the_fsid_rule_matches_the_measured_router_disk() -> None:
+    """HISTORY-DESIGN 0.2: the router's /history f_fsid 0xec8464ce308f6131 for its marker UUID."""
+    raw = bytes.fromhex("adcca55041ca47599cad2a608faec3b5")
+    assert int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little") == (
+        0xEC8464CE308F6131
+    )
+
+
+def _root_symlink(disk: Disk) -> None:
+    real = disk.mount / "real"
+    real.mkdir(mode=0o755)
+    disk.root.rmdir()
+    disk.root.symlink_to(real)
+
+
+def _marker_missing(disk: Disk) -> None:
+    (disk.mount / ".trader-history-disk").unlink()
+
+
+def _marker_other(disk: Disk) -> None:
+    (disk.mount / ".trader-history-disk").write_text(uuid_for(1) + "\n", encoding="utf-8")
+
+
+def _marker_symlink(disk: Disk) -> None:
+    marker = disk.mount / ".trader-history-disk"
+    target = disk.mount / "elsewhere"
+    target.write_text(disk.cfg["disk"]["uuid"] + "\n", encoding="utf-8")
+    marker.unlink()
+    marker.symlink_to(target)
+
+
+def _fsid_other(disk: Disk) -> None:
+    other = uuid_for(os.statvfs(disk.mount).f_fsid ^ 1)
+    disk.cfg["disk"]["uuid"] = other
+    (disk.mount / ".trader-history-disk").write_text(other + "\n", encoding="utf-8")
+
+
+def _too_small(disk: Disk) -> None:
+    disk.cfg["disk"]["min_bytes"] = 2**62
+
+
+def _same_device(disk: Disk) -> None:
+    disk.cfg["disk"]["separate_from"] = ["/proc", str(disk.mount.parent)]
+
+
+def _mount_writable(disk: Disk) -> None:
+    disk.mount.chmod(0o777)
+
+
+def _root_missing(disk: Disk) -> None:
+    disk.root.rmdir()
+
+
+def _root_writable(disk: Disk) -> None:
+    disk.root.chmod(0o777)
+
+
+FAILURES: dict[str, tuple[Callable[[Disk], None], str]] = {
+    "root through a symlink": (_root_symlink, "path:"),
+    "marker missing": (_marker_missing, "marker:"),
+    "marker names another disk": (_marker_other, "marker:"),
+    "marker is a symlink": (_marker_symlink, "marker:"),
+    "fsid of another filesystem": (_fsid_other, "fsid:"),
+    "filesystem not above min_bytes": (_too_small, "size:"),
+    "mount on the device of a separate path": (_same_device, "device:"),
+    "mount group or world writable": (_mount_writable, "mount-mode:"),
+    "root missing": (_root_missing, "root-missing:"),
+    "root group or world writable": (_root_writable, "root-mode:"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(FAILURES))
+def test_each_check_failing_alone_refuses_and_writes_nothing(case: str, disk: Disk) -> None:
+    (disk.src / "public-dvol").mkdir()
+    (disk.src / "public-dvol" / "page.json.gz").write_bytes(b"dvol page")
+    breaker, code = FAILURES[case]
+    breaker(disk)
+    disk.write_config()
+    assert history_move.history_guard(disk.cfg, need_receipt=False).startswith(code)
+    before = tree(disk.mount)
+    commands = ["copy", "verify", "final", "roll"]
+    if code not in {"mount-mode:", "root-missing:"}:
+        commands.append("init")  # init repairs exactly those two (its own test)
+    for command in commands:
+        expected = 0 if command == "roll" else 1  # roll waits for the disk with exit 0
+        assert history_move.main(["--config", str(disk.config), command]) == expected, command
+        assert tree(disk.mount) == before, command
+    assert not (disk.run / "history-move.log").read_text(encoding="utf-8").count("FAILED")
+
+
+def test_statvfs_that_raises_refuses(disk: Disk, monkeypatch: pytest.MonkeyPatch) -> None:
+    (disk.src / "public-dvol").mkdir()
+    (disk.src / "public-dvol" / "page.json.gz").write_bytes(b"dvol page")
+    before = tree(disk.mount)
+
+    def refuse(_path: object) -> os.statvfs_result:
+        raise OSError(5, "Input/output error")
+
+    monkeypatch.setattr(os, "statvfs", refuse)
+    assert history_move.history_guard(disk.cfg, need_receipt=False).startswith("fsid: statvfs")
+    assert history_move.main(["--config", str(disk.config), "copy"]) == 1
+    assert tree(disk.mount) == before
+
+
+def test_a_mount_owned_by_another_uid_refuses_and_init_does_not_chmod_it(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    disk.mount.chmod(0o777)
+    real = os.getuid()
+    monkeypatch.setattr(os, "getuid", lambda: real + 1)
+    assert history_move.history_guard(disk.cfg, need_receipt=False).startswith("mount-owner:")
+    assert history_move.main(["--config", str(disk.config), "init"]) == 1
+    assert stat.S_IMODE(disk.mount.stat().st_mode) == 0o777
+    assert not (disk.root / "manifests").exists()
+
+
+def test_a_0777_mount_refuses_until_init_sets_0755(disk: Disk) -> None:
+    disk.mount.chmod(0o777)
+    assert history_move.history_guard(disk.cfg, need_receipt=False).startswith("mount-mode:")
+    assert history_move.main(["--config", str(disk.config), "copy"]) == 1
+    assert history_move.main(["--config", str(disk.config), "init"]) == 0
+    assert stat.S_IMODE(disk.mount.stat().st_mode) == 0o755
+    assert history_move.history_guard(disk.cfg, need_receipt=False) == ""
+
+
+def test_the_guard_refuses_a_root_outside_the_mount(disk: Disk) -> None:
+    outside = disk.mount.parent / "other-archive"
+    outside.mkdir(mode=0o755)
+    disk.cfg["root"] = str(outside)
+    assert history_move.history_guard(disk.cfg, need_receipt=False).startswith("path:")
+    assert history_move.config_problem(disk.cfg) == "root must be absolute and inside disk.mount"
+
+
+def _receipt(disk: Disk, **fields: object) -> None:
+    folder = disk.root / "manifests" / "move"
+    folder.mkdir(parents=True, exist_ok=True)
+    body = {"status": "complete", "root": str(disk.root), "disk_uuid": disk.cfg["disk"]["uuid"]}
+    (folder / "receipt.json").write_text(json.dumps(body | fields), encoding="utf-8")
+
+
+def test_item_7_keeps_the_data_tools_inert_until_the_move_receipt_is_complete(disk: Disk) -> None:
+    assert history_move.history_guard(disk.cfg, need_receipt=True).startswith("receipt:")
+    _receipt(disk, status="incomplete")
+    assert history_move.history_guard(disk.cfg, need_receipt=True).startswith("receipt:")
+    _receipt(disk, root="/history/other")
+    assert history_move.history_guard(disk.cfg, need_receipt=True).startswith("receipt:")
+    _receipt(disk, disk_uuid=uuid_for(7))
+    assert history_move.history_guard(disk.cfg, need_receipt=True).startswith("receipt:")
+    _receipt(disk)
+    assert history_move.history_guard(disk.cfg, need_receipt=True) == ""
+    assert history_move.history_guard(disk.cfg, need_receipt=False) == ""
+
+
+def test_a_waiting_roll_writes_nothing_while_the_receipt_is_missing(disk: Disk) -> None:
+    before = tree(disk.mount)
+    assert history_move.main(["--config", str(disk.config), "roll"]) == 0
+    assert tree(disk.mount) == before
+
+
+def test_check_is_read_only_and_reports_the_verdict(
+    disk: Disk, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _marker_missing(disk)
+    before = tree(disk.mount.parent)
+    assert history_move.main(["--config", str(disk.config), "check"]) == 0
+    report = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert report["guard"].startswith("marker:")
+    assert tree(disk.mount.parent) == before
+
+
+def test_check_refuses_a_malformed_config_with_exit_2(
+    disk: Disk, capsys: pytest.CaptureFixture[str]
+) -> None:
+    disk.cfg["floor"] = {"share": 0.1}
+    disk.write_config()
+    assert history_move.main(["--config", str(disk.config), "check"]) == 2
+    assert "floor keys" in capsys.readouterr().out
+
+
+def test_the_deployed_config_follows_schema_1_with_the_rolling_years_values() -> None:
+    cfg = json.loads((PROJECT_ROOT / "deploy/router/history.json").read_bytes())
+    assert history_move.config_problem(cfg) == ""
+    assert cfg["root"] == "/history/archive"
+    assert cfg["run_dir"] == "/data/recorder/public-market-run"
+    assert cfg["disk"] == {
+        "mount": "/history",
+        "marker": ".trader-history-disk",
+        "uuid": "adcca550-41ca-4759-9cad-2a608faec3b5",
+        "min_bytes": 10**12,
+        "separate_from": ["/", "/data"],
+    }
+    assert history_move.floor_bytes(cfg, 4_960_386_199_552) == 50 * 10**9
+    assert {venue: row["from"] for venue, row in cfg["trades"].items()} == dict.fromkeys(
+        ("binance", "bybit", "okx", "kraken"), "earliest"
+    )
+    assert cfg["venues"] == {venue: {"enabled": True} for venue in ("bybit", "okx", "kraken")}
+    assert set(cfg["mbit"].values()) == {0}
+    assert cfg["rolling"]["forecast_days"] == 60
+
+
+def _guard_defs() -> dict[str, ast.FunctionDef]:
+    found: dict[str, ast.FunctionDef] = {}
+    for home in GUARD_HOMES:
+        for path in sorted((PROJECT_ROOT / home).glob("*.py")):
+            source = path.read_text(encoding="utf-8")
+            if f"def {GUARD}(" not in source:
+                continue
+            for node in ast.parse(source).body:
+                if isinstance(node, ast.FunctionDef) and node.name == GUARD:
+                    found[str(path.relative_to(PROJECT_ROOT)).replace("\\", "/")] = node
+    return found
+
+
+def test_every_guard_copy_is_ast_identical_and_listed() -> None:
+    found = _guard_defs()
+    assert sorted(found) == sorted(GUARD_COPIES)
+    dumps = {ast.dump(node, include_attributes=False) for node in found.values()}
+    assert len(dumps) == 1
+
+
+def test_the_guard_reads_no_clock_and_uses_only_copyable_names() -> None:
+    node = _guard_defs()["deploy/router/history_move.py"]
+    bound = {arg.arg for arg in (*node.args.args, *node.args.kwonlyargs)}
+    names: set[str] = set()
+    for item in ast.walk(node):
+        if isinstance(item, ast.Name):
+            names.add(item.id)
+            if isinstance(item.ctx, ast.Store):
+                bound.add(item.id)
+        elif isinstance(item, ast.Attribute):
+            assert item.attr not in CLOCK_WORDS, item.attr
+        elif isinstance(item, ast.ExceptHandler) and item.name:
+            bound.add(item.name)
+    assert not names & CLOCK_WORDS
+    free = names - bound - set(dir(builtins))
+    assert free <= GUARD_GLOBALS, sorted(free)

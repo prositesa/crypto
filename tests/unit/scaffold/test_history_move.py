@@ -1,0 +1,920 @@
+"""deploy/router/history_move.py: the move to the USB history disk and the rolling years.
+
+HISTORY-DESIGN 4.2 and 6.2 (history_move list) and decision HISTORY-ROLLING-YEARS-20261127. Linux
+legs only; every path is under tmp_path (the source /data/archive is replaced by a test folder,
+the disk is the real test filesystem with a constructed marker UUID). No test reads the host
+clock: the tool's wall and monotonic clocks are replaced by a test clock. The old-writer controls
+are real processes holding real flocks with exact command lines; each runs in its own session and
+is killed with its whole session at the end of the test.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import errno
+import fcntl
+import hashlib
+import json
+import os
+import select
+import signal
+import subprocess
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from deploy.router import history_move
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.scaffold.test_history_guard import Disk, make_disk, tree
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+DAY_MS = 86_400_000
+NOW_MS = 1_781_481_600_000  # 2026-06-15T00:00:00Z
+MTIME_NS = 1_700_000_000_500_000_000
+OWNER = "public-market-history-v1"
+KLINES = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-01.zip"
+KLINES_FEB = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-02.zip"
+DAILY = "data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-02-03.zip"
+AGG = "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01.zip"
+BYBIT = "bybit/klines_1m/BTCUSDT/BTCUSDT-2025-01.csv.gz"
+OKX = "okx/candles/ALLSWAP/allswap-candlesticks-2025-01-01.zip"
+DVOL = "public-dvol/BTC/1/page.json.gz"
+CM_FILE = "data/futures/cm/monthly/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2025-01.zip"
+PLAN = "manifests/public-history/aggTrades-plan.json"
+PROGRAMS = ("mirror.py", "venues.py", "start-venues.sh", "venues.enabled")
+HOLDER = """import fcntl, os, signal, sys
+got = []
+if os.environ.get("HOLD_MODE") == "record":
+    signal.signal(signal.SIGTERM, lambda number, frame: got.append(number))
+handles = []
+for path in filter(None, os.environ.get("HOLD_LOCKS", "").split(os.pathsep)):
+    handle = open(path, "a", encoding="utf-8")
+    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    handles.append(handle)
+for path in filter(None, os.environ.get("HOLD_OPEN", "").split(os.pathsep)):
+    handles.append(open(path, "a", encoding="utf-8"))
+if os.environ.get("HOLD_PID"):
+    with open(os.environ["HOLD_PID"], "w", encoding="utf-8") as pid_file:
+        pid_file.write(str(os.getpid()) + chr(10))
+print("ready", flush=True)
+sys.stdin.read()
+print("term" if got else "none", flush=True)
+"""
+
+
+class Clock:
+    """The tool's wall clock (ms, advancing by step per read) and monotonic clock (s)."""
+
+    def __init__(self) -> None:
+        self.now_ms = NOW_MS - 40 * DAY_MS
+        self.step_ms = 1000
+        self.mono = 0.0
+        self.mono_step = 0.0
+
+    def wall_ms(self) -> int:
+        self.now_ms += self.step_ms
+        return self.now_ms
+
+    def mono_s(self) -> float:
+        self.mono += self.mono_step
+        return self.mono
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    made = Clock()
+    monkeypatch.setattr(history_move, "wall_ms", made.wall_ms)
+    monkeypatch.setattr(history_move, "mono_s", made.mono_s)
+    return made
+
+
+@pytest.fixture
+def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, clock: Clock) -> Disk:
+    del clock
+    made = make_disk(tmp_path)
+    programs = made.src.parent / "programs"
+    programs.mkdir()
+    for name in history_move.NEW_PROGRAMS:
+        (programs / name).write_text("# installed by the switch deploy\n", encoding="utf-8")
+    monkeypatch.setattr(history_move, "SRC", str(made.src))
+    monkeypatch.setattr(history_move, "PROGRAM_DIR", str(programs))
+    monkeypatch.setattr(history_move, "OLD_PY", sys.executable)
+    return made
+
+
+def put(path: Path, data: bytes, mtime_ns: int = MTIME_NS) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    os.utime(path, ns=(mtime_ns, mtime_ns))
+    return path
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_source(src: Path) -> None:
+    """A small /data/archive: every verify method, a covered daily, cm, programs, locks, logs."""
+    for rel in (KLINES, KLINES_FEB, DAILY):
+        body = f"zip {rel}".encode()
+        put(src / rel, body)
+        put(src / f"{rel}.ok", f"{sha(body)} 2025-02-01T00:00:00.000Z\n".encode())
+    agg = put(src / AGG, b"aggTrades zip body")
+    info = agg.stat()
+    mark = {
+        "owner": OWNER,
+        "sha256": sha(b"aggTrades zip body"),
+        "stat": [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns],
+    }
+    put(src / f"{AGG}.public-history.ok.json", json.dumps(mark).encode())
+    bybit = b"bybit klines csv gz"
+    put(src / BYBIT, bybit)
+    okx = b"okx allswap candles zip"
+    put(src / OKX, okx)
+    ledgers = {
+        "manifests/bybit-klines_1m.done.jsonl": {
+            "key": BYBIT,
+            "bytes": len(bybit),
+            "sha256": sha(bybit),
+        },
+        "manifests/okx-candles.done.jsonl": {
+            "key": OKX,
+            "bytes": len(okx),
+            "md5": hashlib.md5(okx, usedforsecurity=False).hexdigest(),
+        },
+    }
+    for rel, row in ledgers.items():
+        put(src / rel, (json.dumps(row) + "\n").encode())
+    put(src / DVOL, b"dvol page")
+    put(src / PLAN, json.dumps({"rows": [{"key": AGG}]}).encode())
+    put(src / CM_FILE, b"coin-margined")
+    for name in PROGRAMS:
+        put(src / name, b"# old program\n")
+    for name in history_move.ROOT_LOCKS:
+        put(src / name, b"5697\n")
+    put(src / "mirror.log", b"old mirror log\n")
+
+
+def cli(disk: Disk, *args: str) -> int:
+    return history_move.main(["--config", str(disk.config), *args])
+
+
+def last_rows(disk: Disk) -> dict[str, dict[str, Any]]:
+    rows: dict[str, dict[str, Any]] = {}
+    for line in (disk.root / history_move.MOVE / "verify.jsonl").read_bytes().splitlines():
+        row = json.loads(line)
+        rows[row["path"]] = row
+    return rows
+
+
+def receipt(disk: Disk, name: str = "receipt.json") -> dict[str, Any]:
+    body = json.loads((disk.root / history_move.MOVE / name).read_bytes())
+    assert isinstance(body, dict)
+    return body
+
+
+def moved(disk: Disk) -> dict[str, Any]:
+    """init, copy, verify and final on the built source; returns the complete move receipt."""
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    assert cli(disk, "final") == 0
+    done = receipt(disk)
+    assert done["status"] == "complete"
+    return done
+
+
+# ---------------------------------------------------------------- copy and verify
+
+
+def test_copy_and_verify_use_the_three_methods_and_leave_cm_and_programs_behind(
+    disk: Disk,
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    rows = last_rows(disk)
+    assert rows[KLINES]["method"] == "mark-sha256"
+    assert rows[AGG]["method"] == "mark-sha256"
+    assert rows[BYBIT]["method"] == "ledger-sha256"
+    assert rows[OKX]["method"] == "ledger-md5"
+    assert rows[DVOL]["method"] == "sha256-both"
+    assert rows[f"{KLINES}.ok"]["method"] == "sha256-both"
+    assert {row["status"] for row in rows.values()} == {"ok"}
+    for rel in (KLINES, AGG, BYBIT, OKX, DVOL):
+        assert (disk.root / rel).read_bytes() == (disk.src / rel).read_bytes()
+        assert (disk.root / rel).stat().st_mtime_ns == MTIME_NS
+    assert not (disk.root / "data/futures/cm").exists()
+    assert not any((disk.root / name).exists() for name in (*PROGRAMS, "mirror.log", ".lock"))
+    checked = receipt(disk, "verify-receipt.json")
+    assert checked["status"] == "complete"
+    assert checked["counts"]["mismatch"] == checked["counts"]["missing"] == 0
+
+
+def test_copy_resumes_copy_archive_by_size_and_integer_mtime(disk: Disk) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    same_second = put(disk.root / DVOL, b"dvol PAGE", MTIME_NS - 400_000_000)
+    other_size = put(disk.root / BYBIT, b"short", MTIME_NS)
+    inode = same_second.stat().st_ino
+    assert cli(disk, "copy") == 0
+    assert same_second.stat().st_ino == inode  # equal size and integer mtime: skipped
+    assert same_second.read_bytes() == b"dvol PAGE"
+    assert other_size.read_bytes() == (disk.src / BYBIT).read_bytes()
+    (disk.root / OKX).unlink()
+    assert cli(disk, "verify") == 1
+    rows = last_rows(disk)
+    assert rows[DVOL]["status"] == "mismatch"
+    assert rows[OKX]["status"] == "missing"
+    checked = receipt(disk, "verify-receipt.json")
+    assert checked["status"] == "incomplete"
+    assert checked["counts"]["mismatch"] == 1
+    assert checked["counts"]["missing"] == 1
+    assert cli(disk, "copy") == 0  # copy_archive's rule still skips the same-second file
+    assert cli(disk, "verify") == 1
+    put(disk.root / DVOL, b"dvol PAGE", MTIME_NS - 2_000_000_000)
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    assert receipt(disk, "verify-receipt.json")["status"] == "complete"
+
+
+def test_verify_batches_its_fsyncs(
+    disk: Disk, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    syncs: list[int] = []
+    original = history_move.Rows.sync
+
+    def counted(rows: history_move.Rows) -> None:
+        syncs.append(rows.unsynced)
+        original(rows)
+
+    monkeypatch.setattr(history_move.Rows, "sync", counted)
+    monkeypatch.setattr(history_move, "ROW_SYNC", 3)
+    assert cli(disk, "verify") == 0
+    ledger = disk.root / history_move.MOVE / "verify.jsonl"
+    written = len(ledger.read_bytes().splitlines())
+    assert written > 3
+    assert len(syncs) == written // 3 + 1  # every third row and once at the end, not per row
+    ledger.unlink()
+    syncs.clear()
+    monkeypatch.setattr(history_move, "ROW_SYNC", 10**6)
+    clock.mono_step = 31.0  # every read is 31 s after the last: the 30 s rule syncs each row
+    assert cli(disk, "verify") == 0
+    assert len(syncs) == len(ledger.read_bytes().splitlines()) + 1
+
+
+def test_verify_after_a_lost_tail_verifies_only_the_lost_rows_again(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    ledger = disk.root / history_move.MOVE / "verify.jsonl"
+    lines = ledger.read_bytes().splitlines(keepends=True)
+    lost = {json.loads(line)["path"] for line in lines[-2:]}
+    ledger.write_bytes(b"".join(lines[:-2]) + b'{"path": "torn')
+    checked: list[str] = []
+    original = history_move.verify_one
+
+    def recording(root: Path, rel: str, info: os.stat_result, records: Any) -> dict[str, Any]:
+        checked.append(rel)
+        return original(root, rel, info, records)
+
+    monkeypatch.setattr(history_move, "verify_one", recording)
+    assert cli(disk, "verify") == 0
+    assert set(checked) == lost
+    data = ledger.read_bytes()
+    assert data.endswith(b"\n")
+    assert all(isinstance(json.loads(line), dict) for line in data.splitlines())
+
+
+# ---------------------------------------------------------------- final
+
+
+def test_final_cleans_temps_and_covered_dailies_and_keeps_other_extras(disk: Disk) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    for rel in (DAILY, f"{DAILY}.ok"):  # the old mirror's drop_daily after its monthly verified
+        (disk.src / rel).unlink()
+    (disk.src / DVOL).unlink()  # gone at the source, not a covered daily
+    temps = (
+        "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03.zip.part",
+        "bybit/klines_1m/BTCUSDT/BTCUSDT-2025-03.csv.gz.tmp",
+        "okx/candles/ALLSWAP/.copy-tmp-allswap-candlesticks-2025-03-01.zip",
+        "manifests/public-history/.history-abc123",
+    )
+    partial = "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip"
+    kept = (
+        f"{partial}.public-history.part",
+        f"{partial}.public-history.part.json",
+        "public-dvol/extra.json.gz",
+    )
+    for rel in (*temps, *kept):
+        put(disk.root / rel, b"destination only")
+    assert cli(disk, "final") == 0
+    done = receipt(disk)
+    assert done["status"] == "complete"
+    assert done["destination"]["temp_removed"] == len(temps)
+    assert done["destination"]["covered_removed"] == 2
+    assert not any((disk.root / rel).exists() for rel in (*temps, DAILY, f"{DAILY}.ok"))
+    assert all((disk.root / rel).exists() for rel in (*kept, DVOL, KLINES_FEB))
+    assert set(done["destination_kept"]) == {*kept, DVOL}
+    assert history_move.history_guard(disk.cfg, need_receipt=True) == ""
+    for command in ("copy", "verify", "final"):
+        assert cli(disk, command) == 1, command  # the new tools own the root now
+
+
+@pytest.mark.parametrize("lock", [*history_move.ROOT_LOCKS, history_move.OLD_HISTORY_LOCK])
+def test_final_refuses_while_any_root_lock_is_held(lock: str, disk: Disk) -> None:
+    build_source(disk.src)
+    put(disk.src / lock, b"")
+    assert cli(disk, "init") == 0
+    with (disk.src / lock).open("a", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert cli(disk, "final") == 1
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+    assert not (disk.root / KLINES).exists()  # refused before its copy
+
+
+@contextlib.contextmanager
+def holding(argv: list[str], env: dict[str, str]) -> Iterator[subprocess.Popen[str]]:
+    """A real holder process in its own session; killed with its session at the end."""
+    with subprocess.Popen(
+        argv,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        env={**os.environ, **env},
+        start_new_session=True,
+    ) as process:
+        try:
+            assert process.stdout is not None
+            ready, _, _ = select.select([process.stdout], [], [], WAIT_S)
+            line = process.stdout.readline() if ready else ""
+            assert line == "ready\n", "the holder did not take its locks"
+            yield process
+        finally:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=WAIT_S)
+
+
+def outcome(process: subprocess.Popen[str]) -> str:
+    """Close the holder's stdin and read whether it received SIGTERM ("term" or "none")."""
+    out, _err = process.communicate(timeout=WAIT_S)
+    return out.strip()
+
+
+def test_final_refuses_while_an_old_argv_worker_runs(disk: Disk, tmp_path: Path) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    script = put(tmp_path / "worker.py", HOLDER.encode())
+    argv = [sys.executable, "-I", str(script), "--archive-root", str(disk.src)]
+    with holding(argv, {"HOLD_MODE": "record"}) as process:
+        assert cli(disk, "final") == 1
+        assert outcome(process) == "none"
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
+# ---------------------------------------------------------------- init
+
+
+def test_init_writes_a_complete_empty_receipt_only_for_an_empty_source(disk: Disk) -> None:
+    put(disk.src / "mirror.py", b"# a program file is not history data\n")
+    assert cli(disk, "init") == 0
+    done = receipt(disk)
+    assert done["status"] == "complete"
+    assert done["empty_source"] is True
+    assert history_move.history_guard(disk.cfg, need_receipt=True) == ""
+
+
+def test_init_with_source_data_writes_no_receipt(disk: Disk) -> None:
+    build_source(disk.src)
+    disk.mount.chmod(0o777)
+    assert cli(disk, "init") == 0
+    assert (disk.mount.stat().st_mode & 0o777) == 0o755
+    assert (disk.root / history_move.MOVE).is_dir()
+    assert not (disk.root / history_move.MOVE / "receipt.json").exists()
+
+
+# ---------------------------------------------------------------- stop-old
+
+
+def lock_env(
+    *paths: Path, opened: tuple[Path, ...] = (), pid: Path | None = None
+) -> dict[str, str]:
+    env = {
+        "HOLD_LOCKS": os.pathsep.join(str(path) for path in paths),
+        "HOLD_OPEN": os.pathsep.join(str(path) for path in opened),
+    }
+    if pid is not None:
+        env["HOLD_PID"] = str(pid)
+    return env
+
+
+def old_app(disk: Disk, name: str) -> Path:
+    return put(disk.src / name, HOLDER.encode())
+
+
+def test_stop_old_refuses_a_foreign_holder_and_signals_nothing(disk: Disk, tmp_path: Path) -> None:
+    build_source(disk.src)
+    script = put(tmp_path / "foreign.py", HOLDER.encode())
+    env = lock_env(disk.src / ".loop.lock") | {"HOLD_MODE": "record"}
+    with holding([sys.executable, "-I", str(script)], env) as process:
+        assert cli(disk, "stop-old") == 1
+        assert outcome(process) == "none"
+
+
+def test_stop_old_ignores_the_stale_pid_line_of_mirror_locks_and_stops_the_loop(disk: Disk) -> None:
+    build_source(disk.src)
+    app = old_app(disk, "mirror.py")
+    env = lock_env(disk.src / ".loop.lock", opened=(disk.src / ".lock",))
+    assert (disk.src / ".loop.lock").read_text(encoding="utf-8") == "5697\n"
+    with holding([sys.executable, "-I", str(app), "loop"], env) as process:
+        assert cli(disk, "stop-old") == 0
+        assert process.wait(timeout=WAIT_S) == -signal.SIGTERM
+    assert all((disk.src / rel).exists() for rel in (KLINES, AGG, DVOL))  # deletes nothing
+
+
+def test_stop_old_requires_the_venues_pid_line_to_name_a_holder(disk: Disk) -> None:
+    build_source(disk.src)
+    app = old_app(disk, "venues.py")
+    loop_lock = disk.src / ".venues-loop.lock"
+    put(loop_lock, b"1\n")
+    env = lock_env(loop_lock) | {"HOLD_MODE": "record"}
+    with holding([sys.executable, "-I", str(app), "loop"], env) as process:
+        assert cli(disk, "stop-old") == 1
+        assert outcome(process) == "none"
+    with holding(
+        [sys.executable, "-I", str(app), "loop"], lock_env(loop_lock, pid=loop_lock)
+    ) as process:
+        assert cli(disk, "stop-old") == 0
+        assert process.wait(timeout=WAIT_S) == -signal.SIGTERM
+
+
+def test_stop_old_refuses_while_the_mirror_sync_lock_is_held(disk: Disk) -> None:
+    build_source(disk.src)
+    app = old_app(disk, "mirror.py")
+    env = lock_env(disk.src / ".loop.lock") | {"HOLD_MODE": "record"}
+    with holding([sys.executable, "-I", str(app), "loop"], env) as process:
+        with (disk.src / ".lock").open("a", encoding="utf-8") as sync:
+            fcntl.flock(sync, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            assert cli(disk, "stop-old") == 1
+        assert outcome(process) == "none"
+
+
+def test_stop_old_refuses_before_the_switch_deploy(disk: Disk) -> None:
+    build_source(disk.src)
+    for name in history_move.NEW_PROGRAMS:
+        Path(history_move.PROGRAM_DIR, name).unlink()
+    assert cli(disk, "stop-old") == 1
+
+
+# ---------------------------------------------------------------- prune-nvme
+
+
+def seal(disk: Disk, rel: str, at_ms: int) -> None:
+    """The new public-history worker's sealed mark of a moved zip (the PR2 interface)."""
+    path = disk.root / rel
+    info = path.stat()
+    mark = {
+        "owner": OWNER,
+        "sha256": sha(path.read_bytes()),
+        "stat": [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns],
+        "verified_after_ctime_ns": info.st_ctime_ns + 1,
+        "verified_at_ms": at_ms,
+    }
+    path.with_name(path.name + ".public-history.ok.json").write_text(
+        json.dumps(mark), encoding="utf-8"
+    )
+
+
+def passes(disk: Disk, at_ms: int) -> None:
+    for tool in history_move.PASS_TOOLS:
+        proof = {"tool": tool, "root": str(disk.root), "finished_ms": at_ms, "held_refused": 0}
+        (disk.run / f"{tool}.pass.json").write_text(json.dumps(proof), encoding="utf-8")
+
+
+def prune(disk: Disk) -> int:
+    return cli(disk, "prune-nvme", "--receipt", str(disk.root / history_move.MOVE / "receipt.json"))
+
+
+def source_files(disk: Disk) -> list[str]:
+    return sorted(str(path.relative_to(disk.src)) for path in disk.src.rglob("*") if path.is_file())
+
+
+def test_prune_refuses_without_a_complete_receipt(disk: Disk) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    assert cli(disk, "copy") == 0
+    assert cli(disk, "verify") == 0
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
+def test_prune_refuses_a_changed_source_file(disk: Disk) -> None:
+    done = moved(disk)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    put(disk.src / DVOL, b"dvol page, re-written", MTIME_NS + 10**9)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
+def test_prune_waits_for_the_public_history_reseal_and_two_clean_passes(disk: Disk) -> None:
+    done = moved(disk)
+    before = source_files(disk)
+    assert prune(disk) == 1  # the copied mark seals the NVMe file, not the moved one
+    seal(disk, AGG, done["completed_ms"] - 1)
+    assert prune(disk) == 1  # a seal from before the receipt does not count
+    seal(disk, AGG, done["completed_ms"] + 1)
+    assert prune(disk) == 1  # no mirror and venues pass yet
+    passes(disk, done["completed_ms"])
+    assert prune(disk) == 1  # not after the receipt
+    proof = disk.run / "venues.pass.json"
+    passes(disk, done["completed_ms"] + 1)
+    proof.write_text(
+        json.dumps(json.loads(proof.read_bytes()) | {"held_refused": 2}), encoding="utf-8"
+    )
+    assert prune(disk) == 1  # venues refused held files
+    assert source_files(disk) == before
+    passes(disk, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+
+
+def test_prune_refuses_when_the_guard_fails(disk: Disk) -> None:
+    done = moved(disk)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    before = source_files(disk)
+    (disk.mount / ".trader-history-disk").write_text("not the disk\n", encoding="utf-8")
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
+def test_prune_deletes_only_verified_files_cm_logs_and_free_locks(
+    disk: Disk, tmp_path: Path
+) -> None:
+    outside = tmp_path.resolve() / "outside"
+    keep = put(outside / "keep.txt", b"never touched")
+    put(disk.mount / "copy-archive.log", b"bulk copy log\n")
+    done = moved(disk)
+    (disk.src / "data/futures/cm/link").symlink_to(outside)
+    (disk.src / "public-dvol/link.json.gz").symlink_to(keep)
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    with (disk.src / ".venues.lock").open("a", encoding="utf-8") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert prune(disk) == 0
+    for rel in (
+        KLINES,
+        KLINES_FEB,
+        DAILY,
+        AGG,
+        BYBIT,
+        OKX,
+        DVOL,
+        PLAN,
+        CM_FILE,
+        ".lock",
+        ".loop.lock",
+    ):
+        assert not (disk.src / rel).exists(), rel
+    assert not (disk.src / "data/futures/cm").exists()
+    assert keep.read_bytes() == b"never touched"
+    assert sorted(path.name for path in outside.iterdir()) == ["keep.txt"]
+    for name in PROGRAMS:
+        assert (disk.src / name).read_bytes() == b"# old program\n", name
+    assert (disk.src / ".venues.lock").exists()  # held: kept
+    assert (disk.root / "logs/mirror.log").read_bytes() == b"old mirror log\n"
+    assert (disk.root / "logs/copy-archive.log").read_bytes() == b"bulk copy log\n"
+    assert not (disk.src / "mirror.log").exists()
+    assert not (disk.mount / "copy-archive.log").exists()
+    for rel in (KLINES, AGG, BYBIT, OKX, DVOL):
+        assert (disk.root / rel).is_file(), rel
+    report = receipt(disk, "prune-receipt.json")
+    assert set(report["unmanaged_leftovers"]) >= {*PROGRAMS, ".venues.lock", "public-dvol"}
+    assert report["source_removed"] is False
+    assert report["counts"]["locks_deleted"] == len(history_move.ROOT_LOCKS) - 1
+
+
+# ---------------------------------------------------------------- roll
+
+TRADES_2020 = (
+    "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip",
+    "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip.CHECKSUM",
+    "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-01.zip.public-history.ok.json",
+    "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12-31.zip",
+    "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12-31.zip.ok",
+    "data/futures/um/daily/aggTrades/ETHUSDT/ETHUSDT-aggTrades-2020-06-01.zip.public-history.part",
+    "bybit/trades/BTCUSDT/BTCUSDT2020-03-25.csv.gz",
+    "okx/trades/BTC-USDT-SWAP/BTC-USDT-SWAP-trades-2020-12.zip",
+    "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2020-05.csv.gz",
+    "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2020-06-02.csv.gz",
+)
+TRADES_LATER = (
+    "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2021-01.zip",
+    "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-06-14.zip",
+    "bybit/trades/BTCUSDT/BTCUSDT2021-01-01.csv.gz",
+    "bybit/trades/BTCUSDT/BTCUSDT2026-06-14.csv.gz",
+    "okx/trades/BTC-USDT-SWAP/BTC-USDT-SWAP-trades-2021-10.zip",
+    "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-06-14.csv.gz",
+)
+TRADES_CURRENT = tuple(rel for rel in TRADES_LATER if "2026-" in rel)
+NON_TRADE = (
+    "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2020-01.zip",
+    "data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2020-01-01.zip",
+    "data/futures/um/monthly/aggTrades/BTCUSDT/.history-x2020",
+    "bybit/klines_1m/BTCUSDT/BTCUSDT-2020-01.csv.gz",
+    "bybit/trades/BTCUSDT/notes-2020.txt",
+    "okx/candles/ALLSWAP/allswap-candlesticks-2020-12-01.zip",
+    "kraken/klines_1m/PF_XBTUSD/PF_XBTUSD-2020-05.csv.gz",
+)
+GB = 10**9
+
+
+class Usage:
+    """The history filesystem as roll sees it: total, used and available bytes."""
+
+    def __init__(self) -> None:
+        self.total = 5000 * GB
+        self.used = 4000 * GB
+        self.avail = 100 * GB + 1000  # 100 GB above the 1000-byte test floor
+
+    def __call__(self, mount: str) -> tuple[int, int, int]:
+        del mount
+        return self.total, self.used, self.avail
+
+
+@pytest.fixture
+def usage(monkeypatch: pytest.MonkeyPatch) -> Usage:
+    made = Usage()
+    monkeypatch.setattr(history_move, "fs_usage", made)
+    return made
+
+
+@pytest.fixture
+def rolled(disk: Disk, clock: Clock, usage: Usage) -> Disk:
+    """An initialised history root (complete empty receipt 40 days ago) holding trade files."""
+    assert cli(disk, "init") == 0
+    for rel in (*TRADES_2020, *TRADES_LATER, *NON_TRADE):
+        put(disk.root / rel, f"bytes of {rel}".encode())
+    clock.now_ms, clock.step_ms = NOW_MS, 0
+    usage.used = 4000 * GB
+    return disk
+
+
+def samples(disk: Disk, days: int, per_day: int, usage: Usage, *, backfill: bool = False) -> None:
+    """One sample a day for the last `days` days, growing per_day bytes a day, up to now."""
+    folder = disk.root / history_move.ROLLING
+    folder.mkdir(exist_ok=True)
+    lines = [
+        json.dumps(
+            {
+                "at_ms": NOW_MS - back * DAY_MS,
+                "used_bytes": usage.used - back * per_day,
+                "backfill": backfill,
+            }
+        )
+        for back in range(days, 0, -1)
+    ]
+    (folder / "usage.jsonl").write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+
+def ledger(disk: Disk) -> list[dict[str, Any]]:
+    path = disk.root / history_move.ROLLING / "ledger.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_bytes().splitlines()]
+
+
+def status(disk: Disk) -> dict[str, Any]:
+    body = json.loads((disk.root / history_move.ROLLING / "status.json").read_bytes())
+    assert isinstance(body, dict)
+    return body
+
+
+def present(disk: Disk, rels: tuple[str, ...]) -> list[str]:
+    return [rel for rel in rels if (disk.root / rel).exists()]
+
+
+def test_roll_takes_no_action_with_fewer_than_7_days_of_samples(rolled: Disk, usage: Usage) -> None:
+    samples(rolled, 6, 50 * GB, usage)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "measuring"
+    assert status(rolled)["measured_days"] == 6
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert ledger(rolled) == []
+
+
+def test_roll_takes_no_action_while_the_forecast_has_room(rolled: Disk, usage: Usage) -> None:
+    samples(rolled, 10, 1 * GB, usage)  # 100 GB above the floor at 1 GB a day: 100 days
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "room"
+    assert status(rolled)["days_left"] == 100
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
+    rolled: Disk, usage: Usage
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)  # 10 days left, below the 60-day forecast
+    assert cli(rolled, "roll") == 0
+    assert present(rolled, TRADES_2020) == []
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    assert present(rolled, NON_TRADE) == list(NON_TRADE)
+    start, complete = ledger(rolled)
+    listing = "".join(f"{rel}\n" for rel in sorted(TRADES_2020)).encode()
+    assert start["event"] == "start"
+    assert start["year"] == 2020
+    assert start["files"] == len(TRADES_2020)
+    assert start["list_sha256"] == hashlib.sha256(listing).hexdigest()
+    assert {venue: count for venue, (count, _bytes) in start["per_venue"].items()} == {
+        "binance": 6,
+        "bybit": 1,
+        "okx": 1,
+        "kraken": 2,
+    }
+    assert (rolled.root / history_move.ROLLING / "roll-2020.list").read_bytes() == listing
+    assert complete["event"] == "complete"
+    assert complete["year"] == 2020
+    assert complete["deleted_files"] == len(TRADES_2020)
+    floor = json.loads((rolled.root / history_move.ROLLING / "floor-year.json").read_bytes())
+    assert floor["earliest_trade_year"] == 2021
+    assert status(rolled)["decision"] == "rolled-off"
+
+
+def test_roll_never_deletes_the_current_year(rolled: Disk, usage: Usage) -> None:
+    for rel in (*TRADES_2020, *TRADES_LATER):
+        if rel not in TRADES_CURRENT:
+            (rolled.root / rel).unlink()
+    samples(rolled, 10, 10 * GB, usage)
+    assert cli(rolled, "roll") == 1  # needed but impossible: a real failure
+    assert present(rolled, TRADES_CURRENT) == list(TRADES_CURRENT)
+    assert [row["event"] for row in ledger(rolled)] == ["error"]
+    assert not (rolled.root / history_move.ROLLING / "floor-year.json").exists()
+
+
+def test_roll_is_blocked_by_a_hold_naming_the_year(rolled: Disk, usage: Usage) -> None:
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    hold = {"schema": 1, "holder": "lab:job-7", "kind": "lab", "years": [2020], "reason": "lab"}
+    (holds / "lab-job-7.json").write_text(json.dumps(hold), encoding="utf-8")
+    samples(rolled, 10, 10 * GB, usage)
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "held"
+    assert status(rolled)["holders"] == ["lab:job-7"]
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert ledger(rolled) == []
+    (holds / "lab-job-7.json").unlink()
+    assert cli(rolled, "roll") == 0
+    assert present(rolled, TRADES_2020) == []
+
+
+def test_roll_refuses_a_malformed_hold(rolled: Disk, usage: Usage) -> None:
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    (holds / "broken.json").write_text("{not json", encoding="utf-8")
+    samples(rolled, 10, 10 * GB, usage)
+    assert cli(rolled, "roll") == 1
+    assert [row["event"] for row in ledger(rolled)] == ["error"]
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_roll_writes_the_ledger_and_floor_year_before_any_unlink(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    seen: list[tuple[str, bool, bool]] = []
+    original = os.unlink
+    floor = rolled.root / history_move.ROLLING / "floor-year.json"
+
+    def watched(path: Any, *args: Any, **kwargs: Any) -> None:
+        rel = (
+            str(Path(path).relative_to(rolled.root))
+            if Path(path).is_relative_to(rolled.root)
+            else ""
+        )
+        if rel in TRADES_2020:
+            started = [row for row in ledger(rolled) if row.get("event") == "start"]
+            seen.append((rel, bool(started), floor.exists()))
+        original(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "unlink", watched)
+    assert cli(rolled, "roll") == 0
+    assert sorted(rel for rel, _started, _floor in seen) == sorted(TRADES_2020)
+    assert all(started and floored for _rel, started, floored in seen)
+
+
+def test_roll_with_a_failing_guard_deletes_nothing(rolled: Disk, usage: Usage) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    (rolled.mount / ".trader-history-disk").write_text("another disk\n", encoding="utf-8")
+    before = tree(rolled.mount)
+    assert cli(rolled, "roll") == 0  # waits for the disk; not a roll-off failure
+    assert tree(rolled.mount) == before
+
+
+def test_roll_resumes_an_interrupted_roll_off(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    original = os.unlink
+    calls: list[str] = []
+
+    def failing(path: Any, *args: Any, **kwargs: Any) -> None:
+        if "trades" in str(path) or "aggTrades" in str(path):
+            calls.append(str(path))
+            if len(calls) == 3:
+                raise OSError(errno.EIO, "Input/output error")
+        original(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "unlink", failing)
+    assert cli(rolled, "roll") == 1
+    assert [row["event"] for row in ledger(rolled)] == ["start", "error"]
+    assert 0 < len(present(rolled, TRADES_2020)) < len(TRADES_2020)
+    monkeypatch.setattr(os, "unlink", original)
+    usage.avail = 4000 * GB  # plenty of room now: the unfinished year is still completed
+    assert cli(rolled, "roll") == 0
+    assert [row["event"] for row in ledger(rolled)] == ["start", "error", "complete"]
+    assert present(rolled, TRADES_2020) == []
+    assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
+    assert status(rolled)["decision"] == "finished-unfinished-roll-off"
+
+
+def test_roll_leaves_backfill_and_pre_receipt_samples_out_of_the_growth(
+    rolled: Disk, usage: Usage
+) -> None:
+    folder = rolled.root / history_move.ROLLING
+    folder.mkdir()
+    receipt_ms = receipt(rolled)["completed_ms"]
+    before_receipt = [
+        {"at_ms": receipt_ms - back * DAY_MS, "used_bytes": back * -500 * GB, "backfill": False}
+        for back in range(20, 0, -1)
+    ]
+    during_backfill = [
+        {
+            "at_ms": NOW_MS - back * DAY_MS,
+            "used_bytes": usage.used - back * 300 * GB,
+            "backfill": True,
+        }
+        for back in range(20, 0, -1)
+    ]
+    lines = [json.dumps(row) for row in (*before_receipt, *during_backfill)]
+    (folder / "usage.jsonl").write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    hold = {
+        "schema": 1,
+        "holder": "backfill:bybit",
+        "kind": "backfill",
+        "years": [],
+        "reason": "plan",
+    }
+    (holds / "backfill-bybit.json").write_text(json.dumps(hold), encoding="utf-8")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "measuring"
+    assert status(rolled)["measured_days"] == 0
+    assert json.loads((folder / "usage.jsonl").read_bytes().splitlines()[-1])["backfill"] is True
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+
+
+def test_estimate_growth_counts_only_clean_intervals_after_since() -> None:
+    rows = [
+        {"at_ms": day * DAY_MS, "used_bytes": day * 5, "backfill": day in {4, 5}}
+        for day in range(11)
+    ]
+    # Samples after day 0: the intervals touching the backfill days 4 and 5 are left out, so
+    # 1-2, 2-3, 6-7, 7-8, 8-9 and 9-10 remain: 6 clean days of 5 bytes each.
+    assert history_move.estimate_growth(rows, 0, 10 * DAY_MS, 30) == (5.0, 6.0)
+    assert history_move.estimate_growth(rows, 8 * DAY_MS, 10 * DAY_MS, 30) == (5.0, 1.0)
+    assert history_move.estimate_growth(rows, 0, 10 * DAY_MS, 7) == (5.0, 4.0)
+    assert history_move.estimate_growth(rows[:2], 0, 10 * DAY_MS, 30) == (0.0, 0.0)
+
+
+def test_trade_patterns_cover_the_four_venue_layouts_only() -> None:
+    for rel in TRADES_2020:
+        assert any(pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES), (
+            rel
+        )
+    for rel in NON_TRADE:
+        assert not any(
+            pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES
+        ), rel

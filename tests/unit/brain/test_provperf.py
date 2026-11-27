@@ -1794,7 +1794,9 @@ def test_sign_in_needed_does_not_invent_a_provider_wide_runtime_stop() -> None:
 
 def test_provider_history_keeps_its_original_native_refusals() -> None:
     """An inconsistent previous state, a fork, and a disconnected prefix are not
-    silently reinterpreted as a stopped or healthy provider."""
+    silently reinterpreted as a stopped or healthy provider. A fork after a shared prefix (one
+    branch disables B, the other enables it) is the view's own chain refusal; a fork that gives
+    one request two answers is refused earlier, by ScoreBook's join, with ScoreBook's code."""
     given = core_stopped()
     wrong = given.plus(
         moved(ACCOUNT, ProviderBookState.OK, ProviderBookState.SIGNING_IN, STOP_NS + 1)
@@ -1804,12 +1806,20 @@ def test_provider_history_keeps_its_original_native_refusals() -> None:
         == "PROVPERF_JOURNAL_BROKEN"
     )
     base = journal(Cycle((Brain(A),)))
-    fork = journal(Cycle((Brain(A, latency_ms=9),)))
-    for entries in (base.entries[1:], (*base.entries, *fork.entries)):
+    after = boundary(0) * NS_PER_MS + 5_000_000_000
+    disabled = base.plus(switch(B, AdminVerb.PROVIDER_DISABLE, after))
+    enabled = base.plus(switch(B, AdminVerb.PROVIDER_ENABLE, after))
+    for entries in (base.entries[1:], (*disabled.entries, *enabled.entries)):
         assert (
             refusal(provperf, partial(perf, provperf, base, ready_ms(0), entries=entries))
             == "PROVPERF_JOURNAL_BROKEN"
         )
+    answered = journal(Cycle((Brain(A, latency_ms=9),)))
+    forked = (*base.entries, *answered.entries)
+    assert (
+        refusal(provperf, partial(perf, provperf, base, ready_ms(0), entries=forked))
+        == "SCORE_CALL_AMBIGUOUS"
+    )
 
 
 def test_fixture_vocabulary_is_bound_to_independent_literal_values() -> None:

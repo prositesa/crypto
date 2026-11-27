@@ -295,7 +295,33 @@ def dispatch(
 def call_record(
     cycle_id: str, request: str, pack: EvidencePack, raw: str, at: int, deadline: int
 ) -> AiCallRecord:
-    result = BrainCallResult(
+    result = call_result(request, raw, at)
+    return AiCallRecord(
+        at_utc_ns=at,
+        request_id=request,
+        cycle_id=cycle_id,
+        episode_id=None,
+        symbol=None,
+        role=Role.FORECASTER,
+        purpose=CallPurpose.DECISION,
+        round_no=0,
+        attempt=0,
+        output_schema_id="brain.forecast.v1",
+        pack_sha256=pack.content_sha256(),
+        pack_ref=pack.pack_ref,
+        prompt_sha256="a" * 64,
+        deadline_utc_ns=deadline,
+        result=result,
+        check=CheckStatus.PARSED,
+        check_reason=None,
+        check_message=None,
+    )
+
+
+def call_result(request: str, raw: str, at: int) -> BrainCallResult:
+    """A's answered result of ``request``: ``raw`` received at ``at``. It names no scope, so a
+    discussion fixture binds it to its own debit (``call_record`` is a FORECASTER call)."""
+    return BrainCallResult(
         request_id=request,
         outcome=CallOutcome.OK,
         reason=None,
@@ -322,26 +348,6 @@ def call_record(
         stderr_sha256=None,
         quota_until_utc_ns=None,
         lockdown_ok=True,
-    )
-    return AiCallRecord(
-        at_utc_ns=at,
-        request_id=request,
-        cycle_id=cycle_id,
-        episode_id=None,
-        symbol=None,
-        role=Role.FORECASTER,
-        purpose=CallPurpose.DECISION,
-        round_no=0,
-        attempt=0,
-        output_schema_id="brain.forecast.v1",
-        pack_sha256=pack.content_sha256(),
-        pack_ref=pack.pack_ref,
-        prompt_sha256="a" * 64,
-        deadline_utc_ns=deadline,
-        result=result,
-        check=CheckStatus.PARSED,
-        check_reason=None,
-        check_message=None,
     )
 
 

@@ -98,14 +98,8 @@ def debit(chain: fixture.Chain, episode: str, *, attempt: int = 0) -> AiDispatch
 
 def completed(row: AiDispatchRecord, *, invalid: bool = False) -> AiCallRecord:
     payload = '{"invalid":true}' if invalid else advice("BULL").model_dump_json()
-    result = fixture.call_record(
-        row.cycle_id,
-        row.request_id,
-        fixture.pack_of(fixture.Spec(AS_OF_MS)),
-        payload,
-        row.at_utc_ns + 1,
-        row.deadline_utc_ns,
-    ).result
+    # The result of the debit's own BULL request; a FORECASTER call_record cannot carry it.
+    result = fixture.call_result(row.request_id, payload, row.at_utc_ns + 1)
     return AiCallRecord.model_validate(
         {
             "at_utc_ns": row.at_utc_ns + 1,

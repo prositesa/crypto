@@ -301,6 +301,9 @@ def test_no_host_clock_read_outside_the_clock_module() -> None:
             "utc_ms": "time.time_ns reads the host clock",
             "monotonic_s": "time.monotonic reads the host clock",
         },
+        "scripts/public_market_reconcile.py": {
+            "utc_ms": "time.time_ns reads the host clock",
+        },
     }
     for label, helpers in public_clocks.items():
         path = PROJECT_ROOT / label

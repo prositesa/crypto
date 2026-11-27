@@ -933,6 +933,8 @@ TRADES_2020 = (
     "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12-31.zip",
     "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-12-31.zip.ok",
     "data/futures/um/daily/aggTrades/ETHUSDT/ETHUSDT-aggTrades-2020-06-01.zip.public-history.part",
+    "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03-unsort.zip",
+    "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2020-03-unsort.zip.CHECKSUM",
     "bybit/trades/BTCUSDT/BTCUSDT2020-03-25.csv.gz",
     "okx/trades/BTC-USDT-SWAP/BTC-USDT-SWAP-trades-2020-12.zip",
     "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2020-05.csv.gz",
@@ -947,6 +949,9 @@ TRADES_LATER = (
     "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-06-14.csv.gz",
 )
 TRADES_CURRENT = tuple(rel for rel in TRADES_LATER if "2026-" in rel)
+# Binance Spark exports name no month: roll keeps and counts them (no year without guessing).
+SPARK = "data/futures/um/monthly/aggTrades/BTCUSDT/part-00000-0fae7358-a956-4804-a6d4-1682c07a5127"
+TRADES_UNDATED = (f"{SPARK}-c000.zip", f"{SPARK}-c000.zip.CHECKSUM")
 NON_TRADE = (
     "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2020-01.zip",
     "data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2020-01-01.zip",
@@ -983,7 +988,7 @@ def usage(monkeypatch: pytest.MonkeyPatch) -> Usage:
 def rolled(disk: Disk, clock: Clock, usage: Usage) -> Disk:
     """An initialised history root (complete empty receipt 40 days ago) holding trade files."""
     assert cli(disk, "init") == 0
-    for rel in (*TRADES_2020, *TRADES_LATER, *NON_TRADE):
+    for rel in (*TRADES_2020, *TRADES_LATER, *TRADES_UNDATED, *NON_TRADE):
         put(disk.root / rel, f"bytes of {rel}".encode())
     clock.now_ms, clock.step_ms = NOW_MS, 0
     usage.used = 4000 * GB
@@ -1049,6 +1054,7 @@ def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
     assert present(rolled, TRADES_2020) == []
     assert present(rolled, TRADES_LATER) == list(TRADES_LATER)
     assert present(rolled, NON_TRADE) == list(NON_TRADE)
+    assert present(rolled, TRADES_UNDATED) == list(TRADES_UNDATED)
     start, complete = ledger(rolled)
     listing = "".join(f"{rel}\n" for rel in sorted(TRADES_2020)).encode()
     assert start["event"] == "start"
@@ -1056,11 +1062,12 @@ def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
     assert start["files"] == len(TRADES_2020)
     assert start["list_sha256"] == hashlib.sha256(listing).hexdigest()
     assert {venue: count for venue, (count, _bytes) in start["per_venue"].items()} == {
-        "binance": 6,
+        "binance": 8,
         "bybit": 1,
         "okx": 1,
         "kraken": 2,
     }
+    assert start["undated_kept"] == len(TRADES_UNDATED)
     assert (rolled.root / history_move.ROLLING / "roll-2020.list").read_bytes() == listing
     assert complete["event"] == "complete"
     assert complete["year"] == 2020
@@ -1189,6 +1196,81 @@ def test_roll_resumes_an_interrupted_roll_off(
     assert status(rolled)["decision"] == "finished-unfinished-roll-off"
 
 
+LAB_HOLD_2020 = {"schema": 1, "holder": "lab:job-9", "kind": "lab", "years": [2020], "reason": "x"}
+
+
+def test_a_resumed_roll_off_reads_the_holds_before_its_first_unlink(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    original = os.unlink
+
+    def failing(path: Any, *args: Any, **kwargs: Any) -> None:
+        if Path(path).is_relative_to(rolled.root) and "rades" in str(path):
+            raise OSError(errno.EIO, "Input/output error")
+        original(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "unlink", failing)
+    assert cli(rolled, "roll") == 1  # interrupted before its first deletion
+    monkeypatch.setattr(os, "unlink", original)
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    (holds / "lab-job-9.json").write_text(json.dumps(LAB_HOLD_2020), encoding="utf-8")
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "held"
+    assert status(rolled)["unfinished"] is True
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert [row["event"] for row in ledger(rolled)] == ["start", "error"]
+    (holds / "lab-job-9.json").unlink()
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "finished-unfinished-roll-off"
+    assert present(rolled, TRADES_2020) == []
+
+
+def test_a_roll_off_reads_the_holds_again_right_before_its_first_unlink(
+    rolled: Disk, usage: Usage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A lab job registers the year after the first holds read and before any deletion."""
+    samples(rolled, 10, 10 * GB, usage)
+    holds = rolled.root / history_move.HOLDS
+    holds.mkdir()
+    original = history_move.read_holds
+    reads: list[int] = []
+
+    def late_hold(root: Path) -> list[dict[str, Any]]:
+        found = original(root)
+        reads.append(len(found))
+        if len(reads) == 1:
+            (holds / "lab-job-9.json").write_text(json.dumps(LAB_HOLD_2020), encoding="utf-8")
+        return found
+
+    monkeypatch.setattr(history_move, "read_holds", late_hold)
+    assert cli(rolled, "roll") == 0
+    assert reads == [0, 1]
+    assert status(rolled)["decision"] == "held"
+    assert status(rolled)["unfinished"] is True
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert [row["event"] for row in ledger(rolled)] == ["start"]
+    (holds / "lab-job-9.json").unlink()
+    assert cli(rolled, "roll") == 0
+    assert status(rolled)["decision"] == "finished-unfinished-roll-off"
+    assert present(rolled, TRADES_2020) == []
+
+
+def test_roll_is_busy_not_failed_while_another_command_holds_the_lock(
+    rolled: Disk, usage: Usage
+) -> None:
+    samples(rolled, 10, 10 * GB, usage)
+    with (rolled.run / history_move.LOCK_NAME).open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert cli(rolled, "roll") == 0
+        assert cli(rolled, "copy") == 1  # the other commands still refuse
+    assert present(rolled, TRADES_2020) == list(TRADES_2020)
+    assert "BUSY" in (rolled.run / history_move.LOG_NAME).read_text(encoding="utf-8")
+    assert cli(rolled, "roll") == 0
+    assert present(rolled, TRADES_2020) == []
+
+
 def test_roll_leaves_backfill_and_pre_receipt_samples_out_of_the_growth(
     rolled: Disk, usage: Usage
 ) -> None:
@@ -1244,7 +1326,8 @@ def test_trade_patterns_cover_the_four_venue_layouts_only() -> None:
         assert any(pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES), (
             rel
         )
-    for rel in NON_TRADE:
+    for rel in (*NON_TRADE, *TRADES_UNDATED):
         assert not any(
             pattern.fullmatch(rel) for _venue, _tree, pattern in history_move.TRADE_TREES
         ), rel
+    assert all(history_move.BINANCE_UNDATED.fullmatch(rel) for rel in TRADES_UNDATED)

@@ -83,12 +83,16 @@ fewer than 7 days of such samples: no action. No roll-off either before prune-nv
 before it would delete moved files prune still compares, and prune would refuse forever.
 When (f_bavail bytes - floor) / growth < forecast_days it deletes every trade file of the oldest
 complete calendar year (strictly before the current UTC year) on all four venues together:
-Binance aggTrades monthly and daily zips with their sidecars,
-Bybit trades day files, OKX trades files by the UTC+8 month label of their name, Kraken trades
-units. Non-trade archives are never touched. Order: holds check, the year's file list and a ledger
-row (year, files, bytes, sha256 of the sorted list) fsync'd, floor-year.json fsync'd, the deletions
-under the guard, a completion row. One year per run; an unfinished roll-off is completed first. A
-real failure writes an error row in ledger.jsonl and exits 1; waiting and no-action runs exit 0.
+Binance aggTrades monthly and daily zips (and the -unsort month exports, by the month label of
+their name) with their sidecars, Bybit trades day files, OKX trades files by the UTC+8 month
+label of their name, Kraken trades units. Binance's Spark part-*-cNNN.zip exports name no month,
+so no year can be given to them without guessing: they are kept and counted (undated_kept in the
+ledger row). Non-trade archives are never touched. Order: holds check, the year's file list and
+a ledger row (year, files, bytes, sha256 of the sorted list) fsync'd, floor-year.json fsync'd,
+the holds read again right before the first unlink (also when an unfinished roll-off resumes), the
+deletions under the guard, a completion row. One year per run; an unfinished roll-off is
+completed first. A real failure writes an error row in ledger.jsonl and exits 1; waiting,
+no-action and busy runs (another history_move command holds the lock) exit 0.
 """
 
 from __future__ import annotations
@@ -174,9 +178,16 @@ MIRROR_DAILY = re.compile(
 )
 VENUE_DAILY = re.compile(r"((?:bybit|okx|kraken)/[^/]+/[^/]+/)(.+-\d{4}-\d{2})-\d{2}\.csv\.gz")
 # Trade files by venue (design 2.1); group 2 is the year (OKX: the UTC+8 month label).
+# Binance's measured -unsort month exports (public_market_history.py UNSORTED_MONTH) count by the
+# month label of their name; its Spark part-NNNNN-<uuid>-cNNN.zip exports carry no month or year
+# (public_market_history.py SPARK_PART, dated_coverage false), so roll keeps and counts them.
 BINANCE_TRADE = re.compile(
-    r"data/futures/um/(?:monthly|daily)/aggTrades/([^/]+)/\1-aggTrades-(\d{4})-\d{2}(?:-\d{2})?"
-    r"\.zip(?:\.[^/]*)?"
+    r"data/futures/um/(?:monthly|daily)/aggTrades/([^/]+)/\1-aggTrades-(\d{4})-\d{2}"
+    r"(?:-\d{2}|-unsort)?\.zip(?:\.[^/]*)?"
+)
+BINANCE_UNDATED = re.compile(
+    r"data/futures/um/(?:monthly|daily)/aggTrades/[^/]+/"
+    r"part-\d{5}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-c\d{3}\.zip(?:\.[^/]*)?"
 )
 TRADE_TREES = (
     ("binance", "data/futures/um/monthly/aggTrades", BINANCE_TRADE),
@@ -1912,6 +1923,11 @@ def read_holds(root: Path) -> list[dict[str, Any]]:
     return holds
 
 
+def holders_of(holds: list[dict[str, Any]], year: int) -> list[str]:
+    """The holders whose hold names year (any of them blocks its roll-off)."""
+    return sorted(hold["holder"] for hold in holds if year in hold["years"])
+
+
 def sample_ok(row: dict[str, Any]) -> bool:
     return (
         type(row.get("at_ms")) is int
@@ -1948,6 +1964,17 @@ def trade_files(root: Path) -> Iterator[tuple[str, int, str, int]]:
             found = pattern.fullmatch(rel)
             if found and stat.S_ISREG(info.st_mode):
                 yield rel, info.st_size, venue, int(found[2])
+
+
+def undated_trades(root: Path) -> int:
+    """How many Binance Spark part exports (no month in the name) a roll-off keeps."""
+    return sum(
+        1
+        for _venue, tree, pattern in TRADE_TREES
+        if pattern is BINANCE_TRADE
+        for rel, _info in tree_files(root, tree, frozenset())
+        if BINANCE_UNDATED.fullmatch(rel)
+    )
 
 
 def unfinished_year(events: list[dict[str, Any]]) -> int | None:
@@ -2016,8 +2043,7 @@ class Roller:
         events = read_jsonl(self.ledger)
         open_year = unfinished_year(events)
         if open_year is not None:
-            self.delete_year(open_year)
-            return self.status("finished-unfinished-roll-off", year=open_year)
+            return self.resume(open_year)
         holds = read_holds(self.root)
         total, used, avail = fs_usage(self.cfg["disk"]["mount"])
         floor = floor_bytes(self.cfg, total)
@@ -2059,6 +2085,12 @@ class Roller:
             return self.status("waiting-prune", **details)
         return self.roll_off(holds, details)
 
+    def resume(self, year: int) -> int:
+        """Complete an unfinished roll-off first (unless a hold now names its year)."""
+        if blocking := self.delete_year(year):
+            return self.status("held", year=year, holders=blocking, unfinished=True)
+        return self.status("finished-unfinished-roll-off", year=year)
+
     def roll_off(self, holds: list[dict[str, Any]], details: dict[str, object]) -> int:
         this_year = time.gmtime(self.now // 1000).tm_year
         years = {year for _rel, _size, _venue, year in trade_files(self.root) if year < this_year}
@@ -2067,8 +2099,7 @@ class Roller:
                 f"the forecast needs a roll-off but no trade year before {this_year} is left"
             )
         year = min(years)
-        blocking = sorted(hold["holder"] for hold in holds if year in hold["years"])
-        if blocking:
+        if blocking := holders_of(holds, year):
             return self.status("held", year=year, holders=blocking, **details)
         files = sorted(
             (rel, size, venue)
@@ -2091,11 +2122,13 @@ class Roller:
                 "bytes": sum(f[1] for f in files),
                 "list_sha256": hashlib.sha256(listing).hexdigest(),
                 "per_venue": per_venue,
+                "undated_kept": undated_trades(self.root),
                 "at_ms": self.now,
                 **details,
             },
         )
-        self.delete_year(year)
+        if blocking := self.delete_year(year):
+            return self.status("held", year=year, holders=blocking, unfinished=True, **details)
         return self.status("rolled-off", year=year, **details)
 
     def floor_year(self, year: int) -> None:
@@ -2116,14 +2149,19 @@ class Roller:
             ),
         )
 
-    def delete_year(self, year: int) -> None:
-        """floor-year.json first, then every trade file of that year under the guard, then the
-        completion row. Rerun after a crash, it completes the same year."""
+    def delete_year(self, year: int) -> list[str]:
+        """floor-year.json first; then the holds are read again right before the first unlink, on
+        the first and on a resumed run alike (a hold naming the year stops here and is returned;
+        the roll-off stays open); then every trade file of that year under the guard, then the
+        completion row. Rerun after a crash or a hold, it completes the same year."""
         self.floor_year(year)
+        files = [
+            (rel, size) for rel, size, _venue, found in trade_files(self.root) if found == year
+        ]
+        if blocking := holders_of(read_holds(self.root), year):
+            return blocking
         deleted = nbytes = 0
-        for rel, size, _venue, found in list(trade_files(self.root)):
-            if found != year:
-                continue
+        for rel, size in files:
             require_guard(self.cfg, need_receipt=True)
             try:
                 (self.root / rel).unlink()
@@ -2144,6 +2182,7 @@ class Roller:
                 "at_ms": wall_ms(),
             },
         )
+        return []
 
 
 def roll(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
@@ -2277,6 +2316,16 @@ def run(cfg: dict[str, Any], log: Callable[[str], None], args: argparse.Namespac
     return COMMANDS[args.command](cfg, log)
 
 
+def busy(log: Callable[[str], None], command: str, lock: Path) -> int:
+    """Another history_move command holds the lock: a refusal, except for roll, the daily step,
+    which only waits for its next run (busy, exit 0: not a failure)."""
+    if command == "roll":
+        log(f"BUSY: another history_move command holds {lock}")
+        return 0
+    log(f"REFUSED: another history_move command holds {lock}")
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     path = Path(args.config)
@@ -2294,8 +2343,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                log(f"REFUSED: another history_move command holds {run_dir / LOCK_NAME}")
-                return 1
+                return busy(log, args.command, run_dir / LOCK_NAME)
             return run(cfg, log, args)
     except RefusedError as exc:
         log(f"REFUSED: {exc}")

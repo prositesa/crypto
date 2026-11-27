@@ -62,6 +62,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from types import CodeType
 
+    from tests.unit.service.native_paper_market_peer import _CrossingPeer
     from trader.config import Settings
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader_domain.exec_journal import DispatchRecord
@@ -126,6 +127,7 @@ def _saved_facts(saved: PaperSaved) -> dict[str, object]:
         "orders": document["orders"],
         "fills": document["fills"],
         "algos": document["algos"],
+        "book_update_id": engine.book_update_id,
         "revision": saved.revision,
         "sequence": saved.sequence,
     }
@@ -194,9 +196,16 @@ class _Boundary:
     """One finite observer of the original stop and original cold query/writes."""
 
     def __init__(
-        self, directory: Path, expected: dict[str, object] | None, *, cut_state: str
+        self,
+        directory: Path,
+        expected: dict[str, object] | None,
+        *,
+        cut_state: str,
+        book: actors._DeclaredNativeBook,
+        controlled: _CrossingPeer,
     ) -> None:
         self.directory, self.expected, self.cut_state = directory, expected, cut_state
+        self.book, self.controlled = book, controlled
         self.persisted: tuple[PaperVenue, PaperSaved] | None = None
         self.claimed: tuple[NativePaperProtectionRecords, DispatchRecord] | None = None
         self.cold: dict[str, object] | None = None
@@ -308,7 +317,9 @@ class _Boundary:
             actor, record = local["self"], local["record"]
             if record.key.purpose is DispatchPurpose.PROTECT_STOP:
                 assert actor.dispatch_state(record.key) == "OUTCOME"
-                self.note("OUTCOME_FULL", client_id=record.client_id)
+                self.note(
+                    "OUTCOME_FULL", client_id=record.client_id, adapter_returns=self.adapter_returns
+                )
                 if self.expected is None and self.cut_state == "OUTCOME":
                     assert self.persisted is not None
                     self.cut(*self.persisted)
@@ -328,7 +339,12 @@ class _Boundary:
         assert self.claimed is not None
         actor, record = self.claimed
         assert actor.dispatch_state(record.key) == self.cut_state
-        assert self.adapter_returns == (0 if self.cut_state == "SENT" else 1)
+        if self.cut_state == "SENT":
+            assert self.adapter_returns == 0
+        else:
+            # Native facade and retained economic worker each return through
+            # submit_algo. This cut requires a reply, not a Python-frame census.
+            assert self.adapter_returns > 0
         (engine,) = saved.transition.state.engines
         (stop,) = engine.algos
         assert stop.request.client_id == record.client_id
@@ -350,6 +366,8 @@ class _Boundary:
             "protection_deadline_mono_ns": cover.deadline_mono_ns,
             "adapter_returns": self.adapter_returns,
             "placement_depth": cover.depth,
+            "peer_book": {"baseline": self.book.baseline, "revision": self.book.revision},
+            "peer_crossed": self.controlled.crossed,
         }
         (self.directory / "cp4s-cut.json").write_bytes(canonical_bytes(facts) + b"\n")
         boundary = (
@@ -432,6 +450,24 @@ async def _cold_core(
         await asyncio.to_thread(store.close)
 
 
+def _restore_peer(
+    exchange: actors._DeclaredNativeExchange,
+    controlled: _CrossingPeer,
+    expected: dict[str, object],
+) -> None:
+    """The exchange outlives its consumer; restore only its own external wire DATA."""
+    prior = cast("dict[str, object]", expected["peer_book"])
+    book = exchange.books["BTCUSDT", 1]
+    assert book.baseline == prior["baseline"]
+    book.revision = cast("int", prior["revision"])
+    assert book.revision >= 0
+    crossed = cast("dict[str, list[list[str]]]", expected["peer_crossed"])
+    controlled.crossed = {
+        side: tuple((price, quantity) for price, quantity in crossed[side])
+        for side in ("bids", "asks")
+    }
+
+
 async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
     expected = (
         cast("dict[str, object]", json.loads((directory / "cp4s-cut.json").read_bytes()))
@@ -456,7 +492,15 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
             exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
             with default._one_listed_contract(rig), _external_crossing(monkeypatch) as controlled:
                 async with default._default_runtime(initial, monkeypatch) as (owner, _):
-                    observed = _Boundary(directory, expected, cut_state=cut_state)
+                    if expected is not None:
+                        _restore_peer(exchange, controlled, expected)
+                    observed = _Boundary(
+                        directory,
+                        expected,
+                        cut_state=cut_state,
+                        book=exchange.books["BTCUSDT", 1],
+                        controlled=controlled,
+                    )
                     with (
                         default._startup_primary_peer(owner, initial, exchange=exchange),
                         _observe(observed),

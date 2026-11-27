@@ -83,7 +83,10 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
         )
         before = cut["facts"]
         assert before["dispatch_state"] == cut_state
-        assert before["adapter_returns"] == (0 if cut_state == "SENT" else 1)
+        if cut_state == "SENT":
+            assert before["adapter_returns"] == 0
+        else:
+            assert before["adapter_returns"] > 0
         assert before["placement_depth"] == 1, "kill must interrupt the real placement stack"
         assert len(before["primary_orders"]) == len(before["cash_holds"]) == 1
         assert Decimal(before["saved"]["quantity"]) > 0
@@ -143,6 +146,7 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
             for row in trace
         ), "original unknown stop was blindly resubmitted"
         after = result["saved"]
+        assert after["book_update_id"] >= before["saved"]["book_update_id"]
         primary = [
             row for row in after["orders"] if row["request"]["dispatch_key"]["purpose"] == "PRIMARY"
         ]

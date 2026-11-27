@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: a530 x8615 PASS/1 CP4 FAIL78s (f6509c24), quality4/outage+entry controls retained. Exact dead-process placement-depth cause repaired in cold SENT/OUTCOME recovery; C0 and Linux static cleared. Two physical cuts next; pre-gate pin/oracle/notes fixes applied. Final native/train/merge OPEN.
+- State: x8615 PASSa530 retained. CP4 R4 SENT reached READY/pending0/unresolved0/cash1, then Fakepeer book regressed; OUTCOME cut had a Python-return-count oracle fault. Test-only peer continuity/boundary fixes static GREEN2; product/R4 C0 held. Both physical cuts next, then pre-freeze/native/final train; phase OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

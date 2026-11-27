@@ -88,6 +88,16 @@ backfill and `roll` would wait for each other for ever:
   an unreadable floor year or scope), when the venue's fetch or sync pass failed
   before its trade stage ended, and when the venue is switched off in the config.
 
+Because a hold goes on a failure and comes back at the next backfill byte, both
+usage samples around a backfill burst can miss it. So each tool also rewrites a
+stamp `<root>/manifests/holds/<hold-file-stem>.lastheld`
+(`{"schema": 1, "holder": ..., "last_ms": ...}`, atomically, under the guard; not
+`.json`, so it is never read as a hold) right after every write and every removal
+of its hold: `archive-backfill.lastheld` and `venues-<venue>-backfill.lastheld`.
+`roll` records the stamps in every usage sample and in `status.json` (`lastheld`,
+`lastheld_unreadable`) and leaves out every interval a stamp falls in; a missing,
+unreadable or malformed stamp leaves nothing out and is logged, never a failure.
+
 ## Supervisor and commands
 
 `/data/recorder/start-public-market.sh` (started by `start-recorder.sh` at every

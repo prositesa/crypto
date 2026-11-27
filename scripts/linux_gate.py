@@ -507,7 +507,7 @@ ROUTER_SWEEP_AGE_S: Final = (
 )
 # The only pytest arguments a router run takes besides node ids under tests/ (review finding: an
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
-ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
+ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v", "-rP"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
 # A part's private directory is ``ROUTER_PRIVATE/<part>`` (root makes it for ROUTER_UID under the
 # lock, ``make_private``): its basetemp and reports, and these directories, its HOME and
@@ -2088,7 +2088,7 @@ class RouterJob:
 
 def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
     """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
-    that is no option) and ``-x``, ``-q``, ``-v``; everything else is refused (an option such as
+    that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (an option such as
     ``--basetemp=/data/tape`` would make pytest delete the product data)."""
     checked: list[str] = []
     expect_value = False

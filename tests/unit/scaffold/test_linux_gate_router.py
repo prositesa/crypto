@@ -297,6 +297,7 @@ def test_the_inner_router_options_go_together_and_only_with_router_modes() -> No
         ("tests/x.py::test_a[1-2]", "tests/y.py::C::test_b"),
         ("-k", "a and not b", "-m", "slow", "-x", "-q", "-v", "tests"),
         ("-k", "x y", "tests/x.py"),
+        ("-rP", "tests/x.py::test_a"),
     ],
 )
 def test_node_ids_under_tests_and_a_few_flags_are_accepted(args: tuple[str, ...]) -> None:
@@ -315,6 +316,7 @@ def test_node_ids_under_tests_and_a_few_flags_are_accepted(args: tuple[str, ...]
         ("../tests/x.py",), ("tests/../src",), ("tests/./x.py",), ("src/trader",),
         ("tests/x.py::",),
         ("-k",), ("-k", "--basetemp=/data/tape"), ("-m", "-x"), ("-xq",), ("-kfoo",),
+        ("-rA",), ("-r", "P"),
         ("--exitfirst",), ("tests//x.py",), ("tests/.hidden",), ("tests/x.py\n",), ("",),
         ("tests\\x.py",), ("-k", "a\nb"),
     ],

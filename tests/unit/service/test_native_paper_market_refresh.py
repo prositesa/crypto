@@ -314,7 +314,8 @@ def _original_market_horizon(
             if not seen:
                 # The actual census precedes the first read-time cut. Do not
                 # replay its financial projection inside this timing boundary.
-                assert clock is None and cut is None
+                assert clock is None
+                assert cut is None
                 history = operation.phase.history
                 assert history is not None
                 assert history.financial is not None

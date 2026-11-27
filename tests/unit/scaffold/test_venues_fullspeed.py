@@ -60,12 +60,13 @@ class EndLoop(BaseException):
     """Finish only at a real, unlocked inter-pass wait."""
 
 
-def child_main(disk: HistoryDisk, command: str) -> str:
+def child_main(disk: HistoryDisk, command: str, code: int = 0) -> str:
+    """main(command) in a child process; its stdout, with main's exit code checked against code."""
     result = run_owned(
         [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), command, str(disk.config)]
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout.splitlines()[-1]) == {"code": 0}
+    assert json.loads(result.stdout.splitlines()[-1]) == {"code": code}
     return result.stdout
 
 
@@ -171,7 +172,9 @@ def test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file(
         assert (peer.run / ".venues.lock").read_text(encoding="utf-8").strip() == str(os.getpid())
         if number == 1:
             assert_batches(peer)
-            assert "another venues loop runs" in child_main(peer.disk, "loop")
+            # A held loop lock exits 1 like the other tools, so the supervisor backs off instead
+            # of respawning every second (PR2 integrated review, contracts 5).
+            assert "another venues loop runs" in child_main(peer.disk, "loop", code=1)
             saved.update(
                 {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
             )

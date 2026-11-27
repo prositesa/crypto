@@ -6489,9 +6489,11 @@ def main(argv: list[str] | None = None) -> int:
             return run_command(args)
         with (RUN_DIR / ".venues-loop.lock").open("a", encoding="utf-8") as single:
             if not take(single, ".venues-loop.lock"):
+                # Exit 1 like mirror, public_market_history and reconcile: the supervisor resets
+                # its backoff on 0 and would respawn this every second (PR2 review, contracts 5).
                 log.error("another venues loop runs; exiting")
                 say("another venues loop runs (it holds .venues-loop.lock)")
-                return 0
+                return 1
             log.info(
                 "loop started: root %s, run dir %s; byte cap %.0f B/s (0=unlimited); "
                 "complete poll %.0f s, incomplete retry %.0f s",

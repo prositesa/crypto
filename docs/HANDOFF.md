@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: history causal PRIMARY/FLAT/SETTINGS native3 PASS; default startup timeout/config500/IOC STALE3 FAIL. R2 source C0, x86 repaired5+codec20 GREEN retained. Next original predicates of changed failures, then final train/merge. Receipt DIAG-P5-MEASURED-4898D23-NB.
+- State: user requires router calibration+margin for ALL time values. Config2s source C0; IOC separate-op horizon repaired. Native causal3/x8625 retained. Bounded90s captures complete startup next; partial timeout is not full timing. Final train/merge OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

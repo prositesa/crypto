@@ -1223,7 +1223,7 @@ class _DeclaredPublicClock:
 def test_native_configuration_full_activation_and_same_task_source_read(  # noqa: PLR0915 -- One complete real owner/FULL/read/task/retirement lifecycle.
     tmp_path: Path,
     *,
-    _diagnostic_settings: Settings | None = None,  # noqa: PT019, PT028 -- Explicit direct diagnostic call preserves original default500; pytest ordinary case uses functional settings.
+    _diagnostic_settings: Settings | None = None,  # noqa: PT019, PT028 -- Explicit diagnostic call preserves production settings; ordinary case uses functional settings.
 ) -> None:
     settings, configuration_rows = (
         _functional_native_configuration_settings(tmp_path / "settings")
@@ -1880,8 +1880,8 @@ def test_configuration_external_commit_forces_full_replay_and_refuses_duplicate(
         asyncio.run(scenario())
 
 
-def test_native_configuration_production_default_500_unprofiled(tmp_path: Path) -> None:
-    """Actual default500 path; no profiling, budget change, or reduced lifecycle oracle."""
+def test_native_configuration_production_defaults_unprofiled(tmp_path: Path) -> None:
+    """Default500ms journal and approved2s activation, with the complete lifecycle."""
     settings = settings_at(tmp_path / "settings")
     journal = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
     assert journal.default.value == 500
@@ -2017,7 +2017,7 @@ def diag_native_configuration_local_monitoring_diagnostic(tmp_path: Path) -> Non
         for code in codes:
             assert monitor.get_local_events(tool, code) == 0
             monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
-        test_native_configuration_production_default_500_unprofiled(tmp_path)
+        test_native_configuration_production_defaults_unprofiled(tmp_path)
     finally:
         for code in codes:
             monitor.set_local_events(tool, code, 0)

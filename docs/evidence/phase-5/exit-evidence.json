@@ -753,6 +753,22 @@
         "archive_sha256": "0dff629ee18b3fe53eb7217d67f499ce78a928c5d7ee6bae904f6a40d0cbdd67",
         "held_other_passed": 20
       }
+    },
+    "time_calibration_user_decision": {
+      "id": "TIME-CALIBRATION-ALL-PHASES-20261127",
+      "scope": "EVERY_TIME_CONTROL_EVERY_PHASE_ROUTER_LOAD_PURPOSE_AND_SAFETY_MARGIN",
+      "configuration_activation_ms": 2000,
+      "functional_calibration_ms": 90000,
+      "status": "COMPLETED_NATIVE_TIMING_PENDING; failed timeout is only a lower bound",
+      "source_review_sha256": "a9bb3fb94f1fbbbba9809503711368035db55cb6355cd76e644f4b1e49b4a27a",
+      "ioc_cause": "Same30s caller horizon reused across separate settings and entry operations; now fresh same functional horizon once per distinct operation",
+      "preserved_alternatives": "Domain decode cache and GENESIS cache not adopted after user time-policy decision",
+      "source_case_alias": {
+        "old": "test_native_configuration_production_default_500_unprofiled",
+        "new": "test_native_configuration_production_defaults_unprofiled",
+        "same_lifecycle": true,
+        "budget_change_authority": "P5-CONFIG-ACTIVATION-WAIT-20261127"
+      }
     }
   },
   "current_native_focused": {

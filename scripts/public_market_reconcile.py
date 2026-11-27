@@ -27,8 +27,9 @@ RETRY_PENDING, "awaiting owner verification". The catalogue is the format-2 aggT
 public_market_history.py (owner public-market-history-plan-v2: rows digest and totals checked),
 filtered to the symbols of the live inventory (any non-empty list of unique symbols); a symbol the
 plan blocks (an unresolved ZIP) supplies no coverage. The worker lock is
-<run_dir>/reconcile.worker.lock; the scheduler lock and index stay with the outputs. check is
-read-only and creates nothing.
+<run_dir>/reconcile.worker.lock; the scheduler lock and index stay with the outputs. --run-dir,
+when given, must be the config's run_dir exactly (history_move reads only that one): another
+value exits 2 before anything is created. check is read-only and creates nothing.
 """
 
 from __future__ import annotations
@@ -329,11 +330,13 @@ def load_config(path: Path) -> dict[str, Any]:
     return cast("dict[str, Any]", cfg)
 
 
-def run_dir_problem(run_dir: Path, cfg: dict[str, Any]) -> str:
-    text, mount = str(run_dir), cfg["disk"]["mount"]
-    if not _abs(text) or _inside(text, mount) or text == mount:
-        return f"run dir {text} must be absolute and outside {mount} (NVMe program state)"
-    return ""
+def run_dir_problem(given: str | None, cfg: dict[str, Any]) -> str:
+    """A --run-dir other than the config's run_dir, compared as given (like venues.py), is
+    refused: history_move reads only the config's run_dir, so a worker locked elsewhere would
+    be invisible to it. The config's run_dir is absolute and outside disk.mount (config_problem)."""
+    if given is None or given == cfg["run_dir"]:
+        return ""
+    return f"--run-dir {given} is not the config's run_dir {cfg['run_dir']}"
 
 
 # ---------------------------------------------------------------- guard (read-only here)
@@ -1910,7 +1913,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("command", choices=("loop", "check"))
     parser.add_argument("--config", type=Path, default=Path(CONFIG))
-    parser.add_argument("--run-dir", type=Path, help="NVMe program state (default: config run_dir)")
+    parser.add_argument(
+        "--run-dir", help="NVMe program state: the config's run_dir (default; another is refused)"
+    )
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--output-root", type=Path, help="default: --live-root")
     parser.add_argument("--inventory", type=Path, default=Path(INVENTORY))
@@ -1923,10 +1928,10 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as exc:
         print(f"config refused: {exc}", file=sys.stderr)
         return 2
-    run_dir = args.run_dir or Path(cfg["run_dir"])
-    if problem := run_dir_problem(run_dir, cfg):
-        print(problem, file=sys.stderr)
+    if problem := run_dir_problem(args.run_dir, cfg):
+        print(f"REFUSED: {problem}", file=sys.stderr)
         return 2
+    run_dir = Path(cfg["run_dir"])
     if args.command == "check":
         return check(args.config, run_dir, cfg)
     if args.live_root is None or args.poll_seconds <= 0 or (args.max_jobs or 1) <= 0:

@@ -562,6 +562,32 @@ def test_check_is_read_only_and_loop_refuses_a_live_root_on_the_history_disk(
     assert reconcile.main(["check", "--config", str(disk.config)]) == 2
 
 
+def test_a_run_dir_other_than_the_configs_is_refused_for_check_and_loop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    disk = make_disk(tmp_path)
+    started: list[Path] = []
+
+    def loop(_args: object, _cfg: object, run_dir: Path) -> int:
+        started.append(run_dir)
+        return 0
+
+    monkeypatch.setattr(reconcile, "loop_cli", loop)
+    other, live = tmp_path / "elsewhere", tmp_path / "live"
+    config = ["--config", str(disk.config)]
+    # history_move reads only the config's run_dir: another one would hide this worker.
+    assert reconcile.main(["check", *config, "--run-dir", str(other)]) == 2
+    assert reconcile.main(["loop", *config, "--run-dir", str(other), "--live-root", str(live)]) == 2
+    assert started == []
+    assert capsys.readouterr().err.count("REFUSED: --run-dir") == 2
+    assert not other.exists()
+    assert not disk.run.exists()
+    assert reconcile.main(["check", *config, "--run-dir", disk.cfg["run_dir"]]) == 0
+    assert json.loads(capsys.readouterr().out)["run_dir"] == disk.cfg["run_dir"]
+    assert reconcile.main(["loop", *config, "--live-root", str(live)]) == 0  # default: the config's
+    assert started == [disk.run]
+
+
 def test_waiting_history_disk_publishes_nothing_and_records_no_job(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

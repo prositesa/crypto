@@ -10,7 +10,9 @@ imports. Binance ZIPs stay compressed; Deribit DVOL pages are immutable gzip JSO
 
 Config C (default /data/recorder/history.json) follows schema 1, the closed schema of
 deploy/router/history_move.py; this tool reads root, run_dir, disk, floor, trades.binance.from and
-mbit.archive, again at the start of every pass. check is read-only: it parses the config, runs
+mbit.archive, again at the start of every pass. --run-dir, when given, must be the config's
+run_dir exactly (history_move reads only that one): another value exits 2 before anything is
+created, for loop and check alike. check is read-only: it parses the config, runs
 the history guard and prints its verdict (exit 0 even when the disk is absent, 2 when the config
 is malformed); it creates nothing. loop first takes <run_dir>/archive.worker.lock (NVMe program
 state), then runs the history guard (history_guard, copied verbatim from history_move.py, with
@@ -432,11 +434,13 @@ def load_config(path: Path) -> dict[str, Any]:
     return cast("dict[str, Any]", cfg)
 
 
-def run_dir_problem(run_dir: Path, cfg: dict[str, Any]) -> str:
-    text, mount = str(run_dir), cfg["disk"]["mount"]
-    if not _abs(text) or _inside(text, mount) or text == mount:
-        return f"run dir {text} must be absolute and outside {mount} (NVMe program state)"
-    return ""
+def run_dir_problem(given: str | None, cfg: dict[str, Any]) -> str:
+    """A --run-dir other than the config's run_dir, compared as given (like venues.py), is
+    refused: history_move reads only the config's run_dir, so a worker locked elsewhere would
+    be invisible to it. The config's run_dir is absolute and outside disk.mount (config_problem)."""
+    if given is None or given == cfg["run_dir"]:
+        return ""
+    return f"--run-dir {given} is not the config's run_dir {cfg['run_dir']}"
 
 
 # ---------------------------------------------------------------- guard
@@ -2856,7 +2860,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("command", choices=("loop", "check"))
     parser.add_argument("--config", type=Path, default=Path(CONFIG))
-    parser.add_argument("--run-dir", type=Path, help="NVMe program state (default: config run_dir)")
+    parser.add_argument(
+        "--run-dir", help="NVMe program state: the config's run_dir (default; another is refused)"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stderr
@@ -2866,10 +2872,10 @@ def main(argv: list[str] | None = None) -> int:
     except ConfigError as exc:
         LOG.error("config refused: %s", exc)  # noqa: TRY400 -- A config refusal, not a crash.
         return 2
-    run_dir = args.run_dir or Path(cfg["run_dir"])
-    if problem := run_dir_problem(run_dir, cfg):
-        LOG.error("%s", problem)
+    if problem := run_dir_problem(args.run_dir, cfg):
+        LOG.error("REFUSED: %s", problem)
         return 2
+    run_dir = Path(cfg["run_dir"])
     if args.command == "check":
         return check(args.config, run_dir, cfg)
 

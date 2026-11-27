@@ -20,6 +20,7 @@ import json
 import logging
 import os
 import shutil
+import signal
 import threading
 import urllib.error
 import urllib.parse
@@ -1205,6 +1206,32 @@ def test_check_is_read_only_and_reports_the_verdict(
     assert history.main(["check", "--config", str(disk.config)]) == 2
     assert not disk.run.exists()
     assert tree(disk.mount) == [item for item in before if item[0] != ".trader-history-disk"]
+
+
+def test_a_run_dir_other_than_the_configs_is_refused_for_check_and_loop(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    started: list[Path] = []
+
+    def worker(_config: Path, run_dir: Path, _http: object) -> int:
+        started.append(run_dir)
+        return 0
+
+    monkeypatch.setattr(history, "run_worker", worker)
+    monkeypatch.setattr(signal, "signal", lambda *_args: None)  # no handler of pytest replaced
+    other = disk.run.parent / "elsewhere"
+    for command in ("check", "loop"):
+        # history_move reads only the config's run_dir: another one would hide this worker.
+        assert history.main([command, "--config", str(disk.config), "--run-dir", str(other)]) == 2
+    assert started == []
+    assert capsys.readouterr().out == ""
+    assert not other.exists()
+    assert not disk.run.exists()
+    same = ["check", "--config", str(disk.config), "--run-dir", disk.cfg["run_dir"]]
+    assert history.main(same) == 0
+    assert json.loads(capsys.readouterr().out)["run_dir"] == disk.cfg["run_dir"]
+    assert history.main(["loop", "--config", str(disk.config)]) == 0  # default: the config's
+    assert started == [disk.run]
 
 
 def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_removes_it(

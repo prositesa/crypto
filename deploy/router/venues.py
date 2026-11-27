@@ -3258,6 +3258,8 @@ def check_zip(path: Path, ncol: int, time_col: int) -> int:
                         last, n = line, n + 1
     except (zipfile.BadZipFile, OSError, EOFError, ValueError, zlib.error) as exc:
         raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
+    except (NotImplementedError, RuntimeError) as exc:  # a method, flag or encryption it lacks
+        raise DataError(f"{path.name}: unreadable member: {type(exc).__name__}: {exc}") from None
     head = first.rstrip("\r\n").split(",")
     tail = last.rstrip("\r\n").split(",")
     if len(head) != ncol or len(tail) != ncol or (n > 1 and not tail[time_col].strip().isdigit()):
@@ -3416,7 +3418,12 @@ def okx_trades_check(path: Path) -> dict[str, Any]:
     read through their extra field), layout O1 (6 columns) or O2 (7) by the header's column count
     (the header words are not compared: old files may carry other words), every data line with that
     column count, the first and the last line with an epoch-ms created_time and a buy/sell side (any
-    case). A format mismatch is a per-file refusal."""
+    case). A format mismatch is a per-file refusal, and so is a member zipfile cannot read (another
+    compression method such as Deflate64, flag bits 5 or 6, encryption: NotImplementedError or
+    RuntimeError, measured on CPython 3.14.6; the 16 measured files are all deflate), so it never
+    stops the pass. The last line of a whole file was not measured (only prefixes were read,
+    history-measure SUMMARY 2): a blank trailing CRLF line would make every file refused, and
+    run_trades stops the stage after TRADE_STREAK_STOP of them in a row."""
     expected = path.name.removesuffix(".part").removesuffix(".zip") + ".csv"
     try:
         with zipfile.ZipFile(path) as z:
@@ -3428,6 +3435,9 @@ def okx_trades_check(path: Path) -> dict[str, Any]:
                 scan = scan_lines(file_chunks(cast("BinaryIO", raw)))
     except (zipfile.BadZipFile, OSError, EOFError, ValueError, zlib.error) as exc:
         raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
+    except (NotImplementedError, RuntimeError) as exc:
+        name = f"{type(exc).__name__}: {exc}"
+        raise Refused(f"{path.name}: a member zipfile cannot read: {name}") from None
     ncol = scan.header.rstrip(b"\r").count(b",") + 1
     layout = OKX_LAYOUTS.get(ncol)
     if layout is None:

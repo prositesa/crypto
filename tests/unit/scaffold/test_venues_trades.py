@@ -929,6 +929,36 @@ def test_okx_trades_check_refuses_a_layout_that_was_not_measured(tmp_path: Path,
         venues.okx_trades_check(path)
 
 
+def zip_patched(data: bytes, *, flags: int = 0, method: int | None = None) -> bytes:
+    """The zip with its member's general-purpose flags ORed with flags, or its compression method
+    set to method, in both the local and the central header."""
+    raw = bytearray(data)
+    local, central = raw.index(b"PK\x03\x04"), raw.index(b"PK\x01\x02")
+    for at in (local + 6, central + 8):
+        bits = int.from_bytes(raw[at : at + 2], "little") | flags
+        raw[at : at + 2] = bits.to_bytes(2, "little")
+    if method is not None:
+        for at in (local + 8, central + 10):
+            raw[at : at + 2] = method.to_bytes(2, "little")
+    return bytes(raw)
+
+
+@pytest.mark.parametrize(
+    ("flags", "method"),
+    [(0x1, None), (0x40, None), (0, 9)],  # encrypted, strong encryption, Deflate64
+)
+def test_a_zip_member_zipfile_cannot_read_is_refused_or_damage_never_a_crash(
+    tmp_path: Path, flags: int, method: int | None
+) -> None:
+    path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
+    data = okx_zip("BTC-USDT-SWAP-trades-2022-01.csv", O1, okx_rows("O1", 4, upper=True))
+    path.write_bytes(zip_patched(data, flags=flags, method=method))
+    with pytest.raises(venues.Refused, match="a member zipfile cannot read"):
+        venues.okx_trades_check(path)  # a per-file refusal of a trade file
+    with pytest.raises(venues.DataError, match="unreadable member"):
+        venues.zip_check(6, 5)(path)  # a failed all-swap file, fetched again later
+
+
 def test_okx_trades_check_reports_a_bad_crc_as_damage(tmp_path: Path) -> None:
     path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
     text = (O1 + "\r\n" + "".join(r + "\r\n" for r in okx_rows("O1", 4, upper=True))).encode()

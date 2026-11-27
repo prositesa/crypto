@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p5-source-carriers\\h5-paths-a08f38f-20261127-r1",
+ "label": "DIAG-P5-H5-PATHS-A08F38F-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5-H5-PATHS-A08F38F-XB",
+  "--",
+  "tests/hardening/h5",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/hardening/h4/test_drift_mutations.py",
+  "--durations=0"
+ ],
+ "before": {
+  "utc": "2026-11-27T06:13:54Z",
+  "head": "a08f38f0343abef4f69f085020ca9ae24158237a",
+  "tree": "b67ebc17cb33b647c9cd0b0f6a8f2d8918e128df",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2750,
+  "tracked_index_sha256": "c300f17ead9fbc002521aad92e61a9c187ceef559859274f105007b56a0c1e54"
+ },
+ "after": {
+  "utc": "2026-11-27T06:44:57Z",
+  "head": "a08f38f0343abef4f69f085020ca9ae24158237a",
+  "tree": "b67ebc17cb33b647c9cd0b0f6a8f2d8918e128df",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2750,
+  "tracked_index_sha256": "c300f17ead9fbc002521aad92e61a9c187ceef559859274f105007b56a0c1e54"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-H5-PATHS-A08F38F-XB: pytest-B: 4 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 724788
+}

@@ -1,0 +1,53 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py tests/unit/scaffold/test_tape_day_files_funding.py tests/unit/scaffold/test_tape_kraken.py tests/unit/scaffold/test_tape_statistics_focus.py tests/unit/scaffold/test_tape_statistics_recovery.py tests/unit/scaffold/test_venues_fullspeed.py tests/unit/scaffold/test_venues_okx_funding_patch.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+..............................................F......................... [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["tests/unit/deploy/test_tape_recorder_restart.py:243 [ENC-3] .write_text(): encoding 'ascii'"] == []
+E         
+E         Left contains one more item: "tests/unit/deploy/test_tape_recorder_restart.py:243 [ENC-3] .write_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/deploy/test_tape_recorder_restart.py:243 [ENC-3] '
+E         +     ".write_text(): encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:350: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+1 failed, 1799 passed in 514.62s (0:08:34)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T07:23:36.880258+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 320188, "steps": {"snapshot": {"exit": 0, "seconds": 26.1, "tail": "{\"files\": 2527, \"directories\": 205, \"skipped\": 0}", "files": 2527, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 516.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1799}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "fc577bba6397579f0500ed48e612b36d396df6e8f70dc66967bc19dbe2b92677", "lines": ["E       assert [\"tests/unit/deploy/test_tape_recorder_restart.py:N [ENC-3] .write_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"tests/unit/deploy/test_tape_recorder_restart.py:N [ENC-3] .write_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/deploy/test_tape_recorder_restart.py:N [ENC-3] '", "E         +     \".write_text(): encoding 'ascii'\",", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+RED QUAL-RDC-37f82f-B: pytest-B: 2 finding(s)

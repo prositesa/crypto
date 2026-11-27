@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py tests/unit/scaffold/test_tape_day_files_funding.py tests/unit/scaffold/test_tape_kraken.py tests/unit/scaffold/test_tape_statistics_recovery.py tests/unit/scaffold/test_venues_fullspeed.py tests/unit/scaffold/test_venues_okx_funding_patch.py
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 61%]
+........................................................................ [ 81%]
+..................................................................       [100%]
+354 passed in 152.58s (0:02:32)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T07:23:36.880010+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 146748, "steps": {"snapshot": {"exit": 0, "seconds": 26.1, "tail": "{\"files\": 2527, \"directories\": 205, \"skipped\": 0}", "files": 2527, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 154.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 354}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-RDC-37f82f-A: pytest-A

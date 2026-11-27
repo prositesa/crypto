@@ -1,0 +1,539 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h5 tests/hardening/h3/test_write_paths.py tests/hardening/h3/test_tripwire_mutations.py tests/hardening/h4/test_drift_mutations.py --durations=0
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+.................F...................................................... [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+.......................F................................................ [ 54%]
+...........................Timeout (0:02:00)!
+Thread 0x000077b93be95380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/hardening/h5/runner.py", line 244 in run_child
+  File "/work/tests/hardening/h5/runner.py", line 464 in mutation_round
+  File "/work/tests/hardening/h5/test_mutation_round.py", line 79 in test_run_row_is_killed_in_the_call_phase
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+............................................. [ 61%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+.................................................................F.      [100%]
+=================================== FAILURES ===================================
+_________ test_run_row_anchor_occurs_exactly_once_in_its_target[M5-39] _________
+tests/hardening/h5/test_mutation_round.py:68: in test_run_row_anchor_occurs_exactly_once_in_its_target
+    mutant = prepare(row)
+             ^^^^^^^^^^^^
+tests/hardening/h5/runner.py:408: in prepare
+    return make_mutant(row, spec.origin, Path(spec.origin).read_bytes())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/catalogue.py:346: in make_mutant
+    mutated = mutate_source(source, row.anchor, row.replacement)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/catalogue.py:306: in mutate_source
+    raise AnchorError(f"H5 anchor {anchor!r} occurs {count} times (exactly once required)")
+E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '            safety_exit=True,\n' occurs 3 times (exactly once required)
+_______________ test_run_row_is_killed_in_the_call_phase[M5-39] ________________
+tests/hardening/h5/test_mutation_round.py:79: in test_run_row_is_killed_in_the_call_phase
+    result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/runner.py:448: in mutation_round
+    mutant = prepare(row)
+             ^^^^^^^^^^^^
+tests/hardening/h5/runner.py:408: in prepare
+    return make_mutant(row, spec.origin, Path(spec.origin).read_bytes())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/catalogue.py:346: in make_mutant
+    mutated = mutate_source(source, row.anchor, row.replacement)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/catalogue.py:306: in mutate_source
+    raise AnchorError(f"H5 anchor {anchor!r} occurs {count} times (exactly once required)")
+E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '            safety_exit=True,\n' occurs 3 times (exactly once required)
+____________ test_m12_a_cancel_key_that_changes_per_call_is_caught _____________
+tests/hardening/h4/test_drift_mutations.py:241: in test_m12_a_cancel_key_that_changes_per_call_is_caught
+    assert_bites(_catalogue("durability_orphan_entry"), make)
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:113: in scenario
+    check_properties(observe(BY_NAME[name], make))
+tests/hardening/h4/catalogue.py:268: in check_properties
+    check_convergence(o)
+tests/hardening/h4/catalogue.py:206: in check_convergence
+    assert o.h4.recon.entries_allowed()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+============================== slowest durations ===============================
+126.68s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]
+49.24s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-14]
+40.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]
+40.61s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]
+40.00s call     tests/hardening/h3/test_tripwire_mutations.py::test_m02_the_whole_src_guards_fail_on_a_write_in_recon
+38.20s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-U10]
+29.56s call     tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+28.69s call     tests/hardening/h3/test_tripwire_mutations.py::test_m09_a_default_write_target_in_another_transport_module_is_reported
+15.26s call     tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site
+15.02s call     tests/hardening/h5/test_harness_self.py::test_a_timeout_earns_zero_credit
+10.88s call     tests/hardening/h3/test_tripwire_mutations.py::test_m10_live_lock_open_without_the_native_phase_gate_is_reported[smaller-requirement]
+10.86s call     tests/hardening/h3/test_tripwire_mutations.py::test_m10_live_lock_open_without_the_native_phase_gate_is_reported[without-phase-gate]
+9.89s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+9.52s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-24]
+9.30s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-04]
+9.27s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-22]
+9.23s call     tests/hardening/h3/test_write_paths.py::test_mutation_an_aliased_or_bound_factory_reference_fails_the_seam_pin[aliased-real-transport]
+9.08s call     tests/hardening/h3/test_write_paths.py::test_mutation_borrowed_type_metadata_does_not_hide_an_unspied_constructor
+8.10s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-81]
+7.38s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-U9]
+7.28s call     tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[cm-batch-orders]
+7.24s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]
+7.16s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-40]
+7.13s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9-SILENCE-ON-DATA-FRAMES]
+7.13s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03]
+7.13s call     tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-listen-key-delete]
+7.09s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-66]
+7.08s call     tests/hardening/h3/test_tripwire_mutations.py::test_m16_live_authorized_set_true_outside_authority_is_reported
+7.08s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-55-E13]
+6.97s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-19]
+6.95s call     tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-batch-orders]
+6.88s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-05]
+6.78s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-49]
+6.62s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-50]
+6.61s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P03]
+6.58s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G01]
+6.53s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[MV17R-M20]
+6.52s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P04]
+6.49s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-46]
+6.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[MV17R-M23]
+6.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P11]
+6.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-28]
+6.45s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-32]
+6.44s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-85]
+6.44s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S02]
+6.42s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S01]
+6.42s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]
+6.41s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16-EMERGENCY-MODE-OPENS-CORE-DB]
+6.41s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-65]
+6.40s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-37]
+6.39s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-64]
+6.39s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]
+6.38s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[SI6R-M19]
+6.35s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-R6]
+6.35s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-35]
+6.34s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-38]
+6.34s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-52]
+6.32s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-33]
+6.32s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S03]
+6.32s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-48]
+6.30s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-29]
+6.29s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-30]
+6.28s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-36]
+6.26s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-67]
+6.23s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-S2]
+6.22s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E12-CF-01]
+6.22s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-31]
+6.21s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E13-CF-02]
+6.20s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-17]
+6.20s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-02]
+6.14s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R12]
+6.14s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-47]
+6.13s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-45]
+6.13s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-54-E13]
+6.12s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E13-CF-01]
+6.11s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-53]
+6.08s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-51]
+6.07s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P02]
+6.07s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P08]
+6.06s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-92]
+6.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m12_a_venue_licence_minted_outside_base_license_is_reported
+6.00s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E13-CF-03]
+6.00s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E13-CF-04]
+5.98s call     tests/hardening/h3/test_tripwire_mutations.py::test_m11_live_lock_open_minted_outside_license_py_is_reported
+5.97s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[H3-M08-COMPUTED]
+5.96s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-08]
+5.94s call     tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[stream-table-listen-key-delete-literal-eval]
+5.93s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-E01]
+5.93s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91a]
+5.92s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-E14-CLOSE]
+5.90s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P06]
+5.90s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P09]
+5.89s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-08]
+5.89s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-93]
+5.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-E02]
+5.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-04]
+5.84s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06]
+5.80s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-94]
+5.79s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-12]
+5.78s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R17]
+5.78s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06b]
+5.75s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-91b]
+5.75s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R08]
+5.74s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R04]
+5.74s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION]
+5.74s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E2-KNOWN-GTX-AS-GTD]
+5.72s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R07]
+5.72s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-06-APPROVED-BODY-REWRITE]
+5.67s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R15]
+5.67s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R02]
+5.67s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-07]
+5.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R01]
+5.64s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R03]
+5.63s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-60]
+5.59s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R10]
+5.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R06]
+5.45s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-20]
+5.41s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]
+5.30s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E5-CF-02]
+5.29s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E5-CF-01]
+5.29s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-05]
+5.29s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-01]
+5.19s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E5-CF-03]
+4.82s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-09]
+4.72s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-07]
+4.65s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-54]
+4.60s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-06]
+4.49s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-02]
+4.42s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-01]
+4.28s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-R7]
+4.22s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-01]
+4.15s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[MV17R-M09]
+4.09s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-01]
+4.05s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E1-CF-01-BOOK-HASH-DOMAIN]
+3.95s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-05]
+3.91s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-03]
+3.88s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-R4]
+3.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-55]
+3.84s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-03]
+3.84s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-04]
+3.83s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-07]
+3.81s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E3-CF-02]
+3.79s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-02]
+3.79s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-27]
+3.78s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E16-CF-06]
+3.77s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-11]
+3.75s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16-PACKAGE-LINE-COUNT-9]
+3.68s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E3-CF-01]
+3.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL]
+3.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E13-FOREIGN-POSITION-PROTECTED]
+3.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-33]
+3.61s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-06]
+3.61s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E3-CF-03]
+3.60s call     tests/hardening/h3/test_tripwire_mutations.py::test_g2_live_authorized_in_the_durable_audit_payload_is_reported
+3.60s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E3-CF-04]
+3.60s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-29]
+3.55s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK]
+3.52s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-23]
+3.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-84]
+3.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-02]
+3.46s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-70]
+3.46s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-01-TERMINAL-REGRESSION]
+3.45s call     tests/hardening/h3/test_tripwire_mutations.py::test_m21_a_ninth_package_line_is_reported
+3.44s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-10]
+3.42s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-13]
+3.40s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED]
+3.40s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W07]
+3.40s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE]
+3.39s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-02]
+3.39s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E17-VERB-BEYOND-LIST]
+3.38s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-74]
+3.37s call     tests/hardening/h3/test_write_paths.py::test_transport_metadata_treatment_never_exempts_a_factory_reference
+3.35s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E2-CF-02-CUMULATIVE-DECREASE]
+3.35s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-PREQUOTA-READ]
+3.34s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-11]
+3.33s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-78]
+3.33s call     tests/hardening/h3/test_write_paths.py::test_mutation_an_aliased_or_bound_factory_reference_fails_the_seam_pin[import-time-binding]
+3.32s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W02]
+3.32s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-01]
+3.31s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-04]
+3.31s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-75]
+3.31s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-12]
+3.31s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M01]
+3.31s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-11]
+3.30s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M25]
+3.30s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-03]
+3.30s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-07]
+3.27s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-25]
+3.27s call     tests/hardening/h3/test_write_paths.py::test_mutation_an_aliased_or_bound_factory_reference_fails_the_seam_pin[aliased-import]
+3.26s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W08]
+3.26s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M24]
+3.25s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-32]
+3.23s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W01]
+3.23s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-88]
+3.23s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-13]
+3.22s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W06]
+3.22s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W03]
+3.21s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W04]
+3.20s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E8-COINM-ALGO-VERIFIED]
+3.19s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-W05]
+3.18s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E1-CF-04-UNTRUSTED-SNAPSHOT]
+3.17s call     tests/hardening/h3/test_tripwire_mutations.py::test_m21_a_second_package_builder_is_reported
+3.14s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-16]
+3.09s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT]
+3.09s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY]
+3.08s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M04]
+3.07s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M05]
+3.07s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-10]
+3.05s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M09]
+3.04s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M08]
+3.03s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M06]
+3.02s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M11]
+3.02s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M12]
+3.01s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-28]
+3.01s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-15]
+3.00s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-12]
+3.00s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M10]
+3.00s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M02]
+2.99s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-10]
+2.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M07]
+2.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H2-M03]
+2.95s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-34]
+2.93s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-09]
+2.92s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-06]
+2.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-18]
+2.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-35]
+2.86s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-36]
+2.85s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-04]
+2.84s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-37]
+2.81s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-13]
+2.81s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-38]
+2.81s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-05]
+2.78s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-31]
+2.76s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-07]
+2.76s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-01]
+2.75s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-02]
+2.74s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-03]
+2.73s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED]
+2.72s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED]
+2.70s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[F-04]
+2.68s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-NEXT-FRAME-PREFETCH]
+2.67s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-13]
+2.66s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED]
+2.65s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-89]
+2.55s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-08]
+2.52s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED]
+2.52s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED]
+2.50s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-BOOL-VERSION-ACCEPTED]
+2.49s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED]
+2.48s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-H1FIX-08]
+2.47s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-PREAUTH-READ]
+2.46s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E1-KNOWN-RANDOM-CID]
+2.44s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-21]
+2.44s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M01]
+2.44s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-26]
+2.38s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-27]
+2.37s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-14]
+2.35s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M05]
+2.33s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-17]
+2.33s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M04]
+2.31s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M09]
+2.31s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M02]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M03]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-KERNEL-PID-FABRICATED]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M10]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M13]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M08]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M12]
+2.28s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-30]
+2.27s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED]
+2.27s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M07]
+2.27s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M16]
+2.26s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M11]
+2.26s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M14]
+2.26s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M15]
+2.26s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-15]
+2.25s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M06]
+2.24s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED]
+2.23s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]
+2.18s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M07]
+2.18s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK]
+2.18s call     tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-NEW-PEER-POLICY-MUTABLE]
+2.12s call     tests/hardening/h5/test_harness_self.py::test_a_red_baseline_after_the_mutant_earns_nothing
+2.03s call     tests/hardening/h3/test_write_paths.py::test_ctl_market_check_runner_sends_only_unsigned_public_gets
+2.02s call     tests/hardening/h5/test_harness_self.py::test_a_target_whose_bytes_changed_during_the_round_earns_nothing
+2.02s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M19]
+2.01s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M17]
+2.00s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M13]
+2.00s call     tests/hardening/h5/test_harness_self.py::test_did_not_raise_in_the_call_phase_is_killed
+2.00s call     tests/hardening/h5/test_harness_self.py::test_an_assertion_in_the_call_phase_is_killed
+1.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M01]
+1.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[E8-LICENCE-WITHOUT-PHASE-GATE]
+1.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M06]
+1.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M10]
+1.99s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[M5-83]
+1.98s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M08]
+1.98s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M09]
+1.96s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M16]
+1.96s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M08]
+1.96s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M11]
+1.96s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[E13-FLATTEN-ON-DRIFT]
+1.95s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M21]
+1.95s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M02]
+1.94s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M15]
+1.94s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M07]
+1.94s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-G2]
+1.93s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M14]
+1.93s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M06]
+1.93s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M18]
+1.93s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M05]
+1.93s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M20]
+1.92s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M12]
+1.92s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M03]
+1.91s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M01]
+1.91s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M10]
+1.91s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M11]
+1.91s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M04]
+1.91s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M03]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M22]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M04]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[E9-LISTENKEY-DELETE]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M12]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M05]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M23]
+1.90s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H4-M09]
+1.88s call     tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H3-M02]
+1.68s call     tests/hardening/h3/test_write_paths.py::test_ctl_risk_check_builds_its_public_composition_and_sends_only_unsigned_gets
+1.54s call     tests/hardening/h5/test_harness_self.py::test_a_safebox_node_alone_runs_under_the_project_configuration
+1.21s call     tests/hardening/h3/test_tripwire_mutations.py::test_m07_the_core_allow_list_subset_guard_refuses_the_same_safe_box_rows[BN-UM-ORDER-NEW-BN-UM-BATCH-ORDERS-POST-/fapi/v1/batchOrders]
+1.21s call     tests/hardening/h3/test_tripwire_mutations.py::test_m07_the_core_allow_list_subset_guard_refuses_the_same_safe_box_rows[BN-UM-LISTEN-KEY-KEEP-BN-UM-LISTEN-KEY-CLOSE-DELETE-/fapi/v1/listenKey]
+1.13s call     tests/hardening/h5/test_recon_kills.py::test_e9r_u10_a_held_buffer_overflow_is_a_gap_never_an_unbounded_hold
+0.96s call     tests/hardening/h3/test_write_paths.py::test_mutation_the_live_lock_forced_open_lets_the_repairs_reach_sbox_sock
+0.86s call     tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid
+0.76s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/recon/recon.py]
+0.72s call     tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]
+0.71s call     tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]
+0.70s call     tests/hardening/h5/test_harness_self.py::test_the_child_plugin_refuses_an_ambiguous_anchor
+0.69s call     tests/hardening/h5/test_harness_self.py::test_a_red_baseline_before_the_mutant_earns_nothing
+0.69s call     tests/hardening/h5/test_harness_self.py::test_an_unexpected_exception_in_the_call_phase_earns_zero_credit
+0.67s call     tests/hardening/h5/test_harness_self.py::test_a_failure_in_the_setup_phase_earns_zero_credit
+0.66s call     tests/hardening/h5/test_harness_self.py::test_a_mutant_that_breaks_the_import_earns_zero_credit
+0.66s call     tests/hardening/h5/test_harness_self.py::test_a_mutant_the_designated_test_does_not_notice_survives
+0.66s call     tests/hardening/h5/test_harness_self.py::test_a_no_op_replacement_earns_zero_credit
+0.63s call     tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]
+0.56s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/recon/recon.py]
+0.50s teardown tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher
+0.44s call     tests/hardening/h4/test_drift_mutations.py::test_m10_a_void_handed_on_every_read_is_caught
+0.42s call     tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught
+0.42s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/adapters/paper/venue.py]
+0.41s call     tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one
+0.39s call     tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught
+0.38s call     tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught
+0.38s call     tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught
+0.37s call     tests/hardening/h4/test_drift_mutations.py::test_m05_gps_treated_as_d14_is_caught
+0.36s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/adapters/paper/venue.py]
+0.35s call     tests/hardening/h4/test_drift_mutations.py::test_m08_a_stop_never_resolved_by_id_is_caught
+0.32s call     tests/hardening/h5/test_protect_kills.py::test_importing_the_guard_loads_no_trader_risk_module
+0.31s call     tests/hardening/h4/test_drift_mutations.py::test_m09_a_cursor_moved_past_a_failed_read_is_caught
+0.29s call     tests/hardening/h3/test_write_paths.py::test_mutation_emergency_mode_given_a_trade_face_while_locked_acts
+0.26s call     tests/hardening/h4/test_drift_mutations.py::test_m06_a_stable_count_kept_across_a_failed_read_is_caught
+0.25s call     tests/hardening/h3/test_write_paths.py::test_paper_venue_entries_and_closes_never_leave_the_process
+0.25s call     tests/hardening/h3/test_write_paths.py::test_emergency_mode_without_live_lock_open_sends_nothing_anywhere[CLOSE_ALL]
+0.23s call     tests/hardening/h4/test_drift_mutations.py::test_m01_a_failed_read_captured_as_flat_is_caught
+0.22s call     tests/hardening/h3/test_write_paths.py::test_emergency_mode_without_live_lock_open_sends_nothing_anywhere[STOP]
+0.21s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/execution/tools.py]
+0.19s call     tests/hardening/h3/test_write_paths.py::test_mutation_the_live_lock_forced_open_lets_the_guard_reach_sbox_sock
+0.19s call     tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row
+0.17s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/execution/tools.py]
+0.17s call     tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught
+0.17s call     tests/hardening/h3/test_tripwire_mutations.py::test_m13_a_bypassed_phase_gate_predicate_is_caught_at_run_time
+0.16s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/execution/emergency.py]
+0.15s call     tests/hardening/h3/test_write_paths.py::test_actual_tool_ai_live_book_refuses_before_any_write_with_real_nonlive_brain_record
+0.15s call     tests/hardening/h4/test_drift_mutations.py::test_m02_a_skipped_per_instrument_failure_is_caught
+0.14s call     tests/hardening/h5/test_gate_kills.py::test_cancel_unknown_is_keyed_by_venue_segment_symbol_and_client_id
+0.12s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/execution/emergency.py]
+0.10s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/execution/guard.py]
+0.07s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/execution/guard.py]
+0.05s call     tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input
+0.05s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/admin/api/api.py]
+0.05s call     tests/hardening/h3/test_write_paths.py::test_recon_repairs_s7_protect_first_s8_and_own_cancels_reach_only_the_keyless_client
+0.04s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/admin/ctl/core.py]
+0.04s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/admin/api/api.py]
+0.04s call     tests/hardening/h5/test_recon_kills.py::test_m5_50_an_orphan_entry_of_ours_is_cancelled_by_its_own_id_never_the_foreign
+0.04s setup    tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher
+0.04s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/admin/ctl/core.py]
+0.03s call     tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06_a_later_slice_above_the_clock_cap_is_refused_and_never_stored
+0.03s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/sys/control/emergency_mode.py]
+0.03s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/sys/control/emergency_mode.py]
+0.02s call     tests/hardening/h3/test_tripwire_mutations.py::test_m15_authority_given_a_store_is_reported
+0.02s call     tests/hardening/h5/test_protect_kills.py::test_flat_cleanup_never_cancels_a_foreign_working_order
+0.02s call     tests/hardening/h5/test_protect_kills.py::test_a_reducing_fill_never_joins_the_entry_fills_of_a_replaced_stop
+0.02s call     tests/hardening/h3/test_tripwire_mutations.py::test_m14_a_live_authorized_column_in_a_store_migration_is_reported
+0.02s call     tests/hardening/h3/test_tripwire_mutations.py::test_m19_a_live_go_verb_on_core_sock_is_reported
+0.02s call     tests/hardening/h5/test_protect_kills.py::test_a_4137_whole_position_refusal_is_followed_by_the_quantity_cover
+0.02s call     tests/hardening/h5/test_protect_kills.py::test_liq_reduce_floors_an_off_step_fraction_to_the_step
+0.02s call     tests/hardening/h5/test_protect_kills.py::test_a_working_own_algo_order_blocks_a_settings_write_on_a_flat_symbol
+0.01s call     tests/hardening/h5/test_protect_kills.py::test_a_close_is_never_sent_against_a_position_of_the_other_side
+0.01s call     tests/hardening/h3/test_write_paths.py::test_recon_over_foreign_drift_reads_only_get_rows_and_holds_no_write_port
+0.01s call     tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m01_a_venue_write_outside_the_named_homes_is_reported[src/trader/admin/ctl/preflight/runner.py]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_ctl_exchange_status_preflight_signs_only_get_reads_and_writes_nothing
+0.01s call     tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client
+0.01s call     tests/hardening/h3/test_write_paths.py::test_ctl_market_universe_reads_both_listings_by_unsigned_get_and_opens_no_stream
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m23_a_process_started_from_a_write_source_is_reported[src/trader/admin/ctl/preflight/runner.py]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_licence_minted_without_phase_gate_hands_a_frame_to_the_gate
+0.01s call     tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher
+0.01s call     tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock
+0.01s call     tests/hardening/h5/test_assembly_kills.py::test_the_volatile_sink_holds_safety_exits_only
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m06_the_safe_box_allow_list_refuses_a_batch_or_listen_key_delete_row_by_name[BN-UM-BATCH-ORDERS]
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m06_the_safe_box_allow_list_refuses_a_batch_or_listen_key_delete_row_by_name[BN-UM-LISTEN-KEY-CLOSE]
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m06_the_safe_box_allow_list_refuses_a_batch_or_listen_key_delete_row_by_name[BN-CM-LISTEN-KEY-CLOSE]
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m06_the_safe_box_allow_list_refuses_a_batch_or_listen_key_delete_row_by_name[BN-CM-BATCH-ORDERS]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[stdlib-request]
+0.01s call     tests/hardening/h5/test_protect_kills.py::test_kill_command_cancels_resting_entries_of_the_tripped_book_only
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[post]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[computed]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[delete]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[request-kw]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[request-object]
+0.01s call     tests/hardening/h3/test_write_paths.py::test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard[stream]
+0.01s call     tests/hardening/h3/test_tripwire_mutations.py::test_m22_a_go_live_press_without_its_fresh_package_hash_is_reported
+0.01s call     tests/hardening/h3/test_write_paths.py::test_ctl_exchange_ping_sends_only_unsigned_gets_to_the_futures_origin
+0.01s call     tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06b_a_clock_cap_crossed_while_planning_is_refused_at_tx1
+0.01s call     tests/hardening/h5/test_protect_kills.py::test_the_bracket_cap_binds_when_it_is_the_lowest
+
+(2369 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-39]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-39]
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught
+3 failed, 928 passed in 1768.78s (0:29:28)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T06:13:58.729787+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 345732, "steps": {"snapshot": {"exit": 0, "seconds": 84.8, "tail": "{\"files\": 2751, \"directories\": 206, \"skipped\": 0}", "files": 2751, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1771.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 928}, "deselected": 0, "failures": [{"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-39]", "kind": "failed", "fingerprint": "fb7d1e8627ada27822a89277681a2aca0eecefedab278c2fbe9768b41c805139", "lines": ["E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '            safety_exit=True,\\n' occurs 3 times (exactly once required)"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-39]", "kind": "failed", "fingerprint": "fb7d1e8627ada27822a89277681a2aca0eecefedab278c2fbe9768b41c805139", "lines": ["E   tests.hardening.h5.catalogue.AnchorError: H5 anchor '            safety_exit=True,\\n' occurs 3 times (exactly once required)"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught", "kind": "failed", "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574", "lines": ["E   AssertionError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-39]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-39]
+  - failed: tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught
+RED DIAG-P5-H5-PATHS-A08F38F-XB: pytest-B: 4 finding(s)

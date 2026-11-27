@@ -37,6 +37,7 @@ from scripts import public_market_history as history
 from tests.unit.scaffold.test_history_guard import Disk, make_disk, tree
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from typing import Self
 
 NOW_MS = 21 * 3_600_000
@@ -123,8 +124,23 @@ def _response(body: bytes, row: history.Archive, *, offset: int = 0) -> Response
     return Response(body, status=206 if offset else 200, headers=headers)
 
 
+# Every HTTPError _http_error makes, closed after its test by close_http_errors: an HTTPError is a
+# response object, and one left open warns ResourceWarning when it is collected, in whichever later
+# test the collector runs (the PR2 legs of 2026-11-27 failed ten tests of three files that way).
+HTTP_ERRORS: list[urllib.error.HTTPError] = []
+
+
+@pytest.fixture(autouse=True)
+def close_http_errors() -> Iterator[None]:
+    yield
+    while HTTP_ERRORS:
+        HTTP_ERRORS.pop().close()
+
+
 def _http_error(code: int) -> urllib.error.HTTPError:
-    return urllib.error.HTTPError(history.GET_URL, code, "refused", Message(), None)
+    error = urllib.error.HTTPError(history.GET_URL, code, "refused", Message(), None)
+    HTTP_ERRORS.append(error)
+    return error
 
 
 def _ready(monkeypatch: pytest.MonkeyPatch) -> None:

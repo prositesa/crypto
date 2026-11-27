@@ -808,6 +808,49 @@ def test_cm_rows_of_an_old_daily_retry_list_count_invalid(disk: Disk, net: FakeN
     assert not (disk.manifests() / "stagedaily.retry").exists()
 
 
+def test_retry_rows_of_an_older_listing_are_judged_before_they_are_fetched(
+    disk: Disk, net: FakeNet
+) -> None:
+    """Review nit 4: dest_of checks only a key's shape, so a TradFi row of an older retry list was
+    fetched; retry rows are now judged by CRYPTO_RULE (one exchangeInfo, or the given one)."""
+    tradfi, crypto = daily("TSLAUSDT", "2026-10-01"), daily("BTCUSDT", "2026-10-01")
+    for key in (tradfi, crypto):
+        net.publish(key, b"day")
+    disk.manifests().mkdir(parents=True, exist_ok=True)
+    retry = disk.manifests() / "stagedaily.retry"
+    retry.write_bytes(mirror.rows_text([(tradfi, 3, LM1), (crypto, 3, LM1)]))
+    assert mirror.fetch("daily", []) == {"invalid": 1, "ok": 1}
+    assert net.fapi_gets == [EXCHANGE_INFO]
+    assert net.zip_gets(tradfi) == 0
+    assert not (disk.root / tradfi).exists()
+    assert (disk.root / crypto).exists()
+    assert not retry.exists()  # never retried
+    cat = mirror.catalogue()
+    net.fapi_gets.clear()
+    retry.write_bytes(mirror.rows_text([(tradfi, 3, LM1)]))
+    assert mirror.fetch("daily", [], cat) == {"invalid": 1}
+    assert net.fapi_gets == []  # the given catalogue, no request
+    assert net.zip_gets(tradfi) == 0
+
+
+def test_a_manifest_listed_before_the_crypto_rule_is_judged_again(disk: Disk, net: FakeNet) -> None:
+    """Review nit 4: a manifest whose summary has no classification under the current rule (an
+    older version's stage2.tsv) is judged row by row; one of this version is not."""
+    tradfi, crypto = metrics("TSLAUSDT", "2026-01-01"), metrics("S94USDT", "2026-01-01")
+    publish(net, [tradfi, crypto])
+    disk.write_manifest([(key, len(f"zip of {key}"), LM1) for key in (tradfi, crypto)], stage="2")
+    assert mirror.fetch("2") == {"invalid": 1, "ok": 1}
+    assert net.fapi_gets == [EXCHANGE_INFO]
+    assert net.zip_gets(tradfi) == 0
+    assert (disk.manifests() / "stage2.complete").exists()
+    publish(net, IN_WINDOW)
+    mirror.build_manifest2(TODAY)
+    net.fapi_gets.clear()
+    assert mirror.fetch("2") == {"ok": len(IN_WINDOW), "skip": 1}  # the S94USDT day held
+    assert net.fapi_gets == []
+    assert "TSLAUSDT" in disk.summary("2")["classification"]["excluded"]
+
+
 def test_listing_takes_only_crypto_perpetual_folders_and_records_why(
     disk: Disk, net: FakeNet
 ) -> None:
@@ -1096,6 +1139,21 @@ def test_sync_after_resume_completes_lists_again_and_fetches_daily(
     assert (disk.root / monthly(month="2026-08")).exists()
     assert not (disk.root / daily(day="2026-09-30")).exists()  # covered by the monthly zip
     assert (disk.root / daily(day="2026-10-15")).exists()
+
+
+def test_the_sync_judges_old_daily_retry_rows_with_the_nights_catalogue(
+    disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mirror.fetch("1")  # an empty, complete stage 1
+    tradfi = daily("TSLAUSDT", "2026-10-01")
+    net.publish(tradfi, b"day")
+    (disk.manifests() / "stagedaily.retry").write_bytes(mirror.rows_text([(tradfi, 3, LM1)]))
+    net.fapi_gets.clear()
+    monkeypatch.setattr(time, "gmtime", lambda *_args: SYNC_NOW)
+    assert mirror.sync() == 0
+    assert net.fapi_gets == [EXCHANGE_INFO]  # one exchangeInfo for the listings and the retry rows
+    assert net.zip_gets(tradfi) == 0
+    assert not (disk.manifests() / "stagedaily.retry").exists()
 
 
 # ---------------------------------------------------------------- stage 2

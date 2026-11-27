@@ -16,12 +16,14 @@ longer listed or fetched, the files already held are kept); no trade files (Bina
 has one tool, public_market_history.py). dest_of accepts a key only for the five datasets klines
 and markPriceKlines (both under 1m/), fundingRate, metrics and bookDepth, of a symbol without "_";
 every other key (an aggTrades or cm row of an older manifest or retry list, a dated contract)
-counts "invalid" and is never fetched. Files of removed rows that are already held are never
-deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and lists only the folders
-CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo sha256,
-every excluded folder with its reason and the folders admitted by name alone. A folder exchangeInfo
-no longer lists keeps the TradFi or quote class an earlier summary recorded for it (the best
-recorded evidence, recorded_classes); only a folder without one is judged by its name.
+counts "invalid" and is never fetched; so does a row of a retry list or of a manifest listed
+before the current CRYPTO_RULE (no classification under it in its summary) whose folder that rule
+leaves out (judged by the night's exchangeInfo). Files of removed rows that are already held are
+never deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and lists only the
+folders CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo
+sha256, every excluded folder with its reason and the folders admitted by name alone. A folder
+exchangeInfo no longer lists keeps the TradFi or quote class an earlier summary recorded for it
+(the best recorded evidence, recorded_classes); only a folder without one is judged by its name.
 
     python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
     check           read-only: parses the config (exit 2 when malformed) and prints the guard's
@@ -955,35 +957,75 @@ def fetch_held(
         raise
 
 
+def classified(stage: str) -> bool:
+    """The stage's summary records a classification under the current CRYPTO_RULE: its manifest
+    was listed by this version, and its rows need no other scope check."""
+    try:
+        summary = json.loads(stage_file(stage, ".summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    classification = summary.get("classification") if isinstance(summary, dict) else None
+    return isinstance(classification, dict) and classification.get("rule") == CRYPTO_RULE
+
+
 def fetch_rows(
     stage: str, rows: list[tuple[str, int, str]] | None
-) -> tuple[bool, list[tuple[str, int, str]]]:
-    """(whole, rows): the stage's manifest (refused when it does not match its summary; built
-    when missing, except stage 2), or the given rows of a fresh listing plus the failures of the
-    last run."""
+) -> tuple[bool, list[tuple[str, int, str]], set[str]]:
+    """(whole, rows, unclassified): the stage's manifest (refused when it does not match its
+    summary; built when missing, except stage 2), or the given rows of a fresh listing plus the
+    failures of the last run. unclassified holds the keys no listing of the current CRYPTO_RULE
+    chose: every row of a manifest whose summary has no such classification (an older version's)
+    and the rows added from the retry list."""
     if rows is None:
         if not stage_file(stage, ".tsv").exists():
             # its manifest carries the symbol selection the user approves: never implied
             if stage == "2":
                 raise ManifestError("stage 2 has no manifest: run `mirror.py list 2` first")
             build_manifest(stage)
-        return True, read_manifest(stage)
+        manifest = read_manifest(stage)
+        return True, manifest, set() if classified(stage) else {k for k, _, _ in manifest}
     known = {k for k, _, _ in rows}
-    return False, rows + [r for r in read_retry(stage) if r[0] not in known]
+    retry = [r for r in read_retry(stage) if r[0] not in known]
+    return False, rows + retry, {k for k, _, _ in retry}
 
 
-def fetch(stage: str, rows: list[tuple[str, int, str]] | None = None) -> dict[str, int]:
+def out_of_scope_keys(
+    rows: list[tuple[str, int, str]], unclassified: set[str], cat: Catalogue | None
+) -> set[str]:
+    """The unclassified keys of the expected shape whose symbol folder CRYPTO_RULE leaves out,
+    judged by cat, or by one fresh exchangeInfo when such a key exists and cat is None (a
+    ManifestError when it fails: they are never fetched unjudged)."""
+    keys = [k for k, _, _ in rows if k in unclassified and KEY_RE.fullmatch(k)]
+    if not keys:
+        return set()
+    scope = cat or catalogue()
+    out = set()
+    for key in keys:
+        reason = scope.out_of_scope(key.split("/")[5])
+        if reason:
+            log.warning("skip %s: a row of an older listing, out of scope (%s)", key, reason)
+            out.add(key)
+    return out
+
+
+def fetch(
+    stage: str, rows: list[tuple[str, int, str]] | None = None, cat: Catalogue | None = None
+) -> dict[str, int]:
     """Fetch rows (key, size, last_modified); by default the stage's manifest, refused when it does
-    not match its summary. Failed, quarantined and deferred rows go to manifests/stage<N>.retry; a
-    whole-manifest pass in which every row ended "ok" or "skip" writes
-    manifests/stage<N>.complete. A row whose file was already held and that ended neither "ok" nor
-    "skip" is also counted under "held_refused". A failing guard stops the whole fetch with
-    GuardError: the rows not started are left alone, no retry list and no complete mark."""
-    whole, rows = fetch_rows(stage, rows)
+    not match its summary. Rows no listing of the current CRYPTO_RULE chose (fetch_rows) are judged
+    by cat (one fresh exchangeInfo when None and needed) and those out of scope count "invalid",
+    like a key of another shape: never fetched, never retried. Failed, quarantined and deferred
+    rows go to manifests/stage<N>.retry; a whole-manifest pass in which every row ended "ok" or
+    "skip" writes manifests/stage<N>.complete. A row whose file was already held and that ended
+    neither "ok" nor "skip" is also counted under "held_refused". A failing guard stops the whole
+    fetch with GuardError: the rows not started are left alone, no retry list and no complete
+    mark."""
+    whole, rows, unclassified = fetch_rows(stage, rows)
+    out = out_of_scope_keys(rows, unclassified, cat)
     counts: dict[str, int] = {}
     todo: list[tuple[str, int, str]] = []
     for row in rows:
-        if dest_of(row[0]) is None:
+        if dest_of(row[0]) is None or row[0] in out:
             counts["invalid"] = counts.get("invalid", 0) + 1
         elif row[0].split("/")[3] == "daily" and covered_by_monthly(row[0]):
             counts["covered"] = counts.get("covered", 0) + 1
@@ -1516,7 +1558,7 @@ def sync_stage1() -> tuple[int, Catalogue | None]:
     for month in months:
         daily += list_stage("daily", cat, month)[0]
     log.info("sync: %d daily files for %s", len(daily), months)
-    held += fetch("daily", daily).get(HELD_REFUSED, 0)
+    held += fetch("daily", daily, cat).get(HELD_REFUSED, 0)  # retry rows judged by cat
     return held, cat
 
 

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.native_funding_first_failure import original_funding_first_failure
 from tests.support.native_ioc_stale_first_failure import original_ioc_stale_first_failure
 from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
@@ -24,6 +25,8 @@ from tests.unit.service import test_native_paper_inputs as input_cases
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service.test_native_paper_financial_source import actual_unstarted_public_source
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
+from trader.config.settings import DEFAULT_VERSION
 from trader.execution.settings_writes import SettingsVerdict
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store import core_database_settings
@@ -221,7 +224,7 @@ async def _restart_same_files(
     # Same physical files reopen through original Store, not an injected snapshot.
     rig, streams, settings, store = initial
     await asyncio.to_thread(store.close)
-    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=store.journal_timeout_ms)
     try:
         await asyncio.to_thread(
             reopened.open_writer,
@@ -323,18 +326,30 @@ def _assert_actual_ioc_terminal_saved(history: _NativeFlatHistory, terminal: Ord
     assert all(not engine.fills for engine in saved.transition.state.engines)
 
 
-def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa: PLR0915 -- One physical IOC/restart subject with bounded diagnostic retirement.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa: PLR0915 -- One physical IOC/restart oracle reused by two explicit settings cases.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    _production_defaults: bool = False,  # noqa: PT019, PT028 -- Explicit opt-in case; the original collected node keeps its functional defaults.
 ) -> None:
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- One physical IOC/restart lifetime with explicit default-settings assertions.
         with loopback_rig() as rig, peer.LoopbackStreams() as streams:
             assert isinstance(rig.clock, SystemClock)
             peer.serve_rest(rig)
-            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
-                settings,
-                store,
-                _core,
-            ):
+            async with input_cases._offloop_actual_core(
+                tmp_path, rig.clock, production_defaults=_production_defaults
+            ) as (settings, store, _core):
+                if _production_defaults:
+                    journal = next(
+                        key
+                        for key in PHASE_5_JOURNAL_KEYS
+                        if key.name == "exec.journal.db_timeout_ms"
+                    )
+                    assert settings.get(journal) == 500
+                    assert settings.get(EXEC_REPORT_WAIT_MS) == 8000
+                    assert settings.version_of(journal) == DEFAULT_VERSION
+                    assert settings.version_of(EXEC_REPORT_WAIT_MS) == DEFAULT_VERSION
+                    assert store.journal_timeout_ms == 500
                 initial, exchange = (
                     (rig, streams, settings, store),
                     actor_cases._declared_native_exchange(rig.futures.server_time_ms()),
@@ -405,6 +420,16 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa
                 )
 
     run_async(scenario())
+
+
+def test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Same physical IOC/restart with absent rows and the real Core journal default."""
+    with original_funding_first_failure():
+        test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+            tmp_path, monkeypatch, _production_defaults=True
+        )
 
 
 def test_default_start_observers_share_first_deadline_without_renewal(tmp_path: Path) -> None:

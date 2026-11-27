@@ -84,9 +84,9 @@ async def _join_actual_core_worker[T](
 
 @asynccontextmanager
 async def _offloop_actual_core(
-    directory: Path, clock: SystemClock
+    directory: Path, clock: SystemClock, *, production_defaults: bool = False
 ) -> AsyncIterator[tuple[Settings, store_runtime.ExecutionStoreRuntime, WriterThread]]:
-    manager = actual_core(directory, clock)
+    manager = actual_core(directory, clock, production_defaults=production_defaults)
     cancellations: list[asyncio.CancelledError] = []
     opening = asyncio.create_task(asyncio.to_thread(manager.__enter__))
     try:

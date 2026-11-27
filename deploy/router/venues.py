@@ -80,7 +80,9 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         ABSENT_RETRY_DAYS).
     okx/trades/<FAMILY>-SWAP/<FAMILY>-SWAP-trades-<YYYY-MM>.zip   module 1 monthly files as
         published (UTC+8 months from 2021-10, complete and published months only), families of a
-        month taken from that month's verified all-swap candle files and listed 5 per call;
+        month taken from that month's verified all-swap candle files and listed 5 per call (a
+        month listed with fewer files than families is listed again a day later, OKX_SHORT_TRIES
+        listings in all, and every month every RECHECK_DAYS: OKX publishes late and backfills);
         Content-MD5 or MD5 ETag, the one CSV member read to its end (CRC, ZIP64 members included),
         layout O1 (6 columns) or O2 (7) by column count, every line's column count, first and last
         line time and side; every kept file is HEADed every RECHECK_DAYS and fetched again when its
@@ -612,6 +614,7 @@ OKX_TIME_COL, OKX_SIDE_COL = 5, 2  # created_time (epoch ms) and side
 OKX_MS_RE = re.compile(r"\d{13}")
 OKX_SIDES = frozenset({"buy", "sell"})  # upper case up to 2022-07, lower case after (measured)
 OKX_FAMILY_BATCH = 5  # the server refuses more than 5 families a call (code 50025, measured)
+OKX_SHORT_TRIES = 3  # listings of a month that names fewer files than families, a day apart
 OKX_FUNDING_MONTHLY_RE = re.compile(r"([A-Z0-9]{1,30}-USDT-SWAP)-fundingrates-(\d{4}-\d{2})\.zip")
 
 KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
@@ -4103,6 +4106,21 @@ def okx_list_month(ctx: Ctx, month: str, families: list[str]) -> list[dict[str, 
     return [r for r in rows if r["period"] == month and r["key"].split("/")[2] in wanted]
 
 
+def okx_month_due(entry: object, now: int) -> bool:
+    """A month of the trade listing is listed when it never was; again a day after a listing that
+    named fewer files than crypto families (a file OKX published later, a family missing from a
+    short answer, an entry whose URL form was refused), OKX_SHORT_TRIES listings in a row at most;
+    and every RECHECK_DAYS (OKX's backfill adds and rewrites files). An entry without its listing
+    time (listed_ms) is listed again."""
+    if not isinstance(entry, dict):
+        return True
+    at, files, families, tries = (entry.get(k) for k in ("listed_ms", "files", "families", "tries"))
+    if type(at) is not int or now - at >= RECHECK_DAYS * DAY:
+        return True
+    short = type(files) is int and type(families) is int and files < families
+    return short and type(tries) is int and tries < OKX_SHORT_TRIES and now - at >= DAY
+
+
 def okx_list_trades(
     ctx: Ctx,
     universe: dict[str, Any],
@@ -4110,15 +4128,18 @@ def okx_list_trades(
     scope: Scope,
     state: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The trade files of every complete month in scope not listed yet (newest first): its families
-    from that month's verified all-swap candle files (USDT and USDC families; coin-margined -USD
-    swaps never match), the crypto ones listed 5 a call. Returns the rows and, per month listed, its
-    evidence; a month whose candle files are not all verified waits; a listing failure stops here
-    (the months listed so far are kept)."""
+    """The trade files of every complete month in scope that is due (okx_month_due; newest
+    first): its families from that month's verified all-swap candle files (USDT and USDC families;
+    coin-margined -USD swaps never match), the crypto ones listed 5 a call. Returns the rows and,
+    per month listed, its evidence (tries: the listings in a row that named fewer files than
+    families); a month whose candle files are not all verified waits; a listing failure stops
+    here (the months listed so far are kept)."""
     found: list[dict[str, Any]] = []
     listed: dict[str, Any] = {}
+    now = now_ms()
     for month in okx_trade_months(utc8_today()):
-        if month in state or not scope.month_ok(month):
+        old = state.get(month)
+        if not okx_month_due(old, now) or not scope.month_ok(month):
             continue
         if over_budget(ctx, "okx"):
             break
@@ -4144,12 +4165,16 @@ def okx_list_trades(
             log.warning("okx trades %s: listing failed (%s); listed again next run", month, exc)
             break
         found += rows
+        before = old.get("tries") if isinstance(old, dict) else None
+        short = len(rows) < len(crypto)
         listed[month] = {
             "families": len(crypto),
             "files": len(rows),
             "excluded": excluded,
             "unrecorded": unrecorded,
             "listed_at": utc_now(),
+            "listed_ms": now,
+            "tries": (before if type(before) is int else 0) + 1 if short else 0,
         }
         log.info(
             "okx trades %s: %d crypto families (%d by rule okx-unrecorded), %d excluded, %d files",

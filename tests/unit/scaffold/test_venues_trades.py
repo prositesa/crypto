@@ -821,6 +821,44 @@ def test_an_okx_trades_manifest_that_cannot_be_read_lists_every_month_again(
     assert venues.read_manifest("okx", "trades") == rows
 
 
+def test_an_okx_month_listed_short_is_listed_again_and_every_month_each_recheck_cycle(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    names = ["BTC-USDT", "ETH-USDT", "SOL-USDT"]
+    candle_rows = seed_candles([f"{name}-SWAP" for name in names])
+    universe = {f"{name}-SWAP": {"category": "1"} for name in names}
+    asked: list[str] = []
+    late = {("ETH-USDT", "2022-01"), ("SOL-USDT", "2022-01")}  # SOL's never comes
+    net.route(OKX_LISTING, okx_listing(asked, late))
+    scope = venues.Scope("okx", "", None)
+    ctx = venues.Ctx()
+
+    def listed(found: list[dict[str, Any]]) -> list[str]:
+        return [row["key"].split("/")[2] for row in found]
+
+    rows = venues.okx_trade_manifest(ctx, universe, candle_rows, scope, [])
+    assert listed(rows) == ["BTC-USDT-SWAP"]
+    rows = venues.okx_trade_manifest(ctx, universe, candle_rows, scope, rows)
+    assert asked == ["2022-01"]  # short, but not asked again within a day
+    late.discard(("ETH-USDT", "2022-01"))  # OKX publishes ETH's file late
+    venues.CLOCK.sleep(86_400)
+    rows = venues.okx_trade_manifest(ctx, universe, candle_rows, scope, rows)
+    assert listed(rows) == ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
+    assert len(asked) == 2
+    for _day in range(2):  # still short: listed a third time, then no more
+        venues.CLOCK.sleep(86_400)
+        rows = venues.okx_trade_manifest(ctx, universe, candle_rows, scope, rows)
+    assert len(asked) == venues.OKX_SHORT_TRIES
+    state = venues.load_json(venues.mfile("okx", "trades-listed", ".json"))
+    assert isinstance(state, dict)
+    assert (state["2022-01"]["families"], state["2022-01"]["files"]) == (3, 2)
+    assert state["2022-01"]["tries"] == venues.OKX_SHORT_TRIES
+    venues.CLOCK.sleep(venues.RECHECK_DAYS * 86_400)  # every month again each cycle
+    assert venues.okx_trade_manifest(ctx, universe, candle_rows, scope, rows) == rows
+    assert len(asked) == venues.OKX_SHORT_TRIES + 1
+
+
 def test_okx_utc8_months_map_the_last_utc_day_to_both_files() -> None:
     assert venues.okx_trade_months_of_day(ms(2026, 1, 15)) == ["2026-01"]
     assert venues.okx_trade_months_of_day(ms(2026, 1, 31)) == ["2026-01", "2026-02"]

@@ -464,8 +464,13 @@ def _nonflat_primary_join(
             raise NativePaperRecoveryUnavailableError(
                 "PAPER_RECOVERY_ORIGINAL_FILLED_PRIMARY_REQUIRED"
             )
+        # Rechecks retain never-dispatched EXPIRED approvals as zero-unit
+        # history. Match the current held exposure, as reservation_views does;
+        # UNKNOWN/conflicted and any extra retained item remain in this census.
         retained = tuple(
-            item for item in ledger.items if item.spec.original.intent_id == cover.binding.intent_id
+            item
+            for item in ledger.items
+            if item.spec.original.intent_id == cover.binding.intent_id and item.retained_units > 0
         )
         if (
             len(retained) != 1

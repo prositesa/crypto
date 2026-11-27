@@ -37,6 +37,7 @@ from tests.unit.execution.test_engine import (  # noqa: E402
     Uncertainty,
 )
 from tests.unit.execution.test_reservations_handoff import (  # noqa: E402
+    FixtureTime,
     HandoffRig,
     HandoffSource,
     clock_config,
@@ -68,7 +69,7 @@ from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
 from trader.sys.service.oms_publication import NativeOmsPublication  # noqa: E402
 from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
 from trader.sys.service.risk_wiring import DurableRiskPublication  # noqa: E402
-from trader_domain.clock import ManualClock  # noqa: E402
+from trader_domain.clock import NS_PER_MS, ManualClock  # noqa: E402
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
 from trader_domain.exec_journal import DispatchRecord  # noqa: E402
 from trader_domain.exec_machine import (  # noqa: E402
@@ -138,6 +139,11 @@ def open_risk(
     clock = ManualClock(world.inputs.now_utc_ns)
     if clock_step_ns:
         clock.advance_ns(clock_step_ns)
+    if native_clock:
+        # Initialize the declared model coordinates before measuring their offset.
+        # Changing only UTC after the sample would correctly invalidate that sample.
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
     runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
@@ -148,7 +154,11 @@ def open_risk(
             runtime.journal.owner,
             states=(world.state,),
             ledgers=(empty_ledger(RiskBook.LIVE),),
-            clock_config=replace(clock_config(world), clock=clock)
+            clock_config=replace(
+                clock_config(world),
+                clock=clock,
+                time_source=FixtureTime(clock.now_utc_ns() // NS_PER_MS),
+            )
             if native_clock
             else clock_config(world),
         )
@@ -178,8 +188,9 @@ def open_risk(
         else:
             assert runtime.journal.load_keys(), "restart must load the killed child's real row"
         asyncio.run(repository.clock_source().probe_once())
-        clock.advance_ns(START_MONO)
-        clock.step_utc_ns(-START_MONO)
+        if not native_clock:
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
         risk = RiskEngine(repository, HandoffSource(world, repository), release_sha256=RELEASE)
         yield HandoffRig(runtime, durable, risk, world)
     finally:

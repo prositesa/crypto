@@ -520,20 +520,20 @@
       "pending_effects": 0,
       "unresolved_dispatches": 0
     },
-    "repair": "whole original hold/receipt/context/pool/reservation/open-native-position join; no release/prorate/recharge",
-    "status": "ACTUAL_RESERVATION_HISTORY_CARDINALITY_FAILURE_MEASURED_REPAIR_PENDING",
+    "repair": "Select actual positive-retained reservation instead of counting zero-unit retired history; preserve every later PRIMARY/fill/cash/position/UNKNOWN/conflict/deadline guard",
+    "status": "MEASURED_RESERVATION_HISTORY_REPAIR_IMPLEMENTED_RUNTIME_REQUIRED",
     "source_sha256": {
-      "src/trader/sys/service/paper_recovery.py": "5b3b64f3229acc238141fb87d66c181854fcf7d7c5ee681e4557d99f6fc188fa",
+      "src/trader/sys/service/paper_recovery.py": "f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77",
       "src/trader/sys/service/paper_financial_source.py": "3d95f7eb1c768ff9ce2f7400a0e94e709bdbfff02462f5f69c3669841cbb873a",
       "src/trader/sys/service/paper_plans.py": "492a2e6fc61ab4c3841508ebf88f887063e847b02bcc7703ef9bc33a15a85ea4",
-      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "ae4c83db4161d891f9ffa8f2cce6994866727a80ca150bd8ad0aab85b07bfda5"
+      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "6460604219f53ef3278fa805181e85308d2e38446b84bb6aced7838c68152ca5"
     },
-    "static": "Linux Mypy14 GREEN; Ruff15 GREEN after preserving unused-return validation call; development only",
+    "static": "Linux Ruff/format/strictMypy2 R6 GREEN; R7 same-observation7controls strict static1 GREEN",
     "review": "Source reviews fcec895c plus mechanical cleanup39241cb4; runtime/negative/final acceptance OPEN",
     "validation_debt": [
-      "actual retained-money short regression",
-      "genuine missing/unjoined hold/paying pool negative controls",
-      "original recorded-outage after short repair passes"
+      "actual natural retained-money short restart with4 reservation/3cash controls",
+      "original recorded-outage after short regression passes",
+      "final same-source native/whole qualification"
     ],
     "latest_label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
     "latest_head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
@@ -547,7 +547,9 @@
       "original_index0_known_filled_to_trade": "0",
       "original_index0_binding_present": false,
       "interpretation": "All same-intent history is counted as one current filled reservation; original exact guard/cardinality observed, no inferred second-item facts."
-    }
+    },
+    "current_product_sha256": "f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77",
+    "review_sha256": "47ad7d7d9eb82c836de2f2406ed760492253c17d85bc1ee158eb59c975e151f0"
   },
   "current_source_cleanup": {
     "status": "OPEN",
@@ -574,22 +576,25 @@
     "primitive_identity_tautology_removed": true,
     "noop_review_sha256": "39241cb431af85efa9b703be2874696551e582c289efdc81686fb9d7dee86498",
     "coin_funding": {
-      "status": "SOURCE_REMOVED_STATIC_AND_RUNTIME_PENDING",
+      "status": "SOURCE_REMOVED_LINUX_STATIC9_GREEN_RUNTIME_PENDING",
       "scope": "10 paths,1 obsolete feature test removed; USD-M/shared scalar/GET budget/clock/body controls retained",
       "manifest": ".cache/p5-pr216-coin-funding-cleanup-20261127/R2/MANIFEST.json",
       "review_sha256": "09e129de9930cf43bb83320f65356a0f12a5ad63bb6c2a1f3e5e6155e9efcb37",
-      "first_static_refusal": "Snapshot skipped1 intentionally deleted tracked test; commit deletion before new official snapshot, do not bypass refusal"
+      "first_static_refusal": "Snapshot skipped1 intentionally deleted tracked test; commit deletion before new official snapshot, do not bypass refusal",
+      "static": "R3 Mypy9 GREEN; R4 Ruff/format and exact executable/typing AST proof GREEN (TypeIgnore line metadata preserved semantically); original proof refusals retained"
     }
   },
   "current_native_query_full": {
     "head": "a930bcda6c106e5e13f896c7081c6b2870afa632",
     "label": "DIAG-P5-NATIVE-CP-A930BC-XB",
-    "status": "ACTUAL_RECON_SINCE_TIME_REFUSAL_CAUSE_PENDING",
+    "status": "MEASURED_TEST_CLOCK_STEPPED_REPAIR_IMPLEMENTED_RUNTIME_REQUIRED",
     "first_failure": "CapturedRead.since_exchange_ms rejected RECON_TIME; actual correct-clock/new-boot fixture contract under diagnosis",
-    "repair": "Remove only invalid fixture nonempty query assertion; original build_read codec/method/host/TLS/deadline retained",
-    "runtime_after_repair": "NO_NEW_FIX_YET",
+    "repair": "Initialize native-only model UTC/mono before the one probe, match explicit model serverTime to modelUTC, retain parent fill timestamps and production clock guards; legacy native_clock=False held",
+    "runtime_after_repair": "UNRUN",
     "formal_phase_pass": false,
     "archive_sha256": "5fc90831539ed7b3fe6104de8042f756baf62e297ab528685e9f4c3f6496f080",
-    "seconds": 12.02
+    "seconds": 12.02,
+    "clock_manifest_sha256": "9a3fbc521c42413ac20b2017253ec82ec36c615eaa19b7bf1e6bcc9e41f106a1",
+    "static": "Linux strictMypy2 GREEN; final Ruff/format2 GREEN"
   }
 }

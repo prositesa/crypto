@@ -24,13 +24,13 @@ from trader.adapters.binance.market_endpoints import USD_M_FUNDING_HISTORY
 from trader.adapters.binance.parse_market_rest import parse_usdm_funding_history
 from trader.adapters.binance.settings import BinanceReadSettings
 from trader_domain.clock import ManualClock
+from trader_domain.market_ports import MarketRestError, MarketRestFault
+from trader_domain.outcomes import ExchangeReadError
 from trader_domain.usdm_funding_history import (
     UsdFundingHistoryObservation,
     UsdFundingHistoryPage,
     UsdFundingHistoryRequest,
 )
-from trader_domain.market_ports import MarketRestError, MarketRestFault
-from trader_domain.outcomes import ExchangeReadError
 
 PATH = "/fapi/v1/fundingRate"
 SYMBOL = "BTCUSDT"
@@ -132,12 +132,6 @@ def rig(*replies: HttpResponse) -> Rig:
     return Rig(client, read, transport, clock, budgets)
 
 
-
-
-
-
-
-
 def test_one_get_original_weight_query_cap_and_raw_body_binding() -> None:
     instance = rig(reply())
     result = run(
@@ -186,8 +180,6 @@ def test_page_sample_follows_the_complete_original_parser(monkeypatch: pytest.Mo
     assert result.page is parsed[0]
     assert result.page_accepted_mono_ns == 107
     assert result.body_available_mono_ns == 10
-
-
 
 
 @pytest.mark.parametrize(

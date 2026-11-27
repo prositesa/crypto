@@ -625,10 +625,6 @@ def parse_trading_schedule(body: object, fetched_utc_ns: int) -> Parsed[TradingS
     return rejections.result(schedule)
 
 
-
-
-
-
 def _usdm_funding_history_row(value: object) -> UsdFundingHistoryRow:
     """Preserve native known wire fields without a settlement-type inference."""
     if type(value) is not dict or any(type(key) is not str for key in value):

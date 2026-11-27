@@ -7,12 +7,12 @@ from typing import Any
 import pytest
 
 from trader_domain.contract_family import ContractVenue
+from trader_domain.market_models import MAX_INT64
 from trader_domain.usdm_funding_history import (
     UsdFundingHistoryPage,
     UsdFundingHistoryRequest,
     UsdFundingHistoryRow,
 )
-from trader_domain.market_models import MAX_INT64
 
 
 def request(**changes: Any) -> UsdFundingHistoryRequest:
@@ -164,8 +164,6 @@ def test_page_retains_arrival_order_and_conflicting_duplicates() -> None:
 def test_page_refuses_instrument_and_explicit_window_mismatch(changed: dict[str, Any]) -> None:
     with pytest.raises(ValueError, match=r"^USD-M funding row"):
         UsdFundingHistoryPage(request=request(start_ms=1, end_ms=2), rows=(row(**changed),))
-
-
 
 
 def test_records_are_frozen_slotted_and_have_only_factual_fields() -> None:

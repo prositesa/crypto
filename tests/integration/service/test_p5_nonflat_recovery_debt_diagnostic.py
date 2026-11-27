@@ -3,8 +3,10 @@
 The seed/restart is the original protected default PAPER composition. The
 observer sees only the real recovery observation's counts/type names and the
 original reservation guard's booleans/normalized ratios from its failure traceback. It
-does not construct an observation, change a product call, clear debt or catch
-the original refusal as success. No gap-replay/phase acceptance is claimed.
+does not clear debt or catch an original refusal as success. After the actual
+nonflat census succeeds, isolated DATA regressions verify retained-history
+selection without publishing their altered inputs. No gap-replay/phase
+acceptance is claimed.
 """
 
 from __future__ import annotations
@@ -13,10 +15,12 @@ import asyncio
 import json
 import sys
 from collections import Counter
+from dataclasses import replace
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.integration.service import test_p5_recorded_outage_recovery as outage
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -26,20 +30,36 @@ from tests.unit.service import test_default_paper_full_path as default
 from tests.unit.service import test_native_paper_inputs as inputs
 from tests.unit.service import test_native_paper_order_records as actors
 from trader.execution.protection import Cover
+from trader.risk.memory_store import CashHoldView
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_recovery
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import SystemClock
 from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_machine import TradeRecord
+from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationItem, ReservationPhase
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationItem,
+    ReservationLedger,
+    ReservationPhase,
+    ReservationSpec,
+    mark_dispatched,
+    mark_unknown,
+    reservation_views,
+    reserve,
+)
 
 if TYPE_CHECKING:
     from decimal import Decimal
     from pathlib import Path
 
     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from trader_domain.paper_financial import PaperNativeProjection
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux product DIAG only")
 
@@ -190,11 +210,195 @@ def _actual_recovery_counts(error: BaseException) -> list[dict[str, object]]:
     return rows
 
 
+def _reservation_history_controls(
+    observed: paper_recovery.NativePaperRecoveryObservation,
+) -> tuple[str, ...]:
+    """Exercise only DATA joins after the original complete census succeeded.
+
+    Every original native fill, PRIMARY, protection and cash requirement is kept.
+    Domain transitions add refusal DATA; none is sent, committed or published.
+    """
+    source = observed.history.risk
+    assert source is not None
+    ledger = source.reservation_ledger
+    before = source.model_dump_json()
+    covers = paper_recovery._nonflat_covers(observed)
+    assert len(covers) == 1
+    intent = covers[0].binding.intent_id
+    current = tuple(
+        item
+        for item in ledger.items
+        if item.spec.original.intent_id == intent and item.retained_units > 0
+    )
+    retired = tuple(
+        item
+        for item in ledger.items
+        if item.spec.original.intent_id == intent and item.phase is ReservationPhase.EXPIRED
+    )
+    assert len(current) == 1
+    assert retired
+    filled = current[0]
+    binding = filled.binding
+    assert binding is not None
+    assert filled.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+    assert all(item.retained_units == 0 and item.binding is None for item in retired)
+
+    def data_observation(
+        changed: ReservationLedger,
+    ) -> paper_recovery.NativePaperRecoveryObservation:
+        # Run the normal closed codec/prefix validation on these test-only DATA.
+        raw = canonical_bytes(loads_strict(TypeAdapter(ReservationLedger).dump_json(changed)))
+        changed_source = NativePaperSourceV2.model_validate(
+            {**source.model_dump(), "risk_ledger_json": raw.decode("ascii")}, strict=True
+        )
+        return replace(observed, history=replace(observed.history, risk=changed_source))
+
+    # Physical history order cannot decide which reservation covers the fill.
+    reversed_history = replace(
+        ledger, revision=ledger.revision + 1, items=tuple(reversed(ledger.items))
+    )
+    assert reservation_views(reversed_history) == reservation_views(ledger)
+    paper_recovery._nonflat_primary_join(data_observation(reversed_history), covers)
+
+    extra = reserve(
+        ledger,
+        ReservationSpec(
+            filled.spec.original.model_copy(
+                update={"reservation_id": "P5-RECOVERY-EXTRA-RETAINED"}
+            ),
+            filled.spec.scope,
+        ),
+    ).ledger
+    expired = retired[0]
+    late_binding = OrderBinding(
+        expired.spec.original.book,
+        expired.spec.original.key,
+        expired.spec.original.trade_ref,
+        binding.client_order_id,
+    )
+    revived = mark_dispatched(
+        ledger,
+        expired.spec.original.reservation_id,
+        ReservationEvent(
+            ReservationEventKind.DISPATCH,
+            "P5-RECOVERY-LATE-DISPATCH",
+            late_binding,
+            None,
+            "a" * 64,
+        ),
+    ).ledger
+    assert any(
+        item.spec.original.reservation_id == expired.spec.original.reservation_id
+        and item.phase is ReservationPhase.UNKNOWN
+        and item.retained_units > 0
+        for item in revived.items
+    )
+    unknown = mark_unknown(
+        ledger,
+        filled.spec.original.reservation_id,
+        ReservationEvent(
+            ReservationEventKind.UNKNOWN,
+            "P5-RECOVERY-UNKNOWN-AFTER-TERMINAL",
+            binding,
+            None,
+            "b" * 64,
+        ),
+    ).ledger
+    for changed in (extra, revived, unknown):
+        with pytest.raises(
+            paper_recovery.NativePaperRecoveryUnavailableError,
+            match=r"^PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED$",
+        ):
+            paper_recovery._nonflat_primary_join(data_observation(changed), covers)
+    assert source.model_dump_json() == before
+    assert source.reservation_ledger == ledger
+    return (
+        "original_complete_nonflat_census",
+        "history_order_independent",
+        "extra_retained_refused",
+        "revived_expired_unknown_refused",
+        "unknown_current_refused",
+        "original_source_unchanged",
+    )
+
+
+def _cash_join_controls(
+    observed: paper_recovery.NativePaperRecoveryObservation,
+    projection: PaperNativeProjection,
+) -> tuple[str, ...]:
+    """Reject missing or economically mismatched hold DATA after real census.
+
+    Keep the actual current reservation, native exposure and independently
+    reconstructed cash requirement. No altered summary is installed or charged.
+    """
+    holds, requirements = observed.cash_holds, observed.cash_requirements
+    assert len(holds) == 1
+    hold = holds[0]
+    assert isinstance(hold, CashHoldView)
+    source = observed.history.risk
+    assert source is not None
+    original_source = source.model_dump_json()
+    original_amount, original_pool = hold.native_amount, hold.paying_pool
+
+    # Both altered values satisfy the real constructors' value contracts;
+    # refusal must come from the original financial join, not a type fence.
+    different_amount = hold.native_amount * 2
+    assert different_amount.is_finite()
+    assert different_amount > 0
+    assert different_amount != hold.native_amount
+    different_pool = replace(
+        hold.paying_pool, asset="USDC" if hold.paying_pool.asset != "USDC" else "USDT"
+    )
+    different_holds = (
+        (),
+        (replace(hold, native_amount=different_amount),),
+        (replace(hold, paying_pool=different_pool),),
+    )
+    covers = paper_recovery._nonflat_covers(observed)
+    for changed in different_holds:
+        with pytest.raises(
+            paper_recovery.NativePaperRecoveryHeldError,
+            match=r"^PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED$",
+        ):
+            paper_recovery._nonflat_cash_join(
+                replace(observed, cash_holds=changed), projection, covers
+            )
+    assert observed.cash_holds is holds
+    assert observed.cash_requirements is requirements
+    assert observed.cash_holds[0] is hold
+    assert hold.native_amount == original_amount
+    assert hold.paying_pool == original_pool
+    assert source.model_dump_json() == original_source
+    return (
+        "missing_retained_cash_hold_refused",
+        "mismatched_positive_cash_amount_refused",
+        "mismatched_valid_paying_pool_refused",
+        "original_cash_source_unchanged",
+    )
+
+
 def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa: PLR0915 -- One original seed, physical reopen and retained-money witness.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
 ) -> None:
     """Same physical seed/restart, with no minute sleep and unchanged FJW waits."""
     rows: list[dict[str, object]] = []
+    history_checks: tuple[str, ...] = ()
+    original_census = paper_recovery._joined_nonflat_census
+
+    def observed_census(
+        observed: paper_recovery.NativePaperRecoveryObservation,
+        projection: PaperNativeProjection,
+    ) -> None:
+        nonlocal history_checks
+        # The actual original whole census must pass first. Its exception and
+        # result are unchanged; controls never enter the owner/FULL path.
+        original_census(observed, projection)
+        if not history_checks:
+            history_checks = _reservation_history_controls(observed) + _cash_join_controls(
+                observed, projection
+            )
+
+    monkeypatch.setattr(paper_recovery, "_joined_nonflat_census", observed_census)
 
     async def scenario() -> None:
         async with asyncio.timeout(4 * FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
@@ -282,6 +486,19 @@ def test_actual_default_nonflat_restart_reports_original_recovery_debts(  # noqa
 
     try:
         asyncio.run(scenario())
+        assert history_checks == (
+            "original_complete_nonflat_census",
+            "history_order_independent",
+            "extra_retained_refused",
+            "revived_expired_unknown_refused",
+            "unknown_current_refused",
+            "original_source_unchanged",
+            "missing_retained_cash_hold_refused",
+            "mismatched_positive_cash_amount_refused",
+            "mismatched_valid_paying_pool_refused",
+            "original_cash_source_unchanged",
+        )
+        rows.append({"grade": "ACTUAL_RESERVATION_HISTORY_REGRESSIONS", "checks": history_checks})
     except Exception as error:
         rows.extend(_actual_recovery_counts(error))
         error.add_note("P5-NONFLAT-RECOVERY-DEBT " + json.dumps(rows, sort_keys=True))

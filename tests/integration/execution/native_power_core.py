@@ -252,7 +252,9 @@ def facts(risk: HandoffRig, engine: ExecEngine) -> dict[str, object]:
     )
 
 
-async def recover(risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: Settings) -> None:
+async def recover(  # noqa: PLR0915 -- Keep one natural QUERY/FULL scenario and its resource lifetime together.
+    risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: Settings
+) -> None:
     machine = bind_model_machine(risk, boot_id, settings)
     engine, _observed = filled_engine(risk, gate, boot_id=boot_id)
     before = facts(risk, engine)
@@ -291,6 +293,19 @@ async def recover(risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: 
     assert order is not None
     candidate, effects = apply_evidence(order, evidence)
     assert candidate.state is OrderState.FILLED
+    corrected = CorrectedTime(risk)
+    corrected_ns = corrected.corrected_utc_ns()
+    estimate = risk.durable.repository.clock_source().estimate()
+    clock_preflight = {
+        "host_utc_ns": gate.clock.now_utc_ns(),
+        "monotonic_ns": gate.clock.monotonic_ns(),
+        "corrected_utc_ns": corrected_ns,
+        "state": estimate.state.value,
+        "reasons": [reason.value for reason in estimate.reasons],
+        "offset_ns": estimate.offset_ns,
+        "samples_usable": estimate.samples_usable,
+    }
+    assert corrected_ns is not None, ("CP_PWR_MODEL_CLOCK_UNUSABLE", clock_preflight)
     emit(
         {
             "boundary": "CP_PWR_ACTUAL_QUERY_FILLED_BEFORE_PUBLICATION",
@@ -299,6 +314,7 @@ async def recover(risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: 
             "query_state": queried.snapshot.status.value,
             "query_quantity": str(queried.snapshot.executed_quantity),
             "machine_candidate": candidate.state.value,
+            "clock_preflight": clock_preflight,
             "effects": [item.kind.value for item in effects],
             "resume": [item.status.value for item in first],
             "resume_again": [item.status.value for item in second],
@@ -323,7 +339,7 @@ async def recover(risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: 
             venue_id=VenueId.BINANCE,
             reads={record.scope.segment: reader},
             clock=gate.clock,
-            corrected=CorrectedTime(risk),
+            corrected=corrected,
             local=source,
             keys=policy,
             boot_id=boot_id,

@@ -11,10 +11,10 @@ Rule: one short line per real state change, open work only. Finished lines are d
 ### Root Codex P5 01a20925 / win-naji (Phase 5; carrier claude/p5-path-merge, PR216)
 
 - State: Phase5 OPEN;18 exit rows remain tracked in docs/evidence/phase-5/exit-evidence.json. Furthest native: PAPER -> durable result -> restart/recovery (6ed GREEN3); protection10s and E18 original failures GREEN (30a/ba4127). Existing evidence is retained.
-- Blockers:6b947c proves2 same-intent reservation rows, first EXPIRED; recovery incorrectly expects a single historical row. CP native TX1/SENT/kill/query passed up to FULL read, whose fixture refused a valid empty query (fixed, runtime pending). Broader cleanup/exit proofs/final train remain OPEN.
+- Blockers: reservation history join fixed; actual nonflat restart and7 financial refusal controls await runtime. CP fixture CLOCK_STEPPED cause fixed with one original probe and a real corrected-clock preflight; actual FULL/cold-reopen remains unproven. Owner cleanup/exit proofs/final train OPEN.
 - Next: run the passive short reservation diagnostic and real TX1/SENT-kill/native Recon-FULL case; repair measured failures. Then ONE final x86 whole + native B/A, final review association, merge/release/deploy/health and delegated closure.
 
-- P5 cleanup / Root01a20925:25 orphans+13 empty functions+4 old CP helpers removed; no-op review a56abcbf/Mypy14+Ruff15 GREEN. COIN-M funding client/parser/DTO feature removed with USD-M controls retained (review09e129de); static9 pending tracked-deletion commit. Runtime/final phase OPEN.
+- P5 recovery / Root01a20925: exclude zero-unit reservation history (source review47ad7d7d); native fixture clocks initialized before probe. Linux Ruff/format/Mypy R6+cash controls/clock model GREEN. COIN-M funding static9 GREEN. Actual recovery/negative controls/final train/deploy remain OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

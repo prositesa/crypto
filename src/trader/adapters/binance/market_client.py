@@ -596,8 +596,6 @@ class BinanceMarketClient:
                 )
             operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
-
-
     def _usdm_funding_request(
         self,
         symbol: str,

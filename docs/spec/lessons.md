@@ -221,3 +221,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Ops note: any product facts from L548.
 
 - P5 recovery fixtures: native_power_core asserts the original shared clock before submission; failed-join metadata distinguishes missing values from an actual zero/multiple count. Keep the original exception and all available facts.
+
+- Native outage fixtures initialize UTC/monotonic coordinates before their single clock probe; native_power_core checks the actual RepositoryClock before Recon. A post-probe11s UTC step invalidates its sample (CLOCK_STEPPED), even with a shared clock.

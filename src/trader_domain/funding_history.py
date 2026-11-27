@@ -9,11 +9,8 @@ from trader_domain.exchange_models import (
 )
 from trader_domain.market_models import MAX_INT64
 
-
 FUNDING_HISTORY_MAX_LIMIT: Final = 1000
 """Documented maximum rows in one funding-history request, not a risk limit."""
-
-
 
 
 def _time(value: object) -> None:

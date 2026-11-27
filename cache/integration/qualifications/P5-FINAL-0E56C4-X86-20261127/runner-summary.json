@@ -1,0 +1,98 @@
+{
+ "label": "P5-FINAL-0E56C4-X86-20261127",
+ "run": "run-0001",
+ "head": "0e56c4af5fbeedd84bb8227741dd089840a12eff",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "schedule": "serial",
+ "job_order": [
+  "tools",
+  "pytest-A",
+  "pytest-B"
+ ],
+ "selections": {
+  "A": [
+   "tests/architecture",
+   "tests/unit/config/test_static_rules.py",
+   "tests/unit/config/test_bootstrap.py",
+   "tests/unit/ctl/test_entry.py",
+   "tests/unit/ctl/test_market_entry.py",
+   "tests/unit/store/test_database_names.py",
+   "tests/unit/scaffold/test_sync_state.py::test_byte_exact_round_trip_through_the_state",
+   "tests/unit/scanner/test_scanner_goldens.py"
+  ],
+  "B": []
+ },
+ "floors": {
+  "A": 1850,
+  "B": 15800
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-27T19:23:55.088590+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 241068,
+   "durations": {
+    "snapshot": 78.1,
+    "install": 2.5,
+    "ruff-check": 0.4,
+    "ruff-format": 0.2,
+    "mypy": 2.9,
+    "lint-imports": 2.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-27T19:25:24.169170+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 409360,
+   "durations": {
+    "snapshot": 28.6,
+    "install": 1.7,
+    "pytest-A": 402.5
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-27T19:33:33.185146+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 2101216,
+   "durations": {
+    "snapshot": 27.6,
+    "install": 0.9,
+    "pytest-B": 11824.0
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "passed": 2030
+  },
+  "pytest-B": {
+   "failed": 1,
+   "passed": 58857,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+ ],
+ "notes": []
+}

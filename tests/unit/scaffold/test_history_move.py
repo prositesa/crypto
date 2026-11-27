@@ -1829,7 +1829,8 @@ def test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem(
     assert log.read_bytes()
     assert lock.exists()
     report = receipt(disk, "prune-receipt.json")
-    assert report["counts"]["locks_deleted"] == len(history_move.ROOT_LOCKS) - 2
+    # ready_to_prune holds no root lock, so only the foreign one stays.
+    assert report["counts"]["locks_deleted"] == len(history_move.ROOT_LOCKS) - 1
 
 
 def test_prune_fsyncs_each_log_copy_before_deleting_its_original(

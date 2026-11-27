@@ -31,7 +31,8 @@ GUARD_HOMES = ("deploy/router", "scripts")
 CLOCK_WORDS = frozenset(
     {"time", "datetime", "monotonic", "monotonic_ns", "time_ns", "perf_counter", "sleep", "now"}
 )
-GUARD_GLOBALS = frozenset({"os", "stat", "re", "json", "Path"})
+# Any is the config annotation: every copy imports typing.Any.
+GUARD_GLOBALS = frozenset({"os", "stat", "re", "json", "Path", "Any"})
 HIGH = 0x0123456789ABCDEF
 
 

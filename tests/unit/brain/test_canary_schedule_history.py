@@ -16,7 +16,7 @@ from tests.unit.service import test_brain_canary_schedule as original_schedule
 from tests.unit.service.brain_status_fixture import (
     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing protected-file custody DATA.
 )
-from trader.agent.brain.canary_history import CanaryHistory
+from trader.agent.brain.canary_history import _project
 from trader.agent.brain.canary_schedule_history import CanaryScheduleHistory
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
@@ -59,7 +59,7 @@ def test_actual_scheduled_verdict_keeps_old_unknown_source_and_adds_native_prefi
             assert second.body.request.cycle_id == due.scope_id
             await timers.complete(rig, owner, second)
             timers.accounting(rig, 2)
-            old = CanaryHistory(rig.journal).snapshot()
+            old = _project(rig.journal.replay())
             assert len(old) == 2
             assert old[1].source is None
             projected = CanaryScheduleHistory(rig.journal)
@@ -124,7 +124,7 @@ def test_real_native_acceptance_of_unrecognized_or_ineligible_source_never_reset
             assert receipt is await future
             await timers.settled()
             timers.accounting(rig, 2)
-            native = CanaryHistory(rig.journal).snapshot()
+            native = _project(rig.journal.replay())
             assert len(native) == 2
             assert native[1].source is None
             verdict = native[1].entry.record

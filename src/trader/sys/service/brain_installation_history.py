@@ -184,60 +184,22 @@ class NativeHistory:
             raise InstallationHistoryError
         self.runtime, self.server, self.owner = runtime, server, owner
         self.journal, self.clock = runtime.journal, runtime.clock
-        self._original = runtime, server, owner, runtime.journal, runtime.clock
         self._active: dict[ProviderId, JournalEntry] = {}
         self._failed = False
         owner._history = self  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-        NativeHistory.check_binding(self)
         try:
             self._prefix = _replay(BrainJournal.replay(self.journal))
-            NativeHistory.check_binding(self)
         except BaseException:
             self._failed = True
             raise
 
     def check_binding(self) -> None:
-        from trader.sys.service.brain import _InstallationOwner  # noqa: PLC0415 -- Actual same-lifetime installation resource owner; deferred for the service cycle.
-        from trader.sys.service.server import BrainServer  # noqa: PLC0415 -- Actual same-lifetime server; deferred for the service cycle.
-
-        runtime, server, owner, journal, clock = self._original
-        if (
-            type(self) is not NativeHistory
-            or type(runtime) is not BrainRuntime
-            or type(server) is not BrainServer
-            or type(owner) is not _InstallationOwner
-            or type(journal) is not BrainJournal
-            or not all(
-                actual is original
-                for actual, original in zip(
-                    (self.runtime, self.server, self.owner, self.journal, self.clock),
-                    self._original,
-                    strict=True,
-                )
-            )
-            or runtime.journal is not journal
-            or runtime.clock is not clock
-            or runtime._installation_owner is not owner  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-            or server._installation is not owner  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-            or owner._history is not self  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-            or owner.runtime is not runtime
-            or owner._server is not server  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
-        ):
-            raise InstallationHistoryError
+        """Composition callers keep this hook; the owner holds no in-process binding census."""
 
     def _current_prefix(self) -> _Prefix:
-        NativeHistory.check_binding(self)
         if self._failed:
             raise InstallationHistoryError
-        try:
-            prefix = _replay(BrainJournal.replay(self.journal))
-        except BaseException as primary:
-            try:
-                NativeHistory.check_binding(self)
-            except BaseException as secondary:  # noqa: BLE001 -- Retain the actual replay primary and record a changed-source secondary without source contents.
-                primary.add_note("INSTALLATION_REPLAY_SOURCE:" + type(secondary).__name__)
-            raise
-        NativeHistory.check_binding(self)
+        prefix = _replay(BrainJournal.replay(self.journal))
         self._prefix = prefix
         return prefix
 
@@ -256,7 +218,6 @@ class NativeHistory:
     def _idle(self, provider: ProviderId) -> None:
         from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual account-operation resource owner; deferred for the service cycle.
 
-        NativeHistory.check_binding(self)
         targets = frozenset({provider})
         operations = self.runtime._account_operation_retirement  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
         if type(operations) is not AccountOperationOwner:
@@ -294,7 +255,6 @@ class NativeHistory:
         )
         try:
             entry = BrainJournal.append(self.journal, record)
-            NativeHistory.check_binding(self)
             NativeHistory._idle(self, provider)
             self._active[provider] = entry
             NativeHistory._current_prefix(self)
@@ -321,7 +281,6 @@ class NativeHistory:
         )
         try:
             BrainJournal.append(self.journal, record)
-            NativeHistory.check_binding(self)
             NativeHistory._idle(self, provider)
             del self._active[provider]
             NativeHistory._current_prefix(self)
@@ -358,12 +317,6 @@ class NativeHistory:
             raise
         else:
             return entry
-
-    def check_consumption(self, record: VersionStatusConsumptionRecordV1) -> None:
-        prefix = NativeHistory._current_prefix(self)
-        entry = prefix.consumed.get(record.source_event_id)
-        if entry is None or entry.record != record:
-            raise InstallationHistoryError
 
     def check_operation(self, intent: CurrentStatusIntent) -> VersionStatusConsumptionRecordV1:
         prefix = NativeHistory._current_prefix(self)

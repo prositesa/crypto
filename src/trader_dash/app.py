@@ -55,10 +55,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.d7e06bcc2cabe36e9b82ccd92ed0dd2de613767d17dda2201b3e0370e6e9c065.js",
+        "/static/app.0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.98a4578e42b467d7f039a15f116705a14dd350d23bdb918e9b70c659f4eb7df2.json",
+        "/static/PROVENANCE.57f2e138410782d4172052bc555ced56f318da36950a1bcbc9ff1576c26f0e3a.json",
     }
 )
 _STATIC_OK: Final = 200
@@ -242,8 +242,8 @@ class _Reply:
 class _HTTP:
     def __init__(self, security: PortalSecurity, client: PortalCoreClient) -> None:
         _held(condition=type(security) is PortalSecurity and type(client) is PortalCoreClient)
-        self._security = self._original_security = security
-        self._client = self._original_client = client
+        self._security = security
+        self._client = client
         self._assets = PortalAssets()
         self._closed = self._busy = False
         self._stream_owners: dict[asyncio.Task[object], HTTPMarketStream] = {}
@@ -252,12 +252,7 @@ class _HTTP:
         self._check()
 
     def _check(self) -> None:
-        _held(
-            condition=type(self) is _HTTP
-            and not self._closed
-            and self._security is self._original_security
-            and self._client is self._original_client
-        )
+        _held(condition=not self._closed)
         self._security._check()  # noqa: SLF001 -- Same actual custody owner, no callback authentication.
 
     def begin_close(self) -> None:
@@ -777,43 +772,9 @@ def _retain(primary: BaseException | None, error: BaseException) -> BaseExceptio
 
 @dataclass(frozen=True)
 class _Owned:
-    path: Path = field(repr=False)
-    custody: DeviceCustody = field(repr=False)
     security: PortalSecurity = field(repr=False)
     pair: PortalPairingServer = field(repr=False)
-    client: PortalCoreClient = field(repr=False)
     http: _HTTP = field(repr=False)
-
-    def check(self, runtime: _Runtime) -> None:
-        _held(
-            condition=all(
-                type(owner) is kind
-                for owner, kind in (
-                    (self.custody, DeviceCustody),
-                    (self.security, PortalSecurity),
-                    (self.pair, PortalPairingServer),
-                    (self.client, PortalCoreClient),
-                    (self.http, _HTTP),
-                )
-            )
-        )
-        _held(
-            condition=runtime._path == self.path  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._custody is self.custody  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._pair is self.pair  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._client is self.client  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._http is self.http  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._original_custody is self.custody  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._original_pair is self.pair  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._original_client is self.client  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._original_http is self.http  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and runtime._original_owned is self  # noqa: SLF001 -- Concrete same-service resource and request owner.
-            and self.security._custody is self.custody  # noqa: SLF001 -- Actual shared custody owner.
-            and self.pair._custody is self.custody  # noqa: SLF001 -- Actual shared custody owner.
-            and self.http._security is self.security  # noqa: SLF001 -- Actual shared request owner.
-            and self.http._client is self.client  # noqa: SLF001 -- Actual shared Core connection owner.
-            and self.client._path == self.path  # noqa: SLF001 -- Same configured native endpoint.
-        )
 
 
 class _Runtime:
@@ -826,11 +787,7 @@ class _Runtime:
         self._pair: PortalPairingServer | None = None
         self._client: PortalCoreClient | None = None
         self._http: _HTTP | None = None
-        self._original_custody: DeviceCustody | None = None
-        self._original_pair: PortalPairingServer | None = None
-        self._original_client: PortalCoreClient | None = None
-        self._original_http: _HTTP | None = None
-        self._original_owned: _Owned | None = None
+        self._owned: _Owned | None = None
         self._operation: asyncio.Task[object] | None = None
         self._stream_operations: set[asyncio.Task[object]] = set()
         self._static_operations: set[asyncio.Task[object]] = set()
@@ -840,19 +797,16 @@ class _Runtime:
         self._cleanup: asyncio.Task[None] | None = None
 
     def _seal(self, security: PortalSecurity) -> None:
-        _held(condition=self._original_owned is None)
+        _held(condition=self._owned is None)
         custody, pair, client, http = self._custody, self._pair, self._client, self._http
         if custody is None or pair is None or client is None or http is None:
             raise PortalHTTPHeldError
-        value = _Owned(self._path, custody, security, pair, client, http)
-        self._original_owned = value
-        value.check(self)
+        self._owned = _Owned(security, pair, http)
 
     def _binding(self) -> _Owned:
-        owned = self._original_owned
-        if type(owned) is not _Owned:
+        owned = self._owned
+        if owned is None:
             raise PortalHTTPHeldError
-        owned.check(self)
         return owned
 
     def _prepare(self, scope: Scope) -> _Owned:
@@ -879,8 +833,8 @@ class _Runtime:
         self, send: Send, error: PortalHTTPHeldError | CustodyHeldError | AdmissionRefusedError
     ) -> None:
         status = error.event.status if type(error) is AdmissionRefusedError else 503
-        owned = self._original_owned
-        if type(error) is not AdmissionRefusedError and type(owned) is _Owned:
+        owned = self._owned
+        if type(error) is not AdmissionRefusedError and owned is not None:
             try:
                 owned.security._refuse(AdmissionReason.OWNER_HELD)  # noqa: SLF001 -- Concrete same-service resource and request owner.
             except AdmissionRefusedError:
@@ -954,7 +908,7 @@ class _Runtime:
             raise
         except BaseException as error:
             self._failure = _retain(self._failure, error)
-            http = self._original_http
+            http = self._http
             if http is not None:
                 try:
                     _HTTP.begin_close(http)
@@ -980,13 +934,7 @@ class _Runtime:
         return all(operation.done() for operation in operations)
 
     async def _finish(self) -> None:
-        owned = self._original_owned
-        if type(owned) is _Owned:
-            try:
-                owned.check(self)
-            except (PortalHTTPHeldError, CustodyHeldError) as error:
-                self._failure = _retain(self._failure, error)
-        http = self._original_http
+        http = self._http
         if http is not None:
             self._collect(await asyncio.gather(_stop_http(http), return_exceptions=True))
         consumers_retired = await self._retire_request()
@@ -996,7 +944,7 @@ class _Runtime:
                 isinstance(result, BaseException) for result in results
             )
             self._collect(results)
-        for owner in (self._original_client, self._original_pair):
+        for owner in (self._client, self._pair):
             if owner is not None:
                 results = await asyncio.gather(owner.close(), return_exceptions=True)
                 consumers_retired = consumers_retired and not any(
@@ -1007,7 +955,7 @@ class _Runtime:
         if observer is not None:
             observer.cancel()
             self._collect(await asyncio.gather(observer, return_exceptions=True), own_cancel=True)
-        custody = self._original_custody
+        custody = self._custody
         if custody is not None and consumers_retired:
             results = await asyncio.gather(asyncio.to_thread(custody.close), return_exceptions=True)
             self._collect(results)
@@ -1053,11 +1001,11 @@ class _Runtime:
     @asynccontextmanager
     async def lifespan(self, _app: FastAPI) -> AsyncIterator[None]:
         try:
-            self._custody = self._original_custody = open_portal_devices(SystemClock())
+            self._custody = open_portal_devices(SystemClock())
             security = PortalSecurity(self._custody, self._request_policy)
-            self._pair = self._original_pair = PortalPairingServer(self._custody)
-            self._client = self._original_client = PortalCoreClient(self._path)
-            self._http = self._original_http = _HTTP(security, self._client)
+            self._pair = PortalPairingServer(self._custody)
+            self._client = PortalCoreClient(self._path)
+            self._http = _HTTP(security, self._client)
             self._seal(security)
             await self._pair.start()
             self._binding()

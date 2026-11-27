@@ -264,7 +264,7 @@ def test_unknown_endpoint_cleanup_failure_preserves_the_actual_original_primary(
                 raise cleanup_error
 
             with monkeypatch.context() as changed:
-                changed.setattr(server._original_endpoint, "close", cleanup)
+                changed.setattr(server._endpoint, "close", cleanup)
                 with pytest.raises(RuntimeError) as observed:
                     await server.close()
             expected = original_error if worker_first else cleanup_error
@@ -342,7 +342,7 @@ def _resource_only_endpoint(
     endpoint.open()
     listener = endpoint.listener
     assert listener is not None
-    server._endpoint = server._original_endpoint = endpoint
+    server._endpoint = endpoint
     assert not server._started
     return listener
 

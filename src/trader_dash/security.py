@@ -135,19 +135,14 @@ class PortalSecurity:
             native_policy = retained.PortalRequestPolicy(policy.host, policy.allowed_clients)
         except (ValueError, TypeError):
             raise _SourceHeldError from None
-        self._custody = self._original_custody = custody
+        self._custody = custody
         self._policy = native_policy
         self._events: deque[SecurityEvent] = deque(maxlen=_EVENT_BACKLOG)
         self._dropped_events = 0
         self._check()
 
     def _check(self) -> None:
-        if (
-            type(self) is not PortalSecurity
-            or self._custody is not self._original_custody
-            or type(self._custody) is not DeviceCustody
-        ):
-            raise _SourceHeldError
+        """Shared request checkpoint; the custody guards its own closed state."""
 
     def events(self) -> tuple[SecurityEvent, ...]:
         """Redacted pending records; the future HTTP owner must publish/drain them."""

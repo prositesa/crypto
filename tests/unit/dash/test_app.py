@@ -38,10 +38,10 @@ pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary
 def resource_runtime(value: HTTPData) -> app._Runtime:
     """Resource phase DATA only: never call/bypass production PairUnix start."""
     runtime = app._Runtime(value.native.path)
-    runtime._custody = runtime._original_custody = value.custody
-    runtime._client = runtime._original_client = value.native.client
-    runtime._pair = runtime._original_pair = PortalPairingServer(value.custody)
-    runtime._http = runtime._original_http = app._HTTP(value.security, value.native.client)
+    runtime._custody = value.custody
+    runtime._client = value.native.client
+    runtime._pair = PortalPairingServer(value.custody)
+    runtime._http = app._HTTP(value.security, value.native.client)
     runtime._seal(value.security)
     assert not runtime._pair._started
     return runtime
@@ -408,86 +408,6 @@ def test_runtime_never_cancels_or_awaits_its_own_http_operation(
             assert observed == [(None, False)]
             assert runtime._operation is None
             assert value.custody._closed
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("field_name", ["_http", "_client", "_pair", "_custody"])
-def test_runtime_rejects_genuine_foreign_owner_then_restores_original_read(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
-) -> None:
-    left, right = tmp_path / "left", tmp_path / "right"
-    left.mkdir(mode=0o700)
-    right.mkdir(mode=0o700)
-
-    async def run() -> None:
-        async with (
-            http_data(left, monkeypatch) as original,
-            http_data(right, monkeypatch) as foreign,
-        ):
-            runtime, value = runtime_data(original)
-            other, other_value = runtime_data(foreign)
-            cookie, _csrf = await value.pair()
-            foreign.custody.issue_pairing()  # Genuine extra issuance keeps tokens distinct.
-            foreign_cookie, _other_csrf = await other_value.pair()
-            first = await exchange(value.application, cookie=cookie)
-            before = (value.observation(), foreign.observation())
-            with monkeypatch.context() as mutation:
-                mutation.setattr(runtime, field_name, getattr(other, field_name))
-                response = await exchange(value.application, cookie=foreign_cookie)
-                after = (value.observation(), foreign.observation())
-            restored = await exchange(value.application, cookie=cookie)
-            untouched = await exchange(other_value.application, cookie=foreign_cookie)
-            assert cookie != foreign_cookie
-            assert response.status == 503
-            assert before == after
-            assert restored.status == untouched.status == 200
-            assert restored.body == first.body
-            assert runtime._operation is None
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("field_name", ["_http", "_client", "_pair", "_custody"])
-def test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field_name: str
-) -> None:
-    left, right = tmp_path / "left", tmp_path / "right"
-    left.mkdir(mode=0o700)
-    right.mkdir(mode=0o700)
-
-    async def run() -> None:
-        async with (
-            http_data(left, monkeypatch) as original,
-            http_data(right, monkeypatch) as foreign,
-        ):
-            runtime, value = runtime_data(original)
-            other, other_value = runtime_data(foreign)
-            cookie, _csrf = await value.pair()
-            foreign.custody.issue_pairing()
-            foreign_cookie, _other_csrf = await other_value.pair()
-            await exchange(value.application, cookie=cookie)
-            before = foreign.observation()
-            with monkeypatch.context() as mutation:
-                mutation.setattr(runtime, field_name, getattr(other, field_name))
-                with pytest.raises(app.PortalHTTPHeldError):
-                    await runtime.close()
-                after = foreign.observation()
-                originals = (
-                    original.custody._closed,
-                    original.native.client._closed,
-                    runtime._original_pair is not None and runtime._original_pair._closed,
-                )
-                others = (
-                    foreign.custody._closed,
-                    foreign.native.client._closed,
-                    other._pair is not None and other._pair._closed,
-                )
-            healthy = await exchange(other_value.application, cookie=foreign_cookie)
-            assert before == after
-            assert originals == (True, True, True)
-            assert others == (False, False, False)
-            assert healthy.status == 200
 
     asyncio.run(run())
 

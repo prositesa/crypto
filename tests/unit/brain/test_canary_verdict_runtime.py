@@ -14,7 +14,7 @@ from tests.unit.service.brain_status_fixture import (
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain import runtime as runtime_module
 from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.canary_history import CanaryHistory
+from trader.agent.brain.canary_history import _project
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
@@ -50,7 +50,7 @@ async def _dispatch(rig: data.CodexRig) -> LinkFrame:
     assert frame.body.context.runner_uid == 1133
     assert rig.runtime.budget.view(data.P).hour == 1
     assert rig.runtime.budget.view(data.P).in_flight == 1
-    assert not CanaryHistory(rig.journal).snapshot()
+    assert not _project(rig.journal.replay())
     return frame
 
 
@@ -115,7 +115,7 @@ def test_actual_human_canary_disposition_keeps_original_accounting_and_hashes(
             assert call.check is CheckStatus.NOT_CHECKED
             assert receipt.journal_hash == calls[0].record_hash
             assert rig.channel.sent.empty()
-            facts = CanaryHistory(rig.journal).snapshot()
+            facts = _project(rig.journal.replay())
             assert len(facts) == 1
             fact = facts[0]
             verdict = fact.entry.record
@@ -144,14 +144,14 @@ def test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canar
             frame = await _dispatch(rig)
             receipt = rig.runtime.receive(rig.session, data.answer(rig, frame))
             assert receipt is not None
-            before = CanaryHistory(rig.journal).snapshot()
+            before = _project(rig.journal.replay())
             policy, specs, models = rig.runtime.settings, rig.runtime._specs, rig.runtime._models
             clock = rig.clock
             guard = rig.runtime._prompt_guard
         with BrainJournal.open(
             tmp_path / "journal", clock, state_digest=provider_state_digest
         ) as journal:
-            assert CanaryHistory(journal).snapshot() == before
+            assert _project(journal.replay()) == before
             fresh = BrainRuntime(
                 journal, clock, policy, specs, models, prompt_guard=guard, charter_hash=None
             )
@@ -231,7 +231,7 @@ def test_actual_generation_zero_canary_acceptance_is_historical_without_decision
                 assert rig.runtime.budget.view(data.P).hour == 1
                 assert rig.runtime.budget.view(data.P).in_flight == 0
                 assert not rig.runtime._pending
-                (fact,) = CanaryHistory(rig.journal).snapshot()
+                (fact,) = _project(rig.journal.replay())
                 assert type(fact.dispatch.record) is AiDispatchRecord
                 assert fact.dispatch.record.context_generation == 0
                 assert type(fact.entry.record) is CanaryVerdictRecordV1
@@ -262,7 +262,7 @@ def test_actual_cancel_then_native_expiry_never_fabricates_a_call_or_verdict(
             assert request_id in rig.runtime._pending
             assert rig.runtime.budget.view(data.P).hour == 1
             assert rig.runtime.budget.view(data.P).in_flight == 1
-            assert not CanaryHistory(rig.journal).snapshot()
+            assert not _project(rig.journal.replay())
             rig.clock.advance_ns(issued.job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1)
             rig.runtime.wake()
             await asyncio.sleep(0)
@@ -271,7 +271,7 @@ def test_actual_cancel_then_native_expiry_never_fabricates_a_call_or_verdict(
             assert rig.runtime.budget.view(data.P).hour == 1
             assert rig.runtime.budget.view(data.P).in_flight == 0
             assert not [e for e in rig.journal.replay() if type(e.record) is AiCallRecord]
-            assert not CanaryHistory(rig.journal).snapshot()
+            assert not _project(rig.journal.replay())
             assert rig.channel.sent.empty()
 
     asyncio.run(run())
@@ -294,12 +294,12 @@ def test_unsolicited_result_never_mints_verdict_and_original_result_still_comple
             assert rig.runtime.budget.view(data.P).hour == 1
             assert rig.runtime.budget.view(data.P).in_flight == 1
             assert not [e for e in rig.journal.replay() if type(e.record) is AiCallRecord]
-            assert not CanaryHistory(rig.journal).snapshot()
+            assert not _project(rig.journal.replay())
             receipt = rig.runtime.receive(rig.session, result)
             assert receipt is await issued.future
             assert rig.runtime.budget.view(data.P).hour == 1
             assert rig.runtime.budget.view(data.P).in_flight == 0
-            assert len(CanaryHistory(rig.journal).snapshot()) == 1
+            assert len(_project(rig.journal.replay())) == 1
 
     asyncio.run(run())
 

@@ -337,7 +337,6 @@ class CoreStatusCurrentProducer:
         if (
             type(history) is not NativeHistory
             or type(transition) is not VersionTransitionData
-            or history.runtime is not self._runtime
             or NativeHistory.source_transition(history, session.provider_id) != transition
         ):
             raise StatusCurrentUnavailableError

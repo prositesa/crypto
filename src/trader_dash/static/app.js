@@ -404,8 +404,7 @@
   const DECIMAL = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/;
   const FAMILIES = {
     CRYPTO_PERPETUAL: "دائمة · أصول رقمية", TRADIFI_PERPETUAL: "دائمة · TradFi",
-    QUARTERLY_DELIVERY: "ربع سنوية", COIN_M_PERPETUAL: "COIN-M · دائمة",
-    COIN_M_DELIVERY: "COIN-M · تسليم", UNKNOWN: "غير مصنف",
+    UNKNOWN: "غير مصنف",
   };
 
   function exactMarketJson(text) {
@@ -485,7 +484,7 @@
     const query = trade.search.value.trim().toUpperCase();
     const group = trade.filter.value;
     const rows = [...market.rows.values()].filter((row) => row.record.symbol.toUpperCase().includes(query)
-      && (!group || (group === "COIN_M" ? row.verdict.family.startsWith("COIN_M_") : row.verdict.family === group)))
+      && (!group || row.verdict.family === group))
       .sort((a, b) => a.record.symbol.localeCompare(b.record.symbol, "en"));
     const pages = Math.max(1, Math.ceil(rows.length / MARKET_ROWS));
     market.page = Math.min(market.page, pages - 1);
@@ -556,8 +555,7 @@
     trade.mark.textContent = `${decimal(mark?.mark)} / ${decimal(mark?.index)}`;
     const next = natural(mark?.next_funding_ms), at = natural(mark?.event_ms);
     trade.funding.textContent = `${decimal(mark?.funding_rate)} / ${next !== null && at !== null && next >= at ? String((next-at)/1000n) + "s" : "—"}`;
-    const unit = detail.record.venue === "COIN_M" ? "عقد" : detail.record.base_asset;
-    trade.interest.textContent = detail.open_interest ? `${decimal(detail.open_interest.interest.quantity)} ${unit}` : "—";
+    trade.interest.textContent = detail.open_interest ? `${decimal(detail.open_interest.interest.quantity)} ${detail.record.base_asset}` : "—";
     trade.range.textContent = `أعلى / أدنى 24 ساعة: ${decimal(ticker?.high_price)} / ${decimal(ticker?.low_price)}`;
     const volumeUnit = ticker?.volume_unit === "CONTRACT_BASE" ? "عقد" : detail.record.base_asset;
     trade.volume.textContent = `حجم 24 ساعة: ${decimal(ticker?.volume)} ${volumeUnit}`;

@@ -696,30 +696,26 @@ class _PortalBinding:
     def of(
         cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
     ) -> _PortalBinding:
-        value = cls(projection)
-        value.check(runtime, files)
-        return value
-
-    def check(self, runtime: BrainRuntime, files: SettingsFile) -> None:
-        projection = self.projection
+        """Composition: the projection must read this admin's runtime and settings file."""
         if (
             projection._runtime is not runtime  # noqa: SLF001 -- Same actual projection/runtime owner.
             or projection._files is not files  # noqa: SLF001 -- Same actual settings resource owner.
-            or projection._journal is not runtime.journal  # noqa: SLF001 -- Same actual journal resource owner.
-            or projection._clock is not runtime.clock  # noqa: SLF001 -- Same actual clock resource owner.
         ):
             raise PrivateProjectionRefusedError
-        projection._check()  # noqa: SLF001 -- Preserve actual resource and coherent configuration validation.
+        value = cls(projection)
+        value.check()
+        return value
 
-    def read(
-        self, request: aw.AdminPortalReadV2, runtime: BrainRuntime, files: SettingsFile
-    ) -> aw.AdminPortalStateV2:
-        self.check(runtime, files)
+    def check(self) -> None:
+        self.projection._check()  # noqa: SLF001 -- Preserve actual resource and coherent configuration validation.
+
+    def read(self, request: aw.AdminPortalReadV2) -> aw.AdminPortalStateV2:
+        self.check()
         try:
             view = self.projection.read(request.query)
         except BaseException as primary:
             try:
-                self.check(runtime, files)
+                self.check()
             except (
                 OSError,
                 ValueError,
@@ -730,7 +726,7 @@ class _PortalBinding:
             ):
                 BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
             raise
-        self.check(runtime, files)
+        self.check()
         return aw.AdminPortalStateV2(
             v=2,
             request_id=request.request_id,
@@ -874,7 +870,6 @@ class BrainAdmin:
         if native.provider_id is None or native.changes:
             raise ActionRefusedError("SETTINGS_REFUSED")
         try:
-            HumanCanaryOwner.check_binding(owner, self._runtime, self._files, self._contexts)
             SettingsFile.check(self._files)
             if native.if_settings_sha256 != self._files.current_digest:
                 raise ActionRefusedError("STALE_SETTINGS")
@@ -1324,7 +1319,7 @@ class BrainAdmin:
         if isinstance(native, aw.AdminPortalReadV2):
             if self._portal is None:
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-            return self._portal.read(native, self._runtime, self._files)
+            return self._portal.read(native)
         if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
             if native.verb != "brain.status":
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")

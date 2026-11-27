@@ -192,6 +192,11 @@ def receipt(disk: Disk, name: str = "receipt.json") -> dict[str, Any]:
 def moved(disk: Disk) -> dict[str, Any]:
     """init, copy, verify and final on the built source; returns the complete move receipt."""
     build_source(disk.src)
+    return finish_move(disk)
+
+
+def finish_move(disk: Disk) -> dict[str, Any]:
+    """init, copy, verify and final on the source as it is; returns the complete move receipt."""
     assert cli(disk, "init") == 0
     assert cli(disk, "copy") == 0
     assert cli(disk, "verify") == 0
@@ -708,6 +713,53 @@ def test_prune_waits_for_the_public_history_reseal_and_two_clean_passes(disk: Di
     assert prune(disk) == 0
 
 
+def test_prune_refuses_with_clean_passes_until_the_moved_zip_is_resealed(disk: Disk) -> None:
+    """The re-seal precondition alone: the pass proofs are valid from the start."""
+    done = moved(disk)
+    passes(disk, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1  # only the seal is missing (the copied mark seals the NVMe file)
+    seal(disk, AGG, done["completed_ms"] - 1)
+    assert prune(disk) == 1  # only the seal is early
+    assert source_files(disk) == before
+    seal(disk, AGG, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+
+
+AGG_DAILY = "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-01-15.zip"
+
+
+def test_prune_needs_no_seal_for_a_moved_daily_dropped_after_its_monthly(disk: Disk) -> None:
+    build_source(disk.src)
+    put(disk.src / AGG_DAILY, b"aggTrades daily zip body")
+    put(disk.src / PLAN, json.dumps({"rows": [{"key": AGG}, {"key": AGG_DAILY}]}).encode())
+    done = finish_move(disk)
+    (disk.root / AGG_DAILY).unlink()  # the public-history daily prune after AGG was verified
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert not (disk.src / AGG_DAILY).exists()
+    assert (disk.root / AGG).is_file()
+
+
+@pytest.mark.parametrize("bad_row", [{"size": 1}, {"key": 7}, "a string row"])
+def test_prune_refuses_a_plan_row_without_a_string_key(bad_row: object, disk: Disk) -> None:
+    ready_to_prune(disk)
+    plan = {"rows": [{"key": AGG}, bad_row]}
+    put(disk.root / PLAN, json.dumps(plan).encode(), MTIME_NS + 5 * 10**9)  # rewritten on the root
+    before = source_files(disk)
+    assert prune(disk) == 1
+    assert source_files(disk) == before
+
+
+def test_prune_keeps_a_source_file_that_was_never_verified(disk: Disk) -> None:
+    ready_to_prune(disk)
+    late = put(disk.src / "public-dvol/BTC/1/late.json.gz", b"written after the move")
+    assert prune(disk) == 0
+    assert late.read_bytes() == b"written after the move"
+    assert "public-dvol" in receipt(disk, "prune-receipt.json")["unmanaged_leftovers"]
+
+
 def test_prune_refuses_when_the_guard_fails(disk: Disk) -> None:
     done = moved(disk)
     seal(disk, AGG, done["completed_ms"] + 1)
@@ -1016,6 +1068,28 @@ def test_roll_deletes_exactly_the_oldest_complete_trade_year_on_all_venues(
     floor = json.loads((rolled.root / history_move.ROLLING / "floor-year.json").read_bytes())
     assert floor["earliest_trade_year"] == 2021
     assert status(rolled)["decision"] == "rolled-off"
+
+
+def test_roll_waits_for_prune_after_a_move_with_source_data(
+    disk: Disk, clock: Clock, usage: Usage
+) -> None:
+    """A roll-off before prune-nvme would delete moved files prune still compares: roll waits
+    (no action) until prune-receipt.json names the move receipt."""
+    done = moved(disk)
+    for rel in (*TRADES_2020, *TRADES_LATER):
+        put(disk.root / rel, f"bytes of {rel}".encode())
+    clock.now_ms, clock.step_ms = NOW_MS, 0
+    samples(disk, 10, 10 * GB, usage)  # 10 days left: a roll-off is due
+    assert cli(disk, "roll") == 0
+    assert status(disk)["decision"] == "waiting-prune"
+    assert present(disk, TRADES_2020) == list(TRADES_2020)
+    assert ledger(disk) == []
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert cli(disk, "roll") == 0
+    assert status(disk)["decision"] == "rolled-off"
+    assert present(disk, TRADES_2020) == []
 
 
 def test_roll_never_deletes_the_current_year(rolled: Disk, usage: Usage) -> None:

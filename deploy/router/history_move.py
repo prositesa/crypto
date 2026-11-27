@@ -65,7 +65,8 @@ Interfaces for the PR2 tools:
         each with finished_ms after the receipt and held_refused 0.
     <root>/manifests/public-history/aggTrades-plan.json rows and the sealed .public-history.ok.json
         marks (owner public-market-history-v1): prune-nvme needs every moved plan zip re-sealed
-        after the receipt.
+        after the receipt (a moved daily dropped after its monthly needs none); every plan row
+        must carry a string key.
     <root>/manifests/rolling/floor-year.json {"schema", "earliest_trade_year", "rolled_year",
         "at_ms"}: the trade tools plan nothing older than earliest_trade_year.
     <root>/manifests/holds/<name>.json {"schema": 1, "holder", "kind": "lab"|"backfill",
@@ -77,9 +78,12 @@ Interfaces for the PR2 tools:
 Rolling years (roll, fully automatic, no notice): one usage sample per run in
 <root>/manifests/rolling/usage.jsonl; growth per day from the samples of the last growth_window_days
 taken after the move receipt and after the last roll-off, over intervals without a backfill hold;
-fewer than 7 days of such samples: no action. When (f_bavail bytes - floor) / growth < forecast_days
-it deletes every trade file of the oldest complete calendar year (strictly before the current UTC
-year) on all four venues together: Binance aggTrades monthly and daily zips with their sidecars,
+fewer than 7 days of such samples: no action. No roll-off either before prune-nvme finished
+(prune-receipt.json names the move receipt; an empty-source receipt needs no prune): a roll-off
+before it would delete moved files prune still compares, and prune would refuse forever.
+When (f_bavail bytes - floor) / growth < forecast_days it deletes every trade file of the oldest
+complete calendar year (strictly before the current UTC year) on all four venues together:
+Binance aggTrades monthly and daily zips with their sidecars,
 Bybit trades day files, OKX trades files by the UTC+8 month label of their name, Kraken trades
 units. Non-trade archives are never touched. Order: holds check, the year's file list and a ledger
 row (year, files, bytes, sha256 of the sorted list) fsync'd, floor-year.json fsync'd, the deletions
@@ -1530,18 +1534,35 @@ def sealed_after(path: Path, since_ms: int) -> bool:
     )
 
 
+def dropped_daily(root: Path, rel: str, verified: dict[str, StatKey]) -> bool:
+    """A moved daily a new tool dropped after the monthly that covers it was verified (mirror
+    drop_daily, the public-history daily prune): the daily is gone and its monthly stands in."""
+    monthly = covering_monthly(rel)
+    return (
+        monthly is not None
+        and lstat_or_none(root / rel) is None
+        and copy_ok(lstat_or_none(root / monthly), verified.get(monthly))
+    )
+
+
 def unsealed_zips(root: Path, verified: dict[str, StatKey], since_ms: int) -> list[str]:
+    """The moved zips of the public-history plan without a seal written after since_ms (a dropped
+    daily whose monthly stands in needs none); a plan row without a string key refuses."""
     plan = load_json(root / PH_PLAN)
     if plan is None:
         return [PH_PLAN] if PH_PLAN in verified else []
     rows = plan.get("rows") if isinstance(plan, dict) else None
     if not isinstance(rows, list):
         return [f"{PH_PLAN} has no rows"]
-    keys = (row.get("key") for row in rows if isinstance(row, dict))
+    keys = [row.get("key") if isinstance(row, dict) else None for row in rows]
+    if bad := sum(not isinstance(key, str) for key in keys):
+        return [f"{PH_PLAN} has {bad} rows without a string key"]
     return [
         key
-        for key in keys
-        if isinstance(key, str) and key in verified and not sealed_after(root / key, since_ms)
+        for key in cast("list[str]", keys)
+        if key in verified
+        and not sealed_after(root / key, since_ms)
+        and not dropped_daily(root, key, verified)
     ]
 
 
@@ -1939,6 +1960,22 @@ def unfinished_year(events: list[dict[str, Any]]) -> int | None:
     return open_year
 
 
+def prune_done(root: Path) -> bool:
+    """roll waits for prune-nvme: a roll-off before it deletes moved files whose NVMe sources prune
+    still compares with their copies (and moved plan zips it wants re-sealed), so prune would refuse
+    forever. Done: prune-receipt.json names the current move receipt, or the move had no source
+    (init's empty receipt: nothing to prune)."""
+    receipt = move_receipt(root)
+    if receipt is None:
+        return False
+    if receipt.get("empty_source") is True:
+        return True
+    report = load_json(root / MOVE / "prune-receipt.json")
+    return isinstance(report, dict) and report.get("receipt_sha256") == digest_file(
+        root / MOVE / "receipt.json", "sha256"
+    )
+
+
 def last_completion_ms(events: list[dict[str, Any]]) -> int:
     times = [
         event["at_ms"]
@@ -2018,6 +2055,8 @@ class Roller:
         details["days_left"] = round((avail - floor) / growth, 3)
         if (avail - floor) / growth >= self.cfg["rolling"]["forecast_days"]:
             return self.status("room", **details)
+        if not prune_done(self.root):
+            return self.status("waiting-prune", **details)
         return self.roll_off(holds, details)
 
     def roll_off(self, holds: list[dict[str, Any]], details: dict[str, object]) -> int:

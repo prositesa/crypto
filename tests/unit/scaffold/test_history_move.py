@@ -101,6 +101,10 @@ def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, clock: Clock) -> Disk:
     programs.mkdir()
     for name in history_move.NEW_PROGRAMS:
         (programs / name).write_text("# installed by the switch deploy\n", encoding="utf-8")
+    # The copy backs off while the host has much dirty data; the subject here is not the host.
+    meminfo = made.src.parent / "meminfo"
+    meminfo.write_text("Dirty:               0 kB\nWriteback:           0 kB\n", encoding="utf-8")
+    monkeypatch.setattr(history_move, "MEMINFO", str(meminfo))
     monkeypatch.setattr(history_move, "SRC", str(made.src))
     monkeypatch.setattr(history_move, "PROGRAM_DIR", str(programs))
     monkeypatch.setattr(history_move, "OLD_PY", sys.executable)

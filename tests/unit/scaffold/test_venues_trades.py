@@ -1717,6 +1717,7 @@ def test_a_kraken_unit_blocked_in_the_middle_of_its_walk_lands_nothing_and_drops
         )
 
     net.route(KRAKEN_TRADES, serve)
+    assert venues.KRAKEN_STOP_AFTER == 2  # the second refusal in a row blocks Kraken, pinned
     venues.set_hold("kraken", {2026}, 2)
     rows = [kraken_day(older), kraken_day(day)]
     assert venues.run_kraken_trades(venues.Ctx(), rows) == {"blocked": 2}

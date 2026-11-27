@@ -1612,14 +1612,38 @@ def test_each_guard_check_failing_alone_writes_and_deletes_nothing(
 def test_a_guard_failure_during_a_fetch_halts_it_without_retry_or_complete(
     disk: Disk, net: FakeNet, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The receipt goes during the first download and is back before the next row starts: only
+    the halt keeps rows 2 and 3 from being fetched (review nit 6: with the receipt still missing
+    they failed at the guard anyway, so the test passed without the halt)."""
     monkeypatch.setattr(mirror, "WORKERS", 1)
     keys = [monthly(symbol) for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT")]
     for key in keys:
         net.publish(key, b"z")
     mirror.build_manifest("1")
-    net.on_get = lambda _path: _receipt_missing(disk)  # the disk loses its receipt mid-download
+
+    def lose_receipt(_path: str) -> None:
+        net.on_get = None
+        _receipt_missing(disk)  # the disk loses its receipt mid-download
+
+    real_guard = mirror.require_guard
+    refused: list[str] = []
+
+    def guard_then_disk_back() -> None:
+        try:
+            real_guard()
+        except mirror.GuardError as exc:
+            if not refused:
+                refused.append(str(exc))
+                disk.receipt()  # back before the single worker starts the next row
+            raise
+
+    net.on_get = lose_receipt
+    monkeypatch.setattr(mirror, "require_guard", guard_then_disk_back)
     with pytest.raises(mirror.GuardError):
         mirror.fetch("1")
+    assert len(refused) == 1
+    assert refused[0].startswith("receipt:")
+    assert mirror.history_guard(disk.cfg, need_receipt=True) == ""
     assert [net.zip_gets(key) for key in keys] == [1, 0, 0]
     assert list(disk.root.rglob("*.ok")) == []
     assert not (disk.manifests() / "stage1.retry").exists()

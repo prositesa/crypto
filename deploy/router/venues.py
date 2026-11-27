@@ -278,9 +278,9 @@ MBIT_TOOLS = ("archive", "venues", "mirror")
 ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days", "full_margin_bytes"})
 MIN_SAMPLE_DAYS = 7
 MAX_DAYS = 3650
-# rolling.growth_window_days at most: the growth counters keep 62 UTC days (GROWTH_KEEP_DAYS),
-# today (left out of roll's forecast) and 61 complete ones; a longer window would silently
-# shorten the average and class a year of backfill as steady.
+# rolling.growth_window_days at most: the growth counters keep 62 UTC days, today (left out of
+# roll's forecast) and 61 complete ones; a longer window would silently shorten the average and
+# class a year of backfill as steady.
 MAX_WINDOW_DAYS = 61
 # rolling.full_margin_bytes at least: public_market_history stops within one 1 MiB chunk of the
 # floor and mirror within one of its small files (venues writes until below it); a margin of 0,

@@ -1,0 +1,45 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\P5-FINAL-E7A7B0-PROPERTIES-20261127",
+ "label": "P5-FINAL-E7A7B0-PROPERTIES-20261127",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P5-FINAL-E7A7B0-PROPERTIES-20261127",
+  "--",
+  "--hypothesis-profile=thorough",
+  "--hypothesis-show-statistics",
+  "tests/unit/execution/test_oms_properties.py",
+  "tests/unit/execution/test_dispatch_properties.py",
+  "tests/unit/recon/test_reconcile_properties.py"
+ ],
+ "before": {
+  "utc": "2026-11-27T13:09:30Z",
+  "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+  "tree": "5e42ef4df4a74f709b070c6536f898d401785b6a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "00c11accfdddda8328c84881647a0952e4212af48ec6038e3a9ca652ea29fbf6"
+ },
+ "after": {
+  "utc": "2026-11-27T13:26:06Z",
+  "head": "e7a7b0770bd54363bde538886cfd038e121a242e",
+  "tree": "5e42ef4df4a74f709b070c6536f898d401785b6a",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2758,
+  "tracked_index_sha256": "00c11accfdddda8328c84881647a0952e4212af48ec6038e3a9ca652ea29fbf6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P5-FINAL-E7A7B0-PROPERTIES-20261127: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 719992
+}

@@ -1,0 +1,300 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/execution/test_oms_properties.py tests/unit/execution/test_dispatch_properties.py tests/unit/recon/test_reconcile_properties.py
+........Timeout (0:02:00)!
+Thread 0x00007e25d5e7a380 [python] (most recent call first):
+  File "/work/tests/contract/venue/binance_venue.py", line 678 in _place
+  File "/work/tests/contract/venue/binance_venue.py", line 623 in _order_route
+  File "/work/tests/contract/venue/binance_venue.py", line 524 in _route
+  File "/work/tests/contract/venue/binance_venue.py", line 397 in handle
+  File "/work/tests/unit/execution/face_support.py", line 283 in write
+  File "/work/src/trader/adapters/binance/trade_face.py", line 350 in _write_gate
+  File "/work/src/trader/adapters/binance/trade_face.py", line 378 in _run
+  File "/work/src/trader/adapters/binance/trade_face.py", line 401 in submit_order
+  File "/work/tests/unit/execution/face_support.py", line 396 in submit_order
+  File "/work/src/trader/execution/dispatch.py", line 239 in _write
+  File "/work/src/trader/execution/dispatch.py", line 327 in dispatch
+  File "/work/src/trader/execution/engine.py", line 1105 in _handoff
+  File "/work/src/trader/execution/engine.py", line 759 in _handoff_committed
+  File "/work/src/trader/execution/engine.py", line 746 in _submit
+  File "/work/src/trader/execution/engine.py", line 670 in submit
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/work/tests/unit/execution/test_dispatch_properties.py", line 171 in _submit
+  File "/work/tests/unit/execution/test_dispatch_properties.py", line 235 in submit_same_decision_again
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 212 in run_state_machine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 122 in run_state_machine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 122 in run_state_machine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 271 in run_state_machine_as_test
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 507 in runTest
+  File "/usr/local/lib/python3.14/unittest/case.py", line 615 in _callTestMethod
+  File "/usr/local/lib/python3.14/unittest/case.py", line 669 in run
+  File "/usr/local/lib/python3.14/unittest/case.py", line 725 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unittest.py", line 410 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x00007e25d5e7a380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/json/decoder.py", line ??? in __init__
+  <invalid frame>
+..............                                                 [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200:
+
+  - during generate phase (14.28 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 284 invalid test cases
+    - Events:
+      * 92.30%, INDETERMINATE
+      * 2.59%, RATE_LIMITED
+      * 1.37%, ACCEPTED
+      * 0.88%, REJECTED
+      * 0.09%, NOT_SENT
+      * 0.01%, AUTH_OR_CLOCK
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success:
+
+  - during generate phase (10.32 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 590 invalid test cases
+    - Events:
+      * 94.39%, INDETERMINATE
+      * 0.02%, ACCEPTED
+      * 0.02%, REJECTED
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes:
+
+  - during generate phase (13.02 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules:
+
+  - during generate phase (31.74 seconds):
+    - Typical runtimes: ~ 0-5 ms, of which ~ 0-2 ms in data generation
+    - 10000 passing, 0 failing, and 669 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws:
+
+  - during generate phase (12.11 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch:
+
+  - during generate phase (49.23 seconds):
+    - Typical runtimes: ~ 2-7 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency:
+
+  - during generate phase (20.72 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 707 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees:
+
+  - during generate phase (2.26 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 1440 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest:
+
+  - during generate phase (204.84 seconds):
+    - Typical runtimes: ~ 2-41 ms, of which ~ 0-3 ms in data generation
+    - 10000 passing, 0 failing, and 760 invalid test cases
+    - Events:
+      * 88.36%, Retried draw from sampled_from([Rule(function=stream_events, _cached_hash=-752334899272101800), Rule(function=submit_late, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af480>,), _cached_hash=5922286109184841793), Rule(function=submit_new, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af3d0>,), _cached_hash=7843170317325480848), Rule(function=advance_clock, arguments={'ms': integers(min_value=0, max_value=1500)}, _cached_hash=3394302470364970794, arguments_strategies={'ms': integers(min_value=0, max_value=1500)}), Rule(function=clock_trust, arguments={'trusted': booleans()}, _cached_hash=3808779968643519701, arguments_strategies={'trusted': booleans()}), Rule(function=crash_at, arguments={'point': sampled_from(tests.unit.execution.e11_support.CrashPoint)}, _cached_hash=3776050647030777526, arguments_strategies={'point': sampled_from(tests.unit.execution.e11_support.CrashPoint)}), Rule(function=fills, arguments={'full': booleans()}, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8afe20>,), _cached_hash=-1039437401150814809, arguments_strategies={'full': booleans()}), Rule(function=restart, arguments={'reboot': booleans()}, _cached_hash=7321804641855284567, arguments_strategies={'reboot': booleans()}), Rule(function=submit_same_decision_again, arguments={'data': data()}, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af7f0>,), _cached_hash=-337488629766595766, arguments_strategies={'data': data()}), Rule(function=venue_answer_fault, arguments={'kind': sampled_from(('DROP_RESPONSE', 'HTTP_503_UNKNOWN', 'ERROR_1006', 'ERROR_1007', 'REFUSE_503', 'REFUSE_1008', 'CONNECT_FAIL', 'GATE_REFUSED', 'GATE_NOT_READY_CLOCK'))}, _cached_hash=-5542243291192040141, arguments_strategies={'kind': sampled_from(('DROP_RESPONSE', 'HTTP_503_UNKNOWN', 'ERROR_1006', 'ERROR_1007', 'REFUSE_503', 'REFUSE_1008', 'CONNECT_FAIL', 'GATE_REFUSED', 'GATE_NOT_READY_CLOCK'))})]).filter(RuleStrategy(machine=DispatchMachine({...}))._rule_is_enabled) to satisfy filter
+      * 2.78%, gave up because: Aborted test because unable to satisfy sampled_from([Rule(function=stream_events, _cached_hash=-752334899272101800), Rule(function=submit_late, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af480>,), _cached_hash=5922286109184841793), Rule(function=submit_new, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af3d0>,), _cached_hash=7843170317325480848), Rule(function=advance_clock, arguments={'ms': integers(min_value=0, max_value=1500)}, _cached_hash=3394302470364970794, arguments_strategies={'ms': integers(min_value=0, max_value=1500)}), Rule(function=clock_trust, arguments={'trusted': booleans()}, _cached_hash=3808779968643519701, arguments_strategies={'trusted': booleans()}), Rule(function=crash_at, arguments={'point': sampled_from(tests.unit.execution.e11_support.CrashPoint)}, _cached_hash=3776050647030777526, arguments_strategies={'point': sampled_from(tests.unit.execution.e11_support.CrashPoint)}), Rule(function=fills, arguments={'full': booleans()}, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8afe20>,), _cached_hash=-1039437401150814809, arguments_strategies={'full': booleans()}), Rule(function=restart, arguments={'reboot': booleans()}, _cached_hash=7321804641855284567, arguments_strategies={'reboot': booleans()}), Rule(function=submit_same_decision_again, arguments={'data': data()}, preconditions=(<function DispatchMachine.<lambda> at 0x7e25cf8af7f0>,), _cached_hash=-337488629766595766, arguments_strategies={'data': data()}), Rule(function=venue_answer_fault, arguments={'kind': sampled_from(('DROP_RESPONSE', 'HTTP_503_UNKNOWN', 'ERROR_1006', 'ERROR_1007', 'REFUSE_503', 'REFUSE_1008', 'CONNECT_FAIL', 'GATE_REFUSED', 'GATE_NOT_READY_CLOCK'))}, _cached_hash=-5542243291192040141, arguments_strategies={'kind': sampled_from(('DROP_RESPONSE', 'HTTP_503_UNKNOWN', 'ERROR_1006', 'ERROR_1007', 'REFUSE_503', 'REFUSE_1008', 'CONNECT_FAIL', 'GATE_REFUSED', 'GATE_NOT_READY_CLOCK'))})]).filter(RuleStrategy(machine=DispatchMachine({...}))._rule_is_enabled)
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_dispatch_properties.py::TestProtectionProperties::runTest:
+
+  - during generate phase (418.88 seconds):
+    - Typical runtimes: ~ 20-72 ms, of which ~ 0-3 ms in data generation
+    - 10000 passing, 0 failing, and 520 invalid test cases
+    - Events:
+      * 80.73%, Retried draw from sampled_from([Rule(function=reduce, _cached_hash=-8179394080796250212), Rule(function=verify, _cached_hash=4219237272900483527), Rule(function=close, arguments={'role': sampled_from((<CloseRole.EMERGENCY: 'EMERGENCY'>, <CloseRole.BACKSTOP: 'BACKSTOP'>, <CloseRole.BREACH: 'BREACH'>, <CloseRole.KILL: 'KILL'>))}, _cached_hash=-7142431345382317790, arguments_strategies={'role': sampled_from((<CloseRole.EMERGENCY: 'EMERGENCY'>, <CloseRole.BACKSTOP: 'BACKSTOP'>, <CloseRole.BREACH: 'BREACH'>, <CloseRole.KILL: 'KILL'>))}), Rule(function=move, arguments={'step': integers(min_value=1, max_value=50)}, _cached_hash=-8344715142981742722, arguments_strategies={'step': integers(min_value=1, max_value=50)}), Rule(function=tick, arguments={'milliseconds': integers(min_value=0, max_value=3000)}, _cached_hash=-8141381454769204000, arguments_strategies={'milliseconds': integers(min_value=0, max_value=3000)}), Rule(function=unbooked_closes, arguments={'on': booleans()}, _cached_hash=9014040540618391925, arguments_strategies={'on': booleans()}), Rule(function=gate_down, arguments={'count': integers(min_value=1, max_value=3), 'operation': sampled_from(('a', 'o'))}, _cached_hash=6358292672615348626, arguments_strategies={'count': integers(min_value=1, max_value=3), 'operation': sampled_from(('a', 'o'))})]).filter(RuleStrategy(machine=ProtectionMachine({...}))._rule_is_enabled) to satisfy filter
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rp2_consistent_empty_account_produces_no_requests:
+
+  - during generate phase (24.19 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 9999 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rp3_native_row_permutation_does_not_change_decisions:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: ~ 8-9 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rp4_failed_required_read_is_unknown_with_zero_placements:
+
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: ~ 2-3 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rp5_information_loss_never_relaxes_explicit_ntc_partial_order:
+
+  - during generate phase (0.06 seconds):
+    - Typical runtimes: ~ 3-4 ms, of which < 1ms in data generation
+    - 16 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_balance_tolerance_matches_fraction_oracle:
+
+  - during generate phase (32.94 seconds):
+    - Typical runtimes: ~ 2-3 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rc12_cut_matches_integer_e_oracle_independent_of_t:
+
+  - during generate phase (27.68 seconds):
+    - Typical runtimes: ~ 2ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t:
+
+  - during generate phase (0.04 seconds):
+    - Typical runtimes: ~ 6-7 ms, of which < 1ms in data generation
+    - 6 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rc12_repeated_delivery_has_one_financial_credit:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: ~ 2-10 ms, of which < 1ms in data generation
+    - 20 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rc12_information_loss_cannot_apply_stream_or_claim_resolution:
+
+  - during generate phase (0.01 seconds):
+    - Typical runtimes: ~ 3ms, of which < 1ms in data generation
+    - 3 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_history_coverage_cannot_be_strengthened_by_request_since_only:
+
+  - during generate phase (22.04 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/recon/test_reconcile_properties.py::test_matching_native_fill_never_becomes_empty_history:
+
+  - during generate phase (0.25 seconds):
+    - Typical runtimes: ~ 2ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/recon/test_reconcile_properties.py::test_rp1_the_real_recon_converges_within_three_passes:
+
+  - during generate phase (1.60 seconds):
+    - Typical runtimes: ~ 113-146 ms, of which < 1ms in data generation
+    - 12 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=12
+
+
+24 passed in 890.17s (0:14:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T13:09:54.630605+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 629740, "steps": {"snapshot": {"exit": 0, "seconds": 76.9, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 892.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 24}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-FINAL-E7A7B0-PROPERTIES-20261127: pytest-B

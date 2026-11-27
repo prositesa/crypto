@@ -1,0 +1,24 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585
+base b72748fc9c4c4aba378aa6360f9bb891bc0f9ec8 merge-base b72748fc9, HEAD 7e9a41f2b, 505 changed files (483 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-7e9a41f2b4-hllcmlxu
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=2 head=7e9a41f2b4
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff check --no-cache:
+  line-too-long: Line too long (105 > 100)
+      --> scripts\linux_gate.py:2091:101
+       |
+  2089 | def validate_router_pytest_args(args: Sequence[object]) -> tuple[str, ...]:
+  2090 |     """The pytest arguments of a router run: node ids under tests/ and ``-k``/``-m`` (with a value
+  2091 |     that is no option) and ``-x``, ``-q``, ``-v``, ``-rP``; everything else is refused (an option such as
+       |                                                                                                     ^^^^^
+  2092 |     ``--basetemp=/data/tape`` would make pytest delete the product data)."""
+  2093 |     checked: list[str] = []
+       |
+  
+  Found 1 error.
+ - stale pin docs/evidence/phase-5/exit-evidence.json:529: holds an earlier sha256 of src/trader/sys/service/paper_financial_source.py (3d95f7eb1c76...), committed is 4f6984276521...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:530: holds an earlier sha256 of src/trader/sys/service/paper_plans.py (492a2e6fc61a...), committed is 6c2937dad171...
+ - stale pin docs/evidence/phase-5/exit-evidence.json:740: holds an earlier sha256 of src/trader/sys/service/paper_financial_source.py (2f4738dd58e5...), committed is 4f6984276521...

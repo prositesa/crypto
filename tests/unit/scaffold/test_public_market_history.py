@@ -1649,6 +1649,34 @@ def test_an_error_of_a_disk_gone_mid_pass_waits_for_the_guard_not_ten_minutes(
     assert history.read_json(work.state / "status.json")["status"] == "refused"
 
 
+def test_an_http_error_answer_a_handler_consumes_is_closed_there(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An HTTPError holds its response: the one that ends a pass (one_pass) and the one DVOL is
+    refused on (dvol_pass) are closed where they are consumed, not left to the garbage collector
+    (which closes it later with a ResourceWarning)."""
+    _ready(monkeypatch)
+    waits: list[float] = []
+    monkeypatch.setattr(history, "wait", waits.append)
+    ended, refused = _http_error(503), _http_error(429)
+
+    def failing(_work: history.Work) -> str:
+        raise ended
+
+    def dvol_failing(_work: history.Work, _remaining: int) -> bool:
+        raise refused
+
+    monkeypatch.setattr(history, "cycle", failing)
+    monkeypatch.setattr(history, "dvol_batch", dvol_failing)
+    work = history.Work.of(disk.cfg, Peer())
+    history.one_pass(work)
+    assert waits == [history.REFUSED_WAIT_S]
+    assert history.read_json(work.state / "status.json")["status"] == "refused"
+    assert ended.closed
+    assert history.dvol_pass(work, 0) == (False, "HTTPError: HTTP Error 429: refused")
+    assert refused.closed
+
+
 def test_a_blocked_symbol_re_seals_its_held_files_and_downloads_nothing_new(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

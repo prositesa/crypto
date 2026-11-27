@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native public start21.18s/settings22.74s/submit18.01s + IOC terminal measured. Observer singleton blocked valid restart; bounded multi-call/UNWIND collector + preflight guard repaired. Remaining calibration/final train/merge OPEN. Receipt: .cache/p5-native-final-adoption-20261127/ioc-public-parent-847f6de-native-20261127-r2.
+- State: main b727 history-only delta merged; x86 repeated-call IOC/restart GREEN1 (DIAG-P5-COMPLETE-CALLS-2F46295-XB, archive650e8f8b, owned freeze removed). Full native timing, measured PAPER processing repair, one final train and exact merge remain OPEN; prior GREEN evidence retained.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

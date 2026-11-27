@@ -1,0 +1,1713 @@
+[
+  {
+    "boundaries": [
+      {
+        "role": "CoreServer._finish_close",
+        "start_s": 90.44795170200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.00017882099999155798,
+        "exit": "returned",
+        "role": "CoreServer._close_owned",
+        "start_s": 90.44798523200001,
+        "task": 1
+      },
+      {
+        "role": "Bootstrap.quiesce_tool_books",
+        "start_s": 90.448186841,
+        "task": 1
+      },
+      {
+        "role": "Bootstrap._retire_paper",
+        "start_s": 90.448191807,
+        "task": 1
+      }
+    ],
+    "counts": {
+      "Bootstrap._retire_paper": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      },
+      "Bootstrap.quiesce_tool_books": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      },
+      "CoreServer._close_owned": {
+        "max_s": 0.00017882099999155798,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "CoreServer._finish_close": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      }
+    },
+    "diagnostic_errors": [],
+    "elapsed_s": 109.449488624,
+    "first_observed_case_failure_type": null,
+    "overflow": false,
+    "post_failure_observation": null,
+    "stage": "PRE_ORIGINAL_20S_DEADLINE",
+    "status": "OBSERVED_ONLY",
+    "tasks": [
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/refresh.py",
+            "function": "ScheduleKeeper.run",
+            "line": 274
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/refresh.py",
+            "function": "MarkFallback.run",
+            "line": 425
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/server.py",
+            "function": "CoreServer._finish_close",
+            "line": 424
+          },
+          {
+            "file": "/work/src/trader/sys/service/app.py",
+            "function": "run_service.<locals>.start_owned.<locals>.close_brain_dependents",
+            "line": 779
+          },
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/execution_bootstrap.py",
+            "function": "ProductionExecutionBootstrap.quiesce_tool_books",
+            "line": 363
+          },
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/execution_bootstrap.py",
+            "function": "ProductionExecutionBootstrap._retire_paper",
+            "line": 510
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": 1,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/sys/service/execution_bootstrap.py",
+            "function": "ProductionExecutionBootstrap._start_paper",
+            "line": 441
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub.wait_until_ready",
+            "line": 1203
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_snapshots",
+            "line": 884
+          },
+          {
+            "file": "/work/src/trader/marketdata/snapshots.py",
+            "function": "SnapshotScheduler.run",
+            "line": 202
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/loopmon.py",
+            "function": "LoopLagMonitor.run",
+            "line": 173
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/reconcile.py",
+            "function": "Reconciler.run",
+            "line": 566
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/clock_sync.py",
+            "function": "ClockSync.run",
+            "line": 168
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._run",
+            "line": 456
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+            "function": "Event.wait",
+            "line": 213
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_universe",
+            "line": 881
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "test_original_fresh_missing_retirement_once.<locals>.observed_run.<locals>.same_loop",
+            "line": 254
+          },
+          {
+            "file": "/work/tests/unit/service/test_app.py",
+            "function": "test_native_default_public_reads_survive_missing_execution_without_effect_authority.<locals>.case",
+            "line": 1492
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/sys/service/app.py",
+            "function": "run_service",
+            "line": 879
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack.aclose",
+            "line": 705
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack.__aexit__",
+            "line": 751
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack._create_async_cb_wrapper.<locals>._exit_wrapper",
+            "line": 651
+          },
+          {
+            "file": "/work/src/trader/sys/service/server.py",
+            "function": "CoreServer.close",
+            "line": 410
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/trade_display_owner.py",
+            "function": "TradeDisplayOwner.run",
+            "line": 229
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+            "function": "Event.wait",
+            "line": 213
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/candle_keeper.py",
+            "function": "CandleKeeper.run",
+            "line": 179
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_maintenance",
+            "line": 896
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/sys/service/app.py",
+            "function": "run_service.<locals>.start_owned",
+            "line": 820
+          },
+          {
+            "file": "/work/src/trader/sys/service/execution_bootstrap.py",
+            "function": "ProductionExecutionBootstrap.start_paper",
+            "line": 320
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_publisher",
+            "line": 890
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      }
+    ]
+  },
+  {
+    "boundaries": [
+      {
+        "role": "CoreServer._finish_close",
+        "start_s": 90.44795170200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.00017882099999155798,
+        "exit": "returned",
+        "role": "CoreServer._close_owned",
+        "start_s": 90.44798523200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.996797276000024,
+        "exit": "returned",
+        "role": "Bootstrap.quiesce_tool_books",
+        "start_s": 90.448186841,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.99678539300001,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 90.448191807,
+        "task": 1
+      },
+      {
+        "role": "_ResourceClose._run",
+        "start_s": 110.445096498,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012621049999950174,
+        "exit": "returned",
+        "role": "AdminLifetime._retire",
+        "start_s": 110.44528131300001,
+        "task": 3
+      },
+      {
+        "role": "Bootstrap.reap",
+        "start_s": 110.446579044,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012494759999981397,
+        "exit": "returned",
+        "role": "Bootstrap._reap",
+        "start_s": 110.44661788600001,
+        "task": 4
+      },
+      {
+        "elapsed_s": 4.305000001636472e-05,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 110.44662407999999,
+        "task": 4
+      }
+    ],
+    "counts": {
+      "AdminLifetime._retire": {
+        "max_s": 0.0012621049999950174,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._reap": {
+        "max_s": 0.0012494759999981397,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._retire_paper": {
+        "max_s": 19.99678539300001,
+        "raised": 0,
+        "returned": 2,
+        "started": 2
+      },
+      "Bootstrap.quiesce_tool_books": {
+        "max_s": 19.996797276000024,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap.reap": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      },
+      "CoreServer._close_owned": {
+        "max_s": 0.00017882099999155798,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "CoreServer._finish_close": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      },
+      "_ResourceClose._run": {
+        "max_s": 0.0,
+        "raised": 0,
+        "returned": 0,
+        "started": 1
+      }
+    },
+    "diagnostic_errors": [],
+    "elapsed_s": 110.448062841,
+    "first_observed_case_failure_type": "TimeoutError",
+    "overflow": false,
+    "post_failure_observation": null,
+    "stage": "ORIGINAL_CASE_FAILED",
+    "status": "OBSERVED_ONLY",
+    "tasks": [
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/refresh.py",
+            "function": "ScheduleKeeper.run",
+            "line": 274
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/refresh.py",
+            "function": "MarkFallback.run",
+            "line": 425
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/app.py",
+            "function": "_ResourceClose._run",
+            "line": 502
+          },
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/execution_bootstrap.py",
+            "function": "ProductionExecutionBootstrap.reap",
+            "line": 934
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": 2,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": 209
+          },
+          {
+            "file": "/work/src/trader/sys/service/server.py",
+            "function": "CoreServer._finish_close",
+            "line": 430
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack.aclose",
+            "line": 705
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack.__aexit__",
+            "line": 751
+          },
+          {
+            "file": "/usr/local/lib/python3.14/contextlib.py",
+            "function": "AsyncExitStack._create_async_cb_wrapper.<locals>._exit_wrapper",
+            "line": 651
+          },
+          {
+            "file": "/work/src/trader/sys/service/app.py",
+            "function": "_ResourceClose.close",
+            "line": 549
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": 1,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 4,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_snapshots",
+            "line": 884
+          },
+          {
+            "file": "/work/src/trader/marketdata/snapshots.py",
+            "function": "SnapshotScheduler.run",
+            "line": 202
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/loopmon.py",
+            "function": "LoopLagMonitor.run",
+            "line": 173
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/reconcile.py",
+            "function": "Reconciler.run",
+            "line": 566
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/clock_sync.py",
+            "function": "ClockSync.run",
+            "line": 168
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._run",
+            "line": 456
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+            "function": "Event.wait",
+            "line": 213
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_universe",
+            "line": 881
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "test_original_fresh_missing_retirement_once.<locals>.observed_run.<locals>.same_loop",
+            "line": 257
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/trade_display_owner.py",
+            "function": "TradeDisplayOwner.run",
+            "line": 229
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/locks.py",
+            "function": "Event.wait",
+            "line": 213
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/candle_keeper.py",
+            "function": "CandleKeeper.run",
+            "line": 179
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 3,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_maintenance",
+            "line": 896
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketSession._guard",
+            "line": 478
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "_plain.<locals>.job",
+            "line": 1455
+          },
+          {
+            "file": "/work/src/trader/marketdata/session.py",
+            "function": "MarketHub._run_publisher",
+            "line": 890
+          },
+          {
+            "file": "/work/src/trader/admin/ctl/market_real_wiring.py",
+            "function": "AsyncioWaiter.wait_until",
+            "line": 159
+          },
+          {
+            "file": "/usr/local/lib/python3.14/asyncio/tasks.py",
+            "function": "sleep",
+            "line": 712
+          },
+          {
+            "awaitable_type": "FutureIter"
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      }
+    ]
+  },
+  {
+    "boundaries": [
+      {
+        "elapsed_s": 20.050841846999987,
+        "exit": "returned",
+        "role": "CoreServer._finish_close",
+        "start_s": 90.44795170200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.00017882099999155798,
+        "exit": "returned",
+        "role": "CoreServer._close_owned",
+        "start_s": 90.44798523200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.996797276000024,
+        "exit": "returned",
+        "role": "Bootstrap.quiesce_tool_books",
+        "start_s": 90.448186841,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.99678539300001,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 90.448191807,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.05357826900001328,
+        "exit": "returned",
+        "role": "_ResourceClose._run",
+        "start_s": 110.445096498,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012621049999950174,
+        "exit": "returned",
+        "role": "AdminLifetime._retire",
+        "start_s": 110.44528131300001,
+        "task": 3
+      },
+      {
+        "elapsed_s": 0.002204279000011411,
+        "exit": "returned",
+        "role": "Bootstrap.reap",
+        "start_s": 110.446579044,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012494759999981397,
+        "exit": "returned",
+        "role": "Bootstrap._reap",
+        "start_s": 110.44661788600001,
+        "task": 4
+      },
+      {
+        "elapsed_s": 4.305000001636472e-05,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 110.44662407999999,
+        "task": 4
+      },
+      {
+        "elapsed_s": 5.856999990783152e-06,
+        "exit": "returned",
+        "role": "Bootstrap.reap",
+        "start_s": 110.44880186200001,
+        "task": 2
+      }
+    ],
+    "counts": {
+      "AdminLifetime._retire": {
+        "max_s": 0.0012621049999950174,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._reap": {
+        "max_s": 0.0012494759999981397,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._retire_paper": {
+        "max_s": 19.99678539300001,
+        "raised": 0,
+        "returned": 2,
+        "started": 2
+      },
+      "Bootstrap.quiesce_tool_books": {
+        "max_s": 19.996797276000024,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap.reap": {
+        "max_s": 0.002204279000011411,
+        "raised": 0,
+        "returned": 2,
+        "started": 2
+      },
+      "CoreServer._close_owned": {
+        "max_s": 0.00017882099999155798,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "CoreServer._finish_close": {
+        "max_s": 20.050841846999987,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "_ResourceClose._run": {
+        "max_s": 0.05357826900001328,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      }
+    },
+    "diagnostic_errors": [],
+    "elapsed_s": 110.498939557,
+    "first_observed_case_failure_type": "TimeoutError",
+    "overflow": false,
+    "post_failure_observation": "RETAINED_OWNERS_FINISHED",
+    "stage": "POST_FAILURE_SAME_OWNER_OBSERVATION",
+    "status": "OBSERVED_ONLY",
+    "tasks": [
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 2,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 1,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 4,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "test_original_fresh_missing_retirement_once.<locals>.observed_run.<locals>.same_loop",
+            "line": 259
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 3,
+        "retained": true
+      }
+    ]
+  },
+  {
+    "boundaries": [
+      {
+        "elapsed_s": 20.050841846999987,
+        "exit": "returned",
+        "role": "CoreServer._finish_close",
+        "start_s": 90.44795170200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.00017882099999155798,
+        "exit": "returned",
+        "role": "CoreServer._close_owned",
+        "start_s": 90.44798523200001,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.996797276000024,
+        "exit": "returned",
+        "role": "Bootstrap.quiesce_tool_books",
+        "start_s": 90.448186841,
+        "task": 1
+      },
+      {
+        "elapsed_s": 19.99678539300001,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 90.448191807,
+        "task": 1
+      },
+      {
+        "elapsed_s": 0.05357826900001328,
+        "exit": "returned",
+        "role": "_ResourceClose._run",
+        "start_s": 110.445096498,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012621049999950174,
+        "exit": "returned",
+        "role": "AdminLifetime._retire",
+        "start_s": 110.44528131300001,
+        "task": 3
+      },
+      {
+        "elapsed_s": 0.002204279000011411,
+        "exit": "returned",
+        "role": "Bootstrap.reap",
+        "start_s": 110.446579044,
+        "task": 2
+      },
+      {
+        "elapsed_s": 0.0012494759999981397,
+        "exit": "returned",
+        "role": "Bootstrap._reap",
+        "start_s": 110.44661788600001,
+        "task": 4
+      },
+      {
+        "elapsed_s": 4.305000001636472e-05,
+        "exit": "returned",
+        "role": "Bootstrap._retire_paper",
+        "start_s": 110.44662407999999,
+        "task": 4
+      },
+      {
+        "elapsed_s": 5.856999990783152e-06,
+        "exit": "returned",
+        "role": "Bootstrap.reap",
+        "start_s": 110.44880186200001,
+        "task": 2
+      }
+    ],
+    "counts": {
+      "AdminLifetime._retire": {
+        "max_s": 0.0012621049999950174,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._reap": {
+        "max_s": 0.0012494759999981397,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap._retire_paper": {
+        "max_s": 19.99678539300001,
+        "raised": 0,
+        "returned": 2,
+        "started": 2
+      },
+      "Bootstrap.quiesce_tool_books": {
+        "max_s": 19.996797276000024,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "Bootstrap.reap": {
+        "max_s": 0.002204279000011411,
+        "raised": 0,
+        "returned": 2,
+        "started": 2
+      },
+      "CoreServer._close_owned": {
+        "max_s": 0.00017882099999155798,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "CoreServer._finish_close": {
+        "max_s": 20.050841846999987,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      },
+      "_ResourceClose._run": {
+        "max_s": 0.05357826900001328,
+        "raised": 0,
+        "returned": 1,
+        "started": 1
+      }
+    },
+    "diagnostic_errors": [],
+    "elapsed_s": 110.50020684200001,
+    "first_observed_case_failure_type": "TimeoutError",
+    "overflow": false,
+    "post_failure_observation": "RETAINED_OWNERS_FINISHED",
+    "stage": "SAME_LOOP_EXIT",
+    "status": "OBSERVED_ONLY",
+    "tasks": [
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 2,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 1,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 4,
+        "retained": true
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "test_original_fresh_missing_retirement_once.<locals>.observed_run.<locals>.same_loop",
+            "line": 269
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": false,
+        "owner_task": null,
+        "retained": false
+      },
+      {
+        "await_chain": [
+          {
+            "file": "/work/tests/unit/service/test_app_retirement_diagnostic.py",
+            "function": "_Observer.install.<locals>.observed",
+            "line": null
+          }
+        ],
+        "cancelled": false,
+        "cancelling": 0,
+        "done": true,
+        "owner_task": 3,
+        "retained": true
+      }
+    ]
+  }
+]

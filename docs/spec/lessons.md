@@ -239,3 +239,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - 2026-11-27 / Root P5 read phases: native READ installs the returned machine checkpoint. After that read use its original pending-permission check and capture the operation predecessor anew; an older admission snapshot is not the operation snapshot. Existing causal market FULL tests enforce this seam.
 
 - TIME-CALIBRATION-ALL-PHASES-20261127: every time-valued control is calibrated on the router for its actual purpose/load with explicit headroom. Measure complete work or the relevant age/interval; timeout elapsed is only a lower bound. Use one bounded calibration, then the existing verification; do not repeat guessed budget increments.
+
+- Native calibration observers: use the preflight calibration_source_guard.py and bounded per-frame completion/unwind records; a valid restart can call the same public method again.

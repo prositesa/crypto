@@ -2921,18 +2921,23 @@ def zip_check(ncol: int, time_col: int) -> Callable[[Path], dict[str, Any]]:
     return check
 
 
+COMMAS_AND_ENDS = bytes(b for b in range(256) if b not in b",\n")  # what translate deletes
+
+
 @dataclass
 class LineScan:
     """What scan_lines saw: the header, the first and the last data line, the data line count and
-    the commas of all data lines (a C-speed count, so every line's column count is checked without
-    a Python loop over hundreds of millions of rows)."""
+    whether some data line has another comma count than the header (ragged). Every line is checked
+    at C speed, without a Python loop over hundreds of millions of rows: a block reduced to its
+    commas and line ends (bytes.translate) must equal the header's comma run once per line."""
 
     header: bytes = b""
     first: bytes = b""
     last: bytes = b""
     rows: int = 0
-    commas: int = 0
+    ragged: bool = False
     started: bool = False
+    shape: bytes = b"\n"  # the header's commas, then a line end
 
 
 def scan_lines(chunks: Iterable[bytes]) -> LineScan:
@@ -2948,18 +2953,21 @@ def scan_lines(chunks: Iterable[bytes]) -> LineScan:
         if not scan.started:
             end = block.index(b"\n")
             scan.header, block, scan.started = block[:end], block[end + 1 :], True
+            scan.shape = b"," * scan.header.count(b",") + b"\n"
             if not block:
                 continue
         if not scan.first:
             scan.first = block[: block.index(b"\n")]
-        scan.rows += block.count(b"\n")
-        scan.commas += block.count(b",")
+        lines = block.count(b"\n")
+        scan.rows += lines
+        if not scan.ragged and block.translate(None, COMMAS_AND_ENDS) != scan.shape * lines:
+            scan.ragged = True
         scan.last = block[block.rfind(b"\n", 0, len(block) - 1) + 1 : -1]
     if tail and not scan.started:
         scan.header, scan.started = tail, True
     elif tail:
         scan.rows += 1
-        scan.commas += tail.count(b",")
+        scan.ragged = scan.ragged or tail.count(b",") != len(scan.shape) - 1
         scan.first = scan.first or tail
         scan.last = tail
     return scan
@@ -3012,7 +3020,7 @@ def bybit_trades_check(day: int) -> Callable[[Path], dict[str, Any]]:
         if form is None:
             raise Refused(f"{path.name}: unknown header form {header[:160]!r}")
         ncol = header.count(",") + 1
-        if scan.commas != scan.rows * (ncol - 1):
+        if scan.ragged:
             raise Refused(f"{path.name}: a data line without {ncol} columns")
         found: dict[str, Any] = {"header": form, "rows": scan.rows}
         if scan.rows:
@@ -3065,7 +3073,7 @@ def okx_trades_check(path: Path) -> dict[str, Any]:
     layout = OKX_LAYOUTS.get(ncol)
     if layout is None:
         raise Refused(f"{path.name}: header of {ncol} columns {scan.header[:120]!r}")
-    if scan.commas != scan.rows * (ncol - 1):
+    if scan.ragged:
         raise Refused(f"{path.name}: a data line without {ncol} columns")
     found: dict[str, Any] = {"layout": layout, "rows": scan.rows}
     if scan.rows:

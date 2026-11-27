@@ -351,6 +351,15 @@ def _short_row(text: str) -> str:
     return "\n".join(lines)
 
 
+def _cancelling_rows(text: str) -> str:
+    """One line with a column too many and one with a column too few: the total comma count of
+    the file stays right, every line's count does not."""
+    lines = text.split("\n")
+    lines[5] += ",extra"
+    lines[10] = lines[10].rsplit(",", 1)[0]
+    return "\n".join(lines)
+
+
 REFUSED_FORMS: dict[str, tuple[int, Callable[[int], str]]] = {
     "unknown header": (
         ms(2026, 11, 20),
@@ -365,6 +374,14 @@ REFUSED_FORMS: dict[str, tuple[int, Callable[[int], str]]] = {
     "a line with another column count": (
         ms(2026, 11, 20),
         lambda d: _short_row(bybit_text("BTCUSDT", d, 20)),
+    ),
+    "two lines whose column counts cancel out": (
+        ms(2026, 11, 20),
+        lambda d: _cancelling_rows(bybit_text("BTCUSDT", d, 20)),
+    ),
+    "a blank last line (a form never measured)": (
+        ms(2026, 11, 20),
+        lambda d: bybit_text("BTCUSDT", d, 20) + "\n",
     ),
     "a side that is not Buy or Sell": (
         ms(2026, 11, 20),
@@ -797,7 +814,9 @@ def test_okx_trades_check_reads_both_layouts_crlf_and_zip64_members(tmp_path: Pa
     assert venues.okx_trades_check(part)["rows"] == 7
 
 
-@pytest.mark.parametrize("case", ["member name", "five columns", "row columns", "side"])
+@pytest.mark.parametrize(
+    "case", ["member name", "five columns", "row columns", "cancelling columns", "side"]
+)
 def test_okx_trades_check_refuses_a_layout_that_was_not_measured(tmp_path: Path, case: str) -> None:
     path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
     member, header, rows = "BTC-USDT-SWAP-trades-2022-01.csv", O1, okx_rows("O1", 6, upper=True)
@@ -807,6 +826,9 @@ def test_okx_trades_check_refuses_a_layout_that_was_not_measured(tmp_path: Path,
         header, rows = O1.rsplit(",", 1)[0], [row.rsplit(",", 1)[0] for row in rows]
     elif case == "row columns":
         rows[2] += ",extra"
+    elif case == "cancelling columns":
+        rows[2] += ",extra"
+        rows[3] = rows[3].rsplit(",", 1)[0]
     else:
         rows[0] = rows[0].replace("BUY", "HOLD")
     path.write_bytes(okx_zip(member, header, rows))

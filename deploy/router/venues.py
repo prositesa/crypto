@@ -125,7 +125,11 @@ FAILED_STUCK times) whose period ended more than rolling.growth_window_days ago 
 growth roll measures over that window, a catch-up included). The hold goes when nothing is left,
 when the stage could not download (a streak stop or pause, the reserve guard, a venue refusal, an
 unreadable floor year), when the venue's fetch or sync pass failed before its trade stage ended, and
-when the venue is switched off in the config.
+when the venue is switched off in the config. Right after every write and every removal of the
+hold the program rewrites its stamp <root>/manifests/holds/venues-<venue>-backfill.lastheld
+{"schema": 1, "holder": "venues/<venue>", "last_ms"} (atomically, under the guard; not .json, so
+history_move.py never reads it as a hold): a hold that went and came back between two usage samples
+leaves no trace in either, and roll leaves out every interval the stamp falls in.
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -2273,16 +2277,33 @@ def hold_path(venue: str) -> Path:
     return ROOT / "manifests" / "holds" / f"venues-{venue}-backfill.json"
 
 
+def lastheld_path(venue: str) -> Path:
+    return hold_path(venue).with_suffix(".lastheld")
+
+
+def stamp_hold(venue: str) -> None:
+    """<root>/manifests/holds/venues-<venue>-backfill.lastheld {"schema": 1, "holder":
+    "venues/<venue>", "last_ms": now}, rewritten atomically under the guard right after every
+    write and every removal of the venue's hold (set_hold). The hold goes whenever a stage or a
+    pass cannot download and comes back at the next stage, so both usage samples around a
+    backfill burst can miss it; history_move.py roll leaves out every interval this stamp falls
+    in (each sample records the stamps it saw). Not .json: roll never reads it as a hold."""
+    body = canonical({"schema": 1, "holder": f"venues/{venue}", "last_ms": now_ms()})
+    write_atomic(lastheld_path(venue), body)
+
+
 def set_hold(venue: str, years: set[int], todo: int, *, why: str = "no backfill left") -> None:
     """While a venue's trade plan has a backfill to download it holds
     <root>/manifests/holds/venues-<venue>-backfill.json (schema 1, kind backfill, the years still
     to download): history_move.py roll then leaves those samples out of the growth estimate and
     does not roll off those years. Removed (logged with why) when todo is 0. Written only when it
-    changes."""
+    changes; each write and each removal is followed by stamp_hold (a stamp that cannot be
+    written raises like the hold itself: the stage downloads nothing then)."""
     path = hold_path(venue)
     if not todo:
         if file_size(path) >= 0 and unlink_guarded(path):
             fsync_dir(path.parent)
+            stamp_hold(venue)
             log.info("%s trades: %s, backfill hold %s removed", venue, why, path.name)
         return
     body = canonical(
@@ -2300,6 +2321,7 @@ def set_hold(venue: str, years: set[int], todo: int, *, why: str = "no backfill 
         same = False
     if not same:
         write_atomic(path, body)
+        stamp_hold(venue)
 
 
 def drop_idle_holds(enabled: list[str]) -> None:
@@ -5894,13 +5916,19 @@ def drop_failed_hold(venue: str, mode: str) -> None:
     ended before its trade stage did and downloads no trade file until the next pass: the venue's
     backfill hold goes, as when the stage itself could not download (left in place it would keep
     history_move.py roll measuring for as long as the failure lasts). A list downloads nothing
-    either way and keeps it; a failing guard keeps it (nothing is deleted under the root then)."""
+    either way and keeps it; a failing guard keeps it (nothing is deleted under the root then). A
+    stamp that cannot be written after the hold went is logged too."""
     if mode == "list":
         return
     try:
         set_hold(venue, set(), 0, why=f"the {mode} pass failed before its trade stage ended")
     except (GuardError, OSError) as exc:
-        log.warning("%s trades: backfill hold not removed: %s: %s", venue, type(exc).__name__, exc)
+        log.warning(
+            "%s trades: backfill hold or its stamp not removed or written: %s: %s",
+            venue,
+            type(exc).__name__,
+            exc,
+        )
 
 
 def run_venue(ctx: Ctx, venue: str, mode: str) -> bool:

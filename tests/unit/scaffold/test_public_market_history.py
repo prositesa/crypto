@@ -32,6 +32,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
+from deploy.router import history_move
 from scripts import public_market_history as history
 
 from tests.unit.scaffold.test_history_guard import Disk, make_disk, tree
@@ -1463,6 +1464,60 @@ def test_a_plan_failure_removes_the_backfill_hold_an_open_traversal_kept(
     assert opened == [True]  # the next backfill byte writes it again
     assert history.destination(disk.root, older).read_bytes() == body
     assert not hold.exists()  # the traversal settled: removed
+
+
+def test_every_write_and_removal_of_the_backfill_hold_rewrites_its_stamp(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """history_move roll leaves out every usage interval the hold stamp falls in: the hold goes
+    when an outage ends the pass and comes back at the next backfill byte, so both samples
+    around a burst can miss it. archive-backfill.lastheld is rewritten right after each write
+    (before the row's first new byte) and each removal, stays when the hold goes, is read by
+    history_move and is never read as a hold (not .json); a pass with no hold to remove leaves
+    it as it is."""
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    now = [june]
+    monkeypatch.setattr(history, "utc_ms", lambda: now[0])
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    body = _zip_bytes()
+    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    stamp = disk.root / history.HOLDS / history.LASTHELD_NAME
+    seen: list[tuple[bool, object]] = []
+
+    def stamped() -> object:
+        return json.loads(stamp.read_bytes()) if stamp.exists() else None
+
+    class Watching(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            seen.append((hold.exists(), stamped()))
+            now[0] += 1000  # the removal that follows comes later than the write
+            return super().open(url, headers)
+
+    outage = Watching(small=[_checksum(body, old)], responses=[_http_error(503)])
+    work = history.Work.of(disk.cfg, outage)
+    _publish_plan(work, _plan([old]))
+    with pytest.raises(urllib.error.HTTPError):
+        history.cycle(work)
+    written = {"schema": 1, "holder": "archive", "last_ms": june}
+    assert seen == [(True, written)]  # written and stamped before the row's first byte
+    assert not hold.exists()  # the outage removed the hold
+    assert stamped() == written | {"last_ms": june + 1000}  # and stamped the removal
+    assert history_move.read_holds(disk.root) == []
+    assert history_move.read_lastheld(disk.root) == (
+        {"archive-backfill": {"holder": "archive", "last_ms": june + 1000}},
+        {},
+    )
+    now[0] = june + 5000
+    resumed = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
+    assert history.cycle(history.Work.of(disk.cfg, resumed)) == "asof-pass-complete"
+    assert seen[1] == (True, written | {"last_ms": june + 5000})  # held again, stamped again
+    assert not hold.exists()  # the traversal settled: removed
+    assert stamped() == written | {"last_ms": june + 6000}
+    now[0] = june + 9000
+    assert history.cycle(history.Work.of(disk.cfg, Peer())) == "asof-pass-complete"
+    assert stamped() == written | {"last_ms": june + 6000}  # no hold to remove: no stamp
 
 
 def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(

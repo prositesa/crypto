@@ -2787,6 +2787,75 @@ def test_a_venue_pass_that_fails_before_its_trade_stage_drops_the_backfill_hold(
     assert not venues.hold_path("bybit").exists()
 
 
+def _stamp(venue: str) -> dict[str, Any]:
+    stamp = json.loads(venues.lastheld_path(venue).read_bytes())
+    assert isinstance(stamp, dict)
+    return stamp
+
+
+def test_every_write_and_removal_of_a_venue_hold_rewrites_its_stamp(disk: HistoryDisk) -> None:
+    """history_move.py roll leaves out every usage interval a hold stamp falls in: the hold goes
+    when a stage or pass cannot download and comes back at the next stage, so both samples
+    around a backfill burst can miss it. The stamp stays when the hold goes, history_move reads
+    it, and it is never read as a hold (not .json)."""
+    stamp = venues.lastheld_path("bybit")
+    assert stamp == disk.root / "manifests" / "holds" / "venues-bybit-backfill.lastheld"
+    venues.set_hold("bybit", {2025}, 3)
+    written = _stamp("bybit")
+    assert written == {"schema": 1, "holder": "venues/bybit", "last_ms": venues.now_ms()}
+    assert history_move.lastheld_ok(written)
+    venues.CLOCK.sleep(60)
+    venues.set_hold("bybit", {2025}, 3)  # unchanged: present all along, nothing written
+    assert _stamp("bybit") == written
+    venues.set_hold("bybit", {2025}, 2)  # a new body: written and stamped
+    assert _stamp("bybit")["last_ms"] == venues.now_ms() == written["last_ms"] + 60_000
+    venues.CLOCK.sleep(60)
+    venues.drop_failed_hold("bybit", "sync")
+    assert not venues.hold_path("bybit").exists()
+    removed = _stamp("bybit")
+    assert removed["last_ms"] == venues.now_ms() == written["last_ms"] + 120_000
+    assert history_move.read_holds(disk.root) == []
+    assert history_move.read_lastheld(disk.root) == (
+        {"venues-bybit-backfill": {"holder": "venues/bybit", "last_ms": removed["last_ms"]}},
+        {},
+    )
+    venues.CLOCK.sleep(60)
+    venues.set_hold("bybit", set(), 0)  # no hold to remove: no stamp
+    venues.drop_idle_holds(["bybit"])  # okx and kraken hold nothing: no stamp either
+    assert _stamp("bybit") == removed
+    assert not venues.lastheld_path("okx").exists()
+    assert not venues.lastheld_path("kraken").exists()
+
+
+def test_a_trade_stage_stamps_its_hold_before_its_first_byte_and_again_when_it_goes(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    late = ms(2025, 3, 3)  # a backfill day: its period ended long before the growth window
+    seen: list[tuple[bool, int | None]] = []
+
+    def serve(_method: str, _url: str, headers: dict[str, str]) -> Answer:
+        stamp = venues.lastheld_path("bybit")
+        seen.append(
+            (
+                venues.hold_path("bybit").exists(),
+                _stamp("bybit")["last_ms"] if stamp.exists() else None,
+            )
+        )
+        venues.CLOCK.sleep(1)  # the removal comes later than the write
+        body = gz(bybit_text("BTCUSDT", late, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    assert venues.run_bybit_trades(venues.Ctx(), [bybit_row(late)]) == {"ok": 1}
+    assert seen
+    assert all(held and stamped is not None for held, stamped in seen)  # stamped before a byte
+    assert not venues.hold_path("bybit").exists()  # nothing left to download: removed
+    written = seen[0][1]
+    assert written is not None
+    assert _stamp("bybit")["last_ms"] > written  # and stamped again when it went
+
+
 # ---------------------------------------------------------------- the shared transport
 
 

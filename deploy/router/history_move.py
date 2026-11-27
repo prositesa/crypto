@@ -122,13 +122,26 @@ Interfaces for the PR2 tools:
             {"until_ms", "reason", "program", "suspects"} is no hold and is not read here
             ("suspects": the trade keys whose failures a stopped streak left unregistered); a
             moved one is a manifests JSON the new tools rewrite in place.
+    <root>/manifests/holds/<holder-file-stem>.lastheld {"schema": 1, "holder", "last_ms"}: each
+        trade tool rewrites its stamp (atomically, under the guard; archive-backfill.lastheld,
+        venues-<venue>-backfill.lastheld) right after every write of its backfill hold and right
+        after every removal, with last_ms its wall clock then. It stays when the hold goes (no
+        .json: read_holds never reads it as a hold). A tool drops its hold on a failure and
+        writes it again at the next backfill byte, so a whole backfill burst can lie between two
+        samples that both saw no hold; the stamp is the durable trace of it. Every usage sample
+        records the stamps it saw ("lastheld": {stem: last_ms}); a missing, unreadable or
+        malformed stamp leaves nothing out, is logged and listed in status.json
+        (lastheld_unreadable), never a failure.
 
 Rolling years (roll, fully automatic, no notice): one usage sample per run in
 <root>/manifests/rolling/usage.jsonl; growth per day from the samples of the last growth_window_days
-taken after the move receipt and after the last roll-off, over intervals without a backfill hold;
-fewer than 7 days of such samples: no action. No roll-off either before prune-nvme finished
-(prune-receipt.json names the move receipt; an empty-source receipt needs no prune): a roll-off
-before it would delete moved files prune still compares, and prune would refuse forever.
+taken after the move receipt and after the last roll-off, over intervals (first, second] that no
+backfill hold or stamp touches: left out when either sample saw a backfill hold, when the second
+sample saw a hold stamp later than the first sample, or when a stamp (one read now or one a sample
+recorded) lies inside the interval; fewer than 7 days of such samples: no action. No roll-off
+either before prune-nvme finished (prune-receipt.json names the move receipt; an empty-source
+receipt needs no prune): a roll-off before it would delete moved files prune still compares, and
+prune would refuse forever.
 When (f_bavail bytes - floor) / growth < forecast_days it deletes every trade file of the oldest
 complete calendar year (strictly before the current UTC year) on all four venues together:
 Binance aggTrades monthly and daily zips (and the -unsort month exports, by the month label of
@@ -150,6 +163,7 @@ holds the lock) exit 0.
 from __future__ import annotations
 
 import argparse
+import bisect
 import contextlib
 import errno
 import fcntl
@@ -224,6 +238,9 @@ MBIT_TOOLS = ("archive", "venues", "mirror")
 ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
 HOLD_KEYS = frozenset({"schema", "holder", "kind", "years", "reason"})
 HOLD_KINDS = frozenset({"lab", "backfill"})
+LASTHELD = ".lastheld"  # a trade tool's hold stamp beside its hold (not .json: never a hold)
+LASTHELD_KEYS = frozenset({"schema", "holder", "last_ms"})
+LASTHELD_MAX_BYTES = 4096
 CLOSING_EVENTS = frozenset({"complete", "aborted-held"})  # ledger rows that close a roll-off
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
@@ -2121,6 +2138,61 @@ def holders_of(holds: list[dict[str, Any]], year: int) -> list[str]:
     return sorted(hold["holder"] for hold in holds if year in hold["years"])
 
 
+def lastheld_ok(stamp: object) -> bool:
+    if not _closed(stamp, LASTHELD_KEYS):
+        return False
+    return (
+        type(stamp["schema"]) is int
+        and stamp["schema"] == SCHEMA
+        and isinstance(stamp["holder"], str)
+        and bool(stamp["holder"])
+        and type(stamp["last_ms"]) is int
+        and stamp["last_ms"] >= 0
+    )
+
+
+def load_lastheld(path: Path) -> object:
+    """One stamp file, or None: a symlink, a FIFO or another non-regular file, a file over
+    LASTHELD_MAX_BYTES and any read or parse failure (deep nesting included) are not read."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                return None
+            data = os.read(fd, LASTHELD_MAX_BYTES + 1)
+        finally:
+            os.close(fd)
+        if len(data) > LASTHELD_MAX_BYTES:
+            return None
+        return json.loads(data)
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def read_lastheld(root: Path) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """The trade tools' hold stamps: (stem -> {"holder", "last_ms"}, name -> why it was not
+    read). A missing folder or stamp leaves nothing out; an unreadable or malformed stamp leaves
+    nothing out either and is reported, never a failure (unlike a hold file, see read_holds)."""
+    folder = root / HOLDS
+    stamps: dict[str, dict[str, Any]] = {}
+    unread: dict[str, str] = {}
+    try:
+        with os.scandir(folder) as entries:
+            names = sorted(entry.name for entry in entries if entry.name.endswith(LASTHELD))
+    except FileNotFoundError:
+        return stamps, unread
+    except OSError as exc:
+        return stamps, {HOLDS: f"folder unreadable: {type(exc).__name__}: {exc}"}
+    for name in names:
+        stamp = load_lastheld(folder / name)
+        if not lastheld_ok(stamp):
+            unread[name] = "unreadable, not a regular file or not schema 1"
+            continue
+        held = cast("dict[str, Any]", stamp)
+        stamps[name.removesuffix(LASTHELD)] = {"holder": held["holder"], "last_ms": held["last_ms"]}
+    return stamps, unread
+
+
 def sample_ok(row: dict[str, Any]) -> bool:
     return (
         type(row.get("at_ms")) is int
@@ -2129,19 +2201,47 @@ def sample_ok(row: dict[str, Any]) -> bool:
     )
 
 
+def recorded_lastheld(row: dict[str, Any]) -> list[int]:
+    """The stamp times a usage sample recorded (none in a sample taken before the stamps)."""
+    seen = row.get("lastheld")
+    if not isinstance(seen, dict):
+        return []
+    return [value for value in seen.values() if type(value) is int]
+
+
+def stamped(times: list[int], after_ms: int, through_ms: int) -> bool:
+    """Whether a time of the sorted times lies in (after_ms, through_ms]."""
+    index = bisect.bisect_right(times, after_ms)
+    return index < len(times) and times[index] <= through_ms
+
+
 def estimate_growth(
-    samples: list[dict[str, Any]], since_ms: int, now_ms: int, window_days: int
+    samples: list[dict[str, Any]],
+    since_ms: int,
+    now_ms: int,
+    window_days: int,
+    lastheld: Iterable[int] = (),
 ) -> tuple[float, float]:
     """(bytes per day, days measured) from consecutive samples taken after since_ms within the
-    window; an interval with a backfill hold at either end is left out."""
+    window. An interval (first, second] is left out when either sample saw a backfill hold, when
+    the second sample recorded a hold stamp later than the first sample (a hold was written or
+    removed after the first sample; the stamp may have moved on since), or when a stamp time lies
+    inside it: one of lastheld (the stamps read now) or one any sample recorded. Backfill bytes
+    between two samples that both saw no hold (the hold dropped on a failure and written again in
+    between) are thus never counted as growth."""
     start = max(since_ms, now_ms - window_days * DAY_MS)
     rows = sorted(
         (row for row in samples if sample_ok(row) and start < row["at_ms"] <= now_ms),
         key=lambda row: int(row["at_ms"]),
     )
+    times = sorted({*lastheld, *(when for row in samples for when in recorded_lastheld(row))})
     grown = spent = 0
     for first, second in itertools.pairwise(rows):
         if first["backfill"] or second["backfill"] or second["at_ms"] <= first["at_ms"]:
+            continue
+        if any(when > first["at_ms"] for when in recorded_lastheld(second)):
+            continue
+        if stamped(times, first["at_ms"], second["at_ms"]):
             continue
         grown += second["used_bytes"] - first["used_bytes"]
         spent += second["at_ms"] - first["at_ms"]
@@ -2214,6 +2314,8 @@ class Roller:
         self.root = Path(cfg["root"])
         self.folder = self.root / ROLLING
         self.ledger = self.folder / "ledger.jsonl"
+        self.lastheld: dict[str, dict[str, Any]] = {}
+        self.unread: dict[str, str] = {}
 
     def write(self, path: Path, data: bytes) -> None:
         require_guard(self.cfg, need_receipt=True)
@@ -2224,15 +2326,32 @@ class Roller:
         append_row(path, row)
 
     def status(self, decision: str, **details: object) -> int:
+        """status.json: the decision, its details and the hold stamps this run read."""
         self.write(
             self.folder / "status.json",
-            canonical({"at_ms": self.now, "decision": decision, **details}),
+            canonical(
+                {
+                    "at_ms": self.now,
+                    "decision": decision,
+                    "lastheld": self.lastheld,
+                    "lastheld_unreadable": self.unread,
+                    **details,
+                }
+            ),
         )
         self.log(f"roll: {decision} {details}")
         return 0
 
+    def read_stamps(self) -> None:
+        """The hold stamps, read right after the holds; one that cannot be read is logged."""
+        self.lastheld, self.unread = read_lastheld(self.root)
+        for name, why in self.unread.items():
+            self.log(f"roll: hold stamp {name} not read ({why}); it leaves no interval out")
+
     def sample(self, holds: list[dict[str, Any]]) -> tuple[int, int, bool]:
-        """The usage sample of this run, fsync'd: (available bytes, floor bytes, backfill)."""
+        """The usage sample of this run, fsync'd: (available bytes, floor bytes, backfill). It
+        records the hold stamps it saw, so a later run still leaves their intervals out after a
+        tool has rewritten them."""
         total, used, avail = fs_usage(self.cfg["disk"]["mount"])
         floor = floor_bytes(self.cfg, total)
         backfill = any(hold["kind"] == "backfill" for hold in holds)
@@ -2245,6 +2364,7 @@ class Roller:
                 "avail_bytes": avail,
                 "floor_bytes": floor,
                 "backfill": backfill,
+                "lastheld": {stem: held["last_ms"] for stem, held in self.lastheld.items()},
             },
         )
         return avail, floor, backfill
@@ -2254,6 +2374,7 @@ class Roller:
         self.folder.mkdir(mode=DIR_MODE, exist_ok=True)
         events = read_jsonl(self.ledger)
         holds = read_holds(self.root)
+        self.read_stamps()
         avail, floor, backfill = self.sample(holds)  # every run, also one that resumes
         open_year = unfinished_year(events)
         if open_year is not None:
@@ -2265,6 +2386,7 @@ class Roller:
             since,
             self.now,
             self.cfg["rolling"]["growth_window_days"],
+            (held["last_ms"] for held in self.lastheld.values()),
         )
         details: dict[str, object] = {
             "growth_bytes_per_day": round(growth),

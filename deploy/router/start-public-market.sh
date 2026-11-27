@@ -105,6 +105,19 @@ STILL_STOPPING = 3
 # The exact supervisor command start and reload launch for this mode.
 supervisor = [b"/bin/sh", os.fsencode(script), b"run", os.fsencode(mode)]
 
+def say(descriptor, text):
+    # One unbuffered write whose failure is ignored. The deploy ssh client can die during the
+    # stop wait and sshd then closes these pipes: print raises BrokenPipeError there, and a
+    # stream whose flush fails turns any exit status into 120 at interpreter shutdown.
+    with contextlib.suppress(OSError):
+        os.write(descriptor, text.encode("utf-8", "backslashreplace") + b"\n")
+
+def leave(descriptor, text, status):
+    # The script starts a supervisor or a replacement on the exit status of stop alone, so no
+    # status depends on the output: os._exit skips the shutdown flush.
+    say(descriptor, text)
+    os._exit(status)
+
 def worker_identity():
     # The exact worker argv launch_worker execs for this mode and the lock it holds for its life.
     if mode == "archive":
@@ -165,7 +178,7 @@ def restart():
         try:
             fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print(f"public-market {mode} restart already requested")
+            say(1, f"public-market {mode} restart already requested")
             return
         with contextlib.ExitStack() as bound:
             worker = candidate(expected)
@@ -188,7 +201,7 @@ def restart():
             signal.pidfd_send_signal(worker_fd, signal.SIGTERM)
             if not select.select([worker_fd], [], [], 60)[0]:
                 raise RuntimeError(f"{mode} worker did not retire within60seconds; no forced kill")
-            print(f"public-market {mode} worker retired; supervisor reloads source")
+            say(1, f"public-market {mode} worker retired; supervisor reloads source")
 
 def owns(pid, lock):
     # A session leader of this uid running exactly the supervisor command that holds the flock
@@ -224,11 +237,13 @@ def launcher_free():
     return True
 
 def stop():
+    # Exit 0: the script starts a supervisor; STILL_STOPPING: one waiting replacement; any
+    # other status: nothing. After the SIGTERM only 0 or STILL_STOPPING can follow, written
+    # through leave, or the mode would have no supervisor once the old one exits.
     found = supervisors()
     if not found:
         if launcher_free():
-            print(f"public-market {mode} supervisor not running; starting one")
-            return
+            leave(1, f"public-market {mode} supervisor not running; starting one", 0)
         # A supervisor may have taken the flock between the scan and the probe.
         found = supervisors()
         if not found:
@@ -245,13 +260,12 @@ def stop():
             raise RuntimeError(f"{mode} supervisor is outside its owned session or not ready")
         # Its stop_group sends TERM to the worker group and waits for the worker.
         signal.pidfd_send_signal(parent_fd, signal.SIGTERM)
-        if not select.select([parent_fd], [], [], stop_wait)[0]:
-            # It keeps stopping (TERM is ignored once it began); the script starts a replacement
-            # that waits for its launcher lock instead of leaving the mode without a supervisor.
-            print(f"public-market {mode} supervisor did not stop within {stop_wait} seconds; "
-                  "no forced kill", file=sys.stderr)
-            raise SystemExit(STILL_STOPPING)
-    print(f"public-market {mode} supervisor stopped")
+        if select.select([parent_fd], [], [], stop_wait)[0]:
+            leave(1, f"public-market {mode} supervisor stopped", 0)
+        # It keeps stopping (TERM is ignored once it began); the script starts a replacement
+        # that waits for its launcher lock instead of leaving the mode without a supervisor.
+        leave(2, f"public-market {mode} supervisor did not stop within {stop_wait} seconds; "
+              "no forced kill", STILL_STOPPING)
 
 def started(started_pid):
     try:
@@ -265,8 +279,7 @@ def started(started_pid):
             for pid in supervisors():
                 with contextlib.suppress(ProcessLookupError):
                     if os.getsid(pid) == pid and os.getpgid(pid) == pid:
-                        print(f"public-market {mode} supervisor running: pid={pid}")
-                        return
+                        leave(1, f"public-market {mode} supervisor running: pid={pid}", 0)
             waiting = [started_fd] if started_fd >= 0 and alive(started_fd) else []
             select.select(waiting, [], [], 0.05)
     finally:
@@ -275,10 +288,9 @@ def started(started_pid):
     raise RuntimeError(f"no {mode} supervisor took its launcher lock within 10 seconds")
 
 def incomplete(who):
-    print(f"public-market {mode} reload incomplete: the old supervisor is still stopping; {who} "
-          "for its launcher lock and takes over when it exits (no forced kill); "
-          f"run reload {mode} again to confirm", file=sys.stderr)
-    raise SystemExit(1)
+    leave(2, f"public-market {mode} reload incomplete: the old supervisor is still stopping; "
+          f"{who} for its launcher lock and takes over when it exits (no forced kill); "
+          f"run reload {mode} again to confirm", 1)
 
 def waiting(started_pid):
     # The replacement started after a stop timeout: it has taken over already (the old
@@ -294,8 +306,7 @@ def waiting(started_pid):
                 break
             with contextlib.suppress(FileNotFoundError, ProcessLookupError):
                 if owns(started_pid, launcher) and alive(started_fd):
-                    print(f"public-market {mode} supervisor running: pid={started_pid}")
-                    return
+                    leave(1, f"public-market {mode} supervisor running: pid={started_pid}", 0)
                 if owns(started_pid, takeover) and alive(started_fd):
                     incomplete(f"replacement pid={started_pid} waits")
             select.select([started_fd], [], [], 0.05)
@@ -323,8 +334,7 @@ try:
     else:
         raise ValueError(f"unknown supervision action: {action}")
 except (OSError, ValueError, RuntimeError, IndexError) as error:
-    print(f"public-market {mode} {label} refused: " + str(error), file=sys.stderr)
-    raise SystemExit(1) from None
+    leave(2, f"public-market {mode} {label} refused: " + str(error), 1)
 '
 
 supervision() {

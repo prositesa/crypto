@@ -168,6 +168,18 @@ handle.close()
 """
 )
 
+# Runs argv[2:] with stdout and stderr on a pipe whose read end is already closed, as after the
+# deploy ssh client died; argv[1] chooses the SIGPIPE disposition the command inherits.
+CLOSED_OUTPUT = """import os,signal,sys
+read_end,write_end=os.pipe()
+os.close(read_end)
+os.dup2(write_end,1)
+os.dup2(write_end,2)
+os.close(write_end)
+signal.signal(signal.SIGPIPE,signal.SIG_DFL if sys.argv[1]=='default' else signal.SIG_IGN)
+os.execv(sys.argv[2],sys.argv[2:])
+"""
+
 
 class Workers:
     def __init__(self, root: Path) -> None:
@@ -385,6 +397,18 @@ class Workers:
         # into its own session and the fixture owner adopts it.
         return run_owned(
             ["/bin/sh", str(script), "reload", mode],
+            env=self.env,
+            timeout_s=WAIT_S,
+            wait_for_handoff=True,
+            owner=self.owner,
+        )
+
+    def reload_closed_output(self, mode: str, *, sigpipe: str) -> subprocess.CompletedProcess[str]:
+        # The same reload as the deploy's, whose ssh client died: sshd closed its pipes.
+        assert sigpipe in {"default", "ignored"}
+        closed = [sys.executable, "-I", "-c", CLOSED_OUTPUT, sigpipe]
+        return run_owned(
+            [*closed, "/bin/sh", str(SCRIPT), "reload", mode],
             env=self.env,
             timeout_s=WAIT_S,
             wait_for_handoff=True,
@@ -1530,6 +1554,59 @@ def test_reload_whose_old_supervisor_outlasts_the_stop_wait_leaves_one_waiting_r
     assert "mirror supervisor running" in confirmed.stdout
     rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 3)
     assert ready_rows(rows, "mirror")[-1]["attempt"] == 3
+
+
+@pytest.mark.parametrize("sigpipe", ["default", "ignored"])
+@pytest.mark.parametrize("outcome", ["stopped", "still-stopping"])
+def test_reload_whose_output_pipe_has_no_reader_still_leaves_a_supervisor(
+    workers: Workers, outcome: str, sigpipe: str
+) -> None:
+    # The deploy ssh client can die while the reload waits for the old supervisor; sshd then
+    # closes the reload's pipes. Neither the stop check nor the shell may then skip the start.
+    workers.install()
+    gate = workers.root / "stop.gate"
+    gate.write_bytes(b"")
+    takeover = workers.run / "mirror.takeover.lock"
+    workers.env["FAKE_STOP_GATE"] = str(gate)
+    if outcome == "still-stopping":
+        # The stop wait is the subject: the closed gate holds the old worker in its stop beyond it.
+        workers.env["PUBLIC_MARKET_STOP_WAIT_S"] = "1"
+    with gate.open("a", encoding="utf-8") as gate_handle:
+        if outcome == "still-stopping":
+            fcntl.flock(gate_handle, fcntl.LOCK_EX)
+        old = workers.foreground("mirror")
+        original = workers.ready(frozenset({"mirror"}))[0]
+        result = workers.reload_closed_output("mirror", sigpipe=sigpipe)
+        # Every message went into the pipe without a reader; nothing reached the captures.
+        assert result.stdout == result.stderr == ""
+        if sigpipe == "default":
+            # The shell's first write, which follows its start of the new supervisor, killed it.
+            assert result.returncode == -signal.SIGPIPE
+        if outcome == "still-stopping":
+            workers.observe(
+                lambda events: any(
+                    row["event"] == "stop-gated" and row["pid"] == original["pid"] for row in events
+                )
+            )
+            assert old.poll() is None  # No forced kill: it still stops behind the closed gate.
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    replacement = ready_rows(rows, "mirror")[-1]
+    assert replacement["attempt"] == 2
+    assert replacement["parent"] != original["parent"]
+    assert replacement["parent"] == replacement["session"] == replacement["group"]
+    assert replacement["args"] == expected_args(workers, "mirror")
+    assert replacement["launcher_fd"] is False
+    assert replacement["reload_fd"] is False
+    assert replacement["takeover_fd"] is False
+    assert any(row["event"] == "stopped" and row["pid"] == original["pid"] for row in rows)
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_held(workers.run / "mirror.launcher.lock")
+    if outcome == "still-stopping":
+        assert_free(takeover)
+    else:
+        assert not takeover.exists()  # A stop within the wait starts an ordinary supervisor.
 
 
 @pytest.mark.parametrize("wait", ["0", "-3", "1.5", "soon"])

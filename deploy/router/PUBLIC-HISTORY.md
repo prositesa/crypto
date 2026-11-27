@@ -104,7 +104,9 @@ mode is never left without a supervisor. The reload then exits 1 with `reload
 incomplete` and the waiting pid, so the deploy row reports its restart failed (the new
 script text is not running yet); a repeated reload starts no second replacement.
 Run `reload MODE` again after the old supervisor has exited to confirm. A worker that
-never exits is never killed; its output is in `public-market-run/MODE.log`.
+never exits is never killed; its output is in `public-market-run/MODE.log`. What the
+reload starts never depends on its output: when the deploy's ssh connection drops
+during the stop wait, it still starts the new supervisor or the waiting replacement.
 `restart archive|liquidations` retires only that worker; its supervisor restarts it.
 
 Read-only checks, which touch no disk: each tool's `--help`;

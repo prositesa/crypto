@@ -63,7 +63,8 @@ deleted, and for a landing also after the move receipt's completed_ms (data olde
 counters is backfill whenever it lands), else backfill (a Spark part names no month: backfill).
 The file is rewritten atomically
 under the guard when a pass ends, whatever ended it, and every 5 minutes while files land; a failing
-guard or write keeps the counts. Marks, partials, plan, state and status files are not counted.
+guard or write keeps the counts, also for the next pass (pass_growth). Marks, partials, plan, state
+and status files are not counted.
 The tool writes no hold (holds are for lab jobs only).
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
@@ -2452,10 +2453,38 @@ class DVOL:
 # ---------------------------------------------------------------- one pass
 
 
+GROWTH: Growth | None = None  # the growth counters of the latest pass (pass_growth)
+
+
+def pass_growth(cfg: dict[str, Any]) -> Growth:
+    """The growth counters of a pass, <root>/manifests/growth/archive.json, with the guard and
+    window of its config. They take over the counts the latest pass's counters of the same root
+    still hold, as mirror's and venues' module-level counters keep theirs: a flush that failed as
+    that pass ended (the guard failing right then) keeps its counts for the next flush, and a new
+    pass must not drop them (the deletions of prune_dailies among them would leave growth reading
+    too high)."""
+    global GROWTH  # the counts outlive a pass, like mirror's and venues' counters
+    root = Path(cfg["root"])
+    made = Growth(
+        TOOL,
+        root,
+        lambda: history_guard(cfg, need_receipt=True),
+        lambda: int(cfg["rolling"]["growth_window_days"]),
+        utc_ms,
+        LOG.warning,
+    )
+    previous, GROWTH = GROWTH, made
+    if previous is not None and previous.root == root:
+        with previous.lock:
+            made.pending, previous.pending = previous.pending, {}
+    return made
+
+
 @dataclass(frozen=True)
 class Work:
     """One pass: the config read at its start, the paths and limits derived from it and the
-    pass's growth counters (<root>/manifests/growth/archive.json, flushed when the pass ends)."""
+    pass's growth counters (pass_growth: <root>/manifests/growth/archive.json, flushed when the
+    pass ends; counts a failed flush kept go on to the next pass)."""
 
     cfg: dict[str, Any]
     http: HTTP
@@ -2468,14 +2497,7 @@ class Work:
     @classmethod
     def of(cls, cfg: dict[str, Any], http: HTTP) -> Work:
         root = Path(cfg["root"])
-        growth = Growth(
-            TOOL,
-            root,
-            lambda: history_guard(cfg, need_receipt=True),
-            lambda: int(cfg["rolling"]["growth_window_days"]),
-            utc_ms,
-            LOG.warning,
-        )
+        growth = pass_growth(cfg)
         return cls(cfg, http, root, root / STATE, Floor.of(cfg), int(cfg["mbit"][TOOL]), growth)
 
     def require_guard(self) -> None:

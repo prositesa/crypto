@@ -1386,6 +1386,38 @@ def test_the_daily_prune_counts_each_deleted_zip_by_its_day(
     assert _counters(disk) == {"2024-03-10": _growth(sd=30, bd=50)}
 
 
+def test_counts_a_failed_flush_kept_reach_the_next_pass(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 review finding 4: every pass made its own counters, so the counts a failed flush keeps
+    for the next flush (the guard failing right as a pass ends) were dropped with that pass, the
+    deletions of prune_dailies among them (growth then read too high). The next pass's counters
+    of the same root take them over."""
+    _ready(monkeypatch)
+    march = (dt.date(2024, 3, 10) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: march)
+    body = _zip_bytes()
+    monthly = _row(body, date="2024-02")
+    _held(disk.root, body, monthly)
+    folder = disk.root / history.DAILY_FOLDER / "BTCUSDT"
+    folder.mkdir(parents=True)
+    (folder / "BTCUSDT-aggTrades-2024-02-28.zip").write_bytes(b"r" * 30)  # 10 days: steady
+    work = history.Work.of(disk.cfg, Peer())
+    work.growth.flushed_ms = march  # the deletion below does not flush by itself
+    assert history.prune_dailies(work, [monthly]) == 1
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    saved = receipt.read_bytes()
+    receipt.unlink()  # the guard fails as the pass ends: the counts are kept
+    assert work.growth.flush() is False
+    receipt.write_bytes(saved)
+    assert not (disk.root / "manifests" / "growth").exists()
+    following = history.Work.of(disk.cfg, Peer())
+    assert following.growth.flush() is True
+    assert _counters(disk) == {"2024-03-10": _growth(sd=30)}
+    assert following.growth.flush() is True  # taken over once, never counted twice
+    assert _counters(disk) == {"2024-03-10": _growth(sd=30)}
+
+
 def test_a_dvol_page_written_new_is_counted_once_with_its_end_timestamp(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

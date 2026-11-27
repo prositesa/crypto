@@ -2480,6 +2480,7 @@ Claude reported 81 confirmed findings on the open phase 6-11 branches (BRANCH-AU
 ## 2026-11-27 — STRATEGY-IDEAS-QUEUE-20261127
 
 The user shared an X post (@mzgaangy, an FX swing method: 4h, EMA200 trend filter, RSI(14) pullback through 40/60, stop beyond the swing, target 1.5-2R; promotional, claims unverified). Claude said it is a classic, widely used method whose claims nobody has checked, written for FX, and offered to put it in the lab as an idea to TEST rather than trust. User: «اي سجلها». Decision: a queue of user strategy ideas lives in the learning plan (.cache/learning-design/PLAN.md, ADDENDUM STRATEGY-IDEAS-QUEUE-20261127); each idea is backtested on all eligible perpetuals with real costs and funding, tested out of sample and on PAPER, and promoted only on the existing evidence floor; failures are recorded and dropped. Idea 1 is this EMA200 + RSI pullback method with its crypto variants.
+Follow-up the same day: from an X post (@x_insider4, self-reported and promotional, unverified) the user approved («اي») four more ideas for the queue: 2 a gradient-boosted tree ensemble giving an up/down probability; 3 capital-turnover ranking (net return per dollar per minute); 4 Kalman smoothing of the signal; 5 a take-profit ladder with trailing and hard stops. Same tests and evidence floor; the source's claims are never an input.
 
 ## P7-FULL-CLOSURE-20261124
 

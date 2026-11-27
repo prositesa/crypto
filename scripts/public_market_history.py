@@ -55,10 +55,11 @@ aggTrades-complete.json is written only when every row is held verified and noth
 or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
 an hour. <root>/manifests/holds/archive-backfill.json is written before the first new byte of a
 backfill row (older than the previous month) and removed when a traversal settles and when any
-failure ends the pass first (the floor, an outage or a pass-wide HTTP refusal, a refusal or local
-error of the plan, DVOL or a fetch, a shutdown; only a failing guard keeps it): a pass that cannot
-download must not keep history_move roll from measuring, and at the floor the backfill waits for
-space and roll for samples without a backfill hold, so a hold kept would make them wait for each
+failure ends the pass first (the floor, an outage or a pass-wide HTTP refusal, a refusal of the
+plan, a local error of the plan, DVOL or a fetch, a shutdown, or any other error; only a failing
+guard keeps it; a DVOL refusal and a per-file refusal of a fetch do not end the pass): a pass that
+cannot download must not keep history_move roll from measuring, and at the floor the backfill waits
+for space and roll for samples without a backfill hold, so a hold kept would make them wait for each
 other for ever. Steady growth and a row refused before its bytes never hold the rolling years.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
@@ -2526,9 +2527,10 @@ def set_hold(work: Work, steady: str) -> None:
     refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked), and
     by drop_failed_hold whenever a failure ends the pass before that (cycle): the floor (roll must
     measure growth and free space while the backfill waits for it, else each waits for the
-    other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a refusal, OSError or
-    parse error of load_plan, DVOL or a fetch, a shutdown, any other error. Only a failing guard
-    keeps it (nothing is deleted under the root then).
+    other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a refusal of the plan
+    (load_plan), a local error of the plan, DVOL or a fetch, a shutdown, or any other error. A DVOL
+    refusal (dvol_pass) and a per-file refusal of a fetch (Batch.fetch) do not end the pass. Only a
+    failing guard keeps it (nothing is deleted under the root then).
     Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
     a permanent per-file refusal cannot keep the rolling years measuring for ever."""
     path = work.root / HOLDS / HOLD_NAME
@@ -2541,8 +2543,8 @@ def set_hold(work: Work, steady: str) -> None:
             "reason": (
                 f"public_market_history downloads aggTrades rows older than {steady}; removed"
                 " when a traversal has settled every row and when a failure ends the pass first"
-                " (the floor, an outage or pass-wide HTTP refusal, a refusal or local error of"
-                " the plan, DVOL or a fetch, a shutdown)"
+                " (the floor, an outage or a pass-wide HTTP refusal, a refusal of the plan, a"
+                " local error of the plan, DVOL or a fetch, a shutdown, or any other error)"
             ),
         }
     )
@@ -2719,9 +2721,10 @@ def cycle(work: Work) -> str:
     refusals and blocks are reported and retried next traversal) or continuing (more to do now).
     Every failure that ends the pass removes the backfill hold before it is raised
     (drop_failed_hold): FloorReached, an outage or a pass-wide HTTP refusal after PublicHTTP's
-    retries, a RefusedError, OSError, ValueError, ParseError or HTTPException of load_plan, DVOL
-    or a fetch, a shutdown (PausedError) and any other error. A failing guard (DiskWaitError)
-    keeps it: nothing is deleted under the root then."""
+    retries, a refusal of the plan (load_plan), a local error of the plan, DVOL or a fetch, a
+    shutdown (PausedError), or any other error. A DVOL refusal (dvol_pass catches DVOL_REFUSALS)
+    and a per-file refusal of a fetch (Batch.fetch records it) do not end the pass. A failing
+    guard (DiskWaitError) keeps it: nothing is deleted under the root then."""
     try:
         return traverse(work)
     except DiskWaitError:

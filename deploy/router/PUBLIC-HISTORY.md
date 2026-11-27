@@ -75,8 +75,10 @@ backfill and `roll` would wait for each other for ever:
   partial, never for a row refused before its bytes. Removed when a traversal has
   settled every row (held, or refused or blocked and reported) and when any failure
   ends the pass first: the floor, an outage or a pass-wide HTTP refusal after the
-  retries, a refusal or local error of the plan, DVOL or a fetch, a shutdown. Only a
-  failing guard keeps it (nothing is deleted under the root then).
+  retries, a refusal of the plan, a local error of the plan, DVOL or a fetch, a
+  shutdown, or any other error (a DVOL refusal is reported and a per-file refusal of a
+  fetch is recorded; neither ends the pass). Only a failing guard keeps it (nothing is
+  deleted under the root then).
 - `venues.py`: `<root>/manifests/holds/venues-<venue>-backfill.json` (holder
   `venues/<venue>`, the years still to download), written at the start of each trade
   stage, and again at its end, while backfill rows remain (missing, not waiting, not

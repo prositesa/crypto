@@ -107,8 +107,9 @@ Interfaces for the PR2 tools:
             an undated Spark part), also when it resumes a partial, never for a row refused before
             its bytes; removed when a traversal has settled every row (held, or refused or blocked
             and reported) and when any failure ends the pass first (FloorReached, an outage or a
-            pass-wide HTTP refusal after the retries, a refusal or local error of the plan, DVOL or
-            a fetch, a shutdown); only a failing guard keeps it.
+            pass-wide HTTP refusal after the retries, a refusal of the plan, a local error of the
+            plan, DVOL or a fetch, a shutdown, or any other error); only a failing guard keeps it
+            (a DVOL refusal and a per-file refusal of a fetch do not end the pass).
         venues.py: venues-<venue>-backfill.json (holder "venues/<venue>", the years still to
             fetch) at the start and end of each trade stage, kept between passes, while the plan
             has missing rows, not waiting (absent, refused, failed FAILED_STUCK times) and not

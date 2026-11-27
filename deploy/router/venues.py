@@ -4513,9 +4513,11 @@ def kraken_executions(
     ctx: Ctx, symbol: str, start: int, end: int
 ) -> Iterator[list[tuple[int, str, str]]]:
     """The executions of [start, end) page by page (1000 each, ascending), continued with the
-    continuation token until the answer carries none (or no element). since is start - 1 and
-    before is end, and rows outside [start, end) are dropped, so the unit is complete whether the
-    venue reads since/before inclusive or exclusive (not measured)."""
+    continuation token until the answer carries none (or no element), or a page reaches end. since
+    is start - 1 and before is end, and rows outside [start, end) are dropped, so the unit is
+    complete whether the venue reads since/before inclusive or exclusive (not measured); the stop
+    at end keeps a walk from paging on to the present if before were not honoured (not measured
+    either)."""
     token = ""
     seen: set[str] = set()
     path = KRAKEN_TRADES_PATH.format(symbol=symbol)
@@ -4533,7 +4535,7 @@ def kraken_executions(
         page = [kraken_execution(element, symbol) for element in elements]
         yield [row for row in page if start <= row[0] < end]
         nxt = data.get("continuationToken")
-        if not elements or not isinstance(nxt, str) or not nxt:
+        if not elements or not isinstance(nxt, str) or not nxt or page[-1][0] >= end:
             return
         if nxt in seen:
             raise DataError(f"kraken {symbol}: executions paging made no progress")

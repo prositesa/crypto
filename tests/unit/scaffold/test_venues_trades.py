@@ -1360,3 +1360,24 @@ def test_a_manifest_whose_rows_did_not_change_is_not_written_again(disk: History
     path.write_bytes(b"{}\n")  # damaged: no longer what the summary names
     venues.write_manifest("bybit", "trades", more)
     assert venues.read_manifest("bybit", "trades") == more
+
+
+def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day = ms(2026, 11, 20)
+    end = day + venues.DAY
+    net.route(
+        KRAKEN_TRADES,
+        pages(
+            [element("d1", day + 10)],
+            [element("d2", day + 20), element("d3", end + 5)],  # reaches the next unit
+            [element("d4", end + 3_600_000)],  # what a venue ignoring before would send next
+        ),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    assert len(net.calls) == 2
+    uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
+    assert [row[uid] for row in unit_lines(disk.root / kraken_day(day)["key"])] == ["d1", "d2"]

@@ -41,7 +41,7 @@ from trader.store import core_database_settings  # noqa: E402
 from trader.store.repos.configuration import NativeConfigurationRepository  # noqa: E402
 from trader.store.repos.order_machine import decode_order  # noqa: E402
 from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
-from trader.sys.service import paper_service  # noqa: E402
+from trader.sys.service import paper_recovery, paper_service  # noqa: E402
 from trader.sys.service.paper_protection_records import (  # noqa: E402
     NativePaperProtectionRecords,
 )
@@ -139,6 +139,7 @@ class _Boundary:
         self.claimed: tuple[NativePaperProtectionRecords, DispatchRecord] | None = None
         self.cold: dict[str, object] | None = None
         self.ready: dict[str, object] | None = None
+        self.obligations: dict[str, object] | None = None
         self.trace: list[dict[str, object]] = []
         self.trace_count = 0
         self.adapter_returns = 0
@@ -153,6 +154,24 @@ class _Boundary:
         local = frame.f_locals
         if code is PaperVenue.algo_by_client_id.__code__:
             self.note("QUERY_START", client_id=local["client_id"])
+        elif code is paper_recovery._require_closed_obligations.__code__:
+            if self.expected is not None:
+                observed = local["observed"]
+                states = dict(observed.machine.dispatch_states)
+                self.obligations = {
+                    "pending_effects": len(observed.pending_effects),
+                    "pending_effect_types": [
+                        type(effect).__name__ for effect in observed.pending_effects[:4]
+                    ],
+                    "unresolved_dispatches": len(observed.unresolved_dispatches),
+                    "unresolved": [
+                        {"purpose": key.purpose.value, "state": states.get(key)}
+                        for key in observed.unresolved_dispatches[:4]
+                    ],
+                    "cash_holds": len(observed.cash_holds),
+                    "pending_predicate": bool(observed.pending_effects),
+                    "unresolved_predicate": bool(observed.unresolved_dispatches),
+                }
         elif code is paper_service._publish_service_inputs.__code__:
             if self.expected is not None:
                 service = local["owner"]
@@ -263,6 +282,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
         PaperVenue.algo_by_client_id.__code__,
         ExecEngine.submit_system.__code__,
         paper_service._publish_service_inputs.__code__,
+        paper_recovery._require_closed_obligations.__code__,
     )
     returns = (
         NativePaperProtectionRecords.claim_sent_async.__code__,
@@ -406,6 +426,7 @@ async def _run(directory: Path, *, recover: bool) -> None:
                                     {
                                         "cold": observed.cold,
                                         "ready": observed.ready,
+                                        "obligations": observed.obligations,
                                         "trace": observed.trace,
                                         "trace_count": observed.trace_count,
                                     },

@@ -203,6 +203,8 @@ def test_legacy_fill_gap_then_flat_restart_does_not_certify_unknown_cumulative_h
             await r.venue.submit_order(
                 DispatchToken(close.dispatch_key), close, deadline_ns=deadline
             )
+            r.inputs.publish()
+            await r.venue.refresh()
             closed = r.repo.latest(r.settings.scope)
             assert closed is not None
             (flat_engine,) = closed.transition.state.engines

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. R11 writes INCOMPLETE before READY and filters exports; review OPEN legacy coverage, causal test next. No-stop loss transferred SI9/GO LIVE blocker by user. CP4s/money6 and resting CP3 witnesses Linux static GREEN, runtime pending.
+- State: native30a/E18ba reused; nonflat20f/CP-PWR79f x86 GREEN. D4a probe measured CP4s cold refusal and pre-send TX2 DB failure. Legacy witness now refreshes actual closing fill; passive CP4s observer separates refusal predicates. No-stop loss transferred to SI9/GO LIVE blocker.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

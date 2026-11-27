@@ -607,6 +607,7 @@ def test_backfill_hold_stays_while_files_are_left_and_goes_when_the_plan_is_done
     assert history_move.hold_ok(hold)
     assert (hold["kind"], hold["years"], hold["holder"]) == ("backfill", [2025], "venues/bybit")
     broken[0] = False
+    venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)  # a failed file waits a day
     assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "ok": 1}
     assert not venues.hold_path("bybit").exists()
 
@@ -883,14 +884,7 @@ def test_okx_trade_file_is_md5_verified_and_rechecked_by_etag(disk: HistoryDisk,
     kept = (disk.root / row["key"]).read_bytes()
 
     def recheck() -> int:
-        return venues.okx_recheck(
-            ctx,
-            "trades",
-            [row],
-            venues.okx_trades_check,
-            refusals=venues.KeyLog("okx", "trades", "refused"),
-            partials=venues.Partials("okx", "trades"),
-        )
+        return venues.okx_recheck(ctx, "trades", [row], venues.okx_trades_check, trades=True)
 
     assert recheck() == 0  # the first call only starts the 30-day clock
     bodies.append(okx_zip(member, O2, okx_rows("O2", 5, upper=False)))  # re-published
@@ -1381,3 +1375,193 @@ def test_the_kraken_walk_stops_at_the_unit_end_even_if_before_were_not_honoured(
     assert len(net.calls) == 2
     uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
     assert [row[uid] for row in unit_lines(disk.root / kraken_day(day)["key"])] == ["d1", "d2"]
+
+
+# ---------------------------------------------------------------- roll-off, failures and holds
+
+
+def write_floor(disk: HistoryDisk, year: int) -> None:
+    """floor-year.json as history_move.py roll writes it right before deleting year - 1."""
+    rolling = disk.root / "manifests" / "rolling"
+    rolling.mkdir(parents=True, exist_ok=True)
+    body = {"schema": 1, "earliest_trade_year": year, "rolled_year": year - 1, "at_ms": 1}
+    (rolling / "floor-year.json").write_text(json.dumps(body), encoding="utf-8")
+
+
+def test_a_year_rolled_off_during_the_stage_is_neither_fetched_nor_landed(
+    disk: HistoryDisk, net: Net
+) -> None:
+    newer, older, oldest = ms(2026, 11, 20), ms(2025, 6, 1), ms(2024, 6, 1)
+    days = {bybit_url(day): day for day in (newer, older, oldest)}
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        day = days[url]
+        if day == newer:
+            write_floor(disk, 2025)  # the roll-off of 2024 lands while the stage runs
+        if day == older:
+            write_floor(disk, 2026)  # and the one of 2025 while 2025's file downloads
+        body = gz(bybit_text("BTCUSDT", day, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(oldest), bybit_row(older), bybit_row(newer)]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1, "rolled": 2}
+    assert net.urls() == [bybit_url(newer), bybit_url(older)]  # 2024 never asked
+    trades = disk.root / "bybit" / "trades" / "BTCUSDT"
+    assert sorted(path.name for path in trades.iterdir()) == ["BTCUSDT2026-11-20.csv.gz"]
+    assert set(venues.Ledger("bybit", "trades").rows) == {bybit_row(newer)["key"]}
+    assert not venues.hold_path("bybit").exists()
+
+
+def test_a_kraken_unit_whose_year_rolls_off_during_its_walk_is_not_landed(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day = ms(2025, 6, 1)
+    walk = pages([element("r1", day + 10)])
+
+    def serve(method: str, url: str, headers: dict[str, str]) -> Answer:
+        write_floor(disk, 2026)
+        return walk(method, url, headers)
+
+    net.route(KRAKEN_TRADES, serve)
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "rolled"
+    files.close()
+    assert not (disk.root / kraken_day(day)["key"]).exists()
+    assert not list(disk.root.rglob("*.part"))
+
+
+def test_the_okx_etag_recheck_skips_a_kept_file_of_a_rolled_year(
+    disk: HistoryDisk, net: Net
+) -> None:
+    member = "BTC-USDT-SWAP-trades-2022-01.csv"
+    body = okx_zip(member, O1, okx_rows("O1", 4, upper=True))
+    tag = md5(body)
+    net.route(OKX_FILES, lambda _m, _u, headers: file_answer(body, headers, etag=tag))
+    row = {
+        "key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2022-01')}",
+        "url": okx_url("BTC-USDT", "2022-01"),
+        "period": "2022-01",
+    }
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("okx")
+    assert venues.okx_trade_unit(ctx, files, row) == "ok"
+    files.close()
+    assert venues.okx_recheck(ctx, "trades", [row], venues.okx_trades_check, trades=True) == 0
+    write_floor(disk, 2023)
+    venues.CLOCK.sleep(31 * 86_400)
+    calls = len(net.calls)
+    assert venues.okx_recheck(ctx, "trades", [row], venues.okx_trades_check, trades=True) == 0
+    assert len(net.calls) == calls  # no HEAD, no fetch for a rolled year
+
+
+def test_a_failing_file_waits_and_stops_holding_the_roll_off_after_its_third_failure(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    good, late = ms(2026, 11, 20), ms(2025, 3, 3)
+    broken = [True]
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if url == bybit_url(late) and broken[0]:
+            return Answer(500, {"content-length": "0"})
+        day = good if url == bybit_url(good) else late
+        body = gz(bybit_text("BTCUSDT", day, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(good), bybit_row(late)]
+    key = bybit_row(late)["key"]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1, "failed": 1}
+    failed = venues.KeyLog("bybit", "trades", "failed").get(key)
+    assert failed is not None
+    assert (failed["count"], failed["reason"]) == (1, "HTTP 500")
+    calls = len(net.calls)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failing": 1}
+    assert len(net.calls) == calls  # not asked again before FAILED_RETRY_DAYS
+    for count in range(2, venues.FAILED_STUCK + 1):
+        assert venues.hold_path("bybit").exists()
+        venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
+        assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failed": 1}
+        failed = venues.KeyLog("bybit", "trades", "failed").get(key)
+        assert failed is not None
+        assert failed["count"] == count
+    assert not venues.hold_path("bybit").exists()  # visible in its register, it holds no roll-off
+    venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "failing": 1}
+    broken[0] = False
+    venues.CLOCK.sleep(venues.FAILED_STUCK_RETRY_DAYS * 86_400)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "ok": 1}
+    assert venues.KeyLog("bybit", "trades", "failed").rows == {}
+
+
+def test_a_missing_recent_file_is_growth_and_holds_no_roll_off(disk: HistoryDisk, net: Net) -> None:
+    del disk
+    recent, old = ms(2026, 11, 24), ms(2026, 9, 1)  # within and beyond ROUTINE_DAYS of TODAY
+    net.route(BYBIT_FILES, lambda _m, _u, _h: Answer(500, {"content-length": "0"}))
+    assert venues.run_bybit_trades(venues.Ctx(), [bybit_row(recent), bybit_row(old)]) == {
+        "failed": 2
+    }
+    hold = json.loads(venues.hold_path("bybit").read_bytes())
+    assert hold["years"] == [2026]
+    assert "1 files still to download" in hold["reason"]  # the old day only
+
+
+@pytest.mark.parametrize("cause", ["outage", "unmeasured form"])
+def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
+    disk: HistoryDisk, net: Net, cause: str
+) -> None:
+    del disk
+    days = [ms(2026, 9, day) for day in range(1, 16)]
+    refused = [cause == "unmeasured form"]
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if not refused[0] and cause == "outage" and len(net.calls) <= 30:
+            return Answer(503, {"content-length": "0"})
+        day = next(day for day in days if bybit_url(day) == url)
+        text = bybit_text("BTCUSDT", day, 5)
+        body = gz(text + "\n" if refused[0] else text)  # a blank last line: never measured
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(day) for day in days]
+    stop = venues.TRADE_STREAK_STOP
+    result = "refused" if refused[0] else "failed"
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {result: stop, "stopped": 1}
+    tries = 1 if refused[0] else venues.FILE_TRIES
+    assert len(net.calls) == stop * tries  # the other files are not walked
+    assert venues.KeyLog("bybit", "trades", "failed").rows == {}  # none of the streak registered
+    assert not venues.hold_path("bybit").exists()
+    calls = len(net.calls)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"paused": 1}
+    assert len(net.calls) == calls
+    refused[0] = False
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    counts = venues.run_bybit_trades(venues.Ctx(), rows)
+    assert counts.get("ok") == (len(days) if cause == "outage" else len(days) - stop)
+
+
+def test_the_hold_goes_when_the_stage_cannot_download_or_the_venue_is_off(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def held(venue: str) -> bool:
+        venues.set_hold(venue, {2025}, 3)
+        return venues.hold_path(venue).exists()
+
+    assert held("kraken")
+    venues.drop_idle_holds(["bybit", "okx"])
+    assert not venues.hold_path("kraken").exists()
+    rows = [bybit_row(ms(2025, 3, 3))]
+    assert held("bybit")
+    rolling = disk.root / "manifests" / "rolling"
+    rolling.mkdir(parents=True)
+    (rolling / "floor-year.json").write_text("{", encoding="utf-8")
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"scope_refused": 1}
+    assert not venues.hold_path("bybit").exists()
+    (rolling / "floor-year.json").unlink()
+    full = Fs(f_frsize=1, f_blocks=10**12, f_bavail=999)  # below the config floor of 1000 bytes
+    monkeypatch.setattr(venues, "RESERVE", venues.ReserveGuard(statvfs=lambda _path: full))
+    assert held("bybit")
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"disk_reserve": 1}
+    assert not venues.hold_path("bybit").exists()
+    assert net.calls == []

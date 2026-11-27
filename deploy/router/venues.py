@@ -94,10 +94,20 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         publishes).
 A file whose format is not one of the measured ones is a per-file refusal
 (<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
-never blocking the other files. Files above RESUME_MIN_BYTES resume by HTTP Range
-(<venue>-trades.partial.json). While a venue's trade plan still has files to download it holds
-<root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill is not growth,
-and its years are not rolled off), removed when nothing is left.
+never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC,
+an OKX file listed but 404, a Kraken error) is recorded in <venue>-trades.failed.jsonl and asked
+again FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures. TRADE_STREAK_STOP fresh
+failures or refusals in a row (an outage, or a file property never measured) stop the venue's
+trade stage for TRADE_PAUSE_S (<venue>-trades.paused.json) and register none of them. The floor
+year is read again before every new trade download and before a downloaded file is renamed into
+place, so a roll-off during a stage never brings a rolled year back. Files above RESUME_MIN_BYTES
+resume by HTTP Range (<venue>-trades.partial.json). While a venue's trade plan has a real backfill
+left it holds <root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill
+is not growth, and its years are not rolled off): missing rows that are not waiting (absent,
+refused, failed FAILED_STUCK times) and start more than ROUTINE_DAYS ago (newer ones are the
+growth roll must measure). The hold goes when nothing is left, when the stage could not download
+(a streak stop or pause, the reserve guard, a venue refusal, an unreadable floor year) and when
+the venue is switched off in the config.
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and
@@ -196,6 +206,12 @@ READ_CHUNK = 2**20
 REFUSED_RETRY_DAYS = 30  # a per-file format refusal is asked again after this (or a new program)
 ABSENT_YOUNG_DAYS = 10  # a Bybit day younger than this without a file is asked again every pass
 ABSENT_RETRY_DAYS = 30  # an older one once a month
+FAILED_RETRY_DAYS = 1  # a trade file whose download failed is asked again a day later
+FAILED_STUCK = 3  # after this many failures it no longer holds the roll-off and
+FAILED_STUCK_RETRY_DAYS = 7  # is asked again once a week (at once by another program)
+TRADE_STREAK_STOP = 10  # this many fresh failures or refusals in a row stop a trade stage and
+TRADE_PAUSE_S = 6 * 3600  # pause that venue's trade stage (an outage, an unmeasured property)
+ROUTINE_DAYS = 45  # a missing trade file starting within this is routine growth, not a backfill
 
 VENUES = ("bybit", "okx", "kraken")
 TRADES = "trades"
@@ -712,6 +728,11 @@ class Refused(DataError):  # noqa: N818 -- Named after the per-file outcome "ref
 
 class ScopeError(Exception):
     """The trade scope cannot be read (a malformed floor-year.json): no trade file is planned."""
+
+
+class RolledOffError(Exception):
+    """A trade file's year was rolled off (floor-year.json moved past it) after it was planned: it
+    is not downloaded, or not landed when the move came during its download."""
 
 
 class ApiError(Exception):
@@ -1301,8 +1322,26 @@ def refusal_due(row: dict[str, Any] | None, now: int) -> bool:
     )
 
 
+def failure_due(row: dict[str, Any] | None, now: int) -> bool:
+    """A trade file whose download failed is asked again FAILED_RETRY_DAYS after its last failure,
+    FAILED_STUCK_RETRY_DAYS once it failed FAILED_STUCK times, at once by another program."""
+    if row is None:
+        return True
+    last, count = row.get("last"), row.get("count")
+    if row.get("program") != PROGRAM or not isinstance(last, int) or not isinstance(count, int):
+        return True
+    days = FAILED_STUCK_RETRY_DAYS if count >= FAILED_STUCK else FAILED_RETRY_DAYS
+    return now - last >= days * DAY
+
+
+def failed_stuck(row: dict[str, Any] | None) -> bool:
+    """A file that failed FAILED_STUCK times: visible in its register, it holds no roll-off."""
+    count = row.get("count") if row is not None else None
+    return isinstance(count, int) and count >= FAILED_STUCK
+
+
 def refuse(refusals: KeyLog, key: str, reason: str) -> None:
-    """Record a per-file refusal (reason, first and last seen, count, this program)."""
+    """Record a per-file refusal or failure (reason, first and last seen, count, this program)."""
     now = now_ms()
     old = refusals.get(key) or {}
     first, count = old.get("first"), old.get("count")
@@ -1952,7 +1991,7 @@ def rest_unit(ctx: Ctx, ds: RestDs, ledger: Ledger, row: dict[str, Any]) -> str:
     return "ok"
 
 
-GOOD = {"skip", "ok", "adopted", "sealed", "nodata", "unreachable", "absent"}
+GOOD = {"skip", "ok", "adopted", "sealed", "nodata", "unreachable", "absent", "rolled"}
 DAILY_UNIT_RE = re.compile(r"(.+-\d{4}-\d{2})-\d{2}\.csv\.gz")
 
 
@@ -2080,20 +2119,80 @@ def newest_first(rows: list[dict[str, Any]], period: Callable[[dict[str, Any]], 
     rows.sort(key=period, reverse=True)
 
 
+def floor_guard(year: int) -> None:
+    """RolledOffError when floor-year.json, read now, puts `year` before earliest_trade_year
+    (history_move.py roll writes it right before the first deletion of a rolled year); ScopeError
+    when it is unreadable. Read before every new trade download and again right before a
+    downloaded file is renamed into place, so a roll-off during a long stage or a long download
+    never brings a rolled year back."""
+    floor = floor_year()
+    if floor is not None and year < floor:
+        raise RolledOffError(f"year {year} is before earliest_trade_year {floor}")
+
+
+def landing_check(
+    check: Callable[[Path], dict[str, Any]], year: int
+) -> Callable[[Path], dict[str, Any]]:
+    """check, then floor_guard(year): the last step before download() renames the part."""
+
+    def checked(path: Path) -> dict[str, Any]:
+        found = check(path)
+        floor_guard(year)
+        return found
+
+    return checked
+
+
+def bybit_trade_year(row: dict[str, Any]) -> int:
+    return int(row["key"][-17:-13])  # <SYM>YYYY-MM-DD.csv.gz: the UTC year
+
+
+def bybit_trade_start(row: dict[str, Any]) -> int:
+    return bybit_trade_day(row["key"]) or 0
+
+
+def okx_trade_year(row: dict[str, Any]) -> int:
+    return int(row["period"][:4])  # the UTC+8 month label, as history_move.py rolls OKX off
+
+
+def okx_trade_start(row: dict[str, Any]) -> int:
+    period = row.get("period")
+    if not isinstance(period, str) or not MONTH_RE.fullmatch(period):
+        return 0
+    return utc8_ms(dt.date(int(period[:4]), int(period[5:7]), 1))
+
+
+def kraken_trade_year(row: dict[str, Any]) -> int:
+    return time.gmtime(row["start"] // 1000).tm_year
+
+
+def kraken_trade_start(row: dict[str, Any]) -> int:
+    return cast("int", row["start"])
+
+
+# venue -> (year of a trade row, first ms of a trade row)
+TRADE_TIMES: dict[str, tuple[Callable[[dict[str, Any]], int], Callable[[dict[str, Any]], int]]] = {
+    "bybit": (bybit_trade_year, bybit_trade_start),
+    "okx": (okx_trade_year, okx_trade_start),
+    "kraken": (kraken_trade_year, kraken_trade_start),
+}
+
+
 def hold_path(venue: str) -> Path:
     return ROOT / "manifests" / "holds" / f"venues-{venue}-backfill.json"
 
 
-def set_hold(venue: str, years: set[int], todo: int) -> None:
-    """While a venue's trade plan has files to download it holds
+def set_hold(venue: str, years: set[int], todo: int, *, why: str = "no backfill left") -> None:
+    """While a venue's trade plan has a backfill to download it holds
     <root>/manifests/holds/venues-<venue>-backfill.json (schema 1, kind backfill, the years still
     to download): history_move.py roll then leaves those samples out of the growth estimate and
-    does not roll off those years. Removed when nothing is left. Written only when it changes."""
+    does not roll off those years. Removed (logged with why) when todo is 0. Written only when it
+    changes."""
     path = hold_path(venue)
     if not todo:
         if file_size(path) >= 0 and unlink_guarded(path):
             fsync_dir(path.parent)
-            log.info("%s trades: plan complete, backfill hold %s removed", venue, path.name)
+            log.info("%s trades: %s, backfill hold %s removed", venue, why, path.name)
         return
     body = canonical(
         {
@@ -2112,22 +2211,31 @@ def set_hold(venue: str, years: set[int], todo: int) -> None:
         write_atomic(path, body)
 
 
-def pending(
-    rows: list[dict[str, Any]],
-    ledger: Ledger,
-    waiting: Callable[[str], bool],
-    year_of: Callable[[dict[str, Any]], int],
-) -> tuple[set[int], int]:
-    """(years, count) of the plan rows still to download: no ledger row, and not waiting (an absent
-    day or a recorded refusal: visible elsewhere, they must not hold the roll-off forever)."""
-    years: set[int] = set()
-    todo = 0
-    for row in rows:
-        key = row["key"]
-        if ledger.get(key) is None and not waiting(key):
-            todo += 1
-            years.add(year_of(row))
-    return years, todo
+def drop_idle_holds(enabled: list[str]) -> None:
+    """A venue switched off in the config downloads nothing, so its backfill hold goes (left in
+    place it would keep history_move.py roll from measuring growth forever)."""
+    for venue in VENUES:
+        if venue not in enabled:
+            set_hold(venue, set(), 0, why="venue disabled in the config")
+
+
+def pause_path(venue: str) -> Path:
+    return mfile(venue, TRADES, ".paused.json")
+
+
+def paused_s(venue: str) -> float:
+    """Seconds the venue's trade stage stays paused after a streak stop (run_trades); 0 when it is
+    not paused or another program wrote the pause (a new version tries at once)."""
+    data = load_json(pause_path(venue))
+    until = data.get("until_ms") if isinstance(data, dict) else None
+    if type(until) is not int or cast("dict[str, Any]", data).get("program") != PROGRAM:
+        return 0.0
+    return max(0, until - now_ms()) / 1000
+
+
+def pause_trades(venue: str, reason: str) -> None:
+    body = {"until_ms": now_ms() + TRADE_PAUSE_S * 1000, "reason": reason[:300], "program": PROGRAM}
+    write_atomic(pause_path(venue), dump_json(body))
 
 
 # ---------------------------------------------------------------- Bybit
@@ -2519,29 +2627,109 @@ def absent_due(row: dict[str, Any] | None, day: int, now: int) -> bool:
 
 @dataclass
 class TradeFiles:
-    """One venue's trade-file registers for a pass: the ledger, the refusals, the absent days and
-    the kept parts of large downloads."""
+    """One venue's trade-file registers for a pass: the ledger, the refusals, the absent days, the
+    failed downloads (kind "failed": key, reason, first, last, count, program) and the kept parts
+    of large downloads; year_of and start_of give a row's year (the one history_move.py rolls off
+    by) and first ms. `noted` buffers the fresh failures since the last landed file and `fresh`
+    counts the fresh failures and refusals in a row: run_trades registers the noted failures when a
+    file lands or the stage ends, and drops them when a streak stops the stage (an outage or a
+    systematic cause must not mark every file it met as failed)."""
 
     venue: str
     ledger: Ledger
     refused: KeyLog
     absent: KeyLog
+    failed: KeyLog
     partials: Partials
+    year_of: Callable[[dict[str, Any]], int]
+    start_of: Callable[[dict[str, Any]], int]
     seals: bool = False  # daily units sealed into months (Kraken): stale dailies go before compact
+    noted: list[tuple[str, str]] = field(default_factory=list)
+    fresh: int = 0
 
     @classmethod
     def open(cls, venue: str, *, seals: bool = False) -> TradeFiles:
+        year_of, start_of = TRADE_TIMES[venue]
         return cls(
             venue,
             Ledger(venue, TRADES),
             KeyLog(venue, TRADES, "refused"),
             KeyLog(venue, TRADES, "absent"),
+            KeyLog(venue, TRADES, "failed"),
             Partials(venue, TRADES),
+            year_of,
+            start_of,
             seals,
         )
 
     def waiting(self, key: str) -> bool:
-        return self.absent.get(key) is not None or self.refused.get(key) is not None
+        """An absent day, a recorded refusal or a file that failed FAILED_STUCK times: visible in
+        their registers, they hold no roll-off."""
+        return (
+            self.absent.get(key) is not None
+            or self.refused.get(key) is not None
+            or failed_stuck(self.failed.get(key))
+        )
+
+    def ready(self, row: dict[str, Any]) -> str:
+        """Right before a new download: "" when it may start, "failing" while a failed file waits
+        for its retry (failure_due), "rolled" when floor-year.json, read now, puts the row's year
+        before earliest_trade_year. ScopeError when that file is unreadable."""
+        if not failure_due(self.failed.get(row["key"]), now_ms()):
+            return "failing"
+        try:
+            floor_guard(self.year_of(row))
+        except RolledOffError:
+            return "rolled"
+        return ""
+
+    def note_failure(self, key: str, reason: str) -> None:
+        self.noted.append((key, reason))
+        self.fresh += 1
+
+    def note_refusal(self) -> None:
+        self.fresh += 1  # refuse() already recorded it
+
+    def settle(self) -> None:
+        """Register the noted failures (a file landed after them, or the stage ended)."""
+        for key, reason in self.noted:
+            refuse(self.failed, key, reason)
+        self.noted.clear()
+        self.fresh = 0
+
+    def backlog(self, rows: list[dict[str, Any]], now: int) -> tuple[set[int], int]:
+        """(years, count) of the plan rows that are a real backfill: no ledger row, not waiting,
+        not routine (a row starting within ROUTINE_DAYS is the daily growth history_move.py must
+        measure, not a backfill) and not before the floor year read now (ScopeError when
+        floor-year.json is unreadable)."""
+        floor = floor_year()
+        since = day_start(now) - ROUTINE_DAYS * DAY
+        years: set[int] = set()
+        todo = 0
+        for row in rows:
+            key = row["key"]
+            if self.ledger.has(key) or self.start_of(row) >= since or self.waiting(key):
+                continue
+            year = self.year_of(row)
+            if floor is None or year >= floor:
+                todo += 1
+                years.add(year)
+        return years, todo
+
+    def hold(self, rows: list[dict[str, Any]], *, stopped: str = "") -> None:
+        """Write the venue's backfill hold for backlog(rows), or remove it: when the stage could
+        not download (`stopped` says why: a streak, a pause, the reserve guard, a venue refusal)
+        its backlog adds no bytes and must not keep history_move.py roll from measuring or rolling
+        off, and when floor-year.json is unreadable (no plan can be judged)."""
+        if stopped:
+            set_hold(self.venue, set(), 0, why=stopped)
+            return
+        try:
+            years, todo = self.backlog(rows, now_ms())
+        except ScopeError as exc:
+            set_hold(self.venue, set(), 0, why=f"floor year unreadable ({exc})")
+            return
+        set_hold(self.venue, years, todo)
 
     def close(self) -> None:
         if self.seals:
@@ -2549,14 +2737,16 @@ class TradeFiles:
         self.ledger.compact()
         self.absent.drop_done(self.ledger)
         self.refused.drop_done(self.ledger)
+        self.failed.drop_done(self.ledger)
 
 
 def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome returns before effects.
     ctx: Ctx, files: TradeFiles, row: dict[str, Any]
 ) -> str:
     """One Bybit trade day file: "skip" (recorded, same size), "absent" (HTTP 404, recorded),
-    "refused" (a format the archive was not measured to have, recorded), "ok", "budget",
-    "disk_reserve", "invalid" or "failed"."""
+    "refused" (a format the archive was not measured to have, recorded), "failing" (failed before,
+    retry not due), "rolled" (its year was rolled off), "ok", "budget", "disk_reserve", "invalid"
+    or "failed" (noted: run_trades registers it)."""
     key = row.get("key")
     dest = safe_path(key)
     day = bybit_trade_day(key)
@@ -2572,24 +2762,21 @@ def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome r
         return "absent"
     if not refusal_due(files.refused.get(key), now):
         return "refused"
+    if wait := files.ready(row):
+        return wait
     if over_budget(ctx, "bybit"):
         return "budget"
     if not RESERVE.ok():
         return "disk_reserve"
     require_guard()
     url = f"{BYBIT_TRADES_URL}/{key.split('/')[2]}/{dest.name}"
+    check = landing_check(bybit_trades_check(day), files.year_of(row))
     problem = ""
     for attempt in range(FILE_TRIES):
         ctx.bybit_files.wait()
         try:
             got = download(
-                ctx,
-                "bybit",
-                url,
-                dest,
-                bybit_trades_check(day),
-                resume=Resume(files.partials, key),
-                need_length=True,
+                ctx, "bybit", url, dest, check, resume=Resume(files.partials, key), need_length=True
             )
         except HttpStatus as exc:
             problem = str(exc)
@@ -2599,8 +2786,11 @@ def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome r
             if exc.status not in RETRY_STATUSES and exc.status < HTTP_SERVER_ERROR:
                 break
             backoff(attempt, 10.0)
+        except RolledOffError:
+            return "rolled"
         except Refused as exc:
             refuse(files.refused, key, str(exc))
+            files.note_refusal()
             log.warning("bybit: %s refused (asked again later): %s", key, exc)
             return "refused"
         except (NetError, DataError, OSError) as exc:
@@ -2612,7 +2802,12 @@ def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome r
             files.ledger.add({"key": key, **got})
             return "ok"
     log.error("bybit: FAILED %s: %s", key, problem)
+    files.note_failure(key, problem)
     return "failed"
+
+
+LANDED = frozenset({"ok", "adopted", "sealed"})
+NO_DOWNLOAD = ("disk_reserve", "blocked")  # outcomes of a stage that could not download
 
 
 def run_trades(
@@ -2620,19 +2815,50 @@ def run_trades(
     files: TradeFiles,
     rows: list[dict[str, Any]],
     unit: Callable[[Ctx, TradeFiles, dict[str, Any]], str],
-    year_of: Callable[[dict[str, Any]], int],
 ) -> dict[str, int]:
-    """Run a venue's trade rows in order (already scoped and sorted newest first), holding the
-    backfill hold while files are left to download; one file's refusal never stops the others."""
+    """Run a venue's trade rows in order (already scoped and sorted newest first); one file's
+    refusal or failure never stops the others, and a failed file waits for its retry (failure_due).
+    The backfill hold is written before and after (TradeFiles.hold). TRADE_STREAK_STOP fresh
+    failures or refusals in a row stop the stage and pause it TRADE_PAUSE_S
+    (manifests/<venue>-trades.paused.json): an outage, or a property of the files that was never
+    measured (a single-part ETag that is not the MD5, a last line of another form), must not walk
+    and mark the whole plan; the failures of that streak are not registered. An unreadable
+    floor-year.json met before a download stops the stage as well."""
     venue = files.venue
-    set_hold(venue, *pending(rows, files.ledger, files.waiting, year_of))
+    left = paused_s(venue)
+    if left > 0:
+        log.warning("%s trades: paused %.0f min more after a stopped stage", venue, left / 60)
+        files.ledger.close()
+        files.hold(rows, stopped="trade stage paused")
+        return {"paused": 1}
+    files.hold(rows)
     counts: dict[str, int] = {}
+    stopped = ""
     began = last_note = CLOCK.mono()
     try:
         for i, row in enumerate(rows, 1):
-            held = files.ledger.get(row.get("key")) is not None
-            tally(counts, ctx.outcome(venue, held, unit(ctx, files, row)))
-            if i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
+            held = files.ledger.has(row.get("key"))
+            try:
+                result = unit(ctx, files, row)
+            except ScopeError as exc:
+                log.error("%s trades: %s; the stage stops", venue, exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+                result, stopped = "scope_refused", "floor year unreadable"
+            tally(counts, ctx.outcome(venue, held, result))
+            if result in LANDED:
+                files.settle()
+            elif files.fresh >= TRADE_STREAK_STOP:
+                stopped = f"{files.fresh} fresh failures or refusals in a row"
+                log.error(
+                    "%s trades: %s (an outage, or a file property never measured); the stage "
+                    "stops for %.0f h and registers none of them",
+                    venue,
+                    stopped,
+                    TRADE_PAUSE_S / 3600,
+                )
+                files.noted.clear()
+                pause_trades(venue, stopped)
+                tally(counts, "stopped")
+            if stopped or i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
                 last_note = CLOCK.mono()
                 log.info(
                     "%s trades: %d/%d files %s, %.2f GB so far, %.0f s",
@@ -2643,9 +2869,15 @@ def run_trades(
                     ctx.bytes.get(venue, 0) / 1e9,
                     last_note - began,
                 )
+            if stopped:
+                break
+        if not stopped:
+            files.settle()
     finally:
         files.close()
-    set_hold(venue, *pending(rows, files.ledger, files.waiting, year_of))
+    if not stopped and any(counts.get(name) for name in NO_DOWNLOAD):
+        stopped = "downloads refused (reserve guard or venue)"
+    files.hold(rows, stopped=stopped)
     return counts
 
 
@@ -2656,6 +2888,7 @@ def run_bybit_trades(ctx: Ctx, rows: list[dict[str, Any]]) -> dict[str, int]:
         scope = trade_scope("bybit")
     except ScopeError as exc:
         log.error("bybit trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+        set_hold("bybit", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     todo = []
     for row in rows:
@@ -2663,9 +2896,7 @@ def run_bybit_trades(ctx: Ctx, rows: list[dict[str, Any]]) -> dict[str, int]:
         if day is not None and scope.day_ok(day):
             todo.append(row)
     newest_first(todo, bybit_trade_label)
-    return run_trades(
-        ctx, TradeFiles.open("bybit"), todo, bybit_trade_unit, lambda r: int(r["key"][-17:-13])
-    )
+    return run_trades(ctx, TradeFiles.open("bybit"), todo, bybit_trade_unit)
 
 
 def write_trade_manifest(venue: str, rows: list[dict[str, Any]], info: dict[str, Any]) -> None:
@@ -3007,7 +3238,12 @@ def bybit_trades_check(day: int) -> Callable[[Path], dict[str, Any]]:
     stream (CRC; a broken stream is an integrity failure, retried), header B1 or B2, every data line
     with the header's column count, the first and the last line in the era's timestamp form with a
     Buy/Sell side, and their order (descending up to 2021-12-06, ascending after). A format
-    mismatch is a per-file refusal."""
+    mismatch is a per-file refusal. Two properties every file depends on are measured on one file
+    only or not at all: a single-part ETag equal to the whole file's MD5 (one whole file, the
+    2020-03-25 sample of .cache/venues/bybit-research.md; history-measure SUMMARY 1 did not
+    download a whole file) and the form of the last line (NOT MEASURED; a blank last line would
+    make every file ragged). Neither is relaxed here: if one does not hold, every file fails or
+    is refused, and run_trades stops the stage after TRADE_STREAK_STOP of them in a row."""
 
     def check(path: Path) -> dict[str, Any]:
         try:
@@ -3297,13 +3533,15 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
     check: Callable[[Path], dict[str, Any]],
     force: bool = False,  # noqa: FBT001, FBT002 -- Preserve the deployed positional flag ABI.
     *,
-    refusals: KeyLog | None = None,
-    partials: Partials | None = None,
+    trade: TradeFiles | None = None,
 ) -> str:
     """One OKX archive file: "skip" (recorded with the same URL and size), "ok", "missing" (listed
-    but 404), "refused" (a format refusal, recorded when refusals is given, asked again later),
-    "budget" (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "invalid"
-    or "failed".
+    but 404), "refused" (a format refusal of a trade file, recorded, asked again later), "budget"
+    (the sync's SYNC_BUDGET_S is used up), "disk_reserve" (the reserve guard), "rolled" (its year
+    was rolled off), "failing" (a trade file failed before, retry not due), "invalid" or "failed".
+    A trade file (trade: its registers) also gets TradeFiles.ready before the download, its kept
+    part resumed by Range, the floor read again before it lands, and its fresh failure, 404 or
+    refusal noted for run_trades.
     """
     key, url = row.get("key"), row.get("url")
     dest = safe_path(key)
@@ -3312,8 +3550,14 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
     rec = ledger.get(key)
     if not force and rec and rec.get("url") == url and file_size(dest) == rec.get("bytes"):
         return "skip"
+    refusals = trade.refused if trade is not None else None
+    partials = trade.partials if trade is not None else None
     if refusals is not None and not refusal_due(refusals.get(cast("str", key)), now_ms()):
         return "refused"
+    if trade is not None:
+        if wait := trade.ready(row):
+            return wait
+        check = landing_check(check, trade.year_of(row))
     if over_budget(ctx, "okx"):
         return "budget"
     if not RESERVE.ok():
@@ -3334,16 +3578,22 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
         except HttpStatus as exc:
             problem = str(exc)
             if exc.status == HTTP_NOT_FOUND:
-                log.warning("okx: %s listed but HTTP 404; asked again next run", key)
+                log.warning("okx: %s listed but HTTP 404; asked again later", key)
+                if trade is not None:
+                    trade.note_failure(cast("str", key), "listed but HTTP 404")
                 return "missing"
             if exc.status not in RETRY_STATUSES and exc.status < HTTP_SERVER_ERROR:
                 break
             backoff(attempt, 10.0)
+        except RolledOffError:
+            return "rolled"
         except Refused as exc:
             if refusals is None:
                 problem = f"{type(exc).__name__}: {exc}"
                 break
             refuse(refusals, cast("str", key), str(exc))
+            if trade is not None:
+                trade.note_refusal()
             log.warning("okx: %s refused (asked again later): %s", key, exc)
             return "refused"
         except (NetError, DataError, OSError) as exc:
@@ -3354,6 +3604,8 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
             ledger.add({"key": key, **got})
             return "ok"
     log.error("okx: FAILED %s: %s", key, problem)
+    if trade is not None:
+        trade.note_failure(cast("str", key), problem)
     return "failed"
 
 
@@ -3362,17 +3614,14 @@ def run_archive(
     dataset: str,
     rows: list[dict[str, Any]],
     check: Callable[[Path], dict[str, Any]],
-    *,
-    refusals: KeyLog | None = None,
-    partials: Partials | None = None,
 ) -> dict[str, int]:
     ledger = Ledger("okx", dataset)
     counts: dict[str, int] = {}
     began = last_note = CLOCK.mono()
     try:
         for i, row in enumerate(rows, 1):
-            held = ledger.get(row.get("key")) is not None
-            result = archive_unit(ctx, ledger, row, check, refusals=refusals, partials=partials)
+            held = ledger.has(row.get("key"))
+            result = archive_unit(ctx, ledger, row, check)
             tally(counts, ctx.outcome("okx", held, result))
             if i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
                 last_note = CLOCK.mono()
@@ -3396,12 +3645,14 @@ def okx_recheck(
     rows: list[dict[str, Any]],
     check: Callable[[Path], dict[str, Any]],
     *,
-    refusals: KeyLog | None = None,
-    partials: Partials | None = None,
+    trades: bool = False,
 ) -> int:
     """OKX regenerates old files (backfill, measured for the trade files too): every RECHECK_DAYS a
     HEAD of every kept file; a changed ETag gets the file again (verified; the kept file stays
-    until the new one passes). Returns the number of files fetched again.
+    until the new one passes). Returns the number of files fetched again. trades: the OKX trade
+    registers (refusals, kept parts) are used, a file whose year floor-year.json, read before its
+    HEAD, puts before earliest_trade_year is skipped, and a fetch again lands only if the floor
+    still allows it (ScopeError when that file is unreadable).
     """
     path = mfile("okx", "recheck", ".json")
     state = load_json(path)
@@ -3414,7 +3665,8 @@ def okx_recheck(
         return 0
     if now - last < RECHECK_DAYS * 86_400:
         return 0
-    ledger = Ledger("okx", dataset)
+    trade = TradeFiles.open("okx") if trades else None
+    ledger = trade.ledger if trade is not None else Ledger("okx", dataset)
     changed = 0
     try:
         for row in rows:
@@ -3425,6 +3677,11 @@ def okx_recheck(
                 or not okx_url_ok(row.get("url"), row["key"].rsplit("/", 1)[-1])
             ):
                 continue
+            if trade is not None:
+                try:
+                    floor_guard(trade.year_of(row))
+                except RolledOffError:
+                    continue
             if over_budget(
                 ctx, "okx"
             ):  # the re-check is not recorded as done: the next sync makes it again
@@ -3448,12 +3705,13 @@ def okx_recheck(
                     etag,
                     rec["etag"],
                 )
-                result = archive_unit(
-                    ctx, ledger, row, check, force=True, refusals=refusals, partials=partials
-                )
+                result = archive_unit(ctx, ledger, row, check, force=True, trade=trade)
                 changed += ctx.outcome("okx", True, result) == "ok"  # noqa: FBT003 -- A held file.
     finally:
-        ledger.compact()
+        if trade is not None:
+            trade.close()
+        else:
+            ledger.compact()
     state[dataset] = now
     write_atomic(path, dump_json(state))
     log.info("okx %s: ETag re-check done, %d files fetched again", dataset, changed)
@@ -3828,9 +4086,7 @@ def okx_trade_manifest(
 
 
 def okx_trade_unit(ctx: Ctx, files: TradeFiles, row: dict[str, Any]) -> str:
-    return archive_unit(
-        ctx, files.ledger, row, okx_trades_check, refusals=files.refused, partials=files.partials
-    )
+    return archive_unit(ctx, files.ledger, row, okx_trades_check, trade=files)
 
 
 def okx_trades_stage(
@@ -3842,6 +4098,7 @@ def okx_trades_stage(
         scope = trade_scope("okx")
     except ScopeError as exc:
         log.error("okx trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+        set_hold("okx", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     rows = read_manifest("okx", TRADES)
     if rows is None or mode != "fetch":
@@ -3850,17 +4107,11 @@ def okx_trades_stage(
         return {}
     todo = [r for r in rows if isinstance(r.get("period"), str) and scope.month_ok(r["period"])]
     newest_first(todo, lambda r: cast("str", r["period"]))
-    counts = run_trades(
-        ctx, TradeFiles.open("okx"), todo, okx_trade_unit, lambda r: int(r["period"][:4])
-    )
-    okx_recheck(
-        ctx,
-        TRADES,
-        todo,
-        okx_trades_check,
-        refusals=KeyLog("okx", TRADES, "refused"),
-        partials=Partials("okx", TRADES),
-    )
+    counts = run_trades(ctx, TradeFiles.open("okx"), todo, okx_trade_unit)
+    try:
+        okx_recheck(ctx, TRADES, todo, okx_trades_check, trades=True)
+    except ScopeError as exc:
+        log.error("okx trades: %s; the ETag re-check waits for the next pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
     return counts
 
 
@@ -4709,10 +4960,12 @@ def fill_trade_unit(ctx: Ctx, ledger: Ledger, row: dict[str, Any], writer: Trade
 
 
 def land_trade_part(writer: TradeWriter, part: Path, dest: Path, row: dict[str, Any]) -> None:
-    """Close the part, read it back through every check, then rename it into place (guarded)."""
+    """Close the part, read it back through every check, read the floor year again (a month unit
+    walks for hours: a roll-off meanwhile is not landed), then rename it into place (guarded)."""
     writer.close()
     if trade_unit_stats(part, row["start"], row["end"])[0] != writer.order.rows:
         raise DataError(f"{dest.name}: read back another row count")
+    floor_guard(kraken_trade_year(row))
     require_guard()
     part.replace(dest)
     fsync_dir(dest.parent)
@@ -4723,7 +4976,8 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
 ) -> str:
     """One Kraken trade unit: "skip", "adopted" (on disk, unrecorded, passes every check), "ok",
     "sealed" (a month built from its daily files), "refused" (an answer or row shape not measured,
-    recorded), "blocked", "budget", "disk_reserve", "invalid" or "failed"."""
+    recorded), "failing" (failed before, retry not due), "rolled" (its year was rolled off),
+    "blocked", "budget", "disk_reserve", "invalid" or "failed" (noted: run_trades registers it)."""
     key, start, end = row.get("key"), row.get("start"), row.get("end")
     dest = safe_path(key)
     if dest is None or not isinstance(start, int) or not isinstance(end, int) or start >= end:
@@ -4750,6 +5004,8 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
             return "adopted"
     if not refusal_due(files.refused.get(key), now_ms()):
         return "refused"
+    if wait := files.ready(row):
+        return wait
     if over_budget(ctx, "kraken"):
         return "budget"
     if not RESERVE.ok():
@@ -4759,12 +5015,16 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
         used = write_trade_unit(ctx, files.ledger, row, dest)
     except Blocked:
         return "blocked"
+    except RolledOffError:
+        return "rolled"
     except Refused as exc:
         refuse(files.refused, key, str(exc))
+        files.note_refusal()
         log.warning("kraken: %s refused (asked again later): %s", key, exc)
         return "refused"
     except (ApiError, DataError, OSError) as exc:
         log.warning("%s: %s: %s", key, type(exc).__name__, exc)
+        files.note_failure(key, f"{type(exc).__name__}: {exc}")
         return "failed"
     if row.get("kind") == "m":
         gone = drop_dailies(KRAKEN_TRADES, row)
@@ -4838,13 +5098,11 @@ def run_kraken_trades(ctx: Ctx, rows: list[dict[str, Any]]) -> dict[str, int]:
         scope = trade_scope("kraken")
     except ScopeError as exc:
         log.error("kraken trades: %s; no trade file this pass", exc)  # noqa: TRY400 -- Preserve the deployed single-line error log contract.
+        set_hold("kraken", set(), 0, why="trade scope unreadable")
         return {"scope_refused": 1}
     todo = [r for r in rows if isinstance(r.get("start"), int) and scope.day_ok(r["start"])]
     newest_first(todo, kraken_trade_label)
-    files = TradeFiles.open("kraken", seals=True)
-    return run_trades(
-        ctx, files, todo, kraken_trade_unit, lambda r: time.gmtime(r["start"] // 1000).tm_year
-    )
+    return run_trades(ctx, TradeFiles.open("kraken", seals=True), todo, kraken_trade_unit)
 
 
 def kraken_instruments(ctx: Ctx, expired: bool) -> list[Any]:  # noqa: FBT001 -- Preserve the deployed positional flag ABI.
@@ -5235,9 +5493,12 @@ def write_pass() -> None:
 
 def sync() -> dict[str, bool]:
     """Every enabled venue: a fresh listing (Bybit and Kraken universes, the last OKX days), then
-    only the files not yet held (new days, a month to seal, anything an earlier run missed)."""
+    only the files not yet held (new days, a month to seal, anything an earlier run missed). The
+    backfill hold of a venue switched off goes first (drop_idle_holds)."""
     log.info("sync starts")
-    return run_venues(enabled_venues(), "sync")
+    enabled = enabled_venues()
+    drop_idle_holds(enabled)
+    return run_venues(enabled, "sync")
 
 
 def reload_config(path: Path) -> str:

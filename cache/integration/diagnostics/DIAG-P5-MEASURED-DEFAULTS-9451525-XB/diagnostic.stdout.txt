@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state tests/unit/service/test_paper_processing_waits.py tests/unit/service/test_native_paper_read_deadline.py tests/unit/service/test_native_paper_protection.py::test_actual_protection_data_iteration_obeys_real_clock_on_production_size_rows tests/unit/service/test_native_paper_protection.py::test_actual_protection_census_ordering_checks_both_heap_phases_on_real_clock tests/unit/service/test_retained_job.py::test_reap_cancellation_retains_real_financial_callback_and_joins_its_thread
+................                                                         [100%]
+16 passed in 58.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T12:17:24.978353+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 352224, "steps": {"snapshot": {"exit": 0, "seconds": 76.0, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 60.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 16}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5-MEASURED-DEFAULTS-9451525-XB: pytest-B

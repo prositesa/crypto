@@ -1,0 +1,40 @@
+{
+ "label": "P5-FINAL-FD2315-COLLECT-20261127-BA",
+ "head": "fd2315b6dc08a5ce2da131235e9f819fcd869880",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-27T12:27:57.043214+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 737604,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}",
+   "files": 2759,
+   "directories": 206,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 71.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

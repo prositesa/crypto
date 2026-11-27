@@ -367,13 +367,7 @@
     "approved_input_history": "Exact approved snapshot fingerprint and role list are inside the immutable linked decision artifact; original snapshot is archived beside it."
   },
   "current_reconciliation_head": "732e48b9a18b767d44430b0aa19987a6947296bf",
-  "pending_user_decisions": [
-    {
-      "id": "P5S13_RECORDED_GAP_AFTER_ACTUAL_RED",
-      "status": "ASKED_NO_ANSWER",
-      "recommendation": "Defer catch-up to P13 and explicitly flag affected PAPER results; no loss of real LIVE stop protections"
-    }
-  ],
+  "pending_user_decisions": [],
   "retained_precise_chronology_facts": {
     "H1-N13-LOST-COMMIT": {
       "id": "H1-N13-LOST-COMMIT",
@@ -634,7 +628,7 @@
   "current_recorded_outage": {
     "head": "79f43fa153595abfb96d28e8b836e003b9caee57",
     "label": "DIAG-P5-RECORDED-OUTAGE-79F43F-XB",
-    "status": "ACTUAL_RECORDED_GAP_NOT_REPLAYED_P5S13_USER_CHOICE_PENDING",
+    "status": "USER_APPROVED_P13_GAP_CATCHUP_DEFERRED_DURABLE_INCOMPLETE_AND_LAB_LEARN_EXCLUSION_REQUIRED",
     "pytest_seconds": 130.41,
     "actual": "PAPER READY with pre-outage long0.001 still open although recorded full-minute contract/mark bar crossed its stop; retained money/recovery otherwise succeeded",
     "canonical_logs": "C:/Users/NSDAA/CRYPTO/.cache/integration/diagnostics/DIAG-P5-RECORDED-OUTAGE-79F43F-XB",
@@ -860,5 +854,20 @@
       "formal_phase_credit": false,
       "next": "ONE3-node current first-fault measurement; preserve causal3/x8620+5; no budget/guard change"
     }
+  },
+  "current_time_calibration": {
+    "authority": "TIME-CALIBRATION-ALL-PHASES-20261127; every time-valued control by purpose, actual router load and margin",
+    "native": "router-complete-timing-fbd21dc-native-20261127-r3/completed-timing-inputs.json",
+    "native_archive_sha256": "d4c6a07650774c39d5b79995dee84d28d824db7d813b5a8417d5fdaf01e7b39c",
+    "native_passed": 2,
+    "native_failed": 1,
+    "completed_startup_ns": 31955934849,
+    "completed_config_max_ns": 700970471,
+    "config_budget_ms": 2000,
+    "proposed_processing_ms": 60000,
+    "processing_not_adopted": true,
+    "true_default_before": "Source FLAT observer500ms -> TimeoutError539.718220ms; only lower bound, no native timing credit",
+    "true_default_archive_sha256": "abff5ffa3796f31a738e9c45177f84c6c7d1a1f2dacfeae23f6455031fcecc97",
+    "remaining": "Measure original IOC Phase3 verdict flags/public API spans once; bind completed processing margins; true-default x86 verification; remove observers; freeze and ONE final train/review/exact merge. Prior successful native startup/config/IOC durable-restart components remain evidence, not phase acceptance."
   }
 }

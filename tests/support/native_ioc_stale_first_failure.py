@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import ast
+import inspect
 import json
 import sys
 from contextlib import contextmanager
 from decimal import Decimal
 from enum import Enum
+from textwrap import dedent
 from time import perf_counter_ns
 from typing import TYPE_CHECKING
 
+from trader.adapters.paper.market import PaperMarket
 from trader.execution.engine import ExecEngine
 from trader.risk import commit_admission
 from trader.sys.service import paper_plans
@@ -36,6 +40,94 @@ def _scalar(value: object) -> object:
 def _fields(value: object, names: tuple[str, ...]) -> dict[str, object]:
     """Fixed native DTO/storage fields only; no serializer or producer call."""
     return {name: _scalar(getattr(value, name, None)) for name in names}
+
+
+def _market_refusal_line() -> int:
+    """Locate only the original named raise; inspect the code object for strict typing."""
+    source, first = inspect.getsourcelines(PaperMarket.observation.__code__)
+    found = [
+        node.lineno + first - 1
+        for node in ast.walk(ast.parse(dedent("".join(source))))
+        if isinstance(node, ast.Raise)
+        and isinstance(node.exc, ast.Call)
+        and any(
+            isinstance(argument, ast.Constant)
+            and argument.value == "Phase3 market verdict does not permit current Paper matching"
+            for argument in node.exc.args
+        )
+    ]
+    assert len(found) == 1
+    return found[0]
+
+
+def _market_facts(frame: FrameType) -> tuple[dict[str, object], dict[str, int]]:
+    """Copy the original observation's locals; never read a view, clock or producer again."""
+    local = frame.f_locals
+    verdict, snapshot, contract = local["verdict"], local["snapshot"], local["contract"]
+    details = _fields(
+        verdict,
+        (
+            "symbol",
+            "status",
+            "state",
+            "own_state",
+            "reasons",
+            "ntc_codes",
+            "as_of_mono_ns",
+            "provisional",
+            "excluded",
+            "gate_open",
+            "book_judged",
+        ),
+    )
+    inputs = tuple(verdict.inputs)
+    details["inputs"] = [
+        _fields(
+            item,
+            ("kind", "status", "state", "reasons", "evidence", "since_mono_ns", "enter_hold_ms"),
+        )
+        for item in inputs[:8]
+    ]
+    details["inputs_overflow"] = len(inputs) > 8
+    now = local["now"]
+    ages = {
+        label: now - stamp
+        for label, stamp in (
+            ("mark_receipt_age_ns", snapshot.mark_received_mono_ns),
+            ("top_receipt_age_ns", snapshot.top_received_mono_ns),
+            ("contract_receipt_age_ns", contract.received_mono_ns),
+            ("verdict_from_operation_clock_ns", verdict.as_of_mono_ns),
+        )
+        if type(now) is int and type(stamp) is int
+    }
+    facts = {
+        "original_line": frame.f_lineno,
+        "operation_now_mono_ns": _scalar(now),
+        "max_age_ns": _scalar(local["max_age_ns"]),
+        "clock_storage": _fields(local["clock"], ("mono_ns", "utc_ns")),
+        "verdict": details,
+        "snapshot": _fields(
+            snapshot,
+            (
+                "mark_received_mono_ns",
+                "top_received_mono_ns",
+                "book_last_update_id",
+                "top_throttled",
+            ),
+        ),
+        "mark": _fields(local["mark"], ("symbol", "event_ms", "mark")),
+        "top": _fields(local["top"], ("symbol", "event_ms", "tx_ms", "update_id", "bid", "ask")),
+        "contract": _fields(contract, ("key", "event_ms", "received_mono_ns", "price")),
+        "book": _fields(local["book"], ("symbol", "state", "last_update_id", "version")),
+        "prior": _fields(
+            local["prior"],
+            ("book_update_id", "mark_event_ms", "contract_event_ms", "captured_utc_ns"),
+        ),
+        "profile": _fields(local["profile"], ("key", "family")),
+        "ages": ages,
+        "all_age_fields_present": len(ages) == 4,
+    }
+    return facts, ages
 
 
 def _facts(frame: FrameType, result: object, role: str) -> dict[str, object]:  # noqa: C901, PLR0912 -- Copy the finite original predicate fields without another producer read.
@@ -223,6 +315,42 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
     }
     api_started: dict[CodeType, int] = {}
     api_results: dict[str, dict[str, object]] = {}
+    market_code = PaperMarket.observation.__code__
+    refusal_line = _market_refusal_line()
+    market_refusals: list[dict[str, object]] = []
+    market_refusal_count = 0
+    market_return_count = 0
+    market_last_success: dict[str, object] | None = None
+    market_age_ranges: dict[str, dict[str, int]] = {}
+
+    def remember_market(frame: FrameType, *, refused: bool) -> None:
+        nonlocal market_refusal_count, market_return_count, market_last_success
+        facts, ages = _market_facts(frame)
+        for name, age in ages.items():
+            bounds = market_age_ranges.setdefault(name, {"min_ns": age, "max_ns": age, "count": 0})
+            bounds["min_ns"] = min(bounds["min_ns"], age)
+            bounds["max_ns"] = max(bounds["max_ns"], age)
+            bounds["count"] += 1
+        if refused:
+            market_refusal_count += 1
+            if len(market_refusals) < 4:
+                market_refusals.append(facts)
+        else:
+            market_return_count += 1
+            market_last_success = facts
+
+    def market_line(code: CodeType, line: int) -> None:
+        if code is market_code and line == refusal_line:
+            frame = sys._getframe(1)
+            assert frame.f_code is code
+            remember_market(frame, refused=True)
+            if market_refusal_count <= 4:
+                print(  # noqa: T201 -- Persist the original refusal before teardown can mask it.
+                    "NATIVE_IOC_MARKET_FIRST_FAILURE "
+                    + json.dumps(market_refusals[-1], sort_keys=True),
+                    file=sys.stderr,
+                    flush=True,
+                )
 
     def started(code: CodeType, _offset: int) -> None:
         if code in api_started or api_codes[code] in api_results:
@@ -244,6 +372,9 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
         frame = sys._getframe(1)
         if frame.f_code is not code:
             raise AssertionError("IOC diagnostic lost the original return frame")
+        if code is market_code:
+            remember_market(frame, refused=False)
+            return
         role = roles[code]
         local = frame.f_locals
         if role == "risk_require":
@@ -277,12 +408,17 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
     monitor.use_tool_id(tool, "native-ioc-original-stale")
     old_callback = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
     old_started = monitor.register_callback(tool, monitor.events.PY_START, started)
-    masks = {code: monitor.get_local_events(tool, code) for code in (*roles, *api_codes)}
+    old_line = monitor.register_callback(tool, monitor.events.LINE, market_line)
+    masks = {
+        code: monitor.get_local_events(tool, code) for code in (*roles, *api_codes, market_code)
+    }
     try:
         for code, mask in masks.items():
             events = monitor.events.PY_RETURN
             if code in api_codes:
                 events |= monitor.events.PY_START
+            if code is market_code:
+                events |= monitor.events.LINE
             monitor.set_local_events(tool, code, mask | events)
         yield
     finally:
@@ -290,7 +426,26 @@ def original_ioc_stale_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915
             monitor.set_local_events(tool, code, mask)
         monitor.register_callback(tool, monitor.events.PY_RETURN, old_callback)
         monitor.register_callback(tool, monitor.events.PY_START, old_started)
+        monitor.register_callback(tool, monitor.events.LINE, old_line)
         monitor.free_tool_id(tool)
+        print(  # noqa: T201 -- Original market predicates and bounded age maxima, including startup failure.
+            "NATIVE_IOC_MARKET_OBSERVATIONS "
+            + json.dumps(
+                {
+                    "original_refusal_line": refusal_line,
+                    "refusals": market_refusals,
+                    "refusal_count": market_refusal_count,
+                    "successful_returns": market_return_count,
+                    "last_success": market_last_success,
+                    "age_ranges": market_age_ranges,
+                    "refusal_rows_overflow": market_refusal_count > len(market_refusals),
+                    "scope": "Original operation-clock values only; no view or clock renewal",
+                },
+                sort_keys=True,
+            ),
+            file=sys.stderr,
+            flush=True,
+        )
         print(  # noqa: T201 -- Temporary complete API timings on success and failure.
             "NATIVE_IOC_PUBLIC_OPERATION_TIMINGS "
             + json.dumps(

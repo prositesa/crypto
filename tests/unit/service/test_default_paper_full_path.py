@@ -378,24 +378,21 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa
                             intent = TradeIntent.model_validate_json(
                                 canonical_bytes(document), strict=True
                             )
-                            with original_ioc_stale_first_failure():
-                                settings_deadline = (
-                                    rig.clock.monotonic_ns()
-                                    + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-                                )
-                                settings_result = await owner.prepare_paper_settings(
-                                    intent, deadline_ns=settings_deadline
-                                )
-                                assert settings_result.verdict is SettingsVerdict.READY
-                                assert settings_result.code is None
-                                assert settings_result.leverage is not None
-                                assert WriteOperation.LEVERAGE in settings_result.writes
-                                # Each distinct public operation gets its own caller horizon.
-                                deadline = (
-                                    rig.clock.monotonic_ns()
-                                    + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-                                )
-                                report = await owner.submit_paper(intent, deadline_ns=deadline)
+                            settings_deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            settings_result = await owner.prepare_paper_settings(
+                                intent, deadline_ns=settings_deadline
+                            )
+                            assert settings_result.verdict is SettingsVerdict.READY
+                            assert settings_result.code is None
+                            assert settings_result.leverage is not None
+                            assert WriteOperation.LEVERAGE in settings_result.writes
+                            # Each distinct public operation gets its own caller horizon.
+                            deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            report = await owner.submit_paper(intent, deadline_ns=deadline)
                             assert report.intent_id == intent.intent_id
                             assert report.code is None
                             assert report.order_state is not None
@@ -419,7 +416,8 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa
                     initial, monkeypatch, before_close, machine, exchange=exchange
                 )
 
-    run_async(scenario())
+    with original_ioc_stale_first_failure():
+        run_async(scenario())
 
 
 def test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state(

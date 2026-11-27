@@ -7,6 +7,7 @@ qualify.py reuses run_receipted and the completed official pre-gate in one proce
 
 from __future__ import annotations
 
+import ast
 import fnmatch
 import hashlib
 import json
@@ -291,6 +292,125 @@ def command_leg(args: list[str]) -> str:
     return leg
 
 
+def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Validate the approved final native batch as a union, never a partial qualification.
+
+    The collection and mutation classification are explicit reviewed Linux DATA inputs.
+    Frozen discovery independently proves the file partition; exact node/outcome totals
+    are also joined to the same-head whole x86 gate before the batch can become GREEN.
+    """
+    def need(condition: bool, message: str) -> None:
+        if not condition:
+            raise ReceiptRefusedError("NATIVE_BATCH: " + message)
+
+    before = ident(wt)
+    need(manifest.get("schema") == "p5-native-final-batch-v1", "unknown manifest schema")
+    need(manifest.get("state") == "READY", "manifest is not READY")
+    need(manifest.get("decision") == "SIMPLIFY-P5-CLOSURE-20261127", "decision required")
+    need(manifest.get("target") == "test3", "Phase 5 requires dedicated test3")
+    need(manifest.get("source_head") == before["head"], "manifest head differs")
+    need(manifest.get("source_tree") == before["tree"], "manifest tree differs")
+    need(manifest.get("quiet_router_required") is True, "quiet-router scheduling requirement must be explicit")
+    for key in ("x86_receipt", "x86_summary"):
+        need(isinstance(manifest.get(key), str) and bool(manifest[key]), f"{key} path required before launch")
+        path = Path(manifest[key]).resolve()
+        need(path.is_relative_to((CANON / ".cache").resolve()), f"{key} must stay in canonical .cache")
+        need(path.name in ("summary.json", "runner-summary.json") if key == "x86_summary" else path.parent == (CANON / ".cache/integration/receipts").resolve() and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.json", path.name) is not None, f"{key} must name the expected evidence kind")
+    collection = manifest.get("collection", {})
+    need(collection.get("source_head") == before["head"], "collection head differs")
+    need(collection.get("source_tree") == before["tree"], "collection tree differs")
+    need(bool(collection.get("linux_evidence")), "exact-head Linux collection evidence required")
+    patterns, discovery = _native_discovery(wt, before["head"])
+    configuration = tomllib.loads(git(wt, "show", f"{before['head']}:pyproject.toml").stdout)
+    need(configuration.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("testpaths") == ["tests"], "frozen whole-B discovery must use tests/")
+    names = git(wt, "ls-tree", "-r", "--name-only", before["head"], "--", "tests").stdout.splitlines()
+    test_files = {
+        name for name in names
+        if name.endswith(".py") and any(fnmatch.fnmatchcase(name.rsplit("/", 1)[-1], p) for p in patterns)
+    }
+    need(bool(test_files), "no frozen test files")
+
+    def node_list(value: object) -> list[str]:
+        need(isinstance(value, list), "node IDs must be lists")
+        assert isinstance(value, list)
+        need(all(isinstance(n, str) and "::" in n and n.partition("::")[0] in test_files for n in value), "invalid collection node ID")
+        need(len(value) == len(set(value)), "duplicate collection node IDs")
+        return value
+
+    selected = {leg: node_list(collection.get("selected", {}).get(leg)) for leg in ("A", "B")}
+    default_deselected = {leg: node_list(collection.get("default_deselected", {}).get(leg)) for leg in ("A", "B")}
+    for leg in ("A", "B"):
+        need(not (set(selected[leg]) & set(default_deselected[leg])), "selected/default-deselected overlap")
+    need(bool(selected["A"]) and bool(selected["B"]), "empty final leg collection")
+    policy = manifest.get("mutation_policy", {})
+    catalog = set(node_list(policy.get("catalog_nodeids")))
+    generic = set(node_list(policy.get("generic_nodeids")))
+    retained = set(node_list(policy.get("retained_native_nodeids")))
+    need(bool(policy.get("classification_evidence")), "reviewed mutation classification required")
+    need(catalog <= set(selected["B"]), "mutation catalog not in selected collection")
+    policy_nodes = {n for n in selected["B"] if n.partition("::")[0] in X86_ONLY_MUTATION_TESTS}
+    need(not generic & retained and generic | retained == catalog - policy_nodes, "every mutation needs exactly one disposition")
+    need(all(n.startswith("tests/hardening/") for n in generic), "only generic hardening mutations may be deselected")
+    need(not generic & policy_nodes, "file-policy and keyword exclusions overlap")
+    # Parse the real runner's DATA, without importing it or a product module on Windows.
+    program = ast.parse(git(wt, "show", f"{before['head']}:scripts/linux_gate.py").stdout)
+    declarations = [n.value for n in program.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "LEG_A_TESTS"]
+    need(len(declarations) == 1, "one frozen LEG_A_TESTS declaration required")
+    leg_a = list(ast.literal_eval(declarations[0]))
+    need(all(isinstance(p, str) and p.partition("::")[0].startswith("tests/") for p in leg_a), "invalid frozen final A selectors")
+
+    def covered(node: str, paths: list[str]) -> bool:
+        file = node.partition("::")[0]
+        return any(node == path or node.startswith(path + "::") or node.startswith(path + "[") or file == path or file.startswith(path + "/") for path in paths)
+
+    need(all(covered(n, leg_a) for n in selected["A"] + default_deselected["A"]), "A collection exceeds frozen encoding subset")
+    parts = [{"name": "A", "leg": "A", "paths": leg_a, "pytest_args": leg_a, "expected_selected": len(selected["A"]), "expected_deselected": len(default_deselected["A"]), "excluded_nodeids": []}]
+    shards = manifest.get("shards")
+    need(isinstance(shards, list) and len(shards) == 3, "exactly three B shards required")
+    union: list[str] = []
+    for index, shard in enumerate(shards):
+        paths = shard.get("paths", [])
+        need(isinstance(paths, list) and bool(paths), "each B shard needs paths")
+        need(all(isinstance(p, str) and p.startswith("tests/") and "\\" not in p and "::" not in p and not any(s in ("", ".", "..") for s in p.split("/")) for p in paths), "B shards accept canonical paths only")
+        expanded: list[str] = []
+        for path in paths:
+            if path in X86_ONLY_MUTATION_TESTS:
+                continue
+            if any(m.startswith(path + "/") for m in X86_ONLY_MUTATION_TESTS):
+                frontier, _, _ = _native_frontier(wt, before["head"], path, patterns)
+                expanded.extend(frontier)
+            else:
+                expanded.append(path)
+        chosen = {n for n in selected["B"] if covered(n, expanded)}
+        removed = generic & chosen
+        clauses = shard.get("exclude_clauses", [])
+        # No path/node separators: every term matched below is guaranteed to
+        # occur inside a real pytest item/parent name, never across two names.
+        need(isinstance(clauses, list) and all(isinstance(terms, list) and bool(terms) and all(isinstance(t, str) and t.lower() not in ("and", "or", "not") and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", t) for t in terms) for terms in clauses), "invalid exclusion keyword clauses")
+        need(len(clauses) == len({tuple(terms) for terms in clauses}), "duplicate exclusion clauses")
+        def matches(node: str) -> bool:
+            return any(all(term.lower() in node.lower() for term in terms) for terms in clauses)
+        matched = {n for n in chosen if matches(n)}
+        need(matched == removed, "keyword names must match exactly the declared generic node IDs")
+        need(not any(matches(n) for n in retained), "keyword removes a native-specific mutation")
+        expression = "not (" + " or ".join("(" + " and ".join(terms) + ")" for terms in clauses) + ")"
+        filters = ["-k", expression] if clauses else []
+        need(bool(chosen - removed), "empty native B shard")
+        parts.append({"name": f"B{index + 1}", "leg": "B", "paths": expanded, "pytest_args": expanded + filters, "expected_selected": len(chosen - removed), "expected_deselected": sum(covered(n, expanded) for n in default_deselected["B"]) + len(removed), "excluded_nodeids": sorted(removed)})
+        union.extend(expanded)
+    required, scope = scope_plan(wt, output, "B", native=True)
+    native_files = test_files - X86_ONLY_MUTATION_TESTS
+    # A directory such as tests/unit can be covered by children on different
+    # shards. Prove its actual frozen discovery files rather than substituting
+    # a broad selector (which would execute the same tests more than once).
+    need(all(any(covered(file, [path]) for file in native_files) for path in required), "affected path has no frozen discoverable test file")
+    need(all(sum(covered(f, p["paths"]) for p in parts[1:]) == 1 for f in native_files), "B paths must partition every frozen test file exactly once")
+    need(all(covered(file, union) for file in native_files if covered(file, required)), "B union misses an affected test file")
+    need(all(sum(covered(n, p["paths"]) for p in parts[1:]) == 1 for n in selected["B"] if n not in policy_nodes), "B node partition differs")
+    need(sum(any(p == "tests/safebox" or p.startswith("tests/safebox/") for p in part["paths"]) for part in parts[1:]) == 1, "safebox must occur in one serial shard")
+    return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
+
+
 def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
     wt: Path,
     label: str,
@@ -300,6 +420,8 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     diagnostic: bool = False,
     pre: subprocess.CompletedProcess[str] | None = None,
     expected: dict[str, Any] | None = None,
+    native_batch: dict[str, Any] | None = None,
+    batch_part: int | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
     valid_label(label)
@@ -341,8 +463,19 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
                 "PREGATE: official pre-gate was not GREEN; raw output preserved"
             )
         native = args[0] == "router-pytest"
-        required, plan = scope_plan(wt, pre.stdout, leg, native=native)
-        checked_scope(args, required, native=native)
+        if native_batch is not None:
+            if not native or expected is None or type(batch_part) is not int or batch_part not in range(4):
+                raise ReceiptRefusedError("NATIVE_BATCH: frozen official native batch context required")
+            batch = native_batch_plan(wt, pre.stdout, native_batch)
+            part = batch["parts"][batch_part]
+            expected_args = ["router-pytest", "--leg", part["leg"], "--label", label, "--target", "test3", "--", *part["pytest_args"]]
+            if args != expected_args:
+                raise ReceiptRefusedError("NATIVE_BATCH: argv differs from the validated batch member")
+            required = part["paths"]
+            plan = {"source_head": batch["head"], "source_tree": batch["tree"], "required": required, "batch_union_scope_plan": batch["scope_plan"], "selection_kind": "FINAL_ENCODING_SUBSET" if leg == "A" else "FINAL_B_PATH_PARTITION"}
+        else:
+            required, plan = scope_plan(wt, pre.stdout, leg, native=native)
+            checked_scope(args, required, native=native)
         scope = {
             "base": against,
             "delta": delta is not None,
@@ -352,6 +485,13 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             "platform": "native" if native else "x86",
             "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
         }
+        if native_batch is not None:
+            scope["qualification"] = "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+            scope["batch_part"] = batch_part
+            scope["expected_selected"] = part["expected_selected"]
+            scope["expected_deselected"] = part["expected_deselected"]
+            scope["excluded_nodeids"] = part["excluded_nodeids"]
+            scope["batch_manifest_sha256"] = hashlib.sha256(json.dumps(native_batch, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
     if not unchanged(before, ident(wt)):
         raise ReceiptRefusedError("IDENTITY_UNPROVEN: source changed before child launch")
     gitdir = Path(git(wt, "rev-parse", "--absolute-git-dir").stdout.strip())

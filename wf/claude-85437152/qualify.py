@@ -3,8 +3,11 @@
 
 qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
+qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
+Append --join-native-batch to join an already completed pending batch, without tests.
 Native DIAG additionally requires --target test|test2|test3 --router-reason TEXT.
-Use a fresh label for every leg. No command here schedules or claims a full gate.
+Use a fresh label for every leg/batch. The explicit approved native batch alone
+qualifies one final native set; the whole x86 gate remains a separate official run.
 """
 
 from __future__ import annotations
@@ -44,11 +47,20 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--diagnostic", action="store_true")
     parser.add_argument("--router-reason", default="")
+    parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
+    parser.add_argument("--join-native-batch", action="store_true", help="join a completed native batch to its later whole x86 receipt, without launching tests")
     values = list(sys.argv[1:] if argv is None else argv)
     split = values.index("--") if "--" in values else len(values)
     args = parser.parse_args(values[:split])
     args.selectors = values[split + 1 :]
     receipt.valid_label(args.label)
+    if args.native_batch or args.join_native_batch:
+        if args.diagnostic or args.target != "test3" or args.leg != "B" or args.selectors or args.router_reason:
+            parser.error("native final batch requires --leg B --target test3 without DIAG/selectors")
+        if args.join_native_batch and not args.native_batch:
+            parser.error("--join-native-batch requires the same --native-batch manifest")
+        for suffix in ("A", "B1", "B2", "B3"):
+            receipt.valid_label(args.label + "-" + suffix)
     if args.diagnostic:
         if not args.selectors or any(
             not p.startswith("tests/")
@@ -120,13 +132,16 @@ def collected_logs(root: Path, prefix: str) -> dict[str, Path]:
     return files
 
 
-def archive_logs(output: Path, frozen: Path, label: str) -> tuple[Path, str]:
+def archive_logs(output: Path, frozen: Path, label: str, member_labels: list[str] | None = None) -> tuple[Path, str]:
     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
     files = collected_logs(output, "workflow")
-    files.update(collected_logs(frozen / ".cache/linux-gate" / label, "linux-gate"))
+    labels = [label, *(member_labels or [])]
+    for member in labels:
+        prefix = "linux-gate" if member == label else f"linux-gate/{member}"
+        files.update(collected_logs(frozen / ".cache/linux-gate" / member, prefix))
     receipts = CANON / ".cache/integration/receipts"
     for path in receipts.iterdir() if receipt.present(receipts) else ():
-        if not path.name.startswith(label + "."):
+        if not any(path.name.startswith(member + ".") for member in labels):
             continue
         if path.is_symlink() or path.is_junction():
             raise RuntimeError("linked receipt path refused")
@@ -199,6 +214,91 @@ def terminal_summary(frozen: Path, args: argparse.Namespace, run: dict[str, Any]
     return True
 
 
+def batch_join(data: dict[str, Any]) -> int:
+    """One final join; a native child GREEN never grants whole-batch qualification."""
+    plan = data["native_batch_plan"]
+    if data.get("native_status") != "GREEN":
+        data["status"] = "BATCH_RED"
+        return 1
+    paths = [Path(plan[key]) for key in ("x86_receipt", "x86_summary")]
+    if any(not path.resolve().is_relative_to((CANON / ".cache").resolve()) for path in paths):
+        raise receipt.ReceiptRefusedError("NATIVE_BATCH: evidence resolved outside canonical .cache")
+    if not all(receipt.present(path) for path in paths):
+        data["status"] = "BATCH_PENDING_X86"
+        return 4
+    run, summary = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    before = run.get("before", {})
+    if (
+        run.get("state") != "TERMINAL" or run.get("exit") != 0
+        or run.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+        or run.get("scope") is not None
+        or not run.get("result_lines")
+        or not run["result_lines"][-1].startswith(f"GREEN {run.get('label')}:")
+        or not before.get("detached") or before.get("status_porcelain")
+        or not receipt.unchanged(before, run.get("after", {}))
+        or before.get("head") != plan["head"] or before.get("tree") != plan["tree"]
+        or run.get("command", [])[:2] != ["scripts/linux_gate.py", "gate"]
+        or summary.get("head") != plan["head"] or summary.get("label") != run.get("label")
+        or summary.get("verdict") != "GREEN" or summary.get("findings")
+        or summary.get("schedule") != "serial"
+        or summary.get("selections") != {"A": plan["parts"][0]["paths"], "B": []}
+    ):
+        raise receipt.ReceiptRefusedError("NATIVE_BATCH: whole x86 source/serial/full-scope/GREEN proof differs")
+    totals = {}
+    for leg in ("A", "B"):
+        counts = summary.get("counts", {}).get(f"pytest-{leg}", {})
+        if not counts or any(k not in ("passed", "skipped") or type(v) is not int or v < 0 for k, v in counts.items()):
+            raise receipt.ReceiptRefusedError("NATIVE_BATCH: invalid whole x86 outcome totals")
+        totals[leg] = sum(counts.values())
+    expected = {"A": plan["parts"][0]["expected_selected"], "B": plan["x86_B_selected"]}
+    if totals != expected:
+        raise receipt.ReceiptRefusedError("NATIVE_BATCH: Linux collection differs from same-head whole x86 totals")
+    native_b = sum(part["selected"] for part in data["native_parts"] if part["leg"] == "B")
+    excluded = len(plan["excluded_policy_nodeids"]) + len(plan["excluded_generic_nodeids"])
+    if native_b + excluded != totals["B"]:
+        raise receipt.ReceiptRefusedError("NATIVE_BATCH: native union plus declared exclusions differs from whole x86 B")
+    if len(data["native_parts"]) != 4:
+        raise receipt.ReceiptRefusedError("NATIVE_BATCH: every declared native member must be present")
+    for index, (part, member) in enumerate(zip(plan["parts"], data["native_parts"], strict=True)):
+        label = data["label"] + "-" + part["name"]
+        native = json.loads((CANON / ".cache/integration/receipts" / f"{label}.json").read_text(encoding="utf-8"))
+        native_before = native.get("before", {})
+        expected_command = ["scripts/linux_gate.py", "router-pytest", "--leg", part["leg"], "--label", label, "--target", "test3", "--", *part["pytest_args"]]
+        if (member.get("label") != label or member.get("verdict") != "GREEN" or member.get("selected") != part["expected_selected"] or native.get("state") != "TERMINAL" or native.get("exit") != 0 or native.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED" or native_before.get("head") != plan["head"] or native_before.get("tree") != plan["tree"] or not native_before.get("detached") or native_before.get("status_porcelain") or not receipt.unchanged(native_before, native.get("after", {})) or native.get("command") != expected_command or native.get("scope", {}).get("qualification") != "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING" or native["scope"].get("batch_part") != index or native["scope"].get("batch_manifest_sha256") != data["native_batch_canonical_sha256"]):
+            raise receipt.ReceiptRefusedError("NATIVE_BATCH: native member receipt differs from the exact-source batch")
+    data.update(status="BATCH_GREEN", aggregate={"x86": totals, "native_B": native_b, "excluded_policy": len(plan["excluded_policy_nodeids"]), "excluded_generic": len(plan["excluded_generic_nodeids"]), "source_head": plan["head"], "source_tree": plan["tree"]})
+    return 0
+
+
+def native_batch(frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str], base: str, output: Path, data: dict[str, Any]) -> tuple[int, bool]:
+    raw = args.native_batch.read_bytes()
+    manifest = json.loads(raw)
+    (output / "native-batch-manifest.json").write_bytes(raw)
+    plan = receipt.native_batch_plan(frozen, pre.stdout, manifest)
+    data.update(native_batch_manifest_sha256=hashlib.sha256(raw).hexdigest(), native_batch_canonical_sha256=hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(), native_batch_plan=plan, native_parts=[], native_status="RUNNING", status="BATCH_RUNNING", receipt=str(output / "result.json"))
+    receipt.write_json(output / "source.json", data)
+    for index, part in enumerate(plan["parts"]):
+        member = argparse.Namespace(**{**vars(args), "label": args.label + "-" + part["name"], "leg": part["leg"]})
+        receipt.valid_label(member.label)
+        data["leg_launched"] = "POSSIBLE_UNTIL_RECEIPT"
+        receipt.write_json(output / "source.json", data)
+        code, run = receipt.run_receipted(frozen, member.label, gate_args(member, part["pytest_args"]), delta=base, pre=pre, expected=before, native_batch=manifest, batch_part=index)
+        if run["identity"] != "PROVEN_CLEAN_AND_UNCHANGED" or not terminal_summary(frozen, member, run):
+            raise RuntimeError("native batch member terminality/source/owned remote cleanup unproven")
+        summary = json.loads(next((frozen / ".cache/linux-gate" / member.label).glob("run-*/summary.json")).read_text(encoding="utf-8"))
+        outcome = summary.get("steps", {}).get(f"pytest-{part['leg']}", {})
+        report = outcome.get("report", {})
+        counts = report.get("outcomes", {})
+        passed = counts.get("passed", 0)
+        selected = sum(v for k, v in counts.items() if k in ("passed", "failed", "skipped", "xpassed", "xfailed") and type(v) is int)
+        green = (code == 0 and summary.get("verdict") == "GREEN" and report.get("exit_status") == 0 and type(passed) is int and counts == {"passed": part["expected_selected"]} and type(report.get("deselected")) is int and report["deselected"] == part["expected_deselected"] and type(outcome.get("seconds")) in (int, float) and 0 <= outcome["seconds"] < 21600)
+        data["native_parts"].append({"label": member.label, "leg": part["leg"], "receipt": str(CANON / ".cache/integration/receipts" / f"{member.label}.json"), "selected": selected, "passed": passed, "expected_selected": part["expected_selected"], "deselected": report.get("deselected"), "expected_deselected": part["expected_deselected"], "seconds": outcome.get("seconds"), "verdict": "GREEN" if green else "RED", "identity": run["identity"], "qualification": "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"})
+        data["leg_launched"] = True
+        receipt.write_json(output / "source.json", data)
+    data["native_status"] = "GREEN" if all(p["verdict"] == "GREEN" for p in data["native_parts"]) else "RED"
+    return batch_join(data), True
+
+
 def diagnostic(args: argparse.Namespace, source: Path, output: Path) -> int:
     data = {
         "status": "DIAGNOSTIC_NOT_QUALIFYING",
@@ -240,6 +340,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     output = CANON / ".cache/integration" / area / args.label
     if not output.resolve().is_relative_to(CANON.resolve()):
         raise RuntimeError("output path outside canonical workspace")
+    if args.join_native_batch:
+        data = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        current = receipt.ident(source)
+        if (data.get("status") != "BATCH_PENDING_X86" or not data.get("worktree_removed") or data.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED" or current["status_porcelain"] or current["head"] != data["head"] or current["tree"] != data["before"]["tree"] or hashlib.sha256(args.native_batch.read_bytes()).hexdigest() != data.get("native_batch_manifest_sha256")):
+            raise receipt.ReceiptRefusedError("NATIVE_BATCH: join requires the original completed batch/manifest and unchanged source head")
+        code = batch_join(data)
+        data["exit"] = code
+        receipt.write_json(output / "result.json", data)
+        print(json.dumps(data))
+        return code
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
     if args.diagnostic:
         return diagnostic(args, source, output)
@@ -298,40 +408,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
         if pre.returncode:
             data["status"], code, can_remove = "PREGATE_RED", pre.returncode, True
         else:
-            paths, plan = receipt.scope_plan(
-                frozen, pre.stdout, args.leg, native=args.target != "x86"
-            )
-            data["scope_plan"] = plan
-            data["required"] = paths
-            data["scope_platform"] = "x86" if args.target == "x86" else "native"
-            data["x86_only_mutation_policy"] = (
-                [] if args.target == "x86" else sorted(receipt.X86_ONLY_MUTATION_TESTS)
-            )
-            if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
-                raise RuntimeError("missing official pre-gate GREEN marker")  # noqa: TRY301 -- Preserve the raw malformed pre-gate result.
-            if not paths and args.leg == "A":
-                data["status"], code, can_remove = "NOT_REQUIRED", 0, True
+            if args.native_batch:
+                if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+                    raise RuntimeError("missing official pre-gate GREEN marker")
+                code, can_remove = native_batch(frozen, args, before, pre, base, output, data)
             else:
-                data["status"] = "LEG_RUNNING"
-                data["leg_launched"] = "POSSIBLE_UNTIL_RECEIPT"
-                receipt.write_json(output / "source.json", data)
-                code, run = receipt.run_receipted(
-                    frozen, args.label, gate_args(args, paths), delta=base, pre=pre, expected=before
-                )
-                data.update(
-                    receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
-                    gate_exit=run["exit"],
-                    leg_launched=True,
-                )
-                proven = run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
-                can_remove = proven and terminal_summary(frozen, args, run)
-                data["status"] = (
-                    ("GREEN" if run["exit"] == 0 else "RED")
-                    if can_remove
-                    else "TERMINALITY_OR_IDENTITY_UNPROVEN"
-                )
-                if not can_remove:
-                    code = 3
+                code, can_remove = focused_leg(frozen, args, before, pre, base, output, data)
         data["after"] = receipt.ident(frozen)
         clean = receipt.unchanged(before, data["after"]) and not data["after"]["status_porcelain"]
         data["identity"] = "PROVEN_CLEAN_AND_UNCHANGED" if clean else "IDENTITY_UNPROVEN"
@@ -339,7 +421,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             data["status"], code, can_remove = "IDENTITY_UNPROVEN", 3, False
         receipt.write_json(output / "source.json", data)
     except receipt.ReceiptRefusedError as exc:
-        data.update(status="REFUSED", error=str(exc), leg_launched=False)
+        data.update(status="REFUSED", error=str(exc))
+        if not args.native_batch or not data.get("leg_launched"):
+            data["leg_launched"] = False
         code, can_remove = 2, True
     except Exception as exc:  # noqa: BLE001 -- Any uncertainty preserves this worktree and the original error.
         (output / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
@@ -359,7 +443,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
             can_remove = False
     receipt.write_json(output / "source.json", data)
     try:
-        archive, digest = archive_logs(output, frozen, args.label)
+        labels = [args.label + "-" + p["name"] for p in data.get("native_batch_plan", {}).get("parts", []) if receipt.present(frozen / ".cache/linux-gate" / (args.label + "-" + p["name"]) / "receipt.json")]
+        archive, digest = archive_logs(output, frozen, args.label, labels)
         data.update(archive=str(archive), archive_sha256=digest)
         if created and can_remove:
             cleanup(frozen, parent, source, before)
@@ -369,11 +454,53 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     except Exception as exc:  # noqa: BLE001 -- Any uncertainty preserves this worktree and the original error.
         (output / "preservation-error.txt").write_text(traceback.format_exc(), encoding="utf-8")
         data.update(worktree_removed=False, preservation_error=f"{type(exc).__name__}: {exc}")
+        if args.native_batch:
+            data["status"] = "BATCH_PRESERVATION_UNPROVEN"
         code = 3
     data["exit"] = code
     receipt.write_json(output / "result.json", data)
     print(json.dumps(data))
     return code
+
+
+def focused_leg(frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str], base: str, output: Path, data: dict[str, Any]) -> tuple[int, bool]:
+    """Existing focused-leg flow, unchanged; batch is an explicit final-train alternative."""
+    code, can_remove = 3, False
+    paths, plan = receipt.scope_plan(
+        frozen, pre.stdout, args.leg, native=args.target != "x86"
+    )
+    data["scope_plan"] = plan
+    data["required"] = paths
+    data["scope_platform"] = "x86" if args.target == "x86" else "native"
+    data["x86_only_mutation_policy"] = (
+        [] if args.target == "x86" else sorted(receipt.X86_ONLY_MUTATION_TESTS)
+    )
+    if not any(line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()):
+        raise RuntimeError("missing official pre-gate GREEN marker")  # noqa: TRY301 -- Preserve the raw malformed pre-gate result.
+    if not paths and args.leg == "A":
+        data["status"], code, can_remove = "NOT_REQUIRED", 0, True
+    else:
+        data["status"] = "LEG_RUNNING"
+        data["leg_launched"] = "POSSIBLE_UNTIL_RECEIPT"
+        receipt.write_json(output / "source.json", data)
+        code, run = receipt.run_receipted(
+            frozen, args.label, gate_args(args, paths), delta=base, pre=pre, expected=before
+        )
+        data.update(
+            receipt=str(CANON / ".cache/integration/receipts" / f"{args.label}.json"),
+            gate_exit=run["exit"],
+            leg_launched=True,
+        )
+        proven = run["identity"] == "PROVEN_CLEAN_AND_UNCHANGED"
+        can_remove = proven and terminal_summary(frozen, args, run)
+        data["status"] = (
+            ("GREEN" if run["exit"] == 0 else "RED")
+            if can_remove
+            else "TERMINALITY_OR_IDENTITY_UNPROVEN"
+        )
+        if not can_remove:
+            code = 3
+    return code, can_remove
 
 
 if __name__ == "__main__":

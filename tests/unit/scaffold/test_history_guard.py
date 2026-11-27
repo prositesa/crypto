@@ -25,10 +25,11 @@ if TYPE_CHECKING:
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GUARD = "history_guard"
-# Every file that holds a copy of the guard; venues.py joins when its PR2 part is merged.
+# Every file that holds a copy of the guard.
 GUARD_COPIES = (
     "deploy/router/history_move.py",
     "deploy/router/mirror.py",
+    "deploy/router/venues.py",
     "scripts/public_market_history.py",
     "scripts/public_market_reconcile.py",
 )

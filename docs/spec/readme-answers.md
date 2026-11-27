@@ -2480,3 +2480,17 @@ Claude reported 81 confirmed findings on the open phase 6-11 branches (BRANCH-AU
 ## 2026-11-27 — STRATEGY-IDEAS-QUEUE-20261127
 
 The user shared an X post (@mzgaangy, an FX swing method: 4h, EMA200 trend filter, RSI(14) pullback through 40/60, stop beyond the swing, target 1.5-2R; promotional, claims unverified). Claude said it is a classic, widely used method whose claims nobody has checked, written for FX, and offered to put it in the lab as an idea to TEST rather than trust. User: «اي سجلها». Decision: a queue of user strategy ideas lives in the learning plan (.cache/learning-design/PLAN.md, ADDENDUM STRATEGY-IDEAS-QUEUE-20261127); each idea is backtested on all eligible perpetuals with real costs and funding, tested out of sample and on PAPER, and promoted only on the existing evidence floor; failures are recorded and dropped. Idea 1 is this EMA200 + RSI pullback method with its crypto variants.
+
+## P7-FULL-CLOSURE-20261124
+
+User 2026-11-24: «اكمل المرحلة السابعه حت الاغلاق النهائي عندك مساحة بالراوتر والجهاز لفحوصاتك». Resume the SAME Phase7 branch/PR204 and saved evidence through final closure, with available laptop and router test capacity. This supersedes the earlier Phase7 development pause for this assigned lane. It does not waive prior5/6 phase acceptance, current shared-file ownership, SIMPLIFY-ALL-PHASES-BASELINE plan approval, Linux-only official frozen/receipt tests, the two-native-job ceiling, integrated review, verified merge/release/deployment, SIGNIN-AT-P7-P8-ACCEPTANCE or user-only acts.
+
+## P7-SIMPLIFICATION-APPROVED-20261124
+
+Shown the concrete P7-S1–S5 revision in PR204 docs/evidence/phase-7/closure-plan.md under SIMPLIFY-ALL-PHASES-BASELINE-20261124, the user answered «اعتمد الخطة وتابع التنفيذ (موصى به)». The full proposed plan is approved for execution, preserving its actual safety, ownership, prior-phase acceptance, gates/review/merge/release/deploy and user-only boundaries. Measure before each source change and retain causal controls/mutants; no implied performance or acceptance pass.
+
+## P7-CLOSE-PUBLISH-TODAY-20261125 — full Phase7 closure and publication
+
+User 2026-11-25 Asia/Riyadh: «اليوم لازم تقفل السابعه وتنشرها اغلاق كامل». Prioritize completing Phase7 through actual full closure and approved publication on2026-11-25, continue the unfinished work, reuse valid evidence and report concrete results. This priority does not establish successful acceptance, release source ownership from another active owner, or waive phase dependencies, whole gates, integrated review, actual native/PAPER/recovery exits or user-only acts.
+
+(Recorded on main 2026-11-27 from PR204, BRANCH-AUDIT-P6-P11 finding P7-10, by Claude 85437152. In effect they are superseded by the user's 2026-11-26 stop of Codex on Phases 6-8 and the approved AMENDMENT SIMPLIFY-P6-P7-P8-20261126; Phase 7 resumes after Phases 5 and 6.)

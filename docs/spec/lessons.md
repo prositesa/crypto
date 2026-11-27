@@ -204,6 +204,8 @@ subset in leg A (AGENTS rule 7). No product tests on Windows (lesson 82): AGENTS
 - Recorder data retention (old L514 and L532): existing data survives any recovery, and old provider data is never lost.
   Kept here until the recorder note holds it.
 
+- P7 exception notes (2026-11-24): pytest.raises(match=...) includes __notes__ in its input. For a structured refusal, assert the exact exception code/args and the diagnostic notes separately, preserving first-error and cleanup evidence; never remove useful product notes to satisfy an anchored message regex (DIAG-P7-BASE-10E4-B1-20261124: 215 passed, 4 failed before the repair).
+
 ## Pending moves
 
 RULES-SIMPLIFY-ALL-APPROVED-20261126 approved deleting these lessons here and moving their content to a design doc; the

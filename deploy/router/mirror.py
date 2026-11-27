@@ -21,25 +21,47 @@ deleted by mirror. Every listing reads fapi exchangeInfo once (keyless) and list
 CRYPTO_RULE admits; the stage 1 and stage 2 summaries record the rule, the exchangeInfo sha256,
 every excluded folder with its reason and the folders admitted by name alone.
 
-    python -I mirror.py list  <stage>    write the manifest (every key, size, last-modified) and
-                                         totals
-    python -I mirror.py fetch <stage>    download what the manifest lists; resumable; verified
-    python -I mirror.py sync             new monthly files of stage 1, plus the DAILY files of the
-                                         current and previous month (a month's monthly file appears
-                                         only after the month ends; daily files appear the next
-                                         day); then stage 2 forward once manifests/stage2.complete
-                                         exists
-    python -I mirror.py loop             run sync every day at 15:30 UTC (waits while a fetch runs)
+    python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
+    check           read-only: parses the config (exit 2 when malformed) and prints the guard's
+                    verdict as one JSON line; exit 0 when code and config are sound, also with the
+                    disk absent; it writes, creates and locks nothing (nor does --help)
+    list  <stage>   write the manifest (every key, size, last-modified) and totals
+    fetch <stage>   download what the manifest lists; resumable; verified
+    sync            one whole pass: new monthly files of stage 1, plus the DAILY files of the
+                    current and previous month (a month's monthly file appears only after the month
+                    ends; daily files appear the next day); then stage 2 forward once
+                    manifests/stage2.complete exists; then the pass record
+    loop            the supervised worker (start-public-market.sh mode mirror: mirror.py loop
+                    --config /data/recorder/history.json
+                    --run-dir /data/recorder/public-market-run): waits for the history
+                    disk, resumes an unfinished stage 1 at once (what start-recorder.sh's
+                    'fetch 1' did), then runs sync every day at 15:30 UTC (after a list, fetch or
+                    sync command that holds the lock)
+    <stage> is 1, daily or 2.
 
-Stage 2 (Phase 12-13 plan, section 4.7 row 2, with the user's Q4), USD-M only: daily metrics of
-every crypto perpetual folder from the first month of the window (the 12 complete calendar months
-before the list date) on, and daily bookDepth of 30 symbols (10 per liquidity tercile) from
-2023-01-01. `list 2` selects the bookDepth symbols ONCE from the public fapi (exchangeInfo and
-ticker/24hr, keyless, 2 requests) and writes the selection with the volumes it came from into the
-summary; `fetch 2` needs that manifest (it never selects by itself). A new `list 2` removes
-stage2.complete, so the sync leaves a new selection alone until a `fetch 2` completes it. The sync
-extends the same symbols forward (new days, up to yesterday), lists every part again and never
-selects again; the 'top' list and the crash days of an older summary are no longer used.
+Config (HISTORY-DESIGN 3.3; default /data/recorder/history.json, schema 1, the closed schema of
+history_move.py, refused with exit 2 when malformed; read once at start): root is where mirror
+writes (/history/archive); run_dir its NVMe program state (--run-dir, when given, must name that
+same folder: history_move.py reads the pass record there); floor the free-space floor; mbit.mirror
+the byte cap in Mbit/s, 0 = none (HISTORY-DAILY-FULLSPEED-20261125; the 15:30 UTC schedule and the
+request pacing stay).
+
+Guard (history_guard, HISTORY-DESIGN 3.1, copied verbatim from history_move.py: a test keeps the
+copies AST-identical), called with need_receipt (item 7: the complete move receipt) before the
+first write and again before every file, every mkdir, every manifest, retry, complete or mark write
+and every delete (drop_daily included). A failing guard writes and deletes nothing: list, fetch and
+sync refuse (exit 1); the loop waits, checks again every 5 minutes, logs one line per verdict change
+and never exits on a missing disk. Floor (HISTORY-DESIGN 1.3, the rule of every history tool): a
+file is fetched only when the free space of the root's filesystem (f_bavail x f_frsize) minus the
+files in flight minus its size stays at or above int(floor.share x total) + floor.extra_bytes; else
+it is "deferred": nothing is deleted, it goes to the retry list and its stage is not marked
+complete.
+
+Pass record (the interface of history_move.py prune-nvme, HISTORY-DESIGN 4.2): after a whole sync
+that refused no held file (a file already on the root whose row ended neither ok nor skip; fetch
+counts them as "held_refused"), <run_dir>/mirror.pass.json {"tool": "mirror", "root",
+"finished_ms", "held_refused": 0}, written atomically (temporary name, fsync, rename). Mirror holds
+no trade data: it writes no backfill hold and does not read manifests/rolling.
 
 Old months rarely change: the history is downloaded once, and a file Binance re-publishes (a newer
 LastModified in a later listing) is fetched and verified again. Afterwards only new days and months
@@ -48,19 +70,23 @@ arrive (about 0.15 GB a day).
 Safety (LA-1 of .cache/p17-design/PLAN.md): the manifest is written atomically and its summary
 keeps the row count and the sha256 (a fetch refuses a manifest that does not match);
 manifests/stage<N>.complete is written only when every row of a whole pass ended "ok" or "skip",
-failed rows go to stage<N>.retry; an .ok mark holds the sha256 and the LastModified; a file without
-a .CHECKSUM is kept in quarantine, never marked ok; only keys of the expected shape that stay under
-ROOT are fetched; once a month's monthly zip verifies, that month's daily zips of the same dataset
-and symbol are deleted. The loop re-lists only a completed stage; an unfinished stage resumes from
-its existing manifest (start-recorder.sh starts that fetch at once after a container start).
+failed, quarantined and deferred rows go to stage<N>.retry; an .ok mark holds the sha256 and the
+LastModified; a file without a .CHECKSUM is kept in quarantine, never marked ok; only keys of the
+expected shape that stay under the root are fetched; once a month's monthly zip of klines or
+markPriceKlines verifies, that month's daily zips of the same dataset and symbol are deleted. The
+nightly sync re-lists only a completed stage; an unfinished stage resumes from its existing
+manifest.
 
-Layout: /data/archive/<key> (the bucket's own paths), manifests under /data/archive/manifests/,
-log in /data/archive/mirror.log, one instance (flock). Rate capped (default 100 Mbit/s, a third of
-the line). Stdlib only; public data, no key.
+Layout: <root>/<key> (the bucket's own paths) and manifests under <root>/manifests/; nothing of the
+history goes to the NVMe. In the run dir only the locks mirror.lock (held by list, fetch and sync,
+and by the loop during its sync) and mirror.loop.lock (one loop), and mirror.pass.json. The log
+goes to stderr (the supervisor appends it to <run_dir>/mirror.log). Stdlib only; public data, no
+key.
 """
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import datetime as dt
 import fcntl
@@ -69,6 +95,7 @@ import json
 import logging
 import os
 import re
+import stat
 import sys
 import threading
 import time
@@ -78,17 +105,17 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import IO, TYPE_CHECKING, Any, cast
+from typing import IO, TYPE_CHECKING, Any, TypeGuard, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-ROOT = Path(os.environ.get("ARCHIVE_ROOT", "/data/archive"))
+ROOT = Path("/history/archive")  # the config's root, set by configure()
 LIST_URL = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 GET_URL = "https://data.binance.vision/"
 NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 USER_AGENT = "trader-vps-archive-mirror/1"
-RATE_BYTES_S = float(os.environ.get("MIRROR_MBIT", "100")) * 1_000_000 / 8
+RATE_BYTES_S = 0.0  # mbit.mirror of the config (configure); 0: no cap
 WORKERS = int(os.environ.get("MIRROR_WORKERS", "16"))
 
 # stage -> list of (dataset prefix, interval folder or ""): USD-M only (COIN-M-REMOVED-20261127);
@@ -121,6 +148,31 @@ KEY_RE = re.compile(
 DROP_DATASETS = frozenset({"klines", "markPriceKlines"})  # the dailies drop_daily may delete
 PUBLIC_HISTORY = ".public-history."  # public_market_history.py's marks and partials: never mirror's
 MARK_FIELDS = 2  # sha256 LastModified
+HELD_REFUSED = "held_refused"  # fetch's count of held files whose row ended neither ok nor skip
+HALTED = "halted"  # a row left untouched because the guard failed during its fetch
+# The program state in the NVMe run dir (HISTORY-DESIGN 1.3, 3.2): locks and the pass record.
+SYNC_LOCK = "mirror.lock"
+LOOP_LOCK = "mirror.loop.lock"
+PROOF_NAME = "mirror.pass.json"
+RUN_DIR_MODE = 0o700
+GUARD_RETRY_S = 300.0  # the loop checks a failing guard again every 5 minutes (HISTORY-DESIGN 3.1)
+# The history config, schema 1 (history_move.py: the same closed schema and checks).
+CONFIG = "/data/recorder/history.json"
+SCHEMA = 1
+CONFIG_KEYS = frozenset(
+    {"schema", "root", "run_dir", "disk", "floor", "trades", "venues", "mbit", "rolling"}
+)
+DISK_KEYS = frozenset({"mount", "marker", "uuid", "min_bytes", "separate_from"})
+FLOOR_KEYS = frozenset({"share", "extra_bytes"})
+TRADE_VENUES = ("binance", "bybit", "okx", "kraken")
+ARCHIVE_VENUES = ("bybit", "okx", "kraken")
+MBIT_TOOLS = ("archive", "venues", "mirror")
+ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days"})
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
+MIN_SAMPLE_DAYS = 7
+MAX_DAYS = 3650
+CFG: dict[str, Any] = {}  # the loaded config (configure); empty: the guard refuses every write
 DAILY_NAME_RE = re.compile(r"(.+-\d{4}-\d{2})-\d{2}\.zip")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 HEADER = "key\tsize\tlast_modified"
@@ -133,12 +185,25 @@ class ManifestError(Exception):
     """A manifest that cannot be read or does not match its summary: fetch refuses it."""
 
 
+class GuardError(Exception):
+    """The history-disk guard failed: nothing more is written or deleted and the pass stops (a
+    command refuses, the loop waits for the disk)."""
+
+
+class ConfigError(Exception):
+    """The config file is missing or does not follow schema 1."""
+
+
 def utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def wall_s() -> float:
     return time.time()  # noqa: TID251 -- Standalone router tool: the daily sync schedule.
+
+
+def wall_ms() -> int:
+    return time.time_ns() // 1_000_000  # noqa: TID251 -- Standalone router tool: the pass record time.
 
 
 def mono_s() -> float:
@@ -157,7 +222,7 @@ def fsync_dir(folder: Path) -> None:
         os.close(fd)
 
 
-def write_atomic(path: Path, data: bytes) -> None:
+def replace_atomic(path: Path, data: bytes) -> None:
     """A crash leaves the old or the new file, never a torn one: .tmp, fsync, rename, folder
     fsync."""
     tmp = path.with_name(path.name + ".tmp")
@@ -167,6 +232,290 @@ def write_atomic(path: Path, data: bytes) -> None:
         os.fsync(f.fileno())
     tmp.replace(path)
     fsync_dir(path.parent)
+
+
+def write_atomic(path: Path, data: bytes) -> None:
+    """replace_atomic of a file under the root, after the guard."""
+    require_guard()
+    replace_atomic(path, data)
+
+
+# ---------------------------------------------------------------- config and guard
+# The config checks and history_guard are copies of history_move.py's (one closed schema, one
+# guard for every history tool); a test keeps them equal.
+
+
+def _closed(value: object, keys: Iterable[str]) -> TypeGuard[dict[str, Any]]:
+    return isinstance(value, dict) and set(value) == set(keys)
+
+
+def _abs(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and value.startswith("/")
+        and "\0" not in value
+        and os.path.normpath(value) == value
+    )
+
+
+def _int(value: object, low: int, high: int | None = None) -> bool:
+    return type(value) is int and value >= low and (high is None or value <= high)
+
+
+def _inside(path: str, parent: str) -> bool:
+    return path != parent and path.startswith(parent.rstrip("/") + "/")
+
+
+def _first(rules: Iterable[tuple[bool, str]]) -> str:
+    return next((message for ok, message in rules if not ok), "")
+
+
+def _from_ok(value: object) -> bool:
+    return value == "earliest" or (isinstance(value, str) and MONTH_RE.fullmatch(value) is not None)
+
+
+def _disk_problem(disk: object) -> str:
+    if not _closed(disk, DISK_KEYS):
+        return f"disk keys must be exactly {sorted(DISK_KEYS)}"
+    marker, separate = disk["marker"], disk["separate_from"]
+    return _first(
+        (
+            (_abs(disk["mount"]) and disk["mount"] != "/", "disk.mount must be absolute, not /"),
+            (
+                isinstance(marker, str) and marker not in {"", ".", ".."} and "/" not in marker,
+                "disk.marker must be a plain file name",
+            ),
+            (
+                isinstance(disk["uuid"], str) and UUID_RE.fullmatch(disk["uuid"]) is not None,
+                "disk.uuid must be a lower-case UUID",
+            ),
+            (_int(disk["min_bytes"], 1), "disk.min_bytes must be a positive integer"),
+            (
+                isinstance(separate, list) and bool(separate) and all(map(_abs, separate)),
+                "disk.separate_from must be a non-empty list of absolute paths",
+            ),
+        )
+    )
+
+
+def _paths_problem(cfg: dict[str, Any]) -> str:
+    root, run_dir, mount = cfg["root"], cfg["run_dir"], cfg["disk"]["mount"]
+    return _first(
+        (
+            (_abs(root) and _inside(root, mount), "root must be absolute and inside disk.mount"),
+            (
+                _abs(run_dir) and not _inside(run_dir, mount) and run_dir != mount,
+                "run_dir must be absolute and outside disk.mount (it is NVMe program state)",
+            ),
+        )
+    )
+
+
+def _floor_problem(floor: object) -> str:
+    if not _closed(floor, FLOOR_KEYS):
+        return f"floor keys must be exactly {sorted(FLOOR_KEYS)}"
+    share = floor["share"]
+    return _first(
+        (
+            (
+                isinstance(share, int | float) and not isinstance(share, bool) and 0 <= share < 1,
+                "floor.share must be a number in [0, 1)",
+            ),
+            (_int(floor["extra_bytes"], 0), "floor.extra_bytes must be a non-negative integer"),
+        )
+    )
+
+
+def _sections_problem(cfg: dict[str, Any]) -> str:
+    trades, venues, mbit = cfg["trades"], cfg["venues"], cfg["mbit"]
+    return _first(
+        (
+            (
+                _closed(trades, TRADE_VENUES)
+                and all(_closed(v, ("from",)) and _from_ok(v["from"]) for v in trades.values()),
+                "trades must map binance, bybit, okx, kraken to {from: earliest|YYYY-MM}",
+            ),
+            (
+                _closed(venues, ARCHIVE_VENUES)
+                and all(
+                    _closed(v, ("enabled",)) and type(v["enabled"]) is bool for v in venues.values()
+                ),
+                "venues must map bybit, okx, kraken to {enabled: true|false}",
+            ),
+            (
+                _closed(mbit, MBIT_TOOLS) and all(_int(v, 0) for v in mbit.values()),
+                "mbit must map archive, venues, mirror to a non-negative integer",
+            ),
+        )
+    )
+
+
+def _rolling_problem(rolling: object) -> str:
+    if not _closed(rolling, ROLLING_KEYS):
+        return f"rolling keys must be exactly {sorted(ROLLING_KEYS)}"
+    return _first(
+        (
+            (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
+            (
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+            ),
+        )
+    )
+
+
+def config_problem(cfg: object) -> str:
+    """ "" when cfg follows schema 1, else the first problem."""
+    if not _closed(cfg, CONFIG_KEYS):
+        return f"keys must be exactly {sorted(CONFIG_KEYS)}"
+    if type(cfg["schema"]) is not int or cfg["schema"] != SCHEMA:
+        return f"schema must be {SCHEMA}"
+    return (
+        _disk_problem(cfg["disk"])
+        or _paths_problem(cfg)
+        or _floor_problem(cfg["floor"])
+        or _sections_problem(cfg)
+        or _rolling_problem(cfg["rolling"])
+    )
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    try:
+        cfg = json.loads(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"{path}: {exc}") from exc
+    problem = config_problem(cfg)
+    if problem:
+        raise ConfigError(f"{path}: {problem}")
+    return cast("dict[str, Any]", cfg)
+
+
+def floor_bytes(cfg: dict[str, Any], total: int) -> int:
+    floor = cfg["floor"]
+    return int(total * floor["share"]) + int(floor["extra_bytes"])
+
+
+def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa: C901, PLR0911, PLR0912 -- One verbatim guard for every history tool (design 3.1); a test keeps the copies AST-identical.
+    """The history-disk guard of HISTORY-DESIGN 3.1: "" when the root may be written, else the first
+    failing check as "<check>: <detail>". It reads no clock and writes nothing. 1 root canonical
+    (no symlink) inside the mount; 2 the marker is a regular file holding the configured UUID; 3
+    statvfs f_fsid equals the ext4 fsid of that UUID (low 8 bytes XOR high 8 bytes, little-endian);
+    4 the filesystem is larger than min_bytes; 5 the mount is on its own device and the root on the
+    mount's; 6 both are owned by this uid and not group- or world-writable; 7 (need_receipt: the
+    data tools) <root>/manifests/move/receipt.json is complete for this root and disk."""
+    try:
+        disk = config["disk"]
+        root, mount, uuid = config["root"], disk["mount"], disk["uuid"]
+        marker = Path(mount, disk["marker"])
+        separate = [Path(path) for path in disk["separate_from"]]
+        min_bytes = disk["min_bytes"]
+    except (KeyError, TypeError) as exc:
+        return f"config: {type(exc).__name__}: {exc}"
+    if not (
+        isinstance(root, str)
+        and isinstance(mount, str)
+        and isinstance(uuid, str)
+        and type(min_bytes) is int
+        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", uuid)
+    ):
+        return "config: root, mount, uuid or min_bytes malformed"
+    home, top = Path(mount), Path(root)
+    if not (
+        home.is_absolute()
+        and str(home.resolve()) == mount
+        and str(top.resolve()) == root
+        and top.is_relative_to(home)
+        and top != home
+    ):
+        return f"path: {root} is not a canonical path inside {mount} (no symlink allowed)"
+    try:
+        marked = marker.lstat()
+    except OSError as exc:
+        return f"marker: {marker}: {exc}"
+    if not stat.S_ISREG(marked.st_mode):
+        return f"marker: {marker} is not a regular file"
+    try:
+        fd = os.open(marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd)
+            text = os.read(fd, 2 * len(uuid)).decode("utf-8").strip()
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as exc:
+        return f"marker: {marker}: {exc}"
+    if (opened.st_dev, opened.st_ino) != (marked.st_dev, marked.st_ino) or text != uuid:
+        return f"marker: {marker} is not a regular file holding {uuid}"
+    try:
+        fs = os.statvfs(mount)
+    except OSError as exc:
+        return f"fsid: statvfs {mount}: {exc}"
+    raw = bytes.fromhex(uuid.replace("-", ""))
+    if fs.f_fsid != int.from_bytes(raw[:8], "little") ^ int.from_bytes(raw[8:], "little"):
+        return f"fsid: {mount} is not the filesystem of disk {uuid}"
+    if fs.f_blocks * fs.f_frsize <= min_bytes:
+        return f"size: {mount} holds {fs.f_blocks * fs.f_frsize} bytes, not more than {min_bytes}"
+    try:
+        held = home.lstat()
+        others = {path.stat().st_dev for path in separate}
+    except OSError as exc:
+        return f"device: {exc}"
+    if not stat.S_ISDIR(held.st_mode) or held.st_dev in others:
+        return f"device: {mount} is not a directory on its own filesystem"
+    if held.st_uid != os.getuid():
+        return f"mount-owner: {mount} is owned by uid {held.st_uid}, not {os.getuid()}"
+    if held.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"mount-mode: {mount} is group- or world-writable ({oct(held.st_mode & 0o777)})"
+    try:
+        rooted = top.lstat()
+    except FileNotFoundError:
+        return f"root-missing: {root}"
+    except OSError as exc:
+        return f"root: {root}: {exc}"
+    if not stat.S_ISDIR(rooted.st_mode) or rooted.st_dev != held.st_dev:
+        return f"root: {root} is not a directory on the filesystem of {mount}"
+    if rooted.st_uid != os.getuid() or rooted.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return f"root-mode: {root} must be owned by uid {os.getuid()}, not group/world-writable"
+    if not need_receipt:
+        return ""
+    try:
+        receipt = json.loads(Path(root, "manifests", "move", "receipt.json").read_bytes())
+    except (OSError, ValueError) as exc:
+        return f"receipt: {exc}"
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("status") != "complete"
+        or receipt.get("root") != root
+        or receipt.get("disk_uuid") != uuid
+    ):
+        return "receipt: the move receipt is not complete for this root and disk"
+    return ""
+
+
+def require_guard() -> None:
+    """GuardError unless the guard passes with the move receipt (mirror is a data tool)."""
+    verdict = history_guard(CFG, need_receipt=True)
+    if verdict:
+        raise GuardError(verdict)
+
+
+def make_dirs(folder: Path) -> None:
+    """mkdir under the root, after the guard."""
+    require_guard()
+    folder.mkdir(parents=True, exist_ok=True)
+
+
+def remove(path: Path) -> None:
+    """unlink under the root (a missing file is fine), after the guard."""
+    require_guard()
+    path.unlink(missing_ok=True)
+
+
+def configure(cfg: dict[str, Any]) -> None:
+    """Take the root, the guard's config and the byte cap from a loaded history.json."""
+    global ROOT, CFG, RATE_BYTES_S  # noqa: PLW0603 -- The standalone script reads its config once at start.
+    CFG = cfg
+    ROOT = Path(cfg["root"])
+    RATE_BYTES_S = cfg["mbit"]["mirror"] * 1_000_000 / 8
 
 
 def stage_file(stage: str, suffix: str) -> Path:
@@ -304,7 +653,7 @@ def build_manifest(stage: str, cat: Catalogue | None = None) -> Path:
         return build_manifest2()
     rows, classification = list_stage(stage, cat or catalogue())
     out = stage_file(stage, ".tsv")
-    out.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(out.parent)
     data = rows_text(rows)
     write_atomic(out, data)
     total = sum(s for _, s, _ in rows)
@@ -372,6 +721,7 @@ def read_mark(mark: Path) -> tuple[str, str] | None:
 
 
 def write_mark(mark: Path, sha: str, last_modified: str) -> None:
+    require_guard()
     tmp = mark.with_name(mark.name + ".tmp")
     tmp.write_text(f"{sha} {last_modified}\n", encoding="ascii")
     tmp.replace(mark)
@@ -393,7 +743,7 @@ def drop_daily(monthly_key: str) -> int:
     for path in sorted(folder.glob(f"{stem}-[0-3][0-9].zip*")):
         if PUBLIC_HISTORY in path.name:
             continue
-        path.unlink(missing_ok=True)
+        remove(path)  # the guard right before each unlink: drop_daily refuses without the disk
         gone += path.name.endswith(".zip")
     if gone:
         log.info("dropped %d daily zips of %s (the monthly zip verified)", gone, stem)
@@ -418,6 +768,8 @@ class Bucket:
         self.rate, self.tokens, self.t, self.lock = rate, rate, mono_s(), threading.Lock()
 
     def take(self, n: int) -> None:
+        if self.rate <= 0:  # mbit.mirror 0: no cap (HISTORY-DAILY-FULLSPEED-20261125)
+            return
         while True:
             with self.lock:
                 now = mono_s()
@@ -430,18 +782,55 @@ class Bucket:
             pause(wait)
 
 
-def fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
+class Floor:
+    """The free-space floor of the root's filesystem (history.json floor, the rule of every history
+    tool: int(share x total) + extra_bytes, counted on f_bavail, what uid 1000 may use). take(size)
+    is False when a file of that size would not fit above it, the files in flight counted; nothing
+    is ever deleted to make room (HISTORY-DESIGN 1.3)."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.inflight = 0
+        self.deferred = 0
+
+    def take(self, size: int) -> bool:
+        with self.lock:
+            try:
+                fs = os.statvfs(ROOT)
+            except OSError as exc:
+                free, floor, why = 0, 1, f"statvfs {ROOT}: {exc}"
+            else:
+                free = fs.f_bavail * fs.f_frsize
+                floor = floor_bytes(CFG, fs.f_blocks * fs.f_frsize)
+                why = f"{free} bytes free, {self.inflight} in flight, floor {floor}"
+            if free - self.inflight - size >= floor:
+                self.inflight += size
+                return True
+            self.deferred += 1
+            if self.deferred == 1:
+                log.warning("floor: %s; files are deferred, nothing is deleted", why)
+            return False
+
+    def give(self, size: int) -> None:
+        with self.lock:
+            self.inflight -= size
+
+
+def fetch_one(key: str, size: int, last_modified: str, bucket: Bucket, floor: Floor) -> str:
     try:
-        return _fetch_one(key, size, last_modified, bucket)
+        return _fetch_one(key, size, last_modified, bucket, floor)
+    except GuardError:
+        raise  # not one bad file: the disk is gone, the whole fetch stops
     except Exception as exc:  # noqa: BLE001 - one bad file must not stop the stage
         log.warning("fetch %s: %s: %s", key, type(exc).__name__, exc)
         return "failed"
 
 
-def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str:  # noqa: C901, PLR0915 -- The router's one-file download, kept whole.
+def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket, floor: Floor) -> str:
     """One file: "skip" (verified before, listed with the same or an older LastModified), "ok"
-    (fetched and verified against its .CHECKSUM), "quarantine" (Binance has no .CHECKSUM for it) or
-    "failed"."""
+    (fetched and verified against its .CHECKSUM), "quarantine" (Binance has no .CHECKSUM for it),
+    "deferred" (it would not fit above the floor) or "failed". GuardError before anything is
+    written when the guard fails."""
     dest = ROOT / key
     ok_mark = mark_of(dest)
     held = read_mark(ok_mark)
@@ -449,9 +838,23 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str: 
         if held[1] >= last_modified:
             return "skip"
         log.info("re-fetch %s: listed %s, held %s (re-published)", key, last_modified, held[1])
+    require_guard()
+    if not floor.take(size):
+        return "deferred"
+    try:
+        return download(key, size, last_modified, bucket)
+    finally:
+        floor.give(size)
+
+
+def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
+    """Download, verify and publish one file (the guard before its folder, each attempt and its
+    publication): "ok", "quarantine" or "failed"."""
+    dest = ROOT / key
+    ok_mark = mark_of(dest)
     quarantine = dest.with_name(dest.name + ".quarantine")
     reason = dest.with_name(dest.name + ".quarantine.reason")
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(dest.parent)
     try:
         words = http_get(url_of(key) + ".CHECKSUM").decode("ascii", "replace").split()
         expected = words[0].lower() if words else ""
@@ -470,6 +873,7 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str: 
     tmp = dest.with_name(dest.name + ".part")
     for attempt in range(3):
         h = hashlib.sha256()
+        require_guard()
         try:
             req = urllib.request.Request(url_of(key), headers={"User-Agent": USER_AGENT})  # noqa: S310 -- fixed https host
             with urllib.request.urlopen(req, timeout=120) as r, tmp.open("wb") as f:  # noqa: S310
@@ -486,6 +890,7 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str: 
         if tmp.stat().st_size != size or (expected and h.hexdigest() != expected):
             log.warning("verify failed %s (size %d/%d)", key, tmp.stat().st_size, size)
             continue
+        require_guard()
         if not expected:
             tmp.replace(quarantine)
             reason.write_text(
@@ -509,22 +914,61 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket) -> str: 
     return "failed"
 
 
-def fetch(stage: str, rows: list[tuple[str, int, str]] | None = None) -> dict[str, int]:  # noqa: C901, PLR0912 -- The router's stage fetch, kept whole (commit 2 changes no behaviour).
-    """Fetch rows (key, size, last_modified); by default the stage's manifest, refused when it does
-    not match its summary. Failed and quarantined rows go to manifests/stage<N>.retry; a
-    whole-manifest pass in which every row ended "ok" or "skip" writes
-    manifests/stage<N>.complete."""
-    whole = rows is None
+def progress(
+    stage: str, done: tuple[int, int], done_bytes: int, began: float, counts: dict[str, int]
+) -> None:
+    rate = done_bytes / max(mono_s() - began, 1) * 8 / 1e6
+    log.info(
+        "stage %s: %d/%d files, %.2f GB, %s, about %.0f Mbit/s",
+        stage,
+        done[0],
+        done[1],
+        done_bytes / 1e9,
+        counts,
+        rate,
+    )
+
+
+def fetch_held(
+    row: tuple[str, int, str], bucket: Bucket, floor: Floor, halt: threading.Event
+) -> tuple[str, bool]:
+    """(fetch_one's result, whether the row's file was already held). After a guard failure in any
+    worker the rows not started yet are left alone ("halted") and the GuardError goes up."""
+    if halt.is_set():
+        return HALTED, False
+    held = (ROOT / row[0]).exists()
+    try:
+        return fetch_one(row[0], row[1], row[2], bucket, floor), held
+    except GuardError:
+        halt.set()
+        raise
+
+
+def fetch_rows(
+    stage: str, rows: list[tuple[str, int, str]] | None
+) -> tuple[bool, list[tuple[str, int, str]]]:
+    """(whole, rows): the stage's manifest (refused when it does not match its summary; built
+    when missing, except stage 2), or the given rows of a fresh listing plus the failures of the
+    last run."""
     if rows is None:
         if not stage_file(stage, ".tsv").exists():
             # its manifest carries the symbol selection the user approves: never implied
             if stage == "2":
                 raise ManifestError("stage 2 has no manifest: run `mirror.py list 2` first")
             build_manifest(stage)
-        rows = read_manifest(stage)
-    else:  # rows of a fresh listing (the daily files): the failures of the last run are added
-        known = {k for k, _, _ in rows}
-        rows = rows + [r for r in read_retry(stage) if r[0] not in known]
+        return True, read_manifest(stage)
+    known = {k for k, _, _ in rows}
+    return False, rows + [r for r in read_retry(stage) if r[0] not in known]
+
+
+def fetch(stage: str, rows: list[tuple[str, int, str]] | None = None) -> dict[str, int]:
+    """Fetch rows (key, size, last_modified); by default the stage's manifest, refused when it does
+    not match its summary. Failed, quarantined and deferred rows go to manifests/stage<N>.retry; a
+    whole-manifest pass in which every row ended "ok" or "skip" writes
+    manifests/stage<N>.complete. A row whose file was already held and that ended neither "ok" nor
+    "skip" is also counted under "held_refused". A failing guard stops the whole fetch with
+    GuardError: the rows not started are left alone, no retry list and no complete mark."""
+    whole, rows = fetch_rows(stage, rows)
     counts: dict[str, int] = {}
     todo: list[tuple[str, int, str]] = []
     for row in rows:
@@ -534,36 +978,29 @@ def fetch(stage: str, rows: list[tuple[str, int, str]] | None = None) -> dict[st
             counts["covered"] = counts.get("covered", 0) + 1
         else:
             todo.append(row)
-    bucket = Bucket(RATE_BYTES_S)
+    bucket, floor, halt = Bucket(RATE_BYTES_S), Floor(), threading.Event()
     left: list[tuple[str, int, str]] = []
     done_bytes = 0
     began = mono_s()
     with ThreadPoolExecutor(WORKERS) as pool:
-        results = pool.map(lambda r: fetch_one(r[0], r[1], r[2], bucket), todo)
-        for i, (row, result) in enumerate(zip(todo, results, strict=True), 1):
+        results = pool.map(lambda row: fetch_held(row, bucket, floor, halt), todo)
+        for i, (row, (result, held)) in enumerate(zip(todo, results, strict=True), 1):
             counts[result] = counts.get(result, 0) + 1
             done_bytes += row[1]
             if result == "failed":
                 log.error("FAILED %s", row[0])
             if result not in ("ok", "skip"):
                 left.append(row)
+                if held:
+                    counts[HELD_REFUSED] = counts.get(HELD_REFUSED, 0) + 1
             if i % 500 == 0 or i == len(todo):
-                rate = done_bytes / max(mono_s() - began, 1) * 8 / 1e6
-                log.info(
-                    "stage %s: %d/%d files, %.2f GB, %s, about %.0f Mbit/s",
-                    stage,
-                    i,
-                    len(todo),
-                    done_bytes / 1e9,
-                    counts,
-                    rate,
-                )
+                progress(stage, (i, len(todo)), done_bytes, began, counts)
     retry = stage_file(stage, ".retry")
-    retry.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(retry.parent)
     if left:
         write_atomic(retry, rows_text(left))
     else:
-        retry.unlink(missing_ok=True)
+        remove(retry)
     if whole and not left:
         write_atomic(
             stage_file(stage, ".complete"), f"{utc_now()} {len(rows)} rows {counts}\n".encode()
@@ -891,7 +1328,7 @@ def stage2_parts(rows: list[tuple[str, int, str]]) -> dict[str, dict[str, Any]]:
 def write_stage2(rows: list[tuple[str, int, str]], fields: dict[str, Any]) -> Path:
     """The stage 2 manifest and its summary (the common head, then fields), both atomic."""
     out = stage_file("2", ".tsv")
-    out.parent.mkdir(parents=True, exist_ok=True)
+    make_dirs(out.parent)
     data = rows_text(rows)
     write_atomic(out, data)
     total = sum(s for _, s, _ in rows)
@@ -926,7 +1363,7 @@ def build_manifest2(today: dt.date | None = None) -> Path:
     rows, classification = stage2_rows(selection, first, through, cat)
     complete = stage_file("2", ".complete")
     if complete.exists():
-        complete.unlink()
+        remove(complete)
         log.warning(
             "list 2: a new selection; %s removed (the sync leaves stage 2 alone until fetch 2"
             " completes)",
@@ -988,30 +1425,33 @@ def extend_stage2(today: dt.date | None = None, cat: Catalogue | None = None) ->
     return fetch("2")
 
 
-def sync() -> None:
-    """Stage 1 and the daily files, then stage 2 forward once manifests/stage2.complete exists (a
-    stage 2 that is only listed, waiting for the user's yes, or still unfinished is left alone)."""
-    cat = sync_stage1()
+def sync() -> int:
+    """One whole pass: stage 1 and the daily files, then stage 2 forward once
+    manifests/stage2.complete exists (a stage 2 that is only listed, waiting for the user's yes, or
+    still unfinished is left alone). Returns the number of held files the pass refused."""
+    held, cat = sync_stage1()
     if stage_file("2", ".complete").exists():
-        extend_stage2(cat=cat)
+        held += extend_stage2(cat=cat).get(HELD_REFUSED, 0)
+    return held
 
 
-def sync_stage1() -> Catalogue | None:
+def sync_stage1() -> tuple[int, Catalogue | None]:
     """Stage 1 first: an unfinished stage resumes from its existing manifest (no re-listing); only
     a completed stage is listed again for new and re-published files. Then the daily files.
-    Returns the exchangeInfo its listings used (None when it did not list)."""
+    Returns the held files refused and the exchangeInfo its listings used (None: no listing)."""
+    held = 0
     if not stage_file("1", ".complete").exists():
         log.warning("sync: stage 1 is not complete; resuming it from its existing manifest")
-        fetch("1")
+        held += fetch("1").get(HELD_REFUSED, 0)
         if not stage_file("1", ".complete").exists():
             log.error(
                 "sync: stage 1 is still not complete (see manifests/stage1.retry); no re-listing"
                 " tonight"
             )
-            return None
+            return held, None
     cat = catalogue()
     build_manifest("1", cat)
-    fetch("1")
+    held += fetch("1").get(HELD_REFUSED, 0)
     today = time.gmtime()
     prev = (today.tm_year, today.tm_mon - 1) if today.tm_mon > 1 else (today.tm_year - 1, 12)
     months = [f"{prev[0]:04d}-{prev[1]:02d}", f"{today.tm_year:04d}-{today.tm_mon:02d}"]
@@ -1019,8 +1459,27 @@ def sync_stage1() -> Catalogue | None:
     for month in months:
         daily += list_stage("daily", cat, month)[0]
     log.info("sync: %d daily files for %s", len(daily), months)
-    fetch("daily", daily)
-    return cat
+    held += fetch("daily", daily).get(HELD_REFUSED, 0)
+    return held, cat
+
+
+def write_pass(run_dir: Path) -> None:
+    """<run_dir>/mirror.pass.json after a whole pass that refused no held file (HISTORY-DESIGN
+    4.2, read by history_move.py prune-nvme), atomic, in the NVMe run dir (program state, not
+    history)."""
+    record = {"tool": "mirror", "root": CFG["root"], "finished_ms": wall_ms(), "held_refused": 0}
+    replace_atomic(run_dir / PROOF_NAME, (json.dumps(record, sort_keys=True) + "\n").encode())
+
+
+def run_pass(run_dir: Path) -> int:
+    """sync, then the pass record when no held file was refused. Returns the refused count."""
+    held = sync()
+    if held:
+        log.warning("pass finished with %d held files refused; %s not written", held, PROOF_NAME)
+    else:
+        write_pass(run_dir)
+        log.info("pass finished; %s written", PROOF_NAME)
+    return held
 
 
 def next_sync(now: float) -> float:
@@ -1030,61 +1489,168 @@ def next_sync(now: float) -> float:
     return target if target > now else target + 86_400
 
 
-def loop(lock: IO[str]) -> None:
+class GuardWait:
+    """The loop's wait for the history disk: the guard is checked every GUARD_RETRY_S while it
+    fails, and one line is logged per verdict change (never one per check), so the supervisor
+    keeps a live worker that writes nothing (HISTORY-DESIGN 3.1)."""
+
+    def __init__(self) -> None:
+        self.verdict: str | None = None  # None: nothing logged yet
+
+    def note(self, verdict: str) -> None:
+        if verdict == self.verdict:
+            return
+        if verdict:
+            log.warning("history guard: waiting, nothing is written: %s", verdict)
+        else:
+            log.info("history guard: ok, writing under %s", ROOT)
+        self.verdict = verdict
+
+    def wait(self) -> None:
+        while True:
+            verdict = history_guard(CFG, need_receipt=True)
+            self.note(verdict)
+            if not verdict:
+                return
+            pause(GUARD_RETRY_S)
+
+
+def guarded_run(gate: GuardWait, lock: IO[str], job: Callable[[], object]) -> None:
+    """Run job under the sync lock once the guard passes. A guard failure during it waits for the
+    disk (one log line per verdict change) and runs it again; any other failure is logged and the
+    job waits for its next turn."""
+    while True:
+        gate.wait()
+        fcntl.flock(lock, fcntl.LOCK_EX)  # waits while a list, fetch or sync command holds it
+        try:
+            job()
+        except GuardError as exc:
+            gate.note(str(exc))
+        except Exception as exc:  # noqa: BLE001 - the loop must survive a bad night
+            log.error("sync failed: %s: %s", type(exc).__name__, exc)  # noqa: TRY400 -- One line per failed night, no traceback.
+            return
+        else:
+            return
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+        pause(GUARD_RETRY_S)
+
+
+def loop(run_dir: Path, lock: IO[str]) -> None:
+    """The supervised worker: waits for the history disk (never exits for it), resumes an
+    unfinished stage 1 at once, then runs a whole pass every day at SYNC_AT_UTC."""
+    gate = GuardWait()
+    gate.wait()
+    if not stage_file("1", ".complete").exists():
+        log.warning("loop: stage 1 is not complete; resuming it now from its manifest")
+        guarded_run(gate, lock, lambda: fetch("1"))
     while True:
         now = wall_s()
         pause(next_sync(now) - now)
-        fcntl.flock(lock, fcntl.LOCK_EX)  # waits while a stage fetch holds it
-        try:
-            sync()
-        except Exception as exc:  # noqa: BLE001 - the loop must survive a bad night
-            log.error("sync failed: %s: %s", type(exc).__name__, exc)  # noqa: TRY400 -- One line per failed night, no traceback.
-        finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+        guarded_run(gate, lock, lambda: run_pass(run_dir))
 
 
-def main() -> None:
-    ROOT.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(
-        filename=ROOT / "mirror.log",
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(message)s",
+def check(config: str, cfg: dict[str, Any]) -> int:
+    """Read-only: the guard's verdict for a sound config as one JSON line on stdout; exit 0 also
+    with the disk absent. It writes, creates and locks nothing."""
+    verdict = history_guard(cfg, need_receipt=False)
+    report = {
+        "tool": "mirror",
+        "config": config,
+        "root": cfg["root"],
+        "run_dir": cfg["run_dir"],
+        "guard": verdict or "ok",
+        "active": not verdict and history_guard(cfg, need_receipt=True) == "",
+        "mbit": cfg["mbit"]["mirror"],
+    }
+    sys.stdout.write(json.dumps(report, sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    top = argparse.ArgumentParser(
+        prog="mirror.py",
+        description="Mirror of Binance's public USD-M archive (data.binance.vision) on the history"
+        " disk.",
     )
-    cmd = sys.argv[1]
-    if cmd == "loop":
-        single = (ROOT / ".loop.lock").open(
-            "w", encoding="utf-8"
-        )  # one loop only, held for its life
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--config", default=CONFIG, help=f"history config (default {CONFIG})")
+    common.add_argument(
+        "--run-dir", help="the config's run_dir (locks, mirror.pass.json); refused when another"
+    )
+    commands = top.add_subparsers(dest="command", required=True)
+    commands.add_parser("check", parents=[common], help="read-only: config and guard verdict")
+    for name, text in (("list", "write a stage's manifest"), ("fetch", "fetch a stage")):
+        sub = commands.add_parser(name, parents=[common], help=text)
+        sub.add_argument("stage", choices=("1", "daily", "2"))
+    commands.add_parser("sync", parents=[common], help="one whole pass, then the pass record")
+    commands.add_parser("loop", parents=[common], help="the supervised daily worker")
+    return top
+
+
+def run_command(args: argparse.Namespace, run_dir: Path) -> int:
+    """list, fetch or sync under the sync lock; a failing guard or a refused manifest: exit 1."""
+    with (run_dir / SYNC_LOCK).open("a", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log.error("REFUSED: another mirror command holds %s", run_dir / SYNC_LOCK)  # noqa: TRY400 -- An expected refusal, no traceback.
+            return 1
+        try:
+            require_guard()
+            if args.command == "sync":
+                run_pass(run_dir)
+            elif args.command == "list":
+                build_manifest(args.stage)
+            else:
+                fetch(args.stage)
+        except GuardError as exc:
+            log.error("REFUSED: history guard: %s", exc)  # noqa: TRY400 -- An expected refusal, no traceback.
+            return 1
+        except ManifestError as exc:
+            log.error("REFUSED: %s", exc)  # noqa: TRY400 -- An expected refusal, no traceback.
+            return 1
+    return 0
+
+
+def run_loop(run_dir: Path) -> int:
+    """The loop, one at a time (mirror.loop.lock held for its life)."""
+    with (
+        (run_dir / LOOP_LOCK).open("a", encoding="utf-8") as single,
+        (run_dir / SYNC_LOCK).open("a", encoding="utf-8") as lock,
+    ):
         try:
             fcntl.flock(single, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            log.error("another sync loop runs; exiting")  # noqa: TRY400 -- An expected refusal, no traceback.
-            return
-        loop((ROOT / ".lock").open("a", encoding="utf-8"))
-        return
-    lock = (ROOT / ".lock").open("a", encoding="utf-8")  # held for the life of the process
+            log.error("REFUSED: another mirror loop holds %s", run_dir / LOOP_LOCK)  # noqa: TRY400 -- An expected refusal, no traceback.
+            return 1
+        loop(run_dir, lock)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    logging.basicConfig(
+        stream=sys.stderr, level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        log.error("another mirror runs; exiting")  # noqa: TRY400 -- An expected refusal, no traceback.
-        return
-    try:
-        if cmd == "sync":
-            sync()
-            return
-        stage = sys.argv[2]
-        if stage not in STAGES and stage != "2":
-            raise SystemExit(f"unknown stage {stage}")
-        if cmd == "list":
-            build_manifest(stage)
-        elif cmd == "fetch":
-            fetch(stage)
-        else:
-            raise SystemExit("usage: mirror.py list|fetch <stage>")
-    except ManifestError as exc:
-        log.error("refused: %s", exc)  # noqa: TRY400 -- An expected refusal, no traceback.
-        raise SystemExit(f"refused: {exc}") from None
+        cfg = load_config(Path(args.config))
+    except ConfigError as exc:
+        log.error("REFUSED: config %s", exc)  # noqa: TRY400 -- An expected refusal, no traceback.
+        return 2
+    run_dir = Path(cfg["run_dir"])
+    if args.run_dir is not None and Path(args.run_dir).resolve() != run_dir.resolve():
+        log.error("REFUSED: --run-dir %s is not the config's run_dir %s", args.run_dir, run_dir)
+        return 2
+    if args.command == "check":
+        return check(args.config, cfg)
+    configure(cfg)
+    run_dir.mkdir(mode=RUN_DIR_MODE, parents=True, exist_ok=True)
+    if args.command == "loop":
+        return run_loop(run_dir)
+    return run_command(args, run_dir)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

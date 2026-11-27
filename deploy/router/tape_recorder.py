@@ -963,10 +963,13 @@ async def poll_books(stop: asyncio.Event) -> None:
 
 
 async def poll_depth(stop: asyncio.Event) -> None:
-    """A 20-level book snapshot of every TRADING USD-M perpetual once per 30 minutes, evenly spaced
-    (weight 2 each: under 2% of the IP limit). Dated contracts are not polled
-    (FUTURES-ONLY-BUILD-20261127); the symbol is URL-encoded, so a non-ASCII name is requested like
-    any other."""
+    """A 20-level book snapshot of every TRADING crypto USD-M perpetual margined in USDT or USDC
+    once per 30 minutes, evenly spaced (weight 2 each: under 2% of the IP limit). Not polled:
+    dated contracts (FUTURES-ONLY-BUILD-20261127), TradFi perpetuals (contractType
+    TRADIFI_PERPETUAL; live recording covers crypto perpetuals only, user decision of 2026-11-27
+    on the history and live designs) and perpetuals margined in another asset
+    (LIQ-PERPETUALS-ONLY-20261127). The symbol is URL-encoded, so a non-ASCII name is requested
+    like any other."""
     files = DayFiles(ROOT / "depth" / "um")
     while not stop.is_set():
         began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
@@ -975,7 +978,9 @@ async def poll_depth(stop: asyncio.Event) -> None:
             sorted(
                 s["symbol"]
                 for s in info.get("symbols", [])
-                if s.get("status") == "TRADING" and s.get("contractType") == "PERPETUAL"
+                if s.get("status") == "TRADING"
+                and s.get("contractType") == "PERPETUAL"
+                and s.get("marginAsset") in STABLECOIN_MARGIN_ASSETS
             )
             if isinstance(info, dict)
             else []

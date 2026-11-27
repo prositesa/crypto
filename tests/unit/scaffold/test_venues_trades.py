@@ -1417,6 +1417,28 @@ def test_tokenized_gold_is_tradfi_on_every_venue_whatever_class_the_venue_gives_
     assert info["excluded"] == {"PF_PAXGUSD": "tokenized-gold", "PF_XAUTUSD": "tokenized-gold"}
 
 
+def test_a_kraken_category_never_measured_is_planned_as_crypto_with_a_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    live = {"status": "live", "opening": ms(2026, 11, 1)}
+    universe = {
+        "PF_XBTUSD": live | {"category": "Layer 1"},
+        "PF_USDCUSD": live | {"category": "Stablecoin"},
+        "PF_CFGUSD": live | {"category": "Real-world assets"},
+        "PF_NEWUSD": live | {"category": "Prediction markets"},
+        "PF_BLANKUSD": live | {"category": ""},
+    }
+    caplog.set_level(logging.WARNING, logger="venues")
+    now, scope = ms(2026, 11, 25, 12), venues.Scope("kraken", "", None)
+    rows, info = venues.kraken_trade_plan(universe, now, scope)
+    assert {row["symbol"] for row in rows} == set(universe)  # decision 1: still planned
+    assert info["unknown_category"] == {
+        "PF_BLANKUSD": "kraken-category:empty",
+        "PF_NEWUSD": "kraken-category:Prediction markets",
+    }
+    assert sum("never measured" in record.getMessage() for record in caplog.records) == 1
+
+
 def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_it_ended() -> None:
     universe = {"PF_XBTUSD": {"status": "live", "opening": ms(2026, 10, 15), "category": "Layer 1"}}
     scope = venues.Scope("kraken", "", None)

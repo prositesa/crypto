@@ -699,6 +699,10 @@ KRAKEN_CRYPTO = frozenset(
         "Infrastructure",
     }
 )
+# The categories measured on crypto PF_ perpetuals (instruments of 2026-11-26): the klines
+# allow-list and two more. The trade plan takes every category outside KRAKEN_TRADFI (decision 1),
+# and names any other one (or none) in a warning and in the plan, never silently.
+KRAKEN_CRYPTO_SEEN = KRAKEN_CRYPTO | {"Stablecoin", "Real-world assets"}
 # mark, index and 1m liquidation volume from the listing on: the top 40 crypto PF_ by 24 h volume
 KRAKEN_TOP = 40
 KRAKEN_INDEX_EXTRA = (
@@ -5401,6 +5405,7 @@ def kraken_trade_plan(
     rows: list[dict[str, Any]] = []
     rules: Counter[str] = Counter()
     excluded: dict[str, str] = {}
+    unknown: dict[str, str] = {}
     for symbol in sorted(universe):
         entry = universe[symbol]
         opening = entry.get("opening") if isinstance(entry, dict) else None
@@ -5420,18 +5425,28 @@ def kraken_trade_plan(
                 continue
             end = min(today, cut)
         rules[rule] += 1
+        if category not in KRAKEN_CRYPTO_SEEN:
+            unknown[symbol] = rule
         rows += [
             unit
             for unit in plan_units(KRAKEN_TRADES, symbol, day_start(opening), end, today)
             if scope.day_ok(unit["start"])
         ]
     newest_first(rows, kraken_trade_label)
+    if unknown:
+        log.warning(
+            "kraken trades: %d symbols of a category never measured are planned as crypto "
+            "(decision 1; check it is not TradFi): %s",
+            len(unknown),
+            dict(list(unknown.items())[:10]),
+        )
     info = {
         "scope": scope.describe(),
         "symbols": sum(rules.values()),
         "class_rules": dict(rules),
         "excluded": excluded,
         "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
+        "unknown_category": unknown,
         "files": len(rows),
     }
     return rows, info

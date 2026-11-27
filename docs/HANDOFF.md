@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: cb10 x8620 PASS/5FAIL at added admission check after own READ. R2 captures operation predecessor after history, keeps original guards; Linuxstatic GREEN. Codec/default500/4s20 retained. Native3, final train/merge OPEN. Receipt DIAG-P5-MEASURED-NATIVE-CB10CF3-XB.
+- State: history causal PRIMARY/FLAT/SETTINGS native3 PASS; default startup timeout/config500/IOC STALE3 FAIL. R2 source C0, x86 repaired5+codec20 GREEN retained. Next original predicates of changed failures, then final train/merge. Receipt DIAG-P5-MEASURED-4898D23-NB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.native_ioc_stale_first_failure import original_ioc_stale_first_failure
 from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
@@ -322,7 +323,7 @@ def _assert_actual_ioc_terminal_saved(history: _NativeFlatHistory, terminal: Ord
     assert all(not engine.fills for engine in saved.transition.state.engines)
 
 
-def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa: PLR0915 -- One physical IOC/restart subject with bounded diagnostic retirement.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -372,7 +373,8 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
                             assert settings_result.code is None
                             assert settings_result.leverage is not None
                             assert WriteOperation.LEVERAGE in settings_result.writes
-                            report = await owner.submit_paper(intent, deadline_ns=deadline)
+                            with original_ioc_stale_first_failure():
+                                report = await owner.submit_paper(intent, deadline_ns=deadline)
                             assert report.intent_id == intent.intent_id
                             assert report.code is None
                             assert report.order_state is not None

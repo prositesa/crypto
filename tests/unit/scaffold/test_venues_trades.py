@@ -1770,8 +1770,7 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     }
     rows, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", None))
     keys = [row["key"] for row in rows]
-    assert keys[:3] == [  # 2026-11-24 ended only 12 h ago: its unit waits for the settle margin
-        "kraken/trades/PF_NFTUSD/PF_NFTUSD-trades-2026-11-23.csv.gz",
+    assert keys[:2] == [  # 2026-11-24 ended only 12 h ago: its unit waits for the settle margin
         "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-23.csv.gz",
         "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-23.csv.gz",
     ]
@@ -1781,16 +1780,12 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
         "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-09.csv.gz",
         "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-10.csv.gz",
     }
-    assert {key.split("/")[2] for key in keys} == {
-        "PF_XBTUSD",
-        "PF_NFTUSD",
-        "PF_USDTUSD",
-        "PF_DEADUSD",
-    }
+    assert {key.split("/")[2] for key in keys} == {"PF_XBTUSD", "PF_USDTUSD", "PF_DEADUSD"}
     assert info["excluded"] == {
         "PF_AAPLXUSD": "kraken-category:xStocks",
         "PF_TSLAUSD": "kraken-category:Equities",
     }
+    assert info["unknown_category"] == {"PF_NFTUSD": "kraken-category:NFT"}  # not planned
     dead = next(row for row in rows if row["key"].endswith("PF_DEADUSD-trades-2026-10.csv.gz"))
     assert dead["end"] == ms(2026, 10, 20, 12)
     klines = {row["symbol"] for row in venues.kraken_plans(universe, now, TODAY)["klines_1m"]}
@@ -1815,9 +1810,13 @@ def test_tokenized_gold_is_tradfi_on_every_venue_whatever_class_the_venue_gives_
     assert info["excluded"] == {"PF_PAXGUSD": "tokenized-gold", "PF_XAUTUSD": "tokenized-gold"}
 
 
-def test_a_kraken_category_never_measured_is_planned_as_crypto_with_a_warning(
+def test_a_kraken_category_never_measured_is_not_planned_and_is_warned(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """PR2 integrated review (data-safety 7): a category outside both the TradFi list and the
+    measured crypto set was planned as crypto with a warning, so a new Kraken TradFi category was
+    downloaded until someone listed it; Bybit and OKX refuse an unknown class. It is not planned
+    now, and the warning and the plan name it."""
     live = {"status": "live", "opening": ms(2026, 11, 1)}
     universe = {
         "PF_XBTUSD": live | {"category": "Layer 1"},
@@ -1829,12 +1828,15 @@ def test_a_kraken_category_never_measured_is_planned_as_crypto_with_a_warning(
     caplog.set_level(logging.WARNING, logger="venues")
     now, scope = ms(2026, 11, 25, 12), venues.Scope("kraken", "", None)
     rows, info = venues.kraken_trade_plan(universe, now, scope)
-    assert {row["symbol"] for row in rows} == set(universe)  # decision 1: still planned
+    assert {row["symbol"] for row in rows} == {"PF_XBTUSD", "PF_USDCUSD", "PF_CFGUSD"}
     assert info["unknown_category"] == {
         "PF_BLANKUSD": "kraken-category:empty",
         "PF_NEWUSD": "kraken-category:Prediction markets",
     }
-    assert sum("never measured" in record.getMessage() for record in caplog.records) == 1
+    assert info["unknown_category_rule"] == venues.KRAKEN_UNKNOWN_NOTE
+    warned = [r.getMessage() for r in caplog.records if "never measured" in r.getMessage()]
+    assert len(warned) == 1
+    assert "not planned" in warned[0]
 
 
 def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_it_ended() -> None:

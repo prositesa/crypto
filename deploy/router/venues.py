@@ -71,7 +71,8 @@ DATA-TOOLS-DESIGN-ANSWERS-20261127): Bybit symbolType '' or 'innovation' with se
 USDC; OKX families -USDT/-USDC whose instCategory is "1" (a family OKX no longer lists and no kept
 catalogue record names is planned as crypto by the rule `okx-unrecorded`, one whose kept record has
 no category by the rule `okx-instCategory:empty`, both written in the plan, never silently); Kraken
-PF_ whose category is outside KRAKEN_TRADFI; tokenized gold (XAUT, PAXG) is TradFi on every venue
+PF_ whose category is a measured crypto one (KRAKEN_CRYPTO_SEEN; an unknown category or none is not
+planned, warned and recorded in the plan); tokenized gold (XAUT, PAXG) is TradFi on every venue
 (rule tokenized-gold, readme-answers Q-FV-3/30). Coin-margined, dated, spot, margin and options
 trade files are never listed. Each pass also honours trades.<venue>.from and
 <root>/manifests/rolling/floor-year.json (no trade file of a year before earliest_trade_year is
@@ -675,8 +676,9 @@ OKX_SHORT_TRIES = 3  # listings of a month that names fewer files than families,
 OKX_FUNDING_MONTHLY_RE = re.compile(r"([A-Z0-9]{1,30}-USDT-SWAP)-fundingrates-(\d{4}-\d{2})\.zip")
 
 KRAKEN_SYMBOL_RE = re.compile(r"PF_[A-Z0-9]{1,30}USD")
-# The TradFi categories (LIVE-DESIGN 0.3, HISTORY-DESIGN 0.2): any other category is crypto for the
-# trade history (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127).
+# The TradFi categories (LIVE-DESIGN 0.3, HISTORY-DESIGN 0.2): excluded from the trade history
+# (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127); only a measured crypto category
+# (KRAKEN_CRYPTO_SEEN) is planned.
 KRAKEN_TRADFI = frozenset({"xStocks", "Equities", "Commodities", "Forex", "Pre-IPO", "Indices"})
 # Tokenized gold is TradFi on every venue (readme-answers Q-FV-3/30 names Bybit's XAUT and PAXG
 # TradFi; decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127 keeps metals out of the history), by
@@ -752,9 +754,16 @@ KRAKEN_CRYPTO = frozenset(
     }
 )
 # The categories measured on crypto PF_ perpetuals (instruments of 2026-11-26): the klines
-# allow-list and two more. The trade plan takes every category outside KRAKEN_TRADFI (decision 1),
-# and names any other one (or none) in a warning and in the plan, never silently.
+# allow-list and two more. The trade plan takes these only; a category in neither this list nor
+# KRAKEN_TRADFI (or none) is not planned, named in a warning and in the plan, as Bybit and OKX
+# refuse an unknown class (PR2 integrated review, data-safety 7: a new TradFi category was planned
+# as crypto until someone listed it).
 KRAKEN_CRYPTO_SEEN = KRAKEN_CRYPTO | {"Stablecoin", "Real-world assets"}
+KRAKEN_UNKNOWN_NOTE = (
+    "a PF_ category in neither KRAKEN_TRADFI nor the measured crypto categories (or none) is not "
+    "planned until it is added to one of them (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127: "
+    "crypto only, never by default)"
+)
 # mark, index and 1m liquidation volume from the listing on: the top 40 crypto PF_ by 24 h volume
 KRAKEN_TOP = 40
 KRAKEN_INDEX_EXTRA = (
@@ -5847,11 +5856,13 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
 def kraken_trade_plan(
     universe: dict[str, Any], now: int, scope: Scope
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The trade units (design 2.5 narrowed by decision 1): every PF_ perpetual whose category is
-    outside KRAKEN_TRADFI and whose base is not tokenized gold (TOKENIZED_GOLD), live or delisted (a
-    delisted one once its cut is known), a file per complete month and per day of the current month
-    from its listing day, in scope, newest first; a unit only once it ended KRAKEN_TRADES_SETTLE ago
-    (the plan's day is now - that margin, so a month is sealed a margin after it ends too)."""
+    """The trade units (design 2.5 narrowed by decision 1): every PF_ perpetual whose category is a
+    measured crypto one (KRAKEN_CRYPTO_SEEN; a TradFi one, KRAKEN_TRADFI, is excluded, and any other
+    or none is not planned: KRAKEN_UNKNOWN_NOTE) and whose base is not tokenized gold
+    (TOKENIZED_GOLD), live or delisted (a delisted one once its cut is known), a file per complete
+    month and per day of the current month from its listing day, in scope, newest first; a unit
+    only once it ended KRAKEN_TRADES_SETTLE ago (the plan's day is now - that margin, so a month is
+    sealed a margin after it ends too)."""
     today = day_start(now - KRAKEN_TRADES_SETTLE)
     rows: list[dict[str, Any]] = []
     rules: Counter[str] = Counter()
@@ -5869,6 +5880,9 @@ def kraken_trade_plan(
         if category in KRAKEN_TRADFI or rule == TOKENIZED_GOLD_RULE:
             excluded[symbol] = rule
             continue
+        if category not in KRAKEN_CRYPTO_SEEN:
+            unknown[symbol] = rule  # not planned until the category is known (warned, recorded)
+            continue
         end = today
         if entry.get("status") != "live":
             cut = entry.get("cut")
@@ -5876,8 +5890,6 @@ def kraken_trade_plan(
                 continue
             end = min(today, cut)
         rules[rule] += 1
-        if category not in KRAKEN_CRYPTO_SEEN:
-            unknown[symbol] = rule
         rows += [
             unit
             for unit in plan_units(KRAKEN_TRADES, symbol, day_start(opening), end, today)
@@ -5886,8 +5898,8 @@ def kraken_trade_plan(
     newest_first(rows, kraken_trade_label)
     if unknown:
         log.warning(
-            "kraken trades: %d symbols of a category never measured are planned as crypto "
-            "(decision 1; check it is not TradFi): %s",
+            "kraken trades: %d symbols of a category never measured are not planned (neither "
+            "KRAKEN_TRADFI nor KRAKEN_CRYPTO_SEEN; add the category to one of them): %s",
             len(unknown),
             dict(list(unknown.items())[:10]),
         )
@@ -5897,6 +5909,7 @@ def kraken_trade_plan(
         "class_rules": dict(rules),
         "excluded": excluded,
         "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
+        "unknown_category_rule": KRAKEN_UNKNOWN_NOTE,
         "unknown_category": unknown,
         "files": len(rows),
     }

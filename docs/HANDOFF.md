@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native31 PASS/17FAIL; funding/currentness and masked first-revoke groups UNKNOWN, x86representatives3GREEN. H5 findings fixed(M5392/H4M12+negative3GREEN),928 retained. Native fill protection/CP-PWR pass; default cold startup/final train OPEN. Receipt DIAG-P5-FOCUSED-A3A997C-NB.
+- State: native31 GREEN retained; four native representatives reproduced: funding age4.746s>4s, RISK.CALC_FAILURE, default500 Writer wait and Phase3 market refusal. Original subspans/predicates measured next; no guessed guard change. H5 all3 findings fixed; ONE final train/merge OPEN. Receipt DIAG-P5-NATIVE-FIRST-13CD382-NB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

@@ -1,6 +1,6 @@
 """Bounded original-frame facts for the three existing native failures.
 
-Diagnostic only: no new Clock read, callable replacement, retry or budget change.
+Diagnostic only: separate monotonic timing, no product Clock, retry or budget change.
 Values are copied before teardown; no frame, result or financial Root is retained.
 """
 
@@ -12,18 +12,105 @@ import json
 import sys
 import textwrap
 import threading
+from collections import deque
 from contextlib import contextmanager
+from time import perf_counter_ns
+from types import CodeType
 from typing import TYPE_CHECKING, Any
 
+from trader.adapters.paper.venue import PaperVenue
 from trader.risk import native_paper
 from trader.risk.engine import RiskEngine
+from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import PaperRiskRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_financial_source as financial_source
 from trader.sys.service import paper_funding
+from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.retained_job import RetainedJob
+from trader_domain import paper_config, risk_evaluate
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
-    from types import CodeType
+    from types import FrameType
+
+
+def _thread_stacks() -> dict[str, object]:
+    """Read all current Python threads; copy only bounded code/line DATA."""
+    frames = sys._current_frames()
+    names = {thread.ident: thread.name for thread in threading.enumerate()}
+    rows: list[dict[str, object]] = []
+    for ident, first in tuple(frames.items())[:16]:
+        frame: FrameType | None = first
+        stack: list[tuple[str, str, int]] = []
+        while frame is not None and len(stack) < 24:
+            stack.append((frame.f_code.co_filename, frame.f_code.co_name, frame.f_lineno))
+            frame = frame.f_back
+        rows.append(
+            {
+                "thread": ident,
+                "name": names.get(ident),
+                "stack": stack,
+                "stack_overflow": frame is not None,
+            }
+        )
+    return {"threads": rows, "thread_overflow": len(frames) > 16}
+
+
+def _gate_facts(
+    local: Mapping[str, Any], label: str, caller: Any, value: object = None
+) -> dict[str, object]:
+    """Original evaluated conditions and snapshot ages, without a new source read."""
+    row: dict[str, object] = {"original": label}
+    if caller is not None:
+        row["caller"] = (caller.f_code.co_filename, caller.f_code.co_name, caller.f_lineno)
+    if label == "gate_fresh":
+        at, maximum = local["at"], local["maximum"]
+        now = local["self"].inputs.now_utc_ns
+        row.update(
+            {
+                "original_age_ns": now - at if type(at) is int else None,
+                "original_maximum_ns": maximum,
+                "actual_return": value,
+                "stamp_present": at is not None,
+                "maximum_present": maximum is not None,
+            }
+        )
+    elif label == "gate_require":
+        row["actual_rejected_code"] = local["code"].value
+        row["condition_type"] = type(local["condition"]).__name__
+    elif label.startswith("gate_direct_"):
+        run = local["self"]
+        row["spec_present"] = run.spec is not None
+        row["market_present"] = run.market is not None
+        row["account_local_present"] = local.get("account") is not None
+        row["original_caught_exception"] = (
+            None
+            if sys.exception() is None
+            else (type(sys.exception()).__module__, type(sys.exception()).__qualname__)
+        )
+    elif label == "kernel_verdict":
+        row["reason_codes"] = tuple(code.value for code in local["codes"])
+        gates = local["sized"].get("gates")
+        row["gate_notes"] = (
+            tuple(str(note)[:200] for note in gates.notes[:32]) if gates is not None else None
+        )
+        error = sys.exception()
+        row["original_caught_exception"] = (
+            None if error is None else (type(error).__module__, type(error).__qualname__)
+        )
+        trace = None if error is None else error.__traceback__
+        sites: list[tuple[str, str, int]] = []
+        while trace is not None and len(sites) < 16:
+            sites.append(
+                (trace.tb_frame.f_code.co_filename, trace.tb_frame.f_code.co_name, trace.tb_lineno)
+            )
+            trace = trace.tb_next
+        row["original_exception_sites"] = sites
+        row["trace_overflow"] = trace is not None
+    return row
 
 
 def _point_facts(point: Any) -> dict[str, object]:
@@ -128,7 +215,7 @@ def _decision_facts(local: Mapping[str, Any], value: Any) -> dict[str, object]:
 
 
 @contextmanager
-def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -- One bounded observer with unconditional own-tool retirement.
+def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0912, PLR0915 -- One bounded observer with unconditional own-tool retirement.
     """Observe existing original-code predicates; never supply replacement facts."""
     monitor = sys.monitoring
     original_tools = tuple(monitor.get_tool(index) for index in range(6))
@@ -144,8 +231,52 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         RetainedJob.collect: "retained_collect",
         NativePaperRuntime._observe: "runtime_observe",
         NativePaperRuntime._revoke_exposure: "runtime_revoke",
+        financial_source.NativePaperFinancialSource._prepare_market_commit: "market_final_prepare",
+        financial_source.NativePaperFinancialSource.market_operation_clock: "market_read_clock",
+        financial_source._core_generation: "market_core_generation",
+        PaperVenue._plan: "market_venue_plan",
+        PaperVenue._prepare: "market_venue_prepare",
+        PaperVenue._persist: "market_venue_persist",
+        PaperRepository.operation: "market_operation_lookup",
+        PaperRepository.commit: "market_repository_commit",
+        PaperRepository.native_flat_history: "market_history",
+        PaperRepository._publish_native_configuration: "config_store",
+        PaperRepository._sync: "config_verified_replay",
+        PaperRiskRepository.publish_configuration_pending: "config_journal",
+        NativePaperConfigurationOwner._match_record: "config_match_record",
+        NativePaperConfigurationOwner._account_physical: "config_account_physical",
+        NativePaperConfigurationOwner.check_generation: "config_owner_generation",
+        NativePaperConfiguration.check_generation: "config_source_generation",
+        ExecutionStoreRuntime.observe_configuration: "config_core_observation",
+        paper_config.native_paper_configuration_bytes: "config_activation_encode",
+        paper_config.native_paper_configuration_from_bytes: "config_activation_decode",
+        paper_config.native_paper_risk_selection_record: "config_risk_record",
+        paper_config.copy_paper_risk_selection: "config_risk_copy",
+        risk_evaluate._GateRun.require: "gate_require",
+        risk_evaluate._GateRun.fresh: "gate_fresh",
+        risk_evaluate._verdict: "kernel_verdict",
+        risk_evaluate.evaluate_gates: "kernel_gates",
+        risk_evaluate.evaluate: "kernel_evaluate",
+        risk_evaluate._evaluate_increasing: "kernel_increasing",
+        risk_evaluate._GateRun.account: "gate_direct_account",
+        risk_evaluate._GateRun.instrument: "gate_direct_instrument",
+        risk_evaluate._GateRun.quality: "gate_direct_quality",
+        risk_evaluate._GateRun.aggregate_layer: "gate_direct_aggregate",
     }
     codes = {function.__code__: label for function, label in functions.items()}
+    for nested_function, nested_names, prefix in (
+        (PaperRepository._publish_native_configuration, {"preflight", "publish"}, "config_"),
+        (PaperRepository.operation, {"read"}, "market_lookup_"),
+        (PaperRepository.native_flat_history, {"read"}, "market_history_"),
+    ):
+        for nested in nested_function.__code__.co_consts:
+            if isinstance(nested, CodeType) and nested.co_name in nested_names:
+                codes[nested] = prefix + nested.co_name
+    timed = {
+        code
+        for code, label in codes.items()
+        if label.startswith(("market_", "config_")) or label in {"capture", "validate"}
+    }
     failure_lines: dict[CodeType, dict[int, str]] = {}
     for function, label in functions.items():
         if label not in {"forecast", "capture", "validate"}:
@@ -161,16 +292,76 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             and isinstance(node.exc.args[0], ast.Constant)
             and isinstance(node.exc.args[0].value, str)
         }
+    require_code = risk_evaluate._GateRun.require.__code__
+    require_source, require_first = inspect.getsourcelines(require_code)
+    require_ast = ast.parse(textwrap.dedent("".join(require_source)))
+    require_lines = {
+        require_first + node.lineno - 1
+        for node in ast.walk(require_ast)
+        if isinstance(node, ast.Expr)
+        and isinstance(node.value, ast.Call)
+        and ast.unparse(node.value.func) == "self.codes.add"
+    }
+    direct_lines: dict[CodeType, set[int]] = {}
+    catch_lines: dict[CodeType, set[int]] = {}
+    for function, label in functions.items():
+        if not label.startswith(("gate_direct_", "kernel_")) or label == "kernel_verdict":
+            continue
+        source, first = inspect.getsourcelines(function.__code__)
+        parsed = ast.parse(textwrap.dedent("".join(source)))
+        direct_lines[function.__code__] = {
+            first + node.lineno - 1
+            for node in ast.walk(parsed)
+            if isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and ast.unparse(node.value) == "self.codes.add(RiskCode.CALC_FAILURE)"
+        }
+        catch_lines[function.__code__] = {
+            first + node.body[0].lineno - 1
+            for node in ast.walk(parsed)
+            if isinstance(node, ast.ExceptHandler) and node.body
+        }
     last: dict[str, dict[str, object]] = {}
     failures: dict[str, dict[str, Any]] = {}
     workers: dict[int, int] = {}
     budgets: dict[int, dict[str, object]] = {}
+    phase_starts: dict[int, tuple[str, int, int]] = {}
+    phase_spans: deque[dict[str, Any]] = deque(maxlen=128)
+    cut_returns: dict[int, int] = {}
+    diagnostic_start = perf_counter_ns()
+    phase_unknown = False
     unknown = False
+
+    def phases(cut: Any = None) -> dict[str, object]:
+        now = perf_counter_ns()
+        point = cut_returns.get(id(cut), diagnostic_start)
+        completed = [
+            dict(row) for row in phase_spans if row["end_from_start_ns"] >= point - diagnostic_start
+        ]
+        running = [
+            {
+                "phase": label,
+                "thread": thread,
+                "start_from_cut_return_ns": started - point,
+                "open_elapsed_ns": now - started,
+            }
+            for label, started, thread in phase_starts.values()
+        ]
+        return {
+            "diagnostic_clock_only": True,
+            "inclusive_overlapping_do_not_sum": True,
+            "original_cut_return_observed": id(cut) in cut_returns,
+            "cut_return_to_observer_ns": now - point if id(cut) in cut_returns else None,
+            "completed": completed[-32:],
+            "open": running[:32],
+            "unknown_or_overflow": phase_unknown or len(completed) > 32 or len(running) > 32,
+        }
 
     def failure(row: dict[str, object], key: str) -> None:
         nonlocal unknown
+        row["relative_diagnostic_ns"] = perf_counter_ns() - diagnostic_start
         if key not in failures:
-            if len(failures) >= 16:
+            if len(failures) >= 32:
                 unknown = True
                 return
             failures[key] = {"first": row, "last": row, "count": 1}
@@ -238,14 +429,97 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         return row
 
     def returned(actual: CodeType, _offset: int, value: object) -> None:
-        nonlocal unknown
+        nonlocal unknown, phase_unknown
         try:
+            frame = sys._getframe(1)
+            if actual in timed:
+                now = perf_counter_ns()
+                start = phase_starts.pop(id(frame), None)
+                if start is None:
+                    phase_unknown = True
+                else:
+                    label, started, thread = start
+                    phase_spans.append(
+                        {
+                            "phase": label,
+                            "thread": thread,
+                            "start_from_start_ns": started - diagnostic_start,
+                            "end_from_start_ns": now - diagnostic_start,
+                            "inclusive_ns": now - started,
+                        }
+                    )
+            label = codes[actual]
+            if label == "capture":
+                if len(cut_returns) < 32 or id(value) in cut_returns:
+                    cut_returns[id(value)] = perf_counter_ns()
+                else:
+                    phase_unknown = True
+            if label == "gate_fresh" and value is False:
+                row = _gate_facts(frame.f_locals, label, frame.f_back, value)
+                caller = frame.f_back
+                failure(
+                    row,
+                    "gate_fresh:"
+                    + str(None if caller is None else (caller.f_code.co_name, caller.f_lineno)),
+                )
+            if label.startswith(("market_", "config_")):
+                return
             last[codes[actual]] = copied(actual, value)
         except Exception:  # noqa: BLE001 -- A failed diagnostic never changes the subject.
             unknown = True
 
     def refused(actual: CodeType, line: int) -> None:
         nonlocal unknown
+        if line in direct_lines.get(actual, set()):
+            try:
+                frame = sys._getframe(1)
+                row = _gate_facts(frame.f_locals, codes[actual], frame)
+                failure(row, codes[actual] + ":" + str(line))
+            except Exception:  # noqa: BLE001 -- Copy only actual direct CALC refusal locals.
+                unknown = True
+            return
+        if line in catch_lines.get(actual, set()):
+            try:
+                error = sys.exception()
+                row = {
+                    "original": codes[actual],
+                    "line": line,
+                    "caught_type": None
+                    if error is None
+                    else (type(error).__module__, type(error).__qualname__),
+                }
+                trace = None if error is None else error.__traceback__
+                sites: list[tuple[str, str, int]] = []
+                while trace is not None and len(sites) < 16:
+                    sites.append(
+                        (
+                            trace.tb_frame.f_code.co_filename,
+                            trace.tb_frame.f_code.co_name,
+                            trace.tb_lineno,
+                        )
+                    )
+                    trace = trace.tb_next
+                row["original_exception_sites"] = sites
+                row["trace_overflow"] = trace is not None
+                failure(row, codes[actual] + ":catch:" + str(line))
+            except Exception:  # noqa: BLE001 -- Preserve the kernel's actual caught exception.
+                unknown = True
+            return
+        if actual is require_code and line in require_lines:
+            try:
+                frame = sys._getframe(1)
+                local = frame.f_locals
+                if local["code"].value == "RISK.CALC_FAILURE":
+                    row = _gate_facts(local, "gate_require", frame.f_back)
+                    caller = frame.f_back
+                    failure(
+                        row,
+                        "gate_require:"
+                        + str(None if caller is None else (caller.f_code.co_name, caller.f_lineno)),
+                    )
+            except Exception:  # noqa: BLE001 -- Keep the original gate evaluation unchanged.
+                unknown = True
+            return
         code = failure_lines.get(actual, {}).get(line)
         if code is None:
             return
@@ -253,21 +527,44 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
             row = copied(actual)
             row["original_refusal_line"] = line
             row["fixed_error_code"] = code
+            row["original_phases"] = phases(sys._getframe(1).f_locals.get("cut"))
             failure(row, codes[actual] + ":" + code)
         except Exception:  # noqa: BLE001 -- Preserve the original exact exception.
             unknown = True
 
     def entered(actual: CodeType, _offset: int) -> None:
-        nonlocal unknown
+        nonlocal unknown, phase_unknown
         try:
             frame = sys._getframe(1)
+            if actual in timed:
+                if id(frame) in phase_starts:
+                    phase_unknown = True
+                if len(phase_starts) < 64:
+                    phase_starts[id(frame)] = (
+                        codes[actual],
+                        perf_counter_ns(),
+                        threading.get_ident(),
+                    )
+                else:
+                    phase_unknown = True
+            if codes[actual] == "kernel_verdict":
+                local = frame.f_locals
+                if any(code.value == "RISK.CALC_FAILURE" for code in local["codes"]):
+                    row = _gate_facts(local, "kernel_verdict", frame.f_back)
+                    row["original_phases"] = phases()
+                    failure(row, "kernel_verdict:CALC_FAILURE")
+                return
             if codes[actual] == "runtime_revoke":
                 error, caller = sys.exception(), frame.f_back
                 if error is not None and caller is not None:
                     row = copied(NativePaperRuntime._observe.__code__, supplied=caller.f_locals)
                     row["exception_type"] = (type(error).__module__, type(error).__qualname__)
                     row["actual_revoke_caller"] = caller.f_code.co_name
+                    row["all_thread_stacks"] = _thread_stacks()
+                    row["original_phases"] = phases()
                     failure(row, "runtime_revoke:" + type(error).__qualname__)
+                return
+            if codes[actual] != "retained_run":
                 return
             owner = frame.f_locals["self"]
             if len(workers) < 32 or id(owner) in workers:
@@ -284,9 +581,14 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         monitor.register_callback(tool, monitor.events.PY_START, entered)
         for code, label in codes.items():
             events = monitor.events.PY_RETURN
-            if code in failure_lines:
+            if (
+                code in failure_lines
+                or code is require_code
+                or code in direct_lines
+                or code in catch_lines
+            ):
                 events |= monitor.events.LINE
-            if label in {"retained_run", "runtime_revoke"}:
+            if code in timed or label in {"retained_run", "runtime_revoke", "kernel_verdict"}:
                 events |= monitor.events.PY_START
             monitor.set_local_events(tool, code, events)
         yield
@@ -306,8 +608,11 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                         "last_original_returns": last,
                         "first_original_failures": failures,
                         "unknown_or_overflow": unknown,
+                        "original_phases_final": phases(),
                         "retired": True,
-                        "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE_NO_NEW_CLOCK_READS",
+                        "scope": (
+                            "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE_NO_PRODUCT_CLOCK_RENEWAL"
+                        ),
                     },
                     sort_keys=True,
                 )

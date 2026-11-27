@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba reused; quality4 and before-send TX2 PASS9f components. CP4s source4 C0/static GREEN, runtime next. N13 empty-round hold implemented, unrelated-history review OPEN. Exact Guard fault traces and outage retained-cut witness next; phase/train OPEN.
+- State: native30a/E18ba reused; quality4 PASS9f. Current15115: outage+entry TX2 controls PASS4, CP4s+five safety cases FAIL6. Exact safety cause: stop classification False; producer/old-FULL role compatibility repaired, static GREEN4. CP4 S9 predicate and N13 unrelated-history hold pending; phase/train OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

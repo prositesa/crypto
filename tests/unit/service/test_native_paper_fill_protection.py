@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from contextlib import suppress
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -237,6 +238,12 @@ def _assert_durable_reducing_bindings(rows: list[dict[str, Any]]) -> None:
         )
         # This exact real TX2 row permits its actual request, including a rebuilt bound DTO.
         records_module.check_reducing_dispatch(record, request, origin)
+        if isinstance(request, AlgoRequest):
+            assert record.safety_exit is True
+            # Read compatibility for original FULL rows from before EX-16's fix.
+            records_module.check_reducing_dispatch(
+                replace(record, safety_exit=False), request, origin
+            )
         # A valid external request with different money is not the command this FULL stored.
         wrong_money = _wrong_money_request(request, origin)
         with pytest.raises(InvalidCommit, match="PAPER_PROTECTION_IMMUTABLE_WIRE_CHANGED"):

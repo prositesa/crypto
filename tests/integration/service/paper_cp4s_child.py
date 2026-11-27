@@ -41,7 +41,7 @@ from trader.store import core_database_settings  # noqa: E402
 from trader.store.repos.configuration import NativeConfigurationRepository  # noqa: E402
 from trader.store.repos.order_machine import decode_order  # noqa: E402
 from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
-from trader.sys.service import paper_recovery, paper_service  # noqa: E402
+from trader.sys.service import paper_financial_source, paper_recovery, paper_service  # noqa: E402
 from trader.sys.service.paper_protection_records import (  # noqa: E402
     NativePaperProtectionRecords,
 )
@@ -131,6 +131,65 @@ def _saved_facts(saved: PaperSaved) -> dict[str, object]:
     }
 
 
+def _primary_facts(source: paper_financial_source.NativePaperFinancialSource) -> dict[str, object]:
+    _origin, bound = paper_financial_source._bound(source)
+    life = bound.primary
+    result: dict[str, object] = {
+        "opened": life is not None,
+        "delivery": bound.delivery_primary is not None,
+        "s9_started": bound.s9_started is not None,
+    }
+    if life is not None:
+        terminal = life.terminal
+        result.update(
+            {
+                "state": life.state,
+                "tasks": len(life.tasks),
+                "read_queries": len(life.read_queries),
+                "errors": [type(error).__name__ for error in life.errors],
+                "revoked": life.revoked,
+                "census_fresh": life.census_fresh,
+                "now_mono_ns": life.clock.monotonic_ns(),
+                "deadline_ns": life.deadline_ns,
+                "keys": [
+                    {
+                        "purpose": key.key.purpose.value,
+                        "state": key.state,
+                        "reason": key.reason,
+                        "loan": key.loan is not None,
+                        "capture": key.capture is not None,
+                        "resources_started": key.resources_started,
+                        "resources_closed": key.resources_closed,
+                        "query_attempted": key.query_attempted,
+                        "confirmation": key.confirmation,
+                    }
+                    for key in life.keys.values()
+                ],
+                "terminal": None
+                if terminal is None
+                else {
+                    "state": terminal.state,
+                    "census_fresh": terminal.census_fresh,
+                    "remaining": [
+                        {
+                            "saved_sequence": debt.saved_sequence,
+                            "event_ordinal": debt.event_ordinal,
+                            "purpose": debt.dispatch_key.purpose.value,
+                            "kinds": [effect.kind.value for effect in debt.effects],
+                        }
+                        for debt in terminal.remaining
+                    ],
+                    "reasons": [
+                        {"purpose": key.purpose.value, "reason": reason}
+                        for key, reason in terminal.reasons
+                    ],
+                    "protection_only": terminal.protection_only,
+                },
+            }
+        )
+    return result
+
+
 class _Boundary:
     """One finite observer of the original stop and original cold query/writes."""
 
@@ -140,6 +199,7 @@ class _Boundary:
         self.cold: dict[str, object] | None = None
         self.ready: dict[str, object] | None = None
         self.obligations: dict[str, object] | None = None
+        self.primary: dict[str, object] | None = None
         self.trace: list[dict[str, object]] = []
         self.trace_count = 0
         self.adapter_returns = 0
@@ -154,6 +214,9 @@ class _Boundary:
         local = frame.f_locals
         if code is PaperVenue.algo_by_client_id.__code__:
             self.note("QUERY_START", client_id=local["client_id"])
+        elif code is paper_financial_source.NativePaperFinancialSource._primary_admit_s9.__code__:
+            if self.expected is not None:
+                self.primary = _primary_facts(local["self"])
         elif code is paper_recovery._require_closed_obligations.__code__:
             if self.expected is not None:
                 observed = local["observed"]
@@ -293,6 +356,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
         ExecEngine.submit_system.__code__,
         paper_service._publish_service_inputs.__code__,
         paper_recovery._require_closed_obligations.__code__,
+        paper_financial_source.NativePaperFinancialSource._primary_admit_s9.__code__,
     )
     returns = (
         NativePaperProtectionRecords.claim_sent_async.__code__,
@@ -437,6 +501,7 @@ async def _run(directory: Path, *, recover: bool) -> None:
                                         "cold": observed.cold,
                                         "ready": observed.ready,
                                         "obligations": observed.obligations,
+                                        "primary": observed.primary,
                                         "trace": observed.trace,
                                         "trace_count": observed.trace_count,
                                     },

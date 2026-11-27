@@ -201,10 +201,12 @@ def check_reducing_dispatch(
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_REDUCING_SCOPE_REQUIRED")
     envelope = request.envelope if isinstance(request, (AlgoRequest, OrderRequest)) else None
     if isinstance(request, AlgoRequest):
+        # First/replacement stops now carry EX-16 safety_exit=True. Retained
+        # pre-classification FULL rows remain valid with False; neither flag
+        # grants scope, ownership, reducing form or canonical-wire authority.
         if (
             record.key.purpose is not DispatchPurpose.PROTECT_STOP
             or record.kind is not JournalOrderKind.ALGO
-            or record.safety_exit
             or not (request.reduce_only or request.close_position)
         ):
             raise InvalidCommit("PAPER_PROTECTION_EXACT_STOP_ROLE_REQUIRED")

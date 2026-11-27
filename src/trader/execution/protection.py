@@ -874,7 +874,7 @@ class ProtectionDesk:
             envelope=planned.stop.envelope,
             origin=binding.envelope.origin,
             trade_id=trade.trade_id,
-            safety_exit=False,
+            safety_exit=True,
             deadline_ns=self._deadline(),
         )
         await self._stop_report(cover, report)

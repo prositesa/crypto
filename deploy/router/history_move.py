@@ -32,7 +32,8 @@ Config (default /data/recorder/history.json, schema 1, closed keys, refused when
     mbit          {archive, venues, mirror}: optional byte caps, 0 = none (HISTORY-DAILY-FULLSPEED)
     rolling       {forecast_days, growth_window_days, full_margin_bytes}: roll off when the free
                   space above the floor lasts fewer than forecast_days at the steady growth the
-                  tools counted over growth_window_days, or is below full_margin_bytes (20 GB)
+                  tools counted over growth_window_days (7..61: the counters keep 62 days), or is
+                  below full_margin_bytes (20 GB)
 
 Guard (history_guard, design 3.1): before every command and again before every new file, mkdir,
 ledger row and unlink under the root. Items 1-6 here; item 7 (the complete move receipt) only for
@@ -279,6 +280,10 @@ FINGERPRINT_FIELDS = 5
 DAY_MS = 86_400_000
 MIN_SAMPLE_DAYS = 7
 MAX_DAYS = 3650
+# rolling.growth_window_days at most: the growth counters keep 62 UTC days (GROWTH_KEEP_DAYS),
+# today (left out of roll's forecast) and 61 complete ones; a longer window would silently
+# shorten the average and class a year of backfill as steady.
+MAX_WINDOW_DAYS = 61
 INIT_STEPS = 3
 EMPTY_SHA = hashlib.sha256(b"").hexdigest()
 
@@ -441,8 +446,8 @@ def _rolling_problem(rolling: object) -> str:
         (
             (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
             (
-                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
-                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_WINDOW_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_WINDOW_DAYS}",
             ),
             (
                 _int(rolling["full_margin_bytes"], 0),

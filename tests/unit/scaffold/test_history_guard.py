@@ -391,6 +391,38 @@ def test_every_tool_reads_rolling_full_margin_bytes_as_a_non_negative_integer(
     } == dict.fromkeys(_config_checkers(), "")
 
 
+@pytest.mark.parametrize(
+    ("window", "accepted"),
+    [(7, True), (30, True), (61, True), (6, False), (62, False), (365, False)],
+)
+def test_every_tool_caps_rolling_growth_window_days_at_the_days_the_counters_keep(
+    disk: Disk, window: int, accepted: bool
+) -> None:
+    """PR2 review finding 2: the growth counters keep 62 UTC days (today and 61 complete ones),
+    but the schema allowed up to 3650. A longer window silently shortened the average, and as
+    the same window classes steady against backfill, 365 would have counted a year of backfill
+    as steady and rolled off one year a day. Every tool refuses it alike."""
+    disk.cfg["rolling"]["growth_window_days"] = window
+    for tool, problem in _config_checkers().items():
+        found = problem(disk.cfg)
+        assert (found == "") is accepted, (tool, found)
+        if not accepted:
+            assert found == "rolling.growth_window_days must be 7..61", tool
+
+
+def test_the_window_cap_is_the_last_complete_day_the_counters_keep() -> None:
+    caps = {
+        history_move.MAX_WINDOW_DAYS,
+        mirror.MAX_WINDOW_DAYS,
+        venues.MAX_WINDOW_DAYS,
+        public_market_history.MAX_WINDOW_DAYS,
+        public_market_reconcile.MAX_WINDOW_DAYS,
+    }
+    assert caps == {history_move.GROWTH_KEEP_DAYS - 1}
+    assert {mirror.GROWTH_KEEP_DAYS, venues.GROWTH_KEEP_DAYS} == {history_move.GROWTH_KEEP_DAYS}
+    assert public_market_history.GROWTH_KEEP_DAYS == history_move.GROWTH_KEEP_DAYS
+
+
 def _guard_defs() -> dict[str, ast.FunctionDef]:
     found: dict[str, ast.FunctionDef] = {}
     for home in GUARD_HOMES:

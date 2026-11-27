@@ -241,6 +241,10 @@ UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 MIN_SAMPLE_DAYS = 7
 MAX_DAYS = 3650
+# rolling.growth_window_days at most: the growth counters keep 62 UTC days (GROWTH_KEEP_DAYS),
+# today (left out of roll's forecast) and 61 complete ones; a longer window would silently
+# shorten the average and class a year of backfill as steady.
+MAX_WINDOW_DAYS = 61
 MIN_YEAR = 1970
 MAX_YEAR = 9999
 
@@ -408,8 +412,8 @@ def _rolling_problem(rolling: object) -> str:
         (
             (_int(rolling["forecast_days"], 1, MAX_DAYS), "rolling.forecast_days out of range"),
             (
-                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_DAYS),
-                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_DAYS}",
+                _int(rolling["growth_window_days"], MIN_SAMPLE_DAYS, MAX_WINDOW_DAYS),
+                f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_WINDOW_DAYS}",
             ),
             (
                 _int(rolling["full_margin_bytes"], 0),

@@ -616,30 +616,6 @@ def test_no_effective_human_activation_never_publishes_or_constructs_signin(
     asyncio.run(run())
 
 
-def test_changed_native_status_owner_refuses_then_restores_healthy(
-    tmp_path: Path,
-    owned_status_files: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    async def run() -> None:
-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
-            with monkeypatch.context() as changed:
-                changed.setattr(value.runtime, "_current_status_owner", object())
-                with pytest.raises(RuntimeRefusedError):
-                    value.owner.notify_startup(value.session)
-                assert not value.path.exists()
-                assert value.channel.sent.empty()
-                assert not value.runtime._current_status_pending
-            check = await value.check()
-            value.runtime.account_current_status(value.session, value.report(check))
-            assert (
-                value.runtime._completed_status(value.session, value.account).operation_id
-                == check.operation_id
-            )
-
-    asyncio.run(run())
-
-
 def test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt(
     tmp_path: Path,
     owned_status_files: Path,

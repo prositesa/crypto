@@ -132,7 +132,7 @@ def test_a_file_is_steady_when_its_period_ended_inside_the_window_before_its_day
     assert mirror.growth_kind(edge, at, 30) == "backfill"
     assert mirror.growth_kind(day + DAY_MS, at, 30) == "steady"  # a period still running
     assert mirror.growth_kind(None, at, 30) == "backfill"  # an unknown period is never growth
-    assert mirror.growth_kind(edge - 10 * DAY_MS, at, 40) == "steady"  # the config's window
+    assert mirror.growth_kind(edge - 9 * DAY_MS, at, 40) == "steady"  # the window is a parameter
     assert mirror.growth_kind(day, at, 0) == "backfill"  # no window: nothing is growth
 
 

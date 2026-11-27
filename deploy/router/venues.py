@@ -94,27 +94,27 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
         publishes).
 A file whose format is not one of the measured ones is a per-file refusal
 (<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
-never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC,
-an OKX file listed but 404, a Kraken error) is recorded in <venue>-trades.failed.jsonl and asked
-again FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures. TRADE_STREAK_STOP fresh
-failures or refusals in a row (an outage, or a file property never measured) stop the venue's
-trade stage for TRADE_PAUSE_S (<venue>-trades.paused.json). Fresh: the file has no failed or
-refused row yet and is no suspect; a failure of a file already in the failed register is
-registered at once and is no fresh failure (due retries or a new program version never stop the
+never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC, an
+OKX file listed but 404, a Kraken error) is recorded in <venue>-trades.failed.jsonl and asked again
+FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures. TRADE_STREAK_STOP fresh failures
+or refusals in a row (an outage, or a file property never measured) stop the venue's trade stage for
+TRADE_PAUSE_S (<venue>-trades.paused.json). Fresh: a failure of a file with no failed row that is no
+suspect, a refusal of a file with no refused row; a failure of a file already in the failed register
+is registered at once and is no fresh failure (due retries or a new program version never stop the
 stage). The refusals of a streak are recorded like any refusal; its failures are not registered at
 the stop but kept as suspects in the pause file, and a suspect that fails again in a later pass is
 registered at once, so a stop never meets the same rows again. A Bybit 404 is an absent day
-(recorded, asked again by its age), never part of a streak. The floor
-year is read again before every new trade download and before a downloaded file is renamed into
-place, so a roll-off during a stage never brings a rolled year back. Files above RESUME_MIN_BYTES
-resume by HTTP Range (<venue>-trades.partial.json). While a venue's trade plan has a real backfill
-left it holds <root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill
-is not growth, and its years are not rolled off): missing rows that are not waiting (absent,
-refused, failed FAILED_STUCK times) whose period ended more than rolling.growth_window_days
-ago (newer ones are the growth roll measures over that window, a catch-up included). The hold
-goes when nothing is left, when the stage could not download (a streak stop or pause, the reserve
-guard, a venue refusal, an unreadable floor year), when the venue's fetch or sync pass failed
-before its trade stage ended, and when the venue is switched off in the config.
+(recorded, asked again by its age), never part of a streak. The floor year is read again before
+every new trade download and before a downloaded file is renamed into place, so a roll-off during a
+stage never brings a rolled year back. Files above RESUME_MIN_BYTES resume by HTTP Range
+(<venue>-trades.partial.json). While a venue's trade plan has a real backfill left it holds
+<root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill is not growth,
+and its years are not rolled off): missing rows that are not waiting (absent, refused, failed
+FAILED_STUCK times) whose period ended more than rolling.growth_window_days ago (newer ones are the
+growth roll measures over that window, a catch-up included). The hold goes when nothing is left,
+when the stage could not download (a streak stop or pause, the reserve guard, a venue refusal, an
+unreadable floor year), when the venue's fetch or sync pass failed before its trade stage ended, and
+when the venue is switched off in the config.
 
 Manifests under <root>/manifests/: <venue>-<dataset>.jsonl (every file to have, written atomically
 before any download) with a .summary.json (row count, sha256, plan evidence), and

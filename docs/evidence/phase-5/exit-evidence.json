@@ -572,15 +572,24 @@
     "noop_functions_removed": 13,
     "noop_paths": 14,
     "primitive_identity_tautology_removed": true,
-    "noop_review_sha256": "39241cb431af85efa9b703be2874696551e582c289efdc81686fb9d7dee86498"
+    "noop_review_sha256": "39241cb431af85efa9b703be2874696551e582c289efdc81686fb9d7dee86498",
+    "coin_funding": {
+      "status": "SOURCE_REMOVED_STATIC_AND_RUNTIME_PENDING",
+      "scope": "10 paths,1 obsolete feature test removed; USD-M/shared scalar/GET budget/clock/body controls retained",
+      "manifest": ".cache/p5-pr216-coin-funding-cleanup-20261127/R2/MANIFEST.json",
+      "review_sha256": "09e129de9930cf43bb83320f65356a0f12a5ad63bb6c2a1f3e5e6155e9efcb37",
+      "first_static_refusal": "Snapshot skipped1 intentionally deleted tracked test; commit deletion before new official snapshot, do not bypass refusal"
+    }
   },
   "current_native_query_full": {
-    "head": "6b947ce207e3889c5cf6c62d4ddda3dafdc68ff6",
-    "label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
-    "status": "NATIVE_TX1_SENT_PARENT_POST_KILL_REOPEN_QUERY_REACHED_FULL_READ_FIXTURE_FAILURE",
-    "first_failure": "LoopbackGate.read incorrectly asserted nonempty canonical query for legitimate working_orders(None)",
+    "head": "a930bcda6c106e5e13f896c7081c6b2870afa632",
+    "label": "DIAG-P5-NATIVE-CP-A930BC-XB",
+    "status": "ACTUAL_RECON_SINCE_TIME_REFUSAL_CAUSE_PENDING",
+    "first_failure": "CapturedRead.since_exchange_ms rejected RECON_TIME; actual correct-clock/new-boot fixture contract under diagnosis",
     "repair": "Remove only invalid fixture nonempty query assertion; original build_read codec/method/host/TLS/deadline retained",
-    "runtime_after_repair": "UNRUN",
-    "formal_phase_pass": false
+    "runtime_after_repair": "NO_NEW_FIX_YET",
+    "formal_phase_pass": false,
+    "archive_sha256": "5fc90831539ed7b3fe6104de8042f756baf62e297ab528685e9f4c3f6496f080",
+    "seconds": 12.02
   }
 }

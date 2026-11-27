@@ -74,7 +74,6 @@ from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient, _Obse
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
 from trader.adapters.binance.funding_budget import reserve_funding_request
 from trader.adapters.binance.market_endpoints import (
-    COIN_M_FUNDING_HISTORY,
     END_TIME_PARAM,
     INTERVAL_PARAM,
     LIMIT_PARAM,
@@ -99,7 +98,6 @@ from trader.adapters.binance.parse_market import parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
     parse_book_tickers_all,
-    parse_coin_m_funding_history,
     parse_depth_snapshot,
     parse_klines,
     parse_listing,
@@ -121,11 +119,6 @@ from trader_domain.clock import (
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Symbol
-from trader_domain.funding_history import (
-    FundingHistoryObservation,
-    FundingHistoryPage,
-    FundingHistoryRequest,
-)
 from trader_domain.mark_price_klines import MarkPriceKlinePage
 from trader_domain.market_models import (
     MAX_INT64,
@@ -603,83 +596,7 @@ class BinanceMarketClient:
                 )
             operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
-    async def fetch_coin_m_funding_history(
-        self,
-        *,
-        symbol: str,
-        limit: int,
-        start_ms: int | None = None,
-        end_ms: int | None = None,
-    ) -> FundingHistoryPage:
-        """Read one explicit COIN-M history page without current/prediction or time authority.
 
-        Uses the original ordinary cap and shared weight-1 admission. No paging, retry, sorting,
-        settlement classification or observation/exchange clock read is performed.
-        """
-        endpoint = COIN_M_FUNDING_HISTORY
-        request = self._local(
-            endpoint.name,
-            lambda: FundingHistoryRequest(
-                venue=ContractVenue.COIN_M,
-                symbol=symbol,
-                limit=limit,
-                start_ms=start_ms,
-                end_ms=end_ms,
-            ),
-        )
-        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
-        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
-        if request.start_ms is not None:
-            params.append((START_TIME_PARAM, str(request.start_ms)))
-        if request.end_ms is not None:
-            params.append((END_TIME_PARAM, str(request.end_ms)))
-        payload = await self._get(endpoint, tuple(params))
-        return self._whole(endpoint, lambda: parse_coin_m_funding_history(payload, request=request))
-
-    async def fetch_coin_m_funding_history_observed(
-        self,
-        *,
-        symbol: str,
-        limit: int,
-        start_ms: int | None = None,
-        end_ms: int | None = None,
-    ) -> FundingHistoryObservation:
-        """Read historical facts with supplied, unqualified body/page monotonic samples.
-
-        Numeric order does not prove shared Clock coordinates or original transport execution.
-        Neither sample is UTC, currentness, prediction or native source/risk authority.
-        """
-        endpoint = COIN_M_FUNDING_HISTORY
-        request = self._local(
-            endpoint.name,
-            lambda: FundingHistoryRequest(
-                venue=ContractVenue.COIN_M,
-                symbol=symbol,
-                limit=limit,
-                start_ms=start_ms,
-                end_ms=end_ms,
-            ),
-        )
-        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
-        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
-        if request.start_ms is not None:
-            params.append((START_TIME_PARAM, str(request.start_ms)))
-        if request.end_ms is not None:
-            params.append((END_TIME_PARAM, str(request.end_ms)))
-        observed = await self._get_observed(endpoint, tuple(params))
-        page = self._whole(
-            endpoint, lambda: parse_coin_m_funding_history(observed.payload, request=request)
-        )
-        page_mono = self._clock.monotonic_ns()
-        return self._whole(
-            endpoint,
-            lambda: FundingHistoryObservation(
-                page=page,
-                body_available_mono_ns=observed.body_available_mono_ns,
-                page_accepted_mono_ns=page_mono,
-                body_sha256=observed.body_sha256,
-            ),
-        )
 
     def _usdm_funding_request(
         self,

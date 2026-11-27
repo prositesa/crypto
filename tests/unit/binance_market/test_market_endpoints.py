@@ -22,7 +22,6 @@ from trader.adapters.binance.endpoints import (
 from trader.adapters.binance.market_endpoints import (
     COIN_M_BOOK_TICKER,
     COIN_M_EXCHANGE_INFO,
-    COIN_M_FUNDING_HISTORY,
     COIN_M_PREMIUM_INDEX,
     DEPTH_LIMITS,
     DEPTH_ROWS,
@@ -259,16 +258,3 @@ def test_the_phase_2_table_still_has_its_seventeen_rows() -> None:
         "depth_w2",
         "klines_w2",
     }
-
-
-def test_coin_m_funding_history_is_one_explicit_ordinary_weight_one_read() -> None:
-    row = COIN_M_FUNDING_HISTORY
-    assert row is MARKET_ENDPOINTS["coin_m_funding_history"]
-    assert row.path == "/dapi/v1/fundingRate"
-    assert row.host is HostKind.COIN_M
-    assert row.signed is False
-    assert row.lane is Lane.DATA
-    assert row.cap is ResponseCap.ORDINARY
-    assert row.weight(symbol_given=True) == row.weight(symbol_given=False) == 1
-    assert row.evidence is EvidenceTag.VERIFIED
-    assert "8fb7c1e9" in row.source

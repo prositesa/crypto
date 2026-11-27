@@ -14,7 +14,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Blockers:6b947c proves2 same-intent reservation rows, first EXPIRED; recovery incorrectly expects a single historical row. CP native TX1/SENT/kill/query passed up to FULL read, whose fixture refused a valid empty query (fixed, runtime pending). Broader cleanup/exit proofs/final train remain OPEN.
 - Next: run the passive short reservation diagnostic and real TX1/SENT-kill/native Recon-FULL case; repair measured failures. Then ONE final x86 whole + native B/A, final review association, merge/release/deploy/health and delegated closure.
 
-- P5 cleanup / Root01a20925:25 orphans+13 no-op functions+4 old CP helpers removed, sourceC0; Linux Mypy14/Ruff15 GREEN. Actual recovery6b947c RED2/50.56s:2 same-intent reservations (first EXPIRED); CP reached FULL read but fixture refused empty query. See docs/evidence/phase-5/exit-evidence.json.
+- P5 cleanup / Root01a20925:25 orphans+13 empty functions+4 old CP helpers removed; no-op review a56abcbf/Mypy14+Ruff15 GREEN. COIN-M funding client/parser/DTO feature removed with USD-M controls retained (review09e129de); static9 pending tracked-deletion commit. Runtime/final phase OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

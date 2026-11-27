@@ -14,28 +14,27 @@ from typing import Any
 
 import pytest
 
-from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse, RateLimitHeaders
+from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
 from trader.adapters.binance.adapter import default_budgets
-from trader.adapters.binance.budget import Ticket, WeightBudget
+from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
-from trader.adapters.binance.market_endpoints import COIN_M_FUNDING_HISTORY
-from trader.adapters.binance.parse_market_rest import parse_coin_m_funding_history
+from trader.adapters.binance.market_endpoints import USD_M_FUNDING_HISTORY
+from trader.adapters.binance.parse_market_rest import parse_usdm_funding_history
 from trader.adapters.binance.settings import BinanceReadSettings
 from trader_domain.clock import ManualClock
-from trader_domain.contract_family import ContractVenue
-from trader_domain.funding_history import (
-    FundingHistoryObservation,
-    FundingHistoryPage,
-    FundingHistoryRequest,
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryObservation,
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
 )
 from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.outcomes import ExchangeReadError
 
-PATH = "/dapi/v1/fundingRate"
-SYMBOL = "BTCUSD_PERP"
-BODY = b'[ {"fundingRate":"-1.2500", "fundingTime":0, "symbol":"BTCUSD_PERP"} ]'
+PATH = "/fapi/v1/fundingRate"
+SYMBOL = "BTCUSDT"
+BODY = b'[ {"fundingRate":"-1.2500", "fundingTime":0, "symbol":"BTCUSDT"} ]'
 
 
 def run[T](call: Awaitable[T]) -> T:
@@ -133,57 +132,16 @@ def rig(*replies: HttpResponse) -> Rig:
     return Rig(client, read, transport, clock, budgets)
 
 
-def observation(**changes: Any) -> FundingHistoryObservation:
-    """Pure manually supplied DTO; this construction is not an owner capability."""
-    request = FundingHistoryRequest(venue=ContractVenue.COIN_M, symbol=SYMBOL, limit=3)
-    values: dict[str, Any] = {
-        "page": FundingHistoryPage(request=request, rows=()),
-        "body_available_mono_ns": -5,
-        "page_accepted_mono_ns": -4,
-        "body_sha256": "a" * 64,
-    }
-    values.update(changes)
-    return FundingHistoryObservation(**values)
 
 
-def test_supplied_dto_has_only_facts_and_safe_repr() -> None:
-    value = observation()
-    assert [field.name for field in fields(value)] == [
-        "page",
-        "body_available_mono_ns",
-        "page_accepted_mono_ns",
-        "body_sha256",
-    ]
-    assert repr(value) == "FundingHistoryObservation()"
-    assert value.body_available_mono_ns == -5
-    assert not hasattr(value, "native")
-    assert not hasattr(value, "as_of_utc_ns")
 
 
-@pytest.mark.parametrize(
-    ("name", "bad"),
-    [
-        ("page", object()),
-        ("body_available_mono_ns", True),
-        ("page_accepted_mono_ns", 1.0),
-        ("page_accepted_mono_ns", "1"),
-        ("body_available_mono_ns", 0),
-        ("body_sha256", b"a" * 64),
-        ("body_sha256", "A" * 64),
-        ("body_sha256", "a" * 63),
-        ("body_sha256", "a" * 65),
-        ("body_sha256", "g" * 64),
-    ],
-)
-def test_dto_refuses_foreign_reversed_and_bad_digest_facts(name: str, bad: object) -> None:
-    with pytest.raises(ValueError, match=r"^history observation"):
-        observation(**{name: bad})
 
 
 def test_one_get_original_weight_query_cap_and_raw_body_binding() -> None:
     instance = rig(reply())
     result = run(
-        instance.client.fetch_coin_m_funding_history_observed(
+        instance.client.fetch_usdm_funding_history_observed(
             symbol=SYMBOL,
             limit=3,
             start_ms=0,
@@ -206,51 +164,30 @@ def test_one_get_original_weight_query_cap_and_raw_body_binding() -> None:
     )
     assert request.headers == ()
     assert request.max_response_bytes == 4 * 1024 * 1024
-    assert instance.budgets[HostKind.COIN_M].snapshot().own_in_window == 1
+    assert instance.budgets[HostKind.FUTURES].snapshot().own_in_window == 1
     assert not hasattr(result, "body")
     assert not hasattr(result, "request")
 
 
 def test_page_sample_follows_the_complete_original_parser(monkeypatch: pytest.MonkeyPatch) -> None:
     instance = rig(reply())
-    original = parse_coin_m_funding_history
-    parsed: list[FundingHistoryPage] = []
+    original = parse_usdm_funding_history
+    parsed: list[UsdFundingHistoryPage] = []
 
-    def parse(payload: object, *, request: FundingHistoryRequest) -> FundingHistoryPage:
+    def parse(payload: object, *, request: UsdFundingHistoryRequest) -> UsdFundingHistoryPage:
         page = original(payload, request=request)
         instance.clock.advance_ns(7)
         parsed.append(page)
         return page
 
-    monkeypatch.setattr("trader.adapters.binance.market_client.parse_coin_m_funding_history", parse)
-    result = run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+    monkeypatch.setattr("trader.adapters.binance.market_client.parse_usdm_funding_history", parse)
+    result = run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
     assert parsed == [result.page]
     assert result.page is parsed[0]
     assert result.page_accepted_mono_ns == 107
     assert result.body_available_mono_ns == 10
 
 
-def test_interpretation_budget_mutation_cannot_change_decoder_hash_binding(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    offered = reply()
-    instance = rig(offered)
-    budget = instance.budgets[HostKind.COIN_M]
-    original = budget.record_response
-    mutations: list[str] = []
-
-    def record(ticket: Ticket, headers: RateLimitHeaders, *, weight_header_reliable: bool) -> None:
-        object.__setattr__(offered, "body", b"[]")
-        mutations.append("body changed")
-        original(ticket, headers, weight_header_reliable=weight_header_reliable)
-
-    monkeypatch.setattr(budget, "record_response", record)
-    result = run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
-    assert mutations == ["body changed"]
-    assert offered.body == b"[]"
-    assert len(result.page.rows) == 1
-    assert result.body_sha256 == sha256(BODY).hexdigest()
-    assert result.body_sha256 != sha256(offered.body).hexdigest()
 
 
 @pytest.mark.parametrize(
@@ -269,9 +206,9 @@ def test_missing_metadata_cannot_hide_status_budget_or_header_effects(
         )
     )
     with pytest.raises(MarketRestError) as caught:
-        run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+        run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
     assert caught.value.fault is fault
-    snapshot = instance.budgets[HostKind.COIN_M].snapshot()
+    snapshot = instance.budgets[HostKind.FUTURES].snapshot()
     assert snapshot.observed_used == 41
     assert snapshot.own_in_window == 1
     assert (
@@ -280,32 +217,33 @@ def test_missing_metadata_cannot_hide_status_budget_or_header_effects(
     assert len(instance.transport.requests) == 1
 
 
-@pytest.mark.parametrize("bad", [None, True, 1.0, "1", 200])
-def test_missing_invalid_or_reversed_sample_refuses_without_restamp_or_retry(bad: object) -> None:
-    offered = reply()
-    object.__setattr__(offered, "body_available_mono_ns", bad)
+@pytest.mark.parametrize("bad", [None, 200])
+def test_missing_invalid_or_reversed_sample_refuses_without_restamp_or_retry(
+    bad: int | None,
+) -> None:
+    offered = reply(mono=bad)
     instance = rig(offered)
     with pytest.raises(MarketRestError) as caught:
-        run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+        run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
     assert caught.value.fault is MarketRestFault.UNREADABLE
     assert len(instance.transport.requests) == 1
-    assert instance.budgets[HostKind.COIN_M].snapshot().own_in_window == 1
+    assert instance.budgets[HostKind.FUTURES].snapshot().own_in_window == 1
 
 
 def test_legacy_unknown_response_still_supports_old_history_fetch() -> None:
     instance = rig(reply(mono=None))
-    page = run(instance.client.fetch_coin_m_funding_history(symbol=SYMBOL, limit=3))
+    page = run(instance.client.fetch_usdm_funding_history(symbol=SYMBOL, limit=3))
     assert len(page.rows) == 1
     assert [field.name for field in fields(page)] == ["request", "rows"]
 
 
 def test_unsigned_observed_path_refuses_signed_row_before_send_or_charge() -> None:
     instance = rig()
-    signed = replace(COIN_M_FUNDING_HISTORY, signed=True)
+    signed = replace(USD_M_FUNDING_HISTORY, signed=True)
     with pytest.raises(ExchangeReadError, match="observed_read_must_be_unsigned"):
         run(instance.read.get_observed(signed))
     assert instance.transport.requests == []
-    assert instance.budgets[HostKind.COIN_M].snapshot().own_in_window == 0
+    assert instance.budgets[HostKind.FUTURES].snapshot().own_in_window == 0
 
 
 def test_original_send_and_interpret_are_called_once(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -323,7 +261,7 @@ def test_original_send_and_interpret_are_called_once(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(instance.read, "_send", send)
     monkeypatch.setattr(instance.read, "_interpret", interpret)
-    result = run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+    result = run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
     assert calls == ["send", "interpret"]
     assert len(result.page.rows) == 1
     assert len(instance.transport.requests) == 1
@@ -334,7 +272,7 @@ def test_interleaved_calls_retain_their_own_request_body_and_page() -> None:
     body_a = BODY
     body_b = BODY.replace(b'"fundingTime":0', b'"fundingTime":2')
 
-    async def scenario() -> tuple[FundingHistoryObservation, FundingHistoryObservation]:
+    async def scenario() -> tuple[UsdFundingHistoryObservation, UsdFundingHistoryObservation]:
         first = asyncio.Event()
         release = asyncio.Event()
 
@@ -349,7 +287,7 @@ def test_interleaved_calls_retain_their_own_request_body_and_page() -> None:
 
         instance.transport.handler = answer
         task = asyncio.create_task(
-            instance.client.fetch_coin_m_funding_history_observed(
+            instance.client.fetch_usdm_funding_history_observed(
                 symbol=SYMBOL,
                 limit=3,
                 start_ms=0,
@@ -357,7 +295,7 @@ def test_interleaved_calls_retain_their_own_request_body_and_page() -> None:
             )
         )
         await first.wait()
-        second = await instance.client.fetch_coin_m_funding_history_observed(
+        second = await instance.client.fetch_usdm_funding_history_observed(
             symbol=SYMBOL,
             limit=3,
             start_ms=2,
@@ -378,7 +316,7 @@ def test_interleaved_calls_retain_their_own_request_body_and_page() -> None:
 
 def test_private_carrier_does_not_retain_request_response_body_or_headers() -> None:
     instance = rig(reply())
-    value = run(instance.read.get_observed(COIN_M_FUNDING_HISTORY, (("symbol", SYMBOL),)))
+    value = run(instance.read.get_observed(USD_M_FUNDING_HISTORY, (("symbol", SYMBOL),)))
     assert [field.name for field in fields(value)] == [
         "payload",
         "body_available_mono_ns",
@@ -391,7 +329,7 @@ def test_private_carrier_does_not_retain_request_response_body_or_headers() -> N
     assert not hasattr(value, "target")
 
 
-@pytest.mark.parametrize("body", [b"[]", b'[{"symbol":"BTCUSD_PERP"}]'])
+@pytest.mark.parametrize("body", [b"[]", b'[{"symbol":"BTCUSDT"}]'])
 def test_page_clock_read_occurs_only_after_successful_full_parse(
     monkeypatch: pytest.MonkeyPatch,
     body: bytes,
@@ -401,8 +339,8 @@ def test_page_clock_read_occurs_only_after_successful_full_parse(
     page_reads: list[int] = []
     original_clock = instance.clock.monotonic_ns
 
-    def parse(payload: object, *, request: FundingHistoryRequest) -> FundingHistoryPage:
-        result = parse_coin_m_funding_history(payload, request=request)
+    def parse(payload: object, *, request: UsdFundingHistoryRequest) -> UsdFundingHistoryPage:
+        result = parse_usdm_funding_history(payload, request=request)
         finished.append("accepted")
         return result
 
@@ -412,16 +350,16 @@ def test_page_clock_read_occurs_only_after_successful_full_parse(
             page_reads.append(value)
         return value
 
-    monkeypatch.setattr("trader.adapters.binance.market_client.parse_coin_m_funding_history", parse)
+    monkeypatch.setattr("trader.adapters.binance.market_client.parse_usdm_funding_history", parse)
     monkeypatch.setattr(instance.clock, "monotonic_ns", mono)
     if body == b"[]":
-        result = run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+        result = run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
         assert result.page.rows == ()
         assert finished == ["accepted"]
         assert page_reads == [result.page_accepted_mono_ns]
     else:
         with pytest.raises(MarketRestError) as caught:
-            run(instance.client.fetch_coin_m_funding_history_observed(symbol=SYMBOL, limit=3))
+            run(instance.client.fetch_usdm_funding_history_observed(symbol=SYMBOL, limit=3))
         assert caught.value.fault is MarketRestFault.UNREADABLE
         assert finished == []
         assert page_reads == []

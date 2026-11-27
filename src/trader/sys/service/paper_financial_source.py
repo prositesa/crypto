@@ -109,6 +109,7 @@ from trader.sys.service.paper_funding import (
     NativePaperFundingCut,
     same_restore_period,
 )
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.paper_profiles import (
     NativePaperProfileInputs,
     load_native_paper_profile_inputs,
@@ -820,14 +821,14 @@ class _InitialStateCut:
     now_ns: int
 
 
-def _registered_read_wait_ms(settings: Settings) -> int:
+def _processing_read_wait_ms(settings: Settings) -> int:
     waits = [key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"]
     if len(waits) != 1:
         raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_REGISTERED_WAIT_REQUIRED")
     read_wait_ms = settings.get(waits[0])
     if type(read_wait_ms) is not int or read_wait_ms <= 0:
         raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_REGISTERED_WAIT_REQUIRED")
-    return read_wait_ms
+    return paper_processing_wait_ms(read_wait_ms)
 
 
 def _source_inputs_valid(settings: object, store: object, market: object, keys: object) -> bool:
@@ -1006,7 +1007,7 @@ class NativePaperFinancialSource:
                 ceilings=guard.ceilings,
                 steps=guard.steps,
             )
-            read_wait_ms = _registered_read_wait_ms(settings)
+            read_wait_ms = _processing_read_wait_ms(settings)
 
             def capture_core(
                 owner: WriterThread, writer: WriterConnection

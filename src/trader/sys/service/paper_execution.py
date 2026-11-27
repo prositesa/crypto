@@ -39,6 +39,7 @@ from trader.sys.service.paper_financial_source import (
 )
 from trader.sys.service.paper_order_records import NativePaperOrderRecords
 from trader.sys.service.paper_plans import NativePaperPlans
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.paper_settings import NativePaperSettings
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -223,7 +224,8 @@ class NativePaperExecution:
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
-        self._wait_ns = _registered(parts.settings, EXEC_REPORT_WAIT_MS.name) * NS_PER_MS
+        report_wait = _registered(parts.settings, EXEC_REPORT_WAIT_MS.name)
+        self._wait_ns = paper_processing_wait_ms(report_wait) * NS_PER_MS
         self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
         self._lock = asyncio.Lock()
         self._wake = asyncio.Event()

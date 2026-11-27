@@ -11,8 +11,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.support.native_funding_first_failure import original_funding_first_failure
-from tests.support.native_ioc_stale_first_failure import original_ioc_stale_first_failure
 from tests.support.paper_brain_policy import healthy_external_brain
 from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
 from tests.unit.binance_read.rig import loopback_rig
@@ -416,18 +414,16 @@ def test_default_paper_ioc_expiry_restores_same_physical_terminal_state(  # noqa
                     initial, monkeypatch, before_close, machine, exchange=exchange
                 )
 
-    with original_ioc_stale_first_failure():
-        run_async(scenario())
+    run_async(scenario())
 
 
 def test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Same physical IOC/restart with absent rows and the real Core journal default."""
-    with original_funding_first_failure():
-        test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
-            tmp_path, monkeypatch, _production_defaults=True
-        )
+    test_default_paper_ioc_expiry_restores_same_physical_terminal_state(
+        tmp_path, monkeypatch, _production_defaults=True
+    )
 
 
 def test_default_start_observers_share_first_deadline_without_renewal(tmp_path: Path) -> None:

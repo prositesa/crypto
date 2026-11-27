@@ -35,6 +35,7 @@ from trader.risk.engine import (
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_prepared import _entry_plan_data_type, _EntryPlanData
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -300,7 +301,8 @@ class NativePaperPlans:
         wait = owner.settings.get(EXEC_REPORT_WAIT_MS)
         if task is None or type(deadline_ns) is not int or type(wait) is not int or wait <= 0:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_INPUT_HORIZON_REQUIRED")
-        deadline = min(deadline_ns, now + wait * NS_PER_MS)
+        processing_wait = paper_processing_wait_ms(wait)
+        deadline = min(deadline_ns, now + processing_wait * NS_PER_MS)
         if now >= deadline:
             raise NativePaperPlanUnavailableError("PAPER_SETTINGS_INPUT_HORIZON_REQUIRED")
         held = owner.intake.latest(intent)

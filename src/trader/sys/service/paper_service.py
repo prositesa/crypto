@@ -41,6 +41,7 @@ from trader.sys.service.paper_inputs import (
     construct_native_paper_inputs,
     require_native_paper_inputs,
 )
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.ai_health import UnknownAiHealth
 from trader_domain.clock import NS_PER_MS, SystemClock
@@ -195,8 +196,9 @@ class NativePaperService:
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
         if type(self._report_wait) is not int or self._report_wait <= 0:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_REGISTERED_WAIT_REQUIRED")
+        self._processing_wait = paper_processing_wait_ms(self._report_wait)
         self._preparation: RetainedJob[NativePaperFinancialSource] = RetainedJob(
-            self._inputs.clock, wait_ms=self._report_wait
+            self._inputs.clock, wait_ms=self._processing_wait
         )
         self._financial: NativePaperFinancialSource | None = None
         self._runtime: NativePaperRuntime | None = None
@@ -286,7 +288,7 @@ class NativePaperService:
         if self._financial is None:
             if not self._preparation.uncollected:
                 self._preparation_deadline = (
-                    inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+                    inputs.clock.monotonic_ns() + self._processing_wait * NS_PER_MS
                 )
                 self._preparation.start(
                     self._prepare,
@@ -324,7 +326,7 @@ class NativePaperService:
         await runtime.record_restart_results()
         self._current()
         try:
-            deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
+            deadline = inputs.clock.monotonic_ns() + self._processing_wait * NS_PER_MS
             await runtime.restore_startup_risk(deadline_ns=deadline)
         except (
             NativePaperFinancialUnavailableError,
@@ -367,7 +369,7 @@ class NativePaperService:
             task.add_done_callback(_observed)
             self._startup = task
         try:
-            async with asyncio.timeout(self._report_wait * NS_PER_MS / 1_000_000_000):
+            async with asyncio.timeout(self._processing_wait * NS_PER_MS / 1_000_000_000):
                 return await asyncio.shield(task)
         except TimeoutError:
             if task.done():

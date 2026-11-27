@@ -273,6 +273,14 @@ def _runtime_capture(
     return runtime, metadata, storage, clock, wait, (), publisher, configured
 
 
+def _runtime_processing_wait_ms(runtime: object) -> int:
+    """The original PAPER owner's processing window, separate from journal metadata."""
+    wait = getattr(runtime, "_processing_read_wait", None)
+    if type(wait) is not int or wait <= 0:
+        raise InvalidCommit("PAPER_PREPARATION_PROCESSING_WAIT_REQUIRED")
+    return wait
+
+
 def _prepared_retained_receipt(
     repository: NativePaperRiskRepository, original: TradeIntent
 ) -> tuple[DecisionReceipt, object]:
@@ -310,14 +318,15 @@ async def _prepare_native_paper_entry(
     original = _model(TradeIntent, intent)
     if original.book is not RiskBook.PAPER or original.action not in ENTRY_ACTIONS:
         raise InvalidCommit("PAPER_PREPARATION_PAPER_ENTRY_REQUIRED")
-    runtime, metadata, storage, clock, wait, pins, publisher, configured = _runtime_capture(
-        repository
+    runtime, metadata, storage, clock, _registered_wait, pins, publisher, configured = (
+        _runtime_capture(repository)
     )
-    deadline = clock.monotonic_ns() + wait * 1_000_000
+    processing_wait = _runtime_processing_wait_ms(runtime)
+    deadline = clock.monotonic_ns() + processing_wait * 1_000_000
     backend, writer = repository._store, repository._store._writer
     configuration, controller = repository._configuration, repository._clock_controller
     task = _prepared_original_task()
-    async with asyncio.timeout(wait / 1000) as observation:
+    async with asyncio.timeout(processing_wait / 1000) as observation:
         async with repository.admission(RiskBook.PAPER):
             if runtime.require_configuration_store() is not storage.get("_store"):
                 raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORE_CHANGED")

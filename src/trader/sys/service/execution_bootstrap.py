@@ -63,6 +63,7 @@ from trader.sys.service import paper_service
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.operating_reader import NativeOperatingReader
+from trader.sys.service.paper_processing_waits import paper_startup_wait_ms
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import (
@@ -298,7 +299,8 @@ class ProductionExecutionBootstrap:
             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
         if self._paper_startup is None:
             startup_deadline = (
-                self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
+                self._clock.monotonic_ns()
+                + paper_startup_wait_ms(_startup_wait(self._settings)) * 1_000_000
             )
             self._paper_deadline = startup_deadline
             task = asyncio.create_task(self._start_paper(startup_deadline))

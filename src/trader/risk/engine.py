@@ -60,6 +60,7 @@ from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
     _prepare_native_paper_entry,
     _runtime_capture,
+    _runtime_processing_wait_ms,
 )
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import _reservation_from_replayed
@@ -2212,7 +2213,8 @@ async def _read_native_paper_setting_inputs(
         or now >= deadline_ns
     ):
         raise InvalidCommit("PAPER_SETTINGS_INPUT_OBSERVATION_REFUSED")
-    deadline = min(deadline_ns, now + wait * 1_000_000)
+    processing_wait = _runtime_processing_wait_ms(runtime)
+    deadline = min(deadline_ns, now + processing_wait * 1_000_000)
     _root, expected, seen = _seen(repository, RiskBook.PAPER)
     async with asyncio.timeout((deadline - now) / 1_000_000_000):
         packet = await _collect_preview_packet(

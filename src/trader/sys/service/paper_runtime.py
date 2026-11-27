@@ -41,6 +41,7 @@ from trader.risk.paper_config import NativePaperConfigurationResult, NativePaper
 from trader.store.repos.paper import PaperRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id, valid_boot_id
+from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.risk_inputs import NativePaperSourceV2
@@ -135,11 +136,19 @@ class NativePaperRuntime:
         self._settings = settings
         self._clock_config = clock_config
         self._read_wait, self._report_wait = read_wait, report_wait
+        self._processing_read_wait = paper_processing_wait_ms(read_wait)
+        self._processing_startup_wait = paper_processing_wait_ms(report_wait)
         self._boot_id = valid_boot_id(read_boot_id())
         self._loop = asyncio.get_running_loop()
         self._job: RetainedJob[object] = RetainedJob(
             self._clock,
-            wait_ms=max(read_wait, report_wait, _CONFIGURATION_ACTIVATION_WAIT_MS),
+            wait_ms=max(
+                read_wait,
+                report_wait,
+                self._processing_read_wait,
+                self._processing_startup_wait,
+                _CONFIGURATION_ACTIVATION_WAIT_MS,
+            ),
         )
         self._backend: NativePaperBackend | None = None
         self.repository: NativePaperRiskRepository | None = None
@@ -327,11 +336,13 @@ class NativePaperRuntime:
 
                     # Only the observation is finite. The original worker/Writer call
                     # reaches actual completion; subsequent observations never restart it.
-                    deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+                    deadline = (
+                        self._clock.monotonic_ns() + self._processing_startup_wait * 1_000_000
+                    )
                     self._job.start(lambda: self._run(restore), deadline_ns=deadline)
                 elif not self._job.uncollected:
                     return self.require_started_repository()
-                deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+                deadline = self._clock.monotonic_ns() + self._processing_startup_wait * 1_000_000
                 try:
                     outcome = await self._job.collect(deadline_ns=deadline)
                 except TimeoutError:
@@ -396,10 +407,10 @@ class NativePaperRuntime:
         resumed = RepositoryClock(repository).now_utc_ns()
         if resumed is None:
             raise RuntimeError("PAPER_RESULT_CORRECTED_RESTART_TIME_REQUIRED")
-        deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+        deadline = self._clock.monotonic_ns() + self._processing_startup_wait * 1_000_000
         await self._observe(
             lambda: paper.record_restart_results(resumed, deadline_ns=deadline),
-            wait_ms=self._report_wait,
+            wait_ms=self._processing_startup_wait,
         )
         self._current()
 
@@ -593,9 +604,9 @@ class NativePaperRuntime:
             result = await self._observe(
                 lambda: backend.publish(work),
                 wait_ms=(
-                    self._read_wait
+                    self._processing_read_wait
                     if work._kind is NativePaperWorkKind.EXPIRY  # noqa: SLF001 -- Original issued native work custody.
-                    else self._report_wait
+                    else paper_processing_wait_ms(self._report_wait)
                 ),
                 work=work,
             )
@@ -655,7 +666,7 @@ class NativePaperRuntime:
             work.check(caller=True)
             result = await self._observe(
                 lambda: backend._capture(work),  # noqa: SLF001 -- Original retained owner/Clock.
-                wait_ms=self._read_wait,
+                wait_ms=self._processing_read_wait,
                 work=work,
             )
             work.check(caller=True)

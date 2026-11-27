@@ -53,19 +53,16 @@ stops every batch; a rate limit, a transport failure or an outage ends the pass 
 unresolved ZIP or an unknown contractType blocks new downloads of its own symbol only.
 aggTrades-complete.json is written only when every row is held verified and nothing is refused
 or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
-an hour. <root>/manifests/holds/archive-backfill.json is written before the first new byte of a
-backfill row (older than the previous month) and removed when a traversal settles and when any
-failure ends the pass first (the floor, an outage or a pass-wide HTTP refusal, a refusal of the
-plan, a local error of the plan, DVOL or a fetch, a shutdown, or any other error; only a failing
-guard keeps it; a DVOL refusal and a per-file refusal of a fetch do not end the pass): a pass that
-cannot download must not keep history_move roll from measuring, and at the floor the backfill waits
-for space and roll for samples without a backfill hold, so a hold kept would make them wait for each
-other for ever. Steady growth and a row refused before its bytes never hold the rolling years.
-Right after every write and every removal of the hold the tool rewrites its stamp
-<root>/manifests/holds/archive-backfill.lastheld {"schema": 1, "holder": "archive", "last_ms"}
-(atomically, under the guard; not .json, so history_move never reads it as a hold): the hold is
-dropped on a failure and written again at the next backfill byte, so history_move roll leaves out
-every usage interval the stamp falls in, also one whose two samples both missed the hold.
+an hour. Growth counters (design change ROLL-GROWTH-COUNTERS, read by history_move roll): every
+ZIP and DVOL page that lands and every daily ZIP the prune deletes is counted, per UTC day, in
+<root>/manifests/growth/archive.json {"schema": 1, "tool": "archive", "updated_ms", "days":
+{YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
+62 days). A file is steady when its period (the day or month its name ends with; a DVOL page's
+end_timestamp) ended within the config's rolling.growth_window_days before the day it lands or is
+deleted, else backfill (a Spark part names no month: backfill). The file is rewritten atomically
+under the guard when a pass ends, whatever ended it, and every 5 minutes while files land; a failing
+guard or write keeps the counts. Marks, partials, plan, state and status files are not counted.
+The tool writes no hold (holds are for lab jobs only).
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
@@ -208,9 +205,6 @@ UNIVERSE_RULES = {
 CONFIG = "/data/recorder/history.json"
 TOOL = "archive"  # this tool's key in history.json (mbit.archive) and the supervisor mode
 WORKER_LOCK = f"{TOOL}.worker.lock"
-HOLD_NAME = f"{TOOL}-backfill.json"
-LASTHELD_NAME = f"{TOOL}-backfill.lastheld"  # the hold's stamp (history_move roll reads it)
-HOLDS = "manifests/holds"
 FLOOR_YEAR = "manifests/rolling/floor-year.json"
 STATE = "manifests/public-history"
 PLAN_NAME = "aggTrades-plan.json"
@@ -555,6 +549,247 @@ def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa
     ):
         return "receipt: the move receipt is not complete for this root and disk"
     return ""
+
+
+# ---------------------------------------------------------------- growth counters
+# Design change ROLL-GROWTH-COUNTERS (decision HISTORY-ROLLING-YEARS-20261127): every tool that
+# writes the history root counts, per UTC day, the bytes of the data files it lands and deletes in
+# <root>/manifests/growth/<tool>.json, and history_move.py roll forecasts from the steady counts.
+# The GROWTH_* names, growth_* functions and the Growth class are copied verbatim into mirror.py,
+# venues.py and public_market_history.py (history_move.py holds the reader part); a test keeps the
+# copies AST-identical.
+GROWTH_DIR = "manifests/growth"
+GROWTH_SCHEMA = 1
+GROWTH_KEYS = ("steady_landed", "steady_deleted", "backfill_landed", "backfill_deleted")
+GROWTH_TOP = frozenset({"schema", "tool", "updated_ms", "days"})
+GROWTH_KEEP_DAYS = 62
+GROWTH_MAX_BYTES = 1 << 20
+GROWTH_DAY_MS = 86_400_000
+GROWTH_DAY_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
+GROWTH_FLUSH_MS = 300_000
+# The date that ends a data file's name before its extension (or before Binance's -unsort): a
+# day YYYY-MM-DD or a month YYYY-MM. A Spark part export names none.
+GROWTH_DATE_RE = re.compile(
+    r"(?<!\d)(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?(?=\.|-unsort\.)"
+)
+
+
+def growth_day(at_ms: int) -> str:
+    """The UTC day (YYYY-MM-DD) of a wall time in ms."""
+    return time.strftime("%Y-%m-%d", time.gmtime(at_ms // 1000))
+
+
+def growth_row_problem(day: str, row: object) -> str:
+    """ "" when day is YYYY-MM-DD and row maps exactly GROWTH_KEYS to non-negative integers."""
+    if not GROWTH_DAY_RE.fullmatch(day):
+        return f"day {day!r} is not YYYY-MM-DD"
+    if not isinstance(row, dict) or set(row) != set(GROWTH_KEYS):
+        return f"day {day}: keys must be exactly {list(GROWTH_KEYS)}"
+    if not all(type(value) is int and value >= 0 for value in row.values()):
+        return f"day {day}: counts must be non-negative integers"
+    return ""
+
+
+def growth_problem(body: object, tool: str) -> str:
+    """ "" when body is the counters file of tool (schema 1, closed keys), else the problem."""
+    if not isinstance(body, dict) or set(body) != GROWTH_TOP:
+        return f"keys must be exactly {sorted(GROWTH_TOP)}"
+    head = (
+        (
+            type(body["schema"]) is int and body["schema"] == GROWTH_SCHEMA,
+            f"schema must be {GROWTH_SCHEMA}",
+        ),
+        (body["tool"] == tool, f"tool must be {tool}"),
+        (
+            type(body["updated_ms"]) is int and body["updated_ms"] >= 0,
+            "updated_ms must be a non-negative integer",
+        ),
+        (isinstance(body["days"], dict), "days must be an object"),
+    )
+    problem = next((message for ok, message in head if not ok), "")
+    if problem:
+        return problem
+    rows = (growth_row_problem(day, row) for day, row in body["days"].items())
+    return next((message for message in rows if message), "")
+
+
+def growth_read(path: Path) -> tuple[bytes | None, str]:
+    """(bytes, "") of a counters file; (None, "") when it is missing; (None, why) when it is a
+    symlink or another non-regular file, larger than GROWTH_MAX_BYTES or unreadable."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return None, ""
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None, "not a regular file"
+        data = os.read(fd, GROWTH_MAX_BYTES + 1)
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    finally:
+        os.close(fd)
+    if len(data) > GROWTH_MAX_BYTES:
+        return None, f"larger than {GROWTH_MAX_BYTES} bytes"
+    return data, ""
+
+
+def growth_load(path: Path, tool: str) -> tuple[dict[str, dict[str, int]], str]:
+    """(days, problem) of tool's counters file: ({}, "") when it is missing, ({}, why) when it
+    cannot be read or does not follow schema 1 (the writer then counts again from now and
+    history_move.py roll leaves it out; neither fails)."""
+    data, problem = growth_read(path)
+    if problem or data is None:
+        return {}, problem
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError) as exc:
+        return {}, f"not JSON: {type(exc).__name__}: {exc}"
+    problem = growth_problem(body, tool)
+    if problem:
+        return {}, problem
+    return cast("dict[str, dict[str, int]]", body["days"]), ""
+
+
+def growth_period_end(name: str) -> int | None:
+    """The ms right after the period a data file covers, by the date that ends its name
+    (GROWTH_DATE_RE: a day ends at the next 00:00 UTC, a month at the first day of the next one;
+    an OKX file names a UTC+8 day or month, read as UTC: at most 8 hours late); None when the
+    name holds no such date (a Spark part export): such a file counts as backfill."""
+    found = list(GROWTH_DATE_RE.finditer(name))
+    if not found:
+        return None
+    year, month, day = found[-1].groups()
+    try:
+        if day is None:
+            end = dt.date(int(year) + int(month) // 12, int(month) % 12 + 1, 1)
+        else:
+            end = dt.date(int(year), int(month), int(day)) + dt.timedelta(days=1)
+    except (ValueError, OverflowError):
+        return None
+    return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
+
+
+def growth_kind(end_ms: int | None, at_ms: int, window_days: int) -> str:
+    """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
+    of at_ms, the day it lands or is deleted; else "backfill" (an unknown end too)."""
+    if end_ms is None:
+        return "backfill"
+    day = at_ms - at_ms % GROWTH_DAY_MS
+    return "steady" if end_ms > day - window_days * GROWTH_DAY_MS else "backfill"
+
+
+class Growth:
+    """The growth counters of one tool, <root>/manifests/growth/<tool>.json: {"schema": 1, "tool",
+    "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
+    "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
+    deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
+    with the config's rolling.growth_window_days read then. flush() adds the counts to the file
+    as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
+    nothing landed (the day is covered), atomically and with the guard's verdict read right
+    before; a failing guard or a failed write keeps the counts for the next flush, and an
+    unreadable or malformed file is logged and counted again from now. A count flushes by itself
+    once the last flush is GROWTH_FLUSH_MS old; each tool also flushes at the end of every pass.
+    Thread-safe; it never raises for the disk or the file."""
+
+    def __init__(
+        self,
+        tool: str,
+        root: Path,
+        verdict: Callable[[], str],
+        window_days: Callable[[], int],
+        clock: Callable[[], int],
+        warn: Callable[[str], None],
+    ) -> None:
+        self.tool = tool
+        self.root = root
+        self.verdict = verdict
+        self.window_days = window_days
+        self.clock = clock
+        self.warn = warn
+        self.lock = threading.Lock()
+        self.pending: dict[str, list[int]] = {}
+        self.flushed_ms = 0
+
+    def path(self) -> Path:
+        return self.root / GROWTH_DIR / f"{self.tool}.json"
+
+    def landed(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes landed (verified and renamed into place)."""
+        self.count("landed", nbytes, end_ms)
+
+    def deleted(self, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes was deleted by the tool or replaced by a newer version."""
+        self.count("deleted", nbytes, end_ms)
+
+    def count(self, event: str, nbytes: int, end_ms: int | None) -> None:
+        at = self.clock()
+        key = f"{growth_kind(end_ms, at, self.window_days())}_{event}"
+        with self.lock:
+            row = self.pending.setdefault(growth_day(at), [0] * len(GROWTH_KEYS))
+            row[GROWTH_KEYS.index(key)] += max(nbytes, 0)
+            due = at - self.flushed_ms >= GROWTH_FLUSH_MS
+        if due:
+            self.flush()
+
+    def flush(self) -> bool:
+        """Write the counts (see the class); True when they are on the disk."""
+        with self.lock:
+            now = self.clock()
+            self.flushed_ms = now
+            verdict = self.verdict()
+            if verdict:
+                self.warn(f"growth counters of {self.tool} kept for the next flush: {verdict}")
+                return False
+            path = self.path()
+            days, problem = growth_load(path, self.tool)
+            if problem:
+                self.warn(f"growth counters {path} counted again from now: {problem}")
+            body = self.merged(days, now)
+            data = (json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n").encode()
+            try:
+                self.write(path, data)
+            except OSError as exc:
+                self.warn(f"growth counters {path} kept for the next flush: {exc}")
+                return False
+            self.pending.clear()
+            return True
+
+    def merged(self, days: dict[str, dict[str, int]], now: int) -> dict[str, Any]:
+        """The file's days plus the pending counts and today's row, the last GROWTH_KEEP_DAYS."""
+        merged = {day: dict(row) for day, row in days.items()}
+        today = (growth_day(now), [0] * len(GROWTH_KEYS))
+        for day, counts in (*self.pending.items(), today):
+            row = merged.setdefault(day, dict.fromkeys(GROWTH_KEYS, 0))
+            for key, value in zip(GROWTH_KEYS, counts, strict=True):
+                row[key] += value
+        oldest = growth_day(now - (GROWTH_KEEP_DAYS - 1) * GROWTH_DAY_MS)
+        kept = {day: merged[day] for day in sorted(merged) if day >= oldest}
+        return {"schema": GROWTH_SCHEMA, "tool": self.tool, "updated_ms": now, "days": kept}
+
+    def write(self, path: Path, data: bytes) -> None:
+        """A temporary file in the folder, fsync, rename and a folder fsync; the folders manifests
+        and manifests/growth are made strictly below the root, never the root itself."""
+        for folder in (self.root / "manifests", path.parent):
+            with contextlib.suppress(FileExistsError):
+                folder.mkdir(mode=0o755)
+        temporary = path.with_name(f".{path.name}.tmp")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(temporary, flags, 0o644)
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view) :]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        temporary.replace(path)
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 # ---------------------------------------------------------------- files
@@ -1528,16 +1763,16 @@ class Pacer:
             wait(ahead)
 
 
-def no_hold(_row: Archive) -> None:
-    """The default growth hook of a Downloader: nothing to hold (a pass gives Batch.hold)."""
+def uncounted(_row: Archive) -> None:
+    """The default landing hook of a Downloader: nothing counted (a pass gives Batch.landed)."""
 
 
 class Downloader:
     """One archive at a time. guard (a pass gives its history guard) runs again before every
     write: the part file, each chunk and its checkpoint, the link, the seal and every unlink, so
-    a disk that goes away during a request or a transfer receives nothing more. growth runs once
-    before a row's new bytes (its folder, part file and transfer), never for a row refused
-    before them."""
+    a disk that goes away during a request or a transfer receives nothing more. landed runs once
+    right after a downloaded archive is linked into place (a pass counts it in the growth
+    counters), never for a row that did not land."""
 
     def __init__(
         self,
@@ -1546,14 +1781,14 @@ class Downloader:
         floor: Floor = DEFAULT_FLOOR,
         mbit: int = 0,
         guard: Callable[[], None] = admit_all,
-        growth: Callable[[Archive], None] = no_hold,
+        landed: Callable[[Archive], None] = uncounted,
     ) -> None:
         self.http = http
         self.root = root
         self.floor = floor
         self.pacer = Pacer(mbit)
         self.guard = guard
-        self.growth = growth
+        self.landed = landed
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
@@ -1573,8 +1808,6 @@ class Downloader:
             return "rechecked"
         part = part_path(path)
         digest, offset = resume(part, row, sha)  # reads only; a refused partial grows nothing
-        if not part.exists() or offset < row.size:
-            self.growth(row)  # new bytes follow: the backfill hold is written first
         mkdir(path.parent)
         if not part.exists():
             with part.open("xb") as handle:
@@ -1593,6 +1826,7 @@ class Downloader:
         # Linking instead of replacing keeps existing user history immutable on a race.
         os.link(part, path)
         fsync_dir(path.parent)
+        self.landed(row)
         part.unlink()
         partial_state(part).unlink()
         fsync_dir(path.parent)
@@ -1783,8 +2017,13 @@ def dvol_page_relative(value: object, currency: str, resolution: str) -> str:
     return text
 
 
+def uncounted_page(_nbytes: int, _end_ms: int | None) -> None:
+    """The default landing hook of DVOL: nothing counted (a pass gives its growth counters)."""
+
+
 class DVOL:
-    """Finest free candles; official continuation is the NEXT end_timestamp."""
+    """Finest free candles; official continuation is the NEXT end_timestamp. A page written new
+    is counted by landed (its bytes, its end_timestamp as the end of its period)."""
 
     def __init__(
         self,
@@ -1793,11 +2032,13 @@ class DVOL:
         state: Path,
         floor: Floor = DEFAULT_FLOOR,
         guard: Callable[[], None] = admit_all,
+        landed: Callable[[int, int | None], None] = uncounted_page,
     ) -> None:
         self.http, self.root, self.state = http, root, state
         self.resolution = DVOL_RESOLUTION
         self.floor = floor
         self.guard = guard
+        self.landed = landed
 
     def write(self, path: Path, body: bytes, *, replace: bool = False) -> None:
         """Every DVOL page, estimate and checkpoint: the guard first, then the publication."""
@@ -1973,7 +2214,8 @@ class DVOL:
     def page(
         self, path: Path, params: dict[str, Any], *, sample: bool = False
     ) -> tuple[bytes, list[list[Any]], int | None]:
-        if path.exists():
+        existed = path.exists()
+        if existed:
             body = path.read_bytes()
             stored = obj(json.loads(gzip.decompress(body)))
             if stored.get("request") != params:
@@ -2003,9 +2245,11 @@ class DVOL:
             uint(params["end_timestamp"]),
             resolution=self.resolution,
         )
-        self.floor.check(self.root, len(body) if not path.exists() else 0)
+        self.floor.check(self.root, 0 if existed else len(body))
         heavy_allowed()
         self.write(path, body)
+        if not existed:
+            self.landed(len(body), uint(params["end_timestamp"]))
         return body, rows, next_end
 
     def commit_page(
@@ -2167,7 +2411,8 @@ class DVOL:
 
 @dataclass(frozen=True)
 class Work:
-    """One pass: the config read at its start and the paths and limits derived from it."""
+    """One pass: the config read at its start, the paths and limits derived from it and the
+    pass's growth counters (<root>/manifests/growth/archive.json, flushed when the pass ends)."""
 
     cfg: dict[str, Any]
     http: HTTP
@@ -2175,11 +2420,20 @@ class Work:
     state: Path
     floor: Floor
     mbit: int
+    growth: Growth
 
     @classmethod
     def of(cls, cfg: dict[str, Any], http: HTTP) -> Work:
         root = Path(cfg["root"])
-        return cls(cfg, http, root, root / STATE, Floor.of(cfg), int(cfg["mbit"][TOOL]))
+        growth = Growth(
+            TOOL,
+            root,
+            lambda: history_guard(cfg, need_receipt=True),
+            lambda: int(cfg["rolling"]["growth_window_days"]),
+            utc_ms,
+            LOG.warning,
+        )
+        return cls(cfg, http, root, root / STATE, Floor.of(cfg), int(cfg["mbit"][TOOL]), growth)
 
     def require_guard(self) -> None:
         verdict = history_guard(self.cfg, need_receipt=True)
@@ -2330,52 +2584,34 @@ def quiet(root: Path, row: Archive) -> bool:
     return placed(root, row) == "quiet"
 
 
-def steady_month(at_ms: int) -> str:
-    """The previous calendar month (UTC) of at_ms: rows of it and later are steady growth (new
-    dailies, last month's monthly); an older row or an undated Spark part is backfill."""
-    day = dt.date(1970, 1, 1) + dt.timedelta(days=at_ms // DAY_MS)
-    year, month = (day.year, day.month - 1) if day.month > 1 else (day.year - 1, MONTHS_PER_YEAR)
-    return f"{year:04d}-{month:02d}"
-
-
-def backfill_row(row: Archive, steady: str) -> bool:
-    month = row.label_month
-    return month is None or month < steady
-
-
 @dataclass
 class Batch:
-    """One fetch_batch: its refusals and counters, whether it wrote the hold, the plan's keys
-    (newest first), the last row whose file the provider answered, and its downloader (the
-    pass's guard before every write, hold before a row's new bytes)."""
+    """One fetch_batch: its refusals and counters, the plan's keys (newest first), the last row
+    whose file the provider answered, and its downloader (the pass's guard before every write;
+    each archive that lands counted in the pass's growth counters)."""
 
     work: Work
     refusals: Refusals
     digest: str
     files: int
-    steady: str
     keys: tuple[str, ...] = ()
     done: int = 0
     downloaded: int = 0
     blocked_rows: int = 0
     rolled_off: int = 0
-    held: bool = False
     answered: str | None = None
     downloader: Downloader = field(init=False)
 
     def __post_init__(self) -> None:
         work = self.work
         self.downloader = Downloader(
-            work.http, work.root, work.floor, work.mbit, work.require_guard, self.hold
+            work.http, work.root, work.floor, work.mbit, work.require_guard, self.landed
         )
 
-    def hold(self, row: Archive) -> None:
-        """The downloader's growth hook: the backfill hold before the first new byte of a
-        backfill row (older than steady). Also for a row refused in an earlier traversal that
-        now downloads; a row refused before its bytes (a missing .CHECKSUM) never writes it."""
-        if not self.held and backfill_row(row, self.steady):
-            set_hold(self.work, self.steady)
-            self.held = True
+    def landed(self, row: Archive) -> None:
+        """The downloader's landing hook: the archive counts in the growth counters, steady or
+        backfill by the period its name ends with (a Spark part names none: backfill)."""
+        self.work.growth.landed(row.size, growth_period_end(Path(row.key).name))
 
     def result(self, *, traversed: bool, complete: bool = False) -> PassResult:
         return PassResult(
@@ -2478,9 +2714,8 @@ class Batch:
         return missing
 
     def download(self, rows: list[Archive], blocked: dict[str, str]) -> bool:
-        """Sweep 2: the missing rows of unblocked symbols, at most ZIP_BATCH_FILES downloads; the
-        backfill hold is written before the first new byte of a backfill row (hold). False when
-        the batch stopped early (the traversal stays open)."""
+        """Sweep 2: the missing rows of unblocked symbols, at most ZIP_BATCH_FILES downloads.
+        False when the batch stopped early (the traversal stays open)."""
         for row in rows:
             if row.symbol in blocked:
                 self.blocked_rows += 1
@@ -2504,9 +2739,7 @@ def fetch_batch(
     refusals = Refusals.load(work.state / REFUSED_NAME)
     refusals.retain({row.key for row in rows})
     refusals.begin()
-    batch = Batch(
-        work, refusals, digest, len(rows), steady_month(utc_ms()), tuple(row.key for row in rows)
-    )
+    batch = Batch(work, refusals, digest, len(rows), tuple(row.key for row in rows))
     disk_lost = False
     try:
         if not batch.download(batch.reseal(rows), blocked):
@@ -2529,82 +2762,6 @@ def fetch_batch(
             refusals.save()
 
 
-def set_hold(work: Work, steady: str) -> None:
-    """<root>/manifests/holds/archive-backfill.json (history_move: usage samples taken while it
-    exists stay out of the growth estimate, a backfill is not growth). Written before the first
-    new byte of a backfill row (older than steady_month; Batch.hold, also for a row refused in an
-    earlier traversal); removed by clear_hold once a traversal has settled every row: held, or
-    refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked), and
-    by drop_failed_hold whenever a failure ends the pass before that (cycle, last_status): the
-    floor (roll must measure growth and free space while the backfill waits for it, else each
-    waits for the other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a
-    refusal of the plan (load_plan), a local error of the plan, DVOL or a fetch, a shutdown, or
-    any other error. A DVOL refusal (dvol_pass) and a per-file refusal of a fetch (Batch.fetch) do
-    not end the pass. Only a failing guard keeps it (nothing is deleted under the root then).
-    Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
-    a permanent per-file refusal cannot keep the rolling years measuring for ever. Every call
-    stamps the hold afterwards (stamp_hold), before the row's first new byte; a stamp that cannot
-    be written raises like the hold itself, so no backfill byte lands without its stamp."""
-    path = work.root / HOLDS / HOLD_NAME
-    body = canonical(
-        {
-            "schema": 1,
-            "holder": TOOL,
-            "kind": "backfill",
-            "years": [],
-            "reason": (
-                f"public_market_history downloads aggTrades rows older than {steady}; removed"
-                " when a traversal has settled every row and when a failure ends the pass first"
-                " (the floor, an outage or a pass-wide HTTP refusal, a refusal of the plan, a"
-                " local error of the plan, DVOL or a fetch, a shutdown, or any other error)"
-            ),
-        }
-    )
-    if path.is_symlink() or not path.exists() or path.read_bytes() != body:
-        work.require_guard()
-        publish(path, body, replace=True)
-    stamp_hold(work)
-
-
-def stamp_hold(work: Work) -> None:
-    """<root>/manifests/holds/archive-backfill.lastheld {"schema": 1, "holder": "archive",
-    "last_ms": now}, rewritten atomically under the guard right after every write (set_hold) and
-    every removal (clear_hold) of the hold. The hold goes on every failure that ends a pass and
-    comes back at the next backfill byte, so both usage samples around a backfill burst can miss
-    it; history_move roll leaves out every interval this stamp falls in (each sample records the
-    stamps it saw). Not .json: history_move read_holds never reads it as a hold."""
-    body = canonical({"schema": 1, "holder": TOOL, "last_ms": utc_ms()})
-    work.require_guard()
-    publish(work.root / HOLDS / LASTHELD_NAME, body, replace=True)
-
-
-def clear_hold(work: Work) -> None:
-    """Remove the hold under the guard, then stamp it (stamp_hold); no hold, no stamp."""
-    path = work.root / HOLDS / HOLD_NAME
-    if path.exists() or path.is_symlink():
-        work.require_guard()
-        path.unlink()
-        fsync_dir(path.parent)
-        stamp_hold(work)
-
-
-def drop_failed_hold(work: Work) -> None:
-    """A pass that a failure ended downloads nothing until the next pass: its backfill hold goes,
-    under the guard, as deploy/router/venues.py drop_failed_hold does (left in place it would keep
-    history_move roll from measuring for as long as the failure lasts; at the floor each would
-    wait for the other for ever). The next backfill row writes it again before its first new byte
-    (Batch.hold, also when it resumes a partial). The failure still ends the pass: a hold that
-    cannot go (a failing guard: nothing is deleted under the root then, or a failed unlink) is
-    logged and kept; a stamp that cannot be written after the hold went (a refused symlink, an
-    OSError) is logged."""
-    try:
-        clear_hold(work)
-    except (DiskWaitError, OSError, RefusedError) as exc:
-        LOG.warning(
-            "backfill hold or its stamp not removed or written: %s: %s", type(exc).__name__, exc
-        )
-
-
 def daily_folder(root: Path, symbol: str) -> Path:
     folder = root / DAILY_FOLDER / symbol
     current = folder
@@ -2617,7 +2774,8 @@ def daily_folder(root: Path, symbol: str) -> Path:
 
 def drop_daily(work: Work, folder: Path, base: str, suffixes: set[str]) -> int:
     """Delete one covered daily ZIP and its sidecars: our mark, our own partial pair and the
-    mirror .ok mark; anything else (an unowned partial, a symlink) is kept."""
+    mirror .ok mark; anything else (an unowned partial, a symlink) is kept. The ZIP counts as
+    deleted in the growth counters (its sidecars never landed as data: not counted)."""
     members = [base] if "" in suffixes else []
     members += [base + suffix for suffix in (MARK_SUFFIX, MIRROR_MARK) if suffix in suffixes]
     part = folder / (base + PART_SUFFIX)
@@ -2638,7 +2796,9 @@ def drop_daily(work: Work, folder: Path, base: str, suffixes: set[str]) -> int:
             continue
         work.require_guard()
         path.unlink()
-        gone += name == base
+        if name == base:
+            gone += 1
+            work.growth.deleted(info.st_size, growth_period_end(base))
     if members:
         fsync_dir(folder)
     return gone
@@ -2696,7 +2856,9 @@ def load_plan(
 
 
 def dvol_batch(work: Work, archive_remaining: int) -> bool:
-    dvol = DVOL(work.http, work.root, work.state, work.floor, work.require_guard)
+    dvol = DVOL(
+        work.http, work.root, work.state, work.floor, work.require_guard, work.growth.landed
+    )
     target = utc_ms()
     estimates = {currency: dvol.estimate(currency, target) for currency in ("BTC", "ETH")}
     needed = archive_remaining + sum(
@@ -2749,25 +2911,16 @@ def cycle(work: Work) -> str:
     """One pass (traverse): asof-pass-complete (every row held, nothing refused or blocked, DVOL
     current), asof-pass-settled (the traversal settled every row and DVOL is current or refused:
     refusals and blocks are reported and retried next traversal) or continuing (more to do now).
-    Every failure that ends the pass removes the backfill hold before it is raised
-    (drop_failed_hold): FloorReached, an outage or a pass-wide HTTP refusal after PublicHTTP's
-    retries, a refusal of the plan (load_plan), a local error of the plan, DVOL or a fetch, a
-    shutdown (PausedError), or any other error. A DVOL refusal (dvol_pass catches DVOL_REFUSALS)
-    and a per-file refusal of a fetch (Batch.fetch records it) do not end the pass. A failing
-    guard (DiskWaitError) keeps it: nothing is deleted under the root then."""
+    The pass's growth counters are flushed when it ends, whatever ended it (Growth.flush: under
+    the guard, it never raises): each pass covers its day, and only archives that landed count."""
     try:
         return traverse(work)
-    except DiskWaitError:
-        raise
-    except Exception:
-        drop_failed_hold(work)
-        raise
+    finally:
+        work.growth.flush()
 
 
 def traverse(work: Work) -> str:
-    """cycle's pass: the plan, DVOL, one batch (fetch_batch), covered dailies and the report; a
-    settled traversal removes the backfill hold (clear_hold), a batch that stopped early keeps
-    it for the next one."""
+    """cycle's pass: the plan, DVOL, one batch (fetch_batch), covered dailies and the report."""
     heavy_allowed()
     work.require_guard()
     mkdir(work.state)
@@ -2788,13 +2941,9 @@ def traverse(work: Work) -> str:
         dvol_complete, dvol_refused = dvol_pass(work, remaining)
         result = fetch_batch(work, rows, digest, blocked)
     except FloorReached:
-        # cycle then removes the backfill hold (drop_failed_hold): the backfill waits for space and
-        # history_move roll frees it only from samples taken without a backfill hold.
         prune_dailies(work, rows)  # frees covered dailies; never anything else
         raise
     pruned = prune_dailies(work, rows) if result.traversed else 0
-    if result.traversed:
-        clear_hold(work)
     report(
         work,
         status="pass",
@@ -2842,17 +2991,9 @@ def safe_report(work: Work, **fields: object) -> None:
 
 
 def last_status(work: Work, outcome: str) -> None:
-    """The pass's last status line, with the DVOL tails, written after cycle returned. It still
-    belongs to the pass: a failure here (an unreadable DVOL tail, an OSError) ends the pass like
-    one inside cycle, so it removes the backfill hold before it is raised (drop_failed_hold); a
-    failing guard (DiskWaitError) keeps it."""
-    try:
-        report(work, status=outcome, dvol_tails=dvol_tails(work.state))
-    except DiskWaitError:
-        raise
-    except Exception:
-        drop_failed_hold(work)
-        raise
+    """The pass's last status line, with the DVOL tails, written after cycle returned; a failure
+    here (an unreadable DVOL tail, an OSError) ends the pass like one inside cycle."""
+    report(work, status=outcome, dvol_tails=dvol_tails(work.state))
 
 
 def one_pass(work: Work) -> None:

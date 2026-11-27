@@ -32,7 +32,6 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from deploy.router import history_move
 from scripts import public_market_history as history
 
 from tests.unit.scaffold.test_history_guard import Disk, make_disk, tree
@@ -1084,38 +1083,48 @@ def test_the_per_chunk_floor_keeps_the_newest_months_and_defers_the_pass(
     assert history.unchanged(history.destination(disk.root, newest), newest)
 
 
-def test_a_pass_stopped_by_the_floor_removes_the_backfill_hold(
+def _counters(disk: Disk) -> dict[str, dict[str, int]]:
+    """<root>/manifests/growth/archive.json, read and checked as history_move roll reads it."""
+    path = disk.root / "manifests" / "growth" / "archive.json"
+    days, problem = history.growth_load(path, "archive")
+    assert problem == ""
+    return days
+
+
+def _growth(sl: int = 0, sd: int = 0, bl: int = 0, bd: int = 0) -> dict[str, int]:
+    return {
+        "steady_landed": sl,
+        "steady_deleted": sd,
+        "backfill_landed": bl,
+        "backfill_deleted": bd,
+    }
+
+
+JUNE_15 = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+
+
+def test_a_pass_stopped_by_the_floor_counts_nothing_and_still_covers_its_day(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """At the floor the backfill waits for space and history_move roll frees space only from
-    usage samples taken without a backfill hold: the hold written before the backfill row's first
-    byte must go when the floor stops the pass, or each waits for the other for ever."""
+    """At the floor nothing lands: the pass counts no bytes, yet it flushes its day, so
+    history_move roll sees a covered day without growth and its full-disk trigger frees a year
+    (the earlier hold and usage-sample scheme made the two wait for each other for ever)."""
     _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "utc_ms", lambda: JUNE_15)
     monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
     floor = disk.cfg["floor"]["extra_bytes"]
     monkeypatch.setattr(
         shutil, "disk_usage", lambda _path: shutil._ntuple_diskusage(10**12, 10**12 - floor, floor)
     )
     body = _zip_bytes()
-    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    opened: list[bool] = []
-
-    class Watching(Peer):
-        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            opened.append(hold.exists())
-            return super().open(url, headers)
-
-    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
+    old = _row(body, date="2024-01")
+    peer = Peer(small=[_checksum(body, old)], responses=[_response(body, old)])
     work = history.Work.of(disk.cfg, peer)
     _publish_plan(work, _plan([old]))
     with pytest.raises(history.FloorReached, match="nothing deleted"):
         history.cycle(work)
-    assert opened == [True]  # the hold went up before the row's first byte
-    assert not hold.exists()  # and the floor stop removed it
     assert not history.destination(disk.root, old).exists()
+    assert _counters(disk) == {"2024-06-15": _growth()}
 
 
 def test_capacity_is_reported_never_refused_and_the_floor_is_the_config_rule(
@@ -1269,94 +1278,36 @@ def test_a_run_dir_other_than_the_configs_is_refused_for_check_and_loop(
     assert started == [disk.run]
 
 
-def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_removes_it(
+def test_landed_archives_count_steady_or_backfill_by_their_period_and_refusals_count_nothing(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """ROLL-GROWTH-COUNTERS: an archive is steady when its period (the day or month its name ends
+    with) ended within the 30-day growth window before the day it lands, else backfill; a row
+    refused before its bytes lands nothing and counts nothing."""
     _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "utc_ms", lambda: JUNE_15)
     monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
     body = _zip_bytes()
-    steady = _row(body, date="2024-06-14")
-    old, refused = _row(body, date="2024-01"), _row(body, date="2023-12")
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    seen: list[tuple[str, bool]] = []
-    bodies: list[dict[str, Any]] = []
-
-    class Watching(Peer):
-        """Records each request (.CHECKSUM, then the ZIP) with whether the hold exists."""
-
-        def small(self, url: str) -> bytes:
-            seen.append((url.rsplit("/", 1)[1], hold.exists()))
-            return super().small(url)
-
-        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            seen.append((url.rsplit("/", 1)[1], hold.exists()))
-            if hold.exists():
-                bodies.append(json.loads(hold.read_bytes()))
-            return super().open(url, headers)
-
-    peer = Watching(
-        small=[_checksum(body, steady), _checksum(body, old), _http_error(404)],
-        responses=[_response(body, steady), _response(body, old)],
+    steady = _row(body, date="2024-06-14")  # ended 2024-06-15: steady
+    month = _row(body, date="2024-05")  # ended 2024-06-01, 14 days before: steady
+    old, refused = _row(body, date="2024-01"), _row(body, date="2023-12")  # backfill
+    peer = Peer(
+        small=[
+            _checksum(body, steady),
+            _checksum(body, month),
+            _checksum(body, old),
+            _http_error(404),
+        ],
+        responses=[_response(body, steady), _response(body, month), _response(body, old)],
     )
     work = history.Work.of(disk.cfg, peer)
-    _publish_plan(work, _plan([steady, old, refused]))
+    _publish_plan(work, _plan([steady, month, old, refused]))
     assert history.cycle(work) == "asof-pass-settled"
-    zips = [row.key.rsplit("/", 1)[1] for row in (steady, old, refused)]
-    sums = [name + ".CHECKSUM" for name in zips]
-    # A steady row (the previous month and later) never holds; a backfill row holds from before
-    # its first byte (after its .CHECKSUM answered) until the traversal settles.
-    assert seen == [
-        (sums[0], False),
-        (zips[0], False),
-        (sums[1], False),
-        (zips[1], True),
-        (sums[2], True),
-    ]
-    assert [(item["schema"], item["holder"], item["kind"], item["years"]) for item in bodies] == [
-        (1, "archive", "backfill", [])
-    ]
-    assert all(set(item) == {"schema", "holder", "kind", "years", "reason"} for item in bodies)
-    # The traversal settled every row (one refused and reported): the hold is gone.
-    assert not hold.exists()
     assert history.read_json(work.state / history.REFUSED_NAME)["rows"][refused.key]["count"] == 1
-    seen.clear()
-    again = history.Work.of(disk.cfg, Watching(small=[_http_error(404)]))
-    assert history.cycle(again) == "asof-pass-settled"
-    assert seen == [(sums[2], False)]  # refused again before any byte: no hold
-    assert not hold.exists()
-
-
-def test_a_backfill_row_refused_before_holds_the_rolling_years_once_it_downloads(
-    disk: Disk, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    monkeypatch.setattr(history, "utc_ms", lambda: june)
-    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
-    body = _zip_bytes()
-    old = _row(body, date="2023-12")
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    opened: list[bool] = []
-
-    class Watching(Peer):
-        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            opened.append(hold.exists())
-            return super().open(url, headers)
-
-    refused = history.Work.of(disk.cfg, Watching(small=[_http_error(404)]))
-    _publish_plan(refused, _plan([old]))
-    assert history.cycle(refused) == "asof-pass-settled"
-    assert old.key in history.read_json(refused.state / history.REFUSED_NAME)["rows"]
-    assert not hold.exists()
-    # The next traversal: the archive is published now. Before the fix the earlier refusal
-    # skipped the hold, so these backfill bytes were measured as growth.
-    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
-    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
-    assert opened == [True]
-    assert history.destination(disk.root, old).read_bytes() == body
-    assert not hold.exists()  # the traversal settled: removed
+    assert _counters(disk) == {"2024-06-15": _growth(sl=2 * len(body), bl=len(body))}
+    again = history.Work.of(disk.cfg, Peer(small=[_http_error(404)]))
+    assert history.cycle(again) == "asof-pass-settled"  # held rows: nothing lands again
+    assert _counters(disk) == {"2024-06-15": _growth(sl=2 * len(body), bl=len(body))}
 
 
 @pytest.mark.parametrize(
@@ -1368,27 +1319,22 @@ def test_a_backfill_row_refused_before_holds_the_rolling_years_once_it_downloads
         ("shutdown", history.PausedError),
     ],
 )
-def test_a_failure_that_ends_the_pass_removes_the_backfill_hold_it_wrote(
+def test_backfill_bytes_never_count_as_growth_whatever_failure_ends_the_pass(
     ending: str, raised: type[BaseException], disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A backfill row's hold went up before its first byte, then a failure ends the pass: the tool
-    downloads nothing until its next pass, so the hold goes and history_move roll keeps measuring
-    meanwhile. Before the fix only a settled traversal and the floor removed it, so an outage kept
-    roll from measuring for as long as it lasted. The next pass resumes the row, writes the hold
-    again before its new bytes and removes it once the traversal settles."""
+    """A backfill row is counted as backfill when it lands, whatever failure ended an earlier
+    pass: before, the backfill hold went on such a failure and came back at the next backfill
+    byte, so a burst between two usage samples could count as growth and roll off a year early.
+    The failed pass still flushes its day (covered, nothing counted)."""
     _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "utc_ms", lambda: JUNE_15)
     monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
     body = _zip_bytes()
-    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    opened: list[bool] = []
+    old = _row(body, date="2024-01")  # backfill: its month ended long before the window
 
     class Watching(Peer):
         def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            opened.append(hold.exists())
-            if ending == "shutdown" and len(opened) == 1:
+            if ending == "shutdown":
                 history.STOP.set()  # the copy loop's next check raises PausedError
             return super().open(url, headers)
 
@@ -1403,141 +1349,81 @@ def test_a_failure_that_ends_the_pass_removes_the_backfill_hold_it_wrote(
     _publish_plan(work, _plan([old]))
     with pytest.raises(raised):
         history.cycle(work)
-    assert opened == [True]  # the hold went up before the row's first byte
-    assert not hold.exists()  # and the failure that ended the pass removed it
     assert not history.destination(disk.root, old).exists()
+    assert _counters(disk) == {"2024-06-15": _growth()}
     history.STOP.clear()
-    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
-    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
-    assert opened == [True, True]  # held again before the resumed bytes
+    resumed = Peer(small=[_checksum(body, old)], responses=[_response(body, old)])
+    assert history.cycle(history.Work.of(disk.cfg, resumed)) == "asof-pass-complete"
     assert history.destination(disk.root, old).read_bytes() == body
-    assert not hold.exists()  # the traversal settled: removed
+    assert _counters(disk) == {"2024-06-15": _growth(bl=len(body))}
 
 
-@pytest.mark.parametrize("ending", ["relisting-refused", "saved-plan-refused"])
-def test_a_plan_failure_removes_the_backfill_hold_an_open_traversal_kept(
-    ending: str, disk: Disk, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A batch that stopped at ZIP_BATCH_FILES keeps the hold for the next batch of the same
-    traversal. When the next pass cannot load its plan (the daily re-listing refused after
-    PublicHTTP's retries, a saved plan that fails its validation) it downloads nothing, so the
-    hold goes. Before the fix load_plan ran outside the pass's failure handling and the hold stayed
-    until a later traversal settled."""
-    _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    now = [june]
-    monkeypatch.setattr(history, "utc_ms", lambda: now[0])
-    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
-    monkeypatch.setattr(history, "ZIP_BATCH_FILES", 1)
-    body = _zip_bytes()
-    newer, older = _row(body, date="2024-02"), _row(body, date="2024-01")  # both backfill
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    first = history.Work.of(
-        disk.cfg, Peer(small=[_checksum(body, newer)], responses=[_response(body, newer)])
-    )
-    plan = _plan([newer, older])
-    raw = history.canonical(plan)
-    history.publish(first.state / history.PLAN_NAME, raw, replace=True)
-    assert history.cycle(first) == "continuing"  # one download, then the batch stopped
-    assert hold.exists()  # the traversal is still open: kept for the next batch
-    if ending == "relisting-refused":
-        now[0] = june + history.DAY_MS  # the saved plan is due for its daily re-listing
-        with pytest.raises(urllib.error.HTTPError):
-            history.cycle(history.Work.of(disk.cfg, Peer(small=[_http_error(403)])))
-    else:
-        plan["rows"][0]["size"] += 1
-        history.publish(first.state / history.PLAN_NAME, history.canonical(plan), replace=True)
-        with pytest.raises(history.RefusedError, match="durable digest"):
-            history.cycle(history.Work.of(disk.cfg, Peer()))
-    assert not hold.exists()
-    now[0] = june
-    history.publish(first.state / history.PLAN_NAME, raw, replace=True)
-    opened: list[bool] = []
-
-    class Watching(Peer):
-        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            opened.append(hold.exists())
-            return super().open(url, headers)
-
-    peer = Watching(small=[_checksum(body, older)], responses=[_response(body, older)])
-    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
-    assert opened == [True]  # the next backfill byte writes it again
-    assert history.destination(disk.root, older).read_bytes() == body
-    assert not hold.exists()  # the traversal settled: removed
-
-
-def test_every_write_and_removal_of_the_backfill_hold_rewrites_its_stamp(
+def test_the_daily_prune_counts_each_deleted_zip_by_its_day(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """history_move roll leaves out every usage interval the hold stamp falls in: the hold goes
-    when an outage ends the pass and comes back at the next backfill byte, so both samples
-    around a burst can miss it. archive-backfill.lastheld is rewritten right after each write
-    (before the row's first new byte) and each removal, stays when the hold goes, is read by
-    history_move and is never read as a hold (not .json); a pass with no hold to remove leaves
-    it as it is."""
+    """A daily ZIP the prune deletes counts as deleted, steady or backfill by its day against the
+    deletion day; its sidecars never landed as data and count nothing."""
     _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    now = [june]
-    monkeypatch.setattr(history, "utc_ms", lambda: now[0])
-    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    march = (dt.date(2024, 3, 10) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: march)
     body = _zip_bytes()
-    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
-    stamp = disk.root / history.HOLDS / history.LASTHELD_NAME
-    seen: list[tuple[bool, object]] = []
+    monthly = _row(body, date="2024-02")
+    _held(disk.root, body, monthly)
+    folder = disk.root / history.DAILY_FOLDER / "BTCUSDT"
+    folder.mkdir(parents=True)
+    (folder / "BTCUSDT-aggTrades-2024-02-28.zip").write_bytes(b"r" * 30)  # 10 days: steady
+    (folder / "BTCUSDT-aggTrades-2024-02-05.zip").write_bytes(b"o" * 50)  # 33 days: backfill
+    (folder / "BTCUSDT-aggTrades-2024-02-05.zip.ok").write_bytes(b"mark")
+    work = history.Work.of(disk.cfg, Peer())
+    assert history.prune_dailies(work, [monthly]) == 2
+    assert list(folder.iterdir()) == []
+    assert work.growth.flush() is True
+    assert _counters(disk) == {"2024-03-10": _growth(sd=30, bd=50)}
 
-    def stamped() -> object:
-        return json.loads(stamp.read_bytes()) if stamp.exists() else None
 
-    class Watching(Peer):
-        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
-            seen.append((hold.exists(), stamped()))
-            now[0] += 1000  # the removal that follows comes later than the write
-            return super().open(url, headers)
+def test_a_dvol_page_written_new_is_counted_once_with_its_end_timestamp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    counted: list[tuple[int, int | None]] = []
 
-    outage = Watching(small=[_checksum(body, old)], responses=[_http_error(503)])
-    work = history.Work.of(disk.cfg, outage)
-    _publish_plan(work, _plan([old]))
-    with pytest.raises(urllib.error.HTTPError):
-        history.cycle(work)
-    written = {"schema": 1, "holder": "archive", "last_ms": june}
-    assert seen == [(True, written)]  # written and stamped before the row's first byte
-    assert not hold.exists()  # the outage removed the hold
-    assert stamped() == written | {"last_ms": june + 1000}  # and stamped the removal
-    assert history_move.read_holds(disk.root) == []
-    assert history_move.read_lastheld(disk.root) == (
-        {"archive-backfill": {"holder": "archive", "last_ms": june + 1000}},
-        {},
+    def record(nbytes: int, end_ms: int | None) -> None:
+        counted.append((nbytes, end_ms))
+
+    row = [1795482240000, 51.89, 51.89, 51.89, 51.89]
+    dvol = history.DVOL(
+        Peer(small=[_dvol([row], None)]), tmp_path, tmp_path / "state", landed=record
     )
-    now[0] = june + 5000
-    resumed = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
-    assert history.cycle(history.Work.of(disk.cfg, resumed)) == "asof-pass-complete"
-    assert seen[1] == (True, written | {"last_ms": june + 5000})  # held again, stamped again
-    assert not hold.exists()  # the traversal settled: removed
-    assert stamped() == written | {"last_ms": june + 6000}
-    now[0] = june + 9000
-    assert history.cycle(history.Work.of(disk.cfg, Peer())) == "asof-pass-complete"
-    assert stamped() == written | {"last_ms": june + 6000}  # no hold to remove: no stamp
+    params = {
+        "currency": "BTC",
+        "resolution": history.DVOL_RESOLUTION,
+        "start_timestamp": 1795482240000,
+        "end_timestamp": 1795482272408,
+    }
+    path = tmp_path / "public-dvol" / "BTC" / history.DVOL_RESOLUTION / "page.json.gz"
+    body = dvol.page(path, params)[0]
+    assert counted == [(len(body), 1795482272408)]
+    assert path.read_bytes() == body
+    assert dvol.page(path, params)[0] == body  # read back from the disk: not counted again
+    assert counted == [(len(body), 1795482272408)]
 
 
 @pytest.mark.parametrize("ending", ["healthy", "unreadable-tail", "io-error"])
-def test_a_failing_last_status_of_a_pass_removes_the_backfill_hold(
+def test_a_failing_last_status_ends_the_pass_after_its_counters_were_flushed(
     ending: str, disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """one_pass writes the pass's last status line, with the DVOL tails, after cycle returned. A
-    batch that stopped at ZIP_BATCH_FILES keeps the hold for the next pass; a failure of that
-    last status (an unreadable DVOL tail, an OSError) ends the pass there and waits, so the hold
-    goes as after any failure inside cycle. Before the fix it stayed through the wait."""
+    """one_pass writes the pass's last status line, with the DVOL tails, after cycle returned;
+    a failure of that last status (an unreadable DVOL tail, an OSError) ends the pass there and
+    waits. cycle has flushed the growth counters by then: the archive that landed is counted
+    (backfill) either way."""
     _ready(monkeypatch)
-    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
-    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "utc_ms", lambda: JUNE_15)
     monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
     monkeypatch.setattr(history, "ZIP_BATCH_FILES", 1)
     waits: list[float] = []
     monkeypatch.setattr(history, "wait", waits.append)
     body = _zip_bytes()
     newer, older = _row(body, date="2024-02"), _row(body, date="2024-01")  # both backfill
-    hold = disk.root / history.HOLDS / history.HOLD_NAME
     peer = Peer(small=[_checksum(body, newer)], responses=[_response(body, newer)])
     work = history.Work.of(disk.cfg, peer)
     _publish_plan(work, _plan([newer, older]))
@@ -1552,12 +1438,11 @@ def test_a_failing_last_status_of_a_pass_removes_the_backfill_hold(
         monkeypatch.setattr(history, "dvol_tails", failing)
     history.one_pass(work)
     assert history.destination(disk.root, newer).read_bytes() == body
+    assert _counters(disk) == {"2024-06-15": _growth(bl=len(body))}
     status = history.read_json(work.state / "status.json")
     if ending == "healthy":
-        assert hold.exists()  # the traversal is still open: kept for the next pass
         assert (status["status"], waits) == ("continuing", [])
     else:
-        assert not hold.exists()
         assert (status["status"], waits) == ("refused", [history.REFUSED_WAIT_S])
 
 

@@ -108,7 +108,7 @@
         "/data/recorder/venv/bin/python",
         "-I",
         "-c",
-        "import hashlib,pathlib; p=pathlib.Path('/data/archive/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='956880684144cd7294a88d22c4cb163d503a843bbd702b3f637b7abdb6a8afc0'; compile(b,str(p),'exec')"
+        "import hashlib,pathlib; p=pathlib.Path('/data/archive/venues.py'); b=p.read_bytes(); assert hashlib.sha256(b).hexdigest()=='fb31fdec4324ba85fb20ef2f76d09e82f7b04afc49dd211c0bd26854b2b65e7c'; compile(b,str(p),'exec')"
       ],
       "restart": [
         "sh",
@@ -178,8 +178,7 @@
       "restart": [
         "/data/recorder/venv/bin/python",
         "-I",
-        "/data/recorder/restart_tape_recorder.py",
-        "84"
+        "/data/recorder/restart_tape_recorder.py"
       ]
     },
     {
@@ -425,8 +424,7 @@
         "sh",
         "/data/recorder/start-public-market.sh",
         "restart",
-        "liquidations",
-        "10755"
+        "liquidations"
       ]
     },
     {
@@ -452,8 +450,7 @@
         "sh",
         "/data/recorder/start-public-market.sh",
         "restart",
-        "archive",
-        "4769"
+        "archive"
       ]
     },
     {

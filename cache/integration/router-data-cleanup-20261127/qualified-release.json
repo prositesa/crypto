@@ -1,0 +1,66 @@
+{
+ "format": 1,
+ "status": "ALL4_GREEN_SOURCE_REVIEW_CLOSED_AND_MERGED",
+ "qualified_head": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+ "merged_commit": "b0b8c0f1d8eecb276a7b188c3da390f35e842797",
+ "qualifications": [
+  ".cache/integration/qualifications/QUAL-RDC-eee9da-A/result.json",
+  ".cache/integration/qualifications/QUAL-RDC-eee9da-B/result.json",
+  ".cache/integration/qualifications/QUAL-RDC-EEE9DA-NATIVE-A/result.json",
+  ".cache/integration/qualifications/QUAL-RDC-EEE9DA-NATIVE-B2/result.json"
+ ],
+ "review": {
+  "path": ".cache/integration/router-data-cleanup-20261127/review-eee9da6.json",
+  "sha256": "dba09df1337f71e7f11fd13536dd2fd765bf0f2bbf9fc2231e837e18ae7735a7"
+ },
+ "files": [
+  {
+   "path": "scripts/public_market_recorder.py",
+   "sha256": "a7f78239437b2f46107e43489584caf66762475e456f94abc5bc57249e31a01c"
+  },
+  {
+   "path": "scripts/public_market_history.py",
+   "sha256": "97718324968dc756f16a05574ffde67d02494e49397324381a9f73943eec24a9"
+  },
+  {
+   "path": "scripts/public_market_reconcile.py",
+   "sha256": "c9e8ac857eb0ad650eef71aec2964ca94237ae1167db4383493efa30df0232e7"
+  },
+  {
+   "path": "scripts/public_deribit_recorder.py",
+   "sha256": "7eb614b11d9eabb4974e0cdbbc110f7accdb049e80ddfea50104c47246570a2b"
+  },
+  {
+   "path": "scripts/public_liquidation_recorder.py",
+   "sha256": "e691d721b37e7ef09e7e82e0346c123b6fa9930125abbdb4796dcb9c995e8025"
+  },
+  {
+   "path": "deploy/router/start-public-market.sh",
+   "sha256": "f1e6c58a83c23145fa5ebda33061948abe440d264a8f08d33ec4bd3a79d87efc"
+  },
+  {
+   "path": "deploy/router/start-recorder.sh",
+   "sha256": "ade8f125bac1b609a4acdcfb313e28dc289597f65faae07cc29bb237a0c4fe00"
+  },
+  {
+   "path": ".cache/integration/public-market-20261124/pinned-market-symbols.json",
+   "sha256": "2f1619213f68929562259cf6fda644d6844b9cea289bf75f596a72e30d219120"
+  },
+  {
+   "path": ".cache/integration/public-market-20261124/DIAG-PUBLIC-PLAN-a755/aggTrades-plan.json",
+   "sha256": "112ec8c62d2436410a4711fe983d6c9ae66fcbd7a488473cb2f226265009f2c5"
+  },
+  {
+   "path": "deploy/router/tape_recorder.py",
+   "sha256": "1f0db723e7f29fe8c238dce84104c38d6c5b5139fc6da978fa3a8cd5cb51380f"
+  },
+  {
+   "path": "deploy/router/restart_tape_recorder.py",
+   "sha256": "21c5594337501d8bc4c0eae340843b912249a9432ca4e6f0434524541586abe0"
+  },
+  {
+   "path": "deploy/router/venues.py",
+   "sha256": "fb31fdec4324ba85fb20ef2f76d09e82f7b04afc49dd211c0bd26854b2b65e7c"
+  }
+ ]
+}

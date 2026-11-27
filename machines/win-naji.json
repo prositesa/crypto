@@ -166,8 +166,8 @@
   "sync-backup/win-naji/worktree-wf_dfaad4ed-5ce-2"
  ],
  "branch": "main",
- "busy_reason": "modified tracked files",
- "commit": "2b7ae20942631d9e6954002ecff32e1019f179c1",
+ "busy_reason": "",
+ "commit": "b0b8c0f1d8eecb276a7b188c3da390f35e842797",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -3559,6 +3559,31 @@
    "bytes": 6163,
    "path": "cache/claude-85437152/g1/27/verify-ffd2eccc4/probe_findings.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 806884,
+   "path": "cache/claude-85437152/history-measure-20261127/raw/kraken/call1-window.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 808378,
+   "path": "cache/claude-85437152/history-measure-20261127/raw/kraken/call2-continuation_token.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 806766,
+   "path": "cache/claude-85437152/history-measure-20261127/raw/kraken/call3-depth-since-2018.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 132043,
+   "path": "cache/claude-85437152/history-measure-20261127/raw/requests.jsonl",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 16503,
+   "path": "cache/claude-85437152/history-measure-20261127/results-kraken.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 7258,
@@ -55361,6 +55386,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 12173,
+   "path": "cache/integration/diagnostics/DIAG-P5-MEASURED-4898D23-NB/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 30998,
    "path": "cache/integration/diagnostics/DIAG-P5-NATIVE-FIRST-13CD382-NB/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
@@ -55369,6 +55399,26 @@
    "bytes": 75567,
    "path": "cache/integration/diagnostics/DIAG-P5-NATIVE-R2-9BF166F-NB/diagnostic.stdout.txt",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 107461,
+   "path": "cache/integration/diagnostics/DIAG-P5-POST-REPAIR-FIRST-F2E8D75-NB/diagnostic.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 624,
+   "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 38,
+   "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.process.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/diagnostics/DIAG-P5-ROUTER-TIME-CAL-67DFC7A-NB/diagnostic.stdout.txt",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 3606,
@@ -56796,6 +56846,171 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 70,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14809,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 35080,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/frozen/QUAL-RDC-EEE9DA-NATIVE-B/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 86,
    "path": "cache/integration/frozen/READ-P7-SAMECHECK-53273BD-TEST2-20261125/.git",
    "reason": "unsafe name"
@@ -58031,7 +58246,7 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 915559,
+   "bytes": 920915,
    "path": "cache/integration/p5-continuity-20261124/current-v7.json",
    "reason": "ChangedWhileReadingError"
   },
@@ -61323,6 +61538,171 @@
   {
    "bytes": 7211,
    "path": "cache/integration/p5-source-carriers/pool-read-fd60bbcbf7/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 96,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/.git",
+   "reason": "unsafe name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14821,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 65195,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 16630,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/integration/p5-source-carriers/router-time-calibration-67dfc7a-native-20261127-r1/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -92631,6 +93011,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 3055,
+   "path": "cache/integration/receipts/QUAL-RDC-EEE9DA-NATIVE-A.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 11357,
+   "path": "cache/integration/receipts/QUAL-RDC-EEE9DA-NATIVE-B2.stdout.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 16564,
    "path": "cache/integration/receipts/ROOT-ACTIVE-READ-23D-DIAG-ARM.router.log",
    "reason": "possible secret (secret assignment)"
@@ -94296,6 +94686,21 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 3317,
+   "path": "cache/integration/run-logs/DIAG-P5-MARKET-PHASE-4898D23-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 63732,
+   "path": "cache/integration/run-logs/DIAG-P5-MEASURED-4898D23-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7757,
+   "path": "cache/integration/run-logs/DIAG-P5-MEASURED-NATIVE-CB10CF3-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 18731,
    "path": "cache/integration/run-logs/DIAG-P5-MISSING-DEPTH-c1c18e-FAILED2-B.zip",
    "reason": "excluded suffix"
@@ -94596,6 +95001,16 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 74008,
+   "path": "cache/integration/run-logs/DIAG-P5-POST-REPAIR-FIRST-F2E8D75-NB.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3021,
+   "path": "cache/integration/run-logs/DIAG-P5-POST-REPAIR-SMOKE-F2E8D75-XB.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 20103,
    "path": "cache/integration/run-logs/DIAG-P5-PRELUDE-984f1fa5-B.zip",
    "reason": "excluded suffix"
@@ -94838,6 +95253,11 @@
   {
    "bytes": 13235,
    "path": "cache/integration/run-logs/DIAG-P5-THREE-b2dcca-NEW4.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2998,
+   "path": "cache/integration/run-logs/DIAG-P5-TIME-CAL-SMOKE-67DFC7A-XB.zip",
    "reason": "excluded suffix"
   },
   {
@@ -97783,6 +98203,31 @@
   {
    "bytes": 10069,
    "path": "cache/integration/run-logs/QUAL-RDC-37f82f-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11175,
+   "path": "cache/integration/run-logs/QUAL-RDC-EEE9DA-NATIVE-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7367,
+   "path": "cache/integration/run-logs/QUAL-RDC-EEE9DA-NATIVE-B.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 12795,
+   "path": "cache/integration/run-logs/QUAL-RDC-EEE9DA-NATIVE-B2.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8493,
+   "path": "cache/integration/run-logs/QUAL-RDC-eee9da-A.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8798,
+   "path": "cache/integration/run-logs/QUAL-RDC-eee9da-B.zip",
    "reason": "excluded suffix"
   },
   {
@@ -275542,7 +275987,7 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/history-move-20261127",
+  "sync-wip/win-naji/claude/p5-path-merge",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/e18-uid-integration-20261126",
   "sync-wip/win-naji/e18-v3-integration-20261126",
@@ -275553,14 +275998,14 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "2b7ae20942631d9e6954002ecff32e1019f179c1",
+   "commit": "b0b8c0f1d8eecb276a7b188c3da390f35e842797",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/p5-path-merge",
-   "commit": "13cd382d5436bc6ed35d9fc62876e75a26a2c2c6",
-   "dirty": false,
+   "commit": "f2e8d7541d65b3f20e4522dd122c94f8b51fd358",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\d4ff\\CRYPTO"
   },
   {
@@ -275871,19 +276316,43 @@
   },
   {
    "branch": "",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\A2"
+  },
+  {
+   "branch": "",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\B2"
+  },
+  {
+   "branch": "",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\NA"
+  },
+  {
+   "branch": "",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\frz-rdc\\NB2"
+  },
+  {
+   "branch": "",
    "commit": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\p07r6a-src"
   },
   {
    "branch": "claude/history-move-20261127",
-   "commit": "37f82f9c1cd18ae53ab51378c9f3bb10c6def177",
-   "dirty": true,
+   "commit": "79666bfaa398fc65e4e4b2ff50da334e6cbe80f4",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-hmove"
   },
   {
    "branch": "claude/router-data-cleanup-20261127",
-   "commit": "38afdccf051dc76b6e4d63f007847837f3861294",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\wt-rdc-carrier"
   },
@@ -275934,6 +276403,12 @@
    "commit": "957c9baad1e54c12065d40470ea269467c739f86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-HISTORY-957-NATIVE-B"
+  },
+  {
+   "branch": "",
+   "commit": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-RDC-EEE9DA-NATIVE-B"
   },
   {
    "branch": "",

@@ -1,0 +1,119 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-RDC-EEE9DA-NATIVE-A",
+ "label": "QUAL-RDC-EEE9DA-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-RDC-EEE9DA-NATIVE-A",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/deploy/test_tape_recorder_restart.py",
+  "tests/unit/scaffold/test_public_liquidation_recorder.py",
+  "tests/unit/scaffold/test_public_market_history.py",
+  "tests/unit/scaffold/test_public_market_reconcile.py",
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+  "tests/unit/scaffold/test_public_market_recorder.py",
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+  "tests/unit/scaffold/test_public_market_startup.py",
+  "tests/unit/scaffold/test_tape_day_files_funding.py",
+  "tests/unit/scaffold/test_tape_kraken.py",
+  "tests/unit/scaffold/test_tape_statistics_recovery.py",
+  "tests/unit/scaffold/test_venues_fullspeed.py",
+  "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+ ],
+ "before": {
+  "utc": "2026-11-27T08:49:03Z",
+  "head": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+  "tree": "c0e63d5ec140c7561db78064589ea865b1fc23a7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "b925ce1ba21fd2c47105dd88a66a10dfff89ff0525b039bff21659cf4dd95bcb"
+ },
+ "after": {
+  "utc": "2026-11-27T08:50:30Z",
+  "head": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+  "tree": "c0e63d5ec140c7561db78064589ea865b1fc23a7",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2526,
+  "tracked_index_sha256": "b925ce1ba21fd2c47105dd88a66a10dfff89ff0525b039bff21659cf4dd95bcb"
+ },
+ "scope": {
+  "base": "5d3fdedc426c4555a6916674bb81fb554c102ce6",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_tape_recorder_restart.py",
+   "tests/unit/scaffold/test_public_liquidation_recorder.py",
+   "tests/unit/scaffold/test_public_market_history.py",
+   "tests/unit/scaffold/test_public_market_reconcile.py",
+   "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+   "tests/unit/scaffold/test_public_market_recorder.py",
+   "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+   "tests/unit/scaffold/test_public_market_startup.py",
+   "tests/unit/scaffold/test_tape_day_files_funding.py",
+   "tests/unit/scaffold/test_tape_kraken.py",
+   "tests/unit/scaffold/test_tape_statistics_recovery.py",
+   "tests/unit/scaffold/test_venues_fullspeed.py",
+   "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_history.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py",
+    "tests/unit/scaffold/test_venues_fullspeed.py",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_history.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py",
+    "tests/unit/scaffold/test_venues_fullspeed.py",
+    "tests/unit/scaffold/test_venues_okx_funding_patch.py"
+   ],
+   "pregate_stdout_sha256": "0f1decf70aee6ccb7f0fd88a6b7f15e660d80cbacd3495cc3d51ce21c874f0c6",
+   "source_head": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+   "source_tree": "c0e63d5ec140c7561db78064589ea865b1fc23a7",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-RDC-EEE9DA-NATIVE-A: router pytest-A: strict checks passed; pytest-A {'passed': 354}; .cache/linux-gate/QUAL-RDC-EEE9DA-NATIVE-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 775720
+}

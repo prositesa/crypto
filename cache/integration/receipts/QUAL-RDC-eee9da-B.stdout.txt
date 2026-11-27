@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_public_deribit_recorder.py tests/unit/scaffold/test_public_liquidation_recorder.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_recorder.py tests/unit/scaffold/test_public_market_recorder_recovery.py tests/unit/scaffold/test_public_market_startup.py tests/unit/scaffold/test_tape_day_files_funding.py tests/unit/scaffold/test_tape_kraken.py tests/unit/scaffold/test_tape_statistics_focus.py tests/unit/scaffold/test_tape_statistics_recovery.py tests/unit/scaffold/test_venues_fullspeed.py tests/unit/scaffold/test_venues_okx_funding_patch.py
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+........................................................................ [100%]
+1800 passed in 465.14s (0:07:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T08:35:38.701413+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 321416, "steps": {"snapshot": {"exit": 0, "seconds": 28.9, "tail": "{\"files\": 2527, \"directories\": 205, \"skipped\": 0}", "files": 2527, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 467.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1800}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-RDC-eee9da-B: pytest-B

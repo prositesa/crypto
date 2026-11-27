@@ -1,0 +1,15 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P5-MEASURED-4898D23-NB",
+ "leg": "B",
+ "target": "test3",
+ "router_reason": "Three measured native failures: cut4.135>4s includes2.214s history, configpublish.711s>500ms includes repeated schema builds, qualityMD05 observed looplag. After two narrow source repairs test original native deadlines plus three existing causal PRIMARY/FLAT/SETTINGS history-before-cut checks, no temporary observers. Prior native31/H5 evidence retained; final train pending.",
+ "head": "4898d2345511f82558fdad99de444385c8e757d4",
+ "status_before": [],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P5-MEASURED-4898D23-NB: router pytest-B: 3 strict finding(s); pytest-B {'failed': 3, 'passed': 3}; .cache/linux-gate/DIAG-P5-MEASURED-4898D23-NB/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "status_after": [],
+ "head_after": "4898d2345511f82558fdad99de444385c8e757d4"
+}

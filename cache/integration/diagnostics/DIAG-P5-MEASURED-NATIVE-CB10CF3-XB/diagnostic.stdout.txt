@@ -1,0 +1,202 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_configuration.py tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account tests/unit/service/test_native_paper_market_refresh.py::test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval tests/unit/service/test_paper_funding_cut_currentness.py::test_real_original_four_second_cut_horizon_does_not_renew_with_new_marks
+..................F.FFFF.                                                [100%]
+=================================== FAILURES ===================================
+_ test_all_selected_keys_reach_original_watch_without_reference_pair_selection _
+tests/unit/service/test_default_paper_execution.py:558: in test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:553: in scenario
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:430: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:363: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:380: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:412: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:502: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2200: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2281: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2510: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2457: in _new_market_operation
+    _market_pending_current(self, pending)
+src/trader/sys/service/paper_financial_source.py:6605: in _market_pending_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_ADMISSION_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED
+_____ test_default_paper_ioc_expiry_restores_same_physical_terminal_state ______
+tests/unit/service/test_default_paper_full_path.py:399: in test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_full_path.py:346: in scenario
+    runtime = await owner.start_paper()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:318: in start_paper
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:469: in _start_paper
+    return await self._observe_paper_service(service, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/execution_bootstrap.py:488: in _observe_paper_service
+    await service.start_execution()
+src/trader/sys/service/paper_service.py:430: in start_execution
+    await owner.start()
+src/trader/sys/service/paper_execution.py:363: in start
+    await asyncio.shield(self._startup)
+src/trader/sys/service/paper_execution.py:380: in _start
+    await self._start_market(deadline)
+src/trader/sys/service/paper_execution.py:412: in _start_market
+    await self._observe_market(deadline)
+src/trader/sys/service/paper_execution.py:502: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2200: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2281: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2510: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2457: in _new_market_operation
+    _market_pending_current(self, pending)
+src/trader/sys/service/paper_financial_source.py:6605: in _market_pending_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_ADMISSION_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED
+_ test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection _
+tests/unit/service/test_native_paper_market_refresh.py:411: in test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:351: in scenario
+    async with _actual_primary(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:224: in _actual_primary
+    await actor_cases._observe_market_as_production(original, deadline)
+tests/unit/service/test_native_paper_order_records.py:3086: in _observe_market_as_production
+    saved = await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2200: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2281: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2510: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2457: in _new_market_operation
+    _market_pending_current(self, pending)
+src/trader/sys/service/paper_financial_source.py:6605: in _market_pending_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_ADMISSION_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED
+_ test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account _
+tests/unit/service/test_native_paper_market_refresh.py:822: in test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:809: in scenario
+    observed = await case.financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2200: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2281: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2510: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2457: in _new_market_operation
+    _market_pending_current(self, pending)
+src/trader/sys/service/paper_financial_source.py:6605: in _market_pending_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_ADMISSION_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED
+_ test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval _
+tests/unit/service/test_native_paper_market_refresh.py:956: in test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:896: in scenario
+    await actor_cases._observe_market_as_production(original, deadline)
+tests/unit/service/test_native_paper_order_records.py:3086: in _observe_market_as_production
+    saved = await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2200: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2281: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2510: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2457: in _new_market_operation
+    _market_pending_current(self, pending)
+src/trader/sys/service/paper_financial_source.py:6605: in _market_pending_current
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_ADMISSION_CHANGED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+FAILED tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval
+5 failed, 20 passed in 53.24s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T08:07:12.136343+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 325028, "steps": {"snapshot": {"exit": 0, "seconds": 78.4, "tail": "{\"files\": 2751, \"directories\": 206, \"skipped\": 0}", "files": 2751, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 55.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 20}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection", "kind": "failed", "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"]}, {"id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state", "kind": "failed", "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection", "kind": "failed", "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account", "kind": "failed", "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval", "kind": "failed", "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection
+  - failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_confirmed_leverage_market_keeps_original_provenance_and_undispatched_approval
+RED DIAG-P5-MEASURED-NATIVE-CB10CF3-XB: pytest-B: 6 finding(s)

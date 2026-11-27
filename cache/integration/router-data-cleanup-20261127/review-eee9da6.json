@@ -1,0 +1,120 @@
+{
+ "head": "eee9da69d5734e23e9f90283fe1fa0dde4f0b186",
+ "base": "5d3fdedc42d6",
+ "tree": "c0e63d5ec140c7561db78064589ea865b1fc23a7",
+ "status": "CLOSED0_SOURCE_REVIEW_ONLY",
+ "findings": [],
+ "recorded_utc": "2026-11-27T09:20:25.763400+00:00",
+ "reviewer": "Claude 85437152 workflow wf_6c876a42-033 review:carrier (37f82f9c1c) + closing review of 37f82f9c1c..eee9da69d5",
+ "clean_source_verified": true,
+ "files": {
+  "deploy/router/PUBLIC-HISTORY.md": {
+   "sha256": "97cf41c0ccdf108a9168bcfeb0db32246b5ba6c4ccf68a0fd001bc15834d52f6",
+   "blob": "d44f4b064d129cea3ec4865a3172df2c014e9a9a"
+  },
+  "deploy/router/PUBLIC-MARKET.md": {
+   "sha256": "dbf2ddb950518b0d866ef2c1380ee77ff84ac0ecd5bbcecf6ec64921b1d5a398",
+   "blob": "7250f126c4a2b04aa29e7ea221191218a8ac460b"
+  },
+  "deploy/router/restart_tape_recorder.py": {
+   "sha256": "21c5594337501d8bc4c0eae340843b912249a9432ca4e6f0434524541586abe0",
+   "blob": "c3e9a16dea47db207aa0a2ad6b24dc163f0f7fe4"
+  },
+  "deploy/router/start-public-market.sh": {
+   "sha256": "f1e6c58a83c23145fa5ebda33061948abe440d264a8f08d33ec4bd3a79d87efc",
+   "blob": "4e86c47fbcbfdf744fa64940f1e9e4270ad83934"
+  },
+  "deploy/router/start-recorder.sh": {
+   "sha256": "ade8f125bac1b609a4acdcfb313e28dc289597f65faae07cc29bb237a0c4fe00",
+   "blob": "9567b5ee0109287b1e808fffbefbf53519d4768f"
+  },
+  "deploy/router/tape_recorder.py": {
+   "sha256": "1f0db723e7f29fe8c238dce84104c38d6c5b5139fc6da978fa3a8cd5cb51380f",
+   "blob": "a34e101fcbe3495bd7d83d20cec9801f7bee2a8b"
+  },
+  "deploy/router/venues.py": {
+   "sha256": "fb31fdec4324ba85fb20ef2f76d09e82f7b04afc49dd211c0bd26854b2b65e7c",
+   "blob": "242e7138785dae23ab07baa42f11bb3bad0eaa64"
+  },
+  "docs/spec/mistakes-ledger.md": {
+   "sha256": "3b46000c2339ecf544abc08f2647f84bc9342f1051c8efc210505f7d727b5758",
+   "blob": "02f27b91ce3594d3d1449df7640cfc88faa23198"
+  },
+  "scripts/public_deribit_recorder.py": {
+   "sha256": "7eb614b11d9eabb4974e0cdbbc110f7accdb049e80ddfea50104c47246570a2b",
+   "blob": "7fbe347132bf8e8d79a084dc38a1a3f46e45d781"
+  },
+  "scripts/public_liquidation_recorder.py": {
+   "sha256": "e691d721b37e7ef09e7e82e0346c123b6fa9930125abbdb4796dcb9c995e8025",
+   "blob": "d5730a91de31cf3a2d3cc10915ea8f20c0b9386f"
+  },
+  "scripts/public_market_history.py": {
+   "sha256": "97718324968dc756f16a05574ffde67d02494e49397324381a9f73943eec24a9",
+   "blob": "fba541be13a462dad53537cad0895bba3aec17f3"
+  },
+  "scripts/public_market_reconcile.py": {
+   "sha256": "c9e8ac857eb0ad650eef71aec2964ca94237ae1167db4383493efa30df0232e7",
+   "blob": "ac659d47f1524a026370422274ac61c17db7c35b"
+  },
+  "scripts/public_market_recorder.py": {
+   "sha256": "a7f78239437b2f46107e43489584caf66762475e456f94abc5bc57249e31a01c",
+   "blob": "38702245f9dfab78fa7c84be989e0323facb84d7"
+  },
+  "tests/unit/deploy/test_tape_recorder_restart.py": {
+   "sha256": "72efc645734dd5c145f0495cf6cdd56c8b9bd18422fb056d4147ce1bc6262bcf",
+   "blob": "19ce7e8cda0b8329a289b9cb9d6c5344eaba3b41"
+  },
+  "tests/unit/scaffold/test_public_liquidation_recorder.py": {
+   "sha256": "8c01c1397d5d790755c8c5a6534c256bc59b54646a1861971f1092fa582f8514",
+   "blob": "2cc4639c95a5afac6b93be54882004a55119faf3"
+  },
+  "tests/unit/scaffold/test_public_market_history.py": {
+   "sha256": "f406183c58ecc4052050858c409166736284214bdec67fa2f9fde8e5fe2203ae",
+   "blob": "d64858ddb490826e9827e7d585e4ca71defb2627"
+  },
+  "tests/unit/scaffold/test_public_market_reconcile.py": {
+   "sha256": "1a321be91e6cdbb3e280ceb7699398eabd70beb85991053f03a37dd5b558bc9b",
+   "blob": "5515dde61326560bea8b78fa1dcd40f4f10f5dc8"
+  },
+  "tests/unit/scaffold/test_public_market_reconcile_loop.py": {
+   "sha256": "b29979c0da96f098e8967fd345eb360f7f3b2815f10c85e9110e8f1ecf80a5cd",
+   "blob": "3cc160855be052db7514635b2cdcb7024848d4b2"
+  },
+  "tests/unit/scaffold/test_public_market_recorder.py": {
+   "sha256": "233c5233f16c451a55729794897c9c68fc9ab8d154077f14bdb0ee5e276e75e7",
+   "blob": "ad24c051e554fd8ddd0fb2688aee88b6a1e54e43"
+  },
+  "tests/unit/scaffold/test_public_market_recorder_recovery.py": {
+   "sha256": "8f1bdd0ea325f6e9f7024c8b42c225f416b0a86050968525c66d1f226f13ed2e",
+   "blob": "d4b5c55d1a2e88e187443c9690063e01ba83a3ff"
+  },
+  "tests/unit/scaffold/test_public_market_startup.py": {
+   "sha256": "1838d7b3acb47fdd4339dfb56d42390d1d3ce19203ce8f708119eb67ec5b8fce",
+   "blob": "eb393a71eb66676f33086b3415600cc9bda14535"
+  },
+  "tests/unit/scaffold/test_tape_day_files_funding.py": {
+   "sha256": "87625595b8d2f35ac01b512200b083e3becd04c48746ff0bb0319e3a9b618783",
+   "blob": "2730c56b96b298e2c6f0d78be67cf0b8865421c4"
+  },
+  "tests/unit/scaffold/test_tape_kraken.py": {
+   "sha256": "3c65901b2c70a27558565db367a12fda581304d53c773c382314d734903d737c",
+   "blob": "77c749209870fec2c7d50e06b2c4324ba7787513"
+  },
+  "tests/unit/scaffold/test_tape_statistics_focus.py": {
+   "sha256": "116e490f18adb470876b320de7b757f1554a5e88587533dba320d0f11099a89d",
+   "blob": "4370bc017384b33a1efb09c355ef79c8ec9f413d"
+  },
+  "tests/unit/scaffold/test_tape_statistics_recovery.py": {
+   "sha256": "52a8413d84f479d43f48ab4f40b1faf8f58760995b92977035334bc1ec9e84bd",
+   "blob": "a92886eaff4d3c8f08dccc138c763ab981c6a3d7"
+  }
+ },
+ "review_scope": [
+  "Full independent review of the clean-up carrier 37f82f9c1c (25 files) against the audit verdicts and COIN-M-REMOVED, FUTURES-ONLY-BUILD, LIQ-PERPETUALS-ONLY: two findings, both closed (depth filter narrowed in eee9da69d5; manifest restart PID arguments 84/10755/4769 dropped in the deploy manifest).",
+  "Closing independent review of the delta 37f82f9c1c..eee9da69d5: CLOSED, nothing blocks the merge."
+ ],
+ "deferred_low_notes": [
+  "tape_recorder.py module header lines 25-27 still say depth covers every TRADING USD-M perpetual (doc drift); fixed with the live-recording change that edits the same file.",
+  "perpetual_symbols for poll_statistics (tape_recorder.py:735-742) has no marginAsset clause, and liquidations/books/funding keep TradFi rows: narrowed with the live-recording implementation of the 2026-11-27 crypto-only decision (same change, as that decision says)."
+ ]
+}

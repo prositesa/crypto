@@ -1,0 +1,32 @@
+{
+  "head": "ea9bdb54bcd587f79c578e017463f1c16115522b",
+  "base": "origin/main",
+  "merge_base": "5d3fdedc426c4555a6916674bb81fb554c102ce6",
+  "files": [
+    "deploy/router/history_move.py",
+    "deploy/router/restart_tape_recorder.py",
+    "deploy/router/tape_recorder.py",
+    "deploy/router/venues.py",
+    "scripts/public_deribit_recorder.py",
+    "scripts/public_liquidation_recorder.py",
+    "scripts/public_market_history.py",
+    "scripts/public_market_reconcile.py",
+    "scripts/public_market_recorder.py",
+    "tests/unit/deploy/test_tape_recorder_restart.py",
+    "tests/unit/scaffold/test_history_guard.py",
+    "tests/unit/scaffold/test_history_move.py",
+    "tests/unit/scaffold/test_public_liquidation_recorder.py",
+    "tests/unit/scaffold/test_public_market_history.py",
+    "tests/unit/scaffold/test_public_market_reconcile.py",
+    "tests/unit/scaffold/test_public_market_reconcile_loop.py",
+    "tests/unit/scaffold/test_public_market_recorder.py",
+    "tests/unit/scaffold/test_public_market_recorder_recovery.py",
+    "tests/unit/scaffold/test_public_market_startup.py",
+    "tests/unit/scaffold/test_tape_day_files_funding.py",
+    "tests/unit/scaffold/test_tape_kraken.py",
+    "tests/unit/scaffold/test_tape_statistics_focus.py",
+    "tests/unit/scaffold/test_tape_statistics_recovery.py"
+  ],
+  "exit": 0,
+  "grade": "STATIC_MYPY_REPORT"
+}

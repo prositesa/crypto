@@ -1,0 +1,27 @@
+{
+ "scenario": "S17",
+ "provider": "agy_cli",
+ "title": "an overload text (unknown)",
+ "provenance": "SYNTHETIC",
+ "source": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)",
+ "derivation": "agy's quota, throttle and overload texts are not captured yet (brain plan section 12); an unknown text is CLI_ERROR, never a guessed QUOTA",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"conversation_id\":\"\",\"status\":\"ERROR\",\"response\":\"\",\"error\":\"503 Service Unavailable: the model is overloaded\",\"duration_seconds\":0,\"num_turns\":0}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "exit:1",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

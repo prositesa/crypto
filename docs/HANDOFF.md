@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: R8 isolated14.765s restart metadata without existing Writer job scope; R9 scoped it, all FULL/guards held, C0/Linux static GREEN. SENT+quality4 pending; prior2+15 PASS retained. Native PAPER->FULL->flat restart proven; filled recovery/final train OPEN. Receipt DIAG-P5-CP4-WAIT-8CEEF9D-XB.
+- State: CP4 SENT+quality4 x86 PASS5/46.56s, metadata2.602s, startup margin10.176s; prior OUTCOME+guard2 and15 retained. No known code blocker. Native PAPER->FULL->flat restart proven; next H5/path checks then filled cold recovery ontest3, ONE final train/merge. Receipt DIAG-P5-CP4-SCOPE-9A6848F-XB.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -39,7 +39,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Requests waiting for an answer
 
-- **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Root owns only the approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} until RETURN; normal focused flow AST held, Source C0 and Linux workflow controls24 GREEN. Canonical files remain unchanged before this announcement; pregate/other workflow files stay with their owners.
+- **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} adopted under Root lease until RETURN; ordinary focused flow AST held, source C0 and Linux controls24 GREEN. pregate/other workflow files stay with their owners; sync LOCK_HELD debt preserved.
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py, paper_protection_source.py and the DATA read in store/repos/paper_protection.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
 

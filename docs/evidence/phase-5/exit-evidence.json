@@ -651,12 +651,12 @@
     "formal_phase_pass": false
   },
   "current_closure_result": {
-    "source_parent": "8ceef9d4a5a938cf6b6613b74465d7003847cf65",
-    "terminal_component": "DIAG-P5-CP4-WAIT-8CEEF9D-XB",
-    "passed": 0,
-    "failed": 1,
-    "archive_sha256": "9c6e4f7ff2a0e7def8dfef1868f7910f51b436ab0a3d1415e0b826d4bd458abb",
-    "first_failure": "Original SENT startup deadline after14.765s awaited restart-result metadata job without existing replay scope; S9 has no pending/unresolved debts and cash retained.",
+    "source_parent": "9a6848fe4b9844dec980ee657802a880652d8e79",
+    "terminal_component": "DIAG-P5-CP4-SCOPE-9A6848F-XB",
+    "passed": 5,
+    "failed": 0,
+    "archive_sha256": "960d9f68992a2ec3806461c6598b77e81631dde0a0c4ef41de88e7ea029ea82e",
+    "first_failure": null,
     "repair": "Only record_restart_results outer Writer call uses existing _in_job_scope; real audit/SQL/both syncs/metadataFULL/coverage/deadlines held. Source C0; causal SENT+quality4 pending.",
     "source_review": ".cache/p5-closure-20261123/review/phase5-restart-result-scope-r9-closed-source-review.json",
     "retained_components": {
@@ -672,11 +672,11 @@
       "phase_closed": false,
       "user_decision_pending": false
     },
-    "runtime": "Original repeated-fill fault fixed; OUTCOME+scalar guard2PASS retained. Current scoped metadata causal/quality run pending; no phase/native/final train credit.",
+    "runtime": "CP4 SENT physical cold recovery and result-quality4 PASS; metadata original-clock2.602437018s, original startup margin10.176127683s. OUTCOME+scalar guard2PASS and15 prior components retained. No phase/native/final train credit.",
     "phase_closed": false,
     "user_decision_pending": false,
-    "seconds": 55.24,
-    "next": "Causal SENT+quality4, H5/path checks, focusedtest3, freeze/ONE final train, match-head merge and closure.",
+    "seconds": 46.56,
+    "next": "H5/path checks once; focusedtest3 with router load; freeze/ONE final train, exact-head merge and closure.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
@@ -684,6 +684,10 @@
       "failed": 1,
       "seconds": 113.61,
       "archive_sha256": "6e7ed73b18b8527638c89c856e8ce84163e410f133bbb7851ea9a16965b0e4ff"
-    }
+    },
+    "metadata_after_ns": 2602437018,
+    "startup_deadline_margin_ns": 10176127683,
+    "measured_before_interval_ns": 14765419494,
+    "comparison_limit": "Before is actual receiver-finish to S9-entry interval whose only awaited Writer step is metadata; after is direct original method clock. No claim about COMMIT duration, isolated host load or native speed."
   }
 }

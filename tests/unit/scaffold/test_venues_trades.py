@@ -1,0 +1,1271 @@
+"""The trade history of deploy/router/venues.py (HISTORY-DESIGN 2.3-2.6, 3.1-3.4 with the formats
+measured on 2026-11-27): Bybit day files, OKX module-1 monthly files and Kraken executions units,
+crypto USDT/USDC perpetuals only, on a real history disk of the test filesystem.
+
+Linux legs only. The archive root passes the real guard (history_disk); the network is a scripted
+in-process transport that records every request and answers with the measured shapes (Range,
+multipart ETags, Content-MD5, continuation tokens). Time is the controlled archive Clock.
+"""
+
+from __future__ import annotations
+
+import ast
+import base64
+import calendar
+import datetime
+import gzip
+import hashlib
+import io
+import json
+import logging
+import urllib.parse
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from deploy.router import history_move, venues
+
+from tests.unit.scaffold.test_venues_okx_funding_patch import (
+    Clock,
+    HistoryDisk,
+    history_disk,
+    packed,
+    use_disk,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+B1 = (
+    "timestamp,symbol,side,size,price,tickDirection,trdMatchID,grossValue,homeNotional,"
+    "foreignNotional"
+)
+B2 = B1 + ",RPI"
+O1 = "instrument_name,trade_id,side,price,size,created_time"
+O2 = O1 + ",source"
+BYBIT_FILES = "https://public.bybit.com/trading/"
+OKX_FILES = "https://static.okx.com/cdn/okex/traderecords/trades/monthly/"
+OKX_LISTING = "https://www.okx.com/api/v5/public/market-data-history"
+KRAKEN_TRADES = "https://futures.kraken.com/api/history/v3/market/"
+JAN_2022_UTC8 = 1_640_966_400_000  # 2022-01-01 00:00 UTC+8 (= 2021-12-31 16:00 UTC)
+
+
+def ms(year: int, month: int, day: int, hour: int = 0) -> int:
+    return calendar.timegm((year, month, day, hour, 0, 0)) * 1000
+
+
+TODAY = ms(2026, 11, 25)  # the controlled Clock starts at 2026-11-25 00:00 UTC
+
+
+class EndLoop(BaseException):
+    """Ends a loop at a chosen wait."""
+
+
+@dataclass(frozen=True)
+class Fs:
+    """A statvfs reading (the three fields the reserve guard reads)."""
+
+    f_frsize: int
+    f_blocks: int
+    f_bavail: int
+
+
+@dataclass
+class Answer:
+    status: int
+    head: dict[str, str]
+    body: bytes = b""
+    cut: int | None = None  # deliver this many body bytes, then the connection breaks
+
+
+@dataclass
+class Net:
+    """venues.transport replaced: routes by URL prefix, records (method, url, headers)."""
+
+    routes: list[tuple[str, Callable[[str, str, dict[str, str]], Answer]]] = field(
+        default_factory=list
+    )
+    calls: list[tuple[str, str, dict[str, str]]] = field(default_factory=list)
+
+    def route(self, prefix: str, handler: Callable[[str, str, dict[str, str]], Answer]) -> None:
+        self.routes.insert(0, (prefix, handler))
+
+    def __call__(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, Any],
+        timeout: float,
+        sink: Callable[[bytes], None] | None = None,
+        on_head: Callable[[int, dict[str, Any]], None] | None = None,
+    ) -> tuple[int, dict[str, Any], bytes]:
+        assert timeout > 0
+        self.calls.append((method, url, dict(headers)))
+        handler = next((h for prefix, h in self.routes if url.startswith(prefix)), None)
+        assert handler is not None, f"unexpected request {method} {url}"
+        answer = handler(method, url, dict(headers))
+        if on_head is not None:
+            on_head(answer.status, dict(answer.head))
+        if method == "HEAD":
+            return answer.status, dict(answer.head), b""
+        body = answer.body if answer.cut is None else answer.body[: answer.cut]
+        if sink is None or answer.status not in (200, 206):
+            return answer.status, dict(answer.head), body
+        for start in range(0, len(body), 4096):
+            sink(body[start : start + 4096])
+        if answer.cut is not None:
+            raise venues.NetError("ConnectionResetError: scripted break")
+        return answer.status, dict(answer.head), b""
+
+    def urls(self, prefix: str = "") -> list[str]:
+        return [url for _method, url, _headers in self.calls if url.startswith(prefix)]
+
+
+def file_answer(body: bytes, headers: dict[str, str], *, etag: str, **extra: str) -> Answer:
+    """A CDN file answer that honours Range like public.bybit.com and static.okx.com (measured)."""
+    head = {"content-length": str(len(body)), "etag": f'"{etag}"'} | extra
+    wanted = headers.get("Range")
+    if wanted is None:
+        return Answer(200, head, body)
+    start = int(wanted.removeprefix("bytes=").removesuffix("-"))
+    head |= {
+        "content-length": str(len(body) - start),
+        "content-range": f"bytes {start}-{len(body) - 1}/{len(body)}",
+    }
+    return Answer(206, head, body[start:])
+
+
+def json_answer(data: object) -> Answer:
+    return Answer(200, {"content-type": "application/json"}, json.dumps(data).encode())
+
+
+@pytest.fixture
+def disk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> HistoryDisk:
+    made = history_disk(tmp_path)
+    use_disk(monkeypatch, made)
+    monkeypatch.setattr(venues, "CLOCK", Clock())
+    monkeypatch.setattr(
+        venues,
+        "RESERVE",
+        venues.ReserveGuard(
+            statvfs=lambda _path: SimpleNamespace(f_frsize=1, f_blocks=10**12, f_bavail=8 * 10**11)
+        ),
+    )
+    return made
+
+
+@pytest.fixture
+def net(disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch) -> Net:
+    del disk
+    scripted = Net()
+    monkeypatch.setattr(venues, "transport", scripted)
+    return scripted
+
+
+def tree(folder: Path) -> list[tuple[str, int]]:
+    return sorted(
+        (str(path.relative_to(folder)), path.lstat().st_size) for path in folder.rglob("*")
+    )
+
+
+# ---------------------------------------------------------------- Bybit
+
+
+def bybit_text(
+    symbol: str,
+    day: int,
+    rows: int,
+    *,
+    header: str = B2,
+    descending: bool = False,
+    integer: bool = False,
+    noise: bool = False,
+) -> str:
+    """A trading-archive day in a measured form: fraction or integer seconds, either order."""
+    lines = []
+    for i in range(rows):
+        second = day // 1000 + 3 * i
+        stamp = f"{second}" if integer or i == rows // 2 else f"{second}.{i % 9 + 1}"
+        match = hashlib.sha256(f"{symbol}{day}{i}".encode()).hexdigest()[:32] if noise else f"m{i}"
+        line = f"{stamp},{symbol},{'Buy' if i % 2 else 'Sell'},0.001,60000.50,PlusTick,{match}"
+        line += ",6.000050e+01,0.001,60.0005"
+        lines.append(line + (",0" if header == B2 else ""))
+    if descending:
+        lines.reverse()
+    return header + "\n" + "".join(line + "\n" for line in lines)
+
+
+def gz(text: str) -> bytes:
+    return gzip.compress(text.encode("ascii"), mtime=0)
+
+
+def md5(body: bytes) -> str:
+    return hashlib.md5(body, usedforsecurity=False).hexdigest()
+
+
+def write_gz(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "BTCUSDT2026-11-20.csv.gz"
+    path.write_bytes(gz(text))
+    return path
+
+
+def test_bybit_plan_is_crypto_usdt_usdc_from_the_probe_to_the_delisting_newest_first() -> None:
+    now = ms(2020, 4, 1, 12)
+    first = ms(2020, 3, 25, 10)
+    usdt = {"settle": "USDT", "quote": "USDT"}
+    universe: dict[str, Any] = {
+        "BTCUSDT": {"status": "Trading", "first": first, "symbolType": ""} | usdt,
+        "OLDUSDT": {"status": "Closed", "first": ms(2020, 3, 20), "symbolType": ""}
+        | usdt
+        | {"delivery": ms(2020, 3, 28, 13)},
+        "NEWUSDT": {"status": "Trading", "first": None, "symbolType": "", "launch": 1514764800000}
+        | usdt,
+        "NEVERUSDT": {"status": "Closed", "first": -1, "symbolType": ""} | usdt,
+        "MEMEUSDT": {"status": "Trading", "first": ms(2020, 3, 30), "symbolType": "innovation"}
+        | usdt,
+        "AAPLUSDT": {"status": "Trading", "first": first, "symbolType": "stock"} | usdt,
+        "BTCPERP": {"status": "Trading", "first": ms(2020, 3, 31), "symbolType": ""}
+        | {"settle": "USDC", "quote": "USDC"},
+        "XRPUSDT": {"status": "Trading", "first": ms(2020, 3, 31), "symbolType": ""},
+    }
+    rows, info = venues.bybit_trade_plan(universe, now, venues.Scope("bybit", "", None))
+    pairs = [
+        ("BTCPERP", 31),
+        ("BTCUSDT", 31),
+        ("MEMEUSDT", 31),
+        ("XRPUSDT", 31),
+        ("BTCUSDT", 30),
+        ("MEMEUSDT", 30),
+        ("BTCUSDT", 29),
+        *((symbol, day) for day in (28, 27, 26, 25) for symbol in ("BTCUSDT", "OLDUSDT")),
+    ]
+    assert [row["key"] for row in rows] == [
+        f"bybit/trades/{symbol}/{symbol}2020-03-{day:02d}.csv.gz" for symbol, day in pairs
+    ]
+    assert info["excluded"] == {"AAPLUSDT": "bybit-symbolType:stock"}
+    assert info["unprobed"] == ["NEWUSDT"]
+    assert info["class_rules"] == {"bybit-symbolType:empty": 4, "bybit-symbolType:innovation": 1}
+    klines = {row["symbol"] for row in venues.bybit_plans(universe, now)["klines_1m"]}
+    assert klines == {"BTCUSDT", "OLDUSDT", "MEMEUSDT", "AAPLUSDT", "XRPUSDT"}  # USDT scope kept
+    narrowed, _ = venues.bybit_trade_plan(universe, now, venues.Scope("bybit", "2020-04", None))
+    assert narrowed == []
+    rolled, _ = venues.bybit_trade_plan(universe, now, venues.Scope("bybit", "", 2021))
+    assert rolled == []
+
+
+def test_bybit_universe_takes_usdc_and_records_class_settle_and_quote(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+
+    def instrument(
+        symbol: str, settle: str, kind: str = "", contract: str = "LinearPerpetual"
+    ) -> dict[str, str]:
+        return {
+            "symbol": symbol,
+            "contractType": contract,
+            "status": "Trading",
+            "settleCoin": settle,
+            "quoteCoin": settle,
+            "symbolType": kind,
+            "launchTime": "1700000000000",
+        }
+
+    live = [
+        instrument("BTCUSDT", "USDT"),
+        instrument("BTCPERP", "USDC"),
+        instrument("AAPLUSDT", "USDT", "stock"),
+        instrument("BTCUSD", "BTC", contract="InversePerpetual"),
+        instrument("BTC-26DEC26", "USDT", contract="LinearFutures"),
+    ]
+    closed = [instrument("OLDUSDT", "USDT") | {"status": "Closed", "deliveryTime": "1710000000000"}]
+
+    def api(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        if "/v5/market/instruments-info" in url:
+            status = query.get("status", [""])[0]
+            rows = {"": live, "Closed": closed}.get(status, [])
+            return json_answer({"retCode": 0, "result": {"list": rows, "nextPageCursor": ""}})
+        assert "/v5/market/kline" in url
+        older = "end" in query
+        candles = [] if older else [["1700000000000", "1", "1", "1", "1", "1", "1"]]
+        return json_answer({"retCode": 0, "result": {"list": candles}})
+
+    net.route("https://api.bybit.com/", api)
+    universe = venues.bybit_universe(venues.Ctx())
+    assert set(universe) == {"BTCUSDT", "BTCPERP", "AAPLUSDT", "OLDUSDT"}
+    assert (universe["BTCPERP"]["settle"], universe["BTCPERP"]["quote"]) == ("USDC", "USDC")
+    assert universe["AAPLUSDT"]["symbolType"] == "stock"
+    assert all(entry["first"] == 1700000000000 for entry in universe.values())
+    plans = venues.bybit_plans(universe, TODAY)
+    assert "BTCPERP" not in {row["symbol"] for row in plans["funding"]}
+    rows, info = venues.bybit_trade_plan(universe, TODAY, venues.Scope("bybit", "", None))
+    assert {row["key"].split("/")[2] for row in rows} == {"BTCUSDT", "BTCPERP", "OLDUSDT"}
+    assert info["excluded"] == {"AAPLUSDT": "bybit-symbolType:stock"}
+
+
+@pytest.mark.parametrize(
+    ("day", "header", "descending", "integer"),
+    [
+        (ms(2021, 6, 15), B1, True, False),  # newest row first, fraction seconds
+        (ms(2021, 12, 6), B1, True, False),  # the last descending day
+        (ms(2021, 12, 7), B1, False, True),  # ascending integer seconds
+        (ms(2022, 12, 20), B1, False, True),
+        (ms(2022, 12, 21), B1, False, False),  # ascending fraction seconds
+        (ms(2026, 11, 20), B2, False, False),  # RPI column from 2025-04-03
+    ],
+)
+def test_bybit_check_accepts_every_measured_era_and_header_form(
+    tmp_path: Path, day: int, header: str, descending: bool, integer: bool
+) -> None:
+    text = bybit_text("BTCUSDT", day, 50, header=header, descending=descending, integer=integer)
+    found = venues.bybit_trades_check(day)(write_gz(tmp_path, text))
+    assert found["header"] == ("B2" if header == B2 else "B1")
+    assert found["rows"] == 50
+    first, last = float(found["first_ts"]), float(found["last_ts"])
+    assert first > last if descending else first < last
+
+
+def test_bybit_check_accepts_a_header_only_day_and_a_last_line_without_newline(
+    tmp_path: Path,
+) -> None:
+    day = ms(2026, 11, 20)
+    check = venues.bybit_trades_check(day)
+    assert check(write_gz(tmp_path, B2 + "\n")) == {"header": "B2", "rows": 0}
+    text = bybit_text("BTCUSDT", day, 3)
+    assert check(write_gz(tmp_path, text.removesuffix("\n")))["rows"] == 3
+
+
+def _swap_side(text: str) -> str:
+    head, first, rest = text.split("\n", 2)
+    return "\n".join([head, first.replace(",Sell,", ",sell,"), rest])
+
+
+def _short_row(text: str) -> str:
+    lines = text.split("\n")
+    lines[10] = lines[10].rsplit(",", 1)[0]
+    return "\n".join(lines)
+
+
+REFUSED_FORMS: dict[str, tuple[int, Callable[[int], str]]] = {
+    "unknown header": (
+        ms(2026, 11, 20),
+        lambda d: bybit_text("BTCUSDT", d, 20).replace(B2, "time,symbol,side", 1),
+    ),
+    "ascending before 2021-12-07": (ms(2021, 6, 15), lambda d: bybit_text("BTCUSDT", d, 20)),
+    "fraction in the integer era": (ms(2022, 6, 15), lambda d: bybit_text("BTCUSDT", d, 20)),
+    "descending after 2022-12-20": (
+        ms(2026, 11, 20),
+        lambda d: bybit_text("BTCUSDT", d, 20, descending=True),
+    ),
+    "a line with another column count": (
+        ms(2026, 11, 20),
+        lambda d: _short_row(bybit_text("BTCUSDT", d, 20)),
+    ),
+    "a side that is not Buy or Sell": (
+        ms(2026, 11, 20),
+        lambda d: _swap_side(bybit_text("BTCUSDT", d, 20)),
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(REFUSED_FORMS))
+def test_bybit_check_refuses_a_form_that_was_not_measured(tmp_path: Path, case: str) -> None:
+    day, make = REFUSED_FORMS[case]
+    with pytest.raises(venues.Refused):
+        venues.bybit_trades_check(day)(write_gz(tmp_path, make(day)))
+
+
+def test_bybit_check_reports_a_broken_gzip_stream_as_damage_not_as_a_format(
+    tmp_path: Path,
+) -> None:
+    day = ms(2026, 11, 20)
+    path = write_gz(tmp_path, bybit_text("BTCUSDT", day, 200, noise=True))
+    path.write_bytes(path.read_bytes()[:-20])
+    with pytest.raises(venues.DataError) as caught:
+        venues.bybit_trades_check(day)(path)
+    assert not isinstance(caught.value, venues.Refused)
+
+
+def bybit_row(day: int, symbol: str = "BTCUSDT") -> dict[str, Any]:
+    return {"key": venues.bybit_trade_key(symbol, day)}
+
+
+def bybit_url(day: int, symbol: str = "BTCUSDT") -> str:
+    return f"{BYBIT_FILES}{symbol}/{symbol}{venues.ymd(day)}.csv.gz"
+
+
+@pytest.mark.parametrize(
+    ("etag", "length", "outcome", "checksum"),
+    [
+        ("single", None, "ok", "etag"),  # a single-part ETag is the file's MD5: checked
+        ("wrong", None, "failed", None),  # an MD5 that does not match refuses every try
+        ("multipart", None, "ok", "none"),  # '<hex>-N' carries no MD5: length only
+        ("multipart", "+5", "failed", None),  # Content-Length that does not match
+        ("multipart", "absent", "failed", None),  # Bybit is verified by Content-Length
+    ],
+)
+def test_bybit_file_md5_on_single_part_etag_and_content_length(
+    disk: HistoryDisk, net: Net, etag: str, length: str | None, outcome: str, checksum: str | None
+) -> None:
+    day = ms(2026, 11, 20)
+    body = gz(bybit_text("BTCUSDT", day, 30))
+    tag = {"single": md5(body), "wrong": md5(b"other"), "multipart": md5(body) + "-3"}[etag]
+
+    def serve(_method: str, _url: str, headers: dict[str, str]) -> Answer:
+        answer = file_answer(body, headers, etag=tag)
+        if length == "+5":
+            answer.head["content-length"] = str(len(body) + 5)
+        elif length == "absent":
+            del answer.head["content-length"]
+        return answer
+
+    net.route(BYBIT_FILES, serve)
+    files = venues.TradeFiles.open("bybit")
+    assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(day)) == outcome
+    files.close()
+    dest = disk.root / "bybit" / "trades" / "BTCUSDT" / "BTCUSDT2026-11-20.csv.gz"
+    assert not list(disk.root.rglob("*.part"))
+    if outcome == "ok":
+        assert dest.read_bytes() == body
+        saved = venues.Ledger("bybit", "trades").get(bybit_row(day)["key"])
+        assert saved is not None
+        assert (saved["checksum"], saved["md5"], saved["header"], saved["rows"]) == (
+            checksum,
+            md5(body),
+            "B2",
+            30,
+        )
+    else:
+        assert not dest.exists()
+        assert len(net.calls) == venues.FILE_TRIES
+
+
+def test_bybit_404_is_recorded_absent_and_asked_again_by_its_age(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    young, old = ms(2026, 11, 20), ms(2026, 10, 1)
+    present: set[int] = set()
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        day = young if url == bybit_url(young) else old
+        if day not in present:
+            return Answer(404, {"content-length": "0"})
+        body = gz(bybit_text("BTCUSDT", day, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    files = venues.TradeFiles.open("bybit")
+    ctx = venues.Ctx()
+    for day in (young, old):
+        assert venues.bybit_trade_unit(ctx, files, bybit_row(day)) == "absent"
+    assert net.urls() == [bybit_url(young), bybit_url(old)]
+    for day in (young, old):  # younger than 10 days: asked every pass; older: once a month
+        assert venues.bybit_trade_unit(ctx, files, bybit_row(day)) == "absent"
+    assert net.urls() == [bybit_url(young), bybit_url(old), bybit_url(young)]
+    venues.CLOCK.sleep(31 * 86_400)
+    assert venues.bybit_trade_unit(ctx, files, bybit_row(old)) == "absent"
+    assert net.urls()[-1] == bybit_url(old)
+    present.add(young)
+    assert venues.bybit_trade_unit(ctx, files, bybit_row(young)) == "ok"
+    files.close()
+    kept = venues.KeyLog("bybit", "trades", "absent")
+    assert set(kept.rows) == {bybit_row(old)["key"]}  # the day that arrived left the register
+    assert kept.path.read_bytes().count(b"\n") == 1  # one row per key after the pass
+
+
+def test_bybit_unknown_form_is_refused_per_file_while_the_next_file_is_fetched(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    newer, older = ms(2026, 11, 20), ms(2026, 11, 19)
+    bodies = {
+        bybit_url(newer): gz(bybit_text("BTCUSDT", newer, 9).replace(B2, "time,symbol,side,x")),
+        bybit_url(older): gz(bybit_text("BTCUSDT", older, 9)),
+    }
+    net.route(BYBIT_FILES, lambda _m, url, h: file_answer(bodies[url], h, etag=md5(bodies[url])))
+    rows = [bybit_row(older), bybit_row(newer)]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"refused": 1, "ok": 1}
+    assert net.urls() == [bybit_url(newer), bybit_url(older)]  # newest first
+    refused = venues.KeyLog("bybit", "trades", "refused").get(bybit_row(newer)["key"])
+    assert refused is not None
+    assert "unknown header form" in refused["reason"]
+    assert refused["count"] == 1
+    assert not (disk.root / "bybit" / "trades" / "BTCUSDT" / "BTCUSDT2026-11-20.csv.gz").exists()
+    assert not venues.hold_path("bybit").exists()  # a refusal never holds the roll-off
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"refused": 1, "skip": 1}
+    assert len(net.calls) == 2  # not asked again by the same program within 30 days
+    monkeypatch.setattr(venues, "PROGRAM", "another-version")
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"refused": 1, "skip": 1}
+    assert len(net.calls) == 3
+
+
+def test_bybit_large_file_resumes_by_range_and_keeps_its_md5(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(venues, "RESUME_MIN_BYTES", 1000)
+    day = ms(2026, 11, 20)
+    body = gz(bybit_text("BTCUSDT", day, 400, noise=True))
+    assert len(body) > 6000
+
+    def broken(h: dict[str, str]) -> Answer:
+        answer = file_answer(body, h, etag=md5(body))
+        answer.cut = 3000  # the connection breaks after 3000 bytes
+        return answer
+
+    answers: list[Callable[[dict[str, str]], Answer]] = [
+        broken,
+        lambda h: file_answer(body, h, etag=md5(body)),
+    ]
+    net.route(BYBIT_FILES, lambda _m, _u, h: answers.pop(0)(h))
+    files = venues.TradeFiles.open("bybit")
+    assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(day)) == "ok"
+    files.close()
+    assert [headers.get("Range") for _m, _u, headers in net.calls] == [None, "bytes=3000-"]
+    dest = disk.root / "bybit" / "trades" / "BTCUSDT" / "BTCUSDT2026-11-20.csv.gz"
+    assert dest.read_bytes() == body
+    saved = venues.Ledger("bybit", "trades").get(bybit_row(day)["key"])
+    assert saved is not None
+    assert saved["md5"] == md5(body)
+    assert not list(disk.root.rglob("*.part"))
+    assert venues.load_json(venues.mfile("bybit", "trades", ".partial.json")) == {}
+
+
+def test_bybit_resume_with_another_etag_starts_the_file_again(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(venues, "RESUME_MIN_BYTES", 1000)
+    day = ms(2026, 11, 20)
+    body = gz(bybit_text("BTCUSDT", day, 400, noise=True))
+    tag = md5(body)
+
+    def first(h: dict[str, str]) -> Answer:
+        answer = file_answer(body, h, etag=tag)
+        answer.cut = 3000
+        return answer
+
+    def republished(h: dict[str, str]) -> Answer:
+        answer = file_answer(body, h, etag=tag)
+        answer.head["etag"] = '"' + md5(b"new version") + '"'
+        return answer
+
+    def again(h: dict[str, str]) -> Answer:
+        return file_answer(body, h, etag=tag)
+
+    answers = [first, republished, again]
+    net.route(BYBIT_FILES, lambda _m, _u, h: answers.pop(0)(h))
+    files = venues.TradeFiles.open("bybit")
+    assert venues.bybit_trade_unit(venues.Ctx(), files, bybit_row(day)) == "ok"
+    files.close()
+    assert [headers.get("Range") for _m, _u, headers in net.calls] == [
+        None,
+        "bytes=3000-",
+        None,
+    ]
+    assert (disk.root / "bybit/trades/BTCUSDT/BTCUSDT2026-11-20.csv.gz").read_bytes() == body
+
+
+def test_backfill_hold_stays_while_files_are_left_and_goes_when_the_plan_is_done(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    good, late = ms(2026, 11, 20), ms(2025, 3, 3)
+    broken = [True]
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if url == bybit_url(late) and broken[0]:
+            return Answer(500, {"content-length": "0"})
+        day = good if url == bybit_url(good) else late
+        body = gz(bybit_text("BTCUSDT", day, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(good), bybit_row(late)]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1, "failed": 1}
+    hold = json.loads(venues.hold_path("bybit").read_bytes())
+    assert history_move.hold_ok(hold)
+    assert (hold["kind"], hold["years"], hold["holder"]) == ("backfill", [2025], "venues/bybit")
+    broken[0] = False
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"skip": 1, "ok": 1}
+    assert not venues.hold_path("bybit").exists()
+
+
+def test_trade_scope_follows_from_and_the_rolled_floor_year(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    days = [ms(2026, 11, 20), ms(2026, 10, 5), ms(2025, 12, 31)]
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        body = gz(bybit_text("BTCUSDT", ms(2026, 11, 20), 3))
+        del url
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(day) for day in days]
+    rolling = disk.root / "manifests" / "rolling"
+    rolling.mkdir(parents=True)
+    floor = {"schema": 1, "earliest_trade_year": 2026, "rolled_year": 2025, "at_ms": 1}
+    (rolling / "floor-year.json").write_text(json.dumps(floor), encoding="utf-8")
+    monkeypatch.setitem(disk.cfg["trades"], "bybit", {"from": "2026-11"})
+    venues.run_bybit_trades(venues.Ctx(), rows)
+    assert net.urls() == [bybit_url(days[0])]
+    monkeypatch.setitem(disk.cfg["trades"], "bybit", {"from": "earliest"})
+    venues.run_bybit_trades(venues.Ctx(), rows)
+    assert bybit_url(days[2]) not in net.urls()  # 2025 was rolled off: never fetched again
+    (rolling / "floor-year.json").write_text("{", encoding="utf-8")
+    calls = len(net.calls)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"scope_refused": 1}
+    assert len(net.calls) == calls
+
+
+# ---------------------------------------------------------------- OKX
+
+
+def seed_candles(families: list[str], day: str = "2022-01-01") -> list[dict[str, Any]]:
+    """One verified all-swap candle file naming the given instruments; returns its manifest."""
+    key = f"okx/candles_1m/ALLSWAP/allswap-candlesticks-{day}.zip"
+    url = (
+        "https://static.okx.com/cdn/okex/traderecords/candlesticks/daily/"
+        f"{day.replace('-', '')}/allswap-candlesticks-{day}.zip"
+    )
+    rows = "".join(f"{name},1,1,1,1,1,1,1,{JAN_2022_UTC8},1\n" for name in families)
+    body = packed(
+        f"allswap-candlesticks-{day}.csv",
+        "instrument_name,open,high,low,close,vol,vol_ccy,vol_quote,open_time,confirm\n" + rows,
+    )
+    target = venues.safe_path(key)
+    assert target is not None
+    venues.write_atomic(target, body)
+    ledger = venues.Ledger("okx", "candles_1m")
+    ledger.add({"key": key, "url": url, "bytes": len(body)})
+    ledger.close()
+    return [{"key": key, "url": url, "size_mib": 0.001, "period": day}]
+
+
+def test_okx_trade_families_come_from_candles_without_coin_margined_swaps(
+    disk: HistoryDisk,
+) -> None:
+    del disk
+    rows = seed_candles(
+        [
+            "BTC-USDT-SWAP",
+            "ETH-USDC-SWAP",
+            "BTC-USD-SWAP",
+            "ENJ-USDT-SWAP#OLD#1716451253696",
+            "1INCH-USDT-SWAP",
+            "BTC-USDT-260327",
+        ]
+    )
+    trades = venues.okx_families(rows, venues.OKX_TRADE_FAMILY_RE)
+    assert trades == {"BTC-USDT", "ETH-USDC", "ENJ-USDT", "1INCH-USDT"}
+    assert venues.okx_families(rows) == {"BTC-USDT", "ENJ-USDT", "1INCH-USDT"}  # funding: USDT
+
+
+def okx_name(family: str, month: str) -> str:
+    return f"{family}-SWAP-trades-{month}.zip"
+
+
+def okx_url(family: str, month: str) -> str:
+    return f"{OKX_FILES}{month.replace('-', '')}/{okx_name(family, month)}?v=1001"
+
+
+def test_okx_trade_listing_is_monthly_5_families_a_call_crypto_only_with_the_rule_recorded(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    extra = [f"C{n}-USDT-SWAP" for n in range(6)]
+    candle_rows = seed_candles(
+        [
+            "BTC-USDT-SWAP",
+            "ETH-USDC-SWAP",
+            "BTC-USD-SWAP",
+            "AAPL-USDT-SWAP",
+            "ANC-USDT-SWAP",
+            "OLD1-USDT-SWAP#OLD#1716451253696",
+            *extra,
+        ]
+    )
+    universe = {
+        "BTC-USDT-SWAP": {"category": "1"},
+        "ETH-USDC-SWAP": {"category": "1"},
+        "AAPL-USDT-SWAP": {"category": "3"},
+        "ANC-USDT-SWAP": {"category": "1", "gone": 1},
+    }
+    asked: list[dict[str, list[str]]] = []
+
+    def listing(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        asked.append(query)
+        details = []
+        for family in query["instFamilyList"][0].split(","):
+            group = [{"filename": okx_name(family, "2022-01"), "url": okx_url(family, "2022-01")}]
+            if family == "C0-USDT":
+                group = [{"filename": okx_name(family, "2022-01"), "url": "https://example.com/x"}]
+            if family == "BTC-USDT":
+                group.append(
+                    {"filename": okx_name(family, "2021-12"), "url": okx_url(family, "2021-12")}
+                )
+            details.append({"instFamily": family, "groupDetails": group})
+        return json_answer({"code": "0", "msg": "", "data": [{"details": details}]})
+
+    net.route(OKX_LISTING, listing)
+    scope = venues.Scope("okx", "", None)
+    rows = venues.okx_trade_manifest(venues.Ctx(), universe, candle_rows, scope, [])
+    families = sorted(
+        ["ANC-USDT", "BTC-USDT", "ETH-USDC", "OLD1-USDT", *(f"C{n}-USDT" for n in range(1, 6))]
+    )
+    assert [row["key"] for row in rows] == sorted(
+        f"okx/trades/{family}-SWAP/{okx_name(family, '2022-01')}" for family in families
+    )
+    assert all(row["period"] == "2022-01" for row in rows)
+    assert [len(query["instFamilyList"][0].split(",")) for query in asked] == [5, 5]
+    assert all(
+        (query["module"], query["dateAggrType"], query["begin"], query["end"])
+        == (["1"], ["monthly"], [str(JAN_2022_UTC8)], [str(JAN_2022_UTC8)])
+        for query in asked
+    )
+    assert "AAPL-USDT" not in ",".join(query["instFamilyList"][0] for query in asked)
+    listed = venues.load_json(venues.mfile("okx", "trades-listed", ".json"))
+    assert isinstance(listed, dict)
+    assert listed["2022-01"]["excluded"] == {"AAPL-USDT": "okx-instCategory:3"}
+    assert listed["2022-01"]["unrecorded"] == [
+        "C0-USDT",
+        "C1-USDT",
+        "C2-USDT",
+        "C3-USDT",
+        "C4-USDT",
+        "C5-USDT",
+        "OLD1-USDT",
+    ]
+    summary = venues.load_json(venues.mfile("okx", "trades", ".summary.json"))
+    assert isinstance(summary, dict)
+    assert summary["plan"]["unrecorded"] == listed["2022-01"]["unrecorded"]
+    calls = len(net.calls)
+    venues.okx_trade_manifest(venues.Ctx(), universe, candle_rows, scope, rows)
+    assert len(net.calls) == calls  # a month is listed once
+
+
+def test_okx_utc8_months_map_the_last_utc_day_to_both_files() -> None:
+    assert venues.okx_trade_months_of_day(ms(2026, 1, 15)) == ["2026-01"]
+    assert venues.okx_trade_months_of_day(ms(2026, 1, 31)) == ["2026-01", "2026-02"]
+    assert venues.okx_trade_months_of_day(ms(2025, 12, 31)) == ["2025-12", "2026-01"]
+    months = venues.okx_trade_months(datetime.date(2026, 12, 3))
+    assert (months[0], months[-1], len(months)) == ("2026-10", "2021-10", 61)
+    assert venues.okx_trade_months(datetime.date(2026, 12, 4))[0] == "2026-11"
+
+
+def okx_zip(name: str, header: str, rows: list[str], *, zip64: bool = False) -> bytes:
+    text = (header + "\r\n" + "".join(row + "\r\n" for row in rows)).encode()
+    result = io.BytesIO()
+    with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED) as archive:
+        if zip64:
+            with archive.open(name, "w", force_zip64=True) as member:
+                member.write(text)
+        else:
+            archive.writestr(name, text)
+    return result.getvalue()
+
+
+def okx_rows(layout: str, count: int, *, upper: bool) -> list[str]:
+    side = ("BUY", "SELL") if upper else ("buy", "sell")
+    rows = []
+    for i in range(count):
+        row = f"BTC-USDT-SWAP,{1000 + i},{side[i % 2]},60000.1,0.01,{JAN_2022_UTC8 + i}"
+        rows.append(row + (",0" if layout == "O2" else ""))
+    return rows
+
+
+def test_okx_trades_check_reads_both_layouts_crlf_and_zip64_members(tmp_path: Path) -> None:
+    path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
+    member = "BTC-USDT-SWAP-trades-2022-01.csv"
+    duplicated = [row for row in okx_rows("O1", 5, upper=True) for _twice in (1, 2)]  # 2021-10
+    path.write_bytes(okx_zip(member, O1, duplicated))
+    assert venues.okx_trades_check(path) == {
+        "layout": "O1",
+        "rows": 10,
+        "first_ms": JAN_2022_UTC8,
+        "last_ms": JAN_2022_UTC8 + 4,
+    }
+    path.write_bytes(okx_zip(member, O2, okx_rows("O2", 7, upper=False), zip64=True))
+    assert venues.okx_trades_check(path)["layout"] == "O2"
+    part = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip.part"  # checked before its rename
+    part.write_bytes(path.read_bytes())
+    assert venues.okx_trades_check(part)["rows"] == 7
+
+
+@pytest.mark.parametrize("case", ["member name", "five columns", "row columns", "side"])
+def test_okx_trades_check_refuses_a_layout_that_was_not_measured(tmp_path: Path, case: str) -> None:
+    path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
+    member, header, rows = "BTC-USDT-SWAP-trades-2022-01.csv", O1, okx_rows("O1", 6, upper=True)
+    if case == "member name":
+        member = "other.csv"
+    elif case == "five columns":
+        header, rows = O1.rsplit(",", 1)[0], [row.rsplit(",", 1)[0] for row in rows]
+    elif case == "row columns":
+        rows[2] += ",extra"
+    else:
+        rows[0] = rows[0].replace("BUY", "HOLD")
+    path.write_bytes(okx_zip(member, header, rows))
+    with pytest.raises(venues.Refused):
+        venues.okx_trades_check(path)
+
+
+def test_okx_trades_check_reports_a_bad_crc_as_damage(tmp_path: Path) -> None:
+    path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
+    text = (O1 + "\r\n" + "".join(r + "\r\n" for r in okx_rows("O1", 4, upper=True))).encode()
+    result = io.BytesIO()
+    with zipfile.ZipFile(result, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr("BTC-USDT-SWAP-trades-2022-01.csv", text)
+    data = result.getvalue()
+    at = data.index(b"60000.1")
+    path.write_bytes(data[:at] + b"70000.1" + data[at + 7 :])
+    with pytest.raises(venues.DataError) as caught:
+        venues.okx_trades_check(path)
+    assert not isinstance(caught.value, venues.Refused)
+
+
+def test_okx_trade_file_is_md5_verified_and_rechecked_by_etag(disk: HistoryDisk, net: Net) -> None:
+    member = "BTC-USDT-SWAP-trades-2022-01.csv"
+    bodies = [okx_zip(member, O1, okx_rows("O1", 4, upper=True))]
+
+    def serve(method: str, _url: str, headers: dict[str, str]) -> Answer:
+        body = bodies[-1]
+        digest = hashlib.md5(body, usedforsecurity=False)
+        answer = file_answer(
+            body,
+            headers,
+            etag=digest.hexdigest().upper(),
+            **{"content-md5": base64.b64encode(digest.digest()).decode()},
+        )
+        if method == "HEAD":
+            answer.body = b""
+        return answer
+
+    net.route(OKX_FILES, serve)
+    row = {
+        "key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2022-01')}",
+        "url": okx_url("BTC-USDT", "2022-01"),
+        "period": "2022-01",
+    }
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("okx")
+    assert venues.okx_trade_unit(ctx, files, row) == "ok"
+    saved = files.ledger.get(row["key"])
+    assert saved is not None
+    assert (saved["checksum"], saved["layout"]) == ("content-md5", "O1")
+    files.close()
+    kept = (disk.root / row["key"]).read_bytes()
+
+    def recheck() -> int:
+        return venues.okx_recheck(
+            ctx,
+            "trades",
+            [row],
+            venues.okx_trades_check,
+            refusals=venues.KeyLog("okx", "trades", "refused"),
+            partials=venues.Partials("okx", "trades"),
+        )
+
+    assert recheck() == 0  # the first call only starts the 30-day clock
+    bodies.append(okx_zip(member, O2, okx_rows("O2", 5, upper=False)))  # re-published
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 1
+    assert (disk.root / row["key"]).read_bytes() == bodies[-1]
+    bodies.append(okx_zip(member, "a,b,c,d,e", ["1,2,3,4,5"]))  # a layout never measured
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 0
+    assert (disk.root / row["key"]).read_bytes() == bodies[1]  # the held file stays
+    assert ctx.held_refused == {"okx": 1}
+    assert kept == bodies[0]
+
+
+# ---------------------------------------------------------------- Kraken
+
+
+def order(uid: str, direction: str, kind: str, ts: int) -> dict[str, Any]:
+    return {
+        "uid": uid,
+        "tradeable": "PF_XBTUSD",
+        "direction": direction,
+        "quantity": "0.0037",
+        "timestamp": ts - 5,
+        "limitPrice": "60348.00",
+        "orderType": kind,
+        "reduceOnly": kind == "PartialLiquidation",
+        "lastUpdateTimestamp": ts - 5,
+    }
+
+
+def element(uid: str, ts: int, *, taker: str = "Market", old: bool = False) -> dict[str, Any]:
+    execution: dict[str, Any] = {
+        "uid": uid,
+        "makerOrder": order(f"m-{uid}", "Sell", "Post", ts),
+        "takerOrder": order(f"t-{uid}", "Buy", taker, ts),
+        "timestamp": ts,
+        "quantity": "0.0037",
+        "price": "59751",
+        "markPrice": "59747.21224564051",
+        "limitFilled": False,
+        "usdValue": "221.08",
+    }
+    if old:
+        execution["oldTakerOrder"] = order(f"o-{uid}", "Buy", "Limit", ts)
+    return {
+        "uid": f"e-{uid}",
+        "timestamp": ts,
+        "event": {"Execution": {"execution": execution, "takerReducedQuantity": ""}},
+    }
+
+
+def pages(*chunks: list[dict[str, Any]]) -> Callable[[str, str, dict[str, str]], Answer]:
+    """Executions pages chained by continuation tokens P1, P2, ... (none on the last page)."""
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        index = int(query.get("continuation_token", ["P0"])[0][1:])
+        token = f"P{index + 1}" if index + 1 < len(chunks) else None
+        body = {"len": len(chunks[index]), "elements": chunks[index], "continuationToken": token}
+        return json_answer(body)
+
+    return serve
+
+
+def kraken_day(day: int) -> dict[str, Any]:
+    key = venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", day, monthly=False)
+    return {"key": key, "symbol": "PF_XBTUSD", "start": day, "end": day + venues.DAY, "kind": "d"}
+
+
+def unit_lines(path: Path) -> list[list[str]]:
+    lines = gzip.decompress(path.read_bytes()).decode("ascii").splitlines()
+    assert lines[0] == venues.KRAKEN_TRADES_HEADER
+    return [line.split(",") for line in lines[1:]]
+
+
+def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_list() -> None:
+    now = ms(2026, 11, 25, 12)
+    live = {"status": "live", "top": False}
+    universe: dict[str, Any] = {
+        "PF_XBTUSD": live | {"opening": ms(2026, 10, 15), "category": "Layer 1"},
+        "PF_NFTUSD": live | {"opening": ms(2026, 11, 22), "category": "NFT"},
+        "PF_USDTUSD": live | {"opening": ms(2026, 11, 23), "category": "Stablecoin"},
+        "PF_AAPLXUSD": live | {"opening": ms(2026, 11, 1), "category": "xStocks"},
+        "PF_TSLAUSD": live | {"opening": ms(2026, 11, 1), "category": "Equities"},
+        "PF_DEADUSD": {"status": "delisted", "opening": ms(2026, 9, 28), "category": "DeFi"}
+        | {"cut": ms(2026, 10, 20, 12), "top": False},
+        "PF_NOCUTUSD": {"status": "delisted", "opening": ms(2026, 9, 28), "category": "Meme"}
+        | {"cut": None, "top": False},
+    }
+    rows, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", None))
+    keys = [row["key"] for row in rows]
+    assert keys[:3] == [
+        "kraken/trades/PF_NFTUSD/PF_NFTUSD-trades-2026-11-24.csv.gz",
+        "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-24.csv.gz",
+        "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-24.csv.gz",
+    ]
+    assert set(keys) >= {
+        "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-10.csv.gz",
+        "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-09.csv.gz",
+        "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-10.csv.gz",
+    }
+    assert {key.split("/")[2] for key in keys} == {
+        "PF_XBTUSD",
+        "PF_NFTUSD",
+        "PF_USDTUSD",
+        "PF_DEADUSD",
+    }
+    assert info["excluded"] == {
+        "PF_AAPLXUSD": "kraken-category:xStocks",
+        "PF_TSLAUSD": "kraken-category:Equities",
+    }
+    dead = next(row for row in rows if row["key"].endswith("PF_DEADUSD-trades-2026-10.csv.gz"))
+    assert dead["end"] == ms(2026, 10, 20, 12)
+    klines = {row["symbol"] for row in venues.kraken_plans(universe, now, TODAY)["klines_1m"]}
+    assert klines == {"PF_XBTUSD", "PF_DEADUSD"}
+
+
+def test_kraken_unit_follows_the_token_keeps_equal_timestamps_and_every_order_type(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day = ms(2026, 11, 20)
+    net.route(
+        KRAKEN_TRADES,
+        pages(
+            [
+                element("a0", day - 1),  # before the unit (since is start - 1): dropped
+                element("a1", day + 10),
+                element("a2", day + 10, taker="PartialLiquidation"),
+                element("a3", day + 20, old=True),
+            ],
+            [element("a4", day + 20), element("a5", day + venues.DAY)],  # a5 is the next unit's
+        ),
+    )
+    files = venues.TradeFiles.open("kraken", seals=True)
+    assert venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day)) == "ok"
+    files.close()
+    queries = [urllib.parse.parse_qs(urllib.parse.urlsplit(url).query) for url in net.urls()]
+    assert [url.split("?")[0] for url in net.urls()] == [KRAKEN_TRADES + "PF_XBTUSD/executions"] * 2
+    assert queries[0] == {
+        "since": [str(day - 1)],
+        "before": [str(day + venues.DAY)],
+        "sort": ["asc"],
+        "count": ["1000"],
+    }
+    assert queries[1]["continuation_token"] == ["P1"]
+    columns = venues.KRAKEN_TRADES_HEADER.split(",")
+    rows = unit_lines(disk.root / kraken_day(day)["key"])
+    assert [row[columns.index("execution_uid")] for row in rows] == ["a1", "a2", "a3", "a4"]
+    taker = columns.index("taker_order_type")
+    assert [row[taker] for row in rows] == ["Market", "PartialLiquidation", "Market", "Market"]
+    assert rows[2][columns.index("old_taker_order_type")] == "Limit"
+    assert rows[0][columns.index("old_taker_order_type")] == ""
+    saved = venues.Ledger("kraken", "trades").get(kraken_day(day)["key"])
+    assert saved is not None
+    assert (saved["rows"], saved["first"], saved["last"]) == (4, day + 10, day + 20)
+
+
+@pytest.mark.parametrize("case", ["duplicate", "unknown key", "decreasing"])
+def test_kraken_unit_refuses_a_duplicate_an_unknown_shape_or_an_order_break(
+    disk: HistoryDisk, net: Net, case: str
+) -> None:
+    day = ms(2026, 11, 20)
+    chunk = [element("b1", day + 10), element("b2", day + 11)]
+    if case == "duplicate":
+        chunk.append(element("b2", day + 11))
+    elif case == "unknown key":
+        chunk[1]["event"]["Execution"]["execution"]["executionType"] = "liquidation"
+    else:
+        chunk.append(element("b3", day + 5))
+    net.route(KRAKEN_TRADES, pages(chunk))
+    files = venues.TradeFiles.open("kraken", seals=True)
+    ctx = venues.Ctx()
+    assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "refused"
+    assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "refused"
+    files.close()
+    assert len(net.calls) == 1  # recorded: not asked again by the same program within 30 days
+    assert not (disk.root / kraken_day(day)["key"]).exists()
+    assert not list(disk.root.rglob("*.part"))
+    assert venues.KeyLog("kraken", "trades", "refused").get(kraken_day(day)["key"]) is not None
+
+
+def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: Net) -> None:
+    month = ms(2026, 10, 1)
+    held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}
+
+    def serve(_method: str, url: str, _headers: dict[str, str]) -> Answer:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        start = int(query["since"][0]) + 1
+        chunk = [element(uid, start + 100 * n) for n, uid in enumerate(held.get(start, []))]
+        return json_answer({"len": len(chunk), "elements": chunk, "continuationToken": None})
+
+    net.route(KRAKEN_TRADES, serve)
+    ctx = venues.Ctx()
+    files = venues.TradeFiles.open("kraken", seals=True)
+    for day in held:
+        assert venues.kraken_trade_unit(ctx, files, kraken_day(day)) == "ok"
+    days_fetched = len(net.calls)
+    row = {
+        "key": venues.unit_key(venues.KRAKEN_TRADES, "PF_XBTUSD", month, monthly=True),
+        "symbol": "PF_XBTUSD",
+        "start": month,
+        "end": venues.next_month(month),
+        "kind": "m",
+    }
+    held.clear()  # a sealed day must come from its file, never from the venue again
+    assert venues.kraken_trade_unit(ctx, files, row) == "sealed"
+    files.close()
+    starts = {
+        int(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["since"][0]) + 1
+        for url in net.urls()[days_fetched:]
+    }
+    assert ms(2026, 10, 3) not in starts
+    assert ms(2026, 10, 4) not in starts
+    assert len(starts) == 29
+    rows = unit_lines(disk.root / str(row["key"]))
+    assert [r[1] for r in rows] == ["c1", "c2", "c3"]
+    assert not list((disk.root / "kraken" / "trades" / "PF_XBTUSD").glob("*-2026-10-0?.csv.gz"))
+    ledger = venues.Ledger("kraken", "trades")
+    assert set(ledger.rows) == {row["key"]}
+
+
+# ---------------------------------------------------------------- passes, config, guard
+
+
+def test_trades_run_last_in_every_venue_pass(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del disk
+    order_seen: list[str] = []
+
+    def rest(_ctx: object, ds: venues.RestDs, _rows: object, _workers: int) -> dict[str, int]:
+        order_seen.append(f"{ds.venue}:{ds.name}")
+        return {}
+
+    def stage(name: str) -> Callable[..., dict[str, int]]:
+        def run(*_args: object, **_kwargs: object) -> dict[str, int]:
+            order_seen.append(name)
+            return {}
+
+        return run
+
+    monkeypatch.setattr(venues, "run_rest", rest)
+    monkeypatch.setattr(venues, "run_bybit_trades", stage("bybit:trades"))
+    monkeypatch.setattr(venues, "run_kraken_trades", stage("kraken:trades"))
+    monkeypatch.setattr(venues, "okx_trades_stage", stage("okx:trades"))
+    monkeypatch.setattr(venues, "run_archive", stage("okx:archive"))
+    monkeypatch.setattr(venues, "okx_recheck", stage("okx:recheck"))
+    monkeypatch.setattr(venues, "okx_funding_patch", lambda *_a: ([], {}))
+    for venue, names in (
+        ("bybit", [ds.name for ds in venues.BYBIT_DATASETS]),
+        ("kraken", [ds.name for ds in venues.KRAKEN_DATASETS]),
+        ("okx", ["candles_1m", "funding"]),
+    ):
+        for name in [*names, "trades"]:
+            venues.write_manifest(venue, name, [])
+    venues.write_atomic(venues.mfile("okx", "universe", ".json"), b"{}")
+    ctx = venues.Ctx()
+    for run in (venues.bybit_run, venues.okx_run, venues.kraken_run):
+        order_seen.clear()
+        run(ctx, "fetch")
+        assert order_seen[-1].endswith(":trades"), order_seen
+        assert sum(name.endswith(":trades") for name in order_seen) == 1
+
+
+def test_a_clean_sync_pass_writes_the_pass_proof_and_an_unclean_one_does_not(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proof = disk.run / "venues.pass.json"
+    held = [False]
+
+    def bybit(ctx: venues.Ctx, mode: str) -> dict[str, Any]:
+        assert mode == "sync"
+        result = ctx.outcome("bybit", held[0], "failed" if held[0] else "skip")
+        return {"trades": {result: 1}}
+
+    monkeypatch.setitem(venues.VENUE_RUNS, "bybit", bybit)
+    assert venues.run_venues(["bybit"], "sync") == {"bybit": True}
+    written = json.loads(proof.read_bytes())
+    assert written["tool"] == "venues"
+    assert written["root"] == str(disk.root)
+    assert written["held_refused"] == 0
+    assert history_move.missing_passes(disk.cfg, written["finished_ms"] - 1) == ["mirror"]
+    proof.unlink()
+    held[0] = True  # a file the venue held is refused: no proof
+    assert venues.run_venues(["bybit"], "sync") == {"bybit": False}
+    assert not proof.exists()
+
+    def broken(_ctx: venues.Ctx, _mode: str) -> dict[str, Any]:
+        raise venues.GuardError("history guard: marker: gone")
+
+    monkeypatch.setitem(venues.VENUE_RUNS, "bybit", broken)
+    assert venues.run_venues(["bybit"], "sync") == {"bybit": False}
+    assert not proof.exists()
+
+
+def test_config_replaces_venues_enabled_and_locks_live_in_the_run_dir(disk: HistoryDisk) -> None:
+    assert venues.enabled_venues() == ["bybit", "okx", "kraken"]
+    for venue in ("bybit", "okx", "kraken"):
+        disk.cfg["venues"][venue]["enabled"] = False
+    disk.write_config()
+    assert venues.main(disk.argv("sync")) == 0  # nothing enabled: an empty, clean pass
+    assert (disk.run / ".venues.lock").exists()
+    assert (disk.run / "venues.pass.json").exists()
+    assert not (disk.root / ".venues.lock").exists()
+    assert not (disk.root / "venues.enabled").exists()
+    assert not (disk.root / "venues.log").exists()
+    assert venues.main([*disk.argv("sync"), "--run-dir", str(disk.run.parent / "other")]) == 2
+
+
+def test_check_and_help_are_read_only_and_a_failing_guard_refuses_every_write(
+    disk: HistoryDisk, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (disk.root / "manifests" / "move" / "receipt.json").unlink()
+    before = tree(disk.mount.parent)
+    assert venues.main(disk.argv("check")) == 0
+    report = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert report["guard"].startswith("receipt:")
+    with pytest.raises(SystemExit) as stopped:
+        venues.main(["--help"])
+    assert stopped.value.code == 0
+    assert tree(disk.mount.parent) == before
+    mount = tree(disk.mount)
+    assert venues.main(disk.argv("fetch", "bybit")) == 1
+    assert "WAITING_HISTORY_DISK" in capsys.readouterr().out
+    assert tree(disk.mount) == mount
+    with pytest.raises(venues.GuardError):
+        venues.write_atomic(disk.root / "manifests" / "x.json", b"{}")
+    with pytest.raises(venues.GuardError):
+        venues.Ledger("bybit", "trades").add({"key": "bybit/trades/A/A2026-01-01.csv.gz"})
+    assert not (disk.root / "manifests" / "x.json").exists()
+    assert not venues.mfile("bybit", "trades", ".done.jsonl").exists()
+
+
+def test_the_loop_waits_for_the_guard_logging_once_per_verdict_change(
+    disk: HistoryDisk, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    saved = receipt.read_bytes()
+    receipt.unlink()
+    for venue in ("bybit", "okx", "kraken"):
+        disk.cfg["venues"][venue]["enabled"] = False
+    disk.write_config()
+    before = tree(disk.mount)
+    waits: list[float] = []
+
+    class Waits(Clock):
+        def sleep(self, seconds: float) -> None:
+            waits.append(seconds)
+            if len(waits) == 2:
+                assert tree(disk.mount) == before  # nothing written while it waits
+                receipt.write_bytes(saved)
+            if len(waits) == 3:
+                raise EndLoop
+            super().sleep(seconds)
+
+    monkeypatch.setattr(venues, "CLOCK", Waits())
+    caplog.set_level(logging.INFO, logger="venues")
+    with pytest.raises(EndLoop):
+        venues.main(disk.argv("loop"))
+    assert waits == [venues.SYNC_RETRY_S, venues.SYNC_RETRY_S, venues.SYNC_POLL_S]
+    messages = [record.getMessage() for record in caplog.records]
+    assert sum("WAITING_HISTORY_DISK" in message for message in messages) == 1
+    assert sum("ready (guard ok)" in message for message in messages) == 1
+    assert (disk.run / "venues.pass.json").exists()
+
+
+def test_reserve_guard_refuses_when_statvfs_fails_and_uses_the_config_floor(
+    disk: HistoryDisk,
+) -> None:
+    def broken(_path: Path) -> venues.StatVFS:
+        raise OSError(5, "Input/output error")
+
+    assert venues.ReserveGuard(statvfs=broken).ok() is False
+    assert not (disk.root / "venues-gaps.jsonl").exists()
+    free = [999]
+
+    def reading(_path: Path) -> venues.StatVFS:
+        return Fs(f_frsize=1, f_blocks=10**12, f_bavail=free[0])
+
+    guard = venues.ReserveGuard(statvfs=reading)
+    assert guard.ok() is False  # below the config floor of 1000 bytes
+    assert json.loads((disk.root / "venues-gaps.jsonl").read_bytes())["pause_below"] == 1000
+    free[0] = 1000 + venues.RESERVE_RESUME_MARGIN + 1
+    assert guard.ok() is True
+
+
+def _guards() -> Iterator[str]:
+    for name in ("deploy/router/history_move.py", "deploy/router/venues.py"):
+        source = (PROJECT_ROOT / name).read_text(encoding="utf-8")
+        node = next(
+            n
+            for n in ast.parse(source).body
+            if isinstance(n, ast.FunctionDef) and n.name == "history_guard"
+        )
+        yield ast.dump(node, include_attributes=False)
+
+
+def test_the_guard_is_the_verbatim_copy_of_history_move() -> None:
+    assert len(set(_guards())) == 1

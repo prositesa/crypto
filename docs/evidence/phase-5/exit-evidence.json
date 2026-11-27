@@ -230,7 +230,24 @@
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
     "whole_x86_status": "PENDING",
     "native_fullB_encodingA_status": "PENDING",
-    "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING"
+    "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
+    "current_collection_metadata_repair": {
+      "measured_source": "fd2315b6dc08a5ce2da131235e9f819fcd869880",
+      "refused_before_native_or_whole_gate": true,
+      "default_A": 2030,
+      "default_B": 58857,
+      "all_B": 58859,
+      "unstable_default_ids": 1,
+      "cause": "secrets.token_bytes(48) was interpolated into a parameter node ID at collection; actual DATA differ across processes",
+      "repair": "three explicit stable ids; original random input generation, test body, calls and guards AST exact",
+      "test_source_sha256": "d25c06b4cb98e6b44071c98c2d6e899ecd72ad20c381fbb7b10ad35b5fe9b9db",
+      "linux_static": "GREEN1",
+      "old_four_collections_archive_sha256": "7b567f88190cf816bd0f9d841f5bc54de86856cceedb904f17ba45772df5d6e5",
+      "old_freeze_removed": true,
+      "product_review_hashes_held": true,
+      "prior_actual_default_and_guard_GREEN16_reused": true,
+      "next": "Four actual Linux collections on corrected exact head required by unchanged closed validator; then ONE final qualifying train. These are collect-only DATA, no behavioral suite replay."
+    }
   },
   "component_obligations": {
     "evidence": "root-component-evidence.json",

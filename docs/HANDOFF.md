@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: measured PAPER70s/local and110s/public startup repair CLOSED0 review34928ee5 + actual-default500/8000 IOC/durable/restart and saved-row/real-deadline controls x86 GREEN16 (archive541dbbe6, owned freeze removed). Temporary probes/manual profilers removed,55 collected tests held. Current main b727 joined; ONE final whole x86/native train and exact-head merge remain OPEN.
+- State: measured PAPER70s/local+110s/public repair CLOSED0 and actual-default/saved-row/real-deadline x86 GREEN16 retained (archive541dbbe6). Collection refused one random bytes-derived case ID among58857; explicit stable labels now preserve all test DATA/behavior (Linux static GREEN). No final qualifying gate launched. Recollect exact corrected source, then ONE final train/merge.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

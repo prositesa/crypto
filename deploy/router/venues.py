@@ -127,8 +127,10 @@ instrument snapshot) and every daily file deleted after its month landed is coun
 {YYYY-MM-DD: {steady_landed, steady_deleted, backfill_landed, backfill_deleted}}} (bytes, the last
 62 days), trade and non-trade data of all three venues alike. A file is steady when the period its
 name ends with (a day or a month; OKX names a UTC+8 one) ended within the config's
-rolling.growth_window_days before the day it lands or is deleted, else backfill; a file that
-replaces a held copy counts the held copy as deleted. The file is rewritten atomically under the
+rolling.growth_window_days before the day it lands or is deleted, and for a landing also after the
+move receipt's completed_ms (the first whole-history download, newest periods first, is backfill
+however recent its periods), else backfill; a file that replaces a held copy counts the held copy
+as deleted with the landing's kind. The file is rewritten atomically under the
 guard at the end of every pass and every 5 minutes while files land; a failing guard or write keeps
 the counts. Manifests, ledgers, registers, state and partial files are not counted. The program
 writes no hold (holds are for lab jobs only).
@@ -1588,13 +1590,32 @@ def growth_period_end(name: str) -> int | None:
     return (end - dt.date(1970, 1, 1)).days * GROWTH_DAY_MS
 
 
-def growth_kind(end_ms: int | None, at_ms: int, window_days: int) -> str:
+def growth_since(root: Path) -> int | None:
+    """completed_ms of the complete move receipt <root>/manifests/move/receipt.json (written by
+    history_move.py final or init): the data tools write the root only after it, so the counters
+    start with it. None when the receipt is missing, unreadable, not complete or names no such
+    time: a landing then counts as backfill, never as growth."""
+    data, problem = growth_read(root / "manifests" / "move" / "receipt.json")
+    if problem or data is None:
+        return None
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(body, dict) or body.get("status") != "complete":
+        return None
+    since = body.get("completed_ms")
+    return since if type(since) is int and since >= 0 else None
+
+
+def growth_kind(end_ms: int | None, at_ms: int, window_days: int, since_ms: int | None) -> str:
     """ "steady" when the period a file covers ended (end_ms) within window_days before the UTC day
-    of at_ms, the day it lands or is deleted; else "backfill" (an unknown end too)."""
-    if end_ms is None:
+    of at_ms (the day it lands or is deleted) and after since_ms; else "backfill" (an unknown end
+    or an unknown since_ms too)."""
+    if end_ms is None or since_ms is None:
         return "backfill"
     day = at_ms - at_ms % GROWTH_DAY_MS
-    return "steady" if end_ms > day - window_days * GROWTH_DAY_MS else "backfill"
+    return "steady" if end_ms > max(day - window_days * GROWTH_DAY_MS, since_ms) else "backfill"
 
 
 class Growth:
@@ -1602,7 +1623,8 @@ class Growth:
     "updated_ms", "days": {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed",
     "backfill_deleted"}}}, bytes per UTC day, the last GROWTH_KEEP_DAYS days. landed() and
     deleted() count one data file at the UTC day of the call, steady or backfill by growth_kind
-    with the config's rolling.growth_window_days read then. flush() adds the counts to the file
+    with the config's rolling.growth_window_days read then; a landing is steady only when its
+    period also ended after the move receipt (growth_since). flush() adds the counts to the file
     as it is on the disk (a restart loses nothing flushed) together with today's row, zero when
     nothing landed (the day is covered), atomically and with the guard's verdict read right
     before; a failing guard or a failed write keeps the counts for the next flush, and an
@@ -1632,20 +1654,32 @@ class Growth:
     def path(self) -> Path:
         return self.root / GROWTH_DIR / f"{self.tool}.json"
 
-    def landed(self, nbytes: int, end_ms: int | None) -> None:
-        """A data file of nbytes landed (verified and renamed into place)."""
-        self.count("landed", nbytes, end_ms)
+    def landed(self, nbytes: int, end_ms: int | None, held: int = -1) -> None:
+        """A data file of nbytes landed (verified and renamed into place); the held copy it
+        replaced (held bytes, -1 for none: a re-published file) counts as deleted with the same
+        kind, so a re-publication nets its size change. Steady only when its period also ended
+        after the move receipt (growth_since): data older than the counters is backfill whenever
+        it lands, so the first whole-history download (newest periods first, the last
+        growth_window_days of every symbol within hours) never counts as growth."""
+        at = self.clock()
+        kind = growth_kind(end_ms, at, self.window_days(), growth_since(self.root))
+        self.add(at, {f"{kind}_landed": nbytes, f"{kind}_deleted": held})
 
     def deleted(self, nbytes: int, end_ms: int | None) -> None:
-        """A data file of nbytes was deleted by the tool or replaced by a newer version."""
-        self.count("deleted", nbytes, end_ms)
-
-    def count(self, event: str, nbytes: int, end_ms: int | None) -> None:
+        """A data file of nbytes was deleted by the tool (a daily file once its monthly landed):
+        steady or backfill by the window alone. A steady monthly that covers days before the
+        move receipt is then netted out by all of its dailies; a monthly older than the receipt
+        that landed as backfill can only understate the growth of the first window."""
         at = self.clock()
-        key = f"{growth_kind(end_ms, at, self.window_days())}_{event}"
+        self.add(at, {f"{growth_kind(end_ms, at, self.window_days(), 0)}_deleted": nbytes})
+
+    def add(self, at: int, counts: dict[str, int]) -> None:
+        """Add the counts (negative ones as 0) to the pending row of the UTC day of at; a flush
+        follows once the last one is GROWTH_FLUSH_MS old."""
         with self.lock:
             row = self.pending.setdefault(growth_day(at), [0] * len(GROWTH_KEYS))
-            row[GROWTH_KEYS.index(key)] += max(nbytes, 0)
+            for key, nbytes in counts.items():
+                row[GROWTH_KEYS.index(key)] += max(nbytes, 0)
             due = at - self.flushed_ms >= GROWTH_FLUSH_MS
         if due:
             self.flush()
@@ -1725,11 +1759,9 @@ def growth() -> Growth:
 
 def count_landed(dest: Path, nbytes: int, held: int) -> None:
     """A data file of nbytes landed at dest: counted as landed in the growth counters, the held
-    copy it replaced (held bytes, -1 for none) as deleted, steady or backfill by its name."""
-    end = growth_period_end(dest.name)
-    growth().landed(nbytes, end)
-    if held >= 0:
-        growth().deleted(held, end)
+    copy it replaced (held bytes, -1 for none) as deleted with the landing's kind (Growth.landed:
+    by its name and the move receipt)."""
+    growth().landed(nbytes, growth_period_end(dest.name), held)
 
 
 def delete_data(path: Path) -> bool:

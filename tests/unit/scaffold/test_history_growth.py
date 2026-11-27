@@ -37,7 +37,14 @@ READER = (
     "growth_read",
     "growth_load",
 )
-WRITER = ("GROWTH_FLUSH_MS", "GROWTH_DATE_RE", "growth_period_end", "growth_kind", "Growth")
+WRITER = (
+    "GROWTH_FLUSH_MS",
+    "GROWTH_DATE_RE",
+    "growth_period_end",
+    "growth_since",
+    "growth_kind",
+    "Growth",
+)
 WRITERS = (
     "deploy/router/mirror.py",
     "deploy/router/venues.py",
@@ -46,11 +53,25 @@ WRITERS = (
 READERS = (*WRITERS, "deploy/router/history_move.py")
 HOMES = ("deploy/router", "scripts")
 DAY_MS = 86_400_000
+HOUR_MS = 3_600_000
 NOW_MS = calendar.timegm((2026, 11, 27, 9, 30, 0)) * 1000
 
 
 def ms(year: int, month: int, day: int) -> int:
     return calendar.timegm((year, month, day, 0, 0, 0)) * 1000
+
+
+RECEIPT_MS = ms(2026, 1, 1)  # the move receipt of the root fixture: before every period counted
+
+
+def write_receipt(root: Path, completed_ms: object) -> Path:
+    """<root>/manifests/move/receipt.json, complete (the guard's item 7) with completed_ms."""
+    folder = root / "manifests" / "move"
+    folder.mkdir(parents=True, exist_ok=True)
+    body = {"status": "complete", "root": str(root), "completed_ms": completed_ms}
+    path = folder / "receipt.json"
+    path.write_text(json.dumps(body), encoding="utf-8")
+    return path
 
 
 class Writer:
@@ -93,6 +114,7 @@ def row(sl: int = 0, sd: int = 0, bl: int = 0, bd: int = 0) -> dict[str, int]:
 def root(tmp_path: Path) -> Path:
     made = tmp_path.resolve() / "archive"
     made.mkdir()
+    write_receipt(made, RECEIPT_MS)
     return made
 
 
@@ -126,14 +148,65 @@ def test_the_period_end_is_read_from_the_date_that_ends_the_name(
 
 def test_a_file_is_steady_when_its_period_ended_inside_the_window_before_its_day() -> None:
     day = ms(2026, 11, 27)
-    at = day + 9 * 3_600_000  # 09:00 of that day: the window counts from the day, not the hour
+    at = day + 9 * HOUR_MS  # 09:00 of that day: the window counts from the day, not the hour
     edge = day - 30 * DAY_MS
-    assert mirror.growth_kind(edge + 1, at, 30) == "steady"
-    assert mirror.growth_kind(edge, at, 30) == "backfill"
-    assert mirror.growth_kind(day + DAY_MS, at, 30) == "steady"  # a period still running
-    assert mirror.growth_kind(None, at, 30) == "backfill"  # an unknown period is never growth
-    assert mirror.growth_kind(edge - 9 * DAY_MS, at, 40) == "steady"  # the window is a parameter
-    assert mirror.growth_kind(day, at, 0) == "backfill"  # no window: nothing is growth
+    assert mirror.growth_kind(edge + 1, at, 30, 0) == "steady"
+    assert mirror.growth_kind(edge, at, 30, 0) == "backfill"
+    assert mirror.growth_kind(day + DAY_MS, at, 30, 0) == "steady"  # a period still running
+    assert mirror.growth_kind(None, at, 30, 0) == "backfill"  # an unknown period is never growth
+    assert mirror.growth_kind(edge - 9 * DAY_MS, at, 40, 0) == "steady"  # the window: a parameter
+    assert mirror.growth_kind(day, at, 0, 0) == "backfill"  # no window: nothing is growth
+
+
+def test_a_file_is_steady_only_when_its_period_also_ended_after_the_receipt() -> None:
+    """The move receipt's completed_ms (since_ms) bounds the window from below: a period that
+    ended before the counters started is backfill however recent; an unknown start (None) makes
+    every file backfill."""
+    day = ms(2026, 11, 27)
+    at = day + 9 * HOUR_MS
+    receipt = day - 2 * DAY_MS + 6 * HOUR_MS  # 2026-11-25 06:00, inside the 30-day window
+    assert mirror.growth_kind(receipt + 1, at, 30, receipt) == "steady"
+    assert mirror.growth_kind(receipt, at, 30, receipt) == "backfill"
+    assert mirror.growth_kind(day - 10 * DAY_MS, at, 30, receipt) == "backfill"  # window: steady
+    assert mirror.growth_kind(day + DAY_MS, at, 30, None) == "backfill"
+    assert mirror.growth_kind(day - 40 * DAY_MS, at, 30, 0) == "backfill"  # the window still holds
+
+
+@pytest.mark.parametrize(
+    ("body", "since"),
+    [
+        ({"completed_ms": 1_764_000_000_000}, 1_764_000_000_000),
+        ({"completed_ms": 0}, 0),
+        ({"completed_ms": -1}, None),
+        ({"completed_ms": True}, None),
+        ({"completed_ms": 1.5e12}, None),
+        ({"completed_ms": "1764000000000"}, None),
+        ({"status": "incomplete", "completed_ms": 1_764_000_000_000}, None),
+        ({}, None),
+    ],
+)
+def test_the_counters_start_with_the_complete_move_receipt(
+    tmp_path: Path, body: dict[str, object], since: int | None
+) -> None:
+    folder = tmp_path / "manifests" / "move"
+    folder.mkdir(parents=True)
+    receipt = {"status": "complete"} | body
+    (folder / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+    assert mirror.growth_since(tmp_path) == since
+
+
+def test_a_missing_torn_or_linked_receipt_starts_no_counting(tmp_path: Path) -> None:
+    assert mirror.growth_since(tmp_path) is None  # no receipt: nothing is growth
+    path = write_receipt(tmp_path, 5)
+    assert mirror.growth_since(tmp_path) == 5
+    path.write_bytes(b'{"status": "complete", "completed_ms": 5')
+    assert mirror.growth_since(tmp_path) is None
+    path.write_bytes(b"[" * 5000 + b"]" * 5000)
+    assert mirror.growth_since(tmp_path) is None
+    path.unlink()
+    target = write_receipt(tmp_path / "elsewhere", 5)
+    path.symlink_to(target)
+    assert mirror.growth_since(tmp_path) is None  # never followed (O_NOFOLLOW)
 
 
 def test_counts_go_to_the_day_of_the_event_and_a_flush_adds_todays_row(root: Path) -> None:
@@ -176,7 +249,7 @@ def test_a_failing_guard_or_write_keeps_the_counts_for_the_next_flush(
     writer.verdict = "marker: gone"
     writer.growth.landed(10, ms(2026, 11, 26))
     assert writer.growth.flush() is False
-    assert not (root / "manifests").exists()  # nothing written while the guard fails
+    assert not writer.path.parent.exists()  # nothing written while the guard fails
     assert writer.warnings[-1] == "growth counters of mirror kept for the next flush: marker: gone"
     writer.verdict = ""
     real = os.fsync
@@ -212,6 +285,47 @@ def test_counts_survive_a_restart_and_only_the_last_62_days_are_kept(root: Path)
         "2026-11-26": row(),
         "2026-11-27": row(bl=5),
     }
+
+
+def test_the_first_whole_history_download_never_counts_as_growth(root: Path) -> None:
+    """PR2 review finding 1: Bybit, OKX and Kraken trades are new, so their counters start with
+    the whole-history download, which fetches the newest periods of every symbol first: the last
+    30 days of every symbol land within hours. By the window alone they were steady, a one-off
+    burst that a 7-day coverage divided by 7 (a forecast of about 731 GB against about 198 GB of
+    real need: 2019, 2020 and 2021 rolled off months early, then never fetched again). A period
+    that ended before the move receipt is backfill whenever it lands; the periods after it are
+    steady, and only they reach roll's forecast."""
+    write_receipt(root, NOW_MS - 3 * HOUR_MS)  # the move completed today at 06:30
+    writer = Writer(root)
+    writer.growth.flushed_ms = writer.now
+    for back in range(30):  # newest first: 2026-11-26, 11-25, ... 10-28, all inside the window
+        writer.growth.landed(1000, ms(2026, 11, 27) - back * DAY_MS)
+    writer.now = NOW_MS + DAY_MS
+    writer.growth.landed(7, ms(2026, 11, 28))  # 2026-11-27, which ended after the receipt
+    assert writer.growth.flush() is True
+    assert writer.days() == {"2026-11-27": row(bl=30 * 1000), "2026-11-28": row(sl=7)}
+    counters = {"venues": writer.days()}
+    assert history_move.steady_growth(counters, NOW_MS + 2 * DAY_MS, 30) == (7 / 2, 2)
+
+
+def test_a_held_copy_counts_with_its_landing_and_a_dropped_daily_by_the_window(
+    root: Path,
+) -> None:
+    """A re-published file nets its size change: the held copy it replaces counts as deleted
+    with the landing's kind (backfill when its period ended before the receipt). A daily file
+    deleted after its monthly landed counts by the window alone, so a steady monthly that covers
+    days before the receipt is netted out by all of its dailies."""
+    write_receipt(root, NOW_MS - 3 * HOUR_MS)
+    writer = Writer(root)
+    writer.growth.flushed_ms = writer.now
+    before, after = ms(2026, 11, 20), ms(2026, 11, 28)  # periods ending before / after it
+    writer.growth.landed(120, before, held=100)
+    writer.growth.landed(9, after, held=4)
+    writer.growth.landed(3, after)  # nothing held: no deletion
+    writer.growth.deleted(50, before)  # a daily of a covered month, inside the window
+    writer.growth.deleted(6, ms(2026, 10, 1))  # outside the window
+    assert writer.growth.flush() is True
+    assert writer.days() == {"2026-11-27": row(sl=12, sd=4 + 50, bl=120, bd=100 + 6)}
 
 
 def test_the_size_cap_and_the_flush_interval_are_pinned() -> None:

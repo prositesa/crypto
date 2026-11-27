@@ -278,7 +278,12 @@ class Disk:
     def receipt(self, **fields: object) -> None:
         folder = self.root / "manifests" / "move"
         folder.mkdir(parents=True, exist_ok=True)
-        body = {"status": "complete", "root": str(self.root), "disk_uuid": self.cfg["disk"]["uuid"]}
+        body = {
+            "status": "complete",
+            "root": str(self.root),
+            "disk_uuid": self.cfg["disk"]["uuid"],
+            "completed_ms": 0,  # the move completed before every period these tests land
+        }
         (folder / "receipt.json").write_text(json.dumps(body | fields), encoding="utf-8")
 
     def args(self, *command: str) -> list[str]:

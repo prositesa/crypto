@@ -95,7 +95,8 @@ def history_disk(
     (mount / ".trader-history-disk").write_text(uuid + "\n", encoding="utf-8")
     move = root / "manifests" / "move"
     move.mkdir(parents=True)
-    receipt = {"status": "complete", "root": str(root), "disk_uuid": uuid}
+    # completed_ms 0: the move completed before every period a test lands (growth counters)
+    receipt = {"status": "complete", "root": str(root), "disk_uuid": uuid, "completed_ms": 0}
     (move / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
     cfg: dict[str, Any] = {
         "schema": 1,

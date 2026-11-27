@@ -761,6 +761,29 @@ def test_the_growth_window_is_the_configs_read_at_each_count(disk: HistoryDisk, 
     assert growth_totals() == growth_row(sl=len(bodies[second]), bl=len(bodies[first]))
 
 
+def test_the_first_whole_history_download_counts_as_backfill_however_recent(
+    disk: HistoryDisk, net: Net
+) -> None:
+    """PR2 review finding 1: the trade stage fetches the newest days of every symbol first, so
+    the last 30 days land within hours of the move. Counted by the window alone they were
+    steady growth roll divided by a 7-day coverage (years rolled off months early). A day that
+    ended before the move receipt's completed_ms is backfill whenever it lands; the day that
+    ended after it stays steady."""
+    receipt = disk.root / "manifests" / "move" / "receipt.json"
+    body = json.loads(receipt.read_bytes())
+    since = TODAY - 6 * 3_600_000  # 2026-11-24 18:00
+    receipt.write_text(json.dumps(body | {"completed_ms": since}), encoding="utf-8")
+    days = [ms(2026, 11, 24), ms(2026, 11, 23), ms(2026, 11, 20), ms(2026, 10, 27)]
+    bodies = {bybit_url(day): gz(bybit_text("BTCUSDT", day, 3 + n)) for n, day in enumerate(days)}
+    net.route(BYBIT_FILES, lambda _m, url, h: file_answer(bodies[url], h, etag=md5(bodies[url])))
+    rows = [bybit_row(day) for day in reversed(days)]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 4}
+    assert net.urls() == [bybit_url(day) for day in days]  # newest first
+    steady = len(bodies[bybit_url(days[0])])  # 2026-11-24 ended 2026-11-25 00:00, after it
+    backfill = sum(len(bodies[bybit_url(day)]) for day in days[1:])  # ended before the receipt
+    assert growth_totals() == growth_row(sl=steady, bl=backfill)
+
+
 def test_a_file_fetched_again_over_a_held_copy_counts_that_copy_deleted(
     disk: HistoryDisk, net: Net
 ) -> None:

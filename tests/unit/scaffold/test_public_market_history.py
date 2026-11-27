@@ -154,7 +154,12 @@ def _stop_after(monkeypatch: pytest.MonkeyPatch, count: int) -> list[float]:
 def _seal_receipt(disk: Disk) -> None:
     folder = disk.root / "manifests" / "move"
     folder.mkdir(parents=True)
-    receipt = {"status": "complete", "root": str(disk.root), "disk_uuid": disk.cfg["disk"]["uuid"]}
+    receipt = {
+        "status": "complete",
+        "root": str(disk.root),
+        "disk_uuid": disk.cfg["disk"]["uuid"],
+        "completed_ms": 0,  # the move completed before every period these tests land
+    }
     (folder / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
 
 

@@ -103,8 +103,10 @@ Interfaces for the PR2 tools:
         the bytes of the data files the tool landed and deleted each UTC day (the last 62 days),
         written atomically under the guard at least once per pass and every 5 minutes while files
         land. A file is steady when the period it covers (the day or month its name ends with)
-        ended within rolling.growth_window_days before the day it landed or was deleted, else
-        backfill. A missing file adds nothing; an unreadable or malformed one is left out, logged
+        ended within rolling.growth_window_days before the day it landed or was deleted, and for
+        a landing also after receipt.json's completed_ms (the counters start with it: the first
+        whole-history download is backfill however recent its periods), else backfill. A
+        missing file adds nothing; an unreadable or malformed one is left out, logged
         and listed in status.json (growth_unreadable), never a failure.
 
 Rolling years (roll, fully automatic, no notice; design change ROLL-GROWTH-COUNTERS): steady growth

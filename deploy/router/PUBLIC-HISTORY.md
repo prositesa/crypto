@@ -86,7 +86,12 @@ counts, per UTC day, the bytes of the data files it lands and deletes in
   name ends with; OKX names a UTC+8 one, read as UTC; a DVOL page's `end_timestamp`)
   ended within `rolling.growth_window_days` before the UTC day it lands or is deleted;
   anything older, and a file whose name holds no date (a Binance Spark part export), is
-  backfill.
+  backfill. A landing is steady only when its period also ended after the move
+  receipt's `completed_ms` (`manifests/move/receipt.json`): the counters start with the
+  receipt, so the first whole-history download, which fetches the newest periods of
+  every symbol first, is backfill however recent those periods are. A held copy a
+  re-published file replaces counts as deleted with that landing's kind; a daily file
+  deleted after its monthly landed counts by the window alone.
 - Written atomically (temporary file, fsync, rename) under the guard at the end of
   every pass, whatever ended it, and every 5 minutes while files land; each flush adds
   today's row even when nothing landed, so a pass covers its day. Only the last 62 days

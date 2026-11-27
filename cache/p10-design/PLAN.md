@@ -3196,3 +3196,13 @@ Coin-margined (inverse) contracts are out completely: Binance COIN-M, Bybit inve
 ### ADDENDUM FUTURES-ONLY-BUILD-20261127 (user 2026-11-27)
 
 Q-FV-29 changes from A to B: before GO LIVE only USDT- and USDC-margined perpetual futures on Binance, Bybit, OKX and Kraken are built and traded; spot, margin, options, dated futures and coin-margined contracts are NOT built now, already-built code for them that the bot does not use is deleted as dead code with its tests (one writer per file), and each returns only as a feature the user decides later. Every item of this plan that builds, tests or enables spot, margin, options, dated futures or coin-margined products is void; their already-built code is deleted as dead code with its tests under one writer per file.
+
+### ADDENDUM MAKER-ENTRY-LIVE-20261127 (user 2026-11-27)
+
+User: «لا كمان للحقيقي الدخول بامر ينفذ فورا للبمبات بس المفروض». This answers P5 U2 for LIVE and replaces "GTX only in PAPER and SIMULATION" (intent_of_plan, the RuleSpec entry template, row P10/OP6-ORDERKIND):
+1. Every AI or rule ENTRY in LIVE, as in PAPER and SIMULATION, is post-only (GTX or the venue's post-only form). Immediate-execution entries are used ONLY by the pump-hunter lineage (MARKET under the P10/OP3-3 pump caps, unchanged).
+2. An unfilled post-only entry is cancelled at its time-to-live (exec.entry.gtx_ttl_s, or the plan's earlier valid_until/invalidation) and is never retried or chased as a taker (the E14 would-take rule stays).
+3. Exits are unchanged: protective stops, emergency, kill and reduce exits keep their immediate forms. Manual orders keep the user's own choice.
+4. Protection is unchanged from the existing plan: the exchange-side stop on each fill (partial fills included) or the armed/attached stop where the existing drill proves it; dead-man switches stay OFF (P5 U9, MV Q17); the RD-Q-33 router-off window stays and is printed in the GO LIVE package. (User 2026-11-27: «لاخلاص لاتغير شي ... خلنا ماشيين على خطتنا»; the earlier line that armed a venue's auto-cancel function is withdrawn.)
+5. The lab and PAPER count a resting fill only by the conservative trade-through rule, and report fill rate and missed moves beside the net result, so the fee saving is never counted without the orders that did not fill.
+Owners: Phase 10 (rules, plan validator, intents), each venue's execution task, Phase 12/13 fill model. No change to the Phase 5 closure path.

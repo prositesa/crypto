@@ -1,0 +1,176 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_paper_cp4s_kill.py
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full] _
+tests/integration/service/test_p5_paper_cp4s_kill.py:102: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 567, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 554, in main
+E       asyncio.run(
+E       ~~~~~~~~~~~^
+E           _run(
+E           ^^^^^
+E       ...<3 lines>...
+E           )
+E           ^
+E       )
+E       ^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 465, in _run
+E       runtime = await owner.start_paper()
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 318, in start_paper
+E       return await asyncio.shield(task)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 469, in _start_paper
+E       return await self._observe_paper_service(service, deadline)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 488, in _observe_paper_service
+E       await service.start_execution()
+E     File "/work/src/trader/sys/service/paper_service.py", line 430, in start_execution
+E       await owner.start()
+E     File "/work/src/trader/sys/service/paper_execution.py", line 363, in start
+E       await asyncio.shield(self._startup)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 380, in _start
+E       await self._start_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 412, in _start_market
+E       await self._observe_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 506, in _observe_market
+E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2189, in refresh_market
+E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2281, in _observe_market
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2513, in _run_market
+E       outcome.value = await operation.binding.venue.refresh()
+E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/adapters/paper/venue.py", line 743, in refresh
+E       cores, records = self._prepare(before, clock, plan)
+E                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/adapters/paper/venue.py", line 683, in _prepare
+E       observation = self.market.observation(
+E           core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+E       )
+E     File "/work/src/trader/adapters/paper/market.py", line 119, in observation
+E       raise ValueError("book identity regressed")
+E   ValueError: book identity regressed
+E   P5-CP4S-ACTUAL {"cold": {"cash_holds": [{"context_hash": "020c97eec0c3c00925e626906fde59d0a050c31457e41050e8415676ed0a14ee", "native_amount": "82.80138", "paying_pool": {"asset": "USDT", "book": "PAPER", "segment": "USD_M", "venue": "BINANCE"}, "record_hash": "67ed772c85ce9123e2f55fa75bec25bfca2626a82fe4c2f4e583ee0721887a68", "release_sha256": "842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd50ebdb146555042", "reservation_id": "rsv_93589c59dabd752f169c59eee1f4b8dafb586ef7"}], "dispatch_sha256": "cbf034670ae7fd2ab7510fdf1b136264ddeededc62c25d0cd4a9dcd2100ab646", "dispatch_state": "SENT", "primary_orders": [{"acceptance_horizon_mono_ns": 460026203280, "client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "cumulative_quantity": "0.001", "expiry_reason_raw": null, "family": "CRYPTO_PERPETUAL", "fills_cursor": null, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "last_exchange_ms": 1795755047136, "last_observed_mono_ns": 423500053891, "last_source": "S", "order_id": "SIM-USD_M:BTCUSDT-1", "pending_op": "NONE", "pre_dispatch_position": null, "quantity": "0.001", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "sent_exchange_ms": 1795755045666, "sent_mono_ns": 421821881483, "settle_window_ns": 5000000000, "state": "FILLED", "verification_due_mono_ns": 427125967696}], "retained": [{"phase": "TERMINAL_PENDING_RECONCILIATION", "quantity": "0.001", "reservation_id": "rsv_93589c59dabd752f169c59eee1f4b8dafb586ef7", "retained": "1/1000"}], "stop_client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM"}, "obligations": {"cash_holds": 1, "pending_debts": [], "pending_effect_types": [], "pending_effects": 0, "pending_predicate": false, "unresolved": [], "unresolved_dispatches": 0, "unresolved_predicate": false}, "primary": {"census_fresh": true, "deadline_ns": 463206086311, "delivery": false, "errors": [], "keys": [{"capture": false, "confirmation": "CONFIRMED", "loan": false, "purpose": "PRIMARY", "query_attempted": true, "reason": null, "resources_closed": true, "resources_started": true, "state": "VERIFIED"}], "now_mono_ns": 451010156314, "opened": true, "read_queries": 0, "revoked": false, "s9_started": true, "state": "READY", "tasks": 0, "terminal": null}, "ready": {"algos": [{"activated": false, "algo_id": "ALGO-USD_M:BTCUSDT-2", "calibration": "UNCALIBRATED", "child_order_id": null, "extreme": null, "model_version": 1, "request": {"activation_price": null, "algo_type": "STOP_MARKET", "callback_rate": null, "client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "close_position": true, "dispatch_key": {"attempt": 0, "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F", "purpose": "PROTECT_STOP", "slice": 0}, "envelope": null, "good_till_date_ms": null, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "limit_price": null, "price_protect": false, "quantity": null, "reduce_only": false, "resp_type": "ACK", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "side": "SELL", "stp": "EXPIRE_MAKER", "tif": null, "trigger_price": "81518.60", "working_type": "MARK_PRICE"}, "status": "NEW", "updated_ns": 1795755047897136089}], "fills": [{"adl": false, "calibration": "UNCALIBRATED", "commission": "0.0165520", "gap_replay": false, "liquidation": false, "liquidation_price_source": null, "liquidation_reason": null, "maker": true, "model_version": 1, "order_id": "SIM-USD_M:BTCUSDT-1", "price": "82760", "quantity": "0.001", "realized_pnl": "0E-7", "utc_ns": 1795755047136074154}], "orders": [{"calibration": "UNCALIBRATED", "expiry_reason": null, "fills": [{"adl": false, "calibration": "UNCALIBRATED", "commission": "0.0165520", "gap_replay": false, "liquidation": false, "liquidation_price_source": null, "liquidation_reason": null, "maker": true, "model_version": 1, "order_id": "SIM-USD_M:BTCUSDT-1", "price": "82760", "quantity": "0.001", "realized_pnl": "0E-7", "utc_ns": 1795755047136074154}], "model_version": 1, "order_id": "SIM-USD_M:BTCUSDT-1", "ownership": "OWN", "ready_ns": 1795755045831228346, "rejection_code": null, "request": {"client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "dispatch_key": {"attempt": 0, "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F", "purpose": "PRIMARY", "slice": 0}, "envelope": null, "good_till_date_ms": 1795755945000, "key": {"segment": "USD_M", "symbol": "BTCUSDT"}, "order_type": "LIMIT", "price": "82760", "quantity": "0.001", "reduce_only": false, "resp_type": "RESULT", "scope": {"book": "PAPER", "segment": "USD_M", "venue_id": "BINANCE"}, "side": "BUY", "stp": "EXPIRE_TAKER", "tif": "GTD"}, "resting": true, "status": "FILLED", "updated_ns": 1795755047136074154}], "quantity": "0.001", "revision": 12, "sequence": 50}, "trace": [{"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "QUERY_START"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "QUERY_RETURN", "found": true, "outcome": "ACCEPTED"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "OUTCOME_FULL"}, {"event": "READINESS"}], "trace_count": 4}
+_ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full] _
+tests/integration/service/test_p5_paper_cp4s_kill.py:78: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    cut = json.loads(first.read_line())
+                     ^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):
+E     File "/work/tests/unit/service/test_default_paper_full_path.py", line 168, in _default_runtime
+E       yield owner, public
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 470, in _run
+E       await _seed_protected_position(
+E           owner, service, controlled, rig.clock
+E       )
+E     File "/work/tests/integration/service/test_p5_recorded_outage_recovery.py", line 287, in _seed_protected_position
+E       assert clock.monotonic_ns() < observation_deadline, (
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: the real public crossing did not become protected within its observation FJW30
+E   P5-CP4S-ACTUAL {"cold": null, "obligations": null, "primary": null, "ready": null, "trace": [{"client_id": "entP00WW4A1T5X0ECJJXQY75C88623ZY", "event": "ADAPTER_EFFECT", "mono_ns": 473182591164, "operation": "SUBMIT_ORDER", "quantity": "0"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "STOP_SUBMIT"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "ADAPTER_EFFECT", "mono_ns": 474737737578, "operation": "SUBMIT_ALGO", "quantity": "0.001"}, {"client_id": "stpP0006NS80VFXXV3X35FMW12EWW2ZM", "event": "OUTCOME_FULL"}], "trace_count": 4}
+E   
+E   During handling of the above exception, another exception occurred:
+E   
+E   Traceback (most recent call last):
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 567, in <module>
+E       main()
+E       ~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 554, in main
+E       asyncio.run(
+E       ~~~~~~~~~~~^
+E           _run(
+E           ^^^^^
+E       ...<3 lines>...
+E           )
+E           ^
+E       )
+E       ^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E       return runner.run(main)
+E              ~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E       return self._loop.run_until_complete(task)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E       return future.result()
+E              ~~~~~~~~~~~~~^^
+E     File "/work/tests/integration/service/paper_cp4s_child.py", line 458, in _run
+E       async with default._default_runtime(initial, monkeypatch) as (owner, _):
+E                  ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+E       await self.gen.athrow(value)
+E     File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+E       await context.__aexit__(None, None, None)
+E     File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+E       await anext(self.gen)
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 767, in runtime
+E       await self.reap()
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 932, in reap
+E       await asyncio.shield(self._reaping)
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 898, in _reap
+E       cancelled_start = await self._retire_paper()
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/execution_bootstrap.py", line 504, in _retire_paper
+E       await asyncio.shield(self._paper_close)
+E     File "/work/src/trader/sys/service/paper_service.py", line 524, in close
+E       await asyncio.shield(self._retirement)
+E     File "/work/src/trader/sys/service/paper_service.py", line 511, in _close
+E       raise errors[0]
+E     File "/work/src/trader/sys/service/paper_execution.py", line 478, in _market_events
+E       await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 506, in _observe_market
+E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2189, in refresh_market
+E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2281, in _observe_market
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2520, in _run_market
+E       await self._complete_primary_observed(operation, outcome.value)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3872, in _complete_primary_observed
+E       await self._observe_reception(completed, received)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3798, in _observe_reception
+E       await runtime.require_native_protection().protect_primary(
+E       ...<3 lines>...
+E       )
+E     File "/work/src/trader/sys/service/paper_protection.py", line 236, in protect_primary
+E       await asyncio.shield(retained)
+E     File "/work/src/trader/sys/service/paper_protection.py", line 323, in _run
+E       raise InvalidCommit("PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED")  # noqa: TRY301 -- Preserve real retained failure until physical retirement.
+E       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   trader.risk.memory_store.InvalidCommit: PAPER_PROTECTION_VERIFIED_COVER_OR_FLAT_STILL_OWED
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]
+2 failed in 101.54s (0:01:41)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T04:48:52.662471+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 301936, "steps": {"snapshot": {"exit": 0, "seconds": 92.2, "tail": "{\"files\": 2751, \"directories\": 206, \"skipped\": 0}", "files": 2751, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 103.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]", "kind": "failed", "fingerprint": "88950bf9ba834cdf59dcda46c420b63cc20ca3a4620f6a4b7682f9aa13e6f166", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(", "E       ~~~~~~~~~~~^", "E           _run(", "E           ^^^^^", "E       ...<3 lines>...", "E           )", "E           ^", "E       )", "E       ^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       runtime = await owner.start_paper()", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in start_paper", "E       return await asyncio.shield(task)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _start_paper", "E       return await self._observe_paper_service(service, deadline)", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _observe_paper_service", "E       await service.start_execution()", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in start_execution", "E       await owner.start()", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in start", "E       await asyncio.shield(self._startup)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start", "E       await self._start_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start_market", "E       await self._observe_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "E       outcome.value = await operation.binding.venue.refresh()", "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/adapters/paper/venue.py\", line N, in refresh", "E       cores, records = self._prepare(before, clock, plan)", "E                        ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/adapters/paper/venue.py\", line N, in _prepare", "E       observation = self.market.observation(", "E           core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns", "E       )", "E     File \"/work/src/trader/adapters/paper/market.py\", line N, in observation", "E       raise ValueError(\"book identity regressed\")", "E   ValueError: book identity regressed", "E   P5-CP4S-ACTUAL {\"cold\": {\"cash_holds\": [{\"context_hash\": \"020c97eec0c3c00925e626906fde59d0a050c31457e41050e8415676ed0a14ee\", \"native_amount\": \"82.80138\", \"paying_pool\": {\"asset\": \"USDT\", \"book\": \"PAPER\", \"segment\": \"USD_M\", \"venue\": \"BINANCE\"}, \"record_hash\": \"67ed772c85ce9123e2f55fa75bec25bfca2626a82fe4c2f4e583ee0721887a68\", \"release_sha256\": \"842641f7ed07f093137c5e747243c92bb3c760edfb34d84cd"]}, {"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]", "kind": "failed", "fingerprint": "c2bb7ddb105acecb40e8c2bd26ca84c4aa2de942510431cf2d3c503dc7c4c415", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): Traceback (most recent call last):", "E     File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime", "E       yield owner, public", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       await _seed_protected_position(", "E           owner, service, controlled, rig.clock", "E       )", "E     File \"/work/tests/integration/service/test_p5_recorded_outage_recovery.py\", line N, in _seed_protected_position", "E       assert clock.monotonic_ns() < observation_deadline, (", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E   AssertionError: the real public crossing did not become protected within its observation FJW30", "E   P5-CP4S-ACTUAL {\"cold\": null, \"obligations\": null, \"primary\": null, \"ready\": null, \"trace\": [{\"client_id\": \"entP00WW4A1T5X0ECJJXQY75C88623ZY\", \"event\": \"ADAPTER_EFFECT\", \"mono_ns\": 473182591164, \"operation\": \"SUBMIT_ORDER\", \"quantity\": \"0\"}, {\"client_id\": \"stpP0006NS80VFXXV3X35FMW12EWW2ZM\", \"event\": \"STOP_SUBMIT\"}, {\"client_id\": \"stpP0006NS80VFXXV3X35FMW12EWW2ZM\", \"event\": \"ADAPTER_EFFECT\", \"m", "E", "E   During handling of the above exception, another exception occurred:", "E", "E   Traceback (most recent call last):", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in <module>", "E       main()", "E       ~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in main", "E       asyncio.run(", "E       ~~~~~~~~~~~^", "E           _run(", "E           ^^^^^", "E       ...<3 lines>...", "E           )", "E           ^", "E       )", "E       ^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return runner.run(main)", "E              ~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E       return self._loop.run_until_complete(task)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E     File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E       return future.result()", "E              ~~~~~~~~~~~~~^^", "E     File \"/work/tests/integration/service/paper_cp4s_child.py\", line N, in _run", "E       async with default._default_runtime(initial, monkeypatch) as (owner, _):", "E                  ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "E       await self.gen.athrow(value)", "E     File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime", "E       await context.__aexit__(None, None, None)", "E     File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "E       await anext(self.gen)", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime", "E       await self.reap()", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in reap", "E       await asyncio.shield(self._reaping)", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _reap", "E       cancelled_start = await self._retire_paper()", "E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in _retire_paper", "E       await asyncio.shield(self._paper_close)", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in close", "E       await asyncio.shield(self._retirement)", "E     File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "E       raise errors[0]", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _market_events", "E       await self._observe_market(self._clock.monotonic_ns() + self._wait_ns)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "E       await self._complete_primary_observed(operation, outcome.value)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _complete_primary_observed", "E       await self._observe_reception(completed, received)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_reception", "E       await runtime.require_native_protection().protect_primary(", "E       ...<3 lines>...", "E       )", "E     File \"/work/src/trader/sys/service/paper_protection.py\", line N, in protect_primary", "E       await asyncio.shield(retained)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]
+RED DIAG-P5-CP4-R4-98D90FD-XB: pytest-B: 4 finding(s)

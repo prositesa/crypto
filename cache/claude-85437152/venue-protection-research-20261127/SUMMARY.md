@@ -1,0 +1,7 @@
+# Dead-man switch and entry stops, official docs read 2026-11-27 (public pages only, nothing tested)
+No venue documents whether its dead-man timer cancels stop/trigger/algo orders: UNKNOWN on all four.
+- Binance USD-M: countdownCancelAll per symbol; conditional orders moved to the Algo Service 2025-12-09 and the countdown's coverage of them is not documented; no attached stop found; stop while flat not documented; GTX has no expiry, GTD needs goodTillDate > 600 s. Demo: demo-fapi.binance.com. Pages read through a summarising tool (weaker "not found"). developers.binance.com (Trade API, change-log, New-Algo-Order)
+- Bybit v5: DCP institutional only; stopLoss on order/create with PostOnly (tpslMode Partial covers the filled quantity; existence before fill not documented). bybit-exchange.github.io/docs/v5/order/dcp, /order/create-order, /demo
+- OKX v5: cancel-all-after open to all users, account or tag wide; attachAlgoOrds, but the attached TP/SL is placed on full fill or after the partial remainder is cancelled (announcement 2026-07-01), so a partly filled resting entry has no stop. okx.com/docs-v5/en, demo header x-simulated-trading
+- Kraken Futures: cancelallordersafter account-wide; Unified WS add_order 'conditional' makes the stop on each fill (post_only with it not stated) and needs a Kraken API key type, not the Derivatives key; no expiry for derivatives. docs.kraken.com, demo-futures.kraken.com
+Open for a test on each venue: does the timer cancel stops; is a stop accepted while flat.

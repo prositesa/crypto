@@ -1,0 +1,398 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/service/test_p5_paper_cp4s_kill.py
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full] _
+tests/integration/service/test_p5_paper_cp4s_kill.py:105: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): InvalidCommit exception in shielded future
+E   future: <Task finished name='Task-105' coro=<NativePaperExecution._start() done, defined at /work/src/trader/sys/service/paper_execution.py:366> exception=InvalidCommit('PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA')>
+E   Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_execution.py", line 380, in _start
+E       await self._start_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 412, in _start_market
+E       await self._observe_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 506, in _observe_market
+E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2189, in refresh_market
+E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2281, in _observe_market
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2520, in _run_market
+E       await self._complete_primary_observed(operation, outcome.value)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3872, in _complete_primary_observed
+E       await self._observe_reception(completed, received)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3783, in _observe_reception
+E       applied = await repository.commit_primary_observed_async(received)
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 3969, in commit_primary_observed_async
+E       result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 587, in _publish
+E       result = await self._observe(
+E                ^^^^^^^^^^^^^^^^^^^^
+E       ...<7 lines>...
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 499, in _observe
+E       raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+E       ^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 572, in _run
+E       return _Outcome(value=operation())
+E                             ~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 588, in <lambda>
+E       lambda: backend.publish(work),
+E               ~~~~~~~~~~~~~~~^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 2660, in publish
+E       result = self._publish(work)
+E     File "/work/src/trader/store/repos/paper.py", line 2232, in _publish_native_decision
+E       journal_result = self._publish_native_journal(work)
+E     File "/work/src/trader/store/repos/paper.py", line 1548, in _publish_native_journal
+E       return self._publish_native_primary_observed(work, captured)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/store/repos/paper.py", line 1994, in _publish_native_primary_observed
+E       result = owner.call(_in_job_scope(publish))
+E     File "/work/src/trader/store/writer_thread.py", line 323, in call
+E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+E       return self.__get_result()
+E              ~~~~~~~~~~~~~~~~~^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+E       raise self._exception
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+E       result = ctx.run(self.task)
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+E       return fn(*args, **kwargs)
+E     File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+E       return self._work(operation)
+E              ~~~~~~~~~~^^^^^^^^^^^
+E     File "/work/src/trader/store/writer_thread.py", line 127, in _work
+E       return operation(self._writer)
+E     File "/work/src/trader/store/repos/paper.py", line 242, in job
+E       return read(writer)
+E     File "/work/src/trader/store/repos/paper.py", line 1905, in publish
+E       calculated = prepare_native_paper_observed(
+E           captured.root,
+E       ...<4 lines>...
+E           parent=digest,
+E       )
+E     File "/work/src/trader/risk/native_paper.py", line 2115, in prepare_native_paper_observed
+E       changed, effects, transition = _primary_observed_lifecycle(
+E                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           book.ledger, record, previous, evidence, origin
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/risk/native_paper.py", line 2015, in _primary_observed_lifecycle
+E       raise InvalidCommit("PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA
+E   Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_service.py", line 620, in _close_service_execution
+E       errors.extend(await execution.drain())
+E                     ^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_execution.py", line 676, in drain
+E       return await asyncio.shield(closing)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_execution.py", line 709, in _close
+E       self._admission.close()
+E       ~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+E       _owner(self)
+E       ~~~~~~^^^^^^
+E     File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+E       owner = _venue_handoff_owner(admission)
+E     File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+E       if owner.runtime.require_started_repository() is not owner.repository:
+E          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 219, in require_started_repository
+E       self.require_current_metadata()
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 188, in require_current_metadata
+E       raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+E   
+E   The above exception was the direct cause of the following exception:
+E   
+E     + Exception Group Traceback (most recent call last):
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 672, in <module>
+E     |     main()
+E     |     ~~~~^^
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 659, in main
+E     |     asyncio.run(
+E     |     ~~~~~~~~~~~^
+E     |         _run(
+E     |         ^^^^^
+E     |     ...<3 lines>...
+E     |         )
+E     |         ^
+E     |     )
+E     |     ^
+E     |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E     |     return runner.run(main)
+E     |            ~~~~~~~~~~^^^^^^
+E     |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E     |     return self._loop.run_until_complete(task)
+E     |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E     |     return future.result()
+E     |            ~~~~~~~~~~~~~^^
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 551, in _run
+E     |     async with default._default_runtime(initial, monkeypatch) as (owner, _):
+E     |                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+E     |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+E     |     await self.gen.athrow(value)
+E     |   File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+E     |     await context.__aexit__(None, None, None)
+E     |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+E     |     await anext(self.gen)
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 767, in runtime
+E     |     await self.reap()
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 932, in reap
+E     |     await asyncio.shield(self._reaping)
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 898, in _reap
+E     |     cancelled_start = await self._retire_paper()
+E     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 504, in _retire_paper
+E     |     await asyncio.shield(self._paper_close)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 524, in close
+E     |     await asyncio.shield(self._retirement)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 480, in _close
+E     |     await _close_service_execution(self, errors)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 623, in _close_service_execution
+E     |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+E     | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+E     +-+---------------- 1 ----------------
+E       | Traceback (most recent call last):
+E       |   File "/work/src/trader/sys/service/paper_service.py", line 620, in _close_service_execution
+E       |     errors.extend(await execution.drain())
+E       |                   ^^^^^^^^^^^^^^^^^^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_execution.py", line 676, in drain
+E       |     return await asyncio.shield(closing)
+E       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_execution.py", line 709, in _close
+E       |     self._admission.close()
+E       |     ~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+E       |     _owner(self)
+E       |     ~~~~~~^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+E       |     owner = _venue_handoff_owner(admission)
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+E       |     if owner.runtime.require_started_repository() is not owner.repository:
+E       |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_runtime.py", line 219, in require_started_repository
+E       |     self.require_current_metadata()
+E       |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_runtime.py", line 188, in require_current_metadata
+E       |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E       | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+E       +------------------------------------
+_ test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full] _
+tests/integration/service/test_p5_paper_cp4s_kill.py:105: in test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill
+    result = json.loads(second.read_line())
+                        ^^^^^^^^^^^^^^^^^^
+tests/unit/store/support.py:307: in read_line
+    raise AssertionError(message)
+E   AssertionError: child ended its output before answering (exit code 1): InvalidCommit exception in shielded future
+E   future: <Task finished name='Task-105' coro=<NativePaperExecution._start() done, defined at /work/src/trader/sys/service/paper_execution.py:366> exception=InvalidCommit('PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA')>
+E   Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_execution.py", line 380, in _start
+E       await self._start_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 412, in _start_market
+E       await self._observe_market(deadline)
+E     File "/work/src/trader/sys/service/paper_execution.py", line 506, in _observe_market
+E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2189, in refresh_market
+E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2281, in _observe_market
+E       raise outcome.error
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 2520, in _run_market
+E       await self._complete_primary_observed(operation, outcome.value)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3872, in _complete_primary_observed
+E       await self._observe_reception(completed, received)
+E     File "/work/src/trader/sys/service/paper_financial_source.py", line 3783, in _observe_reception
+E       applied = await repository.commit_primary_observed_async(received)
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 3969, in commit_primary_observed_async
+E       result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.
+E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 587, in _publish
+E       result = await self._observe(
+E                ^^^^^^^^^^^^^^^^^^^^
+E       ...<7 lines>...
+E       )
+E       ^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 499, in _observe
+E       raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+E       ^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 572, in _run
+E       return _Outcome(value=operation())
+E                             ~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 588, in <lambda>
+E       lambda: backend.publish(work),
+E               ~~~~~~~~~~~~~~~^^^^^^
+E     File "/work/src/trader/risk/native_paper.py", line 2660, in publish
+E       result = self._publish(work)
+E     File "/work/src/trader/store/repos/paper.py", line 2232, in _publish_native_decision
+E       journal_result = self._publish_native_journal(work)
+E     File "/work/src/trader/store/repos/paper.py", line 1548, in _publish_native_journal
+E       return self._publish_native_primary_observed(work, captured)
+E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/store/repos/paper.py", line 1994, in _publish_native_primary_observed
+E       result = owner.call(_in_job_scope(publish))
+E     File "/work/src/trader/store/writer_thread.py", line 323, in call
+E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+E       return self.__get_result()
+E              ~~~~~~~~~~~~~~~~~^^
+E     File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+E       raise self._exception
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+E       result = ctx.run(self.task)
+E     File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+E       return fn(*args, **kwargs)
+E     File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+E       return self._work(operation)
+E              ~~~~~~~~~~^^^^^^^^^^^
+E     File "/work/src/trader/store/writer_thread.py", line 127, in _work
+E       return operation(self._writer)
+E     File "/work/src/trader/store/repos/paper.py", line 242, in job
+E       return read(writer)
+E     File "/work/src/trader/store/repos/paper.py", line 1905, in publish
+E       calculated = prepare_native_paper_observed(
+E           captured.root,
+E       ...<4 lines>...
+E           parent=digest,
+E       )
+E     File "/work/src/trader/risk/native_paper.py", line 2115, in prepare_native_paper_observed
+E       changed, effects, transition = _primary_observed_lifecycle(
+E                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E           book.ledger, record, previous, evidence, origin
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       )
+E       ^
+E     File "/work/src/trader/risk/native_paper.py", line 2015, in _primary_observed_lifecycle
+E       raise InvalidCommit("PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA")
+E   trader.risk.memory_store.InvalidCommit: PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA
+E   Traceback (most recent call last):
+E     File "/work/src/trader/sys/service/paper_service.py", line 620, in _close_service_execution
+E       errors.extend(await execution.drain())
+E                     ^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_execution.py", line 676, in drain
+E       return await asyncio.shield(closing)
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     File "/work/src/trader/sys/service/paper_execution.py", line 709, in _close
+E       self._admission.close()
+E       ~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+E       _owner(self)
+E       ~~~~~~^^^^^^
+E     File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+E       owner = _venue_handoff_owner(admission)
+E     File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+E       if owner.runtime.require_started_repository() is not owner.repository:
+E          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 219, in require_started_repository
+E       self.require_current_metadata()
+E       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E     File "/work/src/trader/sys/service/paper_runtime.py", line 188, in require_current_metadata
+E       raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+E   
+E   The above exception was the direct cause of the following exception:
+E   
+E     + Exception Group Traceback (most recent call last):
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 672, in <module>
+E     |     main()
+E     |     ~~~~^^
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 659, in main
+E     |     asyncio.run(
+E     |     ~~~~~~~~~~~^
+E     |         _run(
+E     |         ^^^^^
+E     |     ...<3 lines>...
+E     |         )
+E     |         ^
+E     |     )
+E     |     ^
+E     |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E     |     return runner.run(main)
+E     |            ~~~~~~~~~~^^^^^^
+E     |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E     |     return self._loop.run_until_complete(task)
+E     |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E     |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E     |     return future.result()
+E     |            ~~~~~~~~~~~~~^^
+E     |   File "/work/tests/integration/service/paper_cp4s_child.py", line 551, in _run
+E     |     async with default._default_runtime(initial, monkeypatch) as (owner, _):
+E     |                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+E     |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+E     |     await self.gen.athrow(value)
+E     |   File "/work/tests/unit/service/test_default_paper_full_path.py", line 170, in _default_runtime
+E     |     await context.__aexit__(None, None, None)
+E     |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+E     |     await anext(self.gen)
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 767, in runtime
+E     |     await self.reap()
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 932, in reap
+E     |     await asyncio.shield(self._reaping)
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 898, in _reap
+E     |     cancelled_start = await self._retire_paper()
+E     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     |   File "/work/src/trader/sys/service/execution_bootstrap.py", line 504, in _retire_paper
+E     |     await asyncio.shield(self._paper_close)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 524, in close
+E     |     await asyncio.shield(self._retirement)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 480, in _close
+E     |     await _close_service_execution(self, errors)
+E     |   File "/work/src/trader/sys/service/paper_service.py", line 623, in _close_service_execution
+E     |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+E     | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+E     +-+---------------- 1 ----------------
+E       | Traceback (most recent call last):
+E       |   File "/work/src/trader/sys/service/paper_service.py", line 620, in _close_service_execution
+E       |     errors.extend(await execution.drain())
+E       |                   ^^^^^^^^^^^^^^^^^^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_execution.py", line 676, in drain
+E       |     return await asyncio.shield(closing)
+E       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_execution.py", line 709, in _close
+E       |     self._admission.close()
+E       |     ~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+E       |     _owner(self)
+E       |     ~~~~~~^^^^^^
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+E       |     owner = _venue_handoff_owner(admission)
+E       |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+E       |     if owner.runtime.require_started_repository() is not owner.repository:
+E       |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_runtime.py", line 219, in require_started_repository
+E       |     self.require_current_metadata()
+E       |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+E       |   File "/work/src/trader/sys/service/paper_runtime.py", line 188, in require_current_metadata
+E       |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+E       | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+E       +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]
+FAILED tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]
+2 failed in 109.53s (0:01:49)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T05:19:49.162141+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 303488, "steps": {"snapshot": {"exit": 0, "seconds": 83.8, "tail": "{\"files\": 2751, \"directories\": 206, \"skipped\": 0}", "files": 2751, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 111.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]", "kind": "failed", "fingerprint": "ac24c42960c18c4a36002403912eaea81f94820dd668acd846af5426159ca61c", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): InvalidCommit exception in shielded future", "E   future: <Task finished name='Task-105' coro=<NativePaperExecution._start() done, defined at /work/src/trader/sys/service/paper_execution.py:N> exception=InvalidCommit('PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA')>", "E   Traceback (most recent call last):", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start", "E       await self._start_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start_market", "E       await self._observe_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "E       await self._complete_primary_observed(operation, outcome.value)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _complete_primary_observed", "E       await self._observe_reception(completed, received)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_reception", "E       applied = await repository.commit_primary_observed_async(received)", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in commit_primary_observed_async", "E       result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _publish", "E       result = await self._observe(", "E                ^^^^^^^^^^^^^^^^^^^^", "E       ...<7 lines>...", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _observe", "E       raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.", "E       ^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run", "E       return _Outcome(value=operation())", "E                             ~~~~~~~~~^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in <lambda>", "E       lambda: backend.publish(work),", "E               ~~~~~~~~~~~~~~~^^^^^^", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in publish", "E       result = self._publish(work)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_decision", "E       journal_result = self._publish_native_journal(work)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_journal", "E       return self._publish_native_primary_observed(work, captured)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_primary_observed", "E       result = owner.call(_in_job_scope(publish))", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in call", "E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)", "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result", "E       return self.__get_result()", "E              ~~~~~~~~~~~~~~~~~^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result", "E       raise self._exception", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       result = ctx.run(self.task)", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       return fn(*args, **kwargs)", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work", "E       return self._work(operation)", "E              ~~~~~~~~~~^^^^^^^^^^^", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _work", "E       return operation(self._writer)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in job", "E       return read(writer)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in publish", "E       calculated = prepare_native_paper_observed(", "E           captured.root,", "E       ...<4 lines>...", "E           parent=digest,", "E       )", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in prepare_native_paper_observed", "E       changed, effects, transition = _primary_observed_lifecycle(", "E                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           book.ledger, record, previous, evidence, origin", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )"]}, {"id": "tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]", "kind": "failed", "fingerprint": "ac24c42960c18c4a36002403912eaea81f94820dd668acd846af5426159ca61c", "lines": ["E   AssertionError: child ended its output before answering (exit code 1): InvalidCommit exception in shielded future", "E   future: <Task finished name='Task-105' coro=<NativePaperExecution._start() done, defined at /work/src/trader/sys/service/paper_execution.py:N> exception=InvalidCommit('PAPER_PRIMARY_FILL_WITHOUT_ORIGINAL_DELTA')>", "E   Traceback (most recent call last):", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start", "E       await self._start_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _start_market", "E       await self._observe_market(deadline)", "E     File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "E       result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in refresh_market", "E       return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"PRIMARY\")", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_market", "E       raise outcome.error", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _run_market", "E       await self._complete_primary_observed(operation, outcome.value)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _complete_primary_observed", "E       await self._observe_reception(completed, received)", "E     File \"/work/src/trader/sys/service/paper_financial_source.py\", line N, in _observe_reception", "E       applied = await repository.commit_primary_observed_async(received)", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in commit_primary_observed_async", "E       result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.", "E                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _publish", "E       result = await self._observe(", "E                ^^^^^^^^^^^^^^^^^^^^", "E       ...<7 lines>...", "E       )", "E       ^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _observe", "E       raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.", "E       ^^^^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run", "E       return _Outcome(value=operation())", "E                             ~~~~~~~~~^^", "E     File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in <lambda>", "E       lambda: backend.publish(work),", "E               ~~~~~~~~~~~~~~~^^^^^^", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in publish", "E       result = self._publish(work)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_decision", "E       journal_result = self._publish_native_journal(work)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_journal", "E       return self._publish_native_primary_observed(work, captured)", "E              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in _publish_native_primary_observed", "E       result = owner.call(_in_job_scope(publish))", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in call", "E       return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)", "E              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result", "E       return self.__get_result()", "E              ~~~~~~~~~~~~~~~~~^^", "E     File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result", "E       raise self._exception", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       result = ctx.run(self.task)", "E     File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "E       return fn(*args, **kwargs)", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work", "E       return self._work(operation)", "E              ~~~~~~~~~~^^^^^^^^^^^", "E     File \"/work/src/trader/store/writer_thread.py\", line N, in _work", "E       return operation(self._writer)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in job", "E       return read(writer)", "E     File \"/work/src/trader/store/repos/paper.py\", line N, in publish", "E       calculated = prepare_native_paper_observed(", "E           captured.root,", "E       ...<4 lines>...", "E           parent=digest,", "E       )", "E     File \"/work/src/trader/risk/native_paper.py\", line N, in prepare_native_paper_observed", "E       changed, effects, transition = _primary_observed_lifecycle(", "E                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "E           book.ledger, record, previous, evidence, origin", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[sent-full]
+  - failed: tests/integration/service/test_p5_paper_cp4s_kill.py::test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill[outcome-full]
+RED DIAG-P5-CP4-OBS-1276DB0-XB: pytest-B: 4 finding(s)

@@ -61,6 +61,7 @@ SHA_FIELDS = 2
 INTERVAL_ENDPOINTS = 2
 DVOL_FIELDS = 5
 DAY_MS = 86_400_000
+DVOL_RESOLUTION = "1"  # Finest official public candle; the only one stored.
 
 
 class PausedError(Exception):
@@ -489,50 +490,6 @@ def plan_rows(
     return parsed
 
 
-def reclassify_plan(plan: dict[str, Any], symbols: list[str], inventory_sha: str) -> dict[str, Any]:
-    """Reuse a completed listing; promote only newly understood raw artifacts."""
-    rows = plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
-    remaining = []
-    promoted = 0
-    for raw in plan.get("unresolved", []):
-        try:
-            row = archive(raw, symbols)
-        except RefusedError:
-            remaining.append(raw)
-            continue
-        if row.kind not in ARTIFACT_KINDS:
-            remaining.append(raw)
-            continue
-        if any(previous.key == row.key for previous in rows):
-            raise RefusedError("cached unresolved artifact duplicates a selected key")
-        rows.append(row)
-        promoted += 1
-    if not promoted:
-        return plan
-    rows.sort(key=lambda row: row.key)
-    identities = [row.identity() for row in rows]
-    updated = {
-        **plan,
-        "rows": identities,
-        "rows_sha256": hashlib.sha256(canonical(identities)).hexdigest(),
-        "selected_files": len(rows),
-        "selected_bytes": sum(row.size for row in rows),
-        "per_symbol_bytes": {
-            symbol: sum(row.size for row in rows if row.key.split("/")[5] == symbol)
-            for symbol in symbols
-        },
-        "artifacts": artifact_rows(rows),
-        "artifact_bytes": sum(row.size for row in rows if row.kind in ARTIFACT_KINDS),
-        "unresolved": remaining,
-        "unresolved_bytes": sum(row["size"] for row in remaining),
-        "unresolved_sha256": hashlib.sha256(canonical(remaining)).hexdigest(),
-        "reclassified_at_ms": utc_ms(),
-        "reclassified_from_sha256": hashlib.sha256(canonical(plan)).hexdigest(),
-    }
-    plan_rows(updated, symbols, inventory_sha, allow_unresolved=True)
-    return updated
-
-
 def destination(root: Path, row: Archive) -> Path:
     path = root / row.key
     if not path.resolve().is_relative_to(root.resolve()):
@@ -725,12 +682,9 @@ def remaining_bytes(root: Path, rows: list[Archive]) -> int:
 
 
 class Downloader:
-    def __init__(self, http: HTTP, root: Path, *, bytes_per_second: int = 0) -> None:
-        if bytes_per_second < 0:
-            raise ValueError("nonnegative download byte rate required; zero is unlimited")
+    def __init__(self, http: HTTP, root: Path) -> None:
         self.http = http
         self.root = root
-        self.bytes_per_second = bytes_per_second
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
@@ -814,7 +768,6 @@ class Downloader:
     ) -> None:
         while offset < row.size:
             heavy_allowed()
-            started = monotonic_s()
             chunk = response.read(min(CHUNK, row.size - offset))
             if not chunk:
                 raise RefusedError("HTTP body ended before listed expected size; partial preserved")
@@ -827,8 +780,6 @@ class Downloader:
             digest.update(chunk)
             offset += len(chunk)
             checkpoint(part, row, sha, digest, offset)
-            if self.bytes_per_second:
-                wait(max(0.0, len(chunk) / self.bytes_per_second - (monotonic_s() - started)))
         if response.read(1):
             raise RefusedError("HTTP body exceeds listed expected size")
 
@@ -849,9 +800,7 @@ class Downloader:
             replace=True,
         )
 
-    def verify(
-        self, path: Path, row: Archive, sha: str, *, mark: bool = True, zip_verified: bool = False
-    ) -> None:
+    def verify(self, path: Path, row: Archive, sha: str, *, zip_verified: bool = False) -> None:
         before = fingerprint(path)
         barrier = verification_barrier(path, before)
         if path.stat().st_size != row.size or file_sha(path) != sha:
@@ -860,12 +809,12 @@ class Downloader:
             verify_zip(path)
         if fingerprint(path) != before:
             raise RefusedError("archive changed during verification")
-        if mark:
-            self.mark(path, row, sha, barrier)
+        self.mark(path, row, sha, barrier)
 
 
 def dvol_interval(resolution: str) -> int:
-    if resolution not in {"1", "60", "3600", "43200", "1D"}:
+    # Stored candles use DVOL_RESOLUTION; the daily candle only measures coarse coverage.
+    if resolution not in {DVOL_RESOLUTION, "1D"}:
         raise ValueError("unsupported official DVOL resolution")
     return DAY_MS if resolution == "1D" else int(resolution) * 1000
 
@@ -936,10 +885,9 @@ def coverage_holes(
 class DVOL:
     """Finest free candles; official continuation is the NEXT end_timestamp."""
 
-    def __init__(self, http: HTTP, root: Path, state: Path, *, resolution: str = "1") -> None:
-        if resolution not in {"1", "60", "3600", "43200", "1D"}:
-            raise ValueError("unsupported official DVOL resolution")
-        self.http, self.root, self.state, self.resolution = http, root, state, resolution
+    def __init__(self, http: HTTP, root: Path, state: Path) -> None:
+        self.http, self.root, self.state = http, root, state
+        self.resolution = DVOL_RESOLUTION
 
     def estimate(self, currency: str, end: int) -> dict[str, Any]:
         """Measure coarse available coverage and a finest-page compression/request cost.
@@ -1100,74 +1048,6 @@ class DVOL:
             ),
         )
 
-    def ensure_tail(self, currency: str, state: dict[str, Any]) -> None:
-        if self.tail_path(currency).exists() or "last_page" not in state:
-            return
-        # Migrate the original as-of checkpoint from its FIRST (latest) page,
-        # never its last backwards page or an assumed request-time frontier.
-        start, target = uint(state["start"]), uint(state["target"])
-        first = self.root / "public-dvol" / currency / self.resolution / f"{start}-{target}.json.gz"
-        legacy = False
-        try:
-            stored = obj(json.loads(gzip.decompress(first.read_bytes())))
-        except FileNotFoundError:
-            start, target, stored = self.legacy_previous_first(currency, state)
-            legacy = True
-        params = obj(stored.get("request"))
-        if params != {
-            "currency": currency,
-            "start_timestamp": start,
-            "end_timestamp": target,
-            "resolution": self.resolution,
-        }:
-            raise RefusedError("DVOL first-page migration request differs")
-        rows, _ = validate_dvol(stored.get("response"), start, target, resolution=self.resolution)
-        if legacy:
-            checkpoint = self.state / f"dvol-{currency}-{self.resolution}.json"
-            original = checkpoint.read_bytes()
-            digest = hashlib.sha256(original).hexdigest()
-            publish(
-                self.state / f"dvol-{currency}-{self.resolution}-legacy-{digest}.json", original
-            )
-        self.seed_tail(currency, target, rows)
-
-    def legacy_previous_first(
-        self, currency: str, state: dict[str, Any]
-    ) -> tuple[int, int, dict[str, Any]]:
-        """Recover 5d's published new interval before its first response validated."""
-        start, target = uint(state["start"]), uint(state["target"])
-        if not start or state["complete"] is not False or uint(state["next_end"]) != target:
-            raise RefusedError("missing first page is not an old pre-first catchup checkpoint")
-        last = Path(state["last_page"])
-        stored = obj(json.loads(gzip.decompress(last.read_bytes())))
-        request = obj(stored.get("request"))
-        old_start, old_end = (
-            uint(request.get("start_timestamp")),
-            uint(request.get("end_timestamp")),
-        )
-        if (
-            request.get("currency") != currency
-            or request.get("resolution") != self.resolution
-            or not old_start <= old_end < start
-        ):
-            raise RefusedError("legacy retained page does not belong to the preceding interval")
-        _, cursor = validate_dvol(
-            stored.get("response"), old_start, old_end, resolution=self.resolution
-        )
-        if cursor is not None:
-            raise RefusedError("legacy retained interval was not exhausted")
-        old_target = start - 1  # Exact old writer: new start = completed target + 1.
-        first = (
-            self.root
-            / "public-dvol"
-            / currency
-            / self.resolution
-            / f"{old_start}-{old_target}.json.gz"
-        )
-        if first != last:
-            stored = obj(json.loads(gzip.decompress(first.read_bytes())))
-        return old_start, old_target, stored
-
     def page(
         self, path: Path, params: dict[str, Any], *, sample: bool = False
     ) -> tuple[bytes, list[list[Any]], int | None]:
@@ -1231,10 +1111,9 @@ class DVOL:
         main = read_json(checkpoint_path) if checkpoint_path.exists() else {}
         if main:
             self.check_state(main, currency)
-            self.ensure_tail(currency, main)
         pages = 0
         if self.tail_path(currency).exists():
-            budget = self.tail_budget(main, max_pages, checkpoint_path)
+            budget = self.tail_budget(main, max_pages)
             if budget is None or budget > 0:
                 pages = self.sync_tail(currency, end, max_pages=budget)
         remaining = None if max_pages is None else max_pages - pages
@@ -1243,14 +1122,9 @@ class DVOL:
         return pages
 
     @staticmethod
-    def tail_budget(main: dict[str, Any], max_pages: int | None, path: Path) -> int | None:
+    def tail_budget(main: dict[str, Any], max_pages: int | None) -> int | None:
         if main.get("complete") or max_pages is None:
             return max_pages
-        if max_pages == 1:
-            tail_turn = main.get("next_budget_phase", "tail") == "tail"
-            main["next_budget_phase"] = "backfill" if tail_turn else "tail"
-            publish(path, canonical(main), replace=True)
-            return int(tail_turn)
         return max(1, max_pages // 2)
 
     def backfill(self, currency: str, end: int, *, max_pages: int | None) -> int:
@@ -1379,27 +1253,21 @@ def load_plan(
     except FileNotFoundError:
         seed = getattr(args, "initial_plan", None)
         if seed is not None:
-            seeded = reclassify_plan(read_json(Path(seed)), symbols, inventory_sha)
+            seeded = read_json(Path(seed))
             plan_rows(seeded, symbols, inventory_sha)
             original = canonical(seeded)
             publish(path, original)
-        elif args.command == "fetch":
-            raise RefusedError("list actual archive sizes before fetch") from None
         else:
             original = canonical(build_plan(http, symbols, inventory_sha))
             publish(path, original, replace=True)
     plan = obj(json.loads(original))
-    reclassified = reclassify_plan(plan, symbols, inventory_sha)
-    if reclassified is not plan:
-        digest = hashlib.sha256(original).hexdigest()
-        publish(state / f"aggTrades-plan-before-classification-{digest}.json", original)
-        publish(path, canonical(reclassified), replace=True)
-        plan = reclassified
+    # The saved plan must still belong to this inventory before any re-listing decision.
+    plan_rows(plan, symbols, inventory_sha, allow_unresolved=True)
     complete_path = state / "aggTrades-complete.json"
     complete = read_json(complete_path) if complete_path.exists() else {}
     digest = hashlib.sha256(canonical(plan)).hexdigest()
     age = utc_ms() - uint(plan.get("listed_at_ms"))
-    if args.command == "loop" and complete.get("plan_sha256") == digest and age >= DAY_MS:
+    if complete.get("plan_sha256") == digest and age >= DAY_MS:
         plan = build_plan(http, symbols, inventory_sha)
         publish(path, canonical(plan), replace=True)
         digest = hashlib.sha256(canonical(plan)).hexdigest()
@@ -1417,25 +1285,12 @@ def mirror_lease(root: Path) -> Iterator[None]:
         yield
 
 
-def fetch_batch(
-    args: argparse.Namespace, http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str
-) -> bool:
-    return fetch_owned_batch(args, http, root, state, rows, digest)
-
-
-def fetch_owned_batch(
-    args: argparse.Namespace, http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str
-) -> bool:
-    downloader = Downloader(http, root, bytes_per_second=args.bytes_per_second)
+def fetch_batch(http: HTTP, root: Path, state: Path, rows: list[Archive], digest: str) -> bool:
+    downloader = Downloader(http, root)
     downloaded = 0
-    batch_files = ZIP_BATCH_FILES if args.bytes_per_second == 0 else 1
     for index, row in enumerate(rows):
         with mirror_lease(root):
-            if (
-                args.command == "loop"
-                and downloaded >= batch_files
-                and not unchanged(destination(root, row), row)
-            ):
+            if downloaded >= ZIP_BATCH_FILES and not unchanged(destination(root, row), row):
                 return False
             outcome = downloader.fetch(row)
         downloaded += outcome == "downloaded"
@@ -1457,10 +1312,8 @@ def fetch_owned_batch(
     return True
 
 
-def dvol_batch(
-    args: argparse.Namespace, http: HTTP, root: Path, state: Path, archive_remaining: int
-) -> bool:
-    dvol = DVOL(http, root, state, resolution=args.dvol_resolution)
+def dvol_batch(http: HTTP, root: Path, state: Path, archive_remaining: int) -> bool:
+    dvol = DVOL(http, root, state)
     target = utc_ms()
     estimates = {currency: dvol.estimate(currency, target) for currency in ("BTC", "ETH")}
     needed = archive_remaining + sum(
@@ -1484,7 +1337,7 @@ def dvol_batch(
     complete = True
     for currency in ("BTC", "ETH"):
         report(state, status="dvol", currency=currency)
-        dvol.sync(currency, target, max_pages=25 if args.command == "loop" else None)
+        dvol.sync(currency, target, max_pages=25)
         complete = complete and dvol.current(currency, target)
     return complete
 
@@ -1498,8 +1351,6 @@ def cycle(
     inventory_sha: str,
 ) -> bool:
     heavy_allowed()
-    if args.command == "dvol":
-        return dvol_batch(args, http, root, state, 0)
     plan, rows, digest = load_plan(args, http, state, symbols, inventory_sha)
     remaining = remaining_bytes(root, rows)
     report(
@@ -1510,10 +1361,8 @@ def cycle(
         selected_bytes=plan["selected_bytes"],
         selected_files=len(rows),
     )
-    dvol_complete = True
-    if args.command == "loop":
-        dvol_complete = dvol_batch(args, http, root, state, remaining)
-    return fetch_batch(args, http, root, state, rows, digest) and dvol_complete
+    dvol_complete = dvol_batch(http, root, state, remaining)
+    return fetch_batch(http, root, state, rows, digest) and dvol_complete
 
 
 def run_loop(
@@ -1528,11 +1377,9 @@ def run_loop(
         try:
             complete = cycle(args, http, root, state, symbols, inventory_sha)
             phase = "asof-pass-complete" if complete else "continuing"
-            if args.command == "fetch" and complete:
-                phase = "complete"
             tails = {}
             for currency in ("BTC", "ETH"):
-                path = state / f"dvol-{currency}-{args.dvol_resolution}-tail.json"
+                path = state / f"dvol-{currency}-{DVOL_RESOLUTION}-tail.json"
                 if path.exists():
                     tail = read_json(path)
                     tails[currency] = {
@@ -1548,20 +1395,16 @@ def run_loop(
                         )
                     }
             report(state, status=phase, dvol_tails=tails)
-            if args.command != "loop":
-                return
             if complete:
                 wait(3600)
         except PausedError as exc:
             report(state, status="paused", reason=str(exc))
-            if STOP.is_set() or args.command != "loop":
+            if STOP.is_set():
                 return
             wait(60)
         except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
             report(state, status="refused", reason=str(exc))
             LOG.exception("history preserved")
-            if args.command != "loop":
-                raise
             wait(600)
 
 
@@ -1604,7 +1447,7 @@ def execute(args: argparse.Namespace, http: HTTP) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "fetch", "dvol", "loop", "check-plan"))
+    parser.add_argument("command", choices=("list", "loop", "check-plan"))
     parser.add_argument(
         "--inventory", required=True, help="SAME pinned50 market-symbols.json as live recorder"
     )
@@ -1614,18 +1457,7 @@ def main() -> int:
         type=Path,
         help="validated immutable seed, adopted only when the working plan is absent",
     )
-    parser.add_argument(
-        "--bytes-per-second",
-        type=int,
-        default=0,
-        help="serial ZIP byte rate; default 0 is unlimited",
-    )
-    parser.add_argument(
-        "--dvol-resolution", choices=("1", "60", "3600", "43200", "1D"), default="1"
-    )
     args = parser.parse_args()
-    if args.bytes_per_second < 0:
-        parser.error("--bytes-per-second must be nonnegative; zero is unlimited")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     def stop(_number: int, _frame: object) -> None:

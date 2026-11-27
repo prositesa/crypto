@@ -1,7 +1,9 @@
 #!/bin/sh
-# Run after every container start (the router's start-trader-vps script calls it): starts the tape
-# recorder, resumes an unfinished archive stage 1 at once, and starts the archive sync loop, each unless
-# it already runs. "Already runs" is read from the flock each process holds for its life, never from
+# Run after every container start (the AUTOSTART entrypoint calls it and starts start-venues.sh
+# separately): starts the tape recorder and the five xv workers, resumes an unfinished
+# archive stage 1 at once, and starts the archive sync loop and the public-market services, each
+# unless it already runs. restart_tape_recorder.py reuses it after retiring the tape owner.
+# "Already runs" is read from the flock each process holds for its life, never from
 # pgrep -f (a pattern can match the shell that runs it).
 PY=/data/recorder/venv/bin/python
 
@@ -26,7 +28,7 @@ else
   if held /data/tape/.lock; then echo "recorder started"; else echo "recorder FAILED to start; see /data/tape/recorder.log"; fi
 fi
 # Five xv workers: three venues and the disjoint Kraken BTC/ETH and other-eleven partitions.
-# Each owns its lock, day files, gzip, summaries and log. Kraken workers share a read-only legacy gate.
+# Each owns its lock, day files, gzip, summaries and log.
 if [ -f /data/recorder/xv_tops.py ]; then
   for v in binance bybit okx kraken-btc-eth kraken-other; do
     if held "/data/tape/.xv-$v.lock"; then
@@ -58,11 +60,6 @@ if [ -f /data/archive/mirror.py ]; then
     echo "archive sync loop started"
   fi
 fi
-# Bybit/OKX history mirror (venues.py): enabled venues from /data/archive/venues.enabled, OKX only without it
-if [ -f /data/archive/start-venues.sh ]; then
-  sh /data/archive/start-venues.sh
-fi
-
 # Public streams, ratios, nightly archives and reconciliation have independent owners.
 if [ -f /data/recorder/start-public-market.sh ]; then
   sh /data/recorder/start-public-market.sh || echo "public-market startup FAILED; see /data/recorder/public-market-run/startup.log"

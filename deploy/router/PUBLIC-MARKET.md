@@ -10,10 +10,12 @@ their recording (HOT-TAPE-KEPT-20261126). It has no account, order, credential
 or paid endpoint. Like the tape recorder, its host timestamps describe receive
 time and pacing, and supply no execution clock or trading authority.
 
-- `select --inventory PATH` pins exactly fifty currently trading Binance USDT
-  perpetuals by measured 24-hour quote volume. Existing inventories cannot be
-  replaced. The history archive job uses that file today. That is superseded:
-  trade history becomes the last 12 months of every listed USDT- and
+- The pinned inventory `/data/recorder/market-symbols.json` holds exactly fifty
+  Binance USDT perpetuals, ranked once by 24-hour quote volume (2026-11-24) and
+  deployed from `.cache/integration/public-market-20261124/pinned-market-symbols.json`;
+  no command rewrites it. Only `live` reads it (`--inventory PATH`); `ratios` and
+  `history` take no inventory. The history archive job uses that file today.
+  That is superseded: trade history becomes the last 12 months of every listed USDT- and
   USDC-margined perpetual contract on every venue with a public archive, and
   older trade history is deleted once the downloaders stop fetching it
   (HISTORY-ALL-SYMBOLS-12M, still to build). The live subscription still uses it
@@ -25,10 +27,16 @@ time and pacing, and supply no execution clock or trading authority.
 - `ratios` captures current Bybit account ratios and OKX contract long/short and
   taker buy/sell volumes. OKX's five-minute data is requested first. The complete
   public Bybit linear-perpetual and OKX support-coin catalogues determine scope.
+  After an outage longer than one page it walks back to its own durable frontier;
+  a range the exchange no longer serves is kept as `gaps` in its progress file,
+  and recording of newer rows continues.
 - `history` walks all returned history, with durable per-series progress after
   data publication. Heavy work is restricted to21:00–03:00UTC (midnight–06:00
   Riyadh). Bybit periods:5min/15min/30min/1h/4h/1d; OKX:5m/1H/1D.
-  Completed histories get later catchups. An empty response records only what the
+  Completed histories get later catchups, except the five-minute series (OKX 5m,
+  Bybit 5min): after the backfill, one catchup that starts while `ratios` holds its
+  own frontier bridges the two, then only `ratios` writes their newer rows, so no
+  row is fetched and written twice. An empty response records only what the
   endpoint returned, not a promise of unavailable exchange history.
 - `live` starts the pinned Binance routed `/market/stream` aggTrade subscription
   and Bybit's public linear trades. Bybit taker base/quote amounts are computed

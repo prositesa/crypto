@@ -2,7 +2,7 @@
 # Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
 # No arguments requests all seven independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
-# "restart archive|liquidations PID" retires only that owned worker; its supervisor reloads it.
+# "restart archive|liquidations" finds and retires only that owned worker; its supervisor reloads it.
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
 umask 077
@@ -54,10 +54,18 @@ import contextlib, fcntl, os, select, signal, stat, sys
 from pathlib import Path
 
 recorder, data, run, script = map(Path, sys.argv[1:5])
-mode, raw_pid = sys.argv[5:7]
+mode = sys.argv[5]
 launcher = run / f"{mode}.launcher.lock"
 resource = data / ("archive/manifests/public-history/history.lock" if mode == "archive"
                    else "tape/public-market/.liquidations.lock")
+# The exact worker argv launch_worker execs for this mode.
+expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
+            b"--root", os.fsencode(data / "archive"), b"--inventory",
+            os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
+            os.fsencode(recorder / "aggTrades-seed-plan.json")]
+if mode == "liquidations":
+    expected = [b"-I", os.fsencode(recorder / "public_liquidation_recorder.py"),
+                b"--root", os.fsencode(data / "tape/public-market")]
 
 def holds(pid, path):
     target = path.stat()
@@ -85,12 +93,22 @@ def command(pid):
 def alive(descriptor):
     return not select.select([descriptor], [], [], 0)[0]
 
+def candidate():
+    # Every process of this uid running exactly the worker argv; more than one is ambiguous.
+    found = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            if entry.stat().st_uid == os.getuid() and command(entry.name)[1:] == expected:
+                found.append(int(entry.name))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    if len(found) != 1:
+        raise RuntimeError(f"exactly one running {mode} worker required, found {len(found)}")
+    return found[0]
+
 def restart():
-    if not raw_pid.isascii() or not raw_pid.isdecimal() or len(raw_pid) > 10:
-        raise ValueError(f"a numeric {mode} worker PID is required")
-    worker = int(raw_pid)
-    if not 1 < worker < 2**31:
-        raise ValueError(f"{mode} worker PID is outside the kernel pid_t range")
     with (run / f"{mode}.restart.lock").open("a", encoding="utf-8") as request:
         try:
             fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -98,6 +116,8 @@ def restart():
             print(f"public-market {mode} restart already requested")
             return
         with contextlib.ExitStack() as bound:
+            worker = candidate()
+            # The descriptor pins this process; every check below must still hold for it.
             worker_fd = os.pidfd_open(worker)
             bound.callback(os.close, worker_fd)
             process = Path("/proc") / str(worker)
@@ -105,13 +125,6 @@ def restart():
             parent = int(fields[1])
             parent_fd = os.pidfd_open(parent)
             bound.callback(os.close, parent_fd)
-            expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
-                        b"--root", os.fsencode(data / "archive"), b"--inventory",
-                        os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
-                        os.fsencode(recorder / "aggTrades-seed-plan.json")]
-            if mode == "liquidations":
-                expected = [b"-I", os.fsencode(recorder / "public_liquidation_recorder.py"),
-                            b"--root", os.fsencode(data / "tape/public-market")]
             if (process.stat().st_uid != os.getuid()
                     or (Path("/proc") / str(parent)).stat().st_uid != os.getuid()
                     or command(worker)[1:] != expected
@@ -131,7 +144,7 @@ try:
 except (OSError, ValueError, RuntimeError) as error:
     print(f"public-market {mode} restart refused: " + str(error), file=sys.stderr)
     raise SystemExit(1) from None
-' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1" "$2"
+' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1"
 }
 
 case ${1:-start} in
@@ -148,9 +161,9 @@ case ${1:-start} in
         exit 0
         ;;
     restart)
-        [ "$#" = 3 ] || fail 'restart supports only archive|liquidations with its worker PID'
-        case $2 in archive|liquidations) ;; *) fail 'restart supports only archive|liquidations with its worker PID' ;; esac
-        restart_worker "$2" "$3"
+        [ "$#" = 2 ] || fail 'usage: start-public-market.sh restart archive|liquidations'
+        case $2 in archive|liquidations) ;; *) fail 'restart supports only archive|liquidations' ;; esac
+        restart_worker "$2"
         exit "$?"
         ;;
     run)
@@ -200,9 +213,12 @@ launch_worker() {
     elif [ "$mode" = archive ]; then
         exec "$PY" -I "$RECORDER/public_market_history.py" loop --root "$DATA/archive" \
             --inventory "$INVENTORY" --initial-plan "$RECORDER/aggTrades-seed-plan.json"
-    else
-        exec "$PY" -I "$RECORDER/public_market_recorder.py" "$mode" --root "$DATA/tape/public-market" \
+    elif [ "$mode" = live ]; then
+        exec "$PY" -I "$RECORDER/public_market_recorder.py" live --root "$DATA/tape/public-market" \
             --inventory "$INVENTORY"
+    else
+        # ratios and history never read the pinned inventory.
+        exec "$PY" -I "$RECORDER/public_market_recorder.py" "$mode" --root "$DATA/tape/public-market"
     fi
 }
 

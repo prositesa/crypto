@@ -108,7 +108,6 @@ class Buffer:
         self.changed = asyncio.Condition()
         self.flush_lock = asyncio.Lock()
         self.batch: list[Record] | None = None
-        self.failures = 0
 
     async def emit(self, row: Record) -> None:
         size = len(encoded(row))
@@ -144,7 +143,6 @@ class Buffer:
             try:
                 await self.flush()
             except OSError:
-                self.failures += 1
                 LOG.exception("durable publication paused; backlog retained, no history deleted")
                 backoff = min(MAX_BACKOFF_S, backoff * 2)
             else:

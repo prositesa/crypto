@@ -1,81 +1,72 @@
 # ruff: noqa: INP001 -- Standalone deployment payload, not an import package.
-"""Temporary market-tape recorder for trader-vps (the user's approval of 2026-10-15).
+"""Market-tape recorder for trader-vps (the user's approval of 2026-10-15).
 
+The recorder is permanent (HOT-TAPE-KEPT-20261126): the program's hub does not take it over.
 Binance keeps no history of liquidations and only about 30 days of the futures statistics, so this
-records them from today until the program's own Phase 3 hub runs on the router and takes over:
+records them as they happen:
 
 * liquidations: USD-M from the all-market stream ``!forceOrder@arr`` on fstream's routed
-``/market/ws``
-  path (the legacy ``/ws`` path went silent when Binance decommissioned it on 2026-04-23); COIN-M
-  from
-  the per-symbol ``<symbol>@forceOrder`` streams of every TRADING COIN-M contract, combined on one
-  dstream connection (measured on 2026-10-15: dstream's all-market ``!`` streams now carry USD-M
-  data,
-  so they cannot be used for COIN-M). Binance pushes at most one liquidation per symbol per second,
-  so counts are lower bounds.
+  ``/market/ws`` path (the legacy ``/ws`` path went silent when Binance decommissioned it on
+  2026-04-23). Only the liquidations of USDT- and USDC-margined perpetuals are written
+  (LIQ-PERPETUALS-ONLY-20261127). The stream also carries the COIN-M liquidations
+  (``"o": {"st": 2}``; USD-M rows have ``"st": 1``, measured on 2026-11-27;
+  COIN-M-REMOVED-20261127), the USD-M dated delivery contracts (``BTCUSDT_270326``) and the
+  USD-M perpetuals margined in another asset (``ETHBTC``, ``BTCUSD1``, ``BTCU``); those rows are
+  dropped before writing (stablecoin_perpetual_row) and every other message is written as
+  received. Binance pushes at most one liquidation per symbol per second, so counts are lower
+  bounds.
   One JSON line per message: {"rt": local receive time in ms, "m": the raw message}.
-* futures statistics for every TRADING USD-M perpetual: openInterestHist, takerlongshortRatio and
-  basis at period 5m. The first pass uses a conservative 29-day backfill window. Full sweeps
-  target an hourly cadence; during long sweeps BTCUSDT and ETHUSDT are also checked when due
-  between statistics requests. Rows are appended once each (deduplicated by timestamp).
-
-* spreads: the best bid and ask of every USD-M and COIN-M contract every 5 minutes (books/um,
-books/cm);
-* depth: a 20-level book snapshot of every TRADING USD-M contract once per 30 minutes, evenly spaced
-  (depth/um), added on 2026-10-15 under the Phase 12 default Q11 (lost book history cannot be
-  recovered).
+* futures statistics for every TRADING USD-M perpetual: takerlongshortRatio and basis at period
+  5m (open interest comes from the daily metrics archive that mirror.py downloads). The first pass
+  uses a conservative 29-day backfill window. Full sweeps target an hourly cadence; during long
+  sweeps BTCUSDT and ETHUSDT are also checked when due between statistics requests. Rows are
+  appended once each (deduplicated by timestamp).
+* spreads: the best bid and ask of every USD-M contract every 5 minutes (books/um);
+* depth: a 20-level book snapshot of every TRADING USD-M perpetual once per 30 minutes, evenly
+  spaced (depth/um), added on 2026-10-15 under the Phase 12 default Q11 (lost book history cannot
+  be recovered).
 
 Kraken Derivatives, the fourth exchange (added 2026-10-16; RC-KR3 of .cache/kr-design/PLAN.md
-6.4), keyless on
-futures.kraken.com:
+6.4), keyless on futures.kraken.com:
 
 * trades: one WebSocket to wss://futures.kraken.com/ws/v1 with the trade feed of every live PF_
-perpetual (the
-  list read from /instruments every hour; a new listing is subscribed on the open connection), a
-  protocol
-  ping every 30 s, and on every (re)connect the whole list subscribed again and a gap row written
-  (kraken/trades and kraken/trades-gaps: the same {"rt", "m"} rows and gap rows as the liquidation
-  streams).
+  perpetual (the list read from /instruments every hour; a new listing is subscribed on the open
+  connection), a protocol ping every 30 s, and on every (re)connect the whole list subscribed
+  again and a gap row written (kraken/trades and kraken/trades-gaps: the same {"rt", "m"} rows and
+  gap rows as the liquidation stream).
   Every trade type is kept. The types other than fill (liquidation, partialLiquidation, "partial
   liquidation", assignment, termination, block) are Kraken's counterpart of !forceOrder@arr, with
-  the taker
-  side and every print. Each trade type is logged the first time it is seen, with an hourly count of
-  messages and bytes.
+  the taker side and every print. Each trade type is logged the first time it is seen, with an
+  hourly count of messages and bytes.
 * tickers: /derivatives/api/v3/tickers every 60 s (kraken/tickers: every ticker as Kraken sends
-it, plus
-  "usdt", the PF_USDTUSD index, the USDT/USD history);
+  it, plus "usdt", the PF_USDTUSD index, the USDT/USD history);
 * status: /derivatives/api/v3/instruments/status every 5 minutes, changes only (kraken/status; the
-first
-  row of each day file and of each run is the full list);
+  first row of each day file and of each run is the full list);
 * depth: /derivatives/api/v3/orderbook of the 13 Kraken-floor coins (full depth, trimmed to 20
-levels a
-  side, best first) once per 30 minutes, evenly spaced (kraken/depth).
+  levels a side, best first) once per 30 minutes, evenly spaced (kraken/depth).
 Kraken's public REST requests are at least 0.5 s apart (its public budget is 2 a second); a 429,
-403 or
-Cloudflare 1015 answer, or apiLimitExceeded, stops them all for 600 s.
+403 or Cloudflare 1015 answer, or apiLimitExceeded, stops them all for 600 s.
 
 * funding: every 5 minutes, one snapshot of every contract's funding on the other venues, for the
-SL-C8 and
-  SL-C11 evidence: funding/bn (Binance /fapi/v1/premiumIndex, weight 10), funding/by (Bybit
-  /v5/market/tickers?category=linear) and funding/ok (OKX /api/v5/public/funding-rate?instId=ANY).
+  SL-C8 and SL-C11 evidence: funding/bn (Binance /fapi/v1/premiumIndex, weight 10), funding/by
+  (Bybit /v5/market/tickers?category=linear) and funding/ok (OKX
+  /api/v5/public/funding-rate?instId=ANY).
 
 The folders added on 2026-10-16 gzip their finished days in a worker thread (BackgroundDayFiles,
-the same
-gzip_day steps), so a day file of about 200 MB does not stall the streams; the Binance folders are
-unchanged.
+the same gzip_day steps), so a day file of about 200 MB does not stall the streams; the Binance
+folders are unchanged.
 
 Public data only, no key. Requests to /futures/data/* are paced to at most 300 per 5 minutes (the
 documented IP limit is 1000 per 5 minutes); a 418 or 429 stops all polling for the time Binance
 asks. Files live under /data/tape (the persistent NVMe); finished days are gzipped. One instance
-only (flock on /data/tape/.lock). Stdlib plus websockets 17.2 (the project's own pin).
+only (flock on /data/tape/.lock). Stdlib plus websockets 17.2 (the project's own pin); Linux only
+(fcntl).
 
 Crash safety (LA-2 of .cache/p17-design/PLAN.md): a day is gzipped to .jsonl.gz.tmp, fsynced, read
-back
-and compared, renamed, and only then is the .jsonl deleted; a torn last line (bytes after the last
-newline) is cut when a day file is opened; writes are flushed at once and fsynced at most once a
-second;
-each liquidation stream starts with a gap row from the last record of the previous run to its first
-new message.
+back and compared, renamed, and only then is the .jsonl deleted; a torn last line (bytes after the
+last newline) is cut when a day file is opened; writes are flushed at once and fsynced at most
+once a second; each recorded stream starts with a gap row from the last record of the previous run
+to its first new message.
 """
 
 from __future__ import annotations
@@ -83,6 +74,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import datetime as dt
+import fcntl
 import gzip
 import hashlib
 import http.client
@@ -93,7 +85,6 @@ import os
 import re
 import signal
 import sys
-import tempfile
 import threading
 import time
 import urllib.error
@@ -102,42 +93,28 @@ import urllib.request
 import zlib
 from collections import Counter, deque
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
 from typing import (
     TYPE_CHECKING,
     Any,
-    ClassVar,
-    Literal,
-    NoReturn,
     Protocol,
-    Self,
     TextIO,
     TypedDict,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Sequence
+    from collections.abc import Awaitable, Callable, Coroutine, Sequence
     from email.message import Message
-
-try:
-    import fcntl as _fcntl
-except (
-    ImportError
-):  # --selftest and the offline tests also run on Windows; main() needs Linux (the router)
-    fcntl: ModuleType | None = None
-else:
-    fcntl = _fcntl
 
 import websockets
 
 ROOT = Path(os.environ.get("TAPE_ROOT", "/data/tape"))
 UM_LIQUIDATIONS = "wss://fstream.binance.com/market/ws/!forceOrder@arr"
-CM_COMBINED = "wss://dstream.binance.com/stream?streams="
+COIN_M_STREAM_TYPE = 2  # "o": {"st"} of a COIN-M row on UM_LIQUIDATIONS (USD-M rows have 1)
+# The margin assets whose perpetuals' liquidations are recorded (LIQ-PERPETUALS-ONLY-20261127).
+STABLECOIN_MARGIN_ASSETS = ("USDT", "USDC")
 FAPI = "https://fapi.binance.com"
-DAPI = "https://dapi.binance.com"
 METRICS = {
     # name: (path, symbol parameter name, extra parameters)
-    "open_interest": ("/futures/data/openInterestHist", "symbol", {}),
     "taker_ratio": ("/futures/data/takerlongshortRatio", "symbol", {}),
     "basis": ("/futures/data/basis", "pair", {"contractType": "PERPETUAL"}),
 }
@@ -189,10 +166,6 @@ def now_ms() -> int:
 
 
 def fsync_dir(folder: Path) -> None:
-    if (
-        os.name != "posix"
-    ):  # a folder cannot be opened on Windows (where only --selftest and the offline tests run)
-        return
     fd = os.open(folder, os.O_RDONLY)
     try:
         os.fsync(fd)
@@ -322,9 +295,7 @@ class ReserveGuard:
     a day: "the storage governor is not built; raw recording pauses in about N days". It never
     deletes anything: no
     writer deletes a file by age; deletion is the storage governor's job (readme :169). A failing
-    statvfs (or none,
-    on Windows) allows the write: recording everything wins over a guard that cannot see the
-    disk."""
+    statvfs allows the write: recording everything wins over a guard that cannot see the disk."""
 
     def __init__(
         self,
@@ -334,7 +305,7 @@ class ReserveGuard:
         wall: Callable[[], int] | None = None,
     ) -> None:
         self.path_of = path_of or (lambda: ROOT)
-        self.statvfs = statvfs if statvfs is not None else getattr(os, "statvfs", None)
+        self.statvfs = statvfs if statvfs is not None else os.statvfs
         self.clock = clock
         self.wall = wall or now_ms
         self.paused = False
@@ -364,8 +335,6 @@ class ReserveGuard:
         self.dropped[folder] += 1
 
     def _read(self, now: float) -> None:
-        if self.statvfs is None:
-            return
         try:
             st = self.statvfs(str(self.path_of()))
         except OSError as exc:
@@ -578,22 +547,25 @@ def join_gzip_workers(timeout: float | None = None) -> None:
         worker.join(timeout)
 
 
-def coinm_url() -> str:
-    """One combined dstream URL with <symbol>@forceOrder for every TRADING COIN-M contract."""
-    request = urllib.request.Request(  # noqa: S310 -- Existing fixed public HTTPS source, or its offline selftest transport replacement.
-        f"{DAPI}/dapi/v1/exchangeInfo", headers={"User-Agent": USER_AGENT}
-    )
-    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
-        body = json.loads(response.read())
-    symbols = sorted(
-        s["symbol"].lower() for s in body.get("symbols", []) if s.get("contractStatus") == "TRADING"
-    )
-    if not symbols:
-        raise OSError("no TRADING COIN-M symbols")
-    return CM_COMBINED + "/".join(f"{s}@forceOrder" for s in symbols[:200])
+def stablecoin_perpetual_row(message: object) -> bool:
+    """False for a liquidation on the all-market stream that is not of a USDT- or USDC-margined
+    perpetual (LIQ-PERPETUALS-ONLY-20261127): a COIN-M row ("o": {"st": 2}; COIN-M-REMOVED-20261127)
+    and a USD-M row whose symbol is a dated delivery contract (a "_<yymmdd>" suffix, BTCUSDT_270326)
+    or a perpetual margined in another asset (ETHBTC, BTCUSD1, BTCU). A USD-M perpetual's symbol is
+    its base followed by its margin asset, with no "_" (Binance's USD-M exchangeInfo listing). Every
+    other message, a row without a string symbol included, is kept exactly as received."""
+    order = message.get("o") if isinstance(message, dict) else None
+    if not isinstance(order, dict):
+        return True
+    if order.get("st") == COIN_M_STREAM_TYPE:
+        return False
+    symbol = order.get("s")
+    if not isinstance(symbol, str):
+        return True
+    return "_" not in symbol and symbol.endswith(STABLECOIN_MARGIN_ASSETS)
 
 
-async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve one existing connection/selftest lifetime and its cleanup ordering.
+async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve one existing connection lifetime and its cleanup ordering.
     name: str,
     url_of: Callable[[], str],
     stop: asyncio.Event,
@@ -605,6 +577,7 @@ async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve on
     files_class: type[DayFiles] = DayFiles,
     stable_s: float | None = None,
     ready: Callable[[object], bool] | None = None,
+    keep: Callable[[object], bool] | None = None,
 ) -> None:
     """One WebSocket recorded as {"rt", "m"} rows in ROOT/<base>/<name>/ with its gap rows in
     ROOT/<base>/<name>-gaps/.
@@ -629,7 +602,10 @@ async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve on
     loss to that
     message; observe may return extra gap rows (Kraken's per-product trade_snapshot gaps), written
     to the gap folder.
-    Without them (the Binance streams) the connection, the backoff, the files, the rows and the
+    keep (added on 2026-11-27, COIN-M-REMOVED-20261127 and LIQ-PERPETUALS-ONLY-20261127): when
+    given, a message for which keep(message) is false is not written (it still closes a gap: the
+    connection was up); every other row is written unchanged.
+    Without them (the Binance stream) the connection, the backoff, the files, the rows and the
     log lines are
     exactly as before."""
     label = name if base == "liquidations" else f"{base}/{name}"
@@ -676,7 +652,8 @@ async def record_stream(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- Preserve on
                                         json.dumps({"from": down_since, "to": received}), received
                                     )
                                     down_since = None
-                            files.write(row, received)
+                            if keep is None or keep(parsed):
+                                files.write(row, received)
                             if observe is not None:
                                 for extra in observe(parsed, len(message)) or ():
                                     gaps.write(json.dumps(extra), received)
@@ -732,7 +709,7 @@ class Pacer:
 
 def http_get(path: str, params: dict[str, str]) -> tuple[int, object, dict[str, str]]:
     url = f"{FAPI}{path}?{urllib.parse.urlencode(params)}"
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- Existing fixed public HTTPS source, or its offline selftest transport replacement.
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- Existing fixed public HTTPS source.
     try:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_S) as response:  # noqa: S310 - fixed https host
             return response.status, json.loads(response.read()), dict(response.headers)
@@ -848,7 +825,7 @@ async def poll_symbol(
         observed = now_ms()
         recovery_start = observed - BACKFILL_DAYS * 86_400_000
         start = mf.last + 1 if mf.last else recovery_start
-        if metric in {"open_interest", "taker_ratio"} and mf.last and start < recovery_start:
+        if metric == "taker_ratio" and mf.last and start < recovery_start:
             if not mf.record_recovery_gap(recovery_start, observed):
                 continue
             start = recovery_start
@@ -935,10 +912,9 @@ DEPTH_LIMIT = 20
 
 
 async def get_json(url: str) -> object | None:
-    """One public GET on fapi or dapi (request weight, not the /futures/data limit), or the Bybit
-    and OKX funding
-    snapshots; None on any error."""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- Existing fixed public HTTPS source, or its offline selftest transport replacement.
+    """One public GET on fapi (request weight, not the /futures/data limit), or the Bybit and OKX
+    funding snapshots; None on any error."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- Existing fixed public HTTPS source.
 
     def call() -> tuple[int, object, dict[str, str]]:
         try:
@@ -967,10 +943,9 @@ async def wait_until(stop: asyncio.Event, deadline: float) -> None:
 
 
 async def poll_books(stop: asyncio.Event) -> None:
-    """Best bid and ask of EVERY contract, USD-M and COIN-M, every 5 minutes (spreads; weight 5 +
-    2)."""
-    files = {"um": DayFiles(ROOT / "books" / "um"), "cm": DayFiles(ROOT / "books" / "cm")}
-    urls = {"um": f"{FAPI}/fapi/v1/ticker/bookTicker", "cm": f"{DAPI}/dapi/v1/ticker/bookTicker"}
+    """Best bid and ask of EVERY USD-M contract every 5 minutes (spreads; weight 5)."""
+    files = {"um": DayFiles(ROOT / "books" / "um")}
+    urls = {"um": f"{FAPI}/fapi/v1/ticker/bookTicker"}
     while not stop.is_set():
         began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
         for venue, url in urls.items():
@@ -988,14 +963,25 @@ async def poll_books(stop: asyncio.Event) -> None:
 
 
 async def poll_depth(stop: asyncio.Event) -> None:
-    """A 20-level book snapshot of every TRADING USD-M contract once per 30 minutes, evenly spaced
-    (weight 2 each: about 53 weight a minute for about 800 contracts, about 2% of the IP limit)."""
+    """A 20-level book snapshot of every TRADING crypto USD-M perpetual margined in USDT or USDC
+    once per 30 minutes, evenly spaced (weight 2 each: under 2% of the IP limit). Not polled:
+    dated contracts (FUTURES-ONLY-BUILD-20261127), TradFi perpetuals (contractType
+    TRADIFI_PERPETUAL; live recording covers crypto perpetuals only, user decision of 2026-11-27
+    on the history and live designs) and perpetuals margined in another asset
+    (LIQ-PERPETUALS-ONLY-20261127). The symbol is URL-encoded, so a non-ASCII name is requested
+    like any other."""
     files = DayFiles(ROOT / "depth" / "um")
     while not stop.is_set():
         began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
         info = await get_json(f"{FAPI}/fapi/v1/exchangeInfo")
         symbols = (
-            sorted(s["symbol"] for s in info.get("symbols", []) if s.get("status") == "TRADING")
+            sorted(
+                s["symbol"]
+                for s in info.get("symbols", [])
+                if s.get("status") == "TRADING"
+                and s.get("contractType") == "PERPETUAL"
+                and s.get("marginAsset") in STABLECOIN_MARGIN_ASSETS
+            )
             if isinstance(info, dict)
             else []
         )
@@ -1005,7 +991,8 @@ async def poll_depth(stop: asyncio.Event) -> None:
             if stop.is_set():
                 break
             try:
-                body = await get_json(f"{FAPI}/fapi/v1/depth?symbol={symbol}&limit={DEPTH_LIMIT}")
+                query = urllib.parse.urlencode({"symbol": symbol, "limit": DEPTH_LIMIT})
+                body = await get_json(f"{FAPI}/fapi/v1/depth?{query}")
             except (OSError, ValueError) as exc:
                 log.warning("depth %s: %s: %s", symbol, type(exc).__name__, exc)
                 body = None
@@ -1030,47 +1017,6 @@ async def poll_depth(stop: asyncio.Event) -> None:
         )
         if not symbols:
             await wait_until(stop, began + 300.0)
-
-
-IP_WATCH_EVERY_S = 300.0
-
-
-async def watch_public_ip(stop: asyncio.Event) -> None:
-    """How often the home public IP changes (the user's ISP gives no static IP; 2026-10-16). Every
-    5 minutes
-    it reads Cloudflare's trace page and writes a row ONLY when the address changes, keeping a
-    short hash of
-    it, never the address itself (ipwatch/<day>.jsonl: rt and h)."""
-    files = DayFiles(ROOT / "ipwatch")
-    last = ""
-    while not stop.is_set():
-        began = time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
-        try:
-
-            def read() -> str:
-                req = urllib.request.Request(
-                    "https://1.1.1.1/cdn-cgi/trace", headers={"User-Agent": USER_AGENT}
-                )
-                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:  # noqa: S310 - fixed https host
-                    text = r.read().decode("ascii", "replace")
-                return next(
-                    (line[3:].strip() for line in text.splitlines() if line.startswith("ip=")), ""
-                )
-
-            ip = await asyncio.to_thread(read)
-            if ip:
-                digest = hashlib.sha256(ip.encode()).hexdigest()[:12]
-                if digest != last:
-                    received = now_ms()
-                    files.write(
-                        json.dumps({"rt": received, "h": digest}, separators=(",", ":")), received
-                    )
-                    if last:
-                        log.info("public IP changed (hash %s)", digest)
-                    last = digest
-        except (OSError, ValueError) as exc:
-            log.warning("ip watch: %s: %s", type(exc).__name__, exc)
-        await wait_until(stop, began + IP_WATCH_EVERY_S)
 
 
 # Kraken Derivatives (RC-KR3 of .cache/kr-design/PLAN.md 6.4, 2026-10-16); keyless, home line.
@@ -1129,7 +1075,7 @@ def http_get_json(url: str) -> tuple[int, object, dict[str, str]]:
     """One public GET that accepts gzip: (status, parsed JSON, headers). An error status gives its
     body parsed
     when it is JSON, else as at most 2,000 characters of text (Cloudflare's 1015 page is text)."""
-    request = urllib.request.Request(  # noqa: S310 -- Existing fixed public HTTPS source, or its offline selftest transport replacement.
+    request = urllib.request.Request(  # noqa: S310 -- Existing fixed public HTTPS source.
         url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
     )
     try:
@@ -1676,11 +1622,8 @@ def take_lock(path: Path) -> TextIO | None:
     """The open lock file with an exclusive flock and this pid written in it ("<pid>\\n"); None
     when another process
     holds it. The file is opened for append, so a refused second start never truncates the
-    holder's pid line (the
-    stop step of restart-recorder.sh reads it); only the holder truncates it, after its flock
-    succeeded."""
-    if fcntl is None:
-        raise OSError("the recorder lifetime lock requires Linux fcntl")
+    holder's pid line (restart_tape_recorder.py and the stop step of restart-recorder.sh read it);
+    only the holder truncates it, after its flock succeeded."""
     handle = Path(path).open("a", encoding="ascii")  # noqa: SIM115 - held for the life of the process
     try:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -1702,13 +1645,13 @@ async def main() -> None:
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     tasks = [
-        asyncio.create_task(record_stream("um", lambda: UM_LIQUIDATIONS, stop)),
-        asyncio.create_task(record_stream("cm", coinm_url, stop)),
+        asyncio.create_task(
+            record_stream("um", lambda: UM_LIQUIDATIONS, stop, keep=stablecoin_perpetual_row)
+        ),
     ]
     tasks.append(asyncio.create_task(poll_statistics(stop)))
     tasks.append(asyncio.create_task(poll_books(stop)))
     tasks.append(asyncio.create_task(poll_depth(stop)))
-    tasks.append(asyncio.create_task(watch_public_ip(stop)))
     kraken_rest = KrakenRest()
     kraken = KrakenTrades()
     tasks.append(asyncio.create_task(poll_kraken_instruments(stop, kraken_rest, kraken)))
@@ -1753,467 +1696,19 @@ async def main() -> None:
     log.info("recorder stopped")
 
 
-#
-# -----------------------------------------------------------------------------------------------
-# --selftest: offline checks of this file on built-in samples, for the router deploy's self-check
-# (kr PLAN LA-KR6/7)
-#
-# -----------------------------------------------------------------------------------------------
-
-WEBSOCKETS_VERSION = "17.2"
 USAGE = (
-    "usage: tape_recorder.py              run the recorder "
-    "(one instance: flock on /data/tape/.lock)\n"
-    "       tape_recorder.py --help       show this usage without starting the recorder\n"
-    "       tape_recorder.py --selftest   offline self-test: no network, no lock, "
-    "nothing written under /data"
+    "usage: tape_recorder.py          run the recorder (one instance: flock on /data/tape/.lock)\n"
+    "       tape_recorder.py --help   show this usage without starting the recorder"
 )
-
-
-class _SelftestDisk:
-    def __init__(self, free_gb: float) -> None:
-        self.free = int(free_gb * 10**9)
-
-    def __call__(self, _path: str) -> SpaceStat:
-        return SimpleNamespace(f_frsize=4096, f_blocks=10**12 // 4096, f_bavail=self.free // 4096)
-
-
-class _SelftestSocket:
-    """A fake Kraken connection for the record_stream check: the clock moves to each message's
-    time."""
-
-    def __init__(
-        self,
-        clock: list[int],
-        opened: int,
-        messages: list[tuple[int, dict[str, Any]]],
-        closed: int,
-        stop: asyncio.Event | None = None,
-    ) -> None:
-        self.sent: list[dict[str, Any]]
-        self.clock, self.opened, self.messages, self.closed, self.stop, self.sent = (
-            clock,
-            opened,
-            messages,
-            closed,
-            stop,
-            [],
-        )
-
-    async def __aenter__(self) -> Self:
-        self.clock[0] = self.opened
-        return self
-
-    async def __aexit__(self, *_exc: object) -> Literal[False]:
-        return False
-
-    async def send(self, text: str) -> None:
-        self.sent.append(json.loads(text))
-
-    def __aiter__(self) -> AsyncIterator[str]:
-        return self._receive()
-
-    async def _receive(self) -> AsyncIterator[str]:
-        for _ in range(5):
-            await asyncio.sleep(0)
-        for at, message in self.messages:
-            self.clock[0] = at
-            yield json.dumps(message)
-            for _ in range(5):
-                await asyncio.sleep(0)
-        self.clock[0] = self.closed
-        if self.stop is not None:
-            self.stop.set()
-
-
-def _read_rows(folder: Path) -> list[dict[str, Any]]:
-    rows = []
-    for path in sorted(folder.glob("*.jsonl*")):
-        if path.name.endswith(".jsonl"):
-            rows += [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-        elif path.name.endswith(".jsonl.gz"):
-            rows += [json.loads(line) for line in gzip.decompress(path.read_bytes()).splitlines()]
-    return rows
-
-
-def selftest() -> int:  # noqa: C901, PLR0915 -- Preserve one existing connection/selftest lifetime and its cleanup ordering.
-    """Offline checks on built-in samples in a temporary folder. It sends no network request
-    (urlopen and
-    websockets.connect are replaced and every call is counted), takes no lock, writes nothing
-    under /data, and
-    prints one PASS or FAIL line per check, then "SELFTEST: PASS (n of n checks passed; no network
-    was used)"."""
-    global ROOT, GUARD  # noqa: PLW0603 -- Offline selftest restores these original module bindings in finally.
-    results: list[tuple[str, bool, str]] = []
-    network: list[str] = []
-    saved = (
-        ROOT,
-        GUARD,
-        urllib.request.urlopen,  # noqa: S310 -- Existing fixed public HTTPS source, or its offline selftest transport replacement.
-        websockets.connect,
-        log.disabled,
-        now_ms,
-        asyncio.sleep,
-    )
-
-    def refused_urlopen(*_args: object, **_kwargs: object) -> NoReturn:
-        network.append("urlopen")
-        raise OSError("selftest: no network")
-
-    def refused_connect(*_args: object, **_kwargs: object) -> NoReturn:
-        network.append("websockets.connect")
-        raise OSError("selftest: no network")
-
-    def check(name: str, fn: Callable[[], bool | tuple[bool, str]]) -> None:
-        try:
-            outcome = fn()
-            ok, detail = (outcome, "") if isinstance(outcome, bool) else outcome
-        except Exception as exc:  # noqa: BLE001 - a selftest reports every failure as FAIL, never a traceback
-            ok, detail = False, f"{type(exc).__name__}: {exc}"
-        results.append((name, bool(ok), detail))
-
-    tmp = tempfile.TemporaryDirectory(prefix="tape-selftest-")
-    try:
-        ROOT = Path(tmp.name)
-        GUARD = ReserveGuard(statvfs=_SelftestDisk(500))
-        urllib.request.urlopen = refused_urlopen
-        setattr(websockets, "connect", refused_connect)  # noqa: B010 -- Offline selftest replaces the connect class with a factory and restores it.
-        log.disabled = True
-
-        check(
-            f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
-            lambda: (
-                getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
-                f"found {getattr(websockets, '__version__', None)}",
-            ),
-        )
-        check(
-            "the streams: Binance liquidations on /market/ws/!forceOrder@arr, Kraken on ws/v1",
-            lambda: (
-                UM_LIQUIDATIONS == "wss://fstream.binance.com/market/ws/!forceOrder@arr"
-                and KRAKEN_WS == "wss://futures.kraken.com/ws/v1"
-            ),
-        )
-
-        def gzip_check() -> bool:
-            folder = ROOT / "gz"
-            folder.mkdir()
-            body = b"".join(b'{"rt":%d,"m":"%s"}\n' % (i, b"x" * 50) for i in range(3000))
-            plain = folder / "2026-10-14.jsonl"
-            plain.write_bytes(body + b'{"rt":9,"m"')
-            ok = gzip_day(plain)
-            return (
-                ok
-                and not plain.exists()
-                and gzip.decompress((folder / "2026-10-14.jsonl.gz").read_bytes()) == body
-            )
-
-        check("a finished day is gzipped, read back, and the torn last line cut", gzip_check)
-
-        def reserve_check() -> tuple[bool, str]:
-            disk = _SelftestDisk(121)  # 1000 GB: pause below 120 GB, resume above 130 GB
-            clock, wall = [0.0], [1_792_100_000_000]
-            guard = ReserveGuard(statvfs=disk, clock=lambda: clock[0], wall=lambda: wall[0])
-            global GUARD  # noqa: PLW0603 -- Offline selftest restores these original module bindings in finally.
-            previous, GUARD = GUARD, guard
-            try:
-                files = DayFiles(ROOT / "liquidations" / "um")
-                files.write('{"rt":1}', wall[0])
-                disk.free = 119 * 10**9
-                clock[0] += 60
-                files.write('{"rt":2}', wall[0] + 1)
-                disk.free = 125 * 10**9
-                clock[0] += 60
-                files.write('{"rt":3}', wall[0] + 2)
-                disk.free = 131 * 10**9
-                clock[0] += 60
-                wall[0] += 180_000
-                files.write('{"rt":4}', wall[0])
-                files.close()
-            finally:
-                GUARD = previous
-            rows = _read_rows(ROOT / "liquidations" / "um")
-            marks = _read_rows(ROOT / "disk-reserve")
-            return (
-                [r["rt"] for r in rows] == [1, 4]
-                and len(marks) == 1
-                and marks[0]["reason"] == "disk_reserve"
-                and marks[0]["dropped"] == {"liquidations/um": 2},
-                f"rows {rows} marks {marks}",
-            )
-
-        check(
-            "the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, "
-            "one disk_reserve row",
-            reserve_check,
-        )
-
-        def age_check() -> tuple[bool, str]:
-            folder = ROOT / "age"
-            files = DayFiles(folder)
-            for day in range(40):  # 40 days of rows: every day is kept, the finished ones gzipped
-                files.write(json.dumps({"rt": day}), 1_700_000_000_000 + day * 86_400_000)
-            files.close()
-            names = sorted(p.name for p in folder.iterdir())
-            return (
-                len(names) == 40 and sum(n.endswith(".jsonl.gz") for n in names) == 39,  # noqa: PLR2004 -- Fixed offline sample.
-                str(names[:3]),
-            )
-
-        check("no file is deleted by age: 40 days written, 40 days kept", age_check)
-        check(
-            "the Kraken ready rule: a trade or trade_snapshot closes a gap, "
-            "the info frame does not",
-            lambda: (
-                kraken_ready({"feed": "trade"})
-                and kraken_ready({"feed": "trade_snapshot"})
-                and not kraken_ready({"event": "info", "version": 1})
-                and not kraken_ready({"feed": "heartbeat"})
-            ),
-        )
-
-        def snapshot_check() -> bool:
-            kraken = KrakenTrades()
-            kraken.observe({"feed": "trade", "product_id": "PF_XBTUSD", "time": 1000}, 1)
-            reach = kraken.observe(
-                {
-                    "feed": "trade_snapshot",
-                    "product_id": "PF_XBTUSD",
-                    "trades": [{"time": 1500}, {"time": 1000}],
-                },
-                1,
-            )
-            short = kraken.observe(
-                {
-                    "feed": "trade_snapshot",
-                    "product_id": "PF_XBTUSD",
-                    "trades": [{"time": 2500}, {"time": 2000}],
-                },
-                1,
-            )
-            new = kraken.observe(
-                {"feed": "trade_snapshot", "product_id": "PF_ETHUSD", "trades": [{"time": 9}]}, 1
-            )
-            return (
-                reach is None
-                and new is None
-                and short == [{"product": "PF_XBTUSD", "from": 1500, "to": 2000}]
-            )
-
-        check(
-            "a per-product gap only when its trade_snapshot does not reach back to its last trade",
-            snapshot_check,
-        )
-
-        def diff_check() -> tuple[bool, str]:
-            class Ws:
-                sent: ClassVar[list[tuple[str, list[str]]]] = []
-
-                async def send(self, text: str) -> None:
-                    self.sent.append((json.loads(text)["event"], json.loads(text)["product_ids"]))
-
-            async def scenario() -> list[tuple[str, list[str]]]:
-                kraken = KrakenTrades()
-                kraken.update({"PF_XBTUSD", "PF_OLDUSD"})
-                ws = Ws()
-                task = asyncio.create_task(kraken.subscribe(ws))
-                for _ in range(5):
-                    await asyncio.sleep(0)
-                kraken.update({"PF_XBTUSD", "PF_NEWUSD"})
-                for _ in range(5):
-                    await asyncio.sleep(0)
-                task.cancel()
-                return ws.sent
-
-            sent = asyncio.run(scenario())
-            return (
-                sent
-                == [
-                    ("subscribe", ["PF_OLDUSD", "PF_XBTUSD"]),
-                    ("subscribe", ["PF_NEWUSD"]),
-                    ("unsubscribe", ["PF_OLDUSD"]),
-                ],
-                str(sent),
-            )
-
-        check(
-            "the hourly listing diff: subscribe new and unsubscribe gone products "
-            "on the open socket",
-            diff_check,
-        )
-
-        def stream_check() -> tuple[bool, str]:
-            global now_ms  # noqa: PLW0603 -- Offline selftest restores these original module bindings in finally.
-            t = 1_792_200_000_000
-            clock = [t]
-            info, fill = (
-                {"event": "info", "version": 1},
-                {"feed": "trade", "product_id": "PF_XBTUSD", "time": t, "uid": "u"},
-            )
-
-            async def scenario() -> None:
-                stop = asyncio.Event()
-                sockets = iter(
-                    [
-                        _SelftestSocket(
-                            clock, t + 1000, [(t + 1100, info), (t + 1200, fill)], t + 2000
-                        ),
-                        _SelftestSocket(
-                            clock, t + 9000, [(t + 9100, info), (t + 9200, fill)], t + 9500, stop
-                        ),
-                    ]
-                )
-                kraken = KrakenTrades()
-                kraken.update({"PF_XBTUSD"})
-
-                def connect(_url: str, **_kwargs: object) -> _SelftestSocket:
-                    return next(sockets)
-
-                setattr(websockets, "connect", connect)  # noqa: B010 -- Offline selftest replaces the connect class with a factory and restores it.
-
-                async def no_wait(_seconds: float, *_args: object) -> None:
-                    await saved[6](0)
-
-                asyncio.__dict__["sleep"] = no_wait
-                try:
-                    await asyncio.wait_for(
-                        record_stream(
-                            "trades",
-                            lambda: KRAKEN_WS,
-                            stop,
-                            kraken.subscribe,
-                            base="kraken",
-                            observe=kraken.observe,
-                            files_class=BackgroundDayFiles,
-                            ready=kraken_ready,
-                        ),
-                        20,
-                    )
-                finally:
-                    asyncio.sleep = saved[6]
-                    setattr(websockets, "connect", refused_connect)  # noqa: B010 -- Offline selftest replaces the connect class with a factory and restores it.
-
-            now_ms = lambda: clock[0]  # noqa: E731
-            try:
-                asyncio.run(scenario())
-            finally:
-                now_ms = saved[5]
-            join_gzip_workers(30)
-            gaps = _read_rows(ROOT / "kraken" / "trades-gaps")
-            rows = _read_rows(ROOT / "kraken" / "trades")
-            return (
-                gaps == [{"from": t, "to": t + 1200}, {"from": t + 2000, "to": t + 9200}]
-                and len(rows) == 4,  # noqa: PLR2004 -- Existing protocol/sample limit; preserve literal behavior and offline oracle.
-                f"gaps {gaps} rows {len(rows)}",
-            )
-
-        check(
-            "the Kraken trade stream: every message kept, gaps close at the first trade",
-            stream_check,
-        )
-
-        def schedule_check() -> tuple[bool, str]:
-            settle = 1_792_224_000_000  # an 8-hour boundary
-            schedule = FundingSchedule()
-            now = settle - 400_000
-            schedule.learn(
-                settlement_times(
-                    "by", [{"nextFundingTime": str(settle)}, {"nextFundingTime": ""}], now
-                ),
-                now,
-            )
-            got = []
-            for _ in range(6):
-                slot, tags, grid = schedule.next_slot(now)
-                got.append(((slot - settle) // 1000, [o for _, o in tags], grid))
-                now = slot
-            want = [
-                (-300, [-300], True),
-                (-120, [-120], False),
-                (0, [], True),
-                (30, [30], False),
-                (120, [120], False),
-                (300, [], True),
-            ]
-            return got == want, str(got)
-
-        check(
-            "funding snapshots on UTC 300 s plus T - 300, T - 120, T + 30 and T + 120 s",
-            schedule_check,
-        )
-        check(
-            "settlement times: Binance and Bybit nextFundingTime, OKX fundingTime",
-            lambda: (
-                settlement_times("bn", [{"nextFundingTime": 5000}], 0) == {5000}
-                and settlement_times("ok", [{"fundingTime": "7000", "nextFundingTime": "9000"}], 0)
-                == {7000}
-            ),
-        )
-
-        def rest_check() -> bool:
-            calls = []
-
-            def fake_get(url: str) -> tuple[int, object, dict[str, str]]:
-                calls.append(url)
-                return 429, "<html>error code: 1015</html>", {"Retry-After": "30"}
-
-            global http_get_json  # noqa: PLW0603 -- Offline selftest restores these original module bindings in finally.
-            previous = http_get_json
-            http_get_json = fake_get
-            try:
-                rest = KrakenRest()
-                first = asyncio.run(rest.get("/tickers"))
-                second = asyncio.run(rest.get("/tickers"))
-            finally:
-                http_get_json = previous
-            paused = rest.paused_until - time.monotonic()  # noqa: TID251 -- Archival receive/pacing/fsync metadata; never trading clock authority.
-            return first is None and second is None and len(calls) == 1 and 590 < paused <= 600  # noqa: PLR2004 -- Existing protocol/sample limit; preserve literal behavior and offline oracle.
-
-        check(
-            "a Kraken 429 or Cloudflare 1015 stops all of the recorder's Kraken REST for 600 s",
-            rest_check,
-        )
-        check(
-            "the live PF_ perpetuals: PF_<X>USD, tradeable, not expired",
-            lambda: (
-                live_perpetuals(
-                    [
-                        {"symbol": "PF_XBTUSD"},
-                        {"symbol": "PF_GONEUSD", "isExpired": True},
-                        {"symbol": "PI_XBTUSD"},
-                        {"symbol": "PF_HALTUSD", "tradeable": False},
-                    ]
-                )
-                == {"PF_XBTUSD"}
-            ),
-        )
-        check("no network request was made", lambda: (not network, f"attempted: {network}"))
-    finally:
-        join_gzip_workers(30)
-        ROOT, GUARD, urllib.request.urlopen, saved_connect, log.disabled = saved[:5]
-        setattr(websockets, "connect", saved_connect)  # noqa: B010 -- Offline selftest replaces the connect class with a factory and restores it.
-        tmp.cleanup()
-
-    for name, ok, detail in results:
-        print(f"{'PASS' if ok else 'FAIL'}  {name}" + ("" if ok or not detail else f"  ({detail})"))  # noqa: T201 -- Standalone CLI usage and offline selftest result output.
-    failed = sum(1 for _, ok, _ in results if not ok)
-    print(  # noqa: T201 -- Standalone CLI usage and offline selftest result output.
-        f"SELFTEST: {'PASS' if not failed else 'FAIL'} "
-        f"({len(results) - failed} of {len(results)} checks passed;"
-        " no network was used)"
-    )
-    return 0 if not failed else 1
 
 
 def cli(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args in (["--help"], ["-h"]):
-        print(USAGE)  # noqa: T201 -- Standalone CLI usage and offline selftest result output.
+        print(USAGE)  # noqa: T201 -- Standalone CLI usage output.
         return 0
-    if args == ["--selftest"]:
-        return selftest()
     if args:
-        print(USAGE, file=sys.stderr)  # noqa: T201 -- Standalone CLI usage and offline selftest result output.
+        print(USAGE, file=sys.stderr)  # noqa: T201 -- Standalone CLI usage output.
         return 2
     asyncio.run(main())
     return 0

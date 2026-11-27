@@ -1065,7 +1065,7 @@ class Verifier:
             "source": SRC,
             "started_ms": started_ms,
             "completed_ms": wall_ms(),
-            "counts": dict(sorted(self.counts.items())),
+            "counts": {"mismatch": 0, "missing": 0} | dict(sorted(self.counts.items())),
             "mismatch_examples": self.examples["mismatch"],
             "missing_examples": self.examples["missing"],
             "verify_sha256": ledger_sha(self.ledger),
@@ -1086,6 +1086,7 @@ def refuse_after_final(root: Path) -> None:
 
 def verify(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
     root = Path(cfg["root"])
+    require_guard(cfg)
     refuse_after_final(root)
     started = wall_ms()
     verifier = Verifier(cfg, log)
@@ -1098,6 +1099,7 @@ def verify(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
 
 
 def copy(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
+    require_guard(cfg)
     refuse_after_final(Path(cfg["root"]))
     counts = Copier(cfg, log).run()
     log(f"copy: done {dict(sorted(counts.items()))}")
@@ -1351,8 +1353,8 @@ class DestinationPass:
 
 def final(cfg: dict[str, Any], log: Callable[[str], None]) -> int:
     root = Path(cfg["root"])
-    refuse_after_final(root)
     require_guard(cfg)
+    refuse_after_final(root)
     if problems := writers_running():
         raise RefusedError(f"old writers may still run: {problems[:10]}")
     started = wall_ms()

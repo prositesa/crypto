@@ -13,15 +13,17 @@ History disk (HISTORY-DESIGN.md 5; decisions HISTORY-ON-USB-20261127, HISTORY-FU
         [--poll-once]
     python -I public_market_reconcile.py check --config C [--run-dir R]
 
-Standalone: it imports no other router script. The archive root comes from the config (schema 1,
-the closed schema of deploy/router/history_move.py). Before every poll, and again before it treats
-a missing archive file as absent, the read-only history guard (history_guard, copied verbatim
-from history_move.py, with the move receipt) must pass; while it fails the loop prints
-WAITING_HISTORY_DISK once per verdict change and publishes nothing, so no day is recorded as
-lacking an archive. Reconcile never writes, creates or hashes anything under the history root: an
-archive is used only when it carries a sealed public-history mark (owner public-market-history-v1)
-or reconcile's own sealed source mark in the output root; otherwise the job is RETRY_PENDING,
-"awaiting owner verification". The catalogue is the format-2 aggTrades plan of
+Standalone: it imports no other router script. The archive root comes from the config (schema 1, the
+closed schema of deploy/router/history_move.py). Before every poll, and again before it treats a
+missing archive file as absent, the read-only history guard (history_guard, copied verbatim from
+history_move.py, with the move receipt) must pass; while it fails the loop prints
+WAITING_HISTORY_DISK once per verdict change and publishes nothing, so no day is recorded as lacking
+an archive; an OSError of a poll after which the guard fails (a disk pulled or failing mid-poll) is
+the same WAITING_HISTORY_DISK. Reconcile never writes, creates or hashes anything under the history
+root: an archive is used only when it carries a sealed public-history mark (owner
+public-market-history-v1) of the plan row's exact version or reconcile's own sealed source mark in
+the output root; otherwise (also a mark of another version, a re-published archive) that one job is
+RETRY_PENDING, "awaiting owner verification". The catalogue is the format-2 aggTrades plan of
 public_market_history.py (owner public-market-history-plan-v2: rows digest and totals checked),
 filtered to the symbols of the live inventory (any non-empty list of unique symbols); a symbol the
 plan blocks (an unresolved ZIP) supplies no coverage. The worker lock is
@@ -1448,14 +1450,20 @@ class Scheduler:
                 self._disk_present()
                 continue
             digest = mark.get("sha256")
-            if (
-                mark.get("owner") != HISTORY_OWNER
-                or mark.get("archive") != row.identity()
-                or not (isinstance(digest, str) and SHA.fullmatch(digest))
+            if not (
+                mark.get("owner") == HISTORY_OWNER
+                and mark.get("archive") == row.identity()
+                and isinstance(digest, str)
+                and SHA.fullmatch(digest)
             ):
-                raise RefusedError("archive verification receipt identity differs")
+                # The owner has not verified this exact archive version yet (a re-published
+                # archive, or a re-upload before its re-seal): this one job stays RETRY
+                # "awaiting owner verification" (source_sha in reconcile_day), never a refusal
+                # of the whole poll (design 5).
+                digest = None
             proof = 0
-            for candidate in (source_mark_path(self.config.output_root, row, before), mark_path):
+            candidates = (source_mark_path(self.config.output_root, row, before), mark_path)
+            for candidate in candidates if digest is not None else ():
                 try:
                     value = read_json(candidate)
                 except FileNotFoundError:
@@ -1676,10 +1684,16 @@ class Scheduler:
             status, error = "PAUSED", str(exc)
         except (RefusedError, ValueError) as exc:
             status, error = "REFUSED", str(exc)
-        except FileNotFoundError as exc:
-            status, error = "PAUSED", f"input unavailable or changed; rediscover next poll: {exc}"
-        except PermissionError as exc:
-            status, error = "REFUSED", str(exc)
+        except OSError as exc:
+            # A history disk that went away or fails (EIO) mid-poll: WAITING_HISTORY_DISK, no
+            # verdict published; with the guard still passing the poll is reported, never a crash.
+            if verdict := self.disk():
+                raise HistoryDiskWaitError(verdict) from exc
+            if isinstance(exc, FileNotFoundError):
+                status = "PAUSED"
+                error = f"input unavailable or changed; rediscover next poll: {exc}"
+            else:
+                status, error = "REFUSED", f"{type(exc).__name__}: {exc}"
         counts = dict(self.db.execute("SELECT status,count(*) FROM jobs GROUP BY status"))
         attention = [
             {"symbol": symbol, "day": day, "status": state, "receipt": receipt, "error": detail}
@@ -1758,7 +1772,9 @@ def plan_symbol(key: object) -> str:
 
 def plan_catalogue(plan: dict[str, Any], symbols: tuple[str, ...]) -> list[Archive]:
     """The rows of the format-2 plan (digest and totals checked) for the live inventory's
-    symbols; a symbol the plan blocks (unresolved ZIP coverage) supplies no row."""
+    symbols; a symbol the plan blocks (it names every symbol with unresolved ZIP coverage)
+    supplies no row. Unresolved keys are never parsed: a noncanonical key of another depth
+    must not refuse the whole catalogue."""
     if plan.get("owner") != PLAN_OWNER or plan.get("format") != PLAN_FORMAT:
         raise PausedError("awaiting the format-2 aggTrades plan of public_market_history")
     rows, unresolved, blocked = plan.get("rows"), plan.get("unresolved"), plan.get("blocked")
@@ -1773,8 +1789,7 @@ def plan_catalogue(plan: dict[str, Any], symbols: tuple[str, ...]) -> list[Archi
         row.size for row in parsed
     ):
         raise RefusedError("archive plan totals differ")
-    held = {plan_symbol(obj(row).get("key")) for row in unresolved}
-    wanted = frozenset(symbols) - held - set(blocked)
+    wanted = frozenset(symbols) - set(blocked)
     return [row for row in parsed if plan_symbol(row.key) in wanted]
 
 

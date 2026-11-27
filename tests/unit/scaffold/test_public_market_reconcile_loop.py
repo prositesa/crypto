@@ -610,6 +610,77 @@ def test_a_missing_archive_counts_as_absent_only_while_the_guard_passes(
         assert worker.poll()["job_counts"] == {"WAITING_ARCHIVE": 1}
 
 
+def test_a_mark_of_another_archive_version_retries_that_job_and_the_others_still_run(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.extend([_archive(config), _archive(config, symbol="ETHUSDT")])
+    _chunk(config, [_live(), _live("ETHUSDT")])
+    archives[0] = dataclasses.replace(archives[0], etag='"v2"')  # re-published; its mark names v1
+    with contextlib.closing(
+        reconcile.Scheduler(config, archives=lambda: archives, clock=lambda: clock[0])
+    ) as worker:
+        first = worker.poll()
+        assert first["status"] == "ATTENTION"
+        assert first["job_counts"] == {"MATCHED": 1, "RETRY_PENDING": 1}
+        assert [row["symbol"] for row in first["attention"]] == ["BTCUSDT"]
+        assert "awaiting owner verification" in first["attention"][0]["error"]
+        _mark(config.archive_root / archives[0].key, archives[0])  # the owner re-seals v2
+        assert worker.poll()["job_counts"] == {"MATCHED": 2}
+
+
+def test_an_os_error_of_a_failing_disk_waits_and_with_the_guard_passing_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config, archives, clock = _setup(tmp_path, monkeypatch)
+    archives.append(_archive(config))
+    _chunk(config, [_live()])
+
+    def failing() -> list[reconcile.Archive]:
+        raise OSError(5, "Input/output error")
+
+    answers = ["", "fsid: /history is not the filesystem of the disk"]
+    with contextlib.closing(
+        reconcile.Scheduler(
+            config,
+            archives=failing,
+            clock=lambda: clock[0],
+            disk=lambda: answers.pop(0) if answers else "",
+        )
+    ) as worker:
+        lost = worker.poll()
+        assert lost["status"] == "WAITING_HISTORY_DISK"
+        assert lost["error"].startswith("fsid:")
+        assert not (config.output_root / "progress").exists()
+        refused = worker.poll()
+        assert refused["status"] == "REFUSED"
+        assert "Input/output error" in refused["error"]
+        assert (config.output_root / "progress" / "reconciliation.json").exists()
+
+
+def test_an_unresolved_key_of_another_depth_never_refuses_the_catalogue() -> None:
+    btc = history.Archive(
+        "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-01.zip",
+        3,
+        "2024-02-01T00:00:00Z",
+        '"v1"',
+    )
+    deeper = {
+        "key": "data/futures/um/monthly/aggTrades/SOLUSDT/export/part.zip",
+        "size": 5,
+        "modified": "date",
+        "etag": '"x"',
+        "classification": "unknown-zip",
+        "disposition": "unresolved-coverage",
+        "reason": "invalid USD-M archive key",
+    }
+    plan = _plan([btc], unresolved=[deeper], blocked={"SOLUSDT": "unresolved"})
+    catalogue = reconcile.plan_catalogue(plan, ("BTCUSDT", "SOLUSDT"))
+    assert [row.key for row in catalogue] == [btc.key]
+
+
 def test_the_plan_catalogue_is_format_2_filtered_to_the_live_inventory() -> None:
     body = b"zip"
     btc, eth, sol = (

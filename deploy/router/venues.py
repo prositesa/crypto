@@ -98,7 +98,13 @@ never blocking the other files. A file whose download failed (checksum, length, 
 an OKX file listed but 404, a Kraken error) is recorded in <venue>-trades.failed.jsonl and asked
 again FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures. TRADE_STREAK_STOP fresh
 failures or refusals in a row (an outage, or a file property never measured) stop the venue's
-trade stage for TRADE_PAUSE_S (<venue>-trades.paused.json) and register none of them. The floor
+trade stage for TRADE_PAUSE_S (<venue>-trades.paused.json). Fresh: the file has no failed or
+refused row yet and is no suspect; a failure of a file already in the failed register is
+registered at once and is no fresh failure (due retries or a new program version never stop the
+stage). The refusals of a streak are recorded like any refusal; its failures are not registered at
+the stop but kept as suspects in the pause file, and a suspect that fails again in a later pass is
+registered at once, so a stop never meets the same rows again. A Bybit 404 is an absent day
+(recorded, asked again by its age), never part of a streak. The floor
 year is read again before every new trade download and before a downloaded file is renamed into
 place, so a roll-off during a stage never brings a rolled year back. Files above RESUME_MIN_BYTES
 resume by HTTP Range (<venue>-trades.partial.json). While a venue's trade plan has a real backfill
@@ -2223,19 +2229,47 @@ def pause_path(venue: str) -> Path:
     return mfile(venue, TRADES, ".paused.json")
 
 
+def pause_state(venue: str) -> dict[str, Any]:
+    """manifests/<venue>-trades.paused.json {until_ms, reason, program, suspects}, {} when absent
+    or unreadable."""
+    data = load_json(pause_path(venue))
+    return cast("dict[str, Any]", data) if isinstance(data, dict) else {}
+
+
 def paused_s(venue: str) -> float:
     """Seconds the venue's trade stage stays paused after a streak stop (run_trades); 0 when it is
     not paused or another program wrote the pause (a new version tries at once)."""
-    data = load_json(pause_path(venue))
-    until = data.get("until_ms") if isinstance(data, dict) else None
-    if type(until) is not int or cast("dict[str, Any]", data).get("program") != PROGRAM:
+    data = pause_state(venue)
+    until = data.get("until_ms")
+    if type(until) is not int or data.get("program") != PROGRAM:
         return 0.0
     return max(0, until - now_ms()) / 1000
 
 
-def pause_trades(venue: str, reason: str) -> None:
-    body = {"until_ms": now_ms() + TRADE_PAUSE_S * 1000, "reason": reason[:300], "program": PROGRAM}
+def pause_suspects(venue: str) -> set[str]:
+    """The keys whose failures a stopped streak left unregistered (whichever program stopped it):
+    a later failure of one is registered at once (TradeFiles.note_failure)."""
+    found = pause_state(venue).get("suspects")
+    return {key for key in found if isinstance(key, str)} if isinstance(found, list) else set()
+
+
+def pause_trades(venue: str, reason: str, suspects: set[str]) -> None:
+    body = {
+        "until_ms": now_ms() + TRADE_PAUSE_S * 1000,
+        "reason": reason[:300],
+        "program": PROGRAM,
+        "suspects": sorted(suspects),
+    }
     write_atomic(pause_path(venue), dump_json(body))
+
+
+def keep_suspects(venue: str, suspects: set[str]) -> None:
+    """After a stage no streak stopped: the pause file keeps the suspects still to settle (one that
+    landed, failed again and was registered, or left the plan goes); written only when they
+    changed, the pause itself as it was."""
+    if pause_suspects(venue) != suspects:
+        state = pause_state(venue) | {"suspects": sorted(suspects)}
+        write_atomic(pause_path(venue), dump_json(state))
 
 
 # ---------------------------------------------------------------- Bybit
@@ -2632,8 +2666,10 @@ class TradeFiles:
     of large downloads; year_of and start_of give a row's year (the one history_move.py rolls off
     by) and first ms. `noted` buffers the fresh failures since the last landed file and `fresh`
     counts the fresh failures and refusals in a row: run_trades registers the noted failures when a
-    file lands or the stage ends, and drops them when a streak stops the stage (an outage or a
-    systematic cause must not mark every file it met as failed)."""
+    file lands or the stage ends, and keeps them as suspects in the pause file when a streak stops
+    the stage (an outage or a systematic cause must not mark every file it met as failed).
+    `suspects` are the keys earlier stops left so (pause_suspects): a suspect that fails again is
+    registered at once, never a fresh failure, so no stop is met twice at the same rows."""
 
     venue: str
     ledger: Ledger
@@ -2646,6 +2682,7 @@ class TradeFiles:
     seals: bool = False  # daily units sealed into months (Kraken): stale dailies go before compact
     noted: list[tuple[str, str]] = field(default_factory=list)
     fresh: int = 0
+    suspects: set[str] = field(default_factory=set)
 
     @classmethod
     def open(cls, venue: str, *, seals: bool = False) -> TradeFiles:
@@ -2684,11 +2721,25 @@ class TradeFiles:
         return ""
 
     def note_failure(self, key: str, reason: str) -> None:
+        """A failed download. A file already in the failed register, or a suspect of an earlier
+        streak stop, is registered at once and is no fresh failure: it says nothing new about an
+        outage, and left unregistered it would stop the stage at the same rows after every pause
+        (due retries and every retry after a new program version among them). Any other file is a
+        fresh failure, noted until settle registers it."""
+        if self.failed.get(key) is not None or key in self.suspects:
+            refuse(self.failed, key, reason)
+            self.suspects.discard(key)
+            return
         self.noted.append((key, reason))
         self.fresh += 1
 
-    def note_refusal(self) -> None:
-        self.fresh += 1  # refuse() already recorded it
+    def note_refusal(self, key: str, reason: str) -> None:
+        """A format refusal, recorded at once as always; only a file without an earlier refusal
+        row (asked again after REFUSED_RETRY_DAYS or by a new program) is a fresh refusal."""
+        fresh = self.refused.get(key) is None
+        refuse(self.refused, key, reason)
+        if fresh:
+            self.fresh += 1
 
     def settle(self) -> None:
         """Register the noted failures (a file landed after them, or the stage ended)."""
@@ -2696,6 +2747,13 @@ class TradeFiles:
             refuse(self.failed, key, reason)
         self.noted.clear()
         self.fresh = 0
+
+    def open_suspects(self, rows: list[dict[str, Any]]) -> set[str]:
+        """The suspects still to settle: planned in rows and not landed."""
+        if not self.suspects:
+            return set()
+        planned = {row.get("key") for row in rows}
+        return {key for key in self.suspects if key in planned and not self.ledger.has(key)}
 
     def backlog(self, rows: list[dict[str, Any]], now: int) -> tuple[set[int], int]:
         """(years, count) of the plan rows that are a real backfill: no ledger row, not waiting,
@@ -2789,8 +2847,7 @@ def bybit_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One file: per-outcome r
         except RolledOffError:
             return "rolled"
         except Refused as exc:
-            refuse(files.refused, key, str(exc))
-            files.note_refusal()
+            files.note_refusal(key, str(exc))
             log.warning("bybit: %s refused (asked again later): %s", key, exc)
             return "refused"
         except (NetError, DataError, OSError) as exc:
@@ -2810,6 +2867,27 @@ LANDED = frozenset({"ok", "adopted", "sealed"})
 NO_DOWNLOAD = ("disk_reserve", "blocked")  # outcomes of a stage that could not download
 
 
+def stop_streak(files: TradeFiles, rows: list[dict[str, Any]]) -> str:
+    """A streak of TRADE_STREAK_STOP fresh failures or refusals: the stage pauses TRADE_PAUSE_S.
+    The streak's noted failures are not registered now (an outage must not mark every file it met)
+    but kept as suspects in the pause file, with the earlier suspects still to settle: a suspect
+    that fails again in a later pass is registered at once and is no fresh failure, so the next
+    stop, if any, comes at other rows. Returns why the stage stopped."""
+    stopped = f"{files.fresh} fresh failures or refusals in a row"
+    log.error(
+        "%s trades: %s (an outage, or a file property never measured); the stage stops for %.0f h, "
+        "its failures registered when they fail again after the pause",
+        files.venue,
+        stopped,
+        TRADE_PAUSE_S / 3600,
+    )
+    suspects = files.open_suspects(rows) | {key for key, _reason in files.noted}
+    files.noted.clear()
+    files.fresh = 0
+    pause_trades(files.venue, stopped, suspects)
+    return stopped
+
+
 def run_trades(
     ctx: Ctx,
     files: TradeFiles,
@@ -2822,8 +2900,9 @@ def run_trades(
     failures or refusals in a row stop the stage and pause it TRADE_PAUSE_S
     (manifests/<venue>-trades.paused.json): an outage, or a property of the files that was never
     measured (a single-part ETag that is not the MD5, a last line of another form), must not walk
-    and mark the whole plan; the failures of that streak are not registered. An unreadable
-    floor-year.json met before a download stops the stage as well."""
+    and mark the whole plan; the failures of that streak are not registered then but kept as
+    suspects (stop_streak), registered at once when they fail again. An unreadable floor-year.json
+    met before a download stops the stage as well (the failures noted before it are registered)."""
     venue = files.venue
     left = paused_s(venue)
     if left > 0:
@@ -2831,9 +2910,10 @@ def run_trades(
         files.ledger.close()
         files.hold(rows, stopped="trade stage paused")
         return {"paused": 1}
+    files.suspects = pause_suspects(venue)
     files.hold(rows)
     counts: dict[str, int] = {}
-    stopped = ""
+    stopped = streak = ""
     began = last_note = CLOCK.mono()
     try:
         for i, row in enumerate(rows, 1):
@@ -2847,16 +2927,7 @@ def run_trades(
             if result in LANDED:
                 files.settle()
             elif files.fresh >= TRADE_STREAK_STOP:
-                stopped = f"{files.fresh} fresh failures or refusals in a row"
-                log.error(
-                    "%s trades: %s (an outage, or a file property never measured); the stage "
-                    "stops for %.0f h and registers none of them",
-                    venue,
-                    stopped,
-                    TRADE_PAUSE_S / 3600,
-                )
-                files.noted.clear()
-                pause_trades(venue, stopped)
+                stopped = streak = stop_streak(files, rows)
                 tally(counts, "stopped")
             if stopped or i == len(rows) or CLOCK.mono() - last_note > PROGRESS_EVERY_S:
                 last_note = CLOCK.mono()
@@ -2871,8 +2942,9 @@ def run_trades(
                 )
             if stopped:
                 break
-        if not stopped:
+        if not streak:
             files.settle()
+            keep_suspects(venue, files.open_suspects(rows))
     finally:
         files.close()
     if not stopped and any(counts.get(name) for name in NO_DOWNLOAD):
@@ -3588,12 +3660,10 @@ def archive_unit(  # noqa: C901, PLR0911, PLR0912 -- Keep original per-outcome e
         except RolledOffError:
             return "rolled"
         except Refused as exc:
-            if refusals is None:
+            if trade is None:  # only trade files have a refusal register
                 problem = f"{type(exc).__name__}: {exc}"
                 break
-            refuse(refusals, cast("str", key), str(exc))
-            if trade is not None:
-                trade.note_refusal()
+            trade.note_refusal(cast("str", key), str(exc))
             log.warning("okx: %s refused (asked again later): %s", key, exc)
             return "refused"
         except (NetError, DataError, OSError) as exc:
@@ -5018,8 +5088,7 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
     except RolledOffError:
         return "rolled"
     except Refused as exc:
-        refuse(files.refused, key, str(exc))
-        files.note_refusal()
+        files.note_refusal(key, str(exc))
         log.warning("kraken: %s refused (asked again later): %s", key, exc)
         return "refused"
     except (ApiError, DataError, OSError) as exc:

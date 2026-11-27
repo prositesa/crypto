@@ -1542,6 +1542,87 @@ def test_a_streak_of_fresh_failures_or_refusals_stops_and_pauses_the_stage(
     assert counts.get("ok") == (len(days) if cause == "outage" else len(days) - stop)
 
 
+def test_a_streak_stop_never_comes_back_at_the_same_rows_and_its_failures_are_registered_later(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    assert venues.TRADE_STREAK_STOP == 10  # the hard limit of a streak, pinned
+    stop = 10
+    bad = [ms(2026, 9, day) for day in range(1, 13)]  # 12 bad days of one symbol, side by side
+    good = ms(2025, 3, 3)
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if url != bybit_url(good):
+            return Answer(500, {"content-length": "0"})
+        body = gz(bybit_text("BTCUSDT", good, 5))
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(day) for day in [*bad, good]]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"failed": stop, "stopped": 1}
+    assert venues.KeyLog("bybit", "trades", "failed").rows == {}  # none registered at the stop
+    streak = {bybit_row(day)["key"] for day in bad[-stop:]}  # newest first: Sep 12 back to Sep 3
+    assert venues.pause_suspects("bybit") == streak
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    # The suspects fail again: registered at once, not a new streak; the walk goes past them.
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"failed": len(bad), "ok": 1}
+    assert len(net.calls) == (stop + len(bad)) * venues.FILE_TRIES + 1
+    failed = venues.KeyLog("bybit", "trades", "failed").rows
+    assert set(failed) == {bybit_row(day)["key"] for day in bad}
+    assert {row["count"] for row in failed.values()} == {1}
+    assert venues.pause_suspects("bybit") == set()  # every suspect settled
+    calls = len(net.calls)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"failing": len(bad), "skip": 1}
+    assert len(net.calls) == calls  # registered: each waits for its retry, no stop at all
+
+
+@pytest.mark.parametrize(
+    ("kind", "case"),
+    [("failed", "due again"), ("failed", "new program"), ("refused", "new program")],
+)
+def test_known_failures_or_refusals_met_side_by_side_are_registered_and_never_stop_the_stage(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch, kind: str, case: str
+) -> None:
+    del disk
+    bad = [ms(2026, 9, day) for day in range(1, 13)]  # more than a streak, side by side
+    good = ms(2025, 3, 3)
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if url != bybit_url(good) and kind == "failed":
+            return Answer(500, {"content-length": "0"})
+        day = next(day for day in [*bad, good] if bybit_url(day) == url)
+        text = bybit_text("BTCUSDT", day, 5)
+        body = gz(text if day == good else text + "\n")  # a blank last line is refused
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    files = venues.TradeFiles.open("bybit")
+    register = files.failed if kind == "failed" else files.refused
+    times = venues.FAILED_STUCK if kind == "failed" and case == "new program" else 1
+    for day in bad:
+        for _ in range(times):
+            venues.refuse(register, bybit_row(day)["key"], "known")
+    files.close()
+    if case == "new program":  # every known row is asked again at once
+        monkeypatch.setattr(venues, "PROGRAM", "another-version")
+    else:
+        venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
+    rows = [bybit_row(day) for day in [*bad, good]]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {kind: len(bad), "ok": 1}
+    tries = venues.FILE_TRIES if kind == "failed" else 1
+    assert len(net.calls) == len(bad) * tries + 1  # each known row asked once, then the good file
+    kept = venues.KeyLog("bybit", "trades", kind).rows
+    assert set(kept) == {bybit_row(day)["key"] for day in bad}
+    assert {(row["count"], row["program"]) for row in kept.values()} == {
+        (times + 1, venues.PROGRAM)
+    }
+    assert not venues.pause_path("bybit").exists()
+    calls = len(net.calls)
+    waiting = "failing" if kind == "failed" else "refused"
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {waiting: len(bad), "skip": 1}
+    assert len(net.calls) == calls
+
+
 def test_the_hold_goes_when_the_stage_cannot_download_or_the_venue_is_off(
     disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
 ) -> None:

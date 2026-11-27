@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: measured PAPER70s/local+110s/public repair CLOSED0 and actual-default/saved-row/real-deadline x86 GREEN16 retained (archive541dbbe6). Collection refused one random bytes-derived case ID among58857; explicit stable labels now preserve all test DATA/behavior (Linux static GREEN). No final qualifying gate launched. Recollect exact corrected source, then ONE final train/merge.
+- State: PAPER measured repair CLOSED0 +actual-default/saved-row/real-deadline x86 GREEN16 retained. Stable collection58857 matched; fullPG passed483-file types/format/fence, refused105-char Gate docstring +3 stale CURRENT evidence pins before any native/whole test (archive6fe0b422, freeze removed). Text/pin fixes retain product hashes; fullPG before collection, same retainedPG reused for ONE final train/merge.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

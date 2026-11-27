@@ -1483,6 +1483,40 @@ def test_kraken_unit_refuses_a_duplicate_an_unknown_shape_or_an_order_break(
     assert venues.KeyLog("kraken", "trades", "refused").get(kraken_day(day)["key"]) is not None
 
 
+@pytest.mark.parametrize("outage", ["short", "long"])
+def test_a_kraken_walk_asks_the_same_page_again_after_an_outage_of_a_few_rounds(
+    disk: HistoryDisk, net: Net, outage: str
+) -> None:
+    day = ms(2026, 11, 20)
+    walk = pages([element("o1", day + 10)], [element("o2", day + 20)])
+    rounds = 1 if outage == "short" else venues.KRAKEN_PAGE_ROUNDS
+    failures = [rounds * venues.API_TRIES]  # every try of that many rounds fails
+
+    def serve(method: str, url: str, headers: dict[str, str]) -> Answer:
+        if "continuation_token" in url and failures[0]:
+            failures[0] -= 1
+            return Answer(503, {"content-length": "0"})
+        return walk(method, url, headers)
+
+    net.route(KRAKEN_TRADES, serve)
+    files = venues.TradeFiles.open("kraken", seals=True)
+    result = venues.kraken_trade_unit(venues.Ctx(), files, kraken_day(day))
+    files.close()
+    tokens = [
+        urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("continuation_token")
+        for url in net.urls()
+    ]
+    if outage == "short":  # the walk goes on with the same token: nothing thrown away
+        assert result == "ok"
+        assert tokens == [None, *[["P1"]] * (venues.API_TRIES + 1)]
+        uid = venues.KRAKEN_TRADES_HEADER.split(",").index("execution_uid")
+        assert [row[uid] for row in unit_lines(disk.root / kraken_day(day)["key"])] == ["o1", "o2"]
+    else:  # a longer one fails the unit as before, after KRAKEN_PAGE_ROUNDS rounds
+        assert result == "failed"
+        assert tokens == [None, *[["P1"]] * (venues.KRAKEN_PAGE_ROUNDS * venues.API_TRIES)]
+        assert not (disk.root / kraken_day(day)["key"]).exists()
+
+
 def test_kraken_month_is_sealed_from_its_verified_days(disk: HistoryDisk, net: Net) -> None:
     month = ms(2026, 10, 1)
     held = {ms(2026, 10, 3): ["c1", "c2"], ms(2026, 10, 4): ["c3"]}

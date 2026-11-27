@@ -705,6 +705,7 @@ KRAKEN_STOP_AFTER = (
     2  # a second refusal in a row (429, 403, 1015, apiLimitExceeded) stops Kraken's run
 )
 KRAKEN_BAN_S = 600.0  # the first refusal pauses every Kraken request this long
+KRAKEN_PAGE_ROUNDS = 3  # an executions page: rounds of API_TRIES tries, KRAKEN_BAN_S apart
 KRAKEN_STAGES = ("live", "delisted")  # live symbols first, delisted ones after them
 KRAKEN_1015_RE = re.compile(rb"\b1015\b")  # Cloudflare's "error code: 1015" (rate limited) page
 SECONDS_MAX = (
@@ -5046,6 +5047,33 @@ def kraken_execution(element: object, symbol: str) -> tuple[int, str, str]:
     return int(stamp), uid, ",".join(cells)
 
 
+def kraken_page(ctx: Ctx, path: str, params: dict[str, Any]) -> dict[str, Any]:
+    """One executions page (kraken_get). When every try of a round failed on the network, on a 5xx
+    or on an unreadable answer (ApiError code "retries": an outage), the SAME request, its
+    continuation token included, is sent again after KRAKEN_BAN_S, KRAKEN_PAGE_ROUNDS rounds in
+    all, so an outage of up to about half an hour no longer throws away the walk of a month (a
+    PF_XBTUSD month is 3.5-4.8 k pages, 1.3-1.7 h). The token is a cursor (base64 of <ms>/<number>,
+    history-measure SUMMARY 3), and the strike path already sends the same token again after
+    KRAKEN_BAN_S; a token the venue no longer took would answer an error or another shape, which
+    fails the unit as before."""
+    rounds = 1
+    while True:
+        try:
+            return kraken_get(ctx, path, params, "executions", exact=True)
+        except ApiError as exc:
+            if exc.code != "retries" or rounds >= KRAKEN_PAGE_ROUNDS:
+                raise
+            log.warning(
+                "kraken: %s; the same page is asked again in %.0f min (round %d of %d)",
+                exc,
+                KRAKEN_BAN_S / 60,
+                rounds + 1,
+                KRAKEN_PAGE_ROUNDS,
+            )
+        rounds += 1
+        CLOCK.sleep(KRAKEN_BAN_S)
+
+
 def kraken_executions(
     ctx: Ctx, symbol: str, start: int, end: int
 ) -> Iterator[list[tuple[int, str, str]]]:
@@ -5067,7 +5095,7 @@ def kraken_executions(
         }
         if token:
             params["continuation_token"] = token
-        data = kraken_get(ctx, path, params, "executions", exact=True)
+        data = kraken_page(ctx, path, params)
         elements = data["elements"]
         page = [kraken_execution(element, symbol) for element in elements]
         yield [row for row in page if start <= row[0] < end]

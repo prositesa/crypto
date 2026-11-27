@@ -8,6 +8,7 @@ This is PAPER financial recovery, with no LIVE, SafeBox or host-reboot credit.
 from __future__ import annotations
 
 import asyncio
+import faulthandler
 import hashlib
 import json
 import os
@@ -42,6 +43,7 @@ from trader.store.repos.configuration import NativeConfigurationRepository  # no
 from trader.store.repos.order_machine import decode_order  # noqa: E402
 from trader.store.runtime import ExecutionStoreRuntime  # noqa: E402
 from trader.sys.service import paper_financial_source, paper_recovery, paper_service  # noqa: E402
+from trader.sys.service.paper_execution import NativePaperExecution  # noqa: E402
 from trader.sys.service.paper_protection_records import (  # noqa: E402
     NativePaperProtectionRecords,
 )
@@ -70,6 +72,17 @@ if TYPE_CHECKING:
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 _MAX_TRACE = 16
+
+
+_TIMING_CODES = {
+    NativePaperExecution._start.__code__: "execution_start",
+    NativePaperExecution._wait_public_keys.__code__: "execution_public_keys",
+    NativePaperExecution._observe_market.__code__: "execution_market",
+    paper_financial_source.NativePaperFinancialSource._run_market.__code__: "financial_market",
+    paper_financial_source.NativePaperFinancialSource.primary_effect_debts.__code__: "effect_debt_read",  # noqa: E501 -- Exact monitored method identity.
+    paper_financial_source.NativePaperFinancialSource._verify_protected_primary_delivery.__code__: "delivery_query",  # noqa: E501 -- Exact monitored method identity.
+    paper_financial_source.NativePaperFinancialSource.finish_primary_stage.__code__: "primary_stage_finish",  # noqa: E501 -- Exact monitored method identity.
+}
 
 
 def _emit(document: dict[str, object]) -> None:
@@ -204,9 +217,13 @@ class _Boundary:
         cut_state: str,
         book: actors._DeclaredNativeBook,
         controlled: _CrossingPeer,
+        clock: SystemClock,
     ) -> None:
         self.directory, self.expected, self.cut_state = directory, expected, cut_state
-        self.book, self.controlled = book, controlled
+        self.book, self.controlled, self.clock = book, controlled, clock
+        self.timings: list[dict[str, object]] = []
+        self.timing_count = 0
+        self.market_tasks: list[asyncio.Task[object]] = []
         self.persisted: tuple[PaperVenue, PaperSaved] | None = None
         self.claimed: tuple[NativePaperProtectionRecords, DispatchRecord] | None = None
         self.cold: dict[str, object] | None = None
@@ -220,6 +237,18 @@ class _Boundary:
         self.trace_count = 0
         self.adapter_returns = 0
 
+    def timed(self, code: CodeType, event: str) -> None:
+        if self.expected is not None:
+            self.timing_count += 1
+            if len(self.timings) < 32:
+                self.timings.append(
+                    {
+                        "phase": _TIMING_CODES[code],
+                        "event": event,
+                        "mono_ns": self.clock.monotonic_ns(),
+                    }
+                )
+
     def note(self, event: str, **fields: object) -> None:
         self.trace_count += 1
         if len(self.trace) < _MAX_TRACE:
@@ -228,7 +257,16 @@ class _Boundary:
     def started(self, code: CodeType, _offset: int) -> None:  # noqa: C901, PLR0912 -- One finite passive projection of original physical boundaries.
         frame = sys._getframe(1)
         local = frame.f_locals
-        if code is PaperVenue.algo_by_client_id.__code__:
+        if code in _TIMING_CODES:
+            self.timed(code, "START")
+            if (
+                self.expected is not None
+                and code is paper_financial_source.NativePaperFinancialSource._run_market.__code__
+            ):
+                task = asyncio.current_task()
+                if task is not None and len(self.market_tasks) < 4:
+                    self.market_tasks.append(task)
+        elif code is PaperVenue.algo_by_client_id.__code__:
             self.note("QUERY_START", client_id=local["client_id"])
         elif code is paper_financial_source.NativePaperFinancialSource._primary_admit_s9.__code__:
             if self.expected is not None:
@@ -294,9 +332,11 @@ class _Boundary:
                 if self.cut_state == "SENT":
                     self.cut(venue, saved)
 
-    def returned(self, code: CodeType, _offset: int, result: object) -> None:
+    def returned(self, code: CodeType, _offset: int, result: object) -> None:  # noqa: C901, PLR0912 -- One finite passive projection of original physical boundaries.
         local = sys._getframe(1).f_locals
-        if code is NativePaperProtectionRecords.claim_sent_async.__code__:
+        if code in _TIMING_CODES:
+            self.timed(code, "RETURN")
+        elif code is NativePaperProtectionRecords.claim_sent_async.__code__:
             record = local["record"]
             if record.key.purpose is DispatchPurpose.PROTECT_STOP and result is True:
                 self.claimed = (local["self"], record)
@@ -420,6 +460,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
         paper_service._publish_service_inputs.__code__,
         paper_recovery._require_closed_obligations.__code__,
         paper_financial_source.NativePaperFinancialSource._primary_admit_s9.__code__,
+        *_TIMING_CODES,
     )
     returns = (
         NativePaperProtectionRecords.claim_sent_async.__code__,
@@ -428,6 +469,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
         paper_financial_source.NativePaperFinancialSource.primary_observation_capture.__code__,
         PaperVenue.algo_by_client_id.__code__,
         PaperVenue.submit_algo.__code__,
+        *_TIMING_CODES,
     )
     codes = tuple(dict.fromkeys((*starts, *returns)))
     monitor.use_tool_id(tool, "p5-paper-stop-real-kill")
@@ -480,7 +522,23 @@ async def _cold_core(
 def _task_facts(task: asyncio.Task[object] | None) -> dict[str, object] | None:
     if task is None:
         return None
+    chain: list[str] = []
+    current = task.get_coro()
+    for _ in range(16):
+        frame = getattr(current, "cr_frame", None)
+        if frame is None:
+            frame = getattr(current, "gi_frame", None)
+        chain.append(
+            type(current).__name__ if frame is None else f"{frame.f_code.co_name}:{frame.f_lineno}"
+        )
+        waiting = getattr(current, "cr_await", None)
+        if waiting is None:
+            waiting = getattr(current, "gi_yieldfrom", None)
+        if waiting is None:
+            break
+        current = waiting
     return {
+        "await_chain": chain,
         "done": task.done(),
         "cancelled": task.cancelled(),
         "cancelling": task.cancelling(),
@@ -525,7 +583,7 @@ def _restore_peer(
     }
 
 
-async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
+async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:  # noqa: PLR0915 -- One child lifecycle retains its first failure through retirement.
     expected = (
         cast("dict[str, object]", json.loads((directory / "cp4s-cut.json").read_bytes()))
         if recover
@@ -557,6 +615,7 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
                         cut_state=cut_state,
                         book=exchange.books["BTCUSDT", 1],
                         controlled=controlled,
+                        clock=rig.clock,
                     )
                     with (
                         default._startup_primary_peer(owner, initial, exchange=exchange),
@@ -565,6 +624,18 @@ async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
                         try:
                             runtime = await owner.start_paper()
                             observed.startup = _startup_facts(owner)
+                            observed.startup["timings"] = observed.timings
+                            observed.startup["timing_count"] = observed.timing_count
+                            observed.startup["market_tasks"] = [
+                                _task_facts(task) for task in observed.market_tasks
+                            ]
+                            if runtime is None:
+                                stacks = directory / "cp4s-stacks.txt"
+                                with stacks.open("w", encoding="utf-8") as output:
+                                    faulthandler.dump_traceback(file=output, all_threads=True)
+                                observed.startup["thread_stacks"] = stacks.read_text(
+                                    encoding="utf-8"
+                                )[:65536]
                             assert runtime is not None, observed.startup
                             service = owner.paper_service_for_admin()
                             assert service is not None

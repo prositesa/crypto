@@ -30,8 +30,9 @@ Config (default /data/recorder/history.json, schema 1, closed keys, refused when
     trades        {binance, bybit, okx, kraken: {from}}: "earliest" or "YYYY-MM" (read by PR2 tools)
     venues        {bybit, okx, kraken: {enabled}} (replaces venues.enabled; read by PR2 venues.py)
     mbit          {archive, venues, mirror}: optional byte caps, 0 = none (HISTORY-DAILY-FULLSPEED)
-    rolling       {forecast_days, growth_window_days}: roll off when the free space above the floor
-                  lasts fewer than forecast_days at the growth measured over growth_window_days
+    rolling       {forecast_days, growth_window_days, full_margin_bytes}: roll off when the free
+                  space above the floor lasts fewer than forecast_days at the steady growth the
+                  tools counted over growth_window_days, or is below full_margin_bytes (20 GB)
 
 Guard (history_guard, design 3.1): before every command and again before every new file, mkdir,
 ledger row and unlink under the root. Items 1-6 here; item 7 (the complete move receipt) only for
@@ -91,85 +92,58 @@ Interfaces for the PR2 tools:
         receipt needs no re-seal: its NVMe source stays, listed with the reason.
     <root>/manifests/rolling/floor-year.json {"schema", "earliest_trade_year", "rolled_year",
         "at_ms"}: the trade tools plan nothing older than earliest_trade_year.
-    <root>/manifests/holds/<name>.json {"schema": 1, "holder", "kind": "lab"|"backfill",
-        "years": [YYYY, ...], "reason"}: present = active; the holder deletes it when done. Any hold
-        naming a year blocks the roll-off of that year. While a "backfill" hold exists the usage
-        samples are marked and the growth estimate leaves them out (a whole-history backfill is not
-        growth). Each trade tool writes its own backfill hold by its rule below
-        (public_market_history right before the first new byte of a backfill row; venues.py at
-        the start of each trade stage while backfill rows remain, kept between passes) and
-        removes it once it cannot download that backfill, at the latest when it stops at the
-        floor (there the backfill waits for space and roll for samples without a backfill hold: a
-        hold kept at the floor would make them wait for each other for ever) and when a failure
-        ends its pass:
-        public_market_history: archive-backfill.json (holder "archive", years []) right before
-            the first new byte of a row whose month is before the previous UTC calendar month (or
-            an undated Spark part), also when it resumes a partial, never for a row refused before
-            its bytes; removed when a traversal has settled every row (held, or refused or blocked
-            and reported) and when any failure ends the pass first (FloorReached, an outage or a
-            pass-wide HTTP refusal after the retries, a refusal of the plan, a local error of the
-            plan, DVOL or a fetch, a shutdown, or any other error); only a failing guard keeps it
-            (a DVOL refusal and a per-file refusal of a fetch do not end the pass).
-        venues.py: venues-<venue>-backfill.json (holder "venues/<venue>", the years still to
-            fetch) at the start and end of each trade stage, kept between passes, while the plan
-            has missing rows, not waiting (absent, refused, failed FAILED_STUCK times) and not
-            before the floor year, whose period ended more than rolling.growth_window_days ago
-            (newer rows are growth); removed when none is left, when the stage could not download
-            (a streak stop or pause, the reserve guard at the floor, a venue refusal, an unreadable
-            floor year or scope), when the venue's fetch or sync pass failed before its trade
-            stage ended, and when the venue is switched off in the config. Its
-            <root>/manifests/<venue>-trades.paused.json
-            {"until_ms", "reason", "program", "suspects"} is no hold and is not read here
-            ("suspects": the trade keys whose failures a stopped streak left unregistered); a
-            moved one is a manifests JSON the new tools rewrite in place.
-    <root>/manifests/holds/<holder-file-stem>.lastheld {"schema": 1, "holder", "last_ms"}: each
-        trade tool rewrites its stamp (atomically, under the guard; archive-backfill.lastheld,
-        venues-<venue>-backfill.lastheld) right after every write of its backfill hold and right
-        after every removal, with last_ms its wall clock then. It stays when the hold goes (no
-        .json: read_holds never reads it as a hold). A tool drops its hold on a failure and
-        writes it again at the next backfill byte, so a whole backfill burst can lie between two
-        samples that both saw no hold; the stamp is the durable trace of it. Every usage sample
-        records the stamps it saw ("lastheld": {stem: last_ms}); a missing, unreadable or
-        malformed stamp leaves nothing out, is logged and listed in status.json
-        (lastheld_unreadable), never a failure.
+    <root>/manifests/holds/<name>.json {"schema": 1, "holder", "kind": "lab", "years": [YYYY, ...]
+        (at least one), "reason"}: present = active; the holder (a lab or learning job) deletes it
+        when done. Any hold naming a year blocks the roll-off of that year; a hold of another kind
+        (the old "backfill" kind included) or without a year does not follow schema 1 and is a real
+        failure. No data tool writes a hold.
+    <root>/manifests/growth/<tool>.json, tool archive (public_market_history), venues or mirror
+        (design change ROLL-GROWTH-COUNTERS): {"schema": 1, "tool", "updated_ms", "days":
+        {YYYY-MM-DD: {"steady_landed", "steady_deleted", "backfill_landed", "backfill_deleted"}}},
+        the bytes of the data files the tool landed and deleted each UTC day (the last 62 days),
+        written atomically under the guard at least once per pass and every 5 minutes while files
+        land. A file is steady when the period it covers (the day or month its name ends with)
+        ended within rolling.growth_window_days before the day it landed or was deleted, else
+        backfill. A missing file adds nothing; an unreadable or malformed one is left out, logged
+        and listed in status.json (growth_unreadable), never a failure.
 
-Rolling years (roll, fully automatic, no notice): one usage sample per run in
-<root>/manifests/rolling/usage.jsonl; growth per day from the samples of the last growth_window_days
-taken after the move receipt and after the last roll-off, over intervals (first, second] that no
-backfill hold or stamp touches: left out when either sample saw a backfill hold, when the second
-sample saw a hold stamp later than the first sample, or when a stamp (one read now or one a sample
-recorded) lies inside the interval; fewer than 7 days of such samples: no action. No roll-off
-either before prune-nvme finished (prune-receipt.json names the move receipt; an empty-source
-receipt needs no prune): a roll-off before it would delete moved files prune still compares, and
-prune would refuse forever.
-When (f_bavail bytes - floor) / growth < forecast_days it deletes every trade file of the oldest
-complete calendar year (strictly before the current UTC year) on all four venues together:
-Binance aggTrades monthly and daily zips (and the -unsort month exports, by the month label of
-their name) with their sidecars, Bybit trades day files, OKX trades files by the UTC+8 month
-label of their name, Kraken trades units. Binance's Spark part-*-cNNN.zip exports name no month,
-so no year can be given to them without guessing: they are kept and counted (undated_kept in the
-ledger row). Non-trade archives are never touched. Every run takes its usage sample first (also
-one that resumes an unfinished roll-off). Order: holds check, the year's file list and a ledger
-row (year, files, bytes, sha256 of the sorted list) fsync'd, the holds read again (also when an
-unfinished roll-off resumes): a hold now naming the year closes the roll-off with an aborted-held
-ledger row, writes no floor-year.json and deletes nothing (nothing stays open; a later run starts
-afresh); else floor-year.json fsync'd right before the first unlink, the deletions under the
-guard, a completion row. One year per run; an unfinished roll-off (a start row closed by neither
-a completion nor an aborted-held row) is completed first. A real failure writes an error row in
-ledger.jsonl and exits 1; waiting, no-action, held and busy runs (another history_move command
-holds the lock) exit 0.
+Rolling years (roll, fully automatic, no notice; design change ROLL-GROWTH-COUNTERS): steady growth
+per day is the sum over the data tools' growth counters of steady_landed - steady_deleted over the
+complete UTC days of the last growth_window_days (today, still running, is left out), divided by the
+days the counters cover. Backfill counts never enter it, whatever failed while they landed, and
+roll's own deletions are counted by nobody. A roll-off is due when (a) at least 7 days are covered
+and the free space above the floor (f_bavail bytes - floor) is below forecast_days x growth, or (b)
+the free space above the floor is below rolling.full_margin_bytes, whatever the coverage: a full
+disk always frees a year (the backfill stops at the floor, so it can no longer wait for a
+measurement that never comes). Every run writes one usage sample to
+<root>/manifests/rolling/usage.jsonl (status only). No roll-off either before prune-nvme finished
+(prune-receipt.json names the move receipt; an empty-source receipt needs no prune): a roll-off
+before it would delete moved files prune still compares, and prune would refuse forever. A due
+roll-off deletes every trade file of the oldest complete calendar year (strictly before the current
+UTC year) on all four venues together: Binance aggTrades monthly and daily zips (and the -unsort
+month exports, by the month label of their name) with their sidecars, Bybit trades day files, OKX
+trades files by the UTC+8 month label of their name, Kraken trades units. Binance's Spark
+part-*-cNNN.zip exports name no month, so no year can be given to them without guessing: they are
+kept and counted (undated_kept in the ledger row). Non-trade archives are never touched. Every run
+takes its usage sample first (also one that resumes an unfinished roll-off). Order: holds check, the
+year's file list and a ledger row (year, files, bytes, sha256 of the sorted list) fsync'd, the holds
+read again (also when an unfinished roll-off resumes): a hold now naming the year closes the
+roll-off with an aborted-held ledger row, writes no floor-year.json and deletes nothing (nothing
+stays open; a later run starts afresh); else floor-year.json fsync'd right before the first unlink,
+the deletions under the guard, a completion row. One year per run; an unfinished roll-off (a start
+row closed by neither a completion nor an aborted-held row) is completed first. A real failure
+writes an error row in ledger.jsonl and exits 1; waiting, no-action, held and busy runs (another
+history_move command holds the lock) exit 0.
 """
 
 from __future__ import annotations
 
 import argparse
-import bisect
 import contextlib
 import errno
 import fcntl
 import functools
 import hashlib
-import itertools
 import json
 import mmap
 import os
@@ -237,10 +211,7 @@ ARCHIVE_VENUES = ("bybit", "okx", "kraken")
 MBIT_TOOLS = ("archive", "venues", "mirror")
 ROLLING_KEYS = frozenset({"forecast_days", "growth_window_days", "full_margin_bytes"})
 HOLD_KEYS = frozenset({"schema", "holder", "kind", "years", "reason"})
-HOLD_KINDS = frozenset({"lab", "backfill"})
-LASTHELD = ".lastheld"  # a trade tool's hold stamp beside its hold (not .json: never a hold)
-LASTHELD_KEYS = frozenset({"schema", "holder", "last_ms"})
-LASTHELD_MAX_BYTES = 4096
+HOLD_KINDS = frozenset({"lab"})  # holds are for lab and learning jobs only (ROLL-GROWTH-COUNTERS)
 CLOSING_EVENTS = frozenset({"complete", "aborted-held"})  # ledger rows that close a roll-off
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
@@ -2090,6 +2061,99 @@ def prune(cfg: dict[str, Any], log: Callable[[str], None], receipt_arg: Path) ->
     return 0
 
 
+# ---------------------------------------------------------------- growth counters (reader)
+# Design change ROLL-GROWTH-COUNTERS: the data tools (mirror.py, venues.py,
+# public_market_history.py) count the bytes of the data files they land and delete per UTC day
+# in <root>/manifests/growth/<tool>.json. These GROWTH_* names and growth_* functions are the
+# reader part of the block those tools copy verbatim; a test keeps the copies AST-identical.
+GROWTH_DIR = "manifests/growth"
+GROWTH_SCHEMA = 1
+GROWTH_KEYS = ("steady_landed", "steady_deleted", "backfill_landed", "backfill_deleted")
+GROWTH_TOP = frozenset({"schema", "tool", "updated_ms", "days"})
+GROWTH_KEEP_DAYS = 62
+GROWTH_MAX_BYTES = 1 << 20
+GROWTH_DAY_MS = 86_400_000
+GROWTH_DAY_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])")
+
+
+def growth_day(at_ms: int) -> str:
+    """The UTC day (YYYY-MM-DD) of a wall time in ms."""
+    return time.strftime("%Y-%m-%d", time.gmtime(at_ms // 1000))
+
+
+def growth_row_problem(day: str, row: object) -> str:
+    """ "" when day is YYYY-MM-DD and row maps exactly GROWTH_KEYS to non-negative integers."""
+    if not GROWTH_DAY_RE.fullmatch(day):
+        return f"day {day!r} is not YYYY-MM-DD"
+    if not isinstance(row, dict) or set(row) != set(GROWTH_KEYS):
+        return f"day {day}: keys must be exactly {list(GROWTH_KEYS)}"
+    if not all(type(value) is int and value >= 0 for value in row.values()):
+        return f"day {day}: counts must be non-negative integers"
+    return ""
+
+
+def growth_problem(body: object, tool: str) -> str:
+    """ "" when body is the counters file of tool (schema 1, closed keys), else the problem."""
+    if not isinstance(body, dict) or set(body) != GROWTH_TOP:
+        return f"keys must be exactly {sorted(GROWTH_TOP)}"
+    head = (
+        (
+            type(body["schema"]) is int and body["schema"] == GROWTH_SCHEMA,
+            f"schema must be {GROWTH_SCHEMA}",
+        ),
+        (body["tool"] == tool, f"tool must be {tool}"),
+        (
+            type(body["updated_ms"]) is int and body["updated_ms"] >= 0,
+            "updated_ms must be a non-negative integer",
+        ),
+        (isinstance(body["days"], dict), "days must be an object"),
+    )
+    problem = next((message for ok, message in head if not ok), "")
+    if problem:
+        return problem
+    rows = (growth_row_problem(day, row) for day, row in body["days"].items())
+    return next((message for message in rows if message), "")
+
+
+def growth_read(path: Path) -> tuple[bytes | None, str]:
+    """(bytes, "") of a counters file; (None, "") when it is missing; (None, why) when it is a
+    symlink or another non-regular file, larger than GROWTH_MAX_BYTES or unreadable."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return None, ""
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None, "not a regular file"
+        data = os.read(fd, GROWTH_MAX_BYTES + 1)
+    except OSError as exc:
+        return None, f"unreadable: {type(exc).__name__}: {exc}"
+    finally:
+        os.close(fd)
+    if len(data) > GROWTH_MAX_BYTES:
+        return None, f"larger than {GROWTH_MAX_BYTES} bytes"
+    return data, ""
+
+
+def growth_load(path: Path, tool: str) -> tuple[dict[str, dict[str, int]], str]:
+    """(days, problem) of tool's counters file: ({}, "") when it is missing, ({}, why) when it
+    cannot be read or does not follow schema 1 (the writer then counts again from now and
+    history_move.py roll leaves it out; neither fails)."""
+    data, problem = growth_read(path)
+    if problem or data is None:
+        return {}, problem
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError) as exc:
+        return {}, f"not JSON: {type(exc).__name__}: {exc}"
+    problem = growth_problem(body, tool)
+    if problem:
+        return {}, problem
+    return cast("dict[str, dict[str, int]]", body["days"]), ""
+
+
 # ---------------------------------------------------------------- roll
 
 
@@ -2115,7 +2179,7 @@ def hold_ok(hold: object) -> bool:
         and hold["kind"] in HOLD_KINDS
         and isinstance(years, list)
         and all(type(year) is int for year in years)
-        and (bool(years) or hold["kind"] == "backfill")
+        and bool(years)
         and isinstance(hold["reason"], str)
     )
 
@@ -2142,116 +2206,59 @@ def holders_of(holds: list[dict[str, Any]], year: int) -> list[str]:
     return sorted(hold["holder"] for hold in holds if year in hold["years"])
 
 
-def lastheld_ok(stamp: object) -> bool:
-    if not _closed(stamp, LASTHELD_KEYS):
-        return False
-    return (
-        type(stamp["schema"]) is int
-        and stamp["schema"] == SCHEMA
-        and isinstance(stamp["holder"], str)
-        and bool(stamp["holder"])
-        and type(stamp["last_ms"]) is int
-        and stamp["last_ms"] >= 0
-    )
-
-
-def load_lastheld(path: Path) -> object:
-    """One stamp file, or None: a symlink, a FIFO or another non-regular file, a file over
-    LASTHELD_MAX_BYTES and any read or parse failure (deep nesting included) are not read."""
-    try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
-        try:
-            if not stat.S_ISREG(os.fstat(fd).st_mode):
-                return None
-            data = os.read(fd, LASTHELD_MAX_BYTES + 1)
-        finally:
-            os.close(fd)
-        if len(data) > LASTHELD_MAX_BYTES:
-            return None
-        return json.loads(data)
-    except (OSError, ValueError, RecursionError):
-        return None
-
-
-def read_lastheld(root: Path) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
-    """The trade tools' hold stamps: (stem -> {"holder", "last_ms"}, name -> why it was not
-    read). A missing folder or stamp leaves nothing out; an unreadable or malformed stamp leaves
-    nothing out either and is reported, never a failure (unlike a hold file, see read_holds)."""
-    folder = root / HOLDS
-    stamps: dict[str, dict[str, Any]] = {}
+def read_growth(root: Path) -> tuple[dict[str, dict[str, dict[str, int]]], dict[str, str]]:
+    """(tool -> days, tool -> why its file was left out) of the data tools' growth counters,
+    <root>/manifests/growth/<tool>.json for archive, venues and mirror: a missing file adds
+    nothing; an unreadable or malformed one adds nothing either and is reported, never a failure
+    (unlike a hold file, see read_holds)."""
+    found: dict[str, dict[str, dict[str, int]]] = {}
     unread: dict[str, str] = {}
-    try:
-        with os.scandir(folder) as entries:
-            names = sorted(entry.name for entry in entries if entry.name.endswith(LASTHELD))
-    except FileNotFoundError:
-        return stamps, unread
-    except OSError as exc:
-        return stamps, {HOLDS: f"folder unreadable: {type(exc).__name__}: {exc}"}
-    for name in names:
-        stamp = load_lastheld(folder / name)
-        if not lastheld_ok(stamp):
-            unread[name] = "unreadable, not a regular file or not schema 1"
-            continue
-        held = cast("dict[str, Any]", stamp)
-        stamps[name.removesuffix(LASTHELD)] = {"holder": held["holder"], "last_ms": held["last_ms"]}
-    return stamps, unread
+    for tool in MBIT_TOOLS:
+        days, problem = growth_load(root / GROWTH_DIR / f"{tool}.json", tool)
+        if problem:
+            unread[tool] = problem
+        else:
+            found[tool] = days
+    return found, unread
 
 
-def sample_ok(row: dict[str, Any]) -> bool:
-    return (
-        type(row.get("at_ms")) is int
-        and type(row.get("used_bytes")) is int
-        and type(row.get("backfill")) is bool
-    )
+def steady_growth(
+    counters: dict[str, dict[str, dict[str, int]]], now_ms: int, window_days: int
+) -> tuple[float, int]:
+    """(steady bytes per day, days covered): over the complete UTC days of the last window_days
+    (today, still running, is left out), the sum over the tools of steady_landed - steady_deleted,
+    divided by the days any tool's counters cover. Backfill counts never enter it."""
+    window = {growth_day(now_ms - back * DAY_MS) for back in range(1, window_days + 1)}
+    covered: set[str] = set()
+    net = 0
+    for days in counters.values():
+        for day, row in days.items():
+            if day in window:
+                covered.add(day)
+                net += row["steady_landed"] - row["steady_deleted"]
+    if not covered:
+        return 0.0, 0
+    return net / len(covered), len(covered)
 
 
-def recorded_lastheld(row: dict[str, Any]) -> list[int]:
-    """The stamp times a usage sample recorded (none in a sample taken before the stamps)."""
-    seen = row.get("lastheld")
-    if not isinstance(seen, dict):
-        return []
-    return [value for value in seen.values() if type(value) is int]
+def roll_trigger(free: int, growth: float, days: int, rolling: dict[str, Any]) -> str:
+    """Why a year is rolled off now: "full" when the free space above the floor is below
+    rolling.full_margin_bytes, whatever the coverage (a full disk always frees a year);
+    "forecast" when at least MIN_SAMPLE_DAYS days are covered, steady growth is positive and the
+    free space above the floor lasts fewer than rolling.forecast_days at it; else ""."""
+    if free < rolling["full_margin_bytes"]:
+        return "full"
+    if days >= MIN_SAMPLE_DAYS and growth > 0 and free < rolling["forecast_days"] * growth:
+        return "forecast"
+    return ""
 
 
-def stamped(times: list[int], after_ms: int, through_ms: int) -> bool:
-    """Whether a time of the sorted times lies in (after_ms, through_ms]."""
-    index = bisect.bisect_right(times, after_ms)
-    return index < len(times) and times[index] <= through_ms
-
-
-def estimate_growth(
-    samples: list[dict[str, Any]],
-    since_ms: int,
-    now_ms: int,
-    window_days: int,
-    lastheld: Iterable[int] = (),
-) -> tuple[float, float]:
-    """(bytes per day, days measured) from consecutive samples taken after since_ms within the
-    window. An interval (first, second] is left out when either sample saw a backfill hold, when
-    the second sample recorded a hold stamp later than the first sample (a hold was written or
-    removed after the first sample; the stamp may have moved on since), or when a stamp time lies
-    inside it: one of lastheld (the stamps read now) or one any sample recorded. Backfill bytes
-    between two samples that both saw no hold (the hold dropped on a failure and written again in
-    between) are thus never counted as growth."""
-    start = max(since_ms, now_ms - window_days * DAY_MS)
-    rows = sorted(
-        (row for row in samples if sample_ok(row) and start < row["at_ms"] <= now_ms),
-        key=lambda row: int(row["at_ms"]),
-    )
-    times = sorted({*lastheld, *(when for row in samples for when in recorded_lastheld(row))})
-    grown = spent = 0
-    for first, second in itertools.pairwise(rows):
-        if first["backfill"] or second["backfill"] or second["at_ms"] <= first["at_ms"]:
-            continue
-        if any(when > first["at_ms"] for when in recorded_lastheld(second)):
-            continue
-        if stamped(times, first["at_ms"], second["at_ms"]):
-            continue
-        grown += second["used_bytes"] - first["used_bytes"]
-        spent += second["at_ms"] - first["at_ms"]
-    if spent == 0:
-        return 0.0, 0.0
-    return grown * DAY_MS / spent, spent / DAY_MS
+def quiet_decision(growth: float, days: int) -> str:
+    """The decision of a run that rolls nothing off: measuring (fewer than MIN_SAMPLE_DAYS days
+    covered), not-growing or room."""
+    if days < MIN_SAMPLE_DAYS:
+        return "measuring"
+    return "not-growing" if growth <= 0 else "room"
 
 
 def trade_files(root: Path) -> Iterator[tuple[str, int, str, int]]:
@@ -2301,15 +2308,6 @@ def prune_done(root: Path) -> bool:
     )
 
 
-def last_completion_ms(events: list[dict[str, Any]]) -> int:
-    times = [
-        event["at_ms"]
-        for event in events
-        if event.get("event") == "complete" and type(event.get("at_ms")) is int
-    ]
-    return max(times, default=0)
-
-
 class Roller:
     """roll: one rolling-years step (decision HISTORY-ROLLING-YEARS-20261127)."""
 
@@ -2318,8 +2316,7 @@ class Roller:
         self.root = Path(cfg["root"])
         self.folder = self.root / ROLLING
         self.ledger = self.folder / "ledger.jsonl"
-        self.lastheld: dict[str, dict[str, Any]] = {}
-        self.unread: dict[str, str] = {}
+        self.unread: dict[str, str] = {}  # growth counters left out (read_growth)
 
     def write(self, path: Path, data: bytes) -> None:
         require_guard(self.cfg, need_receipt=True)
@@ -2330,15 +2327,14 @@ class Roller:
         append_row(path, row)
 
     def status(self, decision: str, **details: object) -> int:
-        """status.json: the decision, its details and the hold stamps this run read."""
+        """status.json: the decision, its details and the growth counters this run left out."""
         self.write(
             self.folder / "status.json",
             canonical(
                 {
                     "at_ms": self.now,
                     "decision": decision,
-                    "lastheld": self.lastheld,
-                    "lastheld_unreadable": self.unread,
+                    "growth_unreadable": self.unread,
                     **details,
                 }
             ),
@@ -2346,19 +2342,11 @@ class Roller:
         self.log(f"roll: {decision} {details}")
         return 0
 
-    def read_stamps(self) -> None:
-        """The hold stamps, read right after the holds; one that cannot be read is logged."""
-        self.lastheld, self.unread = read_lastheld(self.root)
-        for name, why in self.unread.items():
-            self.log(f"roll: hold stamp {name} not read ({why}); it leaves no interval out")
-
-    def sample(self, holds: list[dict[str, Any]]) -> tuple[int, int, bool]:
-        """The usage sample of this run, fsync'd: (available bytes, floor bytes, backfill). It
-        records the hold stamps it saw, so a later run still leaves their intervals out after a
-        tool has rewritten them."""
+    def sample(self) -> tuple[int, int]:
+        """The usage sample of this run, fsync'd (status only: growth comes from the counters):
+        (available bytes, floor bytes)."""
         total, used, avail = fs_usage(self.cfg["disk"]["mount"])
         floor = floor_bytes(self.cfg, total)
-        backfill = any(hold["kind"] == "backfill" for hold in holds)
         self.row(
             self.folder / "usage.jsonl",
             {
@@ -2367,45 +2355,43 @@ class Roller:
                 "total_bytes": total,
                 "avail_bytes": avail,
                 "floor_bytes": floor,
-                "backfill": backfill,
-                "lastheld": {stem: held["last_ms"] for stem, held in self.lastheld.items()},
             },
         )
-        return avail, floor, backfill
+        return avail, floor
+
+    def steady(self) -> tuple[float, int]:
+        """Steady growth per day and the days covered (steady_growth); a tool's counters that
+        cannot be read are logged and left out."""
+        counters, self.unread = read_growth(self.root)
+        for tool, why in self.unread.items():
+            self.log(f"roll: growth counters of {tool} left out ({why})")
+        return steady_growth(counters, self.now, self.cfg["rolling"]["growth_window_days"])
 
     def run(self) -> int:
         require_guard(self.cfg, need_receipt=True)
         self.folder.mkdir(mode=DIR_MODE, exist_ok=True)
         events = read_jsonl(self.ledger)
         holds = read_holds(self.root)
-        self.read_stamps()
-        avail, floor, backfill = self.sample(holds)  # every run, also one that resumes
+        avail, floor = self.sample()  # every run, also one that resumes
         open_year = unfinished_year(events)
         if open_year is not None:
             return self.resume(open_year)
-        receipt = move_receipt(self.root) or {}
-        since = max(int(receipt.get("completed_ms") or 0), last_completion_ms(events))
-        growth, days = estimate_growth(
-            read_jsonl(self.folder / "usage.jsonl"),
-            since,
-            self.now,
-            self.cfg["rolling"]["growth_window_days"],
-            (held["last_ms"] for held in self.lastheld.values()),
-        )
+        growth, days = self.steady()
+        rolling = self.cfg["rolling"]
+        free = avail - floor
         details: dict[str, object] = {
             "growth_bytes_per_day": round(growth),
-            "measured_days": round(days, 3),
-            "free_above_floor": avail - floor,
-            "forecast_days": self.cfg["rolling"]["forecast_days"],
-            "backfill": backfill,
+            "covered_days": days,
+            "free_above_floor": free,
+            "forecast_days": rolling["forecast_days"],
+            "full_margin_bytes": rolling["full_margin_bytes"],
         }
-        if days < MIN_SAMPLE_DAYS:
-            return self.status("measuring", **details)
-        if growth <= 0:
-            return self.status("not-growing", **details)
-        details["days_left"] = round((avail - floor) / growth, 3)
-        if (avail - floor) / growth >= self.cfg["rolling"]["forecast_days"]:
-            return self.status("room", **details)
+        if growth > 0:
+            details["days_left"] = round(free / growth, 3)
+        trigger = roll_trigger(free, growth, days, rolling)
+        if not trigger:
+            return self.status(quiet_decision(growth, days), **details)
+        details["trigger"] = trigger
         if not prune_done(self.root):
             return self.status("waiting-prune", **details)
         return self.roll_off(holds, details)
@@ -2421,9 +2407,7 @@ class Roller:
         this_year = time.gmtime(self.now // 1000).tm_year
         years = {year for _rel, _size, _venue, year in trade_files(self.root) if year < this_year}
         if not years:
-            raise RollError(
-                f"the forecast needs a roll-off but no trade year before {this_year} is left"
-            )
+            raise RollError(f"a roll-off is due but no trade year before {this_year} is left")
         year = min(years)
         if blocking := holders_of(holds, year):
             return self.status("held", year=year, holders=blocking, **details)

@@ -8,18 +8,43 @@ the host clock. The tests run on mirror's copy; a test keeps the copies AST-iden
 
 from __future__ import annotations
 
+import ast
 import calendar
 import json
 import os
 import threading
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import Any
 
 import pytest
-from deploy.router import mirror
+from deploy.router import history_move, mirror
 
-if TYPE_CHECKING:
-    from pathlib import Path
-
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+# The shared block (design change ROLL-GROWTH-COUNTERS): the reader part every copy holds, the
+# writer part the three data tools hold.
+READER = (
+    "GROWTH_DIR",
+    "GROWTH_SCHEMA",
+    "GROWTH_KEYS",
+    "GROWTH_TOP",
+    "GROWTH_KEEP_DAYS",
+    "GROWTH_MAX_BYTES",
+    "GROWTH_DAY_MS",
+    "GROWTH_DAY_RE",
+    "growth_day",
+    "growth_row_problem",
+    "growth_problem",
+    "growth_read",
+    "growth_load",
+)
+WRITER = ("GROWTH_FLUSH_MS", "GROWTH_DATE_RE", "growth_period_end", "growth_kind", "Growth")
+WRITERS = (
+    "deploy/router/mirror.py",
+    "deploy/router/venues.py",
+    "scripts/public_market_history.py",
+)
+READERS = (*WRITERS, "deploy/router/history_move.py")
+HOMES = ("deploy/router", "scripts")
 DAY_MS = 86_400_000
 NOW_MS = calendar.timegm((2026, 11, 27, 9, 30, 0)) * 1000
 
@@ -264,3 +289,43 @@ def test_concurrent_counts_are_all_kept(root: Path) -> None:
         thread.join()
     assert writer.growth.flush() is True
     assert writer.days() == {"2026-11-27": row(sl=8 * 500 * 3, bd=8 * 500)}
+
+
+def _shared(path: Path) -> dict[str, str]:
+    """name -> AST dump of every top-level GROWTH_* assignment, growth_* function and Growth."""
+    found: dict[str, str] = {}
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            name = target.id if isinstance(target, ast.Name) else ""
+        elif isinstance(node, ast.FunctionDef | ast.ClassDef):
+            name = node.name
+        else:
+            continue
+        if name.startswith(("GROWTH_", "growth_")) or name == "Growth":
+            found[name] = ast.dump(node, include_attributes=False)
+    return found
+
+
+def test_every_copy_of_the_growth_block_is_ast_identical_and_listed() -> None:
+    copies = {
+        str(path.relative_to(PROJECT_ROOT)).replace("\\", "/"): _shared(path)
+        for home in HOMES
+        for path in sorted((PROJECT_ROOT / home).glob("*.py"))
+        if "GROWTH_" in path.read_text(encoding="utf-8")
+    }
+    assert sorted(copies) == sorted(READERS)
+    for name in READER:
+        assert len({copies[home][name] for home in READERS}) == 1, name
+    for name in WRITER:
+        assert len({copies[home][name] for home in WRITERS}) == 1, name
+    assert set(copies["deploy/router/history_move.py"]) == set(READER)  # roll writes no counter
+    for home in WRITERS:
+        assert set(READER + WRITER) <= set(copies[home]), home
+
+
+def test_history_move_reads_what_a_tool_writes(root: Path) -> None:
+    writer = Writer(root)
+    writer.growth.landed(42, ms(2026, 11, 26))
+    assert history_move.growth_load(writer.path, "mirror") == ({"2026-11-27": row(sl=42)}, "")
+    assert history_move.growth_load(writer.path, "venues")[1] == "tool must be venues"

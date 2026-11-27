@@ -840,10 +840,11 @@ def test_per_file_refusals_are_recorded_skipped_and_retried_without_withholding_
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     other = body.replace(b"100.25", b"100.26", 1)
+    # Sweep 1 re-verifies the held files first, sweep 2 then fetches the missing rows.
     peer = Peer(
         small=[
-            _http_error(404),
             _checksum(other, rechecked),
+            _http_error(404),
             _checksum(body, gone),
             _checksum(body, good),
         ],
@@ -865,13 +866,39 @@ def test_per_file_refusals_are_recorded_skipped_and_retried_without_withholding_
     assert not (work.state / history.COMPLETE_NAME).exists()
     assert len(peer.urls) == 4  # the resized held file is refused before any request
     retry = Peer(
-        small=[_http_error(404), _checksum(other, rechecked), _http_error(404)],
+        small=[_checksum(other, rechecked), _http_error(404), _http_error(404)],
     )
     again = history.fetch_batch(history.Work.of(disk.cfg, retry), rows, "e" * 64, {})
     assert again.refused == 4
     counted = history.read_json(work.state / history.REFUSED_NAME)["rows"]
     assert counted[no_checksum.key]["count"] == 2
     assert counted[no_checksum.key]["first_seen_ms"] == NOW_MS
+
+
+def test_a_refused_row_is_requested_once_per_traversal_not_once_per_batch(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    refused = _row(body, date="2030-01")
+    rows = [refused, *(_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65))]
+    peer = Peer(
+        small=[_http_error(404), *(_checksum(body, row) for row in rows[1:])],
+        responses=[_response(body, row) for row in rows[1:]],
+    )
+    work = history.Work.of(disk.cfg, peer)
+    first = history.fetch_batch(work, rows, "9" * 64, {})
+    assert (first.traversed, first.refused, first.downloaded) == (False, 1, 64)
+    second = history.fetch_batch(work, rows, "9" * 64, {})
+    assert (second.traversed, second.complete, second.refused) == (True, False, 1)
+    assert len(peer.urls) == 66  # the refused .CHECKSUM once: the second batch skipped it
+    saved = history.read_json(work.state / history.REFUSED_NAME)
+    assert saved["rows"][refused.key]["count"] == 1
+    assert saved["open"] is False
+    later = Peer(small=[_http_error(404)])
+    assert history.fetch_batch(history.Work.of(disk.cfg, later), rows, "9" * 64, {}).refused == 1
+    assert len(later.urls) == 1  # the next traversal asks again, once
+    assert history.read_json(work.state / history.REFUSED_NAME)["rows"][refused.key]["count"] == 2
 
 
 def test_http_codes_split_into_file_refusals_and_outages() -> None:
@@ -1052,34 +1079,49 @@ def test_check_is_read_only_and_reports_the_verdict(
     assert tree(disk.mount) == [item for item in before if item[0] != ".trader-history-disk"]
 
 
-def test_the_backfill_hold_exists_while_the_plan_is_incomplete(
+def test_the_backfill_hold_covers_backfill_downloads_and_a_settled_traversal_removes_it(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: june)
     monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
     body = _zip_bytes()
-    row = _row(body)
-    peer = Peer(small=[_http_error(404)])
-    work = history.Work.of(disk.cfg, peer)
-    _publish_plan(work, _plan([row]))
+    steady = _row(body, date="2024-06-14")
+    old, refused = _row(body, date="2024-01"), _row(body, date="2023-12")
     hold = disk.root / history.HOLDS / history.HOLD_NAME
-    assert not history.cycle(work)
-    saved = json.loads(hold.read_bytes())
-    assert set(saved) == {"schema", "holder", "kind", "years", "reason"}
-    assert (saved["schema"], saved["holder"], saved["kind"], saved["years"]) == (
-        1,
-        "archive",
-        "backfill",
-        [],
+    seen: list[tuple[str, bool]] = []
+    bodies: list[dict[str, Any]] = []
+
+    class Watching(Peer):
+        def small(self, url: str) -> bytes:
+            seen.append((urllib.parse.unquote(url).rsplit("/", 1)[1], hold.exists()))
+            if hold.exists():
+                bodies.append(json.loads(hold.read_bytes()))
+            return super().small(url)
+
+    peer = Watching(
+        small=[_checksum(body, steady), _checksum(body, old), _http_error(404)],
+        responses=[_response(body, steady), _response(body, old)],
     )
-    fixed = history.Work.of(
-        disk.cfg, Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
-    )
-    assert history.cycle(fixed)
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([steady, old, refused]))
+    assert history.cycle(work) == "asof-pass-settled"
+    names = [row.key.rsplit("/", 1)[1] + ".CHECKSUM" for row in (steady, old, refused)]
+    # A steady row (the previous month and later) never holds; a backfill row does.
+    assert seen == [(names[0], False), (names[1], True), (names[2], True)]
+    assert [(item["schema"], item["holder"], item["kind"], item["years"]) for item in bodies] == [
+        (1, "archive", "backfill", [])
+    ] * 2
+    assert all(set(item) == {"schema", "holder", "kind", "years", "reason"} for item in bodies)
+    # The traversal settled every row (one refused and reported): the hold is gone.
     assert not hold.exists()
-    assert history.plan_complete(
-        fixed.state, hashlib.sha256((fixed.state / history.PLAN_NAME).read_bytes()).hexdigest()
-    )
+    assert history.read_json(work.state / history.REFUSED_NAME)["rows"][refused.key]["count"] == 1
+    seen.clear()
+    again = history.Work.of(disk.cfg, Watching(small=[_http_error(404)]))
+    assert history.cycle(again) == "asof-pass-settled"
+    assert seen == [(names[2], False)]  # a refused backfill row retries without a hold
+    assert not hold.exists()
 
 
 def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(
@@ -1172,7 +1214,7 @@ def test_an_error_of_a_disk_gone_mid_pass_waits_for_the_guard_not_ten_minutes(
     uuid = marker.read_text(encoding="utf-8")
     calls: list[int] = []
 
-    def failing(_work: history.Work) -> bool:
+    def failing(_work: history.Work) -> str:
         calls.append(1)
         if len(calls) == 1:
             marker.unlink()  # the disk goes away, the pass sees an I/O error
@@ -1187,6 +1229,77 @@ def test_an_error_of_a_disk_gone_mid_pass_waits_for_the_guard_not_ten_minutes(
     history.one_pass(work)
     assert waits == [history.REFUSED_WAIT_S]
     assert history.read_json(work.state / "status.json")["status"] == "refused"
+
+
+def test_a_blocked_symbol_re_seals_its_held_files_and_downloads_nothing_new(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    good = _row(body, symbol="ETHUSDT")
+    missing, moved = _row(body), _row(body, date="2023-12")
+    path = history.destination(disk.root, moved)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(body)  # moved from the NVMe: held, no fresh seal
+    plan = _plan(
+        [good, missing, moved],
+        blocked={"BTCUSDT": "unresolved ZIP coverage: 1 noncanonical ZIP(s)"},
+    )
+    rows, blocked = history.plan_rows(plan)
+    peer = Peer(
+        small=[_checksum(body, moved), _checksum(body, good)], responses=[_response(body, good)]
+    )
+    result = history.fetch_batch(history.Work.of(disk.cfg, peer), rows, "6" * 64, blocked)
+    assert (result.traversed, result.complete, result.blocked_rows) == (True, False, 1)
+    assert history.unchanged(path, moved)
+    assert not history.destination(disk.root, missing).exists()
+    assert history.destination(disk.root, good).read_bytes() == body
+    assert len(peer.requests) == 1
+
+
+def test_a_year_rolled_off_during_the_pass_is_not_downloaded(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    newer, older = _row(body, date="2025-01"), _row(body, date="2024-12")
+    floor_year = disk.root / history.FLOOR_YEAR
+
+    class Rolling(Peer):
+        def small(self, url: str) -> bytes:
+            # history_move writes floor-year.json, then deletes 2024, while this pass runs.
+            floor_year.parent.mkdir(parents=True, exist_ok=True)
+            floor_year.write_text(
+                json.dumps({"schema": 1, "earliest_trade_year": 2025}), encoding="utf-8"
+            )
+            return super().small(url)
+
+    peer = Rolling(small=[_checksum(body, newer)], responses=[_response(body, newer)])
+    result = history.fetch_batch(history.Work.of(disk.cfg, peer), [newer, older], "8" * 64, {})
+    assert (result.traversed, result.complete, result.rolled_off) == (True, False, 1)
+    assert history.destination(disk.root, newer).read_bytes() == body
+    assert not history.destination(disk.root, older).exists()
+    assert len(peer.urls) == 1
+
+
+def test_held_files_are_re_sealed_before_any_download_of_the_batch(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    moved = _row(body, date="2017-01")
+    rows = [*(_row(body, date=f"{2018 + i // 12}-{i % 12 + 1:02d}") for i in range(65)), moved]
+    path = history.destination(disk.root, moved)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(body)
+    peer = Peer(
+        small=[_checksum(body, moved), *(_checksum(body, row) for row in rows[:64])],
+        responses=[_response(body, row) for row in rows[:64]],
+    )
+    first = history.fetch_batch(history.Work.of(disk.cfg, peer), rows, "7" * 64, {})
+    assert (first.traversed, first.downloaded) == (False, 64)
+    assert peer.urls[0].endswith(moved.key + ".CHECKSUM")  # the oldest held file goes first
+    assert history.unchanged(path, moved)
 
 
 def test_a_daily_zip_goes_only_after_its_monthly_holds_a_sealed_mark(

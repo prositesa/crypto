@@ -38,12 +38,19 @@ unpartitioned artifacts kept; out of scope (trades.binance.from and earliest_tra
 symbols. Listings: one file per symbol under state/listings, re-listed daily while the symbol is
 TRADING or PENDING_TRADING in exchangeInfo and monthly otherwise; folders and exchangeInfo daily.
 
-A refusal that belongs to one file (missing or malformed .CHECKSUM, a held file that no longer
-matches a fresh one, a held file of another size, a preserved partial, an HTTP 4xx other than 429
-and 418, a SHA/CRC failure) is recorded in state/aggTrades-refused.json and that row is skipped;
-an unresolved ZIP or an unknown contractType blocks only its own symbol. aggTrades-complete.json
-is written only when every row is held verified and nothing is refused or blocked; until then
-<root>/manifests/holds/archive-backfill.json is present. FloorReached (free bytes below
+Each batch first re-verifies every held file without a fresh seal (also of a blocked symbol, so
+moved files are re-sealed in the first batch), then downloads missing rows newest first, at most
+64 per batch, re-reading floor-year.json before each fetch. A refusal that belongs to one file
+(missing or malformed .CHECKSUM, a held file that no longer matches a fresh one, a held file of
+another size, a preserved partial, an HTTP 4xx other than 418 and 429, a SHA/CRC failure) is
+recorded in state/aggTrades-refused.json and that row is skipped, not requested again before the
+next traversal (newest row to oldest, across batches); an unresolved ZIP or an unknown
+contractType blocks new downloads of its own symbol only. aggTrades-complete.json is written only
+when every row is held verified and nothing is refused or blocked. A traversal that settled every
+row (held, or refused or blocked and reported) waits an hour. <root>/manifests/holds/
+archive-backfill.json is written before a backfill row (older than the previous month) is
+downloaded and removed when a traversal settles: steady growth never holds the rolling years.
+FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
 daily ZIP is deleted (with its mark, an owned partial and a mirror .ok mark) only once the monthly
@@ -2133,24 +2140,50 @@ def report(work: Work, **fields: object) -> None:
 @dataclass
 class Refusals:
     """state/aggTrades-refused.json: every row refused for a reason of its own (key -> reason,
-    first and last seen, count); retried every pass, cleared when the row succeeds."""
+    first and last seen, count, the traversal that saw it last); cleared when the row succeeds.
+    A traversal runs from the newest row to the oldest across batches; a row refused in the open
+    traversal is not requested again before the next one (a refusal costs a .CHECKSUM request
+    and maybe a re-hash of a multi-GB held file)."""
 
     path: Path
     rows: dict[str, dict[str, Any]] = field(default_factory=dict)
+    traversal: int = 0
+    open: bool = False
     changed: bool = False
 
     @classmethod
     def load(cls, path: Path) -> Refusals:
         found = cls(path)
         if path.exists():
-            saved = read_json(path).get("rows")
-            if isinstance(saved, dict):
+            saved = read_json(path)
+            rows, traversal = saved.get("rows"), saved.get("traversal")
+            if isinstance(rows, dict):
                 found.rows = {
                     key: value
-                    for key, value in saved.items()
+                    for key, value in rows.items()
                     if isinstance(key, str) and isinstance(value, dict)
                 }
+            if type(traversal) is int and traversal >= 0:
+                found.traversal = traversal
+                found.open = saved.get("open") is True
         return found
+
+    def begin(self) -> None:
+        """Open the next traversal unless one is open (a batch that stopped early resumes it).
+        Saved with the first refusal it records; without one there is nothing to skip."""
+        if not self.open:
+            self.traversal += 1
+            self.open = True
+
+    def finish(self) -> None:
+        """Close the traversal; saved whenever a refusal exists, so the next one asks again."""
+        self.open = False
+        self.changed = self.changed or bool(self.rows)
+
+    def seen_now(self, key: str) -> bool:
+        """Refused already in the open traversal: skipped without a request until the next."""
+        row = self.rows.get(key)
+        return self.open and row is not None and row.get("traversal") == self.traversal
 
     def record(self, key: str, reason: str, at_ms: int) -> None:
         old = self.rows.get(key, {})
@@ -2159,6 +2192,7 @@ class Refusals:
             "first_seen_ms": old.get("first_seen_ms", at_ms),
             "last_seen_ms": at_ms,
             "count": int(old.get("count", 0)) + 1,
+            "traversal": self.traversal,
         }
         self.changed = True
 
@@ -2172,7 +2206,8 @@ class Refusals:
 
     def save(self) -> None:
         if self.changed:
-            publish(self.path, canonical({"owner": OWNER, "rows": self.rows}), replace=True)
+            body = {"owner": OWNER, "rows": self.rows, "traversal": self.traversal}
+            publish(self.path, canonical({**body, "open": self.open}), replace=True)
             self.changed = False
 
     def summary(self) -> dict[str, Any]:
@@ -2195,6 +2230,7 @@ class PassResult:
     downloaded: int
     refused: int
     blocked_rows: int
+    rolled_off: int = 0
 
 
 def fetch_one(work: Work, downloader: Downloader, row: Archive, refusals: Refusals) -> str:
@@ -2215,56 +2251,144 @@ def fetch_one(work: Work, downloader: Downloader, row: Archive, refusals: Refusa
     return outcome
 
 
-def quiet(root: Path, row: Archive) -> bool:
-    """A held, sealed row without a leftover partial: nothing to write, no request."""
+def placed(root: Path, row: Archive) -> str:
+    """quiet (held and sealed, no leftover partial: nothing to write, no request), held (a file
+    to re-verify) or missing (to download; a refused destination is recorded by the fetch)."""
     try:
         path = destination(root, row)
     except RefusedError:
+        return "missing"
+    if unchanged(path, row) and not partial_state(part_path(path)).exists():
+        return "quiet"
+    return "held" if path.exists() else "missing"
+
+
+def quiet(root: Path, row: Archive) -> bool:
+    return placed(root, row) == "quiet"
+
+
+def steady_month(at_ms: int) -> str:
+    """The previous calendar month (UTC) of at_ms: rows of it and later are steady growth (new
+    dailies, last month's monthly); an older row or an undated Spark part is backfill."""
+    day = dt.date(1970, 1, 1) + dt.timedelta(days=at_ms // DAY_MS)
+    year, month = (day.year, day.month - 1) if day.month > 1 else (day.year - 1, MONTHS_PER_YEAR)
+    return f"{year:04d}-{month:02d}"
+
+
+def backfill_row(row: Archive, steady: str) -> bool:
+    month = row.label_month
+    return month is None or month < steady
+
+
+@dataclass
+class Batch:
+    """One fetch_batch: its downloader, refusals and counters, and whether it wrote the hold."""
+
+    work: Work
+    downloader: Downloader
+    refusals: Refusals
+    digest: str
+    files: int
+    steady: str
+    done: int = 0
+    downloaded: int = 0
+    blocked_rows: int = 0
+    rolled_off: int = 0
+    held: bool = False
+
+    def result(self, *, traversed: bool, complete: bool = False) -> PassResult:
+        return PassResult(
+            traversed=traversed,
+            complete=complete,
+            downloaded=self.downloaded,
+            refused=len(self.refusals.rows),
+            blocked_rows=self.blocked_rows,
+            rolled_off=self.rolled_off,
+        )
+
+    def skipped(self, row: Archive) -> bool:
+        """Refused already in this traversal, or now before the rolled-off floor year (history_move
+        writes floor-year.json before it deletes that year: it is read again before each fetch)."""
+        if self.refusals.seen_now(row.key):
+            return True
+        if not in_scope(row, scope_of(self.work.cfg, self.work.root)["first_month"]):
+            self.rolled_off += 1
+            return True
         return False
-    return unchanged(path, row) and not partial_state(part_path(path)).exists()
+
+    def fetch(self, row: Archive) -> None:
+        outcome = fetch_one(self.work, self.downloader, row, self.refusals)
+        self.downloaded += outcome == "downloaded"
+        report(
+            self.work,
+            status="fetching",
+            plan_sha256=self.digest,
+            done=self.done,
+            files=self.files,
+            key=row.key,
+            outcome=outcome,
+            refused=len(self.refusals.rows),
+        )
+
+    def reseal(self, rows: list[Archive]) -> list[Archive]:
+        """Sweep 1, every batch: a quiet row costs a stat and a mark read; a held file without a
+        fresh seal is re-verified now, also of a blocked symbol (a block stops new downloads, not
+        the re-seal history_move's prune-nvme waits for after the move). Returns the missing
+        rows, newest first, for sweep 2."""
+        missing: list[Archive] = []
+        for row in rows:
+            where = placed(self.work.root, row)
+            if where == "missing":
+                missing.append(row)
+                continue
+            self.done += 1
+            if where == "quiet":
+                self.refusals.clear(row.key)
+            elif not self.skipped(row):
+                self.fetch(row)
+        return missing
+
+    def download(self, rows: list[Archive], blocked: dict[str, str]) -> bool:
+        """Sweep 2: the missing rows of unblocked symbols, at most ZIP_BATCH_FILES downloads; the
+        backfill hold is written before the first download of a backfill row that was not refused
+        before. False when the batch stopped early (the traversal stays open)."""
+        for row in rows:
+            if row.symbol in blocked:
+                self.blocked_rows += 1
+                continue
+            if self.skipped(row):
+                continue
+            if self.downloaded >= ZIP_BATCH_FILES:
+                return False
+            if (
+                not self.held
+                and backfill_row(row, self.steady)
+                and row.key not in self.refusals.rows
+            ):
+                set_hold(self.work, self.steady)
+                self.held = True
+            self.done += 1
+            self.fetch(row)
+        return True
 
 
 def fetch_batch(
     work: Work, rows: list[Archive], digest: str, blocked: dict[str, str]
 ) -> PassResult:
-    """Newest first; a per-file refusal is recorded and skipped, the pass continues. At most
-    ZIP_BATCH_FILES downloads per batch; the next batch starts again at the newest row."""
+    """Sweep 1 re-seals held files, sweep 2 downloads the missing rows newest first (Batch). A
+    per-file refusal is recorded and skipped, the pass continues. At most ZIP_BATCH_FILES
+    downloads per batch; the next batch starts again at the newest row of the same traversal."""
     downloader = Downloader(work.http, work.root, work.floor, work.mbit, work.require_guard)
     refusals = Refusals.load(work.state / REFUSED_NAME)
     refusals.retain({row.key for row in rows})
-    downloaded = skipped = 0
+    refusals.begin()
+    batch = Batch(work, downloader, refusals, digest, len(rows), steady_month(utc_ms()))
     disk_lost = False
     try:
-        for index, row in enumerate(rows):
-            if row.symbol in blocked:
-                skipped += 1
-                continue
-            if quiet(work.root, row):
-                outcome = "unchanged"
-                refusals.clear(row.key)
-            else:
-                if downloaded >= ZIP_BATCH_FILES:
-                    return PassResult(
-                        traversed=False,
-                        complete=False,
-                        downloaded=downloaded,
-                        refused=len(refusals.rows),
-                        blocked_rows=skipped,
-                    )
-                outcome = fetch_one(work, downloader, row, refusals)
-            downloaded += outcome == "downloaded"
-            if outcome != "unchanged" or index == len(rows) - 1:
-                report(
-                    work,
-                    status="fetching",
-                    plan_sha256=digest,
-                    done=index + 1,
-                    files=len(rows),
-                    key=row.key,
-                    outcome=outcome,
-                    refused=len(refusals.rows),
-                )
-        complete = not refusals.rows and not blocked
+        if not batch.download(batch.reseal(rows), blocked):
+            return batch.result(traversed=False)
+        refusals.finish()
+        complete = not refusals.rows and not blocked and not batch.rolled_off
         if complete:
             work.require_guard()
             publish(
@@ -2272,13 +2396,7 @@ def fetch_batch(
                 canonical({"plan_sha256": digest, "at_ms": utc_ms()}),
                 replace=True,
             )
-        return PassResult(
-            traversed=True,
-            complete=complete,
-            downloaded=downloaded,
-            refused=len(refusals.rows),
-            blocked_rows=skipped,
-        )
+        return batch.result(traversed=True, complete=complete)
     except DiskWaitError:
         disk_lost = True
         raise
@@ -2287,37 +2405,37 @@ def fetch_batch(
             refusals.save()
 
 
-def plan_complete(state: Path, digest: str) -> bool:
-    path = state / COMPLETE_NAME
-    if not path.exists():
-        return False
-    with contextlib.suppress(RefusedError):
-        return read_json(path).get("plan_sha256") == digest
-    return False
-
-
-def update_hold(work: Work, digest: str, *, complete: bool) -> None:
-    """<root>/manifests/holds/archive-backfill.json while the plan is not complete (history_move:
-    its usage samples then stay out of the growth estimate); removed once it is complete."""
+def set_hold(work: Work, steady: str) -> None:
+    """<root>/manifests/holds/archive-backfill.json (history_move: usage samples taken while it
+    exists stay out of the growth estimate, a backfill is not growth). Written before this tool
+    downloads a backfill row (older than steady_month); removed by clear_hold once a traversal
+    has settled every row: held, or refused or blocked and reported (aggTrades-refused.json,
+    status.json, the plan's blocked). Steady rows never write it, so the daily plan rebuild and
+    a permanent per-file refusal cannot keep the rolling years measuring for ever."""
     path = work.root / HOLDS / HOLD_NAME
-    if complete:
-        if path.exists() or path.is_symlink():
-            work.require_guard()
-            path.unlink()
-            fsync_dir(path.parent)
-        return
     body = canonical(
         {
             "schema": 1,
             "holder": TOOL,
             "kind": "backfill",
             "years": [],
-            "reason": f"public_market_history aggTrades plan {digest[:12]} not complete",
+            "reason": (
+                f"public_market_history downloads aggTrades rows older than {steady}; removed"
+                " when a traversal has settled every row"
+            ),
         }
     )
     if path.is_symlink() or not path.exists() or path.read_bytes() != body:
         work.require_guard()
         publish(path, body, replace=True)
+
+
+def clear_hold(work: Work) -> None:
+    path = work.root / HOLDS / HOLD_NAME
+    if path.exists() or path.is_symlink():
+        work.require_guard()
+        path.unlink()
+        fsync_dir(path.parent)
 
 
 def daily_folder(root: Path, symbol: str) -> Path:
@@ -2439,13 +2557,15 @@ def dvol_batch(work: Work, archive_remaining: int) -> bool:
     return complete
 
 
-def cycle(work: Work) -> bool:
+def cycle(work: Work) -> str:
+    """One pass: asof-pass-complete (every row held, nothing refused or blocked, DVOL current),
+    asof-pass-settled (the traversal settled every row and DVOL is current: refusals
+    and blocks are reported and retried next traversal) or continuing (more to do now)."""
     heavy_allowed()
     work.require_guard()
     mkdir(work.state)
     scope = scope_of(work.cfg, work.root)
     plan, rows, blocked, digest = load_plan(work.http, work.state, scope, guard=work.require_guard)
-    update_hold(work, digest, complete=plan_complete(work.state, digest))
     remaining, size_changed = remaining_bytes(work.root, rows)
     report(
         work,
@@ -2464,7 +2584,8 @@ def cycle(work: Work) -> bool:
         prune_dailies(work, rows)  # frees covered dailies; never anything else
         raise
     pruned = prune_dailies(work, rows) if result.traversed else 0
-    update_hold(work, digest, complete=result.complete)
+    if result.traversed:
+        clear_hold(work)
     report(
         work,
         status="pass",
@@ -2475,9 +2596,12 @@ def cycle(work: Work) -> bool:
         refused=Refusals.load(work.state / REFUSED_NAME).summary(),
         blocked=blocked,
         blocked_rows=result.blocked_rows,
+        rolled_off=result.rolled_off,
         pruned_dailies=pruned,
     )
-    return result.complete and dvol_complete
+    if not result.traversed or not dvol_complete:
+        return "continuing"
+    return "asof-pass-complete" if result.complete else "asof-pass-settled"
 
 
 def dvol_tails(state: Path) -> dict[str, Any]:
@@ -2509,16 +2633,12 @@ def safe_report(work: Work, **fields: object) -> None:
 
 def one_pass(work: Work) -> None:
     """One cycle and its wait, fenced to the root; every refusal keeps all history (never
-    evicts)."""
+    evicts). A pass that settled waits COMPLETE_WAIT_S, so refusals retry once an hour."""
     with fenced(work.root):
         try:
-            complete = cycle(work)
-            report(
-                work,
-                status="asof-pass-complete" if complete else "continuing",
-                dvol_tails=dvol_tails(work.state),
-            )
-            if complete:
+            outcome = cycle(work)
+            report(work, status=outcome, dvol_tails=dvol_tails(work.state))
+            if outcome != "continuing":
                 wait(COMPLETE_WAIT_S)
         except DiskWaitError:
             return  # the loop re-runs the guard and logs the verdict change

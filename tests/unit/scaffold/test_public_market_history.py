@@ -902,8 +902,35 @@ def test_a_refused_row_is_requested_once_per_traversal_not_once_per_batch(
 
 
 def test_http_codes_split_into_file_refusals_and_outages() -> None:
-    assert [history.file_level(_http_error(code)) for code in (400, 403, 404, 410)] == [True] * 4
-    assert [history.file_level(_http_error(code)) for code in (418, 429, 500, 503)] == [False] * 4
+    assert [history.file_level(_http_error(code)) for code in (400, 404, 410)] == [True] * 3
+    assert [history.file_level(_http_error(code)) for code in (403, 418, 429, 500, 503)] == [
+        False
+    ] * 5
+
+
+def test_a_403_is_retried_as_an_outage_and_never_recorded_as_one_bad_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = Message()
+    headers["Retry-After"] = "30"
+    refused = urllib.error.HTTPError(history.DVOL_URL, 403, "forbidden", headers, None)
+    replies: list[Response | urllib.error.HTTPError] = [refused, Response(b"{}")]
+    delays: list[float] = []
+
+    def open_peer(_request: object, *, timeout: int) -> Response:
+        assert timeout == 30
+        value = replies.pop(0)
+        if isinstance(value, urllib.error.HTTPError):
+            raise value
+        return value
+
+    monkeypatch.setattr(history, "wait", delays.append)
+    monkeypatch.setattr(history, "monotonic_s", lambda: 0.0)
+    monkeypatch.setattr(history, "utc_ms", lambda: 0)
+    monkeypatch.setattr(urllib.request, "urlopen", open_peer)
+    assert history.PublicHTTP().small(history.DVOL_URL) == b"{}"
+    assert delays == [0.0, 30.0]
+    assert not history.file_level(refused)
 
 
 def test_a_transport_outage_stops_the_pass_without_recording_a_file_refusal(
@@ -912,7 +939,7 @@ def test_a_transport_outage_stops_the_pass_without_recording_a_file_refusal(
     _ready(monkeypatch)
     body = _zip_bytes()
     first, second = _row(body, date="2024-02"), _row(body)
-    for failure in (urllib.error.URLError("network down"), _http_error(503)):
+    for failure in (urllib.error.URLError("network down"), _http_error(503), _http_error(403)):
         peer = Peer(small=[failure])
         with pytest.raises((urllib.error.URLError, urllib.error.HTTPError)):
             history.fetch_batch(history.Work.of(disk.cfg, peer), [first, second], "f" * 64, {})
@@ -1300,6 +1327,35 @@ def test_held_files_are_re_sealed_before_any_download_of_the_batch(
     assert (first.traversed, first.downloaded) == (False, 64)
     assert peer.urls[0].endswith(moved.key + ".CHECKSUM")  # the oldest held file goes first
     assert history.unchanged(path, moved)
+
+
+def test_a_dvol_refusal_is_reported_and_the_aggtrades_pass_goes_on(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+
+    def refused(_work: history.Work, _remaining: int) -> bool:
+        raise history.RefusedError("DVOL checkpoint identity differs")
+
+    monkeypatch.setattr(history, "dvol_batch", refused)
+    body = _zip_bytes()
+    row = _row(body)
+    peer = Peer(small=[_checksum(body, row)], responses=[_response(body, row)])
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([row]))
+    assert history.cycle(work) == "asof-pass-settled"
+    assert history.destination(disk.root, row).read_bytes() == body
+    status = history.read_json(work.state / "status.json")
+    assert (status["status"], status["complete"]) == ("pass", True)
+    assert "DVOL checkpoint identity differs" in status["dvol_refused"]
+
+
+def test_an_unknown_contract_type_blocks_only_a_usdt_or_usdc_symbol() -> None:
+    assert history.by_contract(_info("NEWUSDT", contract="FUTURE_TYPE_X")) == history.UNKNOWN
+    other = _info("NEWBUSD", contract="FUTURE_TYPE_X", quote="BUSD")
+    assert history.by_contract(other) == "quote"
+    mixed = {**_info("MIXUSDT", contract="FUTURE_TYPE_X"), "marginAsset": "BTC"}
+    assert history.by_contract(mixed) == "quote"
 
 
 def test_a_daily_zip_goes_only_after_its_monthly_holds_a_sealed_mark(

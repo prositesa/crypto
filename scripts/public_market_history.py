@@ -42,7 +42,7 @@ Each batch first re-verifies every held file without a fresh seal (also of a blo
 moved files are re-sealed in the first batch), then downloads missing rows newest first, at most
 64 per batch, re-reading floor-year.json before each fetch. A refusal that belongs to one file
 (missing or malformed .CHECKSUM, a held file that no longer matches a fresh one, a held file of
-another size, a preserved partial, an HTTP 4xx other than 418 and 429, a SHA/CRC failure) is
+another size, a preserved partial, an HTTP 4xx other than 403, 418 and 429, a SHA/CRC failure) is
 recorded in state/aggTrades-refused.json and that row is skipped, not requested again before the
 next traversal (newest row to oldest, across batches); an unresolved ZIP or an unknown
 contractType blocks new downloads of its own symbol only. aggTrades-complete.json is written only
@@ -50,7 +50,7 @@ when every row is held verified and nothing is refused or blocked. A traversal t
 row (held, or refused or blocked and reported) waits an hour. <root>/manifests/holds/
 archive-backfill.json is written before a backfill row (older than the previous month) is
 downloaded and removed when a traversal settles: steady growth never holds the rolling years.
-FloorReached (free bytes below
+A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
 daily ZIP is deleted (with its mark, an owned partial and a mirror .ok mark) only once the monthly
@@ -117,7 +117,8 @@ HTTP_OK = 200
 HTTP_PARTIAL = 206
 HTTP_CLIENT = 400
 HTTP_SERVER = 500
-PASS_WIDE_HTTP = frozenset({418, 429})  # rate limit and IP ban: an outage, not one bad file
+# A CDN/WAF refusal, an IP ban and a rate limit: an outage, not one bad file (see file_level).
+PASS_WIDE_HTTP = frozenset({403, 418, 429})
 RETRIES = 6
 KEY_PARTS = 7
 SHA_FIELDS = 2
@@ -150,7 +151,8 @@ UNIVERSE_RULES = {
         "fapi exchangeInfo contractType PERPETUAL with quoteAsset and marginAsset USDT or USDC is"
         " a crypto perpetual (included); TRADIFI_PERPETUAL is TradFi (excluded, decision"
         " DATA-TOOLS-DESIGN-ANSWERS-20261127 item 1); a dated contractType is excluded; another"
-        " quote is excluded; any other contractType is unknown and blocks only its symbol"
+        " quote is excluded whatever the contractType; any other contractType with quoteAsset"
+        " and marginAsset USDT or USDC is unknown and blocks only its symbol"
     ),
     "recorded": (
         "a folder exchangeInfo no longer lists keeps the contractType and assets an earlier"
@@ -1005,15 +1007,16 @@ def recorded_classes(previous: dict[str, Any] | None) -> dict[str, dict[str, Any
 
 
 def by_contract(fields: dict[str, Any]) -> str:
-    kind = fields.get("contractType")
+    kind, quote = fields.get("contractType"), fields.get("quoteAsset")
+    stable = quote in QUOTES and fields.get("marginAsset") == quote
     if kind in CRYPTO_TYPES:
-        quote = fields.get("quoteAsset")
-        return INCLUDED if quote in QUOTES and fields.get("marginAsset") == quote else "quote"
+        return INCLUDED if stable else "quote"
     if kind in TRADFI_TYPES:
         return "tradfi"
     if kind in DATED_TYPES:
         return "dated"
-    return UNKNOWN
+    # Another quote is excluded whatever the type, so only a USDT/USDC one can block its symbol.
+    return UNKNOWN if stable else "quote"
 
 
 def classify(
@@ -2219,7 +2222,10 @@ class Refusals:
 
 
 def file_level(exc: urllib.error.HTTPError) -> bool:
-    """An HTTP 4xx other than 429 and 418 belongs to one file; the rest is an outage."""
+    """An HTTP 4xx other than 403, 418 and 429 belongs to one file; the rest is an outage. A
+    missing object answers 404 NoSuchKey (measured 2026-11-27 on data.binance.vision for a
+    missing .zip and .CHECKSUM, CloudFront from S3), so a 403 is the CDN or WAF refusing this
+    caller, which PublicHTTP retries like 418/429 before the pass stops."""
     return HTTP_CLIENT <= exc.code < HTTP_SERVER and exc.code not in PASS_WIDE_HTTP
 
 
@@ -2557,9 +2563,30 @@ def dvol_batch(work: Work, archive_remaining: int) -> bool:
     return complete
 
 
+# A Deribit outage or a refused DVOL page or checkpoint: reported, the aggTrades pass goes on.
+DVOL_REFUSALS = (
+    RefusedError,
+    ValueError,
+    HTTPException,
+    urllib.error.URLError,
+    TimeoutError,
+    ConnectionError,
+)
+
+
+def dvol_pass(work: Work, remaining: int) -> tuple[bool, str]:
+    """(complete, refusal): DVOL runs before the ZIPs, so its refusal must not stop them; a lost
+    disk (DiskWaitError), the floor, a shutdown and a local OSError still end the pass."""
+    try:
+        return dvol_batch(work, remaining), ""
+    except DVOL_REFUSALS as exc:
+        LOG.warning("DVOL refused, the aggTrades pass continues: %s", exc)
+        return False, f"{type(exc).__name__}: {exc}"
+
+
 def cycle(work: Work) -> str:
     """One pass: asof-pass-complete (every row held, nothing refused or blocked, DVOL current),
-    asof-pass-settled (the traversal settled every row and DVOL is current: refusals
+    asof-pass-settled (the traversal settled every row and DVOL is current or refused: refusals
     and blocks are reported and retried next traversal) or continuing (more to do now)."""
     heavy_allowed()
     work.require_guard()
@@ -2578,7 +2605,7 @@ def cycle(work: Work) -> str:
         held_size_changed=size_changed,
     )
     try:
-        dvol_complete = dvol_batch(work, remaining)
+        dvol_complete, dvol_refused = dvol_pass(work, remaining)
         result = fetch_batch(work, rows, digest, blocked)
     except FloorReached:
         prune_dailies(work, rows)  # frees covered dailies; never anything else
@@ -2598,10 +2625,11 @@ def cycle(work: Work) -> str:
         blocked_rows=result.blocked_rows,
         rolled_off=result.rolled_off,
         pruned_dailies=pruned,
+        dvol_refused=dvol_refused,
     )
-    if not result.traversed or not dvol_complete:
+    if not result.traversed or not (dvol_complete or dvol_refused):
         return "continuing"
-    return "asof-pass-complete" if result.complete else "asof-pass-settled"
+    return "asof-pass-complete" if result.complete and dvol_complete else "asof-pass-settled"
 
 
 def dvol_tails(state: Path) -> dict[str, Any]:

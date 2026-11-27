@@ -1279,7 +1279,7 @@ class KeyLog:
     key wins), appended with fsync under the guard: the per-file refusals (kind "refused": key,
     reason, first, last, count, program) and the Bybit days without a file (kind "absent": key, day,
     at). A torn last line is cut off on load. drop_done() rewrites it with one row per key, without
-    the keys the ledger now holds.
+    the rows of files that landed after them.
     """
 
     def __init__(self, venue: str, dataset: str, kind: str) -> None:
@@ -1310,10 +1310,31 @@ class KeyLog:
         self.rows[row["key"]] = row
 
     def drop_done(self, ledger: Ledger) -> None:
-        keep = {key: row for key, row in self.rows.items() if not ledger.has(key)}
+        """Drop the rows of files that landed after them (landed_after). A row written after its
+        file landed stays: a held file whose new download failed or was refused (a held file no
+        longer the size its ledger row names, an OKX file re-published or listed under another URL)
+        keeps waiting for its retry instead of being fetched again at every pass."""
+        keep = {key: row for key, row in self.rows.items() if not landed_after(ledger, key, row)}
         if keep.keys() != self.rows.keys() or self.superseded:
             write_atomic(self.path, rows_bytes(list(keep.values())))
             self.rows, self.superseded = keep, 0
+
+
+def landed_after(ledger: Ledger, key: str, row: dict[str, Any]) -> bool:
+    """True when the ledger holds the key and its file landed after the register row was written:
+    the ledger row's `at` (UTC seconds) against the row's `last` (a refusal or failure) or `at` (an
+    absent day), in ms; the same second, or a time that cannot be read, counts as after."""
+    if not ledger.has(key):
+        return False
+    landed_text = (ledger.get(key) or {}).get("at")
+    seen = row.get("last", row.get("at"))
+    if not isinstance(landed_text, str) or type(seen) is not int:
+        return True
+    try:
+        landed = calendar.timegm(time.strptime(landed_text, "%Y-%m-%dT%H:%M:%SZ")) * 1000
+    except ValueError:
+        return True
+    return seen < landed + 1000
 
 
 def refusal_due(row: dict[str, Any] | None, now: int) -> bool:
@@ -1657,15 +1678,16 @@ class Ctx:
             self.bytes[venue] = self.bytes.get(venue, 0) + nbytes
 
     def outcome(self, venue: str, held: bool, result: str) -> str:  # noqa: FBT001 -- Small internal outcome helper.
-        """Count a file the venue already held (a ledger row) that ends this pass refused or failed:
-        such a pass is not clean (venues.pass.json is not written)."""
+        """Count a file the venue already held (a ledger row) that ends this pass refused or failed,
+        or still waits for the retry of a failed download ("failing", counted at every pass like a
+        refusal): such a pass is not clean (venues.pass.json is not written)."""
         if held and result in HELD_REFUSALS:
             with self.lock:
                 self.held_refused[venue] = self.held_refused.get(venue, 0) + 1
         return result
 
 
-HELD_REFUSALS = frozenset({"failed", "refused"})
+HELD_REFUSALS = frozenset({"failed", "failing", "refused"})
 
 
 def over_budget(ctx: Ctx, venue: str) -> bool:

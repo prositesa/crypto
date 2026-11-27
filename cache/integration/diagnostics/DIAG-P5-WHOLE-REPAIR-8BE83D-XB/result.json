@@ -1,0 +1,24 @@
+{
+ "label": "DIAG-P5-WHOLE-REPAIR-8BE83D-XB",
+ "head": "8be83d6a71a14a4535b56fcda6137384cffd1b48",
+ "tree": "f78b12cce64e06a69bdd157d3123c813aa1802d9",
+ "status": "RED_RETAINED35_GREEN; APP3_MEASURED_REMAIN",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "counts": {
+  "error": 1,
+  "failed": 3,
+  "passed": 35
+ },
+ "failed_ids": [
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]",
+  "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]"
+ ],
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-WHOLE-REPAIR-8BE83D-XB.zip",
+ "archive_sha256": "661a7840c193e56ebecb31bf7549fe1c49e4b1c855d8edf185d257529ab406cc",
+ "source_unchanged_clean": true,
+ "original_Docker_container_absent_verified": true,
+ "root_worktree_not_removed": "Root is the source, not a disposable frozen tree; no source cleanup requested",
+ "seconds": 371.1
+}

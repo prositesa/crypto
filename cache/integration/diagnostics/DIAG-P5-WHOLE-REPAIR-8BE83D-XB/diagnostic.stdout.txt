@@ -1,0 +1,510 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one tests/unit/binance_read/test_scope_law.py::test_the_market_table_is_exactly_the_documented_market_list tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged tests/unit/brain/test_ensemble.py::test_a_role_answer_fits_its_role tests/unit/brain/test_prompts.py::test_module_surface_is_pure_data_and_existing_l0_types_only tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.intake.ai_max_per_min] tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys tests/unit/config/test_recon_keys.py::test_recon_keys_come_from_the_settings_and_refuse_an_impossible_window tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused tests/unit/execution/test_native_protection_events.py::test_actual_algo_progress_retains_receiver_stamp_and_duplicate_is_held tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[fill] tests/unit/execution/test_native_protection_events.py::test_refused_actual_algo_delivery_does_not_record_progress[owner] tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused[owner] tests/unit/execution/test_risk_delta.py::test_decision_work_and_row_bytes_do_not_grow_with_the_history tests/unit/execution/test_risk_delta.py::test_tx1_dispatch_step_is_checked_once_on_each_side tests/unit/execution/test_two_leg.py::test_an_exit_never_waits_for_a_brain[unprotected] tests/unit/execution/test_two_leg_mutations.py::test_m23_4_the_exit_waits_for_a_brain tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime[source-map] tests/unit/risk/test_entry_context_once.py::test_a_decision_work_decodes_its_unit_bytes_once tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float tests/unit/risk/test_retry_observes_fresh.py::test_the_tx1_plan_observes_before_it_pins_the_root_and_before_the_lease tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing] tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing] tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel] tests/unit/service/test_fresh_facts_at_recheck.py::test_a_genuinely_stale_market_still_refuses_at_the_recheck tests/unit/service/test_fresh_facts_at_recheck.py::test_recheck_after_a_slow_judge_uses_a_fresh_observation tests/unit/service/test_observe_once_per_submit.py::test_the_submit_gives_the_tx1_plan_the_reusing_observation tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent[core.db] tests/unit/store/test_e4_migrate.py::test_unknown_database_schema_is_not_assumed_zero tests/unit/store/test_e4_repositories.py::test_generic_repository_allow_list_names_only_unowned_tables tests/unit/store/test_risk_publication.py::test_forward_core3_keeps_original_migration_and_audit_bytes
+............................FFFE.......                                  [100%]  + Exception Group Traceback (most recent call last):
+  |   File "<frozen runpy>", line 203, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+  |     raise SystemExit(_console_main())
+  |                      ~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+  |     code = _main(prog=_get_prog_name(sys.argv))
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+  |     ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+  |     return wrap_session(config, _main)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+  |     config._ensure_unconfigure()
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+  |     self.hook.pytest_unconfigure(config=self)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+  |     collect_unraisable(config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e3111ba6110>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e3111ba6110>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e3111ba6e30>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e3111ba6e30>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e311295c9a0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e311295c9a0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e3112a9a110>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e3112a9a110>: None
+    | 
+    +------------------------------------
+
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py", line 369, in collect_known_metadata
+    |     res.update(annotation.__dict__)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e3111ba66b0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e3111ba66b0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 287, in _init_core_attrs
+    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')
+    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 56, in _getattr_no_parents
+    |     raise AttributeError(attribute)
+    | AttributeError: __pydantic_core_schema__
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py", line 369, in collect_known_metadata
+    |     res.update(annotation.__dict__)
+    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7e3111ba5f30>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7e3111ba5f30>: None
+    | 
+    +------------------------------------
+=================================== FAILURES ===================================
+_ test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing] _
+src/trader/sys/service/app.py:879: in run_service
+    await shutdown.aclose()
+/usr/local/lib/python3.14/contextlib.py:705: in aclose
+    await self.__aexit__(None, None, None)
+/usr/local/lib/python3.14/contextlib.py:768: in __aexit__
+    raise exc
+/usr/local/lib/python3.14/contextlib.py:751: in __aexit__
+    cb_suppress = await cb(*exc_details)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:651: in _exit_wrapper
+    await callback(*args, **kwds)
+src/trader/sys/service/server.py:410: in close
+    await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_app.py:1502: in test_native_default_public_reads_survive_missing_execution_without_effect_authority
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_app.py:1492: in case
+    await service
+src/trader/sys/service/app.py:878: in run_service
+    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 BaseExceptionGroup exception in shielded future
+future: <Task finished name='Task-529' coro=<_AdminLifetime._retire() done, defined at /work/src/trader/sys/service/admin_composition.py:354> exception=BaseExceptionGroup('ADMIN_METADATA_RETIREMENT_UNCONFIRMED', [CancelledError()])>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/app.py", line 879, in run_service
+    await shutdown.aclose()
+  File "/usr/local/lib/python3.14/contextlib.py", line 705, in aclose
+    await self.__aexit__(None, None, None)
+  File "/usr/local/lib/python3.14/contextlib.py", line 768, in __aexit__
+    raise exc
+  File "/usr/local/lib/python3.14/contextlib.py", line 751, in __aexit__
+    cb_suppress = await cb(*exc_details)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 651, in _exit_wrapper
+    await callback(*args, **kwds)
+  File "/work/src/trader/sys/service/server.py", line 410, in close
+    await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/service/test_app.py", line 1492, in case
+    await service
+  File "/work/src/trader/sys/service/app.py", line 878, in run_service
+    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/src/trader/sys/service/admin_composition.py", line 392, in _retire
+  |     raise BaseExceptionGroup("ADMIN_METADATA_RETIREMENT_UNCONFIRMED", failures)
+  | BaseExceptionGroup: ADMIN_METADATA_RETIREMENT_UNCONFIRMED (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 388, in _retire
+    |     await job.reap()
+    |   File "/work/src/trader/sys/service/retained_job.py", line 131, in reap
+    |     await asyncio.shield(self._reaping)
+    | asyncio.exceptions.CancelledError
+    +------------------------------------
+ERROR    asyncio:base_events.py:1891 unhandled exception during asyncio.run() shutdown
+task: <Task finished name='Task-529' coro=<_AdminLifetime._retire() done, defined at /work/src/trader/sys/service/admin_composition.py:354> exception=BaseExceptionGroup('ADMIN_METADATA_RETIREMENT_UNCONFIRMED', [CancelledError()])>
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/app.py", line 879, in run_service
+    await shutdown.aclose()
+  File "/usr/local/lib/python3.14/contextlib.py", line 705, in aclose
+    await self.__aexit__(None, None, None)
+  File "/usr/local/lib/python3.14/contextlib.py", line 768, in __aexit__
+    raise exc
+  File "/usr/local/lib/python3.14/contextlib.py", line 751, in __aexit__
+    cb_suppress = await cb(*exc_details)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 651, in _exit_wrapper
+    await callback(*args, **kwds)
+  File "/work/src/trader/sys/service/server.py", line 410, in close
+    await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/service/test_app.py", line 1492, in case
+    await service
+  File "/work/src/trader/sys/service/app.py", line 878, in run_service
+    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/src/trader/sys/service/admin_composition.py", line 392, in _retire
+  |     raise BaseExceptionGroup("ADMIN_METADATA_RETIREMENT_UNCONFIRMED", failures)
+  | BaseExceptionGroup: ADMIN_METADATA_RETIREMENT_UNCONFIRMED (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 388, in _retire
+    |     await job.reap()
+    |   File "/work/src/trader/sys/service/retained_job.py", line 131, in reap
+    |     await asyncio.shield(self._reaping)
+    | asyncio.exceptions.CancelledError
+    +------------------------------------
+_ test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing] _
+src/trader/sys/service/app.py:879: in run_service
+    await shutdown.aclose()
+/usr/local/lib/python3.14/contextlib.py:705: in aclose
+    await self.__aexit__(None, None, None)
+/usr/local/lib/python3.14/contextlib.py:768: in __aexit__
+    raise exc
+/usr/local/lib/python3.14/contextlib.py:751: in __aexit__
+    cb_suppress = await cb(*exc_details)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:651: in _exit_wrapper
+    await callback(*args, **kwds)
+src/trader/sys/service/server.py:410: in close
+    await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_app.py:1502: in test_native_default_public_reads_survive_missing_execution_without_effect_authority
+    asyncio.run(case())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_app.py:1492: in case
+    await service
+src/trader/sys/service/app.py:878: in run_service
+    async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+_ test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel] _
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_app.py:1371: in case
+    await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/asyncio/tasks.py", line 486, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/tests/unit/service/test_app.py", line 1371, in case
+    await asyncio.wait_for(
+        safety_requested.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    )
+  File "/usr/local/lib/python3.14/asyncio/tasks.py", line 485, in wait_for
+    async with timeouts.timeout(timeout):
+               ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_app.py", line 1502, in test_native_default_public_reads_survive_missing_execution_without_effect_authority
+  |     asyncio.run(case())
+  |     ~~~~~~~~~~~^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_app.py", line 1490, in case
+  |     await service
+  |   File "/work/src/trader/sys/service/app.py", line 879, in run_service
+  |     await shutdown.aclose()
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 705, in aclose
+  |     await self.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 768, in __aexit__
+  |     raise exc
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 751, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 651, in _exit_wrapper
+  |     await callback(*args, **kwds)
+  |   File "/work/src/trader/sys/service/server.py", line 410, in close
+  |     await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/sys/service/server.py", line 430, in _finish_close
+  |     await after()
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 705, in aclose
+  |     await self.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 768, in __aexit__
+  |     raise exc
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 751, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 651, in _exit_wrapper
+  |     await callback(*args, **kwds)
+  |   File "/work/src/trader/sys/service/app.py", line 549, in close
+  |     await asyncio.shield(self._task)
+  |   File "/work/src/trader/sys/service/app.py", line 471, in _run
+  |     await factory.reap()
+  |   File "/work/src/trader/sys/service/admin_composition.py", line 436, in reap
+  |     await self._lifetime.reap()
+  |   File "/work/src/trader/sys/service/admin_composition.py", line 395, in reap
+  |     await asyncio.shield(self._start_retirement())
+  |   File "/work/src/trader/sys/service/admin_composition.py", line 392, in _retire
+  |     raise BaseExceptionGroup("ADMIN_METADATA_RETIREMENT_UNCONFIRMED", failures)
+  | ExceptionGroup: ADMIN_METADATA_RETIREMENT_UNCONFIRMED (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 357, in _retire
+    |     await asyncio.shield(self._startup)
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 287, in _prepare
+    |     result = await self._native(open_safety)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 222, in _native
+    |     return await job.quiesce()
+    |            ^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/retained_job.py", line 113, in quiesce
+    |     return await self._collect()
+    |            ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/retained_job.py", line 86, in _collect
+    |     result = await asyncio.shield(bridge)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/sys/service/retained_job.py", line 57, in _run
+    |     return operation()
+    |   File "/work/src/trader/sys/service/admin_composition.py", line 268, in open_safety
+    |     prepare_existing(self._settings, self._store, directory)
+    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/unit/service/test_app.py", line 1263, in held_safety
+    |     assert safety_release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    | AssertionError: assert False
+    |  +  where False = wait((90000 / 1000))
+    |  +    where wait = <threading.Event at 0x7e3111e21910: unset>.wait
+    +------------------------------------
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]
+FAILED tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]
+FAILED tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]
+FAILED tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]
+3 failed, 35 passed, 1 error in 368.71s (0:06:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T17:17:25.925941+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 288768, "steps": {"snapshot": {"exit": 0, "seconds": 84.9, "tail": "{\"files\": 2759, \"directories\": 206, \"skipped\": 0}", "files": 2759, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 371.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 3, "passed": 35}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]", "kind": "error", "fingerprint": "4b6ca410ec260c8effda6d517a29782eaa7f953d2e7e2f0e61e9d0401b33c03f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py\", line N, in collect_known_metadata", "    |     res.update(annotation.__dict__)", "    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _init_core_attrs", "    |     self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')", "    |                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py\", line N, in _getattr_no_parents", "    |     raise AttributeError(attribute)", "    | AttributeError: __pydantic_core_schema__", "    |", "    | During handling of the above exception, another exception occurred:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_known_annotated_metadata.py\", line N, in collect_known_metadata", "    |     res.update(annotation.__dict__)", "    |     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +------------------------------------"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[fresh_missing]
+  - failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_missing]
+  - failed: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]
+  - error: tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority[live_pending_cancel]
+RED DIAG-P5-WHOLE-REPAIR-8BE83D-XB: pytest-B: 5 finding(s)

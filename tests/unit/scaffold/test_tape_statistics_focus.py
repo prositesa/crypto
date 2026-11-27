@@ -30,7 +30,7 @@ PERIOD_MS = 300_000
 HOUR_MS = 3_600_000
 ADVANCE_MS = HOUR_MS + 2 * PERIOD_MS
 RECOVERY_START = BASE_NOW - 29 * DAY_MS
-METRICS = ("open_interest", "taker_ratio", "basis")
+METRICS = ("taker_ratio", "basis")
 SYMBOLS = ("AAAUSDT", "BTCUSDT", "ETHUSDT", "ZZZUSDT")
 
 
@@ -121,7 +121,7 @@ class Peer:
         self.calls.append(Call(endpoint, symbol, start, end, limit))
         if query["period"] != ["5m"] or limit != 500:
             return 400, {"code": -1130, "msg": "unexpected period or page limit"}
-        if symbol == "AAAUSDT" and endpoint == "openInterestHist":
+        if symbol == "AAAUSDT" and endpoint == "takerlongshortRatio":
             self.background_pages += 1
             if self.background_pages == 1:
                 self.clock.advance()
@@ -142,14 +142,6 @@ class Peer:
 
     @staticmethod
     def row(endpoint: str, symbol: str, timestamp: int) -> dict[str, object]:
-        if endpoint == "openInterestHist":
-            return {
-                "symbol": symbol,
-                "sumOpenInterest": "12.5",
-                "sumOpenInterestValue": "125.0",
-                "CMCCirculatingSupply": "1000.0",
-                "timestamp": timestamp,
-            }
         if endpoint == "takerlongshortRatio":
             return {
                 "buySellRatio": "1.0",
@@ -195,7 +187,7 @@ def seed_files() -> tuple[dict[tuple[str, str], tape.MetricFile], dict[tuple[str
     for symbol in SYMBOLS:
         for metric in METRICS:
             last = BASE_NOW - (3 if metric == "taker_ratio" else 2) * PERIOD_MS
-            if symbol == "AAAUSDT" and metric == "open_interest":
+            if symbol == "AAAUSDT" and metric == "taker_ratio":
                 last = BASE_NOW - 33 * DAY_MS
             saved = tape.MetricFile(metric, symbol)
             assert saved.append([{"timestamp": last, "symbol": symbol, "original": True}]) == 1
@@ -208,7 +200,7 @@ def assert_focus(
     seeded: dict[tuple[str, str], tape.MetricFile], durable: set[tuple[Path, int]]
 ) -> None:
     for symbol in ("BTCUSDT", "ETHUSDT"):
-        for metric in ("open_interest", "taker_ratio"):
+        for metric in METRICS:
             expected = BASE_NOW + ADVANCE_MS - PERIOD_MS
             if metric == "taker_ratio":
                 expected -= PERIOD_MS
@@ -216,9 +208,9 @@ def assert_focus(
             row = json.loads(path.read_bytes().splitlines()[-1])
             assert row["timestamp"] == expected
             required = (
-                {"sumOpenInterest", "sumOpenInterestValue", "symbol", "timestamp"}
-                if metric == "open_interest"
-                else {"buySellRatio", "buyVol", "sellVol", "timestamp"}
+                {"buySellRatio", "buyVol", "sellVol", "timestamp"}
+                if metric == "taker_ratio"
+                else {"pair", "basis", "basisRate", "timestamp"}
             )
             assert required <= row.keys()
             assert (path, expected) in durable
@@ -242,7 +234,7 @@ def assert_complete(
     assert [
         (call.start, call.end)
         for call in peer.calls
-        if call.symbol == "AAAUSDT" and call.endpoint == "openInterestHist"
+        if call.symbol == "AAAUSDT" and call.endpoint == "takerlongshortRatio"
     ] == expected_pages
     assert {call.symbol for call in peer.calls if call.symbol is not None} == set(SYMBOLS)
     assert all(call.limit == 500 for call in peer.calls if call.symbol is not None)
@@ -251,7 +243,7 @@ def assert_complete(
     assert 0 < len(admissions[0].sent) <= 300
     for (metric, symbol), saved in seeded.items():
         expected = BASE_NOW + ADVANCE_MS - PERIOD_MS
-        if symbol == "AAAUSDT" and metric == "open_interest":
+        if symbol == "AAAUSDT" and metric == "taker_ratio":
             expected = BASE_NOW - PERIOD_MS  # Preserve the original in-progress endpoint.
         elif metric == "taker_ratio":
             expected -= PERIOD_MS
@@ -332,7 +324,7 @@ def test_hourly_focus_is_durable_before_later_empty_page_backfill_finishes(
             assert not peer.release.is_set()
             await asyncio.to_thread(assert_focus, seeded, durable)
             assert not any(call.symbol == "ZZZUSDT" for call in peer.calls)
-            assert tape.MetricFile("open_interest", "AAAUSDT").last == BASE_NOW - 33 * DAY_MS
+            assert tape.MetricFile("taker_ratio", "AAAUSDT").last == BASE_NOW - 33 * DAY_MS
         finally:
             peer.release.set()
             await asyncio.wait_for(job, WAIT_S)

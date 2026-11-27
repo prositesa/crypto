@@ -1,5 +1,10 @@
 # ruff: noqa: INP001, T201 -- Standalone, stdlib-only deployment command.
-"""Retire one proven tape owner, then use the original idempotent startup."""
+"""Retire the proven tape owner named in /data/tape/.lock, then use the original idempotent startup.
+
+The owner PID is read from the lock file (the recorder writes it after its flock succeeded), so a
+deploy passes no PID; verify_owner still proves that PID is the live standalone tape owner holding
+that lock's actual FLOCK before anything is signalled.
+"""
 
 from __future__ import annotations
 
@@ -59,11 +64,20 @@ DEFAULT_PATHS = Paths()
 
 def parse_pid(value: str) -> int:
     if not value.isascii() or not value.isdecimal() or len(value) > PID_DIGITS:
-        refuse("an explicit numeric tape PID is required")
+        refuse("a numeric tape PID is required")
     result = int(value)
     if not 1 < result < PID_LIMIT:
         refuse("tape PID is outside the kernel pid_t range")
     return result
+
+
+def lock_pid(paths: Paths) -> int:
+    """The PID line the tape owner wrote into its lock file."""
+    with paths.lock.open("rb") as lock:
+        raw_pid = lock.read(PID_BYTES + 1)
+    if len(raw_pid) > PID_BYTES:
+        refuse("tape PID line is too long")
+    return parse_pid(raw_pid.decode("ascii").strip())
 
 
 def alive(descriptor: int) -> bool:
@@ -216,10 +230,9 @@ def start_original(paths: Paths, wait_s: float) -> str:
                 os.close(descriptor)
 
 
-def restart(pid: int, paths: Paths = DEFAULT_PATHS, *, wait_s: float = WAIT_S) -> Reloaded:
+def restart(paths: Paths = DEFAULT_PATHS, *, wait_s: float = WAIT_S) -> Reloaded:
     if os.getuid() != TRADER_UID:
         refuse("tape reload must run as trader uid1000")
-    parse_pid(str(pid))
     if not math.isfinite(wait_s) or wait_s <= 0:
         refuse("restart wait must be finite and positive")
     with (paths.recorder / "tape.restart.lock").open("a", encoding="utf-8") as request:
@@ -227,6 +240,7 @@ def restart(pid: int, paths: Paths = DEFAULT_PATHS, *, wait_s: float = WAIT_S) -
             fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             refuse("another tape-only restart owns the request lock")
+        pid = lock_pid(paths)
         old = os.pidfd_open(pid)
         try:
             verify_owner(pid, old, paths)
@@ -234,11 +248,7 @@ def restart(pid: int, paths: Paths = DEFAULT_PATHS, *, wait_s: float = WAIT_S) -
             if not select.select([old], [], [], wait_s)[0]:
                 refuse("old tape did not physically exit; no forced kill or new start")
             stdout = start_original(paths, wait_s)
-            with paths.lock.open("rb") as lock:
-                raw_pid = lock.read(PID_BYTES + 1)
-            if len(raw_pid) > PID_BYTES:
-                refuse("new tape PID line is too long")
-            new_pid = parse_pid(raw_pid.decode("ascii").strip())
+            new_pid = lock_pid(paths)
             new = os.pidfd_open(new_pid)
             try:
                 verify_owner(new_pid, new, paths)
@@ -251,10 +261,9 @@ def restart(pid: int, paths: Paths = DEFAULT_PATHS, *, wait_s: float = WAIT_S) -
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pid", type=parse_pid, help="freshly observed actual tape worker PID")
-    args = parser.parse_args()
+    parser.parse_args()
     try:
-        result = restart(args.pid)
+        result = restart()
     except (OSError, ValueError, RestartRefusedError) as error:
         print(f"tape-only reload refused: {error}")
         return 1

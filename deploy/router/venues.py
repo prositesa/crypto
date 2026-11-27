@@ -3285,18 +3285,31 @@ def md5_wanted(headers: dict[str, Any]) -> tuple[str, str]:
     return "", "none"
 
 
+def zip_unreadable(exc: RuntimeError, *, reading: bool) -> bool:
+    """A RuntimeError of zipfile meaning a member it cannot read: raised by ZipFile() (a zip
+    version above the one it supports) or by ZipFile.open() (another compression method such as
+    Deflate64, flag bit 5 or 6, encryption: NotImplementedError or RuntimeError, read from the
+    CPython 3.14.6 zipfile source and probed on it), never while the member is read. A RuntimeError
+    raised while the member is read (reading) and a RecursionError are program faults, raised."""
+    return not reading and not isinstance(exc, RecursionError)
+
+
 def check_zip(path: Path, ncol: int, time_col: int) -> int:
     """The zip holds one CSV whose first and last lines have the expected columns (the last one a
     time
     in epoch ms); reading the member to its end makes zipfile check its CRC. Returns the line
-    count.
+    count. A member zipfile cannot read (zip_unreadable) is refused: the same MD5-checked bytes
+    fail the same way, so the pass does not download the file FILE_TRIES times (an all-swap file
+    has no refusal register: it is asked again the next pass).
     """
+    reading = False
     try:
         with zipfile.ZipFile(path) as z:
             members = [i for i in z.infolist() if not i.is_dir()]
             if len(members) != 1:
                 raise DataError(f"{path.name}: {len(members)} members, expected 1")
             with z.open(members[0]) as raw:
+                reading = True
                 text = io.TextIOWrapper(raw, encoding="utf-8", errors="replace", newline="")
                 first = text.readline()
                 last, n = first, 1 if first else 0
@@ -3305,8 +3318,10 @@ def check_zip(path: Path, ncol: int, time_col: int) -> int:
                         last, n = line, n + 1
     except (zipfile.BadZipFile, OSError, EOFError, ValueError, zlib.error) as exc:
         raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
-    except (NotImplementedError, RuntimeError) as exc:  # a method, flag or encryption it lacks
-        raise DataError(f"{path.name}: unreadable member: {type(exc).__name__}: {exc}") from None
+    except RuntimeError as exc:
+        if not zip_unreadable(exc, reading=reading):
+            raise
+        raise Refused(f"{path.name}: unreadable member: {type(exc).__name__}: {exc}") from None
     head = first.rstrip("\r\n").split(",")
     tail = last.rstrip("\r\n").split(",")
     if len(head) != ncol or len(tail) != ncol or (n > 1 and not tail[time_col].strip().isdigit()):
@@ -3470,13 +3485,15 @@ def okx_trades_check(path: Path) -> dict[str, Any]:
     read through their extra field), layout O1 (6 columns) or O2 (7) by the header's column count
     (the header words are not compared: old files may carry other words), every data line with that
     column count, the first and the last line with an epoch-ms created_time and a buy/sell side (any
-    case). A format mismatch is a per-file refusal, and so is a member zipfile cannot read (another
-    compression method such as Deflate64, flag bits 5 or 6, encryption: NotImplementedError or
-    RuntimeError, measured on CPython 3.14.6; the 16 measured files are all deflate), so it never
-    stops the pass. The last line of a whole file was not measured (only prefixes were read,
-    history-measure SUMMARY 2): a blank trailing CRLF line would make every file refused, and
-    run_trades stops the stage after TRADE_STREAK_STOP of them in a row."""
+    case). A format mismatch is a per-file refusal, and so is a member zipfile cannot read
+    (zip_unreadable: another compression method such as Deflate64, flag bits 5 or 6, encryption;
+    the 16 measured files are all deflate), so it never stops the pass; a RuntimeError while the
+    member is read is a program fault and is raised. The last line of a whole file was not
+    measured (only prefixes were read, history-measure SUMMARY 2): a blank trailing CRLF line would
+    make every file refused, and run_trades stops the stage after TRADE_STREAK_STOP of them in a
+    row."""
     expected = path.name.removesuffix(".part").removesuffix(".zip") + ".csv"
+    reading = False
     try:
         with zipfile.ZipFile(path) as z:
             members = [i for i in z.infolist() if not i.is_dir()]
@@ -3484,10 +3501,13 @@ def okx_trades_check(path: Path) -> dict[str, Any]:
                 names = [i.filename for i in members][:3]
                 raise Refused(f"{path.name}: members {names}, expected only {expected}")
             with z.open(members[0]) as raw:
+                reading = True
                 scan = scan_lines(file_chunks(cast("BinaryIO", raw)))
     except (zipfile.BadZipFile, OSError, EOFError, ValueError, zlib.error) as exc:
         raise DataError(f"{path.name}: {type(exc).__name__}: {exc}") from None
-    except (NotImplementedError, RuntimeError) as exc:
+    except RuntimeError as exc:
+        if not zip_unreadable(exc, reading=reading):
+            raise
         name = f"{type(exc).__name__}: {exc}"
         raise Refused(f"{path.name}: a member zipfile cannot read: {name}") from None
     ncol = scan.header.rstrip(b"\r").count(b",") + 1

@@ -1086,9 +1086,12 @@ def test_okx_trades_check_refuses_a_layout_that_was_not_measured(tmp_path: Path,
         venues.okx_trades_check(path)
 
 
-def zip_patched(data: bytes, *, flags: int = 0, method: int | None = None) -> bytes:
-    """The zip with its member's general-purpose flags ORed with flags, or its compression method
-    set to method, in both the local and the central header."""
+def zip_patched(
+    data: bytes, *, flags: int = 0, method: int | None = None, version: int | None = None
+) -> bytes:
+    """The zip with its member's general-purpose flags ORed with flags, its compression method set
+    to method, or its version needed to extract set to version, in both the local and the central
+    header."""
     raw = bytearray(data)
     local, central = raw.index(b"PK\x03\x04"), raw.index(b"PK\x01\x02")
     for at in (local + 6, central + 8):
@@ -1097,23 +1100,53 @@ def zip_patched(data: bytes, *, flags: int = 0, method: int | None = None) -> by
     if method is not None:
         for at in (local + 8, central + 10):
             raw[at : at + 2] = method.to_bytes(2, "little")
+    if version is not None:
+        for at in (local + 4, central + 6):
+            raw[at : at + 2] = version.to_bytes(2, "little")
     return bytes(raw)
 
 
 @pytest.mark.parametrize(
-    ("flags", "method"),
-    [(0x1, None), (0x40, None), (0, 9)],  # encrypted, strong encryption, Deflate64
+    ("flags", "method", "version"),
+    [
+        (0x1, None, None),  # encrypted (raised by ZipFile.open)
+        (0x40, None, None),  # strong encryption (ZipFile.open)
+        (0, 9, None),  # Deflate64 (ZipFile.open)
+        (0, None, 70),  # version 7.0 needed, above zipfile's 6.3 (ZipFile())
+    ],
 )
 def test_a_zip_member_zipfile_cannot_read_is_refused_or_damage_never_a_crash(
-    tmp_path: Path, flags: int, method: int | None
+    tmp_path: Path, flags: int, method: int | None, version: int | None
 ) -> None:
     path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
     data = okx_zip("BTC-USDT-SWAP-trades-2022-01.csv", O1, okx_rows("O1", 4, upper=True))
-    path.write_bytes(zip_patched(data, flags=flags, method=method))
+    path.write_bytes(zip_patched(data, flags=flags, method=method, version=version))
     with pytest.raises(venues.Refused, match="a member zipfile cannot read"):
         venues.okx_trades_check(path)  # a per-file refusal of a trade file
-    with pytest.raises(venues.DataError, match="unreadable member"):
-        venues.zip_check(6, 5)(path)  # a failed all-swap file, fetched again later
+    with pytest.raises(venues.Refused, match="unreadable member"):
+        venues.zip_check(6, 5)(path)  # refused: not downloaded FILE_TRIES times in a pass
+
+
+def test_a_runtime_error_while_a_zip_member_is_read_is_a_program_fault_never_a_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "BTC-USDT-SWAP-trades-2022-01.zip"
+    path.write_bytes(okx_zip("BTC-USDT-SWAP-trades-2022-01.csv", O1, okx_rows("O1", 4, upper=True)))
+
+    def scan_fault(_chunks: object) -> venues.LineScan:
+        raise RuntimeError("generator raised StopIteration")
+
+    monkeypatch.setattr(venues, "scan_lines", scan_fault)
+    with pytest.raises(RuntimeError, match="generator raised StopIteration"):
+        venues.okx_trades_check(path)
+
+    def deep(_self: object, *_args: object) -> bytes:
+        raise RecursionError("maximum recursion depth exceeded")
+
+    monkeypatch.setattr(zipfile.ZipExtFile, "read1", deep)
+    monkeypatch.setattr(zipfile.ZipExtFile, "read", deep)
+    with pytest.raises(RecursionError):
+        venues.zip_check(6, 5)(path)
 
 
 def test_okx_trades_check_reports_a_bad_crc_as_damage(tmp_path: Path) -> None:

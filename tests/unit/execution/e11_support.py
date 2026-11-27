@@ -42,7 +42,6 @@ from trader.execution.engine import ExecEngine, ExecJournal, ExecTiming, Executi
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
 from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.exchange_models import TimeInForce
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import (
@@ -56,7 +55,7 @@ from trader_domain.exec_machine import (
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_intent import IntentOrigin, RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import UNSEALED
 from trader_domain.risk_verdict import ApprovedOrderIntent

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: original protection30a/E18ba native GREEN reused; nonflat20f+7 and CP-PWR79f(4) x86 GREEN. Lostcommit3 witness now uses actual recovery policy, reusable closed IDs and no lost-row memory donation; Linux static5 GREEN. Outage INCOMPLETE/exclusion implementation pending.
+- State: nonflat20f+7/CP-PWR79f(4) x86 GREEN; native30a/E18ba reused. Lostcommit3328115: 1 PASS, no-stop RED (unowned/unprotected after total row loss); SI9 disposition asked. Resting enum mismatch repaired; outage durable INCOMPLETE/exclusion in progress.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 

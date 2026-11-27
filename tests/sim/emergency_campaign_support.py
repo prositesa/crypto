@@ -221,7 +221,9 @@ def emergency_case(
     data.mkdir()
     directory = tmp_path / "emergency"
     directory.mkdir(mode=0o700)
-    owner = WriterThread(core_database_settings(data, busy_timeout_ms=500), rig.clock)
+    owner = WriterThread(
+        core_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), rig.clock
+    )
     emergency: EmergencyJournal | None = None
     case: EmergencyCase | None = None
     try:

@@ -894,7 +894,7 @@ class OMS:
                     if snapshot is not None:
                         order_row = OrderRow.model_validate(
                             {
-                                **vars(order_row),
+                                **order_row.model_dump(mode="python"),
                                 "avg_price": previous.avg_price
                                 if snapshot.average_price is None
                                 else snapshot.average_price,

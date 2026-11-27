@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 import signal
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 from typing import cast
@@ -17,6 +19,7 @@ from typing import cast
 import pytest
 
 from tests.unit.store.support import Child
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "linux", reason="real Linux pidfd/SIGKILL acceptance"
@@ -39,18 +42,49 @@ def _start(directory: Path, mode: str) -> Child:
     )
 
 
+def _outcome_ids(database: Path, client_id: str) -> tuple[str, ...]:
+    """Count physical original OUTCOME rows only after that writer process exited."""
+    identities: list[str] = []
+    with closing(
+        sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=0)
+    ) as connection:
+        rows = connection.execute(
+            "SELECT event_id,payload_json FROM event_outbox WHERE kind=? ORDER BY seq",
+            (PAPER_RISK_EVENT_KIND,),
+        ).fetchall()
+    for identity, raw in rows:
+        origin_text = json.loads(raw).get("plan_origin_json")
+        if not isinstance(origin_text, str):
+            continue
+        origin = json.loads(origin_text)
+        if (
+            origin.get("format") == "trader.native-paper-protection-origin.v1"
+            and origin.get("phase") == "PROTECTION_OUTCOME"
+            and json.loads(origin["record_json"])["client_id"] == client_id
+        ):
+            identities.append(identity)
+    return tuple(identities)
+
+
+@pytest.mark.parametrize("cut_state", ["SENT", "OUTCOME"], ids=("sent-full", "outcome-full"))
 def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  # noqa: PLR0915 -- One physical kill/reopen sequence with all money and identity oracles.
     tmp_path: Path,
+    cut_state: str,
 ) -> None:
     directory = tmp_path / "paper"
     directory.mkdir()
-    first = _start(directory, "kill")
+    first = _start(directory, "kill" if cut_state == "SENT" else "kill-outcome")
     try:
         cut = json.loads(first.read_line())
-        assert cut["boundary"] == "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME"
+        assert cut["boundary"] == (
+            "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME"
+            if cut_state == "SENT"
+            else "PAPER_OUTCOME_FULL_BEFORE_COVER_CHECKPOINT"
+        )
         before = cut["facts"]
-        assert before["dispatch_state"] == "SENT"
-        assert before["adapter_returns"] == 0
+        assert before["dispatch_state"] == cut_state
+        assert before["adapter_returns"] == (0 if cut_state == "SENT" else 1)
+        assert before["placement_depth"] == 1, "kill must interrupt the real placement stack"
         assert len(before["primary_orders"]) == len(before["cash_holds"]) == 1
         assert Decimal(before["saved"]["quantity"]) > 0
         assert len(before["saved"]["algos"]) == 1
@@ -59,6 +93,8 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
         identities = tuple((file.stat().st_dev, file.stat().st_ino) for file in files)
         first.kill()
         assert first.process.returncode == -signal.SIGKILL
+        before_outcomes = _outcome_ids(files[1], before["stop_client_id"])
+        assert len(before_outcomes) == (0 if cut_state == "SENT" else 1)
     finally:
         first.dispose()
     second = _start(directory, "recover")
@@ -67,6 +103,11 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
         second.release()
         assert second.process.returncode == 0
         assert result["boundary"] == "COLD_PAPER_STOP_RECOVERY"
+        assert result["placement_depths"] == [0], "cold recovery must retire the dead call stack"
+        after_outcomes = _outcome_ids(files[1], before["stop_client_id"])
+        assert len(after_outcomes) == 1
+        if cut_state == "OUTCOME":
+            assert after_outcomes == before_outcomes, "cold replay must not republish OUTCOME"
         assert result["pid"] == result["session"] == second.process.pid
         assert second.process.pid != first.process.pid
         assert tuple((file.stat().st_dev, file.stat().st_ino) for file in files) == identities
@@ -87,7 +128,7 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
             for index, row in enumerate(trace)
             if row["event"] == "QUERY_RETURN" and row["client_id"] == before["stop_client_id"]
         ]
-        assert queries, ("cold recovery did not query the original SENT stop CID", trace)
+        assert queries, ("cold recovery did not query the original stop CID", trace)
         ready = [index for index, row in enumerate(trace) if row["event"] == "READINESS"]
         assert len(ready) == 1
         assert queries[0] < ready[0], "uncertain stop reached readiness before its original QUERY"
@@ -136,5 +177,8 @@ def test_default_paper_stop_sent_full_queries_original_id_after_real_sigkill(  #
             assert result["protected"] is True
             assert Decimal(after["quantity"]) == Decimal(before["saved"]["quantity"])
             assert after["algos"][0]["status"] == "NEW"
+            assert result["cover_algos"] == [
+                {"state": "ACKED", "algo_id": after["algos"][0]["algo_id"]}
+            ]
     finally:
         second.dispose()

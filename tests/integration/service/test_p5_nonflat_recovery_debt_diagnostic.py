@@ -305,11 +305,9 @@ def _reservation_history_controls(
         ),
     ).ledger
     for changed in (extra, revived, unknown):
-        with pytest.raises(
-            paper_recovery.NativePaperRecoveryUnavailableError,
-            match=r"^PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED$",
-        ):
+        with pytest.raises(paper_recovery.NativePaperRecoveryUnavailableError) as refusal_1:
             paper_recovery._nonflat_primary_join(data_observation(changed), covers)
+        assert refusal_1.value.args == ("PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED",)
     assert source.model_dump_json() == before
     assert source.reservation_ledger == ledger
     return (

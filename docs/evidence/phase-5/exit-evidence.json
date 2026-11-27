@@ -16,9 +16,9 @@
     },
     {
       "key": "unprotected_after_recovery",
-      "status": "OPEN_POSITION_X86_GREEN_CP_PWR_AND_NATIVE_REQUIRED",
-      "established": "Native10s protection30a GREEN; current20f default open-position restart plus4reservation/3cash controls x86 GREEN.",
-      "remaining": "Approved path: actual outage INCOMPLETE/exclusion; P5 lost-stop/resting, EX01/03/04 and CP4s measured repairs; one focused test3 packet, freeze/one final train. Lost filled/no-stop moved by explicit decision to SI9 GO LIVE blocker; no separate chronology/evidence join.",
+      "status": "NONFLAT_AND_CP_PWR_X86_COMPONENT_GREEN_CP4_FINAL_NATIVE_REQUIRED",
+      "established": "Native10s30a component retained; nonflat and cash controls20f x86GREEN; CP-PWR79f x86GREEN4; approved outage15115 GREEN; N13/physical safety/native stop15PASSa530.",
+      "remaining": "Actual CP4 dead-process depth failure repaired sourceC0; run its two adjacent physical cuts, hardening pre-freeze checks, one focused test3 packet and ONE final train. Filled/no-stop lost-PRIMARY remains explicit SI9 GO LIVE blocker by user decision.",
       "evidence_group": "execution",
       "formal_phase_pass": false,
       "current_receipt": {
@@ -403,7 +403,7 @@
     {
       "key": "C3_IMMUTABLE_DATA",
       "criterion": "No key in application disk/build/image.Config.Env/layers/history/artifacts; runtime exact trusted bootstrap exception only",
-      "authority": "linux PLAN465;855\u2013865 user-approved reconciliation",
+      "authority": "linux PLAN465;855–865 user-approved reconciliation",
       "status": "PARTIAL_CANARY_PROVEN_IMAGE_BUILD_BOUNDARY_UNCONFIRMED",
       "remaining": "Find an actual admitted C3 immutable/data container receipt for the adopted image/build context, or retain this evidence gap explicitly.",
       "limits": "No automatic full finalARMimage flag is added; only the concrete original C3 input/image/build requirement remains. Root/admin bootstrap current/NEXT runtime presence is the approved exception, not an automatic C3 failure."
@@ -516,13 +516,12 @@
       "src/trader/sys/service/paper_recovery.py": "f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77",
       "src/trader/sys/service/paper_financial_source.py": "3d95f7eb1c768ff9ce2f7400a0e94e709bdbfff02462f5f69c3669841cbb873a",
       "src/trader/sys/service/paper_plans.py": "492a2e6fc61ab4c3841508ebf88f887063e847b02bcc7703ef9bc33a15a85ea4",
-      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "6460604219f53ef3278fa805181e85308d2e38446b84bb6aced7838c68152ca5"
+      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py": "da5b2d49707edb86f87d51e4b5a137f1267921d64753818862ca2c9502947c3a"
     },
     "static": "Linux Ruff/format/strictMypy2 R6 GREEN; R7 same-observation7controls strict static1 GREEN",
     "review": "Source reviews fcec895c plus mechanical cleanup39241cb4; runtime/negative/final acceptance OPEN",
     "validation_debt": [
       "one-mutant evidence for missing/unjoined cash and paying pool",
-      "recorded outage once after short GREEN",
       "focused native packet and final train"
     ],
     "latest_label": "DIAG-P5-RECOVERY-FIXTURES-6B947C-XB",
@@ -551,7 +550,8 @@
       "mechanism": "existing official H5 mutation_round before/mutant/after,3cases aggregate their real calls",
       "status": "SOURCE_TEST_AND_CATALOGUE_IMPLEMENTED_STRICT_STATIC_GREEN_EXECUTION_PENDING",
       "product_unchanged": true
-    }
+    },
+    "amended_recorded_outage": "GREEN1 inside DIAG-P5-CP4-MONEY-OUTAGE-15115F9-XB; original replay RED retained and future catch-up P13. Approved durable incomplete/exclusion actual acceptance passed."
   },
   "current_source_cleanup": {
     "status": "OPEN",
@@ -649,5 +649,18 @@
     "p6": "Filled/no-stop total loss is strict UI/backend GO LIVE blocker until automatic exchange-stop/platform reconstruction/ordinary risk management passes. Entries stay held until coherent.",
     "handover": ".cache/integration/p5-to-p6-lost-primary-20261127/MANIFEST.json",
     "formal_phase_pass": false
+  },
+  "current_closure_result": {
+    "source_parent": "a53044721aa05e7dd2b6a13be405ff98059062b0",
+    "terminal_component": "DIAG-P5-N13-SAFETY-A530447-XB",
+    "passed": 15,
+    "failed": 1,
+    "seconds": 78.0,
+    "archive_sha256": "f6509c2400f6b2d240b09e8a6cecda9d9a26b78a2db7e175edaab0acf6517640",
+    "first_failure": "CP4s: saved dead-process placement depth kept PROTECT_FILL debt held",
+    "repair": "Cold owned stage restores original SENT/OUTCOME via real CID/FULL, retires dead stack only, normal Guard/checkpoint/S9 closure stays",
+    "source_review": ".cache/p5-closure-20261123/review/phase5-cp4s-r4-oms-projection-closed-source-review.json",
+    "phase_closed": false,
+    "user_decision_pending": false
   }
 }

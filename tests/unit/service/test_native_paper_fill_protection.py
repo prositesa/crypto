@@ -169,8 +169,9 @@ def protection_cause(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         # An actual retained FULL cannot authorize recording beyond that request's
         # own deadline; the real captured report budget still records its truth.
         expired = records_module._cleanup_owned(records).clock.monotonic_ns()
-        with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_STAGE_HORIZON_EXPIRED$"):
+        with pytest.raises(InvalidCommit) as refusal_1:
             payload(records, proof, deadline_ns=expired)
+        assert refusal_1.value.args == ("PAPER_PROTECTION_STAGE_HORIZON_EXPIRED",)
         return payload(records, proof, deadline_ns=deadline_ns)
 
     def captured_plan(context: Any, fills: Any, capabilities: Any) -> Any:

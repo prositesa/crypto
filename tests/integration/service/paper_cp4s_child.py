@@ -193,8 +193,11 @@ def _primary_facts(source: paper_financial_source.NativePaperFinancialSource) ->
 class _Boundary:
     """One finite observer of the original stop and original cold query/writes."""
 
-    def __init__(self, directory: Path, expected: dict[str, object] | None) -> None:
-        self.directory, self.expected = directory, expected
+    def __init__(
+        self, directory: Path, expected: dict[str, object] | None, *, cut_state: str
+    ) -> None:
+        self.directory, self.expected, self.cut_state = directory, expected, cut_state
+        self.persisted: tuple[PaperVenue, PaperSaved] | None = None
         self.claimed: tuple[NativePaperProtectionRecords, DispatchRecord] | None = None
         self.cold: dict[str, object] | None = None
         self.ready: dict[str, object] | None = None
@@ -209,7 +212,7 @@ class _Boundary:
         if len(self.trace) < _MAX_TRACE:
             self.trace.append({"event": event, **fields})
 
-    def started(self, code: CodeType, _offset: int) -> None:
+    def started(self, code: CodeType, _offset: int) -> None:  # noqa: C901, PLR0912 -- One finite passive projection of original physical boundaries.
         frame = sys._getframe(1)
         local = frame.f_locals
         if code is PaperVenue.algo_by_client_id.__code__:
@@ -256,7 +259,7 @@ class _Boundary:
                 self.note("READINESS")
         elif code is ExecEngine.submit_system.__code__:
             request = local["request"]
-            if type(request) is AlgoRequest and request.algo_type is AlgoType.STOP_MARKET:
+            if type(request) is AlgoRequest and request.algo_type is AlgoType("STOP_MARKET"):
                 self.note("STOP_SUBMIT", client_id=request.client_id)
         else:
             assert code is PaperVenue._response.__code__
@@ -274,7 +277,9 @@ class _Boundary:
                 quantity=str(saved.transition.state.engines[0].quantity),
             )
             if self.expected is None and saved.transition.operation == "SUBMIT_ALGO":
-                self.cut(venue, saved)
+                self.persisted = (venue, saved)
+                if self.cut_state == "SENT":
+                    self.cut(venue, saved)
 
     def returned(self, code: CodeType, _offset: int, result: object) -> None:
         local = sys._getframe(1).f_locals
@@ -299,6 +304,14 @@ class _Boundary:
                 self.cold["dispatch_sha256"] = hashlib.sha256(
                     canonical_bytes(record.body())
                 ).hexdigest()
+        elif code is NativePaperProtectionRecords.record_outcome.__code__:
+            actor, record = local["self"], local["record"]
+            if record.key.purpose is DispatchPurpose.PROTECT_STOP:
+                assert actor.dispatch_state(record.key) == "OUTCOME"
+                self.note("OUTCOME_FULL", client_id=record.client_id)
+                if self.expected is None and self.cut_state == "OUTCOME":
+                    assert self.persisted is not None
+                    self.cut(*self.persisted)
         elif code is PaperVenue.algo_by_client_id.__code__:
             assert type(result) is VenueResult
             self.note(
@@ -314,12 +327,12 @@ class _Boundary:
     def cut(self, venue: PaperVenue, saved: PaperSaved) -> None:
         assert self.claimed is not None
         actor, record = self.claimed
-        assert actor.dispatch_state(record.key) == "SENT"
-        assert self.adapter_returns == 0
+        assert actor.dispatch_state(record.key) == self.cut_state
+        assert self.adapter_returns == (0 if self.cut_state == "SENT" else 1)
         (engine,) = saved.transition.state.engines
         (stop,) = engine.algos
         assert stop.request.client_id == record.client_id
-        assert stop.request.algo_type is AlgoType.STOP_MARKET
+        assert stop.request.algo_type is AlgoType("STOP_MARKET")
         assert stop.status is AlgoStatus.NEW
         assert engine.quantity > 0
         protection = actor._owner.runtime.require_native_protection()
@@ -336,9 +349,15 @@ class _Boundary:
             "first_fill_mono_ns": cover.trade.first_fill_mono_ns,
             "protection_deadline_mono_ns": cover.deadline_mono_ns,
             "adapter_returns": self.adapter_returns,
+            "placement_depth": cover.depth,
         }
         (self.directory / "cp4s-cut.json").write_bytes(canonical_bytes(facts) + b"\n")
-        _emit({"boundary": "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME", "facts": facts})
+        boundary = (
+            "PAPER_STOP_FULL_BEFORE_ADAPTER_OUTCOME"
+            if self.cut_state == "SENT"
+            else "PAPER_OUTCOME_FULL_BEFORE_COVER_CHECKPOINT"
+        )
+        _emit({"boundary": boundary, "facts": facts})
         print(f"READY {os.getpid()}", flush=True)  # noqa: T201 -- Existing pidfd child protocol.
         readable, _, _ = select.select([sys.stdin], [], [], WAIT_S)
         assert readable, "parent did not physically kill the held child within FJW30"
@@ -361,6 +380,7 @@ def _observe(boundary: _Boundary) -> Iterator[None]:
     returns = (
         NativePaperProtectionRecords.claim_sent_async.__code__,
         NativePaperProtectionRecords.__init__.__code__,
+        NativePaperProtectionRecords.record_outcome.__code__,
         PaperVenue.algo_by_client_id.__code__,
         PaperVenue.submit_algo.__code__,
     )
@@ -412,7 +432,7 @@ async def _cold_core(
         await asyncio.to_thread(store.close)
 
 
-async def _run(directory: Path, *, recover: bool) -> None:
+async def _run(directory: Path, *, recover: bool, cut_state: str) -> None:
     expected = (
         cast("dict[str, object]", json.loads((directory / "cp4s-cut.json").read_bytes()))
         if recover
@@ -436,7 +456,7 @@ async def _run(directory: Path, *, recover: bool) -> None:
             exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
             with default._one_listed_contract(rig), _external_crossing(monkeypatch) as controlled:
                 async with default._default_runtime(initial, monkeypatch) as (owner, _):
-                    observed = _Boundary(directory, expected)
+                    observed = _Boundary(directory, expected, cut_state=cut_state)
                     with (
                         default._startup_primary_peer(owner, initial, exchange=exchange),
                         _observe(observed),
@@ -488,6 +508,18 @@ async def _run(directory: Path, *, recover: bool) -> None:
                                     "ready": observed.ready,
                                     "saved": _saved_facts(saved),
                                     "protected": protected,
+                                    "placement_depths": [cover.depth for cover in covers],
+                                    "cover_algos": [
+                                        None
+                                        if cover.algo is None
+                                        else {
+                                            "state": None
+                                            if cover.algo.state is None
+                                            else cover.algo.state.value,
+                                            "algo_id": cover.algo.algo_id,
+                                        }
+                                        for cover in covers
+                                    ],
                                     "trace": observed.trace,
                                     "trace_count": observed.trace_count,
                                 }
@@ -513,13 +545,19 @@ async def _run(directory: Path, *, recover: bool) -> None:
 
 def main() -> None:
     directory, mode = Path(sys.argv[1]), sys.argv[2]
-    assert mode in {"kill", "recover"}
+    assert mode in {"kill", "kill-outcome", "recover"}
     assert os.getpid() == os.getsid(0)
     watchdog = threading.Timer(3 * WAIT_S, lambda: os._exit(124))
     watchdog.daemon = True
     watchdog.start()
     try:
-        asyncio.run(_run(directory, recover=mode == "recover"))
+        asyncio.run(
+            _run(
+                directory,
+                recover=mode == "recover",
+                cut_state="OUTCOME" if mode == "kill-outcome" else "SENT",
+            )
+        )
     finally:
         watchdog.cancel()
         watchdog.join(WAIT_S)

@@ -870,11 +870,9 @@ def test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper(
             assert graph.books[0].revision == current.stamp.revision
             assert len(graph.records) == 2
             assert case.owner.paper_guard(RiskBook.PAPER) is None
-            with pytest.raises(
-                NativePaperFinancialUnavailableError,
-                match=r"^PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED$",
-            ):
+            with pytest.raises(NativePaperFinancialUnavailableError) as refusal_1:
                 await case.runtime.restore_initial_risk()
+            assert refusal_1.value.args == ("PAPER_INITIAL_STATE_PRISTINE_CURRENT_DAY_REQUIRED",)
             assert (await case.paper.native_flat_history()).financial == after.financial
 
     run_async(scenario())
@@ -890,11 +888,9 @@ def test_actual_missing_actor_never_publishes_reconciled_state(
             before = await physical_census(case)
             binding.venues.clear()
             try:
-                with pytest.raises(
-                    NativePaperFinancialUnavailableError,
-                    match=r"^PAPER_INITIAL_STATE_COMPLETE_ACTORS_REQUIRED$",
-                ):
+                with pytest.raises(NativePaperFinancialUnavailableError) as refusal_2:
                     await case.runtime.restore_initial_risk()
+                assert refusal_2.value.args == ("PAPER_INITIAL_STATE_COMPLETE_ACTORS_REQUIRED",)
             finally:
                 binding.venues.extend(actors)
             assert await physical_census(case) == before
@@ -923,13 +919,11 @@ def test_copied_actual_s9_cut_is_refused_on_original_writer_and_original_continu
                     cut = next(iter(binding.initial_cuts))
                     work = next(iter(case.owner._works))
                     copied = copy.copy(cut)
-                    with pytest.raises(
-                        NativePaperFinancialUnavailableError,
-                        match=r"^PAPER_INITIAL_STATE_CUT_OWNER_CHANGED$",
-                    ):
+                    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_4:
                         await case.paper.owner.run(
                             lambda writer: case.financial.initial_state_unit(copied, work, writer)
                         )
+                    assert refusal_4.value.args == ("PAPER_INITIAL_STATE_CUT_OWNER_CHANGED",)
                     assert await physical_census(case) == before
                 finally:
                     release.set()
@@ -991,11 +985,9 @@ def test_actual_local_state_tamper_refuses_before_full_and_original_continues(
             before = await physical_census(case)
             venue._state = original.model_copy(update={"wire_counter": counter + 1})
             try:
-                with pytest.raises(
-                    NativePaperFinancialUnavailableError,
-                    match=r"^PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED$",
-                ):
+                with pytest.raises(NativePaperFinancialUnavailableError) as refusal_3:
                     await case.runtime.restore_initial_risk()
+                assert refusal_3.value.args == ("PAPER_INITIAL_STATE_LOCAL_RECONCILIATION_CHANGED",)
             finally:
                 venue._state = original
             assert await physical_census(case) == before

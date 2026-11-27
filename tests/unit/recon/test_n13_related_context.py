@@ -80,8 +80,8 @@ def test_terminal_unrelated_primary_history_never_resolves_the_original_orphan()
         assert later.n13_queries == ()
         assert rig.recon.n13_pending == frozenset({rig.key})
     assert rig.recon.stable()
-    assert rig.recon.entry_code(rig.key) is RiskCode.SYMBOL_FROZEN
-    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_PENDING
+    assert rig.recon.entry_code(rig.key) is RiskCode("NTC.SYMBOL_FROZEN")
+    assert rig.recon.entry_code() is RiskCode("NTC.RECONCILIATION_PENDING")
     assert not rig.recon.entries_allowed()
 
 

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: native30a/E18ba retained components; quality4 PASS9f, outage+entry controls PASS4/15115. Current0d42: safety deadline/volatile/TX2 PASS3; CP4/native codec+cleanup FAIL4/44.08s. Joined classification and N13 exact-context repairs C0/static GREEN9; affected runtime next. CP4 S9 recovery and final train remain OPEN.
+- State: a530 x8615 PASS/1 CP4 FAIL78s (f6509c24), quality4/outage+entry controls retained. Exact dead-process placement-depth cause repaired in cold SENT/OUTCOME recovery; C0 and Linux static cleared. Two physical cuts next; pre-gate pin/oracle/notes fixes applied. Final native/train/merge OPEN.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -38,6 +38,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Open checks (read-only, running): Phases 1-4 against today's decisions; merged code that lost its use. Next: report them to the user; the post-Phase-5 order and the portal split await his word.
 
 ## Requests waiting for an answer
+
+- **CLAIM 2026-11-27 Root01a20925 / win-naji, shared qualifier:** Root owns only the approved native-batch additions in _wf/claude-85437152/{qualify.py,run_with_receipt.py} until RETURN; normal focused flow AST held, Source C0 and Linux workflow controls24 GREEN. Canonical files remain unchanged before this announcement; pregate/other workflow files stay with their owners.
 
 - **CLAIM 2026-11-27 Root01a20925 / win-naji (AGENTS3 >6h takeover):** P6 stopped 2026-11-26T06:11:54Z (>21h). Root owns P5 CP4s QUERY/replay-outcome hunks in paper_execution.py, paper_protection.py, paper_protection_source.py and the DATA read in store/repos/paper_protection.py until explicit RETURN; P6 Source4/WIP/cache and every other hunk stay preserved.
 

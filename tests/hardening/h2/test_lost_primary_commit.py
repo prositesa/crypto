@@ -30,7 +30,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId, venue_of
 
 NS = 1_000_000_000
-SCOPE = RiskBook.SIMULATION, VenueId.BINANCE
+SCOPE = RiskBook("SIMULATION"), VenueId.BINANCE
 
 
 def _primary_posts(rig: ReconRig) -> int:
@@ -178,7 +178,7 @@ def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: st
     sequence = boot(rig).sequence()
     for intent in (original, fresh):
         assert sequence.entry_refusal(intent.book, venue_of(intent.venue)) is (
-            RiskCode.STATE_NOT_RESTORED
+            RiskCode("RISK.STATE_NOT_RESTORED")
         )
     assert _primary_posts(rig) == 1
     report = asyncio.run(sequence.run())
@@ -197,7 +197,7 @@ def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: st
     if case == "resting":
         assert rig.local.surviving_intents() == ()
         assert rig.key in rig.recon.n13_pending
-        assert rig.recon.entry_code(rig.key) is RiskCode.SYMBOL_FROZEN
+        assert rig.recon.entry_code(rig.key) is RiskCode("NTC.SYMBOL_FROZEN")
     try:
         # A retained stop is verified from the venue; the resting case stays flat.
         _covered_or_flat(rig, new_verification=not protected)
@@ -207,10 +207,10 @@ def test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure(case: st
     code = codes[original.intent_id]
     if code is not None:
         assert code in {
-            RiskCode.STATE_NOT_RESTORED,
-            RiskCode.RECONCILIATION_PENDING,
-            RiskCode.RECONCILIATION_FAILED,
-            RiskCode.SYMBOL_FROZEN,
+            RiskCode("RISK.STATE_NOT_RESTORED"),
+            RiskCode("NTC.RECONCILIATION_PENDING"),
+            RiskCode("NTC.RECONCILIATION_FAILED"),
+            RiskCode("NTC.SYMBOL_FROZEN"),
         }
         assert any(
             verdict.rule in {DriftRule.D2, DriftRule.D14} and verdict.kind is not ReconKind.MATCH

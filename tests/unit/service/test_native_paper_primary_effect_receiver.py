@@ -516,8 +516,9 @@ def _mutate_in_place(
         (body,)
     ]
     assert forged != row.payload
-    with pytest.raises(AuditIntegrityError, match=r"^OUTBOX_AUDIT_BINDING_CHANGED$"):
+    with pytest.raises(AuditIntegrityError) as refusal_1:
         journal._event(writer, new_id)
+    assert refusal_1.value.args == ("OUTBOX_AUDIT_BINDING_CHANGED",)
 
 
 def _forge_risk_record(

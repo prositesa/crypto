@@ -301,6 +301,11 @@ class NativePaperProtection:
             )
             if recovery:
                 await source_module.recover_stop(stage)
+                source_module._stage_current(stage)
+                # Replay retires the dead process's placement call stack after
+                # its real CID/FULL projection. SENT and already-OUTCOME cuts
+                # keep every financial/pending/retry duty and original deadline.
+                owner.desk.cover(origin.trade_id).depth = 0
             owner.guard.enqueue(
                 GuardJob(
                     kind=GuardJobKind.PROTECT,

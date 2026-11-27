@@ -328,7 +328,10 @@ async def recover(  # noqa: PLR0915 -- Keep one natural QUERY/FULL scenario and 
     assert [item.status for item in second] == [ExecStatus.UNKNOWN_OUTCOME]
     deadline = gate.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     duplicate = await engine.submit(risk.world.intents[0], deadline_ns=deadline)
-    assert (duplicate.status, duplicate.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
+    assert (duplicate.status, duplicate.code) == (
+        ExecStatus.DUPLICATE,
+        RiskCode("RISK.DUPLICATE_INTENT"),
+    )
     assert facts(risk, engine) == before
     record = risk.runtime.journal.record(
         DispatchKey(risk.world.intents[0].intent_id, DispatchPurpose.PRIMARY, 0, 0)

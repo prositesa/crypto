@@ -51,11 +51,9 @@ __all__ = ["initial_inputs"]
 
 def test_receiver_reads_refuses_a_foreign_source() -> None:
     source = cast("NativePaperFinancialSource", object())
-    with pytest.raises(
-        NativePaperFinancialUnavailableError,
-        match=r"^PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED$",
-    ):
+    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_1:
         defining_reads.receiver_reads(source, object())
+    assert refusal_1.value.args == ("PAPER_FINANCIAL_ORIGINAL_CONSTRUCTOR_REQUIRED",)
     # No process-global inventory remains; the genuine receiver controls below inspect
     # the actual lifecycle map before, during and after its issued read.
 
@@ -109,8 +107,9 @@ class _ReceiverObservation:
         assert queries.get(loan) is scope
         duplicate = defining_reads.receiver_reads(self.source, loan)._binding
         assert type(duplicate) is defining_reads._ReceiverQuery
-        with pytest.raises(InvalidCommit, match=r"^PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED$"):
+        with pytest.raises(InvalidCommit) as refusal_2:
             defining_reads._query_enter(duplicate)
+        assert refusal_2.value.args == ("PAPER_PRIMARY_QUERY_ONE_ACTIVE_READ_REQUIRED",)
         assert queries.get(loan) is scope
         assert scope.reads == 1
         assert duplicate.reads == 0
@@ -347,8 +346,9 @@ def test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget(
             life = bound.primary
             assert life is not None
             assert not life.read_queries
-            with pytest.raises(InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"):
+            with pytest.raises(InvalidCommit) as refusal_3:
                 defining_reads._require_receiver_idle(source)
+            assert refusal_3.value.args == ("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE",)
             with _observe_receiver_read(source) as seen:
                 await receiver.verify(key)
             assert len(seen.loans) == len(seen.results) == len(seen.scopes) == 1
@@ -612,22 +612,17 @@ def test_genuine_receiver_owned_read_lifetime(  # noqa: PLR0915 -- Keep one actu
 
                     # Observe real admission failures before revoking the live Source.
                     assert source.primary_stage_active()
-                    with pytest.raises(
-                        InvalidCommit, match=r"^PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE$"
-                    ):
+                    with pytest.raises(InvalidCommit) as refusal_4:
                         defining_reads._require_receiver_idle(source)
+                    assert refusal_4.value.args == ("PAPER_PROTECTION_PRIMARY_RECEIVER_ACTIVE",)
                     assert source.primary_stage_protection_only() is None
-                    with pytest.raises(
-                        NativePaperFinancialUnavailableError,
-                        match=r"^PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED$",
-                    ):
+                    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_5:
                         source._primary_admit_s9()
+                    assert refusal_5.value.args == ("PAPER_RECOVERY_ORIGINAL_CAPTURE_REQUIRED",)
                     another = source_module.NativePaperPrimaryReceiver(case.runtime)
-                    with pytest.raises(
-                        NativePaperFinancialUnavailableError,
-                        match=r"^PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED$",
-                    ):
+                    with pytest.raises(NativePaperFinancialUnavailableError) as refusal_6:
                         await another.open(deadline_ns=deadline)
+                    assert refusal_6.value.args == ("PAPER_PRIMARY_STAGE_ORIGINAL_OPEN_REQUIRED",)
                     assert binding.primary is life
                     assert life.terminal is None
 

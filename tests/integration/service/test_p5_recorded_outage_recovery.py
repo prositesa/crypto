@@ -379,7 +379,7 @@ def test_default_paper_marks_unreplayed_outage_and_excludes_affected_results(  #
                     stop = next(
                         row
                         for row in engine.algos
-                        if row.request.algo_type is AlgoType.STOP_MARKET
+                        if row.request.algo_type is AlgoType("STOP_MARKET")
                         and row.status is AlgoStatus.NEW
                     )
                     recorded = _RecordedOutage.after(saved, stop)

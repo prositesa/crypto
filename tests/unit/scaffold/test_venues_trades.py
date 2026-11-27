@@ -1252,7 +1252,9 @@ def test_reserve_guard_refuses_when_statvfs_fails_and_uses_the_config_floor(
     guard = venues.ReserveGuard(statvfs=reading)
     assert guard.ok() is False  # below the config floor of 1000 bytes
     assert json.loads((disk.root / "venues-gaps.jsonl").read_bytes())["pause_below"] == 1000
-    free[0] = 1000 + venues.RESERVE_RESUME_MARGIN + 1
+    free[0] = 1000 + 10 * 10**9  # the floor + the 10 GB resume margin: still paused
+    assert guard.ok() is False
+    free[0] += 1
     assert guard.ok() is True
 
 

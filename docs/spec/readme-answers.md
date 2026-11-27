@@ -2567,3 +2567,11 @@ The user explicitly instructed increasing the native PAPER configuration activat
 ## 2026-11-27 — DECISIONS-ON-MAIN-20261127
 
 Claude found that TIME-CALIBRATION-ALL-PHASES-20261127, which binds every phase, existed only on Codex's PR216 branch, because a decision is recorded in the commit of the work it changes and that work was on the branch; the same had happened with the Phase 7 decisions kept only in PR204. Claude proposed that any decision touching more than one phase reaches main at once, even while its code is still on a branch. User: «اي». Decision: every user decision recorded in readme-answers is also committed to main right away (a decision only in a feature branch is invisible to the other assistants until the merge); the branch keeps its own copy through its normal main merges. Because the same miss happened twice, the shared pre-gate (_wf/claude-85437152/pregate.py) refuses a branch whose readme-answers has a section heading that origin/main lacks. AGENTS.md rule 9 says so. The P5-CONFIG-ACTIVATION-WAIT-20261127 decision was copied to main with this record so PR216's pre-gate stays green.
+
+## 2026-11-06 — Kimi Code takes the independent Phase 8 Gemini continuation
+
+The user asked for Kimi to take work from phases 7–9 so the project closes sooner. Root assigned Phase 8, Gemini integration, to Kimi Code `session_bf64e024` on `win-naji`, while Codex and Claude continue Phases 5/6. This lifts the old deferral for this independent source-work scope only; it does not change final acceptance dependencies or ownership of other phases.
+
+Continue Draft PR53 `codex/p8-gemini-provider` at `e337e85d5c54ca1f9d9400accc3248916392bce6`, preserving prior Phase 17–20 work and the qualified gate921 A41100/B41100, B53/ARM51 and review evidence without replay. First reconcile the artifact goal's report/PR status with those terminal receipts, then claim a genuinely missing unowned Gemini component in a narrow one-goal follow-up. Exclusive files are claimed in HANDOFF before editing. No main-branch switch, Phase5/6/shared-tool files, LIVE, paid calls, account sign-in, credentials, RouterOS, deployment or new schedule is authorized.
+
+(Copied to main 2026-11-27 by Claude 85437152 from PR205 claude/p08-lane under DECISIONS-ON-MAIN-20261127; historical: superseded by KIMI-ENDED-20261109 and KIMI-P8-20261109.)

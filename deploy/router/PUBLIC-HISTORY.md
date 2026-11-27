@@ -61,8 +61,30 @@ running user and are not group- or world-writable, and the move receipt
 nothing, logs one line when the verdict changes, re-checks every 5 minutes (`venues.py`
 every `SYNC_RETRY_S`) and never exits, so a missing disk never makes its supervisor
 restart it. The trade tools never plan a year older than `earliest_trade_year` of
-`<root>/manifests/rolling/floor-year.json`, and hold
-`<root>/manifests/holds/<tool>-backfill.json` while their trade plan is incomplete.
+`<root>/manifests/rolling/floor-year.json`.
+
+While a backfill hold exists, `history_move.py roll` leaves the usage samples taken
+meanwhile out of its growth estimate (a backfill is not growth) and does not roll off
+the years it names. A trade tool keeps its hold only while it can download a backfill;
+a hold kept while it cannot would stop `roll` from measuring, and at the floor the
+backfill and `roll` would wait for each other for ever:
+
+- `public_market_history.py`: `<root>/manifests/holds/archive-backfill.json` (holder
+  `archive`, no years), written right before the first new byte of a row older than
+  the previous UTC calendar month (or an undated Spark part), also when it resumes a
+  partial, never for a row refused before its bytes. Removed when a traversal has
+  settled every row (held, or refused or blocked and reported) and when any failure
+  ends the pass first: the floor, an outage or a pass-wide HTTP refusal after the
+  retries, a refusal or local error of the plan, DVOL or a fetch, a shutdown. Only a
+  failing guard keeps it (nothing is deleted under the root then).
+- `venues.py`: `<root>/manifests/holds/venues-<venue>-backfill.json` (holder
+  `venues/<venue>`, the years still to download), written at the start of each trade
+  stage, and again at its end, while backfill rows remain (missing, not waiting, not
+  before the floor year, a period that ended more than `rolling.growth_window_days`
+  ago), and kept between passes. Removed when none is left, when the stage could not
+  download (a streak stop or pause, the reserve guard at the floor, a venue refusal,
+  an unreadable floor year or scope), when the venue's fetch or sync pass failed
+  before its trade stage ended, and when the venue is switched off in the config.
 
 ## Supervisor and commands
 

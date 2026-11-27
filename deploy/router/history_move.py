@@ -50,7 +50,10 @@ a new tool renamed into place after the verification) only when non-empty and ei
 new tools rewrite in place (public-history marks, venues ledgers, plan and state JSON under
 manifests/ or state/) or a Binance zip that public-history re-sealed after the receipt. Any other
 newer version (archive data *.zip, *.gz above all: never compared with its source) keeps its NVMe
-source, listed in prune-receipt.json: never deleted, never a refusal.
+source, listed in prune-receipt.json: never deleted, never a refusal. The gone copy of a daily a
+new tool dropped stands in through its covering monthly, when public-history re-sealed that
+monthly after the receipt or it is verified and stands in itself; a monthly neither verified nor
+re-sealed keeps the daily's NVMe source (listed), and a plan daily refuses until it is re-sealed.
 
 The tool writes only under the root (copies, <root>/manifests/move, <root>/manifests/rolling,
 <root>/logs) and its run dir, and deletes only: destination temp artifacts and covered dailies
@@ -69,8 +72,9 @@ Interfaces for the PR2 tools:
         each with finished_ms after the receipt and held_refused 0.
     <root>/manifests/public-history/aggTrades-plan.json rows and the sealed .public-history.ok.json
         marks (owner public-market-history-v1): prune-nvme needs every moved plan zip re-sealed
-        after the receipt (a moved daily dropped after its monthly needs none); every plan row
-        must carry a string key.
+        after the receipt (a moved daily dropped after its covering monthly needs none when that
+        monthly was re-sealed after the receipt, or verified and unchanged); every plan row must
+        carry a string key.
     <root>/manifests/rolling/floor-year.json {"schema", "earliest_trade_year", "rolled_year",
         "at_ms"}: the trade tools plan nothing older than earliest_trade_year.
     <root>/manifests/holds/<name>.json {"schema": 1, "holder", "kind": "lab"|"backfill",
@@ -1561,8 +1565,9 @@ def sealed_after(path: Path, since_ms: int) -> bool:
 
 
 def dropped_daily(root: Path, rel: str, verified: dict[str, StatKey], since_ms: int) -> bool:
-    """A moved daily a new tool dropped after the monthly that covers it was verified (mirror
-    drop_daily, the public-history daily prune): the daily is gone and its monthly stands in."""
+    """A moved daily a new tool dropped after its covering monthly (mirror drop_daily, the
+    public-history daily prune): the daily is gone and the monthly stands in (monthly_state OK:
+    re-sealed after the receipt, or verified and its copy OK; never an unverified unsealed one)."""
     monthly = covering_monthly(rel)
     return (
         monthly is not None
@@ -1652,12 +1657,19 @@ def stand_in(root: Path, rel: str, key: StatKey, since_ms: int) -> str:
 
 
 def monthly_state(root: Path, monthly: str, verified: dict[str, StatKey], since_ms: int) -> str:
-    """How the covering monthly of a dropped daily stands in for the daily."""
+    """How the covering monthly of a dropped daily stands in for the daily: OK when public-history
+    re-sealed it after the receipt, else as the verified monthly's own copy stands in (stand_in).
+    A monthly never verified and not re-sealed (fetched on the new root after the move: mirror and
+    venues do not seal) proves nothing: a non-empty regular one is KEEP (the daily's NVMe source
+    stays and is listed; a refusal would last for ever, as nothing will ever verify that monthly),
+    anything else UNFIT."""
+    if sealed_after(root / monthly, since_ms):
+        return OK
     key = verified.get(monthly)
     if key is not None:
         return stand_in(root, monthly, key, since_ms)
     info = lstat_or_none(root / monthly)
-    return OK if info is not None and stat.S_ISREG(info.st_mode) and info.st_size > 0 else UNFIT
+    return KEEP if info is not None and stat.S_ISREG(info.st_mode) and info.st_size > 0 else UNFIT
 
 
 def copy_state(root: Path, rel: str, verified: dict[str, StatKey], since_ms: int) -> str:

@@ -776,6 +776,56 @@ def test_prune_needs_no_seal_for_a_moved_daily_dropped_after_its_monthly(disk: D
     assert (disk.root / AGG).is_file()
 
 
+AGG_FEB = "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02.zip"
+AGG_FEB_DAILY = "data/futures/um/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2025-02-10.zip"
+
+
+def test_prune_refuses_a_plan_daily_dropped_after_an_unverified_unsealed_monthly(
+    disk: Disk,
+) -> None:
+    """Negative control (item A): the covering monthly is on the root but was never verified and
+    is not re-sealed after the receipt, so it proves nothing about the dropped plan daily."""
+    build_source(disk.src)
+    put(disk.src / AGG_FEB_DAILY, b"february aggTrades daily zip body")
+    put(disk.src / PLAN, json.dumps({"rows": [{"key": AGG}, {"key": AGG_FEB_DAILY}]}).encode())
+    done = finish_move(disk)
+    put(disk.root / AGG_FEB, b"february monthly fetched on the new root")
+    (disk.root / AGG_FEB_DAILY).unlink()  # the daily prune after the unverified monthly
+    seal(disk, AGG, done["completed_ms"] + 1)
+    passes(disk, done["completed_ms"] + 1)
+    before = source_files(disk)
+    assert prune(disk) == 1
+    seal(disk, AGG_FEB, done["completed_ms"] - 1)
+    assert prune(disk) == 1  # a seal from before the receipt does not count
+    assert source_files(disk) == before
+    seal(disk, AGG_FEB, done["completed_ms"] + 1)
+    assert prune(disk) == 0
+    assert not (disk.src / AGG_FEB_DAILY).exists()
+
+
+MARCH_DAILY = "data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03-04.zip"
+MARCH_MONTHLY = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-03.zip"
+
+
+def test_prune_keeps_a_daily_dropped_after_a_monthly_fetched_on_the_new_root(disk: Disk) -> None:
+    """Item A: a daily mirror dropped after a monthly it fetched after the move (never verified,
+    never sealed) keeps its NVMe source, listed; a daily dropped after its verified monthly goes."""
+    build_source(disk.src)
+    put(disk.src / MARCH_DAILY, b"march daily")
+    ready = finish_move(disk)
+    seal(disk, AGG, ready["completed_ms"] + 1)
+    passes(disk, ready["completed_ms"] + 1)
+    put(disk.root / MARCH_MONTHLY, b"march monthly fetched by the new mirror")
+    (disk.root / MARCH_DAILY).unlink()
+    (disk.root / DAILY).unlink()  # dropped after KLINES_FEB, verified and unchanged
+    assert prune(disk) == 0
+    assert (disk.src / MARCH_DAILY).read_bytes() == b"march daily"
+    report = receipt(disk, "prune-receipt.json")
+    assert report["counts"]["unproven_kept"] == 1
+    assert [line for line in report["kept"] if line.startswith(f"{MARCH_DAILY}: ")]
+    assert not (disk.src / DAILY).exists()
+
+
 @pytest.mark.parametrize("bad_row", [{"size": 1}, {"key": 7}, "a string row"])
 def test_prune_refuses_a_plan_row_without_a_string_key(bad_row: object, disk: Disk) -> None:
     ready_to_prune(disk)

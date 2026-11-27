@@ -6,7 +6,8 @@
 # "reload MODE" replaces the owned supervisor of MODE (a running supervisor keeps its old script
 # text, so a deployed argv change reaches it only this way) or starts one when none runs. When
 # the old supervisor outlasts the stop wait, no kill is sent: one replacement waits for its
-# launcher lock and takes over when it exits, and the reload reports itself incomplete.
+# launcher lock and takes over when it exits, and the reload reports itself incomplete. It
+# reports success only for the supervisor it started itself.
 # History modes (HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127,
 # HISTORY-ROLLING-YEARS-20261127): mirror, venues, archive and reconcile run their tools with the
 # history config and this run directory; roll runs one history_move.py rolling-years step a day.
@@ -268,24 +269,37 @@ def stop():
               "no forced kill", STILL_STOPPING)
 
 def started(started_pid):
+    # Success is the supervisor this reload started holding the launcher lock: only it surely
+    # runs the deployed script text. A replacement an earlier reload left waiting (it waits
+    # behind a start candidate that won the lock when the stopping supervisor exited) wakes
+    # first when the old supervisor stops, and its text may be older.
     try:
         started_fd = os.pidfd_open(started_pid)
     except ProcessLookupError:
         started_fd = -1
     try:
-        # 200 ticks of 50 ms bound the wait for the new launcher lock holder to 10 seconds
-        # without reading a clock; each tick blocks, on the started process while it lives.
+        # 200 ticks of 50 ms bound the wait for the started supervisor to take the launcher
+        # lock to 10 seconds without reading a clock; each tick blocks on the started process.
         for _ in range(200):
-            for pid in supervisors():
-                with contextlib.suppress(ProcessLookupError):
-                    if os.getsid(pid) == pid and os.getpgid(pid) == pid:
-                        leave(1, f"public-market {mode} supervisor running: pid={pid}", 0)
-            waiting = [started_fd] if started_fd >= 0 and alive(started_fd) else []
-            select.select(waiting, [], [], 0.05)
+            if started_fd < 0 or not alive(started_fd):
+                break
+            with contextlib.suppress(FileNotFoundError, ProcessLookupError):
+                if owns(started_pid, launcher) and alive(started_fd):
+                    leave(1, f"public-market {mode} supervisor running: pid={started_pid}", 0)
+            select.select([started_fd], [], [], 0.05)
+        else:
+            raise RuntimeError(f"no {mode} supervisor took its launcher lock within 10 seconds")
     finally:
         if started_fd >= 0:
             os.close(started_fd)
-    raise RuntimeError(f"no {mode} supervisor took its launcher lock within 10 seconds")
+    # The started supervisor exited: it found the launcher lock held, or it failed.
+    for pid in supervisors():
+        leave(2, f"public-market {mode} reload incomplete: supervisor pid={pid} took the "
+              f"launcher lock before the started pid={started_pid} and may run older script "
+              "text (for example a replacement an earlier reload left waiting); "
+              f"run reload {mode} again", 1)
+    raise RuntimeError(f"{mode} supervisor pid={started_pid} exited without its launcher lock; "
+                       "see startup.log")
 
 def incomplete(who):
     leave(2, f"public-market {mode} reload incomplete: the old supervisor is still stopping; "

@@ -365,10 +365,13 @@ class Workers:
         assert result.returncode == 0, result.stderr
         return result
 
-    def foreground(self, mode: str, script: Path = SCRIPT) -> subprocess.Popen[str]:
+    def foreground(
+        self, mode: str, script: Path = SCRIPT, *, takeover: bool = False
+    ) -> subprocess.Popen[str]:
+        # takeover: the replacement a reload starts after a stop timeout (it waits for the lock).
         process = subprocess.Popen(
             ["/bin/sh", str(script), "run", mode],
-            env=self.env,
+            env={**self.env, "PUBLIC_MARKET_TAKEOVER": "1"} if takeover else self.env,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -1607,6 +1610,66 @@ def test_reload_whose_output_pipe_has_no_reader_still_leaves_a_supervisor(
         assert_free(takeover)
     else:
         assert not takeover.exists()  # A stop within the wait starts an ordinary supervisor.
+
+
+def requested_pid(result: subprocess.CompletedProcess[str], mode: str) -> int:
+    """The pid of the supervisor a reload started, from its own request line."""
+    prefix = f"public-market reload requested: {mode} pid="
+    lines = result.stdout.splitlines()
+    found = [line.removeprefix(prefix) for line in lines if line.startswith(prefix)]
+    assert len(found) == 1, result.stdout
+    return int(found[0])
+
+
+def test_reload_reports_success_only_for_the_supervisor_it_started(workers: Workers) -> None:
+    workers.install()
+    takeover = workers.run / "mirror.takeover.lock"
+    old = workers.foreground("mirror")
+    original = workers.ready(frozenset({"mirror"}))[0]
+    # A replacement an earlier reload left waiting behind a healthy supervisor (a start
+    # candidate won the launcher lock when the stopping supervisor exited): it holds the
+    # takeover lock, waits for the launcher lock, and its script text may be older.
+    left = workers.foreground("mirror", takeover=True)
+    assert left.stdout is not None
+    assert select.select([left.stdout], [], [], WAIT_S)[0]
+    waiting = "public-market replacement waiting for the launcher lock: mirror\n"
+    assert left.stdout.readline() == waiting
+    assert_held(takeover)
+    result = workers.reload("mirror")
+    assert "mirror supervisor stopped" in result.stdout, result.stderr
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    started = requested_pid(result, "mirror")
+    if result.returncode == 0:
+        # The other order: the started supervisor won the lock, and the left replacement keeps
+        # waiting behind it. The success names the started supervisor.
+        assert f"mirror supervisor running: pid={started}\n" in result.stdout, result.stderr
+        assert left.poll() is None
+        assert_held(takeover)
+        return
+    # The left replacement, already waiting, woke first when the old supervisor exited and took
+    # the launcher lock: the reload names it and reports itself incomplete, never running.
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "supervisor running" not in result.stdout
+    assert (
+        f"supervisor pid={left.pid} took the launcher lock before the started pid={started}"
+        in result.stderr
+    )
+    assert "run reload mirror again" in result.stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    taken = ready_rows(rows, "mirror")[-1]
+    assert taken["parent"] == left.pid
+    assert taken["parent"] != original["parent"]
+    assert_free(takeover)
+    # The repeated reload stops that supervisor, starts its own and reports that one.
+    confirmed = workers.reload("mirror")
+    assert confirmed.returncode == 0, confirmed.stdout + confirmed.stderr
+    replacement = requested_pid(confirmed, "mirror")
+    assert f"mirror supervisor running: pid={replacement}\n" in confirmed.stdout
+    stdout, stderr = left.communicate(timeout=WAIT_S)
+    assert left.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 3)
+    assert ready_rows(rows, "mirror")[-1]["parent"] == replacement
 
 
 @pytest.mark.parametrize("wait", ["0", "-3", "1.5", "soon"])

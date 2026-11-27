@@ -94,8 +94,12 @@ argv. It finds the supervisor that holds the launcher lock by its exact command 
 `/bin/sh /data/recorder/start-public-market.sh run MODE` in its own session, sends
 SIGTERM through a pidfd (the supervisor stops its worker group and waits for it),
 waits up to 60 seconds without any forced kill, starts `run MODE` in a new session
-and waits up to 10 seconds for the new launcher lock holder. With no supervisor it
-starts one; a lock held by any other process is refused and nothing is signalled.
+and waits up to 10 seconds for that supervisor to take the launcher lock. It reports
+success only for the supervisor it started: when another one takes the lock first (for
+example a replacement an earlier reload left waiting, which may run older script
+text), it exits 1 with `reload incomplete` and that pid; run it again. With no
+supervisor it starts one; a lock held by any other process is refused and nothing is
+signalled.
 When the old supervisor is still stopping after the 60 seconds (its worker has not
 exited yet), the reload still sends no kill: it starts one replacement in a new
 session that holds `public-market-run/MODE.takeover.lock` and waits, without a timer,

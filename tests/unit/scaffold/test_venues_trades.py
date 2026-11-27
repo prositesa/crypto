@@ -1497,6 +1497,43 @@ def test_a_failing_file_waits_and_stops_holding_the_roll_off_after_its_third_fai
     assert venues.KeyLog("bybit", "trades", "failed").rows == {}
 
 
+def test_a_held_file_fetched_again_without_success_keeps_its_failure_and_every_pass_unclean(
+    disk: HistoryDisk, net: Net
+) -> None:
+    day = ms(2026, 11, 20)
+    body = gz(bybit_text("BTCUSDT", day, 5))
+    broken = [False]
+
+    def serve(_method: str, _url: str, headers: dict[str, str]) -> Answer:
+        if broken[0]:
+            return Answer(500, {"content-length": "0"})
+        return file_answer(body, headers, etag=md5(body))
+
+    net.route(BYBIT_FILES, serve)
+    rows = [bybit_row(day)]
+    key = rows[0]["key"]
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1}
+    (disk.root / key).write_bytes(body[:-1])  # no longer the size its ledger row names
+    broken[0] = True
+    venues.CLOCK.sleep(60)
+    ctx = venues.Ctx()
+    assert venues.run_bybit_trades(ctx, rows) == {"failed": 1}
+    assert ctx.held_refused == {"bybit": 1}
+    failed = venues.KeyLog("bybit", "trades", "failed").get(key)
+    assert failed is not None  # written after its file landed: kept by the pass's close
+    assert failed["count"] == 1
+    calls = len(net.calls)
+    ctx = venues.Ctx()
+    assert venues.run_bybit_trades(ctx, rows) == {"failing": 1}
+    assert len(net.calls) == calls  # it waits for its retry: no three GETs at every pass
+    assert ctx.held_refused == {"bybit": 1}  # and every such pass stays unclean
+    broken[0] = False
+    venues.CLOCK.sleep(venues.FAILED_RETRY_DAYS * 86_400)
+    assert venues.run_bybit_trades(venues.Ctx(), rows) == {"ok": 1}
+    assert (disk.root / key).read_bytes() == body
+    assert venues.KeyLog("bybit", "trades", "failed").rows == {}  # landed after its failure
+
+
 def test_a_missing_recent_file_is_growth_and_holds_no_roll_off(disk: HistoryDisk, net: Net) -> None:
     del disk
     recent, old = ms(2026, 11, 24), ms(2026, 9, 1)  # inside and beyond the 30-day growth window

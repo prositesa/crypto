@@ -96,17 +96,18 @@ A file whose format is not one of the measured ones is a per-file refusal
 (<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
 never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC, an
 OKX file listed but 404, a Kraken error) is recorded in <venue>-trades.failed.jsonl and asked again
-FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures. TRADE_STREAK_STOP fresh failures
-or refusals in a row (an outage, or a file property never measured) stop the venue's trade stage for
-TRADE_PAUSE_S (<venue>-trades.paused.json). Fresh: a failure of a file with no failed row that is no
-suspect, a refusal of a file with no refused row; a failure of a file already in the failed register
-is registered at once and is no fresh failure (due retries or a new program version never stop the
-stage). The refusals of a streak are recorded like any refusal; its failures are not registered at
-the stop but kept as suspects in the pause file, and a suspect that fails again in a later pass is
-registered at once, so a stop never meets the same rows again. A Bybit 404 is an absent day
-(recorded, asked again by its age), never part of a streak. The floor year is read again before
-every new trade download and before a downloaded file is renamed into place, so a roll-off during a
-stage never brings a rolled year back. Files above RESUME_MIN_BYTES resume by HTTP Range
+FAILED_RETRY_DAYS later, once a week after FAILED_STUCK failures; a register row stays until its
+file lands after it (a held file whose new download failed keeps waiting). TRADE_STREAK_STOP fresh
+failures or refusals in a row (an outage, or a file property never measured) stop the venue's trade
+stage for TRADE_PAUSE_S (<venue>-trades.paused.json). Fresh: a failure of a file with no failed row
+that is no suspect, a refusal of a file with no refused row; a failure of a file already in the
+failed register is registered at once and is no fresh failure (due retries or a new program version
+never stop the stage). The refusals of a streak are recorded like any refusal; its failures are not
+registered at the stop but kept as suspects in the pause file, and a suspect that fails again in a
+later pass is registered at once, so a stop never meets the same rows again. A Bybit 404 is an
+absent day (recorded, asked again by its age), never part of a streak. The floor year is read again
+before every new trade download and before a downloaded file is renamed into place, so a roll-off
+during a stage never brings a rolled year back. Files above RESUME_MIN_BYTES resume by HTTP Range
 (<venue>-trades.partial.json). While a venue's trade plan has a real backfill left it holds
 <root>/manifests/holds/venues-<venue>-backfill.json (history_move.py roll: a backfill is not growth,
 and its years are not rolled off): missing rows that are not waiting (absent, refused, failed
@@ -121,9 +122,9 @@ before any download) with a .summary.json (row count, sha256, plan evidence), an
 <venue>-<dataset>.done.jsonl (one row per verified file, appended with fsync as each file lands).
 <venue>.complete is written when a whole pass over every dataset of the venue ended without a
 failure. After every sync pass in which every enabled venue finished and no file it already held was
-refused, <run_dir>/venues.pass.json {tool, root, finished_ms, held_refused} is written atomically
-(history_move.py prune-nvme waits for one after the move receipt). Keys or paths that would leave
-the root are refused.
+refused, failed or left waiting for the retry of a failed download, <run_dir>/venues.pass.json
+{tool, root, finished_ms, held_refused} is written atomically (history_move.py prune-nvme waits for
+one after the move receipt). Keys or paths that would leave the root are refused.
 
 Pacing: Bybit API 3 requests/s over at most 2 kept-alive connections (HTTP 403 means over the limit:
 every Bybit request pauses 15 minutes, a third 403 in a row stops Bybit until the next run); Bybit
@@ -1279,7 +1280,7 @@ class KeyLog:
     key wins), appended with fsync under the guard: the per-file refusals (kind "refused": key,
     reason, first, last, count, program) and the Bybit days without a file (kind "absent": key, day,
     at). A torn last line is cut off on load. drop_done() rewrites it with one row per key, without
-    the keys the ledger now holds.
+    the rows of files that landed after them.
     """
 
     def __init__(self, venue: str, dataset: str, kind: str) -> None:
@@ -1310,10 +1311,31 @@ class KeyLog:
         self.rows[row["key"]] = row
 
     def drop_done(self, ledger: Ledger) -> None:
-        keep = {key: row for key, row in self.rows.items() if not ledger.has(key)}
+        """Drop the rows of files that landed after them (landed_after). A row written after its
+        file landed stays: a held file whose new download failed or was refused (a held file no
+        longer the size its ledger row names, an OKX file re-published or listed under another URL)
+        keeps waiting for its retry instead of being fetched again at every pass."""
+        keep = {key: row for key, row in self.rows.items() if not landed_after(ledger, key, row)}
         if keep.keys() != self.rows.keys() or self.superseded:
             write_atomic(self.path, rows_bytes(list(keep.values())))
             self.rows, self.superseded = keep, 0
+
+
+def landed_after(ledger: Ledger, key: str, row: dict[str, Any]) -> bool:
+    """True when the ledger holds the key and its file landed after the register row was written:
+    the ledger row's `at` (UTC seconds) against the row's `last` (a refusal or failure) or `at` (an
+    absent day), in ms; the same second, or a time that cannot be read, counts as after."""
+    if not ledger.has(key):
+        return False
+    landed_text = (ledger.get(key) or {}).get("at")
+    seen = row.get("last", row.get("at"))
+    if not isinstance(landed_text, str) or type(seen) is not int:
+        return True
+    try:
+        landed = calendar.timegm(time.strptime(landed_text, "%Y-%m-%dT%H:%M:%SZ")) * 1000
+    except ValueError:
+        return True
+    return seen < landed + 1000
 
 
 def refusal_due(row: dict[str, Any] | None, now: int) -> bool:
@@ -1657,15 +1679,16 @@ class Ctx:
             self.bytes[venue] = self.bytes.get(venue, 0) + nbytes
 
     def outcome(self, venue: str, held: bool, result: str) -> str:  # noqa: FBT001 -- Small internal outcome helper.
-        """Count a file the venue already held (a ledger row) that ends this pass refused or failed:
-        such a pass is not clean (venues.pass.json is not written)."""
+        """Count a file the venue already held (a ledger row) that ends this pass refused or failed,
+        or still waits for the retry of a failed download ("failing", counted at every pass like a
+        refusal): such a pass is not clean (venues.pass.json is not written)."""
         if held and result in HELD_REFUSALS:
             with self.lock:
                 self.held_refused[venue] = self.held_refused.get(venue, 0) + 1
         return result
 
 
-HELD_REFUSALS = frozenset({"failed", "refused"})
+HELD_REFUSALS = frozenset({"failed", "failing", "refused"})
 
 
 def over_budget(ctx: Ctx, venue: str) -> bool:

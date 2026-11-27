@@ -10,6 +10,7 @@ reboot. NativeOrderRecords is constructed only under the real kernel boot A.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 import threading
@@ -66,7 +67,10 @@ from trader.sys.service.exec_wiring import compose_trade_face  # noqa: E402
 from trader.sys.service.oms_runtime import ExecutionFactory, ExecutionInputs  # noqa: E402
 from trader.sys.service.order_records import NativeOrderRecords  # noqa: E402
 from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: E402
-from trader.sys.service.recon_runtime import NativeLocalStateSource  # noqa: E402
+from trader.sys.service.recon_runtime import (  # noqa: E402
+    NativeLocalStateSource,
+    NativeReconHeldError,
+)
 from trader.sys.venues.registry import RetainedAccountReader  # noqa: E402
 from trader_domain.clock import NS_PER_MS, ManualClock  # noqa: E402
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose  # noqa: E402
@@ -76,9 +80,10 @@ from trader_domain.exec_machine import (  # noqa: E402
     OrderState,
     apply_evidence,
 )
+from trader_domain.recon_model import SegmentReads  # noqa: E402
 from trader_domain.risk_codes import RiskCode  # noqa: E402
 from trader_domain.risk_intent import RiskBook  # noqa: E402
-from trader_domain.venue_models import VenueScope  # noqa: E402
+from trader_domain.venue_models import VenueResult, VenueScope  # noqa: E402
 from trader_domain.venue_write_binding import WriteOperation  # noqa: E402
 from trader_domain.venues import VenueId  # noqa: E402
 
@@ -252,6 +257,64 @@ def facts(risk: HandoffRig, engine: ExecEngine) -> dict[str, object]:
     )
 
 
+def _native_fill_guard_diagnostic(error: NativeReconHeldError) -> dict[str, object]:
+    """Read the original failed guard frame after unwinding; no extra read/pass."""
+    if error.args != ("RECON_COMPLETE_NATIVE_FILLS_REQUIRED",):
+        return {"grade": "ORIGINAL_NATIVE_FILL_GUARD_NOT_REACHED"}
+
+    def result_metadata(value: object) -> dict[str, object]:
+        if not isinstance(value, VenueResult):
+            return {"type": type(value).__name__}
+        snapshot = value.snapshot
+        return {
+            "type": type(value).__name__,
+            "outcome_class": value.outcome.outcome_class.value,
+            "outcome_rule": value.outcome.rule,
+            "http_status": value.outcome.http_status,
+            "exchange_code": value.outcome.exchange_code,
+            "data_trustworthy": value.outcome.data_trustworthy,
+            "snapshot_type": type(snapshot).__name__,
+            "snapshot_present": snapshot is not None,
+            "snapshot_count": len(snapshot) if isinstance(snapshot, tuple) else None,
+        }
+
+    trace = error.__traceback__
+    while trace is not None:
+        if trace.tb_frame.f_code is NativeLocalStateSource.adopt_native.__code__:
+            values = trace.tb_frame.f_locals
+            packet: object = values.get("packet")
+            result: object = values.get("result")
+            fills = packet.fills if isinstance(packet, SegmentReads) else None
+            original: object = values.get("original")
+            return {
+                "grade": "ACTUAL_NATIVE_FILL_GUARD_TRACEBACK",
+                "present": {
+                    name: name in values
+                    for name in ("packet", "result", "reader", "receipt", "original")
+                },
+                "types": {
+                    name: type(values.get(name)).__name__
+                    for name in ("packet", "result", "reader", "receipt", "original")
+                },
+                "original_receipt_count": len(original) if isinstance(original, tuple) else None,
+                "predicates": {
+                    "packet_present": packet is not None,
+                    "packet_fills_present": fills is not None,
+                    "packet_fills_complete": None if fills is None else fills.complete,
+                    "result_data_trustworthy": result.outcome.data_trustworthy
+                    if isinstance(result, VenueResult)
+                    else None,
+                    "result_snapshot_present": result.snapshot is not None
+                    if isinstance(result, VenueResult)
+                    else None,
+                },
+                "captured_result": result_metadata(result),
+                "packet_fill_result": result_metadata(None if fills is None else fills.result),
+            }
+        trace = trace.tb_next
+    return {"grade": "ORIGINAL_NATIVE_FILL_GUARD_FRAME_MISSING"}
+
+
 async def recover(  # noqa: PLR0915 -- Keep one natural QUERY/FULL scenario and its resource lifetime together.
     risk: HandoffRig, gate: LoopbackGate, boot_id: str, settings: Settings
 ) -> None:
@@ -365,6 +428,17 @@ async def recover(  # noqa: PLR0915 -- Keep one natural QUERY/FULL scenario and 
         assert after["financial_sha256"] != before["financial_sha256"]
         assert len(cast("list[object]", after["fill_rows"])) == 1
         emit({"boundary": "CP_PWR_QUERY_FILL_COMMITTED_FULL", "facts": after})
+    except NativeReconHeldError as error:
+        try:
+            error.add_note(
+                "CP_PWR_NATIVE_FILL_GUARD "
+                + json.dumps(_native_fill_guard_diagnostic(error), sort_keys=True)
+            )
+        except Exception as diagnostic_error:  # noqa: BLE001 -- A diagnostic cannot replace the original product refusal.
+            error.add_note(
+                "CP_PWR_NATIVE_FILL_GUARD_DIAGNOSTIC_ERROR " + type(diagnostic_error).__name__
+            )
+        raise
     finally:
         await source.quiesce()
 

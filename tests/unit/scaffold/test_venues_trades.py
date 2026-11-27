@@ -991,6 +991,98 @@ def test_okx_trade_file_is_md5_verified_and_rechecked_by_etag(disk: HistoryDisk,
     assert kept == bodies[0]
 
 
+def seed_okx_trades(families: list[str], month: str) -> tuple[list[dict[str, Any]], bytes]:
+    """Kept OKX trade files (on disk with their ledger rows, as a pass leaves them): their plan
+    rows and the bytes each one holds."""
+    rows: list[dict[str, Any]] = []
+    body = okx_zip("x.csv", O1, okx_rows("O1", 3, upper=True))
+    ledger = venues.Ledger("okx", "trades")
+    for family in families:
+        key = f"okx/trades/{family}-SWAP/{okx_name(family, month)}"
+        path = venues.safe_path(key)
+        assert path is not None
+        venues.write_atomic(path, body)
+        rows.append({"key": key, "url": okx_url(family, month), "period": month})
+        saved = {"key": key, "url": okx_url(family, month), "bytes": len(body), "etag": md5(body)}
+        ledger.add(saved | {"at": venues.utc_now()})
+    ledger.close()
+    return rows, body
+
+
+def test_the_okx_etag_recheck_stops_at_unanswered_heads_and_is_due_again_after_a_pause(
+    disk: HistoryDisk, net: Net
+) -> None:
+    del disk
+    rows, body = seed_okx_trades([f"C{n:02d}-USDT" for n in range(12)], "2022-01")
+    refusing = [True]
+
+    def serve(method: str, _url: str, _headers: dict[str, str]) -> Answer:
+        assert method == "HEAD"
+        if refusing[0]:
+            return Answer(403, {"content-length": "0"})
+        return Answer(200, {"etag": f'"{md5(body)}"'})  # unchanged
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+
+    def recheck() -> int:
+        return venues.okx_recheck(ctx, "trades", rows, venues.okx_trades_check, trades=True)
+
+    assert recheck() == 0  # the first call only starts the 30-day clock
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 0
+    assert len(net.calls) == venues.TRADE_STREAK_STOP  # an unanswered HEAD is never "unchanged"
+    assert recheck() == 0
+    assert len(net.calls) == venues.TRADE_STREAK_STOP  # not recorded done: due after the pause
+    refusing[0] = False
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    assert recheck() == 0
+    assert len(net.calls) == venues.TRADE_STREAK_STOP + len(rows)  # every kept file HEADed
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    assert recheck() == 0
+    assert len(net.calls) == venues.TRADE_STREAK_STOP + len(rows)  # done: due in RECHECK_DAYS
+
+
+@pytest.mark.parametrize("cause", ["refused", "failed"])
+def test_the_okx_etag_recheck_registers_its_failures_and_refusals_and_stops_at_a_streak(
+    disk: HistoryDisk, net: Net, cause: str
+) -> None:
+    rows, body = seed_okx_trades([f"C{n:02d}-USDT" for n in range(12)], "2022-01")
+    new = okx_zip("other.csv", O1, okx_rows("O1", 2, upper=True))  # a member never measured
+
+    def serve(method: str, _url: str, headers: dict[str, str]) -> Answer:
+        if method == "HEAD":
+            return Answer(200, {"etag": f'"{md5(new)}"'})  # every file re-published
+        if cause == "failed":
+            return Answer(500, {"content-length": "0"})
+        return file_answer(new, headers, etag=md5(new))
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+
+    def recheck() -> int:
+        return venues.okx_recheck(ctx, "trades", rows, venues.okx_trades_check, trades=True)
+
+    def gets() -> int:
+        return sum(method == "GET" for method, _url, _headers in net.calls)
+
+    tries = 1 if cause == "refused" else venues.FILE_TRIES
+    assert recheck() == 0
+    venues.CLOCK.sleep(31 * 86_400)
+    assert recheck() == 0
+    assert gets() == venues.TRADE_STREAK_STOP * tries  # the streak stops the re-check
+    kept = venues.KeyLog("okx", "trades", cause).rows
+    assert len(kept) == venues.TRADE_STREAK_STOP  # registered, and kept after the close
+    assert {row["count"] for row in kept.values()} == {1}
+    assert recheck() == 0
+    assert gets() == venues.TRADE_STREAK_STOP * tries  # due again only after the pause
+    venues.CLOCK.sleep(venues.TRADE_PAUSE_S)
+    assert recheck() == 0
+    assert gets() == len(rows) * tries  # past the registered files: the other two fetched
+    assert len(venues.KeyLog("okx", "trades", cause).rows) == len(rows)
+    assert all((disk.root / row["key"]).read_bytes() == body for row in rows)  # kept files stay
+
+
 # ---------------------------------------------------------------- Kraken
 
 

@@ -51,7 +51,7 @@ closed keys; every history tool refuses a malformed one):
 | `trades.<venue>.from` | `"earliest"` or `"YYYY-MM"`, the first month a trade tool plans (OKX: a UTC+8 month); narrowing never deletes held files |
 | `venues.<venue>.enabled` | Bybit, OKX and Kraken switches of `venues.py` (replaces the old `venues.enabled` file) |
 | `mbit.<tool>` | optional byte cap of `archive`, `venues`, `mirror`; 0 = none (HISTORY-DAILY-FULLSPEED-20261125) |
-| `rolling` | `forecast_days`, `growth_window_days` (7..61: the counters keep 62 days), `full_margin_bytes` (20 GB) of `history_move.py roll` |
+| `rolling` | `forecast_days`, `growth_window_days` (7..61: the counters keep 62 days), `full_margin_bytes` (20 GB, at least 1 GB) of `history_move.py roll` |
 
 Every data tool runs the same history-disk guard (`history_guard`, copied verbatim
 into each tool) before any write, mkdir or delete under the root, and again before

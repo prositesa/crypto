@@ -367,21 +367,32 @@ def _config_checkers() -> dict[str, Callable[[object], str]]:
 
 @pytest.mark.parametrize(
     ("margin", "accepted"),
-    [(20 * 10**9, True), (0, True), (-1, False), (True, False), ("20e9", False), (2.0e10, False)],
+    [
+        (20 * 10**9, True),
+        (10**9, True),
+        (10**9 - 1, False),
+        (0, False),
+        (-1, False),
+        (True, False),
+        ("20e9", False),
+        (2.0e10, False),
+    ],
 )
-def test_every_tool_reads_rolling_full_margin_bytes_as_a_non_negative_integer(
+def test_every_tool_reads_rolling_full_margin_bytes_as_an_integer_of_at_least_1_gb(
     disk: Disk, margin: object, accepted: bool
 ) -> None:
     """ROLL-GROWTH-COUNTERS: rolling.full_margin_bytes (history_move roll frees a year whenever
     the free space above the floor is below it) is part of the one closed schema, so every tool
     accepts the deployed config and refuses a malformed value alike; a config without it refuses
-    too."""
+    too. PR2 review finding 3: 0 was accepted and switched the full-disk trigger off (the tools
+    stop at or just above the floor, so the free space above it is never below 0: the floor
+    deadlock came back); at least 1 GB, above the gap any tool stops within."""
     disk.cfg["rolling"]["full_margin_bytes"] = margin
     for tool, problem in _config_checkers().items():
         found = problem(disk.cfg)
         assert (found == "") is accepted, (tool, found)
         if not accepted:
-            assert found == "rolling.full_margin_bytes must be a non-negative integer", tool
+            assert found == "rolling.full_margin_bytes must be an integer >= 1000000000", tool
     del disk.cfg["rolling"]["full_margin_bytes"]
     for tool, problem in _config_checkers().items():
         assert problem(disk.cfg).startswith("rolling keys must be exactly"), tool
@@ -419,6 +430,15 @@ def test_the_window_cap_is_the_last_complete_day_the_counters_keep() -> None:
         public_market_reconcile.MAX_WINDOW_DAYS,
     }
     assert caps == {history_move.GROWTH_KEEP_DAYS - 1}
+    margins = {
+        history_move.MIN_FULL_MARGIN_BYTES,
+        mirror.MIN_FULL_MARGIN_BYTES,
+        venues.MIN_FULL_MARGIN_BYTES,
+        public_market_history.MIN_FULL_MARGIN_BYTES,
+        public_market_reconcile.MIN_FULL_MARGIN_BYTES,
+    }
+    assert margins == {10**9}
+    assert public_market_history.CHUNK < 10**9  # the archive tool stops within one chunk
     assert {mirror.GROWTH_KEEP_DAYS, venues.GROWTH_KEEP_DAYS} == {history_move.GROWTH_KEEP_DAYS}
     assert public_market_history.GROWTH_KEEP_DAYS == history_move.GROWTH_KEEP_DAYS
 

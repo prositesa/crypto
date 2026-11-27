@@ -1672,7 +1672,7 @@ def test_a_full_disk_rolls_off_a_year_whatever_the_coverage(rolled: Disk, usage:
 
 def test_the_full_margin_is_the_configs(rolled: Disk, usage: Usage) -> None:
     usage.avail = 1000 + 5 * GB  # 5 GB above the floor
-    rolled.cfg["rolling"]["full_margin_bytes"] = 0
+    rolled.cfg["rolling"]["full_margin_bytes"] = history_move.MIN_FULL_MARGIN_BYTES  # 1 GB
     rolled.write_config()
     assert cli(rolled, "roll") == 0
     assert status(rolled)["decision"] == "measuring"

@@ -282,6 +282,11 @@ MAX_DAYS = 3650
 # today (left out of roll's forecast) and 61 complete ones; a longer window would silently
 # shorten the average and class a year of backfill as steady.
 MAX_WINDOW_DAYS = 61
+# rolling.full_margin_bytes at least: public_market_history stops within one 1 MiB chunk of the
+# floor and mirror within one of its small files (venues writes until below it); a margin of 0,
+# or one below such a gap, is never reached and roll's full-disk trigger never fires (the
+# deadlock at the floor).
+MIN_FULL_MARGIN_BYTES = 10**9
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 MONTH_RE = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])")
 
@@ -402,8 +407,8 @@ def _rolling_problem(rolling: object) -> str:
                 f"rolling.growth_window_days must be {MIN_SAMPLE_DAYS}..{MAX_WINDOW_DAYS}",
             ),
             (
-                _int(rolling["full_margin_bytes"], 0),
-                "rolling.full_margin_bytes must be a non-negative integer",
+                _int(rolling["full_margin_bytes"], MIN_FULL_MARGIN_BYTES),
+                f"rolling.full_margin_bytes must be an integer >= {MIN_FULL_MARGIN_BYTES}",
             ),
         )
     )

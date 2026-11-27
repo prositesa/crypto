@@ -1755,11 +1755,15 @@ def unit_lines(path: Path) -> list[list[str]]:
 
 
 def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_list() -> None:
+    """NFT is a measured crypto category (delisted PF_ of Kraken's expired list, PR2 integrated
+    review): planned for trades, not in the klines allow-list. A category never measured is not
+    planned."""
     now = ms(2026, 11, 25) + 30 * 60_000  # 00:30 UTC
     live = {"status": "live", "top": False}
     universe: dict[str, Any] = {
         "PF_XBTUSD": live | {"opening": ms(2026, 10, 15), "category": "Layer 1"},
         "PF_NFTUSD": live | {"opening": ms(2026, 11, 22), "category": "NFT"},
+        "PF_PREDUSD": live | {"opening": ms(2026, 11, 22), "category": "Prediction markets"},
         "PF_USDTUSD": live | {"opening": ms(2026, 11, 23), "category": "Stablecoin"},
         "PF_AAPLXUSD": live | {"opening": ms(2026, 11, 1), "category": "xStocks"},
         "PF_TSLAUSD": live | {"opening": ms(2026, 11, 1), "category": "Equities"},
@@ -1770,7 +1774,8 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     }
     rows, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", None))
     keys = [row["key"] for row in rows]
-    assert keys[:2] == [  # 2026-11-24 ended only 30 min ago: its unit waits for the settle margin
+    assert keys[:3] == [  # 2026-11-24 ended only 30 min ago: its unit waits for the settle margin
+        "kraken/trades/PF_NFTUSD/PF_NFTUSD-trades-2026-11-23.csv.gz",
         "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-23.csv.gz",
         "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-23.csv.gz",
     ]
@@ -1780,12 +1785,18 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
         "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-09.csv.gz",
         "kraken/trades/PF_DEADUSD/PF_DEADUSD-trades-2026-10.csv.gz",
     }
-    assert {key.split("/")[2] for key in keys} == {"PF_XBTUSD", "PF_USDTUSD", "PF_DEADUSD"}
+    assert {key.split("/")[2] for key in keys} == {
+        "PF_XBTUSD",
+        "PF_NFTUSD",
+        "PF_USDTUSD",
+        "PF_DEADUSD",
+    }
     assert info["excluded"] == {
         "PF_AAPLXUSD": "kraken-category:xStocks",
         "PF_TSLAUSD": "kraken-category:Equities",
     }
-    assert info["unknown_category"] == {"PF_NFTUSD": "kraken-category:NFT"}  # not planned
+    assert info["unknown_category"] == {"PF_PREDUSD": "kraken-category:Prediction markets"}
+    assert info["class_rules"]["kraken-category:NFT"] == 1
     dead = next(row for row in rows if row["key"].endswith("PF_DEADUSD-trades-2026-10.csv.gz"))
     assert dead["end"] == ms(2026, 10, 20, 12)
     klines = {row["symbol"] for row in venues.kraken_plans(universe, now, TODAY)["klines_1m"]}

@@ -760,12 +760,26 @@ KRAKEN_CRYPTO = frozenset(
         "Infrastructure",
     }
 )
-# The categories measured on crypto PF_ perpetuals (instruments of 2026-11-26): the klines
-# allow-list and two more. The trade plan takes these only; a category in neither this list nor
-# KRAKEN_TRADFI (or none) is not planned, named in a warning and in the plan, as Bybit and OKX
-# refuse an unknown class (PR2 integrated review, data-safety 7: a new TradFi category was planned
-# as crypto until someone listed it).
-KRAKEN_CRYPTO_SEEN = KRAKEN_CRYPTO | {"Stablecoin", "Real-world assets"}
+# The categories measured on crypto PF_ perpetuals: the klines allow-list, two more of the live
+# instruments of 2026-11-26, and six more that only delisted ones carry, every one tradfi false, in
+# both kept copies of the expired list (instruments?expired=true of 2026-10-16,
+# .cache/kr-design/account-costs-history/evidence/live/instruments_expired.json, and of 2026-10-23,
+# .cache/claude-85437152/fv/LA-FV3-raw/run1/kraken/K04_futures_instruments_expired.body): NFT (7
+# contracts: LOOKS MOCA ME ANIME ID RARI OMI), Payment and value (STMX AVA), Social (OG ZORA),
+# Interoperability (AXL SXT), Culture (EDU) and DTF (LCAP), each PF_<name>USD. The trade plan takes
+# these only; a category in neither this list nor KRAKEN_TRADFI (or none) is not planned, named in
+# a warning and in the plan, as Bybit and OKX refuse an unknown class (PR2 integrated review,
+# data-safety 7: a new TradFi category was planned as crypto until someone listed it).
+KRAKEN_CRYPTO_SEEN = KRAKEN_CRYPTO | {
+    "Stablecoin",
+    "Real-world assets",
+    "NFT",
+    "Payment and value",
+    "Social",
+    "Interoperability",
+    "Culture",
+    "DTF",
+}
 KRAKEN_UNKNOWN_NOTE = (
     "a PF_ category in neither KRAKEN_TRADFI nor the measured crypto categories (or none) is not "
     "planned until it is added to one of them (decision 1 of DATA-TOOLS-DESIGN-ANSWERS-20261127: "

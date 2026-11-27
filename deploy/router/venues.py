@@ -1710,15 +1710,17 @@ class Growth:
 
 
 GROWTH: Growth | None = None  # venues' growth counters under ROOT (growth())
+MAKE_GROWTH = threading.Lock()  # one Growth per root, also when worker threads ask at once
 
 
 def growth() -> Growth:
     """venues' growth counters, <root>/manifests/growth/venues.json (made at first use for the
     configured root; written under the guard by Growth.flush)."""
     global GROWTH  # noqa: PLW0603 -- One counter per run and root, like the loaded config.
-    if GROWTH is None or GROWTH.root != ROOT:
-        GROWTH = Growth("venues", ROOT, guard_verdict, growth_window_days, now_ms, log.warning)
-    return GROWTH
+    with MAKE_GROWTH:
+        if GROWTH is None or GROWTH.root != ROOT:
+            GROWTH = Growth("venues", ROOT, guard_verdict, growth_window_days, now_ms, log.warning)
+        return GROWTH
 
 
 def count_landed(dest: Path, nbytes: int, held: int) -> None:
@@ -6145,6 +6147,7 @@ def run_venues(venues: list[str], mode: str) -> dict[str, bool]:
     which every venue ran to its end and no file a venue already held was refused or failed, the
     pass proof <run_dir>/venues.pass.json is written (history_move.py prune-nvme reads it)."""
     ctx = Ctx()
+    counters = growth()  # made before the venue threads start
     results: dict[str, bool] = {}
     threads = [
         threading.Thread(
@@ -6156,7 +6159,7 @@ def run_venues(venues: list[str], mode: str) -> dict[str, bool]:
         t.start()
     for t in threads:
         t.join()
-    growth().flush()
+    counters.flush()
     if mode == "sync":
         unfinished = [v for v in venues if v not in ctx.finished]
         held = sum(ctx.held_refused.values())

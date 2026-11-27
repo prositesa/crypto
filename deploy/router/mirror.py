@@ -795,6 +795,7 @@ class Growth:
 
 
 GROWTH: Growth | None = None  # mirror's growth counters under ROOT (growth())
+MAKE_GROWTH = threading.Lock()  # one Growth per root, also when worker threads ask at once
 
 
 def growth_window() -> int:
@@ -808,16 +809,17 @@ def growth() -> Growth:
     """mirror's growth counters, <root>/manifests/growth/mirror.json (made at first use for the
     configured root; written under the guard by Growth.flush)."""
     global GROWTH  # noqa: PLW0603 -- One counter per run and root, like the loaded config.
-    if GROWTH is None or GROWTH.root != ROOT:
-        GROWTH = Growth(
-            "mirror",
-            ROOT,
-            lambda: history_guard(CFG, need_receipt=True),
-            growth_window,
-            wall_ms,
-            log.warning,
-        )
-    return GROWTH
+    with MAKE_GROWTH:
+        if GROWTH is None or GROWTH.root != ROOT:
+            GROWTH = Growth(
+                "mirror",
+                ROOT,
+                lambda: history_guard(CFG, need_receipt=True),
+                growth_window,
+                wall_ms,
+                log.warning,
+            )
+        return GROWTH
 
 
 def size_of(path: Path) -> int:
@@ -1437,10 +1439,11 @@ def fetch(
 ) -> dict[str, int]:
     """fetch_stage, then the growth counters are flushed (Growth.flush, under the guard; also
     when the fetch failed): each fetch of a pass writes them at least once."""
+    counters = growth()  # made before the worker threads start
     try:
         return fetch_stage(stage, rows, cat)
     finally:
-        growth().flush()
+        counters.flush()
 
 
 def fetch_stage(

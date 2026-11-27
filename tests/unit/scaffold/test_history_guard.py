@@ -421,24 +421,22 @@ def test_every_tool_caps_rolling_growth_window_days_at_the_days_the_counters_kee
             assert found == "rolling.growth_window_days must be 7..61", tool
 
 
-def test_the_window_cap_is_the_last_complete_day_the_counters_keep() -> None:
-    caps = {
-        history_move.MAX_WINDOW_DAYS,
-        mirror.MAX_WINDOW_DAYS,
-        venues.MAX_WINDOW_DAYS,
-        public_market_history.MAX_WINDOW_DAYS,
-        public_market_reconcile.MAX_WINDOW_DAYS,
-    }
-    assert caps == {history_move.GROWTH_KEEP_DAYS - 1}
-    margins = {
-        history_move.MIN_FULL_MARGIN_BYTES,
-        mirror.MIN_FULL_MARGIN_BYTES,
-        venues.MIN_FULL_MARGIN_BYTES,
-        public_market_history.MIN_FULL_MARGIN_BYTES,
-        public_market_reconcile.MIN_FULL_MARGIN_BYTES,
-    }
-    assert margins == {10**9}
-    assert public_market_history.CHUNK < 10**9  # the archive tool stops within one chunk
+def test_the_window_cap_and_the_margin_minimum_are_pinned_in_every_copy() -> None:
+    """The window cap is the last complete day the growth counters keep (62 days: today and 61
+    complete ones); the margin minimum (1 GB) lies far above the 1 MiB chunk the archive tool
+    stops within."""
+    assert history_move.GROWTH_KEEP_DAYS == 62
+    assert history_move.MAX_WINDOW_DAYS == 61
+    assert mirror.MAX_WINDOW_DAYS == 61
+    assert venues.MAX_WINDOW_DAYS == 61
+    assert public_market_history.MAX_WINDOW_DAYS == 61
+    assert public_market_reconcile.MAX_WINDOW_DAYS == 61
+    assert history_move.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert mirror.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert venues.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_history.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_reconcile.MIN_FULL_MARGIN_BYTES == 1_000_000_000
+    assert public_market_history.CHUNK == 1_048_576
     assert {mirror.GROWTH_KEEP_DAYS, venues.GROWTH_KEEP_DAYS} == {history_move.GROWTH_KEEP_DAYS}
     assert public_market_history.GROWTH_KEEP_DAYS == history_move.GROWTH_KEEP_DAYS
 

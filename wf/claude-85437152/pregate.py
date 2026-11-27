@@ -686,6 +686,18 @@ def _main_with_oracle(oracle_guard, projection_guard):
                 names = [n.strip() for n in str(node.args[0].value).split(",")]
                 if "request" in names:
                     failures.append(f"guard: {where} parametrize name 'request' is reserved by pytest")
+    # 8b DECISIONS-ON-MAIN-20261127: a user decision section on this branch must already be on main
+    decisions = "docs/spec/readme-answers.md"
+    try:
+        main_text = git(wt, "show", "origin/main:" + decisions)
+        head_text = git(wt, "show", "HEAD:" + decisions)
+    except subprocess.CalledProcessError:
+        notes.append("decisions on main (DECISIONS-ON-MAIN-20261127): origin/main or HEAD readme-answers unreadable; not checked")
+    else:
+        main_heads = {line.strip() for line in main_text.splitlines() if line.startswith("## ")}
+        for line in head_text.splitlines():
+            if line.startswith("## ") and line.strip() not in main_heads:
+                failures.append(f"decision only on this branch (DECISIONS-ON-MAIN-20261127): readme-answers section {line.strip()[:120]!r} is not on origin/main; commit the same decision text to main first")
     # 9 no new self-tamper fence (P0-NO-NEW-FENCE-GUARD): fence_guard.py over the committed trees
     fence_verdict, fence_rows, fence_error = run_fence_guard(wt, base)
     shim = re.search(r"\bshim=(\d+) \(base (\d+)\)", fence_verdict)

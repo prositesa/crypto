@@ -1815,6 +1815,23 @@ def test_roll_removes_no_empty_folder_of_another_filesystem(
     assert not (rolled.root / "data/futures/um/daily/aggTrades/ETHUSDT").exists()  # emptied
 
 
+def test_prune_keeps_an_old_log_and_lock_that_are_not_on_the_source_filesystem(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A log or root lock below the source that reads as another filesystem right before its
+    unlink is kept and listed, never deleted; the others still go."""
+    ready_to_prune(disk)
+    log, lock = disk.src / "mirror.log", disk.src / history_move.ROOT_LOCKS[0]
+    assert log.is_file()
+    assert lock.is_file()
+    foreign_device(monkeypatch, log, lock)
+    assert prune(disk) == 0
+    assert log.read_bytes()
+    assert lock.exists()
+    report = receipt(disk, "prune-receipt.json")
+    assert report["counts"]["locks_deleted"] == len(history_move.ROOT_LOCKS) - 2
+
+
 def test_prune_fsyncs_each_log_copy_before_deleting_its_original(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

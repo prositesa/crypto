@@ -42,9 +42,10 @@ Source /data/archive (fixed), parts data, bybit, okx, kraken, public-dvol, manif
 data/futures/cm is never copied (COIN-M-REMOVED-20261127) and is deleted by prune-nvme. copy,
 verify, final, prune-nvme and init refuse unless lstat(SRC) is a real directory on the filesystem
 of /data and not on the history disk (a symlink or bind mount of the root at the source would make
-prune delete history); prune-nvme also checks every folder and file it deletes for that filesystem
-(lstat st_dev, read right before each unlink and rmdir), and roll removes only empty folders on
-the filesystem of the root.
+prune delete history); prune-nvme also checks every folder and file it deletes below the source
+for that filesystem (lstat st_dev, read right before each unlink and rmdir; the one exception is
+the copy log of the old copy tool on the disk mount, which is on the history filesystem by
+design), and roll removes only empty folders on the filesystem of the root.
 A source part that is not a real directory (a symlink) refuses copy and init and is a mismatch in
 verify. A destination copy stands in for its source only as a regular file (never a symlink or
 folder): with its verified mtime_ns at its verified size; with another mtime_ns (a newer version
@@ -1883,6 +1884,9 @@ class Pruner:
             if digest_file(target, "sha256") != sha:
                 self.keep(str(path), "log copy differs")
                 continue
+            if path.is_relative_to(SRC) and not self.on_source(path):
+                self.keep(str(path), "log not on the source filesystem")
+                continue
             require_guard(self.cfg)
             fsync_file(target)  # durable before its original goes (also a copy an older run left)
             fsync_dir(folder)
@@ -1904,6 +1908,9 @@ class Pruner:
             except BlockingIOError:
                 self.keep(name, "lock held")
             else:
+                if not self.on_source(path):
+                    self.keep(name, "lock not on the source filesystem")
+                    continue
                 require_guard(self.cfg)
                 path.unlink()
                 self.counts["locks_deleted"] += 1

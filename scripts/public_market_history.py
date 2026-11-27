@@ -2531,12 +2531,12 @@ def set_hold(work: Work, steady: str) -> None:
     new byte of a backfill row (older than steady_month; Batch.hold, also for a row refused in an
     earlier traversal); removed by clear_hold once a traversal has settled every row: held, or
     refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked), and
-    by drop_failed_hold whenever a failure ends the pass before that (cycle): the floor (roll must
-    measure growth and free space while the backfill waits for it, else each waits for the
-    other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a refusal of the plan
-    (load_plan), a local error of the plan, DVOL or a fetch, a shutdown, or any other error. A DVOL
-    refusal (dvol_pass) and a per-file refusal of a fetch (Batch.fetch) do not end the pass. Only a
-    failing guard keeps it (nothing is deleted under the root then).
+    by drop_failed_hold whenever a failure ends the pass before that (cycle, last_status): the
+    floor (roll must measure growth and free space while the backfill waits for it, else each
+    waits for the other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a
+    refusal of the plan (load_plan), a local error of the plan, DVOL or a fetch, a shutdown, or
+    any other error. A DVOL refusal (dvol_pass) and a per-file refusal of a fetch (Batch.fetch) do
+    not end the pass. Only a failing guard keeps it (nothing is deleted under the root then).
     Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
     a permanent per-file refusal cannot keep the rolling years measuring for ever. Every call
     stamps the hold afterwards (stamp_hold), before the row's first new byte; a stamp that cannot
@@ -2837,13 +2837,28 @@ def safe_report(work: Work, **fields: object) -> None:
         report(work, **fields)
 
 
+def last_status(work: Work, outcome: str) -> None:
+    """The pass's last status line, with the DVOL tails, written after cycle returned. It still
+    belongs to the pass: a failure here (an unreadable DVOL tail, an OSError) ends the pass like
+    one inside cycle, so it removes the backfill hold before it is raised (drop_failed_hold); a
+    failing guard (DiskWaitError) keeps it."""
+    try:
+        report(work, status=outcome, dvol_tails=dvol_tails(work.state))
+    except DiskWaitError:
+        raise
+    except Exception:
+        drop_failed_hold(work)
+        raise
+
+
 def one_pass(work: Work) -> None:
-    """One cycle and its wait, fenced to the root; every refusal keeps all history (never
-    evicts). A pass that settled waits COMPLETE_WAIT_S, so refusals retry once an hour."""
+    """One cycle, its last status (last_status) and its wait, fenced to the root; every refusal
+    keeps all history (never evicts). A pass that settled waits COMPLETE_WAIT_S, so refusals
+    retry once an hour."""
     with fenced(work.root):
         try:
             outcome = cycle(work)
-            report(work, status=outcome, dvol_tails=dvol_tails(work.state))
+            last_status(work, outcome)
             if outcome != "continuing":
                 wait(COMPLETE_WAIT_S)
         except DiskWaitError:

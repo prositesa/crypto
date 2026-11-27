@@ -1520,6 +1520,47 @@ def test_every_write_and_removal_of_the_backfill_hold_rewrites_its_stamp(
     assert stamped() == written | {"last_ms": june + 6000}  # no hold to remove: no stamp
 
 
+@pytest.mark.parametrize("ending", ["healthy", "unreadable-tail", "io-error"])
+def test_a_failing_last_status_of_a_pass_removes_the_backfill_hold(
+    ending: str, disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """one_pass writes the pass's last status line, with the DVOL tails, after cycle returned. A
+    batch that stopped at ZIP_BATCH_FILES keeps the hold for the next pass; a failure of that
+    last status (an unreadable DVOL tail, an OSError) ends the pass there and waits, so the hold
+    goes as after any failure inside cycle. Before the fix it stayed through the wait."""
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    monkeypatch.setattr(history, "ZIP_BATCH_FILES", 1)
+    waits: list[float] = []
+    monkeypatch.setattr(history, "wait", waits.append)
+    body = _zip_bytes()
+    newer, older = _row(body, date="2024-02"), _row(body, date="2024-01")  # both backfill
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    peer = Peer(small=[_checksum(body, newer)], responses=[_response(body, newer)])
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([newer, older]))
+    if ending == "unreadable-tail":
+        tail = work.state / f"dvol-BTC-{history.DVOL_RESOLUTION}-tail.json"
+        tail.write_text("{not json", encoding="utf-8")
+    elif ending == "io-error":
+
+        def failing(_state: Path) -> dict[str, Any]:
+            raise OSError(errno.EIO, "Input/output error")
+
+        monkeypatch.setattr(history, "dvol_tails", failing)
+    history.one_pass(work)
+    assert history.destination(disk.root, newer).read_bytes() == body
+    status = history.read_json(work.state / "status.json")
+    if ending == "healthy":
+        assert hold.exists()  # the traversal is still open: kept for the next pass
+        assert (status["status"], waits) == ("continuing", [])
+    else:
+        assert not hold.exists()
+        assert (status["status"], waits) == ("refused", [history.REFUSED_WAIT_S])
+
+
 def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

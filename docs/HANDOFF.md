@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Root Codex P5 01a20925 / win-naji (Phase 5; PR216)
 
-- State: Native PAPER order/durable same-files restart, protection/E18 proven. Whole E7 RED43; repaired35 GREEN retained. Passive-stop cause repaired/review C0; app3/bootstrap Linux then whole+first test3 A/3B. Receipt: .cache/integration/receipts/P5-FINAL-E7A7B0-X86-20261127.json.
+- State: Native PAPER/durable restart/protection/E18 proven. Whole failure repairs verified:35 retained+15 PASS; source9560c57, .cache/integration/run-logs/DIAG-P5-PASSIVE-STOP-9560C5-XB.zip. Remaining RP1 thorough, corrected whole x86+first full test3 A/3B, merge/closure.
 
 ### P6 Codex 01a20b61 / win-naji (Phase 6; PR217 Draft)
 
@@ -91,7 +91,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
-| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | Native E2E/protection/E18 retained;35 repaired cases GREEN. Passive-stop source C0, app3/bootstrap then corrected whole x86 + first test3 A/3B, RP1 thorough, exact-head merge/closure. |
+| Phase 5 full closure | Root Codex 01a20925 | claude/p5-path-merge, PR216 | All measured whole repairs verified:35 retained+15 PASS. Native E2E/protection/E18 retained. RP1 thorough, corrected whole x86+first full test3 A/3B, exact-head merge/closure remain. |
 | P5 fill protection | Root Codex 01a20925 | PR216 | Native component PASS1 (30a, 101.66s); final exact-source train pending. |
 | P5 E18 / H3 container checks | Root Codex 01a20925 | PR216 | E18 native component PASS10 (ba4127); final exact-source train pending. |
 | P5-H3-NATIVE-GATE-REUSE-20261126 | Root Codex 01a20925 | PR216 | Component GREEN4915 (TLS HMAC POST200 + SENT journal/audit, UID isolation). Product init/slot/final image/full SI6/whole H3 OPEN; software SDK lock MISSING. |

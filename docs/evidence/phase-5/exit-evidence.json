@@ -228,7 +228,7 @@
     "native_fullB_encodingA_count": 1,
     "independent_integrated_review_count": 1,
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "whole_x86_status": "ACTUAL_E7_RED43; RETAINED_AFFECTED35_GREEN; PASSIVE_STOP_REPAIR_PENDING_APP3_LINUX",
+    "whole_x86_status": "ACTUAL_E7_RED43_REPAIRS_VERIFIED_AFFECTED35_REUSED_PLUS_PASSIVE_STOP15_GREEN; CORRECTED_WHOLE_PENDING",
     "native_fullB_encodingA_status": "NOT_LAUNCHED_ON_KNOWN_RED_E7; FIRST_FULL_NATIVE_REQUIRED_AFTER_REPAIR",
     "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
     "current_collection_metadata_repair": {
@@ -337,9 +337,27 @@
       "source_static": "WINDOWS_SOURCE_ANALYSIS_RUFF_FORMAT_MYPY_GREEN; not Linux runtime evidence",
       "source_static_receipt": ".cache/p5-final-whole-repair-20261127/passive-paper-stop-r5-frozen/root-static/result.json",
       "source_static_sha256": "18562548d897ef44eb32dfaf41fb12f7986287213fe1a6d971fdbdf414f3ec7c",
-      "runtime": "UNRUN_PENDING_LINUX_APP3_AND_BOOTSTRAP_TESTS",
+      "runtime": "GREEN15_LINUX_X86_APP3_AND_ALL_BOOTSTRAP_TESTS; DIAGNOSTIC_COMPONENT_NOT_PHASE_ACCEPTANCE",
       "whole_and_native": "UNRUN_PENDING_ALL_MEASURED_FAILURES_GREEN",
-      "guards": "Public read, startup, constructor, FULL/Writer and retained work not canceled; same clock/deadline and native protection bounds held."
+      "guards": "Public read, startup, constructor, FULL/Writer and retained work not canceled; same clock/deadline and native protection bounds held.",
+      "affected_x86": {
+        "label": "DIAG-P5-PASSIVE-STOP-9560C5-XB",
+        "head": "9560c5714975be6befa595e8c05f2b9d6312da4e",
+        "tree": "caa20cf8608e09f1e6fd202c48e14948e033c36a",
+        "status": "GREEN",
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+        "counts": {
+          "passed": 15
+        },
+        "failures": [],
+        "seconds": 22.4,
+        "source_unchanged_clean": true,
+        "original_Docker_container_absent_verified": true,
+        "root_worktree_not_removed": "Root is the source; no disposable-worktree cleanup requested",
+        "earlier_affected35_GREEN_reused": true,
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P5-PASSIVE-STOP-9560C5-XB.zip",
+        "archive_sha256": "29f173db8668ee256ffab59a34ce8daa7d62dbb1cda7b6cb68045d12f5d0abcb"
+      }
     }
   },
   "component_obligations": {
@@ -353,7 +371,7 @@
     "runtime_adoptions": 0,
     "disposition": "Saved concrete reference-only comparisons and consumed controls retained; final review joins actual consumers. No extra package install or future-phase obligation."
   },
-  "current_runtime_jobs": [],
+  "current_runtime_jobs": 0,
   "formal_phase_closed": false,
   "post_audit_source_delta": {
     "base": "0996d0268167c5339a6185df3700d3fc4be5c3f8",
@@ -785,7 +803,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "Verify repaired app3 and passive-stop bootstrap cases, RP1 thorough; corrected whole x86 overlaps first full test3 A/3B; exact-head merge and full closure. Unaffected GREEN retained.",
+    "next": "All actual whole failure repairs verified (35 retained plus15 passive-stop/bootstrap cases). Only RP1 thorough, corrected whole x86 and first full test3 A/3B, exact-head merge and complete closure.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
@@ -986,7 +1004,7 @@
       "remaining": "Measure original IOC Phase3 verdict flags/public API spans once; bind completed processing margins; true-default x86 verification; remove observers; freeze and ONE final train/review/exact merge. Prior successful native startup/config/IOC durable-restart components remain evidence, not phase acceptance.",
       "completed_startup_scope": "NativePaperExecution._start only; parent ProductionExecutionBootstrap.start_paper still unmeasured. The60s proposal stays unadopted until complete parent/public spans."
     },
-    "status": "NATIVE_CALIBRATION_AND_GREEN16_RETAINED; CURRENT_BOOTSTRAP_PASSIVE_STOP_DELTA_PENDING_LINUX",
+    "status": "NATIVE_CALIBRATION_AND_GREEN16_RETAINED; BOOTSTRAP_PASSIVE_STOP_REVIEW_C0_AFFECTED15_LINUX_GREEN; FINAL_TRAIN_PENDING",
     "native": ".cache/p5-native-final-adoption-20261127/ioc-complete-timing-02936cd-native-20261127-r1/completed-timing-decision.json",
     "native_archive_sha256": "65ec5615c756a09f691c4f5cc6d758b2ef374b07173036e9c8ad447fea320842",
     "native_facts_sha256": "35c8c428f7ad939dbe72f8948e859ddfcad14c42a79672d298dfe8785f05fe22",

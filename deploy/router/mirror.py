@@ -71,11 +71,12 @@ Safety (LA-1 of .cache/p17-design/PLAN.md): the manifest is written atomically a
 keeps the row count and the sha256 (a fetch refuses a manifest that does not match);
 manifests/stage<N>.complete is written only when every row of a whole pass ended "ok" or "skip",
 failed, quarantined and deferred rows go to stage<N>.retry; an .ok mark holds the sha256 and the
-LastModified; a file without a .CHECKSUM is kept in quarantine, never marked ok; only keys of the
-expected shape that stay under the root are fetched; once a month's monthly zip of klines or
-markPriceKlines verifies, that month's daily zips of the same dataset and symbol are deleted. The
-nightly sync re-lists only a completed stage; an unfinished stage resumes from its existing
-manifest.
+LastModified; a file without a .CHECKSUM is kept in quarantine, never marked ok, and a copy of
+that key already held stays as it is with its mark (a re-published version waits in quarantine,
+its row in the retry list, until Binance publishes its .CHECKSUM); only keys of the expected shape
+that stay under the root are fetched; once a month's monthly zip of klines or markPriceKlines
+verifies, that month's daily zips of the same dataset and symbol are deleted. The nightly sync
+re-lists only a completed stage; an unfinished stage resumes from its existing manifest.
 
 Layout: <root>/<key> (the bucket's own paths) and manifests under <root>/manifests/; nothing of the
 history goes to the NVMe. In the run dir only the locks mirror.lock (held by list, fetch and sync,
@@ -852,7 +853,8 @@ def _fetch_one(key: str, size: int, last_modified: str, bucket: Bucket, floor: F
 
 def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
     """Download, verify and publish one file (the guard before its folder, each attempt and its
-    publication): "ok", "quarantine" or "failed"."""
+    publication): "ok", "quarantine" (the new bytes kept beside the key, a held copy and its mark
+    untouched) or "failed"."""
     dest = ROOT / key
     ok_mark = mark_of(dest)
     quarantine = dest.with_name(dest.name + ".quarantine")
@@ -895,16 +897,19 @@ def download(key: str, size: int, last_modified: str, bucket: Bucket) -> str:
             continue
         require_guard()
         if not expected:
+            # Only the new, unverified bytes go to quarantine. A copy already held stays as it is,
+            # with its mark: it may be the only verified copy (history_move prunes the NVMe one).
             tmp.replace(quarantine)
             reason.write_text(
                 f"{utc_now()} no .CHECKSUM (HTTP 404) size={size} last_modified={last_modified}"
                 f" sha256={h.hexdigest()}\n",
                 encoding="utf-8",
             )
-            dest.unlink(missing_ok=True)
-            ok_mark.unlink(missing_ok=True)
             log.error(
-                "QUARANTINE %s: Binance has no .CHECKSUM for it; kept as %s", key, quarantine.name
+                "QUARANTINE %s: Binance has no .CHECKSUM for it; kept as %s%s",
+                key,
+                quarantine.name,
+                "; the copy already held stays" if dest.exists() else "",
             )
             return "quarantine"
         tmp.replace(dest)

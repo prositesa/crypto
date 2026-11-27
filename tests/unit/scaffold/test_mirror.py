@@ -637,6 +637,38 @@ def test_other_checksum_errors_fail_without_quarantine(disk: Disk, net: FakeNet)
     assert list(disk.root.rglob("*.quarantine")) == []
 
 
+@pytest.mark.parametrize(
+    "mark", [f"{sha(b'first')} {LM1}\n", sha(b"first") + "\n"], ids=["verified", "first-version"]
+)
+def test_a_republished_held_file_without_checksum_keeps_the_held_copy(
+    disk: Disk, net: FakeNet, mark: str
+) -> None:
+    """Review finding 2: the held copy and its mark were deleted when Binance re-published the
+    file without a .CHECKSUM (history_move then found the destination unfit, or, after its prune,
+    the only copy was gone); now only the new bytes go to quarantine."""
+    dest = disk.put(monthly(), b"first", mark)
+    ok_mark = dest.with_name(dest.name + ".ok")
+    net.publish(monthly(), b"again", lm=LM2, checksum=404)  # re-published, same size
+    mirror.build_manifest("1")
+    assert mirror.fetch("1") == {"quarantine": 1, "held_refused": 1}
+    assert dest.read_bytes() == b"first"
+    assert ok_mark.read_text(encoding="utf-8") == mark
+    assert dest.with_name(dest.name + ".quarantine").read_bytes() == b"again"
+    assert monthly() in (disk.manifests() / "stage1.retry").read_text(encoding="utf-8")
+    assert not (disk.manifests() / "stage1.complete").exists()
+    gets = net.zip_gets(monthly())
+    assert mirror.fetch("1") == {"quarantine": 1, "held_refused": 1}
+    assert net.zip_gets(monthly()) == gets  # the quarantined version is not fetched again
+    assert dest.read_bytes() == b"first"
+    assert ok_mark.read_text(encoding="utf-8") == mark
+    net.publish(monthly(), b"again", lm=LM2)  # its .CHECKSUM appears
+    assert mirror.fetch("1") == {"ok": 1}
+    assert dest.read_bytes() == b"again"
+    assert ok_mark.read_text(encoding="utf-8") == f"{sha(b'again')} {LM2}\n"
+    assert not dest.with_name(dest.name + ".quarantine").exists()
+    assert (disk.manifests() / "stage1.complete").exists()
+
+
 # ---------------------------------------------------------------- keys: item f, the allow-list
 
 GOOD_KEYS = [

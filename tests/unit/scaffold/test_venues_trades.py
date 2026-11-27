@@ -1164,6 +1164,131 @@ def test_the_okx_etag_recheck_registers_its_failures_and_refusals_and_stops_at_a
     assert all((disk.root / row["key"]).read_bytes() == body for row in rows)  # kept files stay
 
 
+def okx_body(family: str, month: str, rows: int = 3, *, noise: bool = False) -> bytes:
+    """A module-1 monthly zip of the family and month in layout O1 (noise: trade ids that do not
+    compress, so the zip grows with its rows)."""
+    lines = okx_rows("O1", rows, upper=True)
+    if noise:
+        lines = [
+            line.replace(",", f",{hashlib.sha256(line.encode()).hexdigest()}", 1) for line in lines
+        ]
+    return okx_zip(okx_name(family, month).removesuffix(".zip") + ".csv", O1, lines)
+
+
+def test_the_okx_trade_stage_keeps_from_on_the_utc8_label_and_runs_newest_month_first(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    names = ["BTC-USDT", "ETH-USDT"]
+    swaps = [f"{name}-SWAP" for name in names]
+    candle_rows = seed_candles(swaps, "2022-01-01") + seed_candles(swaps, "2022-02-01")
+    universe = {swap: {"category": "1"} for swap in swaps}
+    asked: list[str] = []
+    net.route(OKX_LISTING, okx_listing(asked))
+    months = ("2022-01", "2022-02")
+    bodies = {okx_url(name, month): okx_body(name, month) for name in names for month in months}
+    gone = okx_url("ETH-USDT", "2022-02")  # listed but 404
+
+    def serve(_method: str, url: str, headers: dict[str, str]) -> Answer:
+        if url == gone:
+            return Answer(404, {"content-length": "0"})
+        return file_answer(bodies[url], headers, etag=md5(bodies[url]))
+
+    net.route(OKX_FILES, serve)
+    ctx = venues.Ctx()
+
+    def stage(first: str, mode: str) -> dict[str, int]:
+        monkeypatch.setitem(disk.cfg["trades"], "okx", {"from": first})
+        return venues.okx_trades_stage(ctx, mode, universe, candle_rows)
+
+    assert stage("2022-02", "list") == {}
+    assert asked == ["2022-02"]  # trades.okx.from scopes the listing by its UTC+8 month label
+    stage("earliest", "list")
+    assert asked == ["2022-02", "2022-01"]
+    assert stage("2022-03", "sync") == {}
+    assert net.urls(OKX_FILES) == []  # and the files: none of the manifest in scope, none fetched
+    assert stage("earliest", "sync") == {"ok": 3, "missing": 1}
+    assert net.urls(OKX_FILES) == [  # newest month first across the families
+        okx_url("BTC-USDT", "2022-02"),
+        gone,
+        okx_url("BTC-USDT", "2022-01"),
+        okx_url("ETH-USDT", "2022-01"),
+    ]
+    key = f"okx/trades/ETH-USDT-SWAP/{okx_name('ETH-USDT', '2022-02')}"
+    failed = venues.KeyLog("okx", "trades", "failed").get(key)
+    assert failed is not None
+    assert failed["reason"] == "listed but HTTP 404"
+    assert stage("earliest", "sync") == {"skip": 3, "failing": 1}
+    assert len(net.urls(OKX_FILES)) == 4  # the 404 waits for its retry
+
+
+def test_the_okx_trade_stage_stops_at_a_streak_and_its_recheck_waits_for_the_pause(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del disk
+    names = [f"C{n:02d}-USDT" for n in range(12)]
+    candle_rows = seed_candles([f"{name}-SWAP" for name in names])
+    universe = {f"{name}-SWAP": {"category": "1"} for name in names}
+    net.route(OKX_LISTING, okx_listing([]))
+    net.route(OKX_FILES, lambda _m, _u, _h: Answer(503, {"content-length": "0"}))
+    rechecks: list[str] = []
+
+    def recheck(*_args: object, **_kwargs: object) -> int:
+        rechecks.append("run")
+        return 0
+
+    monkeypatch.setattr(venues, "okx_recheck", recheck)
+    ctx = venues.Ctx()
+    stopped = venues.okx_trades_stage(ctx, "sync", universe, candle_rows)
+    assert stopped == {"failed": venues.TRADE_STREAK_STOP, "stopped": 1}
+    files = len(net.urls(OKX_FILES))
+    assert files == venues.TRADE_STREAK_STOP * venues.FILE_TRIES  # the other files not walked
+    assert venues.pause_suspects("okx") == {
+        f"okx/trades/{name}-SWAP/{okx_name(name, '2022-01')}"
+        for name in names[: venues.TRADE_STREAK_STOP]
+    }
+    assert venues.okx_trades_stage(ctx, "sync", universe, candle_rows) == {"paused": 1}
+    assert len(net.urls(OKX_FILES)) == files
+    assert rechecks == []  # the outage would meet the re-check too
+
+
+def test_an_okx_trade_file_above_the_resume_size_continues_by_range(
+    disk: HistoryDisk, net: Net, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(venues, "RESUME_MIN_BYTES", 1000)
+    body = okx_body("BTC-USDT", "2022-01", 400, noise=True)
+    assert len(body) > 6000
+    digest = hashlib.md5(body, usedforsecurity=False)
+    sums = {"content-md5": base64.b64encode(digest.digest()).decode()}
+    cut = [True]
+
+    def serve(_method: str, _url: str, headers: dict[str, str]) -> Answer:
+        answer = file_answer(body, headers, etag=digest.hexdigest().upper(), **sums)
+        if cut[0]:
+            cut[0], answer.cut = False, 3000  # the connection breaks after 3000 bytes
+        return answer
+
+    net.route(OKX_FILES, serve)
+    row = {
+        "key": f"okx/trades/BTC-USDT-SWAP/{okx_name('BTC-USDT', '2022-01')}",
+        "url": okx_url("BTC-USDT", "2022-01"),
+        "period": "2022-01",
+    }
+    files = venues.TradeFiles.open("okx")
+    assert venues.okx_trade_unit(venues.Ctx(), files, row) == "ok"
+    files.close()
+    assert [headers.get("Range") for _m, _u, headers in net.calls] == [None, "bytes=3000-"]
+    assert (disk.root / row["key"]).read_bytes() == body
+    saved = venues.Ledger("okx", "trades").get(row["key"])
+    assert saved is not None
+    assert (saved["md5"], saved["checksum"], saved["rows"]) == (
+        digest.hexdigest(),
+        "content-md5",
+        400,
+    )
+    assert venues.load_json(venues.mfile("okx", "trades", ".partial.json")) == {}
+    assert not list(disk.root.rglob("*.part"))
+
+
 # ---------------------------------------------------------------- Kraken
 
 

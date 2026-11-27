@@ -1,8 +1,15 @@
 #!/bin/sh
-# Public-data startup only. Parent start-recorder.sh calls this as trader (uid1000).
-# No arguments requests all seven independent supervisors and returns immediately.
+# Public-data and history startup. Parent start-recorder.sh calls this as trader (uid1000).
+# No arguments requests all ten independent supervisors and returns immediately.
 # "run MODE" is the foreground form; invoke it in a new session (setsid).
 # "restart archive|liquidations" finds and retires only that owned worker; its supervisor reloads it.
+# "reload MODE" replaces the owned supervisor of MODE (a running supervisor keeps its old script
+# text, so a deployed argv change reaches it only this way) or starts one when none runs.
+# History modes (HISTORY-ON-USB-20261127, HISTORY-FULL-ON-USB-20261127,
+# HISTORY-ROLLING-YEARS-20261127): mirror, venues, archive and reconcile run their tools with the
+# history config and this run directory; roll runs one history_move.py rolling-years step a day.
+# History data lives only under the config root on the USB disk; this script writes only its
+# locks and logs in the run directory and starts no writer of the retired /data/archive.
 # Runtime path overrides support relocated data volumes and isolated Linux tests.
 set -uf
 umask 077
@@ -14,16 +21,32 @@ DATA=${PUBLIC_MARKET_DATA_DIR:-/data}
 RUN=${PUBLIC_MARKET_RUN_DIR:-"$RECORDER/public-market-run"}
 PY=${PUBLIC_MARKET_PYTHON:-"$RECORDER/venv/bin/python"}
 INVENTORY=$RECORDER/market-symbols.json
+CONFIG=$RECORDER/history.json
 SELF=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
 CONFLICT=75
 MAX_BACKOFF=30
+# One rolling-years step a day: the next step starts this many seconds after the previous ended.
+ROLL_INTERVAL=${PUBLIC_MARKET_ROLL_INTERVAL_S:-86400}
+MODES='live ratios history archive reconcile deribit liquidations mirror venues roll'
+USAGE='usage: start-public-market.sh [start | run MODE | restart archive|liquidations | reload MODE]'
 
 fail() { printf 'public-market startup: %s\n' "$*" >&2; exit 1; }
+
+known_mode() {
+    case $1 in
+        live|ratios|history|archive|reconcile|deribit|liquidations|mirror|venues|roll) return 0 ;;
+    esac
+    return 1
+}
 
 [ "$(id -u)" = 1000 ] || fail 'must run as trader uid1000; parent owns privilege drop'
 for tool in flock setsid nohup env sleep; do
     command -v "$tool" >/dev/null 2>&1 || fail "required existing system tool unavailable: $tool"
 done
+case $ROLL_INTERVAL in
+    ''|*[!0-9]*) fail "roll interval must be a whole number of seconds: $ROLL_INTERVAL" ;;
+esac
+[ "$ROLL_INTERVAL" -gt 0 ] || fail 'roll interval must be positive'
 
 [ ! -L "$RUN" ] || fail 'run directory is a symlink'
 mkdir -p -- "$RUN" || fail 'cannot create private run directory'
@@ -47,25 +70,27 @@ own_session() {
     [ "$3" = "$$" ] && [ "$4" = "$$" ] || fail 'run MODE requires an owned setsid session'
 }
 
-restart_worker() {
-    private_file "$RUN/$1.restart.lock"
-    "$PY" -I -c '
+# PID-free ownership checks of restart and reload. Arguments:
+# ACTION MODE RECORDER DATA RUN CONFIG SCRIPT [STARTED_PID]
+SUPERVISION='
 import contextlib, fcntl, os, select, signal, stat, sys
 from pathlib import Path
 
-recorder, data, run, script = map(Path, sys.argv[1:5])
-mode = sys.argv[5]
+action, mode = sys.argv[1:3]
+recorder, data, run, config, script = map(Path, sys.argv[3:8])
 launcher = run / f"{mode}.launcher.lock"
-resource = data / ("archive/manifests/public-history/history.lock" if mode == "archive"
-                   else "tape/public-market/.liquidations.lock")
-# The exact worker argv launch_worker execs for this mode.
-expected = [b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
-            b"--root", os.fsencode(data / "archive"), b"--inventory",
-            os.fsencode(recorder / "market-symbols.json"), b"--initial-plan",
-            os.fsencode(recorder / "aggTrades-seed-plan.json")]
-if mode == "liquidations":
-    expected = [b"-I", os.fsencode(recorder / "public_liquidation_recorder.py"),
-                b"--root", os.fsencode(data / "tape/public-market")]
+# The exact supervisor command start and reload launch for this mode.
+supervisor = [b"/bin/sh", os.fsencode(script), b"run", os.fsencode(mode)]
+
+def worker_identity():
+    # The exact worker argv launch_worker execs for this mode and the lock it holds for its life.
+    if mode == "archive":
+        return run / "archive.worker.lock", [
+            b"-I", os.fsencode(recorder / "public_market_history.py"), b"loop",
+            b"--config", os.fsencode(config), b"--run-dir", os.fsencode(run)]
+    return data / "tape/public-market/.liquidations.lock", [
+        b"-I", os.fsencode(recorder / "public_liquidation_recorder.py"),
+        b"--root", os.fsencode(data / "tape/public-market")]
 
 def holds(pid, path):
     target = path.stat()
@@ -93,7 +118,10 @@ def command(pid):
 def alive(descriptor):
     return not select.select([descriptor], [], [], 0)[0]
 
-def candidate():
+def own_uid(pid):
+    return (Path("/proc") / str(pid)).stat().st_uid == os.getuid()
+
+def candidate(expected):
     # Every process of this uid running exactly the worker argv; more than one is ambiguous.
     found = []
     for entry in Path("/proc").iterdir():
@@ -109,6 +137,7 @@ def candidate():
     return found[0]
 
 def restart():
+    resource, expected = worker_identity()
     with (run / f"{mode}.restart.lock").open("a", encoding="utf-8") as request:
         try:
             fcntl.flock(request, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -116,7 +145,7 @@ def restart():
             print(f"public-market {mode} restart already requested")
             return
         with contextlib.ExitStack() as bound:
-            worker = candidate()
+            worker = candidate(expected)
             # The descriptor pins this process; every check below must still hold for it.
             worker_fd = os.pidfd_open(worker)
             bound.callback(os.close, worker_fd)
@@ -125,10 +154,9 @@ def restart():
             parent = int(fields[1])
             parent_fd = os.pidfd_open(parent)
             bound.callback(os.close, parent_fd)
-            if (process.stat().st_uid != os.getuid()
-                    or (Path("/proc") / str(parent)).stat().st_uid != os.getuid()
+            if (process.stat().st_uid != os.getuid() or not own_uid(parent)
                     or command(worker)[1:] != expected
-                    or command(parent) != [b"/bin/sh", os.fsencode(script), b"run", os.fsencode(mode)]
+                    or command(parent) != supervisor
                     or fields[1:4] != [str(parent)] * 3
                     or os.getsid(parent) != parent or os.getpgid(parent) != parent
                     or not holds(worker, resource) or not holds(parent, launcher)
@@ -139,19 +167,131 @@ def restart():
                 raise RuntimeError(f"{mode} worker did not retire within60seconds; no forced kill")
             print(f"public-market {mode} worker retired; supervisor reloads source")
 
+def supervisors():
+    # Every process of this uid running exactly the supervisor command that holds the launcher
+    # flock; a starting duplicate that lost the flock is not one.
+    found = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            if (entry.stat().st_uid == os.getuid() and command(entry.name) == supervisor
+                    and holds(entry.name, launcher)):
+                found.append(int(entry.name))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return found
+
+def launcher_free():
+    # A probe flock for an instant; closing the probe releases it before any start.
+    with launcher.open("a", encoding="utf-8") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+    return True
+
+def stop():
+    found = supervisors()
+    if not found:
+        if launcher_free():
+            print(f"public-market {mode} supervisor not running; starting one")
+            return
+        # A supervisor may have taken the flock between the scan and the probe.
+        found = supervisors()
+        if not found:
+            raise RuntimeError(f"{mode} launcher lock is held outside an owned supervisor")
+    if len(found) != 1:
+        raise RuntimeError(f"exactly one {mode} supervisor required, found {len(found)}")
+    with contextlib.ExitStack() as bound:
+        parent = found[0]
+        # The descriptor pins this process; every check below must still hold for it.
+        parent_fd = os.pidfd_open(parent)
+        bound.callback(os.close, parent_fd)
+        if (not own_uid(parent) or command(parent) != supervisor
+                or os.getsid(parent) != parent or os.getpgid(parent) != parent
+                or not holds(parent, launcher) or not alive(parent_fd)):
+            raise RuntimeError(f"{mode} supervisor is outside its owned session or not ready")
+        # Its stop_group sends TERM to the worker group and waits for the worker.
+        signal.pidfd_send_signal(parent_fd, signal.SIGTERM)
+        if not select.select([parent_fd], [], [], 60)[0]:
+            raise RuntimeError(f"{mode} supervisor did not stop within 60 seconds; no forced kill")
+    print(f"public-market {mode} supervisor stopped")
+
+def started(started_pid):
+    try:
+        started_fd = os.pidfd_open(started_pid)
+    except ProcessLookupError:
+        started_fd = -1
+    try:
+        # 200 ticks of 50 ms bound the wait for the new launcher lock holder to 10 seconds
+        # without reading a clock; each tick blocks, on the started process while it lives.
+        for _ in range(200):
+            for pid in supervisors():
+                with contextlib.suppress(ProcessLookupError):
+                    if os.getsid(pid) == pid and os.getpgid(pid) == pid:
+                        print(f"public-market {mode} supervisor running: pid={pid}")
+                        return
+            waiting = [started_fd] if started_fd >= 0 and alive(started_fd) else []
+            select.select(waiting, [], [], 0.05)
+    finally:
+        if started_fd >= 0:
+            os.close(started_fd)
+    raise RuntimeError(f"no {mode} supervisor took its launcher lock within 10 seconds")
+
+label = "restart" if action == "restart" else "reload"
 try:
-    restart()
-except (OSError, ValueError, RuntimeError) as error:
-    print(f"public-market {mode} restart refused: " + str(error), file=sys.stderr)
+    if action == "restart":
+        restart()
+    elif action == "stop":
+        stop()
+    elif action == "started":
+        started(int(sys.argv[8]))
+    else:
+        raise ValueError(f"unknown supervision action: {action}")
+except (OSError, ValueError, RuntimeError, IndexError) as error:
+    print(f"public-market {mode} {label} refused: " + str(error), file=sys.stderr)
     raise SystemExit(1) from None
-' "$RECORDER" "$DATA" "$RUN" "$SELF" "$1"
+'
+
+supervision() {
+    action=$1
+    target=$2
+    shift 2
+    "$PY" -I -c "$SUPERVISION" "$action" "$target" "$RECORDER" "$DATA" "$RUN" "$CONFIG" "$SELF" "$@"
+}
+
+restart_worker() {
+    private_file "$RUN/$1.restart.lock"
+    supervision restart "$1"
+}
+
+reload_mode() {
+    private_file "$RUN/startup.log"
+    private_file "$RUN/$1.launcher.lock"
+    private_file "$RUN/$1.reload.lock"
+    # One reload of a mode at a time; neither the helper nor the new supervisor keeps this fd.
+    exec 8>>"$RUN/$1.reload.lock"
+    reload_status=0
+    flock -n -E "$CONFLICT" 8 || reload_status=$?
+    if [ "$reload_status" = "$CONFLICT" ]; then
+        printf 'public-market %s reload refused: another reload of this mode is running\n' "$1" >&2
+        return 1
+    fi
+    [ "$reload_status" = 0 ] || fail "reload lock refused ($reload_status): $1"
+    supervision stop "$1" 8>&- || return 1
+    nohup setsid env --default-signal=INT,QUIT,TERM /bin/sh "$SELF" run "$1" \
+        >>"$RUN/startup.log" 2>&1 </dev/null 8>&- &
+    started=$!
+    printf 'public-market reload requested: %s pid=%s\n' "$1" "$started"
+    supervision started "$1" "$started" 8>&-
 }
 
 case ${1:-start} in
     start)
-        [ "$#" -le 1 ] || fail 'usage: start-public-market.sh [start | run MODE]'
+        [ "$#" -le 1 ] || fail "$USAGE"
         private_file "$RUN/startup.log"
-        for mode in live ratios history archive reconcile deribit liquidations; do
+        for mode in $MODES; do
             # Each launcher takes its own kernel flock before creating a worker.
             # Concurrent starts can request candidates; only one per mode admits.
             nohup setsid env --default-signal=INT,QUIT,TERM /bin/sh "$SELF" run "$mode" \
@@ -166,12 +306,18 @@ case ${1:-start} in
         restart_worker "$2"
         exit "$?"
         ;;
+    reload)
+        [ "$#" = 2 ] || fail 'usage: start-public-market.sh reload MODE'
+        known_mode "$2" || fail "unknown mode: $2"
+        reload_mode "$2"
+        exit "$?"
+        ;;
     run)
         [ "$#" = 2 ] || fail 'run requires one closed-set mode'
         mode=$2
-        case $mode in live|ratios|history|archive|reconcile|deribit|liquidations) ;; *) fail "unknown mode: $mode" ;; esac
+        known_mode "$mode" || fail "unknown mode: $mode"
         ;;
-    *) fail 'usage: start-public-market.sh [start | run MODE]' ;;
+    *) fail "$USAGE" ;;
 esac
 
 own_session
@@ -203,16 +349,20 @@ launch_worker() {
     # In that case this child inherits stopping=1 and must not exec a new worker.
     [ "$stopping" = 0 ] || return 0
     if [ "$mode" = reconcile ]; then
-        exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop \
-            --live-root "$DATA/tape/public-market" --archive-root "$DATA/archive" \
+        # The history root comes from the config; outputs and the inventory stay on the tape.
+        exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop --config "$CONFIG" \
+            --run-dir "$RUN" --live-root "$DATA/tape/public-market" \
             --output-root "$DATA/tape/public-market" --inventory "$INVENTORY"
     elif [ "$mode" = deribit ]; then
         exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = liquidations ]; then
         exec "$PY" -I "$RECORDER/public_liquidation_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = archive ]; then
-        exec "$PY" -I "$RECORDER/public_market_history.py" loop --root "$DATA/archive" \
-            --inventory "$INVENTORY" --initial-plan "$RECORDER/aggTrades-seed-plan.json"
+        exec "$PY" -I "$RECORDER/public_market_history.py" loop --config "$CONFIG" --run-dir "$RUN"
+    elif [ "$mode" = mirror ] || [ "$mode" = venues ]; then
+        exec "$PY" -I "$RECORDER/$mode.py" loop --config "$CONFIG" --run-dir "$RUN"
+    elif [ "$mode" = roll ]; then
+        exec "$PY" -I "$RECORDER/history_move.py" --config "$CONFIG" roll
     elif [ "$mode" = live ]; then
         exec "$PY" -I "$RECORDER/public_market_recorder.py" live --root "$DATA/tape/public-market" \
             --inventory "$INVENTORY"
@@ -224,7 +374,7 @@ launch_worker() {
 
 retry_pause() {
     [ "$stopping" = 0 ] || return 0
-    exec sleep "$backoff"
+    exec sleep "$pause"
 }
 
 backoff=1
@@ -238,8 +388,17 @@ while [ "$stopping" = 0 ]; do
         wait "$child" 2>/dev/null || :
         break
     fi
-    printf 'public-market worker exited: %s status=%s retry_seconds=%s\n' \
-        "$mode" "$worker_status" "$backoff"
+    if [ "$mode" = roll ]; then
+        # history_move.py roll is one step: every exit, a real failure (status 1, already in the
+        # history ledger) included, waits the daily interval. Other modes never depend on it.
+        pause=$ROLL_INTERVAL
+        printf 'public-market roll step ended: status=%s next_step_seconds=%s\n' \
+            "$worker_status" "$pause"
+    else
+        pause=$backoff
+        printf 'public-market worker exited: %s status=%s retry_seconds=%s\n' \
+            "$mode" "$worker_status" "$backoff"
+    fi
     # Relative, interruptible pacing; no wall-clock reads or startup-success timer.
     retry_pause 9>&- &
     child=$!

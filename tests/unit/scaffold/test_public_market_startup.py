@@ -33,8 +33,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 SCRIPT = Path(__file__).resolve().parents[3] / "deploy/router/start-public-market.sh"
+RECORDER_START = Path(__file__).resolve().parents[3] / "deploy/router/start-recorder.sh"
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-MODES = frozenset({"live", "ratios", "history", "archive", "reconcile", "deribit", "liquidations"})
+HISTORY_MODES = frozenset({"archive", "reconcile", "mirror", "venues", "roll"})
+MODES = HISTORY_MODES | {"live", "ratios", "history", "deribit", "liquidations"}
 PRIVATE_FILE = 0o600
 PRIVATE_DIR = 0o700
 FD_COUNT = 2
@@ -85,35 +87,40 @@ parser.add_argument("--archive-root", type=Path)
 parser.add_argument("--output-root", type=Path)
 parser.add_argument("--inventory", type=Path)
 parser.add_argument("--initial-plan", type=Path)
+parser.add_argument("--config", type=Path)
+parser.add_argument("--run-dir", type=Path)
 args = parser.parse_args()
-if Path(__file__).name == "public_market_reconcile.py":
-    mode = "reconcile"
-    args.root = args.output_root
-elif Path(__file__).name == "public_deribit_recorder.py":
-    mode = "deribit"
-elif Path(__file__).name == "public_liquidation_recorder.py":
-    mode = "liquidations"
-else:
-    mode = "archive" if args.mode == "loop" else args.mode
+mode = {"public_market_reconcile.py": "reconcile", "public_deribit_recorder.py": "deribit",
+    "public_liquidation_recorder.py": "liquidations", "public_market_history.py": "archive",
+    "mirror.py": "mirror", "venues.py": "venues", "history_move.py": "roll",
+}.get(Path(__file__).name, args.mode)
 endpoint = os.environ["FAKE_PUBLIC_ENDPOINT"]
 transport = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 
-def emit(event):
+def descriptor_open(number):
     try:
-        os.fstat(9)
-        inherited = True
+        os.fstat(number)
     except OSError:
-        inherited = False
+        return False
+    return True
+
+def emit(event):
     transport.sendto(json.dumps({"event": event, "mode": mode, "pid": os.getpid(),
         "parent": os.getppid(), "uid": os.getuid(), "group": os.getpgrp(),
-        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": inherited,
-        "attempt": attempt}).encode(), endpoint)
+        "session": os.getsid(0), "args": sys.argv[1:], "launcher_fd": descriptor_open(9),
+        "reload_fd": descriptor_open(8), "attempt": attempt}).encode(), endpoint)
 
-args.root.mkdir(parents=True, exist_ok=True)
-lock_path = args.root / (".function-unused" if mode == "archive" else f".{mode}.lock")
-if mode == "archive":
-    lock_path = args.root / "manifests/public-history/history.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
+# Like the real history tools, the history workers lock in the run directory, before any
+# history disk check; history_move.py reads its run directory from the config.
+run_dir = args.run_dir or Path(os.environ["PUBLIC_MARKET_RUN_DIR"])
+if mode in {"archive", "mirror", "venues"}:
+    lock_path = run_dir / f"{mode}.worker.lock"
+elif mode == "roll":
+    lock_path = run_dir / "history-move.lock"
+else:
+    root = args.output_root if mode == "reconcile" else args.root
+    root.mkdir(parents=True, exist_ok=True)
+    lock_path = root / f".{mode}.lock"
 attempt = 0
 if mode == "archive" and os.environ.get("FAKE_BEFORE_HISTORY_LOCK_GATE"):
     emit("before-history-lock")
@@ -131,7 +138,10 @@ counter.write_text(str(attempt), encoding="ascii")
 if (mode == os.environ.get("FAKE_PUBLIC_FAIL_MODE")
         and attempt <= int(os.environ.get("FAKE_PUBLIC_FAIL_COUNT", "0"))):
     emit("failed")
-    raise SystemExit(7)
+    raise SystemExit(int(os.environ.get("FAKE_PUBLIC_FAIL_STATUS", "7")))
+if mode == os.environ.get("FAKE_PUBLIC_ONESHOT_MODE"):
+    emit("finished")  # One step, then a normal exit, as history_move.py roll does.
+    raise SystemExit(0)
 wake_read,wake_write=os.pipe2(os.O_NONBLOCK|os.O_CLOEXEC)
 previous_wakeup=signal.set_wakeup_fd(wake_write)
 """
@@ -139,7 +149,8 @@ previous_wakeup=signal.set_wakeup_fd(wake_write)
     + """
 signal.signal(signal.SIGTERM,notify)
 signal.signal(signal.SIGINT,notify)
-emit("ready")
+# A history tool whose disk guard fails stays alive and waits; it never exits for that.
+emit("waiting" if mode == os.environ.get("FAKE_PUBLIC_WAIT_MODE") else "ready")
 while not stopped:
     select.select([wake_read],[],[])
     os.read(wake_read,4096)
@@ -239,10 +250,16 @@ class Workers:
     def install(self, *, collector: bool = True) -> None:
         if collector:
             (self.recorder / "public_market_recorder.py").write_text(PEER, encoding="utf-8")
-        (self.recorder / "public_market_history.py").write_text(PEER, encoding="utf-8")
-        (self.recorder / "public_market_reconcile.py").write_text(PEER, encoding="utf-8")
-        (self.recorder / "public_deribit_recorder.py").write_text(PEER, encoding="utf-8")
-        (self.recorder / "public_liquidation_recorder.py").write_text(PEER, encoding="utf-8")
+        for name in (
+            "public_market_history.py",
+            "public_market_reconcile.py",
+            "public_deribit_recorder.py",
+            "public_liquidation_recorder.py",
+            "mirror.py",
+            "venues.py",
+            "history_move.py",
+        ):
+            (self.recorder / name).write_text(PEER, encoding="utf-8")
 
     def read_events(self) -> None:
         try:
@@ -330,9 +347,9 @@ class Workers:
         assert result.returncode == 0, result.stderr
         return result
 
-    def foreground(self, mode: str) -> subprocess.Popen[str]:
+    def foreground(self, mode: str, script: Path = SCRIPT) -> subprocess.Popen[str]:
         process = subprocess.Popen(
-            ["/bin/sh", str(SCRIPT), "run", mode],
+            ["/bin/sh", str(script), "run", mode],
             env=self.env,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -355,6 +372,17 @@ class Workers:
             ["/bin/sh", str(SCRIPT), "restart", mode],
             env=self.env,
             timeout_s=WAIT_S,
+        )
+
+    def reload(self, mode: str, script: Path = SCRIPT) -> subprocess.CompletedProcess[str]:
+        # The manifest restart argv of the history tools; the started supervisor detaches
+        # into its own session and the fixture owner adopts it.
+        return run_owned(
+            ["/bin/sh", str(script), "reload", mode],
+            env=self.env,
+            timeout_s=WAIT_S,
+            wait_for_handoff=True,
+            owner=self.owner,
         )
 
     def stop(self) -> None:
@@ -517,6 +545,48 @@ def assert_free(path: Path) -> None:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
+def expected_args(workers: Workers, mode: str) -> list[str]:
+    """The exact worker argv of each mode (history tools: HISTORY-DESIGN 3.3 and the PR2 CLI)."""
+    tape = str(workers.data / "tape/public-market")
+    config = str(workers.recorder / "history.json")
+    if mode in {"archive", "mirror", "venues"}:
+        return ["loop", "--config", config, "--run-dir", str(workers.run)]
+    if mode == "roll":
+        return ["--config", config, "roll"]
+    if mode == "reconcile":
+        return [
+            "loop",
+            "--config",
+            config,
+            "--run-dir",
+            str(workers.run),
+            "--live-root",
+            tape,
+            "--output-root",
+            tape,
+            "--inventory",
+            str(workers.inventory),
+        ]
+    if mode in {"deribit", "liquidations"}:
+        return ["--root", tape]
+    if mode == "live":
+        return ["live", "--root", tape, "--inventory", str(workers.inventory)]
+    return [mode, "--root", tape]
+
+
+def worker_lock(workers: Workers, mode: str) -> Path:
+    """The lock each fixture worker holds for its life; history tools lock in the run dir."""
+    if mode in {"archive", "mirror", "venues"}:
+        return workers.run / f"{mode}.worker.lock"
+    if mode == "roll":
+        return workers.run / "history-move.lock"
+    return workers.data / "tape/public-market" / f".{mode}.lock"
+
+
+def ready_rows(rows: list[dict[str, Any]], mode: str) -> list[dict[str, Any]]:
+    return [row for row in rows if row["event"] == "ready" and row["mode"] == mode]
+
+
 def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     workers: Workers,
 ) -> None:
@@ -529,37 +599,12 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
         assert row["uid"] == 1000
         assert row["parent"] == row["session"] == row["group"]
         assert row["launcher_fd"] is False
-        args = row["args"]
-        if row["mode"] == "reconcile":
-            assert args[0] == "loop"
-            assert args[args.index("--live-root") + 1] == str(workers.data / "tape/public-market")
-            assert args[args.index("--archive-root") + 1] == str(workers.data / "archive")
-            assert args[args.index("--output-root") + 1] == str(workers.data / "tape/public-market")
-        else:
-            assert args[0] == (
-                "--root"
-                if row["mode"] in {"deribit", "liquidations"}
-                else "loop"
-                if row["mode"] == "archive"
-                else row["mode"]
-            )
-        expected_root = workers.data / (
-            "archive" if row["mode"] == "archive" else "tape/public-market"
-        )
-        if row["mode"] != "reconcile":
-            assert args[args.index("--root") + 1] == str(expected_root)
-        if row["mode"] in {"live", "archive", "reconcile"}:
-            assert args[args.index("--inventory") + 1] == str(workers.inventory)
-        else:
-            assert "--inventory" not in args  # These workers never read the inventory.
-        if row["mode"] == "archive":
-            assert args[args.index("--initial-plan") + 1] == str(
-                workers.recorder / "aggTrades-seed-plan.json"
-            )
+        # Exact argv: only live and reconcile read the inventory; history tools read the config.
+        assert row["args"] == expected_args(workers, row["mode"])
         assert_held(workers.run / f"{row['mode']}.launcher.lock")
         assert stat.S_IMODE((workers.run / f"{row['mode']}.log").stat().st_mode) == PRIVATE_FILE
     second = workers.start()
-    assert second.stdout.count("startup requested") == 7
+    assert second.stdout.count("startup requested") == len(MODES)
     # The duplicate candidates' own process descriptors become readable only after
     # the real flock refusal/exit; no timer is used as a proxy for idempotence.
     active = {row["parent"] for row in ready}
@@ -571,6 +616,8 @@ def test_default_start_is_idempotent_for_all_actual_cli_modes_with_private_logs(
     assert workers.inventory.read_bytes() == original
     assert stat.S_IMODE(workers.run.stat().st_mode) == PRIVATE_DIR
     assert stat.S_IMODE((workers.run / "startup.log").stat().st_mode) == PRIVATE_FILE
+    # No supervisor or history worker writes the retired NVMe archive.
+    assert not (workers.data / "archive").exists()
 
 
 def test_one_worker_failure_retries_without_stopping_other_actual_workers(workers: Workers) -> None:
@@ -636,7 +683,7 @@ def test_archive_restart_joins_old_worker_and_keeps_every_other_mode_and_supervi
         }
         assert not any(row["event"] == "duplicate" for row in rows)
         assert_held(workers.run / "archive.launcher.lock")
-        assert_held(workers.data / "archive/manifests/public-history/history.lock")
+        assert_held(workers.run / "archive.worker.lock")
     finally:
         os.close(old_worker)
 
@@ -666,9 +713,9 @@ def test_concurrent_archive_restart_requests_preserve_one_real_worker(workers: W
     assert all(row["parent"] == original["parent"] for row in rows if row["event"] == "ready")
     assert not any(row["event"] == "duplicate" for row in rows)
     assert_held(workers.run / "archive.launcher.lock")
-    assert_held(workers.data / "archive/manifests/public-history/history.lock")
+    assert_held(workers.run / "archive.worker.lock")
     workers.stop()
-    assert_free(workers.data / "archive/manifests/public-history/history.lock")
+    assert_free(workers.run / "archive.worker.lock")
 
 
 def test_liquidations_restart_joins_only_collector_and_preserves_original_supervisor_and_modes(
@@ -836,7 +883,7 @@ def test_archive_restart_refuses_foreign_history_lock_holder_without_signalling_
     workers: Workers,
 ) -> None:
     workers.install()
-    lock = workers.data / "archive/manifests/public-history/history.lock"
+    lock = workers.run / "archive.worker.lock"
     lock.parent.mkdir(parents=True)
     with foreign_history_holder(lock) as (foreign, foreign_fd):
         assert foreign.stdout is not None
@@ -914,24 +961,35 @@ def test_archive_restart_ignores_unrelated_same_uid_nondumpable_child(workers: W
         workers.stop()
 
 
-def test_archive_restart_refuses_inaccessible_target_history_directory(workers: Workers) -> None:
+@pytest.mark.parametrize("replacement", ["regular-file", "directory"])
+def test_archive_restart_refuses_a_replaced_run_dir_worker_lock_without_signalling(
+    workers: Workers, replacement: str
+) -> None:
     workers.install()
     workers.foreground("archive")
     original = workers.ready(frozenset({"archive"}))[0]
-    lock = workers.data / "archive/manifests/public-history/history.lock"
-    directory = lock.parent
-    original_mode = stat.S_IMODE(directory.stat().st_mode)
+    lock = workers.run / "archive.worker.lock"
+    aside = workers.run / "archive.worker.lock.aside"
     target = os.pidfd_open(original["pid"])
     try:
+        # The worker keeps its flock on the original inode; the path now names another object.
+        lock.rename(aside)
         try:
-            directory.chmod(0)
+            if replacement == "directory":
+                lock.mkdir()
+            else:
+                lock.write_bytes(b"")
             result = workers.restart_archive()
             assert result.returncode == 1
             assert "refused" in result.stderr
             assert "worker retired" not in result.stdout
             assert not select.select([target], [], [], 0)[0]
         finally:
-            directory.chmod(original_mode)
+            if lock.is_dir():
+                lock.rmdir()
+            else:
+                lock.unlink(missing_ok=True)
+            aside.rename(lock)
         assert_held(lock)
     finally:
         os.close(target)
@@ -964,7 +1022,7 @@ def test_archive_restart_refuses_prelock_target_without_claiming_retirement(
         ready = workers.ready(frozenset({"archive"}))[0]
         assert ready["pid"] == before_lock["pid"]
         assert ready["attempt"] == 1
-        assert_held(workers.data / "archive/manifests/public-history/history.lock")
+        assert_held(workers.run / "archive.worker.lock")
 
 
 def test_archive_restart_refuses_a_second_same_command_process_without_signalling_either(
@@ -982,13 +1040,7 @@ def test_archive_restart_refuses_a_second_same_command_process_without_signallin
                 sys.executable,
                 "-I",
                 str(workers.recorder / "public_market_history.py"),
-                "loop",
-                "--root",
-                str(workers.data / "archive"),
-                "--inventory",
-                str(workers.inventory),
-                "--initial-plan",
-                str(workers.recorder / "aggTrades-seed-plan.json"),
+                *expected_args(workers, "archive"),
             ],
             env={**workers.env, "FAKE_BEFORE_HISTORY_LOCK_GATE": str(gate_path)},
             stdin=subprocess.DEVNULL,
@@ -1015,7 +1067,7 @@ def test_archive_restart_refuses_a_second_same_command_process_without_signallin
             retire_foreign_holder(twin)
             fcntl.flock(gate, fcntl.LOCK_UN)
     assert workers.ready(frozenset({"archive"}))[0]["pid"] == original["pid"]
-    assert_held(workers.data / "archive/manifests/public-history/history.lock")
+    assert_held(workers.run / "archive.worker.lock")
 
 
 def test_restart_rejects_other_modes_before_touching_their_workers(workers: Workers) -> None:
@@ -1066,12 +1118,7 @@ def test_foreground_launcher_lock_refuses_duplicate_and_term_reaps_worker(
         )
     )
     assert_free(workers.run / f"{mode}.launcher.lock")
-    app_lock = (
-        workers.data / "archive/manifests/public-history/history.lock"
-        if mode == "archive"
-        else workers.data / "tape/public-market" / f".{mode}.lock"
-    )
-    assert_free(app_lock)
+    assert_free(worker_lock(workers, mode))
     assert not any(row["event"] == "duplicate" for row in workers.events)
 
 
@@ -1274,3 +1321,307 @@ def test_foreign_log_symlink_is_refused_without_modifying_its_target(workers: Wo
     assert preserved.read_bytes() == b"owned history must stay unchanged"
     assert not workers.events
     assert_free(workers.run / "live.launcher.lock")
+
+
+def test_reload_replaces_owned_supervisor_twice_and_keeps_every_other_mode(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.start()
+    original = workers.ready()
+    target = next(row for row in original if row["mode"] == "mirror")
+    old_supervisor = os.pidfd_open(target["parent"])
+    old_worker = os.pidfd_open(target["pid"])
+    try:
+        first = workers.reload("mirror")
+        assert first.returncode == 0, first.stderr
+        assert "mirror supervisor stopped" in first.stdout
+        assert "mirror supervisor running" in first.stdout
+        # Supervisor and worker physically exited before the replacement was started.
+        assert select.select([old_supervisor], [], [], 0)[0]
+        assert select.select([old_worker], [], [], 0)[0]
+    finally:
+        os.close(old_worker)
+        os.close(old_supervisor)
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 2)
+    replacement = ready_rows(rows, "mirror")[-1]
+    assert replacement["attempt"] == 2
+    assert replacement["parent"] != target["parent"]
+    assert replacement["parent"] == replacement["session"] == replacement["group"]
+    assert replacement["args"] == expected_args(workers, "mirror")
+    assert replacement["launcher_fd"] is False
+    assert replacement["reload_fd"] is False
+    assert any(row["event"] == "stopped" and row["pid"] == target["pid"] for row in rows)
+    # A repeated deploy reloads again: the first request lock went with its command.
+    second = workers.reload("mirror")
+    assert second.returncode == 0, second.stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "mirror")) >= 3)
+    assert ready_rows(rows, "mirror")[-1]["attempt"] == 3
+    latest = {row["mode"]: row["pid"] for row in rows if row["event"] == "ready"}
+    assert {mode: pid for mode, pid in latest.items() if mode != "mirror"} == {
+        row["mode"]: row["pid"] for row in original if row["mode"] != "mirror"
+    }
+    assert not any(row["event"] == "duplicate" for row in rows)
+    assert_held(workers.run / "mirror.launcher.lock")
+    assert_held(workers.run / "mirror.worker.lock")
+
+
+def test_reload_without_a_supervisor_starts_one_in_its_own_session(workers: Workers) -> None:
+    workers.install()
+    result = workers.reload("venues")
+    assert result.returncode == 0, result.stderr
+    assert "venues supervisor not running" in result.stdout
+    assert "venues supervisor running" in result.stdout
+    ready = workers.ready(frozenset({"venues"}))
+    assert len(ready) == 1
+    row = ready[0]
+    assert row["parent"] == row["session"] == row["group"]
+    assert row["args"] == expected_args(workers, "venues")
+    assert row["reload_fd"] is False
+    assert_held(workers.run / "venues.launcher.lock")
+    assert stat.S_IMODE((workers.run / "startup.log").stat().st_mode) == PRIVATE_FILE
+    assert stat.S_IMODE((workers.run / "venues.reload.lock").stat().st_mode) == PRIVATE_FILE
+
+
+def test_reload_refuses_a_foreign_launcher_lock_holder_without_signalling_it(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.run.mkdir(mode=PRIVATE_DIR)
+    lock = workers.run / "mirror.launcher.lock"
+    with foreign_history_holder(lock) as (foreign, foreign_fd):
+        assert foreign.stdout is not None
+        assert select.select([foreign.stdout], [], [], WAIT_S)[0]
+        assert foreign.stdout.readline() == "held\n"
+        result = workers.reload("mirror")
+        assert result.returncode == 1
+        assert "mirror reload refused" in result.stderr
+        assert "outside an owned supervisor" in result.stderr
+        assert "supervisor running" not in result.stdout
+        assert foreign.poll() is None
+        assert not select.select([foreign_fd], [], [], 0)[0]
+        assert_held(lock)
+    assert not workers.events
+
+
+def test_reload_reaches_a_supervisor_that_still_runs_the_replaced_script_text(
+    workers: Workers,
+) -> None:
+    workers.install()
+    installed = workers.recorder / "start-public-market.sh"
+    current = SCRIPT.read_text(encoding="utf-8")
+    new_argv = 'loop --config "$CONFIG" --run-dir "$RUN"\n    elif [ "$mode" = mirror ]'
+    old_argv = 'loop --root "$DATA/archive" --inventory "$INVENTORY"\n    elif [ "$mode" = mirror ]'
+    assert current.count(new_argv) == 1
+    installed.write_text(current.replace(new_argv, old_argv), encoding="utf-8")
+    old = workers.foreground("archive", script=installed)
+    original = workers.ready(frozenset({"archive"}))[0]
+    assert original["args"] == [
+        "loop",
+        "--root",
+        str(workers.data / "archive"),
+        "--inventory",
+        str(workers.inventory),
+    ]
+    # The deploy replaces the file by a new inode; the running shell keeps reading the old text.
+    staged = workers.recorder / ".start-public-market.sh.deploy"
+    staged.write_text(current, encoding="utf-8")
+    staged.replace(installed)
+    result = workers.reload("archive", script=installed)
+    assert result.returncode == 0, result.stderr
+    assert "archive supervisor stopped" in result.stdout
+    stdout, stderr = old.communicate(timeout=WAIT_S)
+    assert old.returncode == 0, stdout + stderr
+    rows = workers.observe(lambda events: len(ready_rows(events, "archive")) >= 2)
+    replacement = ready_rows(rows, "archive")[-1]
+    assert replacement["args"] == expected_args(workers, "archive")
+    assert replacement["parent"] != original["parent"]
+    assert replacement["attempt"] == 2
+    assert_held(workers.run / "archive.launcher.lock")
+    assert_held(workers.run / "archive.worker.lock")
+    assert not (workers.data / "archive").exists()
+
+
+def test_reload_refuses_unknown_mode_and_bad_arguments_before_any_supervisor(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.foreground("live")
+    original = workers.ready(frozenset({"live"}))[0]
+    for arguments in (["reload", "not-a-mode"], ["reload"], ["reload", "live", "extra"]):
+        result = run_owned(
+            ["/bin/sh", str(SCRIPT), *arguments],
+            env=workers.env,
+            timeout_s=WAIT_S,
+        )
+        assert result.returncode == 1, arguments
+        assert "public-market startup:" in result.stderr
+    assert workers.events == [original]
+    assert not (workers.run / "not-a-mode.reload.lock").exists()
+    assert not (workers.run / "live.reload.lock").exists()
+
+
+def test_roll_failure_is_logged_and_the_next_step_waits_the_daily_interval(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.env.update(
+        PUBLIC_MARKET_ROLL_INTERVAL_S="3",
+        FAKE_PUBLIC_FAIL_MODE="roll",
+        FAKE_PUBLIC_FAIL_COUNT="1",
+        FAKE_PUBLIC_FAIL_STATUS="1",
+    )
+    workers.start()
+    healthy = workers.ready(MODES - {"roll"})
+    first_pids = {row["mode"]: row["pid"] for row in healthy}
+    ready = workers.ready()
+    roll = next(row for row in ready if row["mode"] == "roll")
+    assert roll["attempt"] == 2
+    assert roll["args"] == expected_args(workers, "roll")
+    # A failed rolling-years step never stops or restarts another mode.
+    assert {row["mode"]: row["pid"] for row in ready if row["mode"] != "roll"} == first_pids
+    failures = [row for row in workers.events if row["event"] == "failed"]
+    assert [(row["mode"], row["attempt"]) for row in failures] == [("roll", 1)]
+    log = (workers.run / "roll.log").read_text(encoding="utf-8")
+    assert "public-market roll step ended: status=1 next_step_seconds=3" in log
+    assert "retry_seconds" not in log
+
+
+def test_roll_step_that_ends_normally_runs_again_after_the_interval(workers: Workers) -> None:
+    workers.install()
+    workers.env.update(PUBLIC_MARKET_ROLL_INTERVAL_S="2", FAKE_PUBLIC_ONESHOT_MODE="roll")
+    process = workers.foreground("roll")
+    rows = workers.observe(lambda events: sum(row["event"] == "finished" for row in events) >= 2)
+    steps = [row for row in rows if row["event"] == "finished"]
+    assert [row["attempt"] for row in steps[:2]] == [1, 2]
+    assert all(row["args"] == expected_args(workers, "roll") for row in steps)
+    assert all(row["parent"] == process.pid for row in steps)
+    log = (workers.run / "roll.log").read_text(encoding="utf-8")
+    assert "public-market roll step ended: status=0 next_step_seconds=2" in log
+    assert "retry_seconds" not in log
+    process.terminate()
+    process.communicate(timeout=WAIT_S)
+    assert process.returncode == 0
+    assert_free(workers.run / "roll.launcher.lock")
+
+
+@pytest.mark.parametrize("interval", ["0", "-3", "1.5", "daily"])
+def test_roll_interval_must_be_a_positive_whole_number(workers: Workers, interval: str) -> None:
+    workers.install()
+    workers.env["PUBLIC_MARKET_ROLL_INTERVAL_S"] = interval
+    process = workers.foreground("roll")
+    stdout, stderr = process.communicate(timeout=WAIT_S)
+    assert process.returncode == 1
+    assert "roll interval" in stdout + stderr
+    assert not workers.events
+    assert not workers.run.exists()
+
+
+def test_history_worker_waiting_for_the_disk_stays_alive_and_restarts_by_its_run_dir_lock(
+    workers: Workers,
+) -> None:
+    workers.install()
+    workers.env["FAKE_PUBLIC_WAIT_MODE"] = "archive"
+    workers.foreground("archive")
+    rows = workers.observe(lambda events: any(row["event"] == "waiting" for row in events))
+    waiting = next(row for row in rows if row["event"] == "waiting")
+    assert waiting["attempt"] == 1
+    assert waiting["args"] == expected_args(workers, "archive")
+    assert_held(workers.run / "archive.worker.lock")
+    result = workers.restart_archive()
+    assert result.returncode == 0, result.stderr
+    assert "worker retired" in result.stdout
+    rows = workers.observe(
+        lambda events: any(row["event"] == "waiting" and row["attempt"] == 2 for row in events)
+    )
+    replacement = next(row for row in rows if row["event"] == "waiting" and row["attempt"] == 2)
+    assert replacement["parent"] == waiting["parent"]
+    # Only the requested restart replaced it; the supervisor never restarted a waiting worker.
+    assert [row["attempt"] for row in rows if row["event"] == "waiting"] == [1, 2]
+    assert not any(row["event"] in {"failed", "duplicate"} for row in rows)
+    assert (workers.counters / "archive").read_text(encoding="utf-8") == "2"
+    # Nothing of the history goes to the NVMe data volume while the disk is absent.
+    assert not workers.data.exists()
+
+
+# The block the switch deploy removed from start-recorder.sh (lines wrapped, commands unchanged).
+OLD_MIRROR_BLOCK = """if [ -f /data/archive/mirror.py ]; then
+  if [ ! -f /data/archive/manifests/stage1.complete ]; then
+    if held /data/archive/.lock; then
+      echo "archive fetch already running"
+    else
+      nohup setsid "$PY" -I /data/archive/mirror.py fetch 1 \\
+        >> /data/archive/mirror.out 2>&1 < /dev/null &
+      echo "archive stage 1 fetch started (pid $!)"
+    fi
+  fi
+  if held /data/archive/.loop.lock; then
+    echo "archive sync loop already running"
+  else
+    nohup setsid "$PY" -I /data/archive/mirror.py loop \\
+      >> /data/archive/mirror.out 2>&1 < /dev/null &
+    echo "archive sync loop started"
+  fi
+fi
+"""
+OLD_WRITER = """import os,socket
+with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as channel:
+    channel.sendto(b'{"event":"old-writer","mode":"old-mirror"}',os.environ['FAKE_PUBLIC_ENDPOINT'])
+"""
+
+
+@pytest.mark.parametrize("startup", ["switch-deploy", "control-old-mirror-block"])
+def test_boot_after_the_switch_deploy_starts_only_new_supervisors_and_no_old_writer(
+    workers: Workers, startup: str
+) -> None:
+    workers.install()
+    # The retired NVMe archive still holds the old mirror program with an unfinished stage 1,
+    # which the old start-recorder.sh resumed at every boot.
+    archive = workers.data / "archive"
+    (archive / "manifests").mkdir(parents=True)
+    (archive / "mirror.py").write_text(OLD_WRITER, encoding="utf-8")
+    before = sorted(path.relative_to(archive) for path in archive.rglob("*"))
+    venv = workers.recorder / "venv/bin"
+    venv.mkdir(parents=True)
+    (venv / "python").symlink_to(sys.executable)
+    text = RECORDER_START.read_text(encoding="utf-8")
+    anchor = "# Public streams, ratios, history tools and reconciliation have independent owners.\n"
+    assert text.count(anchor) == 1
+    if startup == "control-old-mirror-block":
+        # Positive control: the old block must start the old writer, or this test proves nothing.
+        text = text.replace(anchor, OLD_MIRROR_BLOCK + anchor)
+    # Only relocate the volume paths of the original script; its startup logic stays exact.
+    text = (
+        text.replace("/data/recorder", "@RECORDER@")
+        .replace("/data", str(workers.data))
+        .replace("@RECORDER@", str(workers.recorder))
+    )
+    script = workers.recorder / "start-recorder.sh"
+    script.write_text(text, encoding="utf-8")
+    (workers.recorder / "start-public-market.sh").write_bytes(SCRIPT.read_bytes())
+    tape = workers.data / "tape"
+    tape.mkdir()
+    with (tape / ".lock").open("a", encoding="utf-8") as recorder_lock:
+        # The tape recorder already runs; this boot must not start another one.
+        fcntl.flock(recorder_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = run_owned(
+            ["/bin/sh", str(script)],
+            env=workers.env,
+            timeout_s=WAIT_S,
+            wait_for_handoff=True,
+            owner=workers.owner,
+        )
+    assert result.returncode == 0, result.stderr
+    assert "recorder already running" in result.stdout
+    assert result.stdout.count("public-market startup requested") == len(MODES)
+    ready = workers.ready()
+    assert {row["mode"] for row in ready} == MODES
+    assert all(row["args"] == expected_args(workers, row["mode"]) for row in ready)
+    if startup == "control-old-mirror-block":
+        workers.observe(lambda events: any(row["event"] == "old-writer" for row in events))
+        assert "archive sync loop started" in result.stdout
+        assert (archive / "mirror.out").exists()
+        return
+    assert not any(line.startswith("archive") for line in result.stdout.splitlines())
+    assert not any(row["event"] == "old-writer" for row in workers.events)
+    assert sorted(path.relative_to(archive) for path in archive.rglob("*")) == before

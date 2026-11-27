@@ -54,8 +54,10 @@ unresolved ZIP or an unknown contractType blocks new downloads of its own symbol
 aggTrades-complete.json is written only when every row is held verified and nothing is refused
 or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
 an hour. <root>/manifests/holds/archive-backfill.json is written before the first new byte of a
-backfill row (older than the previous month) and removed when a traversal settles: steady growth
-and a row refused before its bytes never hold the rolling years.
+backfill row (older than the previous month) and removed when a traversal settles and when a pass
+stops at the floor (there the backfill waits for space and history_move roll for samples without
+a backfill hold: a hold kept would make them wait for each other for ever): steady growth and a
+row refused before its bytes never hold the rolling years.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
@@ -2519,7 +2521,9 @@ def set_hold(work: Work, steady: str) -> None:
     exists stay out of the growth estimate, a backfill is not growth). Written before the first
     new byte of a backfill row (older than steady_month; Batch.hold, also for a row refused in an
     earlier traversal); removed by clear_hold once a traversal has settled every row: held, or
-    refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked).
+    refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked), and
+    when a pass stops at the floor (cycle: roll must measure growth and free space while the
+    backfill waits for it, else each waits for the other).
     Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
     a permanent per-file refusal cannot keep the rolling years measuring for ever."""
     path = work.root / HOLDS / HOLD_NAME
@@ -2712,6 +2716,9 @@ def cycle(work: Work) -> str:
         dvol_complete, dvol_refused = dvol_pass(work, remaining)
         result = fetch_batch(work, rows, digest, blocked)
     except FloorReached:
+        # The backfill now waits for space and history_move roll frees it only from samples taken
+        # without a backfill hold: a hold kept here would make each wait for the other for ever.
+        clear_hold(work)
         prune_dailies(work, rows)  # frees covered dailies; never anything else
         raise
     pruned = prune_dailies(work, rows) if result.traversed else 0

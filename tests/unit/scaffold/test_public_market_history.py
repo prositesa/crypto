@@ -1083,6 +1083,40 @@ def test_the_per_chunk_floor_keeps_the_newest_months_and_defers_the_pass(
     assert history.unchanged(history.destination(disk.root, newest), newest)
 
 
+def test_a_pass_stopped_by_the_floor_removes_the_backfill_hold(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At the floor the backfill waits for space and history_move roll frees space only from
+    usage samples taken without a backfill hold: the hold written before the backfill row's first
+    byte must go when the floor stops the pass, or each waits for the other for ever."""
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    floor = disk.cfg["floor"]["extra_bytes"]
+    monkeypatch.setattr(
+        shutil, "disk_usage", lambda _path: shutil._ntuple_diskusage(10**12, 10**12 - floor, floor)
+    )
+    body = _zip_bytes()
+    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    opened: list[bool] = []
+
+    class Watching(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            opened.append(hold.exists())
+            return super().open(url, headers)
+
+    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([old]))
+    with pytest.raises(history.FloorReached, match="nothing deleted"):
+        history.cycle(work)
+    assert opened == [True]  # the hold went up before the row's first byte
+    assert not hold.exists()  # and the floor stop removed it
+    assert not history.destination(disk.root, old).exists()
+
+
 def test_capacity_is_reported_never_refused_and_the_floor_is_the_config_rule(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

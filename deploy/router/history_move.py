@@ -9,8 +9,10 @@ rolling-years addendum). Standalone, stdlib only, run as the container user (uid
     check       read-only: config, guard verdict, move state
     init        mount 0755 and <root>/manifests/move; a complete empty receipt when the source holds
                 no data (a fresh disk)
-    copy        copy the source parts (resumes copy_archive.py)
-    verify      verify every copied file (verify.jsonl, verify-receipt.json)
+    copy        copy the source parts (resumes copy_archive.py; a file whose latest verify row is
+                not ok is copied again; refused while copy_archive.py still runs)
+    verify      verify every copied file (verify.jsonl, verify-receipt.json; refused while
+                copy_archive.py still runs)
     stop-old    stop the old mirror and venues loops (after the switch deploy)
     final       last copy and verify with every old writer stopped; writes the activating receipt
     prune-nvme --receipt R   delete the verified NVMe copies and the designed leftovers
@@ -116,7 +118,10 @@ MEMINFO = "/proc/meminfo"
 PARTS = ("data", "bybit", "okx", "kraken", "public-dvol", "manifests")
 CM = "data/futures/cm"
 SKIP = frozenset({CM})
-COPY_TMP = ".copy-tmp-"
+COPY_TMP = ".history-move-copy-"  # this tool's temporary copies
+OLD_COPY_TMP = ".copy-tmp-"  # copy_archive.py's temporary copies
+TMP_PREFIXES = (COPY_TMP, OLD_COPY_TMP)
+COPY_ARCHIVE = "copy_archive.py"
 ROOT_LOCKS = (".lock", ".loop.lock", ".venues.lock", ".venues-loop.lock")
 MIRROR_SYNC_LOCK = ".lock"
 STOP_LOCKS = ((".loop.lock", "mirror"), (".venues-loop.lock", "venues"), (".venues.lock", "venues"))
@@ -735,7 +740,7 @@ def is_temp(name: str) -> bool:
     """A writer's temporary file; a public-history partial download is kept (it is resumed)."""
     if name.endswith(".public-history.part"):
         return False
-    return name.endswith((".part", ".tmp")) or name.startswith((COPY_TMP, ".history-"))
+    return name.endswith((".part", ".tmp")) or name.startswith((*TMP_PREFIXES, ".history-"))
 
 
 def covering_monthly(rel: str) -> str | None:
@@ -790,22 +795,64 @@ def wait_for_writeback() -> None:
         pause(DIRTY_WAIT_S)
 
 
+def unverified_paths(path: Path) -> set[str]:
+    """The paths whose latest verify.jsonl row is not ok (read line by line, a torn tail skipped):
+    copy takes them again even with equal size and mtime_ns, so a same-size replaced or damaged
+    copy does not stay a mismatch forever."""
+    failed: set[str] = set()
+    try:
+        handle = path.open("rb")
+    except FileNotFoundError:
+        return failed
+    with handle:
+        for line in handle:
+            if not line.endswith(b"\n"):
+                break
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and isinstance(row.get("path"), str):
+                if row.get("status") == "ok":
+                    failed.discard(row["path"])
+                else:
+                    failed.add(row["path"])
+    return failed
+
+
+def copy_archive_pids() -> list[int]:
+    """The processes whose command line names copy_archive.py (the bulk copy this tool resumes)."""
+    own = os.getpid()
+    return [
+        pid for pid in pids() if pid != own and any(COPY_ARCHIVE in arg for arg in cmdline(pid))
+    ]
+
+
+def refuse_copy_archive() -> None:
+    if running := copy_archive_pids():
+        raise RefusedError(f"{COPY_ARCHIVE} still runs (pids {running}); stop it first")
+
+
 class Copier:
     """copy_archive.py's copy, resumable and compatible with it: the same parts, data/futures/cm
-    skipped, a held file of equal size and integer mtime skipped, a temporary .copy-tmp- name
-    renamed into place, the source mtime kept, os.sync every 256 MiB or 2,000 files."""
+    skipped, a held file of equal size and equal mtime_ns skipped (copy_archive.py sets the exact
+    source mtime_ns too) unless its latest verify row is not ok, a temporary .history-move-copy-
+    name renamed into place, the source mtime kept, os.sync every 256 MiB or 2,000 files."""
 
     def __init__(self, cfg: dict[str, Any], log: Callable[[str], None]) -> None:
         self.cfg, self.log = cfg, log
         self.root = Path(cfg["root"])
         self.counts: Counter[str] = Counter()
         self.made: set[Path] = set()
+        self.failed: set[str] = set()
         self.pending_bytes = 0
         self.pending_files = 0
 
     def run(self) -> Counter[str]:
         require_guard(self.cfg)
         source_device(self.cfg)
+        refuse_copy_archive()
+        self.failed = unverified_paths(self.root / MOVE / "verify.jsonl")
         last = mono_s()
         for rel, info in part_files(Path(SRC)):
             self.one(rel, info)
@@ -822,7 +869,7 @@ class Copier:
 
     def one(self, rel: str, info: os.stat_result) -> None:
         name = rel.rsplit("/", 1)[-1]
-        if not stat.S_ISREG(info.st_mode) or name.startswith(COPY_TMP):
+        if not stat.S_ISREG(info.st_mode) or name.startswith(TMP_PREFIXES):
             self.counts["not_copied"] += 1
             return
         target = self.root / rel
@@ -830,8 +877,8 @@ class Copier:
         if (
             held is not None
             and stat.S_ISREG(held.st_mode)
-            and held.st_size == info.st_size
-            and int(held.st_mtime) == int(info.st_mtime)
+            and (held.st_size, held.st_mtime_ns) == (info.st_size, info.st_mtime_ns)
+            and rel not in self.failed
         ):
             self.counts["skipped"] += 1
             return
@@ -1044,6 +1091,7 @@ class Verifier:
     def run(self) -> None:
         require_guard(self.cfg)
         source_device(self.cfg)
+        refuse_copy_archive()
         if not is_real_dir(self.root / MOVE):
             raise RefusedError(f"{self.root / MOVE} is missing: run init first")
         self.verified, self.gone = load_verified(self.cfg, self.ledger)
@@ -1053,7 +1101,9 @@ class Verifier:
         last = mono_s()
         try:
             for rel, info in part_files(Path(SRC)):
-                if not stat.S_ISREG(info.st_mode) or rel.rsplit("/", 1)[-1].startswith(COPY_TMP):
+                if not stat.S_ISREG(info.st_mode) or rel.rsplit("/", 1)[-1].startswith(
+                    TMP_PREFIXES
+                ):
                     self.counts["not_regular"] += 1
                     continue
                 pending.discard(rel)

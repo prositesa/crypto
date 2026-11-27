@@ -230,31 +230,85 @@ def test_copy_and_verify_use_the_three_methods_and_leave_cm_and_programs_behind(
     assert checked["counts"]["mismatch"] == checked["counts"]["missing"] == 0
 
 
-def test_copy_resumes_copy_archive_by_size_and_integer_mtime(disk: Disk) -> None:
+def test_copy_resumes_copy_archive_by_size_and_exact_mtime_ns(disk: Disk) -> None:
+    """copy_archive.py sets the exact source mtime_ns on its copies: such a copy is skipped; a
+    same-second copy with other nanoseconds is taken again (verify compares mtime_ns)."""
     build_source(disk.src)
     assert cli(disk, "init") == 0
+    resumed = put(disk.root / OKX, (disk.src / OKX).read_bytes())
     same_second = put(disk.root / DVOL, b"dvol PAGE", MTIME_NS - 400_000_000)
-    other_size = put(disk.root / BYBIT, b"short", MTIME_NS)
-    inode = same_second.stat().st_ino
+    other_size = put(disk.root / KLINES, b"short", MTIME_NS)
+    inode = resumed.stat().st_ino
     assert cli(disk, "copy") == 0
-    assert same_second.stat().st_ino == inode  # equal size and integer mtime: skipped
-    assert same_second.read_bytes() == b"dvol PAGE"
-    assert other_size.read_bytes() == (disk.src / BYBIT).read_bytes()
+    assert resumed.stat().st_ino == inode  # equal size and mtime_ns: skipped
+    assert same_second.read_bytes() == b"dvol page"
+    assert other_size.read_bytes() == (disk.src / KLINES).read_bytes()
     (disk.root / OKX).unlink()
     assert cli(disk, "verify") == 1
-    rows = last_rows(disk)
-    assert rows[DVOL]["status"] == "mismatch"
-    assert rows[OKX]["status"] == "missing"
+    assert last_rows(disk)[OKX]["status"] == "missing"
     checked = receipt(disk, "verify-receipt.json")
     assert checked["status"] == "incomplete"
-    assert checked["counts"]["mismatch"] == 1
     assert checked["counts"]["missing"] == 1
-    assert cli(disk, "copy") == 0  # copy_archive's rule still skips the same-second file
-    assert cli(disk, "verify") == 1
-    put(disk.root / DVOL, b"dvol PAGE", MTIME_NS - 2_000_000_000)
     assert cli(disk, "copy") == 0
     assert cli(disk, "verify") == 0
     assert receipt(disk, "verify-receipt.json")["status"] == "complete"
+
+
+def test_copy_takes_again_a_file_whose_latest_verify_row_is_not_ok(disk: Disk) -> None:
+    """Equal size and mtime_ns but other bytes (a same-size replaced or damaged copy): verify finds
+    the mismatch and the next copy takes the file again instead of skipping it forever."""
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    damaged = put(disk.root / BYBIT, b"bybit klines CSV gz", MTIME_NS)
+    assert damaged.stat().st_size == (disk.src / BYBIT).stat().st_size
+    assert cli(disk, "copy") == 0
+    assert damaged.read_bytes() == b"bybit klines CSV gz"  # nothing tells it apart before verify
+    assert cli(disk, "verify") == 1
+    assert last_rows(disk)[BYBIT]["status"] == "mismatch"
+    assert receipt(disk, "verify-receipt.json")["counts"]["mismatch"] == 1
+    assert cli(disk, "copy") == 0
+    assert damaged.read_bytes() == (disk.src / BYBIT).read_bytes()
+    assert cli(disk, "verify") == 0
+    assert receipt(disk, "verify-receipt.json")["status"] == "complete"
+    inode = damaged.stat().st_ino
+    assert cli(disk, "copy") == 0
+    assert damaged.stat().st_ino == inode  # its latest row is ok now: skipped again
+
+
+def test_copy_uses_its_own_temporary_name_and_copies_no_temporary_file(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    temps = ("public-dvol/BTC/1/.copy-tmp-page.json.gz", "public-dvol/BTC/1/.history-move-copy-x")
+    for rel in temps:
+        put(disk.src / rel, b"a temporary copy")
+    targets: list[str] = []
+    original = history_move.copy_bytes
+
+    def recording(source: Path, target: Path) -> int:
+        targets.append(target.name)
+        return original(source, target)
+
+    monkeypatch.setattr(history_move, "copy_bytes", recording)
+    assert cli(disk, "copy") == 0
+    assert targets
+    assert all(name.startswith(".history-move-copy-") for name in targets), targets
+    assert not any((disk.root / rel).exists() for rel in temps)
+
+
+@pytest.mark.parametrize("command", ["copy", "verify", "final"])
+def test_copy_verify_and_final_refuse_while_copy_archive_runs(
+    command: str, disk: Disk, tmp_path: Path
+) -> None:
+    build_source(disk.src)
+    assert cli(disk, "init") == 0
+    script = put(tmp_path / "copy_archive.py", HOLDER.encode())
+    before = tree(disk.mount)
+    with holding([sys.executable, "-I", str(script)], {}) as process:
+        assert cli(disk, command) == 1
+        assert outcome(process) == "none"
+    assert tree(disk.mount) == before
 
 
 def test_verify_batches_its_fsyncs(

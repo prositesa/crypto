@@ -1799,8 +1799,17 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     assert info["class_rules"]["kraken-category:NFT"] == 1
     dead = next(row for row in rows if row["key"].endswith("PF_DEADUSD-trades-2026-10.csv.gz"))
     assert dead["end"] == ms(2026, 10, 20, 12)
-    klines = {row["symbol"] for row in venues.kraken_plans(universe, now, TODAY)["klines_1m"]}
-    assert klines == {"PF_XBTUSD", "PF_DEADUSD"}
+    plans = venues.kraken_plans(universe, now, TODAY)
+    assert {row["symbol"] for row in plans["klines_1m"]} == {"PF_XBTUSD", "PF_DEADUSD"}
+    # funding is crypto only too (decision 1 covers the non-trade history): the trade scope's
+    # classes, so the TradFi and the unmeasured categories get no funding file
+    funding = {row["symbol"] for row in plans["funding_1h"]}
+    assert funding == {"PF_XBTUSD", "PF_NFTUSD", "PF_USDTUSD", "PF_DEADUSD"}
+    assert venues.kraken_funding_excluded(universe) == {
+        "PF_AAPLXUSD": "kraken-category:xStocks",
+        "PF_PREDUSD": "kraken-category:Prediction markets",
+        "PF_TSLAUSD": "kraken-category:Equities",
+    }
 
 
 def test_tokenized_gold_is_tradfi_on_every_venue_whatever_class_the_venue_gives_it() -> None:
@@ -1819,6 +1828,8 @@ def test_tokenized_gold_is_tradfi_on_every_venue_whatever_class_the_venue_gives_
     rows, info = venues.kraken_trade_plan(kraken, now, venues.Scope("kraken", "", None))
     assert {row["key"].split("/")[2] for row in rows} == {"PF_USDTUSD"}
     assert info["excluded"] == {"PF_PAXGUSD": "tokenized-gold", "PF_XAUTUSD": "tokenized-gold"}
+    funding = venues.kraken_plans(kraken, now, TODAY)["funding_1h"]
+    assert {row["symbol"] for row in funding} == {"PF_USDTUSD"}
 
 
 def test_a_kraken_category_never_measured_is_not_planned_and_is_warned(

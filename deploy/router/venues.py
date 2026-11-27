@@ -61,8 +61,11 @@ stay).
 Kraken (futures.kraken.com, linear perpetuals PF_<COIN>USD) has no bulk archive either: the universe
 is /derivatives/api/v3/instruments, live and ?expired=true; klines_1m, mark_1m, index_1m,
 funding_1h, oi_5m, liqvol_1m and liqvol_1h are written like Bybit's (kr-design KC4: klines and the
-analytics only for the 13 crypto categories of KRAKEN_CRYPTO). Delisted symbols are cut at their
-last funding row + 1 h, else after their last minute with volume.
+analytics only for the 13 crypto categories of KRAKEN_CRYPTO; funding_1h for every crypto PF_ of
+the trade scope, kraken_class: decision 1 covers the non-trade history too, so a TradFi category,
+tokenized gold or a category never measured gets no new funding file, the files already held
+stay). Delisted symbols are cut at their last funding row + 1 h, else after their last minute
+with volume.
 
 Trade history (the dataset `trades` of each venue, always the LAST dataset of a venue's pass, its
 files newest period first across all symbols, so the small datasets stay current and a full disk
@@ -5874,6 +5877,33 @@ def kraken_trade_unit(  # noqa: C901, PLR0911, PLR0912 -- One unit: per-outcome 
     return "ok"
 
 
+def kraken_class(symbol: str, category: str) -> tuple[bool | None, str]:
+    """(crypto, rule) of a PF_ perpetual for its trade and funding history (decision 1 of
+    DATA-TOOLS-DESIGN-ANSWERS-20261127, the non-trade history included): False for tokenized gold
+    (TOKENIZED_GOLD, whatever its category) or a KRAKEN_TRADFI category, True for a measured
+    crypto category (KRAKEN_CRYPTO_SEEN), None for any other category or none (not planned until
+    it is added to one of them: KRAKEN_UNKNOWN_NOTE)."""
+    if symbol.removeprefix("PF_").removesuffix("USD") in TOKENIZED_GOLD:
+        return False, TOKENIZED_GOLD_RULE
+    rule = f"kraken-category:{category or 'empty'}"
+    if category in KRAKEN_TRADFI:
+        return False, rule
+    return (True if category in KRAKEN_CRYPTO_SEEN else None), rule
+
+
+def kraken_funding_excluded(universe: dict[str, Any]) -> dict[str, str]:
+    """The PF_ perpetuals that get no funding file (kraken_class not crypto), with their rule:
+    written in the funding_1h summary."""
+    excluded: dict[str, str] = {}
+    for symbol in sorted(universe):
+        entry = universe[symbol]
+        if isinstance(entry, dict) and KRAKEN_SYMBOL_RE.fullmatch(symbol):
+            crypto, rule = kraken_class(symbol, str(entry.get("category") or ""))
+            if crypto is not True:
+                excluded[symbol] = rule
+    return excluded
+
+
 def kraken_trade_plan(
     universe: dict[str, Any], now: int, scope: Scope
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -5894,14 +5924,11 @@ def kraken_trade_plan(
         opening = entry.get("opening") if isinstance(entry, dict) else None
         if not isinstance(opening, int) or not KRAKEN_SYMBOL_RE.fullmatch(symbol):
             continue
-        category = str(entry.get("category") or "")
-        rule = f"kraken-category:{category or 'empty'}"
-        if symbol.removeprefix("PF_").removesuffix("USD") in TOKENIZED_GOLD:
-            rule = TOKENIZED_GOLD_RULE
-        if category in KRAKEN_TRADFI or rule == TOKENIZED_GOLD_RULE:
+        crypto, rule = kraken_class(symbol, str(entry.get("category") or ""))
+        if crypto is False:
             excluded[symbol] = rule
             continue
-        if category not in KRAKEN_CRYPTO_SEEN:
+        if crypto is None:
             unknown[symbol] = rule  # not planned until the category is known (warned, recorded)
             continue
         end = today
@@ -6148,8 +6175,9 @@ def kraken_since(today: int) -> int:
 
 def kraken_plans(universe: dict[str, Any], now: int, since: int) -> dict[str, list[dict[str, Any]]]:
     """Every file of every dataset, each row tagged with its stage: "live", or "delisted" (fetched
-    after
-    every live file, and only once its cut is known).
+    after every live file, and only once its cut is known). funding_1h only for a crypto PF_
+    (kraken_class: decision 1 covers the non-trade history too, so a TradFi category, tokenized
+    gold or a category never measured gets no new funding file; the files already held stay).
     """
     today = day_start(now)
     plans: dict[str, list[dict[str, Any]]] = {ds.name: [] for ds in KRAKEN_DATASETS}
@@ -6167,8 +6195,9 @@ def kraken_plans(universe: dict[str, Any], now: int, since: int) -> dict[str, li
         first = day_start(opening)
         crypto = entry.get("category") in KRAKEN_CRYPTO
         top = crypto and entry.get("top") is True
+        funding = kraken_class(symbol, str(entry.get("category") or ""))[0] is True
         starts = {
-            "funding_1h": max(first, KRAKEN_FUNDING_FROM),
+            "funding_1h": max(first, KRAKEN_FUNDING_FROM) if funding else None,
             "klines_1m": first if crypto else None,
             "oi_5m": max(first, KRAKEN_OI_FROM) if crypto else None,
             "liqvol_1h": first if crypto and not top else None,
@@ -6232,12 +6261,20 @@ def kraken_run(ctx: Ctx, mode: str) -> dict[str, Any]:
         else:
             now = now_ms()
             plans = kraken_plans(universe, now, kraken_since(day_start(now)))
+            funding_excluded = {
+                "excluded": kraken_funding_excluded(universe),
+                "tokenized_gold_rule": TOKENIZED_GOLD_NOTE,
+                "unknown_category_rule": KRAKEN_UNKNOWN_NOTE,
+            }
             for ds in KRAKEN_DATASETS:
                 write_manifest(
                     "kraken",
                     ds.name,
                     plans[ds.name],
-                    {"estimate": kraken_estimate(ds, plans[ds.name], Ledger("kraken", ds.name))},
+                    {
+                        "estimate": kraken_estimate(ds, plans[ds.name], Ledger("kraken", ds.name)),
+                        **(funding_excluded if ds.name == "funding_1h" else {}),
+                    },
                 )
             trades = kraken_trade_manifest(universe)
             plans[TRADES] = trades if trades is not None else read_manifest("kraken", TRADES) or []

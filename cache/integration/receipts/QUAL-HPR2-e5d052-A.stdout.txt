@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_tape_recorder_restart.py tests/unit/scaffold/test_history_growth.py tests/unit/scaffold/test_history_guard.py tests/unit/scaffold/test_history_move.py tests/unit/scaffold/test_mirror.py tests/unit/scaffold/test_public_market_history.py tests/unit/scaffold/test_public_market_reconcile.py tests/unit/scaffold/test_public_market_reconcile_loop.py tests/unit/scaffold/test_public_market_startup.py tests/unit/scaffold/test_venues_fullspeed.py tests/unit/scaffold/test_venues_okx_funding_patch.py tests/unit/scaffold/test_venues_trades.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 99%]
+.......                                                                  [100%]
+727 passed in 247.64s (0:04:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-27T20:54:39.441131+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166648, "steps": {"snapshot": {"exit": 0, "seconds": 30.4, "tail": "{\"files\": 2535, \"directories\": 205, \"skipped\": 0}", "files": 2535, "directories": 205, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 249.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 727}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN QUAL-HPR2-e5d052-A: pytest-A

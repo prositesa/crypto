@@ -27,8 +27,10 @@ exchangeInfo no longer lists keeps the TradFi or quote class an earlier summary 
 
     python -I mirror.py COMMAND [--config C] [--run-dir R], COMMAND one of
     check           read-only: parses the config (exit 2 when malformed) and prints the guard's
-                    verdict as one JSON line; exit 0 when code and config are sound, also with the
-                    disk absent; it writes, creates and locks nothing (nor does --help)
+                    verdict as one JSON line, with the disk present also the number of files in
+                    the unverifiable register (see Pass record); exit 0 when code and config are
+                    sound, also with the disk absent; it writes, creates and locks nothing (nor
+                    does --help)
     list  <stage>   write the manifest (every key, size, last-modified) and totals
     fetch <stage>   download what the manifest lists; resumable; verified
     sync            one whole pass: new monthly files of stage 1, plus the DAILY files of the
@@ -52,7 +54,7 @@ request pacing stay).
 
 Guard (history_guard, HISTORY-DESIGN 3.1, copied verbatim from history_move.py: a test keeps the
 copies AST-identical), called with need_receipt (item 7: the complete move receipt) before the
-first write and again before every file, every mkdir, every manifest, retry, complete or mark write
+first write and again before every file, mkdir, manifest, retry, complete, register or mark write
 and every delete (drop_daily included). A failing guard writes and deletes nothing: list, fetch and
 sync refuse (exit 1); the loop waits, checks again every 5 minutes, logs one line per verdict change
 and never exits on a missing disk. Floor (HISTORY-DESIGN 1.3, the rule of every history tool): a
@@ -64,8 +66,16 @@ complete.
 Pass record (the interface of history_move.py prune-nvme, HISTORY-DESIGN 4.2): after a whole sync
 that refused no held file (a file already on the root whose row ended neither ok nor skip; fetch
 counts them as "held_refused"), <run_dir>/mirror.pass.json {"tool": "mirror", "root",
-"finished_ms", "held_refused": 0}, written atomically (temporary name, fsync, rename). Mirror holds
-no trade data: it writes no backfill hold and does not read manifests/rolling.
+"finished_ms", "held_refused": 0}, written atomically (temporary name, fsync, rename). A held copy
+that was never verified (no .ok mark, a mark without a sha256, or the first version's "<sha256>
+NO_CHECKSUM" mark: history_move.py's mark_sha finds no digest in it either) whose key Binance still
+publishes without a .CHECKSUM is no refusal: there is no verified copy to protect, and counting it
+would withhold the record until Binance publishes that .CHECKSUM, perhaps never. fetch counts it
+"unverifiable" instead, keeps it as it is (its new bytes wait in quarantine, its row in the retry
+list) and records it once in the register <root>/manifests/mirror-unverifiable.json {"schema": 1,
+"files": {key: {"reason", "first_seen", "last_seen"}}}; its entry goes when the key verifies or its
+file is gone; check reports the count. Mirror holds no trade data: it writes no backfill hold and
+does not read manifests/rolling.
 
 Old months rarely change: the history is downloaded once, and a file Binance re-publishes (a newer
 LastModified in a later listing) is fetched and verified again. Afterwards only new days and months
@@ -155,6 +165,12 @@ DROP_DATASETS = frozenset({"klines", "markPriceKlines"})  # the dailies drop_dai
 PUBLIC_HISTORY = ".public-history."  # public_market_history.py's marks and partials: never mirror's
 MARK_FIELDS = 2  # sha256 LastModified
 HELD_REFUSED = "held_refused"  # fetch's count of held files whose row ended neither ok nor skip
+# fetch's count of the held files that were never verified and that Binance still publishes
+# without a .CHECKSUM: no refusal (no verified copy to protect), recorded once in the register
+UNVERIFIABLE = "unverifiable"
+REGISTER_NAME = "mirror-unverifiable.json"  # <root>/manifests/: the register of those files
+REGISTER_SCHEMA = 1
+REGISTER_ENTRY = ("reason", "first_seen", "last_seen")
 HALTED = "halted"  # a row left untouched because the guard failed during its fetch
 # The program state in the NVMe run dir (HISTORY-DESIGN 1.3, 3.2): locks and the pass record.
 SYNC_LOCK = "mirror.lock"
@@ -734,6 +750,88 @@ def write_mark(mark: Path, sha: str, last_modified: str) -> None:
     tmp.replace(mark)
 
 
+def unverified_reason(dest: Path) -> str:
+    """Why the held copy at dest was never verified, its .ok mark read as history_move.py's
+    mark_sha reads it: "" when the mark records a sha256 and no NO_CHECKSUM (a verified copy, also
+    the first version's one-field mark), else "no .ok mark", "NO_CHECKSUM mark" (the first
+    version's "<sha256> NO_CHECKSUM" of a file it could not verify, as the router's tests of
+    2026-10-16 show it), "unreadable .ok mark" or ".ok mark without a sha256"."""
+    try:
+        words = mark_of(dest).read_bytes().decode("utf-8").split()
+    except FileNotFoundError:
+        return "no .ok mark"
+    except (OSError, ValueError):
+        return "unreadable .ok mark"
+    if "NO_CHECKSUM" in words:
+        return "NO_CHECKSUM mark"
+    return "" if words and SHA_RE.fullmatch(words[0]) else ".ok mark without a sha256"
+
+
+def register_path(root: Path) -> Path:
+    """<root>/manifests/mirror-unverifiable.json: the held files that were never verified and that
+    Binance still publishes without a .CHECKSUM."""
+    return root / "manifests" / REGISTER_NAME
+
+
+def read_register(path: Path) -> dict[str, dict[str, str]]:
+    """The register's files {key: {"reason", "first_seen", "last_seen"}}, {} when it does not
+    exist; OSError or ValueError when it cannot be read or is not a register of REGISTER_SCHEMA."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    closed = _closed(data, ("schema", "files")) and data["schema"] == REGISTER_SCHEMA
+    files = data["files"] if closed else None
+    if not isinstance(files, dict) or not all(
+        isinstance(key, str)
+        and KEY_RE.fullmatch(key)
+        and _closed(entry, REGISTER_ENTRY)
+        and all(isinstance(value, str) for value in entry.values())
+        for key, entry in files.items()
+    ):
+        raise ValueError(f"{path.name}: not a register of schema {REGISTER_SCHEMA}")
+    return cast("dict[str, dict[str, str]]", files)
+
+
+def update_register(seen: dict[str, str], verified: set[str]) -> None:
+    """Record tonight's held, never-verified files that Binance still publishes without a
+    .CHECKSUM (seen: key -> reason) in the register, each key once: its first_seen is kept, its
+    reason and last_seen are renewed (one warning when a key is new). A key that verified tonight
+    (verified: rows ended ok or skip) or whose file is no longer held leaves it. Written atomically
+    after the guard, and only when it changes; an unreadable register is written again with
+    tonight's keys only, with a warning (each key still unverifiable comes back on the next fetch
+    of its stage). The files themselves are never touched."""
+    path = register_path(ROOT)
+    unreadable = False
+    try:
+        files = read_register(path)
+    except (OSError, ValueError) as exc:
+        log.warning("register %s unreadable, written again: %s: %s", path, type(exc).__name__, exc)
+        files, unreadable = {}, True
+    now = utc_now()
+    kept = {
+        key: entry
+        for key, entry in files.items()
+        if key not in verified and key not in seen and (ROOT / key).exists()
+    }
+    for key, reason in sorted(seen.items()):
+        if key not in files:
+            log.warning(
+                "UNVERIFIABLE %s: held but never verified (%s) and Binance still has no .CHECKSUM"
+                " for it; kept as it is, recorded in %s, not a held refusal",
+                key,
+                reason,
+                path.name,
+            )
+        first = files[key]["first_seen"] if key in files else now
+        kept[key] = {"reason": reason, "first_seen": first, "last_seen": now}
+    if kept == files and not unreadable:
+        return  # unchanged, or still no register at all
+    make_dirs(path.parent)
+    body = {"schema": REGISTER_SCHEMA, "files": dict(sorted(kept.items()))}
+    write_atomic(path, (json.dumps(body, indent=1, sort_keys=True) + "\n").encode("ascii"))
+
+
 def drop_daily(monthly_key: str) -> int:
     """After a monthly zip of klines or markPriceKlines verified: delete that month's daily zips of
     the same dataset and symbol, with their marks (the monthly file holds the same rows). Only
@@ -957,6 +1055,20 @@ def fetch_held(
         raise
 
 
+def refusal_kind(key: str, result: str, unverifiable: dict[str, str]) -> str:
+    """How fetch counts a held file whose row ended neither ok nor skip: UNVERIFIABLE (key and
+    reason noted in unverifiable) when its held copy was never verified (unverified_reason) and
+    the row ended "quarantine" (Binance still has no .CHECKSUM for it; download left the held copy
+    and its mark as they were, so the mark read now is the mark held before the fetch): there is
+    no verified copy to protect, so it is no refusal. Else HELD_REFUSED (a verified copy whose
+    re-publication waits, or a failed or deferred row)."""
+    reason = unverified_reason(ROOT / key) if result == "quarantine" else ""
+    if reason:
+        unverifiable[key] = reason
+        return UNVERIFIABLE
+    return HELD_REFUSED
+
+
 def classified(stage: str) -> bool:
     """The stage's summary records a classification under the current CRYPTO_RULE: its manifest
     was listed by this version, and its rows need no other scope check."""
@@ -1017,9 +1129,11 @@ def fetch(
     like a key of another shape: never fetched, never retried. Failed, quarantined and deferred
     rows go to manifests/stage<N>.retry; a whole-manifest pass in which every row ended "ok" or
     "skip" writes manifests/stage<N>.complete. A row whose file was already held and that ended
-    neither "ok" nor "skip" is also counted under "held_refused". A failing guard stops the whole
-    fetch with GuardError: the rows not started are left alone, no retry list and no complete
-    mark."""
+    neither "ok" nor "skip" is also counted under "held_refused", or under "unverifiable" when
+    that held copy was never verified and Binance still has no .CHECKSUM for it (refusal_kind;
+    then recorded in the register, update_register). A failing guard stops the whole fetch with
+    GuardError: the rows not started are left alone, no retry list, no complete mark and no
+    register change."""
     whole, rows, unclassified = fetch_rows(stage, rows)
     out = out_of_scope_keys(rows, unclassified, cat)
     counts: dict[str, int] = {}
@@ -1033,6 +1147,7 @@ def fetch(
             todo.append(row)
     bucket, floor, halt = Bucket(RATE_BYTES_S), Floor(), threading.Event()
     left: list[tuple[str, int, str]] = []
+    unverifiable: dict[str, str] = {}
     done_bytes = 0
     began = mono_s()
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -1045,7 +1160,8 @@ def fetch(
             if result not in ("ok", "skip"):
                 left.append(row)
                 if held:
-                    counts[HELD_REFUSED] = counts.get(HELD_REFUSED, 0) + 1
+                    kind = refusal_kind(row[0], result, unverifiable)
+                    counts[kind] = counts.get(kind, 0) + 1
             if i % 500 == 0 or i == len(todo):
                 progress(stage, (i, len(todo)), done_bytes, began, counts)
     retry = stage_file(stage, ".retry")
@@ -1054,6 +1170,8 @@ def fetch(
         write_atomic(retry, rows_text(left))
     else:
         remove(retry)
+    # every row of todo ended (a guard failure raised above): those not left ended ok or skip
+    update_register(unverifiable, {k for k, _, _ in todo} - {k for k, _, _ in left})
     if whole and not left:
         write_atomic(
             stage_file(stage, ".complete"), f"{utc_now()} {len(rows)} rows {counts}\n".encode()
@@ -1651,8 +1769,18 @@ def loop(run_dir: Path, lock: IO[str]) -> None:
 
 def check(config: str, cfg: dict[str, Any]) -> int:
     """Read-only: the guard's verdict for a sound config as one JSON line on stdout; exit 0 also
-    with the disk absent. It writes, creates and locks nothing."""
+    with the disk absent. With the disk present it also reads the register: "unverifiable" is the
+    number of held files that were never verified and that Binance still publishes without a
+    .CHECKSUM (kept, no held refusal; null with the disk absent, a text when the register cannot
+    be read). It writes, creates and locks nothing."""
     verdict = history_guard(cfg, need_receipt=False)
+    register = register_path(Path(cfg["root"]))
+    unverifiable: int | str | None = None
+    if not verdict:
+        try:
+            unverifiable = len(read_register(register))
+        except (OSError, ValueError) as exc:
+            unverifiable = f"register unreadable: {type(exc).__name__}: {exc}"
     report = {
         "tool": "mirror",
         "config": config,
@@ -1661,6 +1789,8 @@ def check(config: str, cfg: dict[str, Any]) -> int:
         "guard": verdict or "ok",
         "active": not verdict and history_guard(cfg, need_receipt=True) == "",
         "mbit": cfg["mbit"]["mirror"],
+        "unverifiable": unverifiable,
+        "register": str(register),
     }
     sys.stdout.write(json.dumps(report, sort_keys=True) + "\n")
     sys.stdout.flush()

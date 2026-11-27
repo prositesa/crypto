@@ -659,6 +659,7 @@ def test_a_republished_held_file_without_checksum_keeps_the_held_copy(
     assert dest.with_name(dest.name + ".quarantine").read_bytes() == b"again"
     assert monthly() in (disk.manifests() / "stage1.retry").read_text(encoding="utf-8")
     assert not (disk.manifests() / "stage1.complete").exists()
+    assert not (disk.manifests() / mirror.REGISTER_NAME).exists()  # a verified copy: a refusal
     gets = net.zip_gets(monthly())
     assert mirror.fetch("1") == {"quarantine": 1, "held_refused": 1}
     assert net.zip_gets(monthly()) == gets  # the quarantined version is not fetched again
@@ -670,6 +671,145 @@ def test_a_republished_held_file_without_checksum_keeps_the_held_copy(
     assert ok_mark.read_text(encoding="utf-8") == f"{sha(b'again')} {LM2}\n"
     assert not dest.with_name(dest.name + ".quarantine").exists()
     assert (disk.manifests() / "stage1.complete").exists()
+
+
+# ---------------------------------------------------------------- unverifiable held files (N1)
+
+NIGHT1 = "2026-11-01T15:30:00Z"
+NIGHT2 = "2026-11-02T15:30:00Z"
+
+
+def text_or_none(path: Path) -> str | None:
+    return path.read_text(encoding="utf-8") if path.exists() else None
+
+
+def register_of(disk: Disk) -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(
+        (disk.manifests() / mirror.REGISTER_NAME).read_text(encoding="utf-8")
+    )
+    return loaded
+
+
+@pytest.mark.parametrize(
+    ("mark", "reason"),
+    [
+        (None, "no .ok mark"),
+        (f"{sha(b'legacy')} NO_CHECKSUM\n", "NO_CHECKSUM mark"),  # the router tests' first version
+        ("torn", ".ok mark without a sha256"),
+    ],
+    ids=["no-mark", "no-checksum-mark", "torn-mark"],
+)
+def test_a_never_verified_held_file_without_checksum_is_registered_once_not_refused(
+    disk: Disk,
+    net: FakeNet,
+    monkeypatch: pytest.MonkeyPatch,
+    mirror_log: pytest.LogCaptureFixture,
+    mark: str | None,
+    reason: str,
+) -> None:
+    """Review N1: a held copy that was never verified, of a key Binance still publishes without
+    a .CHECKSUM, counted "held_refused" every night (mirror.pass.json was never written and
+    prune-nvme waited for ever). It is now counted "unverifiable", kept as it is and recorded
+    once in the register: first_seen stays, last_seen moves."""
+    night = [NIGHT1]
+    monkeypatch.setattr(mirror, "utc_now", lambda: night[0])
+    dest = disk.put(monthly(), b"legacy", mark)
+    ok_mark = dest.with_name(dest.name + ".ok")
+    net.publish(monthly(), b"legacy", checksum=404)
+    mirror.build_manifest("1")
+    assert mirror.fetch("1") == {"quarantine": 1, "unverifiable": 1}
+    assert dest.read_bytes() == b"legacy"
+    assert text_or_none(ok_mark) == mark
+    assert monthly() in (disk.manifests() / "stage1.retry").read_text(encoding="utf-8")
+    first = {"reason": reason, "first_seen": NIGHT1, "last_seen": NIGHT1}
+    assert register_of(disk) == {"schema": 1, "files": {monthly(): first}}
+    gets = net.zip_gets(monthly())
+    night[0] = NIGHT2
+    assert mirror.fetch("1") == {"quarantine": 1, "unverifiable": 1}
+    assert net.zip_gets(monthly()) == gets  # its quarantined bytes are not fetched again
+    assert dest.read_bytes() == b"legacy"
+    assert text_or_none(ok_mark) == mark
+    again = {"reason": reason, "first_seen": NIGHT1, "last_seen": NIGHT2}
+    assert register_of(disk) == {"schema": 1, "files": {monthly(): again}}
+    noted = [m for m in messages(mirror_log, logging.WARNING) if m.startswith("UNVERIFIABLE")]
+    assert len(noted) == 1
+    assert reason in noted[0]
+
+
+def test_unverifiable_files_do_not_withhold_the_pass_record_and_check_counts_them(
+    disk: Disk, net: FakeNet, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review N1: the whole sync writes mirror.pass.json; check reports the register's count,
+    which drops when the key verifies once Binance publishes its .CHECKSUM."""
+    dest = disk.put(monthly(), b"legacy", f"{sha(b'legacy')} NO_CHECKSUM\n")
+    net.publish(monthly(), b"legacy", checksum=404)
+
+    def unverifiable() -> object:
+        assert mirror.main(disk.args("check")) == 0
+        report: dict[str, Any] = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+        assert report["register"] == str(disk.manifests() / mirror.REGISTER_NAME)
+        return report["unverifiable"]
+
+    assert unverifiable() == 0
+    assert mirror.main(disk.args("sync")) == 0
+    assert json.loads((disk.run / mirror.PROOF_NAME).read_text(encoding="utf-8")) == {
+        "tool": "mirror",
+        "root": str(disk.root),
+        "finished_ms": FIXED_MS,
+        "held_refused": 0,
+    }
+    assert history_move.missing_passes(disk.cfg, FIXED_MS - 1) == ["venues"]
+    assert dest.read_bytes() == b"legacy"
+    assert unverifiable() == 1
+    net.publish(monthly(), b"legacy")  # its .CHECKSUM appears
+    assert mirror.fetch("1") == {"ok": 1}
+    assert dest.with_name(dest.name + ".ok").read_text(encoding="utf-8") == (
+        f"{sha(b'legacy')} {LM1}\n"
+    )
+    assert register_of(disk) == {"schema": 1, "files": {}}
+    assert unverifiable() == 0
+
+
+def test_a_never_verified_held_file_that_fails_otherwise_is_a_held_refusal(
+    disk: Disk, net: FakeNet
+) -> None:
+    """Only a missing .CHECKSUM makes a never-verified held file unverifiable: another failure
+    (here the .CHECKSUM request answers 403) is a held refusal, as before."""
+    dest = disk.put(monthly(), b"legacy")
+    net.publish(monthly(), b"legacy", checksum=403)
+    mirror.build_manifest("1")
+    assert mirror.fetch("1") == {"failed": 1, "held_refused": 1}
+    assert dest.read_bytes() == b"legacy"
+    assert not (disk.manifests() / mirror.REGISTER_NAME).exists()
+
+
+def test_a_registered_file_that_is_gone_leaves_the_register(disk: Disk, net: FakeNet) -> None:
+    dest = disk.put(monthly(), b"legacy")
+    net.publish(monthly(), b"legacy", checksum=404)
+    mirror.build_manifest("1")
+    assert mirror.fetch("1") == {"quarantine": 1, "unverifiable": 1}
+    assert list(register_of(disk)["files"]) == [monthly()]
+    dest.unlink()  # gone (removed by hand): no longer held
+    assert mirror.fetch("1") == {"quarantine": 1}
+    assert register_of(disk) == {"schema": 1, "files": {}}
+
+
+def test_an_unreadable_register_is_reported_by_check_and_written_again(
+    disk: Disk,
+    net: FakeNet,
+    capsys: pytest.CaptureFixture[str],
+    mirror_log: pytest.LogCaptureFixture,
+) -> None:
+    disk.put(monthly(), b"legacy")
+    net.publish(monthly(), b"legacy", checksum=404)
+    mirror.build_manifest("1")
+    (disk.manifests() / mirror.REGISTER_NAME).write_text("{torn", encoding="utf-8")
+    assert mirror.main(disk.args("check")) == 0
+    report = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert report["unverifiable"].startswith("register unreadable: JSONDecodeError")
+    assert mirror.fetch("1") == {"quarantine": 1, "unverifiable": 1}
+    assert list(register_of(disk)["files"]) == [monthly()]
+    assert any(m.startswith("register ") for m in messages(mirror_log, logging.WARNING))
 
 
 # ---------------------------------------------------------------- keys: item f, the allow-list
@@ -1790,6 +1930,7 @@ def test_check_and_help_touch_no_disk(
     assert "loop" in capsys.readouterr().out
     report = check()
     assert (report["guard"], report["active"], report["root"]) == ("ok", True, str(disk.root))
+    assert report["unverifiable"] == 0  # no register: none recorded
     _receipt_missing(disk)
     report = check()
     assert (report["guard"], report["active"]) == ("ok", False)
@@ -1797,6 +1938,7 @@ def test_check_and_help_touch_no_disk(
     report = check()
     assert report["guard"].startswith("marker:")
     assert report["active"] is False
+    assert report["unverifiable"] is None  # the disk is absent: the register is not read
     seen: dict[str, object] = {}
     monkeypatch.setattr(logging, "basicConfig", lambda **kwargs: seen.update(kwargs))
     assert mirror.main(disk.args("check")) == 0

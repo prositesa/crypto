@@ -25,8 +25,13 @@ if TYPE_CHECKING:
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GUARD = "history_guard"
-# Every file that holds a copy of the guard; PR2 adds mirror.py, venues.py and the two scripts.
-GUARD_COPIES = ("deploy/router/history_move.py",)
+# Every file that holds a copy of the guard; venues.py joins when its PR2 part is merged.
+GUARD_COPIES = (
+    "deploy/router/history_move.py",
+    "deploy/router/mirror.py",
+    "scripts/public_market_history.py",
+    "scripts/public_market_reconcile.py",
+)
 GUARD_HOMES = ("deploy/router", "scripts")
 CLOCK_WORDS = frozenset(
     {"time", "datetime", "monotonic", "monotonic_ns", "time_ns", "perf_counter", "sleep", "now"}

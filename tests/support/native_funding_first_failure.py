@@ -28,6 +28,7 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_financial_source as financial_source
 from trader.sys.service import paper_funding
 from trader.sys.service.paper_configuration import NativePaperConfiguration
+from trader.sys.service.paper_execution import NativePaperExecution
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain import paper_config, risk_evaluate
@@ -297,6 +298,9 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0912, 
         NativePaperRuntime._observe: "runtime_observe",
         NativePaperRuntime._revoke_exposure: "runtime_revoke",
         financial_source.NativePaperFinancialSource._observe_market: "market_observer",
+        NativePaperExecution._start: "market_execution_start",
+        NativePaperRuntime.start: "market_runtime_start",
+        NativePaperConfigurationOwner.activate_initial_async: "config_activation_total",
         native_paper.NativePaperRiskRepository.capture_source_async: "market_initial_read",
         financial_source.NativePaperFinancialSource._new_market_operation: "market_constructor",
         financial_source.NativePaperFinancialSource._prepare_market_commit: "market_final_prepare",
@@ -406,6 +410,7 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0912, 
     budgets: dict[int, dict[str, object]] = {}
     phase_starts: dict[int, tuple[str, int, int]] = {}
     phase_spans: deque[dict[str, Any]] = deque(maxlen=128)
+    phase_totals: dict[str, tuple[int, int, int]] = {}
     cut_returns: dict[int, int] = {}
     diagnostic_start = perf_counter_ns()
     phase_unknown = False
@@ -427,6 +432,10 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0912, 
             for label, started, thread in phase_starts.values()
         ]
         return {
+            "completed_totals": {
+                label: {"count": count, "total_ns": total, "max_ns": maximum}
+                for label, (count, total, maximum) in phase_totals.items()
+            },
             "diagnostic_clock_only": True,
             "inclusive_overlapping_do_not_sum": True,
             "original_cut_return_observed": id(cut) in cut_returns,
@@ -518,6 +527,9 @@ def original_funding_first_failure() -> Iterator[None]:  # noqa: C901, PLR0912, 
                     phase_unknown = True
                 else:
                     label, started, thread = start
+                    elapsed = now - started
+                    count, total, maximum = phase_totals.get(label, (0, 0, 0))
+                    phase_totals[label] = (count + 1, total + elapsed, max(maximum, elapsed))
                     phase_spans.append(
                         {
                             "phase": label,

@@ -47,6 +47,8 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 
 ## Gates and the final train
 
+- Time values (TIME-CALIBRATION-ALL-PHASES-20261127): every phase measures each affected duration/age/interval on its dedicated router target under recorded representative load, selects a value appropriate to its purpose and records extra safety margin. Capture complete work in one bounded calibration; timeout elapsed alone is only a lower bound. Use existing receipts and focused/final checks, no new standalone gate or speculative small-increment loop. This includes freshness/TTL/interval/protection values as well as waits.
+
 - A task or phase is done only when its required gate is GREEN: focused legs through qualify.py, then the phase's one x86 whole gate (`scripts/linux_gate.py gate`) and one router run (`router-gate`), per the final train below.
 - Focused legs run through `_wf/claude-85437152/qualify.py`, which runs the pre-gate `_wf/claude-85437152/pregate.py` (ruff/format/mypy on changed files, the safe-box MANIFEST, sha256 pins, the import-graph affected tests, the async-fixture, control-row and fence checks).
 - Whole gate: `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>` on the laptop's Docker x86 and `router-gate` on the router. Start it only on a tree whose pre-gate is GREEN (the receipt wrapper checks the pre-gate only for pytest/router-pytest legs). When the affected set is the whole suite, the whole gate serves as the focused leg.

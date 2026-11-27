@@ -57,6 +57,11 @@ if TYPE_CHECKING:
     from trader_domain.risk_state import RiskState
 
 
+# P5-CONFIG-ACTIVATION-WAIT-20261127: measured native publication exceeded500ms.
+# This is the initial configuration operation, with one deadline captured by _observe.
+_CONFIGURATION_ACTIVATION_WAIT_MS = 2_000
+
+
 @dataclass(frozen=True, slots=True)
 class _Outcome:
     """Physical callback result, including an unchanged original interrupt object."""
@@ -133,7 +138,8 @@ class NativePaperRuntime:
         self._boot_id = valid_boot_id(read_boot_id())
         self._loop = asyncio.get_running_loop()
         self._job: RetainedJob[object] = RetainedJob(
-            self._clock, wait_ms=max(read_wait, report_wait)
+            self._clock,
+            wait_ms=max(read_wait, report_wait, _CONFIGURATION_ACTIVATION_WAIT_MS),
         )
         self._backend: NativePaperBackend | None = None
         self.repository: NativePaperRiskRepository | None = None
@@ -624,7 +630,9 @@ class NativePaperRuntime:
                 raise RuntimeError("PAPER_RUNTIME_ORIGINAL_CONFIGURATION_REQUIRED")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
             work.check(caller=True)
             result = await self._observe(
-                lambda: backend.publish(work), wait_ms=self._read_wait, work=work
+                lambda: backend.publish(work),
+                wait_ms=max(self._read_wait, _CONFIGURATION_ACTIVATION_WAIT_MS),
+                work=work,
             )
             work.check(caller=True)
             if type(result) is not NativePaperConfigurationResult:

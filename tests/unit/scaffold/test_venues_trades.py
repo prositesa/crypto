@@ -344,6 +344,107 @@ def test_bybit_check_accepts_a_header_only_day_and_a_last_line_without_newline(
     assert check(write_gz(tmp_path, text.removesuffix("\n")))["rows"] == 3
 
 
+# The first two and the last two data lines of the four Bybit files downloaded whole on 2026-11-27
+# (one of each era, B1 and B2 with RPI 0, equal neighbouring timestamps included).
+WHOLE_BYBIT_FILES = {
+    "XTZUSDT 2020-12-15": (
+        ms(2020, 12, 15),
+        B1,
+        (
+            "1608076708.5925,XTZUSDT,Buy,0.1,2.234,PlusTick,7a41ae74-5c85-570e-8d01-8703e3b3ca48,"
+            "22340000.0,0.1,0.2234"
+        ),
+        (
+            "1608076511.6997,XTZUSDT,Sell,0.1,2.233,MinusTick,40fd7caf-9ce7-5c53-8758-d3b1dc0ad3fb,"
+            "22330000.0,0.1,0.2233"
+        ),
+        (
+            "1607990460.5358,XTZUSDT,Buy,75.6,2.228,PlusTick,c6440f52-837a-5bb7-9687-3835bb05e434,"
+            "16843680000.0,75.6,168.4368"
+        ),
+        (
+            "1607990405.4374,XTZUSDT,Buy,1.2,2.226,MinusTick,1c10a16f-ac71-5ae5-b4db-13a64749d878,"
+            "267119999.99999997,1.2,2.6712"
+        ),
+    ),
+    "BTCUSDT 2021-06-15": (
+        ms(2021, 6, 15),
+        B1,
+        (
+            "1623801599.6006,BTCUSDT,Buy,0.03,40140.5,ZeroMinusTick,60088904-df42-5244-b99e-e06256aa632e,"
+            "120421499999.99998,0.03,1204.215"
+        ),
+        (
+            "1623801597.5526,BTCUSDT,Buy,0.03,40140.5,PlusTick,9c577945-bbeb-54a2-b2b0-bc4f55a63886,"
+            "120421499999.99998,0.03,1204.215"
+        ),
+        (
+            "1623715201.2674,BTCUSDT,Sell,0.146,40494.0,MinusTick,18e0e59d-cef3-58c6-bb8c-7b2f6bfba85e,"
+            "591212400000.0,0.146,5912.124"
+        ),
+        (
+            "1623715201.0913,BTCUSDT,Buy,0.046,40494.5,MinusTick,c8eb9f6e-c96b-53a1-bed9-0391a9804499,"
+            "186274700000.0,0.046,1862.747"
+        ),
+    ),
+    "XTZUSDT 2022-06-15": (
+        ms(2022, 6, 15),
+        B1,
+        (
+            "1655251207,XTZUSDT,Sell,1,1.446,ZeroMinusTick,3d1ba02a-360b-51c5-9b2a-3414937c5e6e,"
+            "1.446e+08,1,1.446"
+        ),
+        (
+            "1655251207,XTZUSDT,Sell,108.2,1.446,ZeroMinusTick,2484ccfc-65ce-53ae-84c6-08d0657a8b4c,"
+            "1.564572e+10,108.2,156.4572"
+        ),
+        (
+            "1655337565,XTZUSDT,Buy,26.1,1.527,MinusTick,7183b13e-2b3b-5582-b2d0-21c89e1be87c,"
+            "3.98547e+09,26.1,39.8547"
+        ),
+        (
+            "1655337576,XTZUSDT,Buy,69,1.528,PlusTick,0296121d-e35f-5d3f-9572-93ebe00c6c32,"
+            "1.05432e+10,69,105.432"
+        ),
+    ),
+    "XTZUSDT 2025-06-15": (
+        ms(2025, 6, 15),
+        B2,
+        (
+            "1749945605.3996,XTZUSDT,Buy,52.1,0.5590,MinusTick,ff582028-9fee-5836-a636-372d97b5d9bb,"
+            "2.9123900000000005e+09,52.1,29.123900000000003,0"
+        ),
+        (
+            "1749945605.3996,XTZUSDT,Buy,6.5,0.5590,ZeroMinusTick,fe9fe50d-1b16-53ea-99fc-342ad5007db4,"
+            "3.6335e+08,6.5,3.6335,0"
+        ),
+        (
+            "1750031955.6684,XTZUSDT,Buy,13.4,0.5604,PlusTick,3569e95f-de36-5a23-83a7-78e35b4c67d7,"
+            "7.50936e+08,13.4,7.50936,0"
+        ),
+        (
+            "1750031955.6684,XTZUSDT,Buy,9.9,0.5604,ZeroPlusTick,74895cdd-7489-532d-9513-2e9c3c319759,"
+            "5.547960000000001e+08,9.9,5.547960000000001,0"
+        ),
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(WHOLE_BYBIT_FILES))
+def test_bybit_check_accepts_the_lines_of_the_files_measured_whole_in_every_era(
+    tmp_path: Path, name: str
+) -> None:
+    day, header, *lines = WHOLE_BYBIT_FILES[name]
+    path = write_gz(tmp_path, header + "\n" + "".join(line + "\n" for line in lines))
+    found = venues.bybit_trades_check(day)(path)
+    assert found == {
+        "header": "B2" if header == B2 else "B1",
+        "rows": 4,
+        "first_ts": lines[0].split(",", 1)[0],
+        "last_ts": lines[-1].split(",", 1)[0],
+    }
+
+
 def _swap_side(text: str) -> str:
     head, first, rest = text.split("\n", 2)
     return "\n".join([head, first.replace(",Sell,", ",sell,"), rest])

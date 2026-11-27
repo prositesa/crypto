@@ -2143,6 +2143,42 @@ def test_a_guard_failure_during_the_nightly_pass_waits_and_runs_it_again(
     assert len(waiting) == 1
 
 
+@pytest.mark.usefixtures("net")
+def test_the_loop_reads_history_json_again_before_every_pass(
+    disk: Disk, pauses: Pauses, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR2 integrated review (contracts 6): mirror read history.json once at start, so a deployed
+    config (byte cap, floor, rolling window) reached it only after a reload or a reboot, while
+    venues and public_market_history read it every pass. The loop now reads it again before each
+    pass; a malformed file, or one that names another root, makes it wait without a pass."""
+    mirror.fetch("1")  # an empty, complete stage 1: the loop goes to its nightly passes
+    seen: list[tuple[float, int]] = []
+
+    def record(_run_dir: Path) -> int:
+        seen.append((mirror.RATE_BYTES_S, mirror.growth_window()))
+        return 0
+
+    monkeypatch.setattr(mirror, "run_pass", record)
+
+    def deploy_config() -> None:
+        disk.cfg["mbit"]["mirror"] = 8
+        disk.cfg["rolling"]["growth_window_days"] = 7
+        disk.write_config()
+
+    other = disk.cfg | {"root": str(disk.mount / "other")}
+
+    def another_root() -> None:
+        disk.config.write_text(json.dumps(other), encoding="utf-8")
+
+    pauses.script = [deploy_config, another_root, disk.write_config]
+    with pytest.raises(EndLoop):
+        mirror.main(disk.args("loop"))
+    schedule = mirror.next_sync(NOW_S) - NOW_S
+    assert pauses.waits == [schedule, schedule, 300.0, schedule]
+    assert seen == [(1_000_000.0, 7), (1_000_000.0, 7)]  # the deployed values, read each pass
+    assert disk.root == mirror.ROOT  # another root waited, never taken
+
+
 # ---------------------------------------------------------------- the pass record: 4.2
 
 

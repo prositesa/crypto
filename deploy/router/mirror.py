@@ -52,11 +52,12 @@ folder without one is judged by its name.
     <stage> is 1, daily or 2.
 
 Config (HISTORY-DESIGN 3.3; default /data/recorder/history.json, schema 1, the closed schema of
-history_move.py, refused with exit 2 when malformed; read once at start): root is where mirror
-writes (/history/archive); run_dir its NVMe program state (--run-dir, when given, must name that
-same folder: history_move.py reads the pass record there); floor the free-space floor; mbit.mirror
-the byte cap in Mbit/s, 0 = none (HISTORY-DAILY-FULLSPEED-20261125; the 15:30 UTC schedule and the
-request pacing stay).
+history_move.py, refused with exit 2 when malformed; the loop reads it again before every pass, like
+venues and public_market_history, and waits while it is malformed or names another root or run dir,
+which needs a restart): root is where mirror writes (/history/archive); run_dir its NVMe program
+state (--run-dir, when given, must name that same folder: history_move.py reads the pass record
+there); floor the free-space floor; mbit.mirror the byte cap in Mbit/s, 0 = none
+(HISTORY-DAILY-FULLSPEED-20261125; the 15:30 UTC schedule and the request pacing stay).
 
 Guard (history_guard, HISTORY-DESIGN 3.1, copied verbatim from history_move.py: a test keeps the
 copies AST-identical), called with need_receipt (item 7: the complete move receipt) before the
@@ -889,10 +890,26 @@ def size_of(path: Path) -> int:
 
 def configure(cfg: dict[str, Any]) -> None:
     """Take the root, the guard's config and the byte cap from a loaded history.json."""
-    global ROOT, CFG, RATE_BYTES_S  # noqa: PLW0603 -- The standalone script reads its config once at start.
+    global ROOT, CFG, RATE_BYTES_S  # noqa: PLW0603 -- The standalone script's one loaded config, read again every pass.
     CFG = cfg
     ROOT = Path(cfg["root"])
     RATE_BYTES_S = cfg["mbit"]["mirror"] * 1_000_000 / 8
+
+
+def reload_config(path: Path) -> str:
+    """Read history.json again at the start of a pass, so a changed floor, byte cap or rolling
+    window needs no restart (PR2 integrated review, contracts 6: mirror read it once at start
+    while venues and public_market_history read it every pass): "" when it was applied
+    (configure); else why the loop waits (a malformed file, or one that names another root or
+    run dir, which needs a restart)."""
+    try:
+        cfg = load_config(path)
+    except ConfigError as exc:
+        return f"config: {exc}"
+    if cfg["root"] != CFG["root"] or cfg["run_dir"] != CFG["run_dir"]:
+        return f"config: {path} names another root or run_dir; restart the loop to use it"
+    configure(cfg)
+    return ""
 
 
 def stage_file(stage: str, suffix: str) -> Path:
@@ -2107,11 +2124,13 @@ def next_sync(now: float) -> float:
 
 
 class GuardWait:
-    """The loop's wait for the history disk: the guard is checked every GUARD_RETRY_S while it
-    fails, and one line is logged per verdict change (never one per check), so the supervisor
-    keeps a live worker that writes nothing (HISTORY-DESIGN 3.1)."""
+    """The loop's wait for the history disk: the config (reload_config, when a path is given) and
+    the guard are checked every GUARD_RETRY_S while either fails, and one line is logged per
+    verdict change (never one per check), so the supervisor keeps a live worker that writes
+    nothing (HISTORY-DESIGN 3.1)."""
 
-    def __init__(self) -> None:
+    def __init__(self, config: Path | None = None) -> None:
+        self.config = config
         self.verdict: str | None = None  # None: nothing logged yet
 
     def note(self, verdict: str) -> None:
@@ -2125,7 +2144,8 @@ class GuardWait:
 
     def wait(self) -> None:
         while True:
-            verdict = history_guard(CFG, need_receipt=True)
+            verdict = reload_config(self.config) if self.config is not None else ""
+            verdict = verdict or history_guard(CFG, need_receipt=True)
             self.note(verdict)
             if not verdict:
                 return
@@ -2153,10 +2173,11 @@ def guarded_run(gate: GuardWait, lock: IO[str], job: Callable[[], object]) -> No
         pause(GUARD_RETRY_S)
 
 
-def loop(run_dir: Path, lock: IO[str]) -> None:
+def loop(run_dir: Path, lock: IO[str], config: Path | None = None) -> None:
     """The supervised worker: waits for the history disk (never exits for it), resumes an
-    unfinished stage 1 at once, then runs a whole pass every day at SYNC_AT_UTC."""
-    gate = GuardWait()
+    unfinished stage 1 at once, then runs a whole pass every day at SYNC_AT_UTC; the config is
+    read again before each (GuardWait)."""
+    gate = GuardWait(config)
     gate.wait()
     if not stage_file("1", ".complete").exists():
         log.warning("loop: stage 1 is not complete; resuming it now from its manifest")
@@ -2243,7 +2264,7 @@ def run_command(args: argparse.Namespace, run_dir: Path) -> int:
     return 0
 
 
-def run_loop(run_dir: Path) -> int:
+def run_loop(run_dir: Path, config: Path | None = None) -> int:
     """The loop, one at a time (mirror.loop.lock held for its life)."""
     with (
         (run_dir / LOOP_LOCK).open("a", encoding="utf-8") as single,
@@ -2254,7 +2275,7 @@ def run_loop(run_dir: Path) -> int:
         except BlockingIOError:
             log.error("REFUSED: another mirror loop holds %s", run_dir / LOOP_LOCK)  # noqa: TRY400 -- An expected refusal, no traceback.
             return 1
-        loop(run_dir, lock)
+        loop(run_dir, lock, config)
     return 0
 
 
@@ -2277,7 +2298,7 @@ def main(argv: list[str] | None = None) -> int:
     configure(cfg)
     run_dir.mkdir(mode=RUN_DIR_MODE, parents=True, exist_ok=True)
     if args.command == "loop":
-        return run_loop(run_dir)
+        return run_loop(run_dir, Path(args.config))
     return run_command(args, run_dir)
 
 

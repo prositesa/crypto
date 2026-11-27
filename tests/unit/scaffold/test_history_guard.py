@@ -145,6 +145,13 @@ def _marker_symlink(disk: Disk) -> None:
     marker.symlink_to(target)
 
 
+def _marker_fifo(disk: Disk) -> None:
+    """A FIFO marker: the guard must refuse it from lstat, never block in open() on it."""
+    marker = disk.mount / ".trader-history-disk"
+    marker.unlink()
+    os.mkfifo(marker)
+
+
 def _fsid_other(disk: Disk) -> None:
     other = uuid_for(os.statvfs(disk.mount).f_fsid ^ 1)
     disk.cfg["disk"]["uuid"] = other
@@ -176,6 +183,7 @@ FAILURES: dict[str, tuple[Callable[[Disk], None], str]] = {
     "marker missing": (_marker_missing, "marker:"),
     "marker names another disk": (_marker_other, "marker:"),
     "marker is a symlink": (_marker_symlink, "marker:"),
+    "marker is a FIFO": (_marker_fifo, "marker:"),
     "fsid of another filesystem": (_fsid_other, "fsid:"),
     "filesystem not above min_bytes": (_too_small, "size:"),
     "mount on the device of a separate path": (_same_device, "device:"),

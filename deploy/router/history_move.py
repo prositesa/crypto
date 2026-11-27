@@ -440,11 +440,20 @@ def history_guard(config: dict[str, Any], *, need_receipt: bool) -> str:  # noqa
         return f"path: {root} is not a canonical path inside {mount} (no symlink allowed)"
     try:
         marked = marker.lstat()
-        with marker.open("rb") as handle:
-            text = handle.read(2 * len(uuid)).decode("utf-8").strip()
+    except OSError as exc:
+        return f"marker: {marker}: {exc}"
+    if not stat.S_ISREG(marked.st_mode):
+        return f"marker: {marker} is not a regular file"
+    try:
+        fd = os.open(marker, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            opened = os.fstat(fd)
+            text = os.read(fd, 2 * len(uuid)).decode("utf-8").strip()
+        finally:
+            os.close(fd)
     except (OSError, ValueError) as exc:
         return f"marker: {marker}: {exc}"
-    if not stat.S_ISREG(marked.st_mode) or text != uuid:
+    if (opened.st_dev, opened.st_ino) != (marked.st_dev, marked.st_ino) or text != uuid:
         return f"marker: {marker} is not a regular file holding {uuid}"
     try:
         fs = os.statvfs(mount)

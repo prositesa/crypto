@@ -42,12 +42,16 @@ Each batch first re-verifies every held file without a fresh seal (also of a blo
 moved files are re-sealed in the first batch), then downloads missing rows newest first, at most
 64 per batch, re-reading floor-year.json before each fetch. A refusal that belongs to one file
 (missing or malformed .CHECKSUM, a held file that no longer matches a fresh one, a held file of
-another size, a preserved partial, an HTTP 4xx other than 403, 418 and 429, a SHA/CRC failure) is
-recorded in state/aggTrades-refused.json and that row is skipped, not requested again before the
-next traversal (newest row to oldest, across batches); an unresolved ZIP or an unknown
-contractType blocks new downloads of its own symbol only. aggTrades-complete.json is written only
-when every row is held verified and nothing is refused or blocked. A traversal that settled every
-row (held, or refused or blocked and reported) waits an hour. <root>/manifests/holds/
+another size, a preserved partial, an HTTP 4xx other than 403, 418 and 429, a SHA/CRC failure; a
+403 or 5xx for that file after its retries while the provider answers another file's .CHECKSUM;
+a local OSError of that file such as EIO while the guard passes, not a full or read-only
+filesystem) is recorded in state/aggTrades-refused.json and that row is skipped, not requested
+again before the next traversal (newest row to oldest, across batches), so one stuck row never
+stops every batch; a rate limit, a transport failure or an outage ends the pass instead. An
+unresolved ZIP or an unknown contractType blocks new downloads of its own symbol only.
+aggTrades-complete.json is written only when every row is held verified and nothing is refused
+or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
+an hour. <root>/manifests/holds/
 archive-backfill.json is written before a backfill row (older than the previous month) is
 downloaded and removed when a traversal settles: steady growth never holds the rolling years.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
@@ -64,6 +68,7 @@ import contextlib
 import contextvars
 import datetime as dt
 import email.utils
+import errno
 import fcntl
 import gzip
 import hashlib
@@ -74,6 +79,7 @@ import os
 import re
 import shutil
 import signal
+import ssl
 import stat
 import sys
 import tempfile
@@ -117,8 +123,30 @@ HTTP_OK = 200
 HTTP_PARTIAL = 206
 HTTP_CLIENT = 400
 HTTP_SERVER = 500
-# A CDN/WAF refusal, an IP ban and a rate limit: an outage, not one bad file (see file_level).
+# A CDN/WAF refusal, an IP ban and a rate limit: an outage, not one bad file (see file_level;
+# Batch.fetch makes a 403 or 5xx one file's refusal only while the provider answers another).
 PASS_WIDE_HTTP = frozenset({403, 418, 429})
+# An IP ban and a rate limit tell this caller to stop: they always end the pass (Batch.fetch).
+RATE_LIMITED = frozenset({418, 429})
+# A transport failure is never one file's fault: it ends the pass (Batch.fetch).
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, ssl.SSLError, HTTPException)
+# OSError numbers of the whole filesystem, the network or the process, never of one file: they
+# end the pass, like an OSError without a number (Batch.fetch).
+PASS_WIDE_ERRNOS = frozenset(
+    {
+        errno.ENOSPC,
+        errno.EDQUOT,
+        errno.EROFS,
+        errno.ENETDOWN,
+        errno.ENETUNREACH,
+        errno.ENETRESET,
+        errno.EHOSTDOWN,
+        errno.EHOSTUNREACH,
+        errno.EMFILE,
+        errno.ENFILE,
+        errno.ENOMEM,
+    }
+)
 RETRIES = 6
 KEY_PARTS = 7
 SHA_FIELDS = 2
@@ -2288,7 +2316,8 @@ def backfill_row(row: Archive, steady: str) -> bool:
 
 @dataclass
 class Batch:
-    """One fetch_batch: its downloader, refusals and counters, and whether it wrote the hold."""
+    """One fetch_batch: its downloader, refusals and counters, whether it wrote the hold, the
+    plan's keys (newest first) and the last row whose file the provider answered."""
 
     work: Work
     downloader: Downloader
@@ -2301,6 +2330,8 @@ class Batch:
     blocked_rows: int = 0
     rolled_off: int = 0
     held: bool = False
+    keys: tuple[str, ...] = ()
+    answered: str | None = None
 
     def result(self, *, traversed: bool, complete: bool = False) -> PassResult:
         return PassResult(
@@ -2322,8 +2353,56 @@ class Batch:
             return True
         return False
 
+    def provider_answers(self, failed: Archive) -> bool:
+        """Whether data.binance.vision answers another file now: the .CHECKSUM of the row it last
+        answered in this batch, else of the newest other row of the plan. Any answer counts (a
+        404 too); a 403, 5xx, rate limit or transport failure means an outage. One request
+        (retried by PublicHTTP), made only after a failure that would otherwise end the pass."""
+        candidates = (self.answered, *self.keys)
+        key = next((key for key in candidates if key is not None and key != failed.key), None)
+        if key is None:
+            return False
+        try:
+            self.work.http.small(GET_URL + urllib.parse.quote(key, safe="/") + ".CHECKSUM")
+        except urllib.error.HTTPError as exc:
+            with contextlib.suppress(OSError):
+                exc.close()
+            return file_level(exc)
+        except NETWORK_ERRORS:
+            return False
+        except RefusedError:
+            return True  # an answer this tool refuses (its status or size) is still an answer
+        return True
+
     def fetch(self, row: Archive) -> None:
-        outcome = fetch_one(self.work, self.downloader, row, self.refusals)
+        """fetch_one, then a failure that would end the pass but belongs to this one file is its
+        refusal too (skipped until the next traversal), so one stuck row never stops every batch:
+        a 403 or 5xx answer for it (after PublicHTTP's retries) while the provider answers
+        another file's .CHECKSUM, or a local OSError of this file (EIO, a vanished or unreadable
+        file) while the guard passes. A rate limit or IP ban, a transport failure, an OSError
+        without a number or of PASS_WIDE_ERRNOS (filesystem full or read-only, network, process
+        limits), a lost disk, the floor and a shutdown still end the pass, and an outage is never
+        recorded as a per-file refusal."""
+        try:
+            outcome = fetch_one(self.work, self.downloader, row, self.refusals)
+        except urllib.error.HTTPError as exc:
+            if exc.code in RATE_LIMITED or not self.provider_answers(row):
+                raise
+            with contextlib.suppress(OSError):
+                exc.close()
+            reason = f"HTTP {exc.code} for this file while the provider answers another"
+            self.refusals.record(row.key, reason, utc_ms())
+            outcome = "refused"
+        except NETWORK_ERRORS:
+            raise
+        except OSError as exc:
+            self.work.require_guard()  # a disk gone away: DiskWaitError, nothing recorded
+            if exc.errno is None or exc.errno in PASS_WIDE_ERRNOS:
+                raise
+            self.refusals.record(row.key, f"local {type(exc).__name__}: {exc}", utc_ms())
+            outcome = "refused"
+        if outcome in {"rechecked", "downloaded"}:
+            self.answered = row.key
         self.downloaded += outcome == "downloaded"
         report(
             self.work,
@@ -2382,13 +2461,22 @@ def fetch_batch(
     work: Work, rows: list[Archive], digest: str, blocked: dict[str, str]
 ) -> PassResult:
     """Sweep 1 re-seals held files, sweep 2 downloads the missing rows newest first (Batch). A
-    per-file refusal is recorded and skipped, the pass continues. At most ZIP_BATCH_FILES
-    downloads per batch; the next batch starts again at the newest row of the same traversal."""
+    per-file refusal, also a stuck row (Batch.fetch), is recorded and skipped, the pass
+    continues. At most ZIP_BATCH_FILES downloads per batch; the next batch starts again at the
+    newest row of the same traversal."""
     downloader = Downloader(work.http, work.root, work.floor, work.mbit, work.require_guard)
     refusals = Refusals.load(work.state / REFUSED_NAME)
     refusals.retain({row.key for row in rows})
     refusals.begin()
-    batch = Batch(work, downloader, refusals, digest, len(rows), steady_month(utc_ms()))
+    batch = Batch(
+        work,
+        downloader,
+        refusals,
+        digest,
+        len(rows),
+        steady_month(utc_ms()),
+        keys=tuple(row.key for row in rows),
+    )
     disk_lost = False
     try:
         if not batch.download(batch.reseal(rows), blocked):

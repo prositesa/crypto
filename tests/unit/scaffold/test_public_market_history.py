@@ -11,6 +11,7 @@ history_move guard fixture). No test reads the host clock: utc_ms and wait are r
 from __future__ import annotations
 
 import datetime as dt
+import errno
 import fcntl
 import gzip
 import hashlib
@@ -939,12 +940,112 @@ def test_a_transport_outage_stops_the_pass_without_recording_a_file_refusal(
     _ready(monkeypatch)
     body = _zip_bytes()
     first, second = _row(body, date="2024-02"), _row(body)
-    for failure in (urllib.error.URLError("network down"), _http_error(503), _http_error(403)):
-        peer = Peer(small=[failure])
+    # A 403 or 5xx asks one other file (the probe), which fails too: an outage. A transport
+    # failure, an IP ban and a rate limit end the pass at once, with no further request.
+    for failures in (
+        [urllib.error.URLError("network down")],
+        [_http_error(503), _http_error(503)],
+        [_http_error(403), _http_error(502)],
+        [_http_error(418)],
+        [_http_error(429)],
+    ):
+        peer = Peer(small=list(failures))
         with pytest.raises((urllib.error.URLError, urllib.error.HTTPError)):
             history.fetch_batch(history.Work.of(disk.cfg, peer), [first, second], "f" * 64, {})
-        assert len(peer.urls) == 1
+        assert len(peer.urls) == len(failures)
+        assert peer.urls[1:] == [history.GET_URL + second.key + ".CHECKSUM"][: len(failures) - 1]
+        assert not peer.requests
         assert not (disk.root / history.STATE / history.REFUSED_NAME).exists()
+
+
+def test_a_5xx_for_one_held_file_is_its_refusal_while_the_provider_answers_another(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    newer, stuck = _row(body, date="2024-02"), _row(body)
+    path = _held(disk.root, body, stuck)
+    history.mark_path(path).unlink()  # held without a fresh seal: sweep 1 re-verifies it first
+    peer = Peer(
+        small=[_http_error(503), _checksum(body, newer), _checksum(body, newer)],
+        responses=[_response(body, newer)],
+    )
+    work = history.Work.of(disk.cfg, peer)
+    result = history.fetch_batch(work, [newer, stuck], "4" * 64, {})
+    # Before: the 503 ended every batch at this row, so newer was never downloaded.
+    assert (result.traversed, result.downloaded, result.refused) == (True, 1, 1)
+    names = [url.rsplit("/", 1)[1] for url in peer.urls]
+    checksum = [row.key.rsplit("/", 1)[1] + ".CHECKSUM" for row in (stuck, newer)]
+    assert names == [checksum[0], checksum[1], checksum[1]]  # the probe asked the newest other row
+    refused = history.read_json(work.state / history.REFUSED_NAME)["rows"]
+    assert set(refused) == {stuck.key}
+    assert refused[stuck.key]["reason"] == (
+        "HTTP 503 for this file while the provider answers another"
+    )
+    assert history.destination(disk.root, newer).read_bytes() == body
+    assert path.read_bytes() == body  # the held file is kept as it is
+
+
+def test_a_held_file_failing_with_eio_is_refused_alone_and_the_batch_downloads_on(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    newer, stuck = _row(body, date="2024-02"), _row(body)
+    path = _held(disk.root, body, stuck)
+    history.mark_path(path).unlink()
+    real_sha = history.file_sha
+
+    def failing(source: Path) -> str:
+        if source == path:
+            raise OSError(errno.EIO, "Input/output error", str(source))
+        return real_sha(source)
+
+    monkeypatch.setattr(history, "file_sha", failing)
+    peer = Peer(
+        small=[_checksum(body, stuck), _checksum(body, newer)], responses=[_response(body, newer)]
+    )
+    work = history.Work.of(disk.cfg, peer)
+    result = history.fetch_batch(work, [newer, stuck], "5" * 64, {})
+    # Before: the EIO of the re-seal ended every batch before any download.
+    assert (result.traversed, result.downloaded, result.refused) == (True, 1, 1)
+    reason = history.read_json(work.state / history.REFUSED_NAME)["rows"][stuck.key]["reason"]
+    assert reason.startswith("local OSError")
+    assert "Input/output error" in reason
+    assert history.destination(disk.root, newer).read_bytes() == body
+    assert path.read_bytes() == body
+    assert len(peer.urls) == 2  # an OSError of the file needs no probe
+
+
+@pytest.mark.parametrize("case", ["disk-gone", "filesystem-full", "no-errno"])
+def test_a_re_seal_error_of_a_lost_disk_or_the_whole_filesystem_still_ends_the_pass(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    newer, stuck = _row(body, date="2024-02"), _row(body)
+    path = _held(disk.root, body, stuck)
+    history.mark_path(path).unlink()
+    error = {
+        "disk-gone": OSError(errno.EIO, "Input/output error"),
+        "filesystem-full": OSError(errno.ENOSPC, "No space left on device"),
+        "no-errno": OSError("controlled failure without an errno"),
+    }[case]
+
+    def failing(_source: Path) -> str:
+        if case == "disk-gone":
+            (disk.mount / ".trader-history-disk").unlink()
+        raise error
+
+    monkeypatch.setattr(history, "file_sha", failing)
+    peer = Peer(small=[_checksum(body, stuck)])
+    expected = history.DiskWaitError if case == "disk-gone" else OSError
+    with pytest.raises(expected):
+        history.fetch_batch(history.Work.of(disk.cfg, peer), [newer, stuck], "3" * 64, {})
+    assert len(peer.urls) == 1
+    assert not peer.requests
+    assert not (disk.root / history.STATE / history.REFUSED_NAME).exists()
+    assert path.read_bytes() == body
 
 
 def test_the_per_chunk_floor_keeps_the_newest_months_and_defers_the_pass(

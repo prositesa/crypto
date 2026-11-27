@@ -1082,6 +1082,113 @@ def test_the_backfill_hold_exists_while_the_plan_is_incomplete(
     )
 
 
+def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    root = tmp_path / "mount" / "archive"
+    root.mkdir(parents=True)
+    with history.fenced(root):
+        history.mkdir(root / "a" / "b")
+        assert (root / "a" / "b").is_dir()
+        with pytest.raises(history.RefusedError, match="outside the history root"):
+            history.mkdir(tmp_path / "elsewhere" / "x")
+        root.rename(tmp_path / "mount" / "away")  # the history disk went away
+        with pytest.raises(history.DiskWaitError, match="root-missing"):
+            history.publish(root / "manifests" / "public-history" / "status.json", b"{}")
+    assert not root.exists()
+    assert not (tmp_path / "elsewhere").exists()
+    history.mkdir(root / "x")  # outside a pass the helper creates every ancestor, as before
+    assert (root / "x").is_dir()
+
+
+def test_the_fence_alone_stops_a_download_whose_root_vanished_during_the_checksum(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    body = _zip_bytes()
+    row = _row(body)
+    root = tmp_path / "mount" / "archive"
+    root.mkdir(parents=True)
+
+    class Unmounting(Peer):
+        def small(self, url: str) -> bytes:
+            value = super().small(url)
+            root.rename(tmp_path / "mount" / "away")
+            return value
+
+    peer = Unmounting(small=[_checksum(body, row)], responses=[_response(body, row)])
+    with history.fenced(root), pytest.raises(history.DiskWaitError, match="root-missing"):
+        history.Downloader(peer, root).fetch(row)  # its guard admits all: only the fence stops it
+    assert not root.exists()
+    assert not peer.requests
+    assert not list((tmp_path / "mount").rglob("*.public-history.part*"))
+
+
+def test_a_disk_lost_during_a_request_receives_nothing_and_its_root_is_not_rebuilt(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    body = _zip_bytes()
+    row = _row(body)
+    away = disk.mount / "away"
+
+    class Unmounting(Peer):
+        def small(self, url: str) -> bytes:
+            value = super().small(url)
+            disk.root.rename(away)  # the history disk goes away during the .CHECKSUM request
+            return value
+
+    peer = Unmounting(small=[_checksum(body, row)], responses=[_response(body, row)])
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([row]))
+    history.one_pass(work)
+    assert not disk.root.exists()
+    assert not peer.requests
+    assert not list(away.rglob("*.public-history.part*"))
+    assert not list(away.rglob("*.zip"))
+    assert history.read_json(away / history.STATE / "status.json")["status"] == "preflight"
+
+
+def test_status_is_published_only_while_the_guard_passes(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    work = history.Work.of(disk.cfg, Peer())
+    (disk.mount / ".trader-history-disk").unlink()
+    with pytest.raises(history.DiskWaitError, match="marker:"):
+        history.report(work, status="fetching")
+    assert not (work.state / "status.json").exists()
+
+
+def test_an_error_of_a_disk_gone_mid_pass_waits_for_the_guard_not_ten_minutes(
+    disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ready(monkeypatch)
+    waits: list[float] = []
+    monkeypatch.setattr(history, "wait", waits.append)
+    marker = disk.mount / ".trader-history-disk"
+    uuid = marker.read_text(encoding="utf-8")
+    calls: list[int] = []
+
+    def failing(_work: history.Work) -> bool:
+        calls.append(1)
+        if len(calls) == 1:
+            marker.unlink()  # the disk goes away, the pass sees an I/O error
+        raise OSError(5, "Input/output error")
+
+    monkeypatch.setattr(history, "cycle", failing)
+    work = history.Work.of(disk.cfg, Peer())
+    history.one_pass(work)
+    assert waits == []  # back to run_loop: its guard wait is 5 minutes, logged once
+    assert not (work.state / "status.json").exists()
+    marker.write_text(uuid, encoding="utf-8")
+    history.one_pass(work)
+    assert waits == [history.REFUSED_WAIT_S]
+    assert history.read_json(work.state / "status.json")["status"] == "refused"
+
+
 def test_a_daily_zip_goes_only_after_its_monthly_holds_a_sealed_mark(
     disk: Disk, monkeypatch: pytest.MonkeyPatch
 ) -> None:

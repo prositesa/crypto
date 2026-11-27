@@ -16,7 +16,10 @@ is malformed); it creates nothing. loop first takes <run_dir>/archive.worker.loc
 state), then runs the history guard (history_guard, copied verbatim from history_move.py, with
 the move receipt) and waits while it fails: one log line per verdict change, a re-check every 5
 minutes, never an exit and never a write. Only a passing guard admits work, and the guard runs
-again before every file that is written and before every unlink. Logs go to stderr.
+again before every write (each file, part file, chunk and its checkpoint, link, seal, state and
+status file) and before every unlink; inside a pass no folder is ever created at or above the
+root, so a disk that goes away mid-pass receives nothing on the device below its mount point,
+and the loop then waits for the guard again. Logs go to stderr.
 
 Universe, plan format 2 (owner PLAN_OWNER; marks, partial downloads, DVOL state, refusals and
 status keep OWNER public-market-history-v1): the folder names of the S3 delimiter listings of
@@ -51,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import contextvars
 import datetime as dt
 import email.utils
 import fcntl
@@ -80,7 +84,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Protocol, TypeGuard, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection, Iterable
+    from collections.abc import Callable, Collection, Iterable, Iterator
 
 LOG = logging.getLogger("public-history")
 LIST_URL = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
@@ -508,11 +512,34 @@ def fsync_dir(path: Path) -> None:
         os.close(fd)
 
 
+WRITE_ROOT: contextvars.ContextVar[Path | None] = contextvars.ContextVar(
+    "public_history_write_root", default=None
+)
+
+
+@contextlib.contextmanager
+def fenced(root: Path) -> Iterator[None]:
+    """A pass creates folders only strictly below its existing root (HISTORY-ON-USB): one_pass
+    runs inside this fence, so no write path can rebuild the root on the device below the mount."""
+    token = WRITE_ROOT.set(root)
+    try:
+        yield
+    finally:
+        WRITE_ROOT.reset(token)
+
+
 def mkdir(path: Path) -> None:
-    """Durably create every new ancestor, including after a power-cut restart."""
+    """Durably create every new ancestor, including after a power-cut restart. Inside a fenced
+    pass only folders strictly below the existing root: a path outside it is refused and a
+    missing root (the history disk went away) is DiskWaitError, with nothing created."""
+    root = WRITE_ROOT.get()
+    if root is not None and not path.is_relative_to(root):
+        raise RefusedError(f"folder outside the history root refused: {path}")
     missing: list[Path] = []
     current = path
     while not current.exists():
+        if root is not None and current == root:
+            raise DiskWaitError(f"root-missing: {root}; no folder is created")
         missing.append(current)
         current = current.parent
     for folder in reversed(missing):
@@ -1445,11 +1472,23 @@ class Pacer:
 
 
 class Downloader:
-    def __init__(self, http: HTTP, root: Path, floor: Floor = DEFAULT_FLOOR, mbit: int = 0) -> None:
+    """One archive at a time. guard (a pass gives its history guard) runs again before every
+    write: the part file, each chunk and its checkpoint, the link, the seal and every unlink, so
+    a disk that goes away during a request or a transfer receives nothing more."""
+
+    def __init__(
+        self,
+        http: HTTP,
+        root: Path,
+        floor: Floor = DEFAULT_FLOOR,
+        mbit: int = 0,
+        guard: Callable[[], None] = admit_all,
+    ) -> None:
         self.http = http
         self.root = root
         self.floor = floor
         self.pacer = Pacer(mbit)
+        self.guard = guard
 
     def fetch(self, row: Archive) -> str:
         heavy_allowed()
@@ -1462,6 +1501,7 @@ class Downloader:
         if path.exists() and path.stat().st_size != row.size:
             raise RefusedError(f"held archive size differs from the listing, preserved: {path}")
         sha = expected_sha(self.http, row)
+        self.guard()  # the .CHECKSUM request (and its retries) can outlast the disk
         if path.exists():
             self.verify(path, row, sha)
             self.cleanup_partial(path, row, sha)
@@ -1482,6 +1522,7 @@ class Downloader:
         # CRC must pass before publication. The SHA read follows our final
         # link/unlink, so its receipt covers the final inode metadata as well.
         verify_zip(part)
+        self.guard()
         # Linking instead of replacing keeps existing user history immutable on a race.
         os.link(part, path)
         fsync_dir(path.parent)
@@ -1502,6 +1543,7 @@ class Downloader:
             and state.get("sha256") == sha
             and (not part.exists() or part.samefile(path))
         ):
+            self.guard()
             part.unlink(missing_ok=True)
             partial_state(part).unlink()
             fsync_dir(path.parent)
@@ -1540,6 +1582,7 @@ class Downloader:
                 raise RefusedError("HTTP body ended before listed expected size; partial preserved")
             if len(chunk) > row.size - offset:
                 raise RefusedError("HTTP body exceeds listed expected size")
+            self.guard()
             self.floor.check(self.root, len(chunk))
             handle.write(chunk)
             handle.flush()
@@ -1577,6 +1620,7 @@ class Downloader:
             verify_zip(path)
         if fingerprint(path) != before:
             raise RefusedError("archive changed during verification")
+        self.guard()
         self.mark(path, row, sha, barrier)
 
 
@@ -1688,6 +1732,11 @@ class DVOL:
         self.floor = floor
         self.guard = guard
 
+    def write(self, path: Path, body: bytes, *, replace: bool = False) -> None:
+        """Every DVOL page, estimate and checkpoint: the guard first, then the publication."""
+        self.guard()
+        publish(path, body, replace=replace)
+
     def estimate(self, currency: str, end: int) -> dict[str, Any]:
         """Measure coarse available coverage and a finest-page compression/request cost.
 
@@ -1749,7 +1798,7 @@ class DVOL:
             "sample_response": sample,
             "sample_observed_at_ms": sample_observed_at,
         }
-        publish(path, canonical(estimate))
+        self.write(path, canonical(estimate))
         return estimate
 
     def pending_estimate(self, currency: str, estimate: dict[str, Any]) -> int:
@@ -1831,7 +1880,7 @@ class DVOL:
         lower = ranges[0][0] if ranges else 0
         missing = coverage_holes(ranges, lower, observed, interval) if observed is not None else []
         anchor = missing[0][0] if missing else observed or 0
-        publish(
+        self.write(
             path,
             canonical(
                 {
@@ -1889,8 +1938,7 @@ class DVOL:
         )
         self.floor.check(self.root, len(body) if not path.exists() else 0)
         heavy_allowed()
-        self.guard()
-        publish(path, body)
+        self.write(path, body)
         return body, rows, next_end
 
     def commit_page(
@@ -1921,7 +1969,7 @@ class DVOL:
         checkpoint_path = self.state / f"dvol-{currency}-{self.resolution}.json"
         main = read_json(checkpoint_path) if checkpoint_path.exists() else {}
         if main and self.check_state(main, currency):
-            publish(checkpoint_path, canonical(main), replace=True)
+            self.write(checkpoint_path, canonical(main), replace=True)
         pages = 0
         if self.tail_path(currency).exists():
             budget = self.tail_budget(main, max_pages)
@@ -1955,7 +2003,7 @@ class DVOL:
             }
         )
         self.check_state(state, currency)
-        publish(checkpoint_path, canonical(state), replace=True)
+        self.write(checkpoint_path, canonical(state), replace=True)
         pages = 0
         while not state["complete"] and (max_pages is None or pages < max_pages):
             heavy_allowed()
@@ -1972,7 +2020,7 @@ class DVOL:
             body, rows, next_end = self.page(path, params, sample=True)
             self.seed_tail(currency, uint(state["target"]), rows)
             self.commit_page(state, path, body, rows, next_end)
-            publish(checkpoint_path, canonical(state), replace=True)
+            self.write(checkpoint_path, canonical(state), replace=True)
             pages += 1
         return pages
 
@@ -2009,7 +2057,7 @@ class DVOL:
                 complete=False,
                 coverage_ranges=[],
             )
-        publish(path, canonical(state), replace=True)
+        self.write(path, canonical(state), replace=True)
         pages = 0
         while not state["complete"] and (max_pages is None or pages < max_pages):
             heavy_allowed()
@@ -2035,7 +2083,7 @@ class DVOL:
             self.commit_page(state, page, body, rows, next_end)
             if state["complete"]:
                 self.finish_tail(state)
-            publish(path, canonical(state), replace=True)
+            self.write(path, canonical(state), replace=True)
             pages += 1
         return pages
 
@@ -2072,9 +2120,11 @@ class Work:
             raise DiskWaitError(verdict)
 
 
-def report(state: Path, **fields: object) -> None:
+def report(work: Work, **fields: object) -> None:
+    """state/status.json, under the guard like every other write of the pass."""
+    work.require_guard()
     publish(
-        state / "status.json",
+        work.state / "status.json",
         canonical({"owner": OWNER, "at_ms": utc_ms(), **fields}),
         replace=True,
     )
@@ -2179,7 +2229,7 @@ def fetch_batch(
 ) -> PassResult:
     """Newest first; a per-file refusal is recorded and skipped, the pass continues. At most
     ZIP_BATCH_FILES downloads per batch; the next batch starts again at the newest row."""
-    downloader = Downloader(work.http, work.root, work.floor, work.mbit)
+    downloader = Downloader(work.http, work.root, work.floor, work.mbit, work.require_guard)
     refusals = Refusals.load(work.state / REFUSED_NAME)
     refusals.retain({row.key for row in rows})
     downloaded = skipped = 0
@@ -2205,7 +2255,7 @@ def fetch_batch(
             downloaded += outcome == "downloaded"
             if outcome != "unchanged" or index == len(rows) - 1:
                 report(
-                    work.state,
+                    work,
                     status="fetching",
                     plan_sha256=digest,
                     done=index + 1,
@@ -2216,6 +2266,7 @@ def fetch_batch(
                 )
         complete = not refusals.rows and not blocked
         if complete:
+            work.require_guard()
             publish(
                 work.state / COMPLETE_NAME,
                 canonical({"plan_sha256": digest, "at_ms": utc_ms()}),
@@ -2368,7 +2419,7 @@ def dvol_batch(work: Work, archive_remaining: int) -> bool:
     )
     # Samples are durable separately; the health report stays small and readable.
     report(
-        work.state,
+        work,
         status="dvol-estimated",
         capacity=work.floor.space(work.root, needed),
         estimates={
@@ -2382,7 +2433,7 @@ def dvol_batch(work: Work, archive_remaining: int) -> bool:
     )
     complete = True
     for currency in ("BTC", "ETH"):
-        report(work.state, status="dvol", currency=currency)
+        report(work, status="dvol", currency=currency)
         dvol.sync(currency, target, max_pages=25)
         complete = complete and dvol.current(currency, target)
     return complete
@@ -2397,7 +2448,7 @@ def cycle(work: Work) -> bool:
     update_hold(work, digest, complete=plan_complete(work.state, digest))
     remaining, size_changed = remaining_bytes(work.root, rows)
     report(
-        work.state,
+        work,
         status="preflight",
         plan_sha256=digest,
         capacity=work.floor.space(work.root, remaining),
@@ -2415,7 +2466,7 @@ def cycle(work: Work) -> bool:
     pruned = prune_dailies(work, rows) if result.traversed else 0
     update_hold(work, digest, complete=result.complete)
     report(
-        work.state,
+        work,
         status="pass",
         plan_sha256=digest,
         traversed=result.traversed,
@@ -2453,36 +2504,39 @@ def dvol_tails(state: Path) -> dict[str, Any]:
 def safe_report(work: Work, **fields: object) -> None:
     """A status line written only while the guard passes; a lost disk never raises here."""
     with contextlib.suppress(OSError, RefusedError, DiskWaitError):
-        work.require_guard()
-        report(work.state, **fields)
+        report(work, **fields)
 
 
 def one_pass(work: Work) -> None:
-    """One cycle and its wait; every refusal keeps all history (never evicts)."""
-    try:
-        complete = cycle(work)
-        report(
-            work.state,
-            status="asof-pass-complete" if complete else "continuing",
-            dvol_tails=dvol_tails(work.state),
-        )
-        if complete:
-            wait(COMPLETE_WAIT_S)
-    except DiskWaitError:
-        return  # the loop re-runs the guard and logs the verdict change
-    except PausedError as exc:
-        safe_report(work, status="paused", reason=str(exc))
-        if STOP.is_set():
-            raise
-        wait(PAUSED_WAIT_S)
-    except FloorReached as exc:
-        safe_report(work, status="deferred-floor", reason=str(exc))
-        LOG.warning("deferred-floor: %s", exc)
-        wait(FLOOR_WAIT_S)
-    except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
-        safe_report(work, status="refused", reason=str(exc))
-        LOG.exception("history preserved")
-        wait(REFUSED_WAIT_S)
+    """One cycle and its wait, fenced to the root; every refusal keeps all history (never
+    evicts)."""
+    with fenced(work.root):
+        try:
+            complete = cycle(work)
+            report(
+                work,
+                status="asof-pass-complete" if complete else "continuing",
+                dvol_tails=dvol_tails(work.state),
+            )
+            if complete:
+                wait(COMPLETE_WAIT_S)
+        except DiskWaitError:
+            return  # the loop re-runs the guard and logs the verdict change
+        except PausedError as exc:
+            safe_report(work, status="paused", reason=str(exc))
+            if STOP.is_set():
+                raise
+            wait(PAUSED_WAIT_S)
+        except FloorReached as exc:
+            safe_report(work, status="deferred-floor", reason=str(exc))
+            LOG.warning("deferred-floor: %s", exc)
+            wait(FLOOR_WAIT_S)
+        except (RefusedError, OSError, ValueError, ET.ParseError, HTTPException) as exc:
+            if history_guard(work.cfg, need_receipt=True):
+                return  # the disk went away mid-pass: the loop's 5-minute guard wait, no 10
+            safe_report(work, status="refused", reason=str(exc))
+            LOG.exception("history preserved")
+            wait(REFUSED_WAIT_S)
 
 
 def run_loop(config: Path, http: HTTP) -> None:

@@ -1358,6 +1358,113 @@ def test_a_backfill_row_refused_before_holds_the_rolling_years_once_it_downloads
     assert not hold.exists()  # the traversal settled: removed
 
 
+@pytest.mark.parametrize(
+    ("ending", "raised"),
+    [
+        ("rate-limit", urllib.error.HTTPError),
+        ("outage", urllib.error.HTTPError),
+        ("transport", urllib.error.URLError),
+        ("shutdown", history.PausedError),
+    ],
+)
+def test_a_failure_that_ends_the_pass_removes_the_backfill_hold_it_wrote(
+    ending: str, raised: type[BaseException], disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A backfill row's hold went up before its first byte, then a failure ends the pass: the tool
+    downloads nothing until its next pass, so the hold goes and history_move roll keeps measuring
+    meanwhile. Before the fix only a settled traversal and the floor removed it, so an outage kept
+    roll from measuring for as long as it lasted. The next pass resumes the row, writes the hold
+    again before its new bytes and removes it once the traversal settles."""
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    monkeypatch.setattr(history, "utc_ms", lambda: june)
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    body = _zip_bytes()
+    old = _row(body, date="2024-01")  # backfill: older than the previous month (May 2024)
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    opened: list[bool] = []
+
+    class Watching(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            opened.append(hold.exists())
+            if ending == "shutdown" and len(opened) == 1:
+                history.STOP.set()  # the copy loop's next check raises PausedError
+            return super().open(url, headers)
+
+    failures: dict[str, Response | BaseException] = {
+        "rate-limit": _http_error(429),  # PublicHTTP's retries are spent: the pass ends
+        "outage": _http_error(503),  # and no other file of the plan answers: not this file's
+        "transport": urllib.error.URLError("connection reset"),
+        "shutdown": _response(body, old),
+    }
+    peer = Watching(small=[_checksum(body, old)], responses=[failures[ending]])
+    work = history.Work.of(disk.cfg, peer)
+    _publish_plan(work, _plan([old]))
+    with pytest.raises(raised):
+        history.cycle(work)
+    assert opened == [True]  # the hold went up before the row's first byte
+    assert not hold.exists()  # and the failure that ended the pass removed it
+    assert not history.destination(disk.root, old).exists()
+    history.STOP.clear()
+    peer = Watching(small=[_checksum(body, old)], responses=[_response(body, old)])
+    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
+    assert opened == [True, True]  # held again before the resumed bytes
+    assert history.destination(disk.root, old).read_bytes() == body
+    assert not hold.exists()  # the traversal settled: removed
+
+
+@pytest.mark.parametrize("ending", ["relisting-refused", "saved-plan-refused"])
+def test_a_plan_failure_removes_the_backfill_hold_an_open_traversal_kept(
+    ending: str, disk: Disk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A batch that stopped at ZIP_BATCH_FILES keeps the hold for the next batch of the same
+    traversal. When the next pass cannot load its plan (the daily re-listing refused after
+    PublicHTTP's retries, a saved plan that fails its validation) it downloads nothing, so the
+    hold goes. Before the fix load_plan ran outside the pass's failure handling and the hold stayed
+    until a later traversal settled."""
+    _ready(monkeypatch)
+    june = (dt.date(2024, 6, 15) - dt.date(1970, 1, 1)).days * history.DAY_MS
+    now = [june]
+    monkeypatch.setattr(history, "utc_ms", lambda: now[0])
+    monkeypatch.setattr(history, "dvol_batch", lambda _work, _remaining: True)
+    monkeypatch.setattr(history, "ZIP_BATCH_FILES", 1)
+    body = _zip_bytes()
+    newer, older = _row(body, date="2024-02"), _row(body, date="2024-01")  # both backfill
+    hold = disk.root / history.HOLDS / history.HOLD_NAME
+    first = history.Work.of(
+        disk.cfg, Peer(small=[_checksum(body, newer)], responses=[_response(body, newer)])
+    )
+    plan = _plan([newer, older])
+    raw = history.canonical(plan)
+    history.publish(first.state / history.PLAN_NAME, raw, replace=True)
+    assert history.cycle(first) == "continuing"  # one download, then the batch stopped
+    assert hold.exists()  # the traversal is still open: kept for the next batch
+    if ending == "relisting-refused":
+        now[0] = june + history.DAY_MS  # the saved plan is due for its daily re-listing
+        with pytest.raises(urllib.error.HTTPError):
+            history.cycle(history.Work.of(disk.cfg, Peer(small=[_http_error(403)])))
+    else:
+        plan["rows"][0]["size"] += 1
+        history.publish(first.state / history.PLAN_NAME, history.canonical(plan), replace=True)
+        with pytest.raises(history.RefusedError, match="durable digest"):
+            history.cycle(history.Work.of(disk.cfg, Peer()))
+    assert not hold.exists()
+    now[0] = june
+    history.publish(first.state / history.PLAN_NAME, raw, replace=True)
+    opened: list[bool] = []
+
+    class Watching(Peer):
+        def open(self, url: str, headers: dict[str, str] | None = None) -> Response:
+            opened.append(hold.exists())
+            return super().open(url, headers)
+
+    peer = Watching(small=[_checksum(body, older)], responses=[_response(body, older)])
+    assert history.cycle(history.Work.of(disk.cfg, peer)) == "asof-pass-complete"
+    assert opened == [True]  # the next backfill byte writes it again
+    assert history.destination(disk.root, older).read_bytes() == body
+    assert not hold.exists()  # the traversal settled: removed
+
+
 def test_a_fenced_pass_never_creates_its_root_or_a_folder_outside_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

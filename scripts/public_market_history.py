@@ -54,10 +54,12 @@ unresolved ZIP or an unknown contractType blocks new downloads of its own symbol
 aggTrades-complete.json is written only when every row is held verified and nothing is refused
 or blocked. A traversal that settled every row (held, or refused or blocked and reported) waits
 an hour. <root>/manifests/holds/archive-backfill.json is written before the first new byte of a
-backfill row (older than the previous month) and removed when a traversal settles and when a pass
-stops at the floor (there the backfill waits for space and history_move roll for samples without
-a backfill hold: a hold kept would make them wait for each other for ever): steady growth and a
-row refused before its bytes never hold the rolling years.
+backfill row (older than the previous month) and removed when a traversal settles and when any
+failure ends the pass first (the floor, an outage or a pass-wide HTTP refusal, a refusal or local
+error of the plan, DVOL or a fetch, a shutdown; only a failing guard keeps it): a pass that cannot
+download must not keep history_move roll from measuring, and at the floor the backfill waits for
+space and roll for samples without a backfill hold, so a hold kept would make them wait for each
+other for ever. Steady growth and a row refused before its bytes never hold the rolling years.
 A DVOL refusal is reported and does not stop the aggTrades pass. FloorReached (free bytes below
 int(share * total) + extra_bytes of the root's filesystem, f_bavail, checked per 1 MiB chunk) ends
 the pass as deferred-floor, outages and shutdown end it too; nothing is deleted to make room. A
@@ -2522,8 +2524,11 @@ def set_hold(work: Work, steady: str) -> None:
     new byte of a backfill row (older than steady_month; Batch.hold, also for a row refused in an
     earlier traversal); removed by clear_hold once a traversal has settled every row: held, or
     refused or blocked and reported (aggTrades-refused.json, status.json, the plan's blocked), and
-    when a pass stops at the floor (cycle: roll must measure growth and free space while the
-    backfill waits for it, else each waits for the other).
+    by drop_failed_hold whenever a failure ends the pass before that (cycle): the floor (roll must
+    measure growth and free space while the backfill waits for it, else each waits for the
+    other), an outage or a pass-wide HTTP refusal after PublicHTTP's retries, a refusal, OSError or
+    parse error of load_plan, DVOL or a fetch, a shutdown, any other error. Only a failing guard
+    keeps it (nothing is deleted under the root then).
     Steady rows and a row refused before its bytes never write it, so the daily plan rebuild and
     a permanent per-file refusal cannot keep the rolling years measuring for ever."""
     path = work.root / HOLDS / HOLD_NAME
@@ -2535,7 +2540,9 @@ def set_hold(work: Work, steady: str) -> None:
             "years": [],
             "reason": (
                 f"public_market_history downloads aggTrades rows older than {steady}; removed"
-                " when a traversal has settled every row"
+                " when a traversal has settled every row and when a failure ends the pass first"
+                " (the floor, an outage or pass-wide HTTP refusal, a refusal or local error of"
+                " the plan, DVOL or a fetch, a shutdown)"
             ),
         }
     )
@@ -2550,6 +2557,20 @@ def clear_hold(work: Work) -> None:
         work.require_guard()
         path.unlink()
         fsync_dir(path.parent)
+
+
+def drop_failed_hold(work: Work) -> None:
+    """A pass that a failure ended downloads nothing until the next pass: its backfill hold goes,
+    under the guard, as deploy/router/venues.py drop_failed_hold does (left in place it would keep
+    history_move roll from measuring for as long as the failure lasts; at the floor each would
+    wait for the other for ever). The next backfill row writes it again before its first new byte
+    (Batch.hold, also when it resumes a partial). The failure still ends the pass: a hold that
+    cannot go (a failing guard: nothing is deleted under the root then, or a failed unlink) is
+    logged and kept."""
+    try:
+        clear_hold(work)
+    except (DiskWaitError, OSError) as exc:
+        LOG.warning("backfill hold not removed: %s: %s", type(exc).__name__, exc)
 
 
 def daily_folder(root: Path, symbol: str) -> Path:
@@ -2693,9 +2714,27 @@ def dvol_pass(work: Work, remaining: int) -> tuple[bool, str]:
 
 
 def cycle(work: Work) -> str:
-    """One pass: asof-pass-complete (every row held, nothing refused or blocked, DVOL current),
-    asof-pass-settled (the traversal settled every row and DVOL is current or refused: refusals
-    and blocks are reported and retried next traversal) or continuing (more to do now)."""
+    """One pass (traverse): asof-pass-complete (every row held, nothing refused or blocked, DVOL
+    current), asof-pass-settled (the traversal settled every row and DVOL is current or refused:
+    refusals and blocks are reported and retried next traversal) or continuing (more to do now).
+    Every failure that ends the pass removes the backfill hold before it is raised
+    (drop_failed_hold): FloorReached, an outage or a pass-wide HTTP refusal after PublicHTTP's
+    retries, a RefusedError, OSError, ValueError, ParseError or HTTPException of load_plan, DVOL
+    or a fetch, a shutdown (PausedError) and any other error. A failing guard (DiskWaitError)
+    keeps it: nothing is deleted under the root then."""
+    try:
+        return traverse(work)
+    except DiskWaitError:
+        raise
+    except Exception:
+        drop_failed_hold(work)
+        raise
+
+
+def traverse(work: Work) -> str:
+    """cycle's pass: the plan, DVOL, one batch (fetch_batch), covered dailies and the report; a
+    settled traversal removes the backfill hold (clear_hold), a batch that stopped early keeps
+    it for the next one."""
     heavy_allowed()
     work.require_guard()
     mkdir(work.state)
@@ -2716,9 +2755,8 @@ def cycle(work: Work) -> str:
         dvol_complete, dvol_refused = dvol_pass(work, remaining)
         result = fetch_batch(work, rows, digest, blocked)
     except FloorReached:
-        # The backfill now waits for space and history_move roll frees it only from samples taken
-        # without a backfill hold: a hold kept here would make each wait for the other for ever.
-        clear_hold(work)
+        # cycle then removes the backfill hold (drop_failed_hold): the backfill waits for space and
+        # history_move roll frees it only from samples taken without a backfill hold.
         prune_dailies(work, rows)  # frees covered dailies; never anything else
         raise
     pruned = prune_dailies(work, rows) if result.traversed else 0

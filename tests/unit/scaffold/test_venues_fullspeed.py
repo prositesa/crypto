@@ -1,4 +1,8 @@
-"""Immediate bounded archive passes through real TLS, files and Linux flocks."""
+"""Immediate bounded archive passes through real TLS, files and Linux flocks.
+
+The archive root is a real history disk (history_disk) configured by history.json; the
+locks live in the config's run dir.
+"""
 
 from __future__ import annotations
 
@@ -30,21 +34,16 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from http.server import BaseHTTPRequestHandler
 
-    from tests.unit.scaffold.test_venues_okx_funding_patch import Peer
+    from tests.unit.scaffold.test_venues_okx_funding_patch import HistoryDisk, Peer
 
 
 IMPORT = """import importlib.util,json,sys
-from pathlib import Path
 spec=importlib.util.spec_from_file_location('archive_probe',sys.argv[1])
 module=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=module
 spec.loader.exec_module(module)
-if sys.argv[2]=='rate':
-    print(module.RATE_BYTES_S)
-else:
-    module.ROOT=Path(sys.argv[3])
-    args=[sys.argv[2],'okx'] if sys.argv[2]=='fetch' else ['loop']
-    print(json.dumps({'code':module.main(args)}))
+args=[sys.argv[2],'okx'] if sys.argv[2]=='fetch' else ['loop']
+print(json.dumps({'code':module.main([*args,'--config',sys.argv[3]])}))
 """
 LOCK_PROBE = """import fcntl,sys
 with open(sys.argv[1],'a') as descriptor:
@@ -61,9 +60,9 @@ class EndLoop(BaseException):
     """Finish only at a real, unlocked inter-pass wait."""
 
 
-def child_main(root: Path, command: str) -> str:
+def child_main(disk: HistoryDisk, command: str) -> str:
     result = run_owned(
-        [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), command, str(root)]
+        [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), command, str(disk.config)]
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout.splitlines()[-1]) == {"code": 0}
@@ -140,16 +139,19 @@ class SyncPeer:
             request.wfile.write(body)
 
         monkeypatch.setattr(server.server.RequestHandlerClass, "do_GET", get)
-        venues.write_atomic(server.root / "venues.enabled", b"okx\n")
+        assert venues.enabled_venues() == ["okx"]  # the config switch (venues.enabled is gone)
 
 
 def run_loop(server: Peer, monkeypatch: pytest.MonkeyPatch, clock: PassClock) -> None:
     server.clock = clock
     monkeypatch.setattr(venues, "CLOCK", clock)
     with pytest.raises(EndLoop):
-        venues.main(["loop"])
+        server.main("loop")
     assert not server.work_lock_held()
-    assert lock_state(server.root / ".venues-loop.lock") == "free"
+    assert lock_state(server.run / ".venues-loop.lock") == "free"
+    assert not (server.root / ".venues.lock").exists()
+    assert not (server.root / ".venues-loop.lock").exists()
+    assert not (server.root / "venues.log").exists()
 
 
 def test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file(
@@ -164,12 +166,12 @@ def test_immediate_loop_commits_before_poll_and_reopens_only_damaged_file(
         assert seconds == 3600
         assert_funding_files(peer)
         assert transport.discovery
-        assert lock_state(peer.root / ".venues.lock") == "free"
-        assert lock_state(peer.root / ".venues-loop.lock") == "held"
-        assert (peer.root / ".venues.lock").read_text(encoding="utf-8").strip() == str(os.getpid())
+        assert lock_state(peer.run / ".venues.lock") == "free"
+        assert lock_state(peer.run / ".venues-loop.lock") == "held"
+        assert (peer.run / ".venues.lock").read_text(encoding="utf-8").strip() == str(os.getpid())
         if number == 1:
             assert_batches(peer)
-            assert "another venues loop runs" in child_main(peer.root, "loop")
+            assert "another venues loop runs" in child_main(peer.disk, "loop")
             saved.update(
                 {path: path.read_bytes() for path in peer.root.glob("okx/funding/*/*.zip")}
             )
@@ -210,7 +212,7 @@ def test_failed_real_pass_waits_then_recovers_files_without_relisting(
         transport.jump_after_universe = 20 * 3600 + 1
 
     def at_poll(seconds: float, number: int) -> None:
-        assert lock_state(peer.root / ".venues.lock") == "free"
+        assert lock_state(peer.run / ".venues.lock") == "free"
         if number == 1:
             assert seconds == 900
             assert not venues.complete_mark("okx").exists()
@@ -241,27 +243,33 @@ def test_failed_real_pass_waits_then_recovers_files_without_relisting(
     assert clock.polls == [900, 3600]
 
 
-def test_enabled_file_exception_unlocks_and_backoffs_before_actual_retry(
+def test_malformed_config_waits_unlocked_without_requests_then_resumes(
     peer: Peer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     transport = SyncPeer(peer, monkeypatch)
-    enabled = peer.root / "venues.enabled"
-    enabled.write_bytes(b"\xff")
+    seen: list[int] = []
 
     def at_poll(seconds: float, number: int) -> None:
-        assert lock_state(peer.root / ".venues.lock") == "free"
+        assert lock_state(peer.run / ".venues.lock") == "free"
         if number == 1:
-            assert seconds == 900
-            assert not transport.discovery
-            assert not peer.file_gets
-            enabled.write_text("okx\n", encoding="utf-8")
+            assert seconds == 3600
+            assert_funding_files(peer)
+            seen.append(len(transport.discovery))
+            peer.disk.config.write_bytes(b"\xff")  # the loop reads the config at every pass
             return
-        assert number == 2
+        if number == 2:
+            assert seconds == 900
+            assert len(transport.discovery) == seen[0]  # no request while the config is refused
+            peer.disk.write_config()
+            return
+        assert number == 3
         assert seconds == 3600
-        assert_funding_files(peer)
+        assert len(transport.discovery) > seen[0]
         raise EndLoop
 
-    run_loop(peer, monkeypatch, PassClock(peer, at_poll))
+    clock = PassClock(peer, at_poll)
+    run_loop(peer, monkeypatch, clock)
+    assert clock.polls == [3600, 900, 3600]
 
 
 def test_server_retry_keeps_request_backoff_before_complete_pass_poll(
@@ -284,20 +292,12 @@ def test_server_retry_keeps_request_backoff_before_complete_pass_poll(
     run_loop(peer, monkeypatch, PassClock(peer, at_poll))
 
 
-@pytest.mark.parametrize("configured", [None, "0", "8", "-1"])
+@pytest.mark.parametrize("configured", [0, 8])
 def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_cap(
-    peer: Peer, monkeypatch: pytest.MonkeyPatch, configured: str | None
+    peer: Peer, monkeypatch: pytest.MonkeyPatch, configured: int
 ) -> None:
-    environment = dict(os.environ)
-    environment.pop("VENUES_MBIT", None)
-    if configured is not None:
-        environment["VENUES_MBIT"] = configured
-    resolved = run_owned(
-        [sys.executable, "-I", "-c", IMPORT, str(Path(venues.__file__)), "rate"],
-        env=environment,
-    )
-    assert resolved.returncode == 0, resolved.stderr
-    monkeypatch.setattr(venues, "RATE_BYTES_S", float(resolved.stdout))
+    peer.disk.cfg["mbit"]["venues"] = configured  # config mbit.venues replaces VENUES_MBIT
+    peer.disk.write_config()
     clock = RecordingClock()
     peer.clock = clock
     monkeypatch.setattr(venues, "CLOCK", clock)
@@ -313,7 +313,7 @@ def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_ca
             + f",{BEGIN + 28_800_000}\n",
         )
     peer.files[min(peer.files)] = archive.getvalue()
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert_funding_files(peer)
     assert_batches(peer)
     # Begin at the first real TLS response. A connection retained by an earlier
@@ -324,7 +324,7 @@ def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_ca
         offset += 1
     assert elapsed == peer.listings[0][1]
     observed = clock.sleeps[offset:]
-    if configured in {None, "0"}:
+    if configured == 0:
         assert observed == [1.5, 1.5, *([0.5] * 11)]
     else:
         assert any(seconds not in {0.5, 1.5} for seconds in observed)
@@ -333,18 +333,18 @@ def test_actual_verified_download_has_no_default_byte_debt_but_keeps_explicit_ca
 def test_actual_competing_fetch_preserves_foreign_open_file_description(
     peer: Peer,
 ) -> None:
-    path = peer.root / ".venues.lock"
+    path = peer.run / ".venues.lock"
     with path.open("a+", encoding="utf-8") as owner:
         fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
         owner.write(f"{os.getpid()}\n")
         owner.flush()
         before = path.read_bytes()
-        output = child_main(peer.root, "fetch")
+        output = child_main(peer.disk, "fetch")
         assert "another venues process runs" in output
         assert path.read_bytes() == before
         assert lock_state(path) == "held"
         assert not peer.listings
         assert not peer.file_gets
     assert lock_state(path) == "free"
-    assert venues.main(["fetch", "okx"]) == 0
+    assert peer.main("fetch", "okx") == 0
     assert_funding_files(peer)

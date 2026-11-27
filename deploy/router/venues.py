@@ -103,11 +103,11 @@ planned or downloaded; a malformed floor-year file stops the trade stage). Files
     kraken/trades/<PF_SYM>/<PF_SYM>-trades-<YYYY-MM[-DD]>.csv.gz   written from the public
         executions history (api/history/v3/market/<symbol>/executions, 1000 a page, continuation
         token), one file per complete month and per day of the current month, days sealed into the
-        month, each unit once it ended KRAKEN_TRADES_SETTLE ago (the history's lag at a day's end
-        was never measured); timestamps non-decreasing, execution uids unique among the executions
-        of one timestamp (overlapping pages land there), every row inside the unit; each row keeps
-        the maker, taker and old taker orders' orderType as given (the only trade-type marker the
-        venue publishes).
+        month, each unit once it ended KRAKEN_TRADES_SETTLE ago (one hour: the history's lag was
+        measured at seconds on 2026-11-27, plus a documented margin); timestamps non-decreasing,
+        execution uids unique among the executions of one timestamp (overlapping pages land there),
+        every row inside the unit; each row keeps the maker, taker and old taker orders' orderType
+        as given (the only trade-type marker the venue publishes).
 A file whose format is not one of the measured ones is a per-file refusal
 (<venue>-trades.refused.jsonl), asked again after REFUSED_RETRY_DAYS or by another program version,
 never blocking the other files. A file whose download failed (checksum, length, gzip or ZIP CRC, an
@@ -692,11 +692,18 @@ TOKENIZED_GOLD_NOTE = (
 )
 KRAKEN_TRADES_PATH = "/api/history/v3/market/{symbol}/executions"
 KRAKEN_TRADES_PAGE = 1000  # executions a page (measured: a fixed 1000 with count=1000)
-# A trade unit is planned only once it ended this long ago: how far the executions history lags
-# behind the end of a day was never measured (history-measure SUMMARY 3 read windows two days
-# old, krakenpf's completeness check older days), and a unit written too early would land short
-# for good, every row passing every check. A design margin, not a measurement.
-KRAKEN_TRADES_SETTLE = DAY
+# A trade unit is planned only once it ended this long ago (TIME-CALIBRATION-ALL-PHASES-20261127;
+# PR2 integrated review, data-safety 3). Measured 2026-11-27 18:25-19:36 UTC with keyless
+# executions GETs from the laptop, 1 a second (claude-85437152 scratchpad kraken-lag/FACTS.md):
+# windows of PF_XBTUSD and of a small PF_ (PF_GPSUSD) ending at the request time, fetched again 5
+# to 70 minutes later, never gained or lost an execution (the window that ended 0.48 s before its
+# request already held all 835 of its executions; its newest one was 3.97 s before its end), and
+# the last hour of 2026-11-26 plus the first 10 minutes after midnight were identical 18 and 19
+# hours after that day ended. Measured lag L <= 5 s. Safety margin: one hour, never below 3 x L
+# (15 s) and far under the 2-day cap: a delay of the history service after an incident was not
+# measured, and a unit written too early lands short for good, every row passing every check (the
+# month is then sealed from it); one hour covers up to 720 x L and is one pass (SYNC_POLL_S).
+KRAKEN_TRADES_SETTLE = HOUR
 KRAKEN_TEXT_RE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")  # uids, directions and order types
 KRAKEN_DIRECTIONS = frozenset({"Buy", "Sell"})
 KRAKEN_ELEMENT_KEYS = frozenset({"uid", "timestamp", "event"})

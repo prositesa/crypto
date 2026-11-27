@@ -1755,7 +1755,7 @@ def unit_lines(path: Path) -> list[list[str]]:
 
 
 def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_list() -> None:
-    now = ms(2026, 11, 25, 12)
+    now = ms(2026, 11, 25) + 30 * 60_000  # 00:30 UTC
     live = {"status": "live", "top": False}
     universe: dict[str, Any] = {
         "PF_XBTUSD": live | {"opening": ms(2026, 10, 15), "category": "Layer 1"},
@@ -1770,7 +1770,7 @@ def test_kraken_plan_takes_every_crypto_category_while_klines_keep_the_allow_lis
     }
     rows, info = venues.kraken_trade_plan(universe, now, venues.Scope("kraken", "", None))
     keys = [row["key"] for row in rows]
-    assert keys[:2] == [  # 2026-11-24 ended only 12 h ago: its unit waits for the settle margin
+    assert keys[:2] == [  # 2026-11-24 ended only 30 min ago: its unit waits for the settle margin
         "kraken/trades/PF_USDTUSD/PF_USDTUSD-trades-2026-11-23.csv.gz",
         "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-23.csv.gz",
     ]
@@ -1840,6 +1840,11 @@ def test_a_kraken_category_never_measured_is_not_planned_and_is_warned(
 
 
 def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_it_ended() -> None:
+    """KRAKEN_TRADES_SETTLE from the measurement of 2026-11-27 (TIME-CALIBRATION-ALL-PHASES, PR2
+    integrated review data-safety 3): the executions history held every execution within seconds
+    of its time, so a unit is planned one hour (the documented safety margin) after it ended,
+    instead of the unmeasured day."""
+    assert venues.KRAKEN_TRADES_SETTLE == 3_600_000
     universe = {"PF_XBTUSD": {"status": "live", "opening": ms(2026, 10, 15), "category": "Layer 1"}}
     scope = venues.Scope("kraken", "", None)
 
@@ -1847,11 +1852,11 @@ def test_a_kraken_month_is_sealed_and_a_day_planned_only_a_settle_margin_after_i
         return {row["key"] for row in venues.kraken_trade_plan(universe, now, scope)[0]}
 
     unit = "kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-{}.csv.gz"
-    early = keys(ms(2026, 12, 1, 5))  # November ended 5 h ago
+    early = keys(ms(2026, 12, 1, 1) - 1)  # November ended 59:59.999 min ago
     assert unit.format("2026-11") not in early
     assert unit.format("2026-11-29") in early
     assert unit.format("2026-11-30") not in early
-    late = keys(ms(2026, 12, 2, 5))  # a day and 5 h after: November is sealed into its month
+    late = keys(ms(2026, 12, 1, 1))  # an hour after: November is sealed into its month
     assert unit.format("2026-11") in late
     assert not any(
         key.startswith("kraken/trades/PF_XBTUSD/PF_XBTUSD-trades-2026-11-") for key in late

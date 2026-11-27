@@ -64,9 +64,10 @@ files newest period first across all symbols, so the small datasets stay current
 keeps the newest trades). Scope: crypto USDT/USDC perpetuals only (decision 1 of
 DATA-TOOLS-DESIGN-ANSWERS-20261127): Bybit symbolType '' or 'innovation' with settleCoin USDT or
 USDC; OKX families -USDT/-USDC whose instCategory is "1" (a family OKX no longer lists and no kept
-catalogue record names is planned as crypto by the rule `okx-unrecorded`, written in the plan,
-never silently); Kraken PF_ whose category is outside KRAKEN_TRADFI. Coin-margined, dated, spot,
-margin and options trade files are never listed. Each pass also honours trades.<venue>.from and
+catalogue record names is planned as crypto by the rule `okx-unrecorded`, one whose kept record has
+no category by the rule `okx-instCategory:empty`, both written in the plan, never silently); Kraken
+PF_ whose category is outside KRAKEN_TRADFI. Coin-margined, dated, spot, margin and options trade
+files are never listed. Each pass also honours trades.<venue>.from and
 <root>/manifests/rolling/floor-year.json (no trade file of a year before earliest_trade_year is
 planned or downloaded; a malformed floor-year file stops the trade stage). Files:
     bybit/trades/<SYM>/<SYM><YYYY-MM-DD>.csv.gz   as published on public.bybit.com/trading, one per
@@ -4169,13 +4170,16 @@ def okx_family_class(family: str, universe: dict[str, Any]) -> tuple[bool, str]:
     """(crypto, rule) of an OKX swap family: the instCategory of <family>-SWAP in the universe (the
     live listing and the kept entries of instruments OKX no longer lists); "1" is crypto. OKX
     publishes no class for delisted swaps: a family no kept record names is planned as crypto by the
-    rule okx-unrecorded (written in the plan; OKX's TradFi swaps are recent listings the universe
-    records while they trade)."""
+    rule okx-unrecorded, and one whose kept record carries no category by the rule
+    okx-instCategory:empty (both written in the plan; OKX's TradFi swaps are recent listings the
+    universe records while they trade)."""
     entry = universe.get(f"{family}-SWAP")
-    category = entry.get("category") if isinstance(entry, dict) else None
+    if not isinstance(entry, dict):
+        return True, "okx-unrecorded"
+    category = entry.get("category")
     if isinstance(category, str) and category:
         return category == OKX_CRYPTO_CATEGORY, f"okx-instCategory:{category}"
-    return True, "okx-unrecorded"
+    return True, "okx-instCategory:empty"
 
 
 def okx_list_month(ctx: Ctx, month: str, families: list[str]) -> list[dict[str, Any]]:
@@ -4246,6 +4250,7 @@ def okx_list_trades(
         crypto: list[str] = []
         excluded: dict[str, str] = {}
         unrecorded: list[str] = []
+        uncategorized: list[str] = []
         for family in sorted(families):
             ok, rule = okx_family_class(family, universe)
             if not ok:
@@ -4254,6 +4259,8 @@ def okx_list_trades(
                 crypto.append(family)
                 if rule == "okx-unrecorded":
                     unrecorded.append(family)
+                elif rule == "okx-instCategory:empty":
+                    uncategorized.append(family)
         try:
             rows = okx_list_month(ctx, month, crypto)
         except (ApiError, DataError) as exc:
@@ -4267,6 +4274,7 @@ def okx_list_trades(
             "files": len(rows),
             "excluded": excluded,
             "unrecorded": unrecorded,
+            "uncategorized": uncategorized,
             "listed_at": utc_now(),
             "listed_ms": now,
             "tries": (before if type(before) is int else 0) + 1 if short else 0,
@@ -4288,10 +4296,12 @@ def okx_trade_info(
     """The plan evidence of the OKX trades manifest: scope, months listed, classes by rule."""
     excluded: dict[str, str] = {}
     unrecorded: set[str] = set()
+    uncategorized: set[str] = set()
     for month in state.values():
         if isinstance(month, dict):
             excluded |= month.get("excluded") or {}
             unrecorded |= set(month.get("unrecorded") or [])
+            uncategorized |= set(month.get("uncategorized") or [])
     return {
         "scope": scope.describe(),
         "files": len(rows),
@@ -4299,6 +4309,10 @@ def okx_trade_info(
         "excluded": excluded,
         "unrecorded_rule": "okx-unrecorded: no kept catalogue record; planned as crypto",
         "unrecorded": sorted(unrecorded),
+        "uncategorized_rule": (
+            "okx-instCategory:empty: a kept catalogue record without a category; planned as crypto"
+        ),
+        "uncategorized": sorted(uncategorized),
     }
 
 

@@ -796,6 +796,23 @@ def test_okx_trade_listing_is_monthly_5_families_a_call_crypto_only_with_the_rul
     assert len(net.calls) == calls  # a month is listed once
 
 
+def test_okx_family_class_tells_an_unrecorded_family_from_a_kept_record_without_category() -> None:
+    universe: dict[str, Any] = {
+        "BTC-USDT-SWAP": {"category": "1"},
+        "AAPL-USDT-SWAP": {"category": "3"},
+        "OLD-USDT-SWAP": {"category": ""},
+        "ANC-USDT-SWAP": {"gone": 1},
+    }
+    assert venues.okx_family_class("BTC-USDT", universe) == (True, "okx-instCategory:1")
+    assert venues.okx_family_class("AAPL-USDT", universe) == (False, "okx-instCategory:3")
+    assert venues.okx_family_class("OLD-USDT", universe) == (True, "okx-instCategory:empty")
+    assert venues.okx_family_class("ANC-USDT", universe) == (True, "okx-instCategory:empty")
+    assert venues.okx_family_class("GONE-USDT", universe) == (True, "okx-unrecorded")
+    month = {"unrecorded": ["GONE-USDT"], "uncategorized": ["OLD-USDT", "ANC-USDT"]}
+    info = venues.okx_trade_info(venues.Scope("okx", "", None), {"2022-01": month}, [])
+    assert (info["unrecorded"], info["uncategorized"]) == (["GONE-USDT"], ["ANC-USDT", "OLD-USDT"])
+
+
 def test_an_okx_trades_manifest_that_cannot_be_read_lists_every_month_again(
     disk: HistoryDisk, net: Net
 ) -> None:

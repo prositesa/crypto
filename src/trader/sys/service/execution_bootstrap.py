@@ -10,7 +10,8 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from functools import partial
+from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
 from trader.adapters.base.transport import (
@@ -94,7 +95,7 @@ from trader_domain.venues import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Callable, Mapping
+    from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 
     from trader.adapters.base.face_context import RegistryInput
     from trader.adapters.binance.budget import WeightBudget
@@ -274,6 +275,7 @@ class ProductionExecutionBootstrap:
         self._paper_budgets: Mapping[HostKind, WeightBudget] | None = None
         self._paper_waiter: AsyncioWaiter | None = None
         self._paper_startup: asyncio.Task[NativePaperRuntime | None] | None = None
+        self._paper_passive_wait: asyncio.Task[object] | None = None
         self._paper_service: NativePaperService | None = None
         self._paper_constructing = False
         self._paper_close: asyncio.Task[None] | None = None
@@ -295,7 +297,12 @@ class ProductionExecutionBootstrap:
 
     async def start_paper(self) -> NativePaperRuntime | None:
         """Observe one birth and its first deadline; late completion is not admission."""
-        if self._closed or self._hub is None or self._paper_public_source is None:
+        if (
+            self._closed
+            or self._tool_closed
+            or self._hub is None
+            or self._paper_public_source is None
+        ):
             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
         if self._paper_startup is None:
             startup_deadline = (
@@ -358,6 +365,7 @@ class ProductionExecutionBootstrap:
     async def quiesce_tool_books(self) -> None:
         """Stop Tool and physically retire its borrowers before brain journal/pack close."""
         self._tool_closed = True
+        self._wake_paper_passive_wait()
         if self._tool_simulation is not None:
             await self._tool_simulation.close()
         cancelled = await self._retire_paper()
@@ -420,6 +428,53 @@ class ProductionExecutionBootstrap:
             raise RuntimeInputsPendingError("PAPER_PUBLIC_LISTING_CHANGED_DURING_READ")
         return result
 
+    def _wake_paper_passive_wait(self) -> None:
+        """Wake only the async readiness/timer child; never cancel native work."""
+        waiting = self._paper_passive_wait
+        if waiting is not None:
+            waiting.get_loop().call_soon_threadsafe(waiting.cancel)
+
+    async def _await_paper_passive[T](
+        self, deadline_ns: int, operation: Callable[[float], Awaitable[T]]
+    ) -> T | None:
+        async def consume() -> T | None:
+            remaining = deadline_ns - self._clock.monotonic_ns()
+            if remaining <= 0 or self._closed or self._tool_closed:
+                return None
+            return await operation(remaining / 1_000_000_000)
+
+        waiting = asyncio.create_task(consume())
+        self._paper_passive_wait = cast("asyncio.Task[object]", waiting)
+        try:
+            if self._closed or self._tool_closed:
+                waiting.cancel()
+            try:
+                return await waiting
+            except asyncio.CancelledError:
+                current = asyncio.current_task()
+                if (
+                    not (self._closed or self._tool_closed)
+                    or current is None
+                    or current.cancelling() != 0
+                    or not waiting.cancelled()
+                ):
+                    raise
+                return None  # Same-book stop retired this passive child, not its startup owner.
+        finally:
+            self._paper_passive_wait = None
+
+    def _paper_startup_stopped(self) -> bool:
+        return self.closed_now() or self._tool_closed
+
+    def _raise_completed_paper_public_failure(self) -> None:
+        # A completed one-shot read cannot recover while waiting for Hub readiness.
+        # Preserve its original error as the same typed unavailable cause.
+        public_read = self._paper_public_read
+        if public_read is not None and public_read.done() and not public_read.cancelled():
+            failed = public_read.exception()
+            if failed is not None:
+                raise RuntimeInputsPendingError("PAPER_PUBLIC_RISK_READ_UNAVAILABLE") from failed
+
     async def _start_paper(
         self,
         deadline: int,
@@ -432,21 +487,28 @@ class ProductionExecutionBootstrap:
         )
         if hub is None or source is None or parts is None or waiter is None:
             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
+        self._raise_completed_paper_public_failure()
         selected = None
-        while not self.closed_now():
+        while not self.closed_now() and not self._tool_closed:
             remaining = deadline - self._clock.monotonic_ns()
             if remaining <= 0:
                 return None
             reads = _require_native_paper_hub_reads(hub)
-            readiness = await reads.wait_until_ready(hub, remaining / 1_000_000_000)
-            if self.closed_now():
+            readiness = await self._await_paper_passive(
+                deadline, partial(reads.wait_until_ready, hub)
+            )
+            if (
+                readiness is None
+                or self._paper_startup_stopped()
+                or self._clock.monotonic_ns() >= deadline
+            ):
                 return None
             if readiness.ready:
                 selected = self._paper_listing(hub)
                 if selected is not None:
                     break
-            await waiter.wait_until(deadline)
-        if selected is None or self.closed_now():
+            await self._await_paper_passive(deadline, lambda _within: waiter.wait_until(deadline))
+        if selected is None or self.closed_now() or self._tool_closed:
             return None
         public_read = self._paper_public_read
         if public_read is None or not public_read.done() or public_read.cancelled():
@@ -457,6 +519,8 @@ class ProductionExecutionBootstrap:
         listing, keys = selected
         if _require_native_paper_hub_reads(hub).listing(hub, ContractVenue.USD_M) is not listing:
             raise RuntimeInputsPendingError("PAPER_STARTUP_LISTING_CHANGED")
+        if self._paper_startup_stopped() or self._clock.monotonic_ns() >= deadline:
+            return None
         service = paper_service._construct_service_child(  # noqa: SLF001 -- One child per bootstrap lifetime.
             self,
             self._settings,
@@ -883,6 +947,7 @@ class ProductionExecutionBootstrap:
     def revoke(self) -> None:
         self._tool_closed = True
         self._closed = True
+        self._wake_paper_passive_wait()
         if self._configuration is not None:
             self._configuration.close()
         if self.inputs is not None:

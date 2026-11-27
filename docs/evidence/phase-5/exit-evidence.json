@@ -228,7 +228,7 @@
     "native_fullB_encodingA_count": 1,
     "independent_integrated_review_count": 1,
     "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
-    "whole_x86_status": "ACTUAL_E7_RED43_REPAIRED_TEST_CONTRACTS_PENDING_LINUX",
+    "whole_x86_status": "ACTUAL_E7_RED43; RETAINED_AFFECTED35_GREEN; PASSIVE_STOP_REPAIR_PENDING_APP3_LINUX",
     "native_fullB_encodingA_status": "NOT_LAUNCHED_ON_KNOWN_RED_E7; FIRST_FULL_NATIVE_REQUIRED_AFTER_REPAIR",
     "release_deploy_status": "APPROVED_B_MERGE_PLUS_NATIVE_GREEN_CORE_INSTALL_P6_PENDING",
     "current_collection_metadata_repair": {
@@ -316,6 +316,30 @@
       "RP1_domain_combinations": 90,
       "repair": "Remove obsolete explicit cap; retain global thorough10000 and every original oracle; verify only RP1 at thorough",
       "RP1_runtime": "PENDING"
+    },
+    "measured_passive_stop_repair": {
+      "before_head": "8be83d6a71a14a4535b56fcda6137384cffd1b48",
+      "cause": "Original Core close waited19.9968s for retained PAPER startup passive MarketHub readiness; actual ResourceClose finished53.578ms after it. No numeric timeout change.",
+      "diagnostic_archive_sha256": "9fc0b122a146518f852d9d5521e138c58d59052c9b6ea6a7ad06716ee927904c",
+      "earlier_affected": {
+        "passed_reused": 35,
+        "failed_app_cases": 3,
+        "archive_sha256": "661a7840c193e56ebecb31bf7549fe1c49e4b1c855d8edf185d257529ab406cc"
+      },
+      "repair": "Wake only owned passive readiness/timer on book quiesce or revoke; original public read/startup/constructor/Writer retained. Notice completed one-shot failure with identical cause. Preserve original absolute deadline through scheduling.",
+      "source_review": ".cache/p5-closure-20261123/review/phase5-passive-paper-stop-r5-integrated-source-review.json",
+      "source_review_sha256": "9e69b6933f2e098796af45ccce25c269f42a02eb48fa1e3a57df1b61a2ffdb0b",
+      "source_review_status": "CLOSED0_SOURCE_REVIEW_ONLY",
+      "current_source_sha256": {
+        "src/trader/sys/service/execution_bootstrap.py": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+        "tests/unit/service/test_default_paper_bootstrap.py": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6"
+      },
+      "source_static": "WINDOWS_SOURCE_ANALYSIS_RUFF_FORMAT_MYPY_GREEN; not Linux runtime evidence",
+      "source_static_receipt": ".cache/p5-final-whole-repair-20261127/passive-paper-stop-r5-frozen/root-static/result.json",
+      "source_static_sha256": "18562548d897ef44eb32dfaf41fb12f7986287213fe1a6d971fdbdf414f3ec7c",
+      "runtime": "UNRUN_PENDING_LINUX_APP3_AND_BOOTSTRAP_TESTS",
+      "whole_and_native": "UNRUN_PENDING_ALL_MEASURED_FAILURES_GREEN",
+      "guards": "Public read, startup, constructor, FULL/Writer and retained work not canceled; same clock/deadline and native protection bounds held."
     }
   },
   "component_obligations": {
@@ -761,7 +785,7 @@
     "phase_closed": false,
     "user_decision_pending": false,
     "seconds": 46.56,
-    "next": "Repaired failed38 Linux and RP1 thorough; corrected whole x86 plus first full native test3 A/3B; ordinary exact-head merge and full closure. Unaffected GREEN reused.",
+    "next": "Verify repaired app3 and passive-stop bootstrap cases, RP1 thorough; corrected whole x86 overlaps first full test3 A/3B; exact-head merge and full closure. Unaffected GREEN retained.",
     "retained_cp4_green": {
       "source_parent": "c4dd61bf9dcea717083c5dfd155dc3f36f6065ed",
       "terminal_component": "DIAG-P5-CP4-REPLAY-C4DD61B-XB",
@@ -962,7 +986,7 @@
       "remaining": "Measure original IOC Phase3 verdict flags/public API spans once; bind completed processing margins; true-default x86 verification; remove observers; freeze and ONE final train/review/exact merge. Prior successful native startup/config/IOC durable-restart components remain evidence, not phase acceptance.",
       "completed_startup_scope": "NativePaperExecution._start only; parent ProductionExecutionBootstrap.start_paper still unmeasured. The60s proposal stays unadopted until complete parent/public spans."
     },
-    "status": "MEASURED_SOURCE_REPAIR_STATIC_GREEN; ACTUAL_DEFAULT_AND_DEADLINE_X86_GREEN16; INTEGRATED_SOURCE_REVIEW_CLOSED0",
+    "status": "NATIVE_CALIBRATION_AND_GREEN16_RETAINED; CURRENT_BOOTSTRAP_PASSIVE_STOP_DELTA_PENDING_LINUX",
     "native": ".cache/p5-native-final-adoption-20261127/ioc-complete-timing-02936cd-native-20261127-r1/completed-timing-decision.json",
     "native_archive_sha256": "65ec5615c756a09f691c4f5cc6d758b2ef374b07173036e9c8ad447fea320842",
     "native_facts_sha256": "35c8c428f7ad939dbe72f8948e859ddfcad14c42a79672d298dfe8785f05fe22",
@@ -1000,7 +1024,6 @@
       "source_sha256": {
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
-        "src/trader/sys/service/execution_bootstrap.py": "b4df82455e68701b793df021aeb7d87fd723f79bf1c7933a5209051851ae952c",
         "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
         "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
@@ -1012,7 +1035,9 @@
         "tests/unit/service/test_paper_runtime.py": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
         "tests/unit/service/test_default_paper_full_path.py": "d644aa0ee17a2b486f1a583db1e93e4db6e4d8e6cede05610670a3bba887a714"
       },
-      "owned_containers_absent": true
+      "owned_containers_absent": true,
+      "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
+      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference."
     },
     "after_source_head": "9451525f4010176e83a516f7dbc542f684841dad",
     "affected_x86": {
@@ -1035,7 +1060,6 @@
       "product_and_test_hashes": {
         "src/trader/risk/engine.py": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80",
         "src/trader/risk/paper_prepared.py": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
-        "src/trader/sys/service/execution_bootstrap.py": "b4df82455e68701b793df021aeb7d87fd723f79bf1c7933a5209051851ae952c",
         "src/trader/sys/service/paper_execution.py": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c",
         "src/trader/sys/service/paper_financial_source.py": "4f6984276521c274bcc01a87f7a85e49e1b88cface31b1a84b2b42a4b02b7538",
         "src/trader/sys/service/paper_plans.py": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
@@ -1043,7 +1067,9 @@
         "src/trader/sys/service/paper_runtime.py": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
         "src/trader/sys/service/paper_service.py": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
         "tests/unit/service/test_paper_processing_waits.py": "bf2f0890cbfbff097136aee635f0f9e0fc8d0f35732359b3ff8c1abfef1435f4"
-      }
+      },
+      "changed_bootstrap_original_proof": "8be83d6a71a14a4535b56fcda6137384cffd1b48:docs/evidence/phase-5/exit-evidence.json",
+      "scope": "Historical original calibration; unchanged pinned files retained. Bootstrap source replaced by the reviewed passive-stop delta below; old bytes/proof remain at the git reference."
     }
   }
 }

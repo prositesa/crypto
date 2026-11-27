@@ -243,3 +243,5 @@ deletion is done, the move is not yet. Old line numbers refer to lessons.md at m
 - Native calibration observers: use the preflight calibration_source_guard.py and bounded per-frame completion/unwind records; a valid restart can call the same public method again.
 
 - 2026-11-27 / Root P5 final contracts: move independent consumer oracles and recording fixtures with producer delegation, schema/default and event changes; observe the owning validator and use the actual configured protection interval. The whole E7 report exposed40 stale/cancelled test contracts; verify their38 retained cases before spending another whole/native train.
+
+- 2026-11-27 / P5 passive startup: shutdown spent19.9968s awaiting a readiness timer while real resources retired in53.578ms. Wake only the owned passive wait at quiesce; preserve the original public read, constructor and Writer work, and its absolute deadline across task scheduling.
